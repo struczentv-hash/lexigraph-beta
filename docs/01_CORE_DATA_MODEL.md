@@ -50,6 +50,8 @@ It is not a normal semantic Bond:
 
 Selecting a Sense Node should open the shared Word Profile and highlight the selected sense. Selecting another sense should navigate to that sense.
 
+The domain model represents this as a structural connection with source/target Sense Node IDs and the shared Word Profile ID. It must not be treated as a Meaning Bond or included in Similarity/Antonym scoring.
+
 ## 5. Data integrity
 
 Automated operations must not silently erase:

@@ -14,10 +14,7 @@ export type PartOfSpeech =
 export interface WordProfile {
   id: EntityId;
   headword: string;
-  pronunciations: {
-    accent: "UK" | "US" | "other";
-    ipa: string;
-  }[];
+  pronunciations: { accent: "UK" | "US" | "other"; ipa: string }[];
   partsOfSpeech: PartOfSpeech[];
   createdAt: string;
   updatedAt: string;
@@ -37,7 +34,21 @@ export interface SenseNode {
   updatedAt: string;
 }
 
+/** Structural connection derived from two senses sharing one Word Profile. */
+export interface SameWordConnection {
+  sourceSenseId: EntityId;
+  targetSenseId: EntityId;
+  wordProfileId: EntityId;
+}
+
 export type MeaningBondType = "similarity" | "antonym";
+export type AntonymMode = "gradable" | "complementary" | "converse";
+
+/** Directional labels are stored from source to target; inverseLabel describes the reverse direction. */
+export interface DirectionalAttribute {
+  label: string;
+  inverseLabel: string;
+}
 
 export interface MeaningBond {
   id: EntityId;
@@ -46,7 +57,9 @@ export interface MeaningBond {
   type: MeaningBondType;
   strength: number;
   confidence?: number;
-  antonymMode?: "gradable" | "complementary" | "converse";
+  /** Internal AI metadata. Do not expose as a UI subtype. */
+  antonymMode?: AntonymMode;
+  directionalAttributes?: DirectionalAttribute[];
   createdAt: string;
   updatedAt: string;
 }
@@ -75,17 +88,30 @@ export interface ClusterMembership {
   clusterId: EntityId;
 }
 
-export type ProposalStatus =
-  | "pending"
-  | "approved"
-  | "rejected"
-  | "superseded";
+export type ProposalStatus = "pending" | "approved" | "rejected" | "superseded";
+export type ProposalValidationStatus = "not_validated" | "valid" | "invalid";
 
 export interface AIProposal {
   id: EntityId;
   operation: string;
   payload: unknown;
   status: ProposalStatus;
+  validationStatus: ProposalValidationStatus;
+  validationErrors: string[];
   createdAt: string;
+  validatedAt?: string;
   resolvedAt?: string;
+  activatedAt?: string;
+}
+
+export interface ChangeHistory {
+  id: EntityId;
+  entityType: "word_profile" | "sense_node" | "meaning_bond" | "wordform_bond" | "cluster" | "cluster_membership";
+  entityId: EntityId;
+  action: "created" | "updated" | "deleted" | "merged" | "split" | "moved" | "activated";
+  changedAt: string;
+  /** Snapshot/diff payload is retained as opaque historical evidence. */
+  change: unknown;
+  actor: "user" | "ai" | "system";
+  proposalId?: EntityId;
 }
