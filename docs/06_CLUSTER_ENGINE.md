@@ -8,15 +8,12 @@ A Cluster is a grouping structure, not a Bond. Membership in the same Cluster do
 
 ## 2. Hierarchy
 
-Clusters may have parent-child relationships at multiple levels.
+Clusters may have parent-child relationships at multiple levels. There is no fixed maximum hierarchy depth.
 
-Example:
-
-- Emotion
-  - Negative Emotion
-    - Anger
-
-The hierarchy is not restricted to a fixed number of levels.
+The domain validation layer must prevent:
+- a Cluster being its own parent;
+- a parent reference to a missing Cluster;
+- cycles in the parent-child hierarchy.
 
 ## 3. Creation threshold
 
@@ -25,6 +22,8 @@ The hierarchy is not restricted to a fixed number of levels.
 The minimum of four applies to creation only.
 
 **DECIDED:** An existing Cluster remains valid if its membership later falls below four. Do not automatically delete it solely because membership drops below the creation threshold.
+
+The four-member threshold is therefore enforced by Cluster creation validation, not by membership updates or ongoing maintenance.
 
 ## 4. AI-managed cluster operations
 

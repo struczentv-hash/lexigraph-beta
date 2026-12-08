@@ -26,6 +26,8 @@ Examples of directional distinctions include:
 
 When direction is reversed, use the corresponding inverse label. Do not treat a directional relationship as symmetric when it is not.
 
+The domain model stores directional labels together with their inverse labels, while retaining the explicit source and target Sense Node IDs on the Meaning Bond. This preserves direction without imposing an unapproved fixed taxonomy of directional attributes.
+
 ## 4. No transitive inference
 
 If A is related to B, and B is related to C, the system must not infer that A is related to C without independent evidence.

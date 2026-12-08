@@ -31,18 +31,16 @@ The approval does not select a specific backend framework, ORM, database migrati
 ## 3. High-level structure
 
 The intended application flow is:
-
-- React + TypeScript frontend
-- TypeScript backend API
-- Core domain engines and server-side AI integration
-- PostgreSQL persistence
+- React + TypeScript frontend;
+- TypeScript backend API;
+- core domain engines and server-side AI integration;
+- PostgreSQL persistence.
 
 The frontend is responsible for user interaction and graph presentation. The backend owns application workflows, domain validation, persistence, and server-side AI communication.
 
 ## 4. Core modules
 
 The backend application is organized around the following domain capabilities:
-
 - **Wordform Engine** — evaluates Wordform Bonds between Word Profiles.
 - **Similarity Engine** — evaluates Similarity relationships between Sense Nodes.
 - **Antonym Engine** — evaluates Antonym relationships between Sense Nodes.
@@ -56,7 +54,6 @@ These are logical modules within the Modular Monolith, not separate services.
 **APPROVED:** AI must not write arbitrary domain data directly.
 
 The required lifecycle is:
-
 1. AI analyzes a request and produces an AI Proposal.
 2. The application validates the proposal against business rules and domain invariants.
 3. Only a valid proposal may proceed through the approved activation process.
@@ -67,7 +64,6 @@ AI output is untrusted input. The backend, not the AI model, is responsible for 
 ## 6. Core domain entities
 
 The initial conceptual model includes:
-
 - **WordProfile**
 - **SenseNode**
 - **MeaningBond**
@@ -75,22 +71,19 @@ The initial conceptual model includes:
 - **Cluster**
 - **AIProposal**
 - **ChangeHistory**
-
-The model must preserve the distinction between Word Profiles and Sense Nodes. Meaning relationships connect Sense Nodes; Wordform Bonds connect Word Profiles; Cluster membership connects Sense Nodes to Clusters.
-
-Same Word Connection is a special structural connection between Sense Nodes belonging to one Word Profile. It is not a normal semantic Bond and has no Strength or Confidence.
+- **SameWordConnection** — a derived structural connection between Sense Nodes belonging to the same Word Profile, never a semantic Bond.
 
 ## 7. Required domain constraints
 
 Implementation must preserve the approved Guide decisions, including:
-
 - Each Sense Node belongs to one Word Profile.
 - Similarity and Antonym Bonds connect Sense Nodes.
 - Wordform Bonds connect Word Profiles.
 - At most one active Meaning Bond exists per unordered pair of Sense Nodes; it is either Similarity or Antonym, never both.
 - Antonym Strength is fixed at 0.
 - Antonym subtype (Gradable, Complementary, or Converse) is internal AI metadata; the UI displays the relationship as **Anto** only.
-- Cluster hierarchy supports parent-child relationships.
+- Cluster hierarchy supports parent-child relationships and must be acyclic.
+- A new Cluster requires at least four suitable Sense Nodes; the threshold does not apply to existing Cluster membership after creation.
 - Calibration examples remain distinct from active Bonds.
 - AI proposals are distinct from active domain records until validated and activated.
 - Preserve user corrections, historical evidence, and decision history.
