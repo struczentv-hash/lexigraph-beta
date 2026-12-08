@@ -1,6 +1,6 @@
 # LEXIGRAPH — Project Guide
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Date:** 08 December 2026
 
 Lexigraph is an English vocabulary knowledge graph. It models lexical items, individual senses, semantic relationships, and semantic clusters.
@@ -16,10 +16,12 @@ Lexigraph is an English vocabulary knowledge graph. It models lexical items, ind
 7. [Cluster Engine](docs/06_CLUSTER_ENGINE.md)
 8. [AI operating guide](docs/07_AI_OPERATING_GUIDE.md)
 9. [Open questions](docs/08_OPEN_QUESTIONS.md)
+10. [Technical architecture — APPROVED](docs/09_TECHNICAL_ARCHITECTURE.md)
 
 ## Status conventions
 
 - **DECIDED** — explicitly agreed product behavior.
+- **APPROVED** — architecture or implementation direction explicitly approved by the user.
 - **PROPOSED** — recommendation not yet approved.
 - **OPEN** — unresolved question.
 - **REJECTED** — explicitly ruled out; do not reintroduce without discussion.
@@ -32,4 +34,8 @@ Lexigraph is an English vocabulary knowledge graph. It models lexical items, ind
 - Do not confuse semantic similarity with topic association or category membership.
 - Do not infer a relationship transitively.
 - Preserve user corrections and decision history.
-- Do not implement major architectural choices before the user approves the architecture.
+- Implement within the approved architecture; seek approval before materially changing product semantics, data integrity, security/privacy, cost, maintainability, or user-visible behavior.
+
+## Current technical status
+
+The approved architecture is documented in [09 — Technical Architecture](docs/09_TECHNICAL_ARCHITECTURE.md). The current application foundation is an initial scaffold, not a completed implementation of the Engines, backend, database, or AI workflow.
