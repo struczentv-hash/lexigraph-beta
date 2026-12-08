@@ -37,8 +37,16 @@ A semantic grouping of Sense Nodes that share meaningful semantic properties. A 
 - A relationship between A and B and another between B and C does not prove a relationship between A and C.
 - Preserve Word Profiles, Sense Nodes, Bonds, user corrections, and decision history during automated restructuring.
 
-## 4. Current development approach
+## 4. Approved technical direction
 
-Start from the new repository and the current Guide. Do not assume that any previous codebase, implementation, or architecture remains valid.
+**APPROVED:** The initial technical architecture has been approved and is specified in [09 — Technical Architecture](09_TECHNICAL_ARCHITECTURE.md).
 
-The first technical phase is repository inspection and architecture analysis. The AI should report the actual repository state and propose an architecture. It must not begin implementation until the user approves the architecture.
+The architecture uses a Modular Monolith with a React + TypeScript + Vite frontend, Cytoscape.js graph visualization, a TypeScript API backend, and PostgreSQL. AI integration is server-side and operates through validated proposals rather than direct writes.
+
+## 5. Current development approach
+
+Develop from the current repository and approved Guide. Do not assume that any previous codebase, implementation, or architecture remains valid.
+
+Implementation may proceed within the approved architecture. Material changes to product semantics, the data model, data integrity, security/privacy, cost, long-term maintenance, or user-visible behavior require a proposal and user approval before implementation.
+
+The current application foundation is an initial scaffold. It must not be described as a completed Graph Workspace or completed Engine implementation.

@@ -12,16 +12,16 @@ This file records unresolved design details. Do not silently invent final answer
 
 ## Technical architecture
 
-The implementation architecture has not yet been approved in this Guide.
+**RESOLVED — APPROVED:** The initial technical architecture is approved and documented in [09 — Technical Architecture](09_TECHNICAL_ARCHITECTURE.md).
 
-The first technical phase must inspect the current repository and produce an architecture proposal. No implementation should begin before the user approves that proposal.
+Specific implementation details not fixed by that architecture may be selected using engineering judgment when routine and reversible. Material deviations or decisions affecting product behavior, data integrity, security/privacy, cost, or long-term maintenance require a proposal and user approval.
 
 ## Change management
 
 When an open question is resolved:
 1. record the decision in the relevant guide file;
 2. update this file to remove or mark the resolved question;
-3. label the decision DECIDED;
+3. label the decision DECIDED or APPROVED, as appropriate;
 4. preserve relevant rationale and historical context where useful.
 
 Do not add speculative questions merely to make this list longer. Keep it limited to genuine unresolved matters.
