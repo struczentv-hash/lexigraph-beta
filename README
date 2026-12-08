@@ -1,0 +1,904 @@
+# LEXIGRAPH
+# PROJECT GUIDE & PRODUCT SPECIFICATION
+
+**Version:** 1.0  
+**Date:** 08 December 2026  
+**Project Status:** Product Design – Technical Architecture Pending
+
+---
+
+# 1. PROJECT OVERVIEW
+
+## 1.1. What is Lexigraph?
+
+Lexigraph is an interactive English vocabulary knowledge graph.
+
+It organizes English vocabulary into a visual network of interconnected lexical items, meanings and semantic relationships.
+
+Instead of treating vocabulary as isolated entries, Lexigraph represents how words and their meanings relate to one another.
+
+The central concept is:
+
+> Vocabulary should be understood not only through individual meanings, but also through the relationships between those meanings.
+
+## 1.2. Core Objectives
+
+Lexigraph aims to:
+
+1. Organize English vocabulary into an interconnected knowledge network.
+2. Represent linguistic relationships accurately.
+3. Distinguish individual meanings of polysemous words.
+4. Visualize semantic similarities and oppositions.
+5. Automatically identify meaningful vocabulary clusters.
+6. Use AI to analyze and maintain the vocabulary network.
+
+## 1.3. Product Philosophy
+
+Lexigraph is a semantic vocabulary graph, not simply a vocabulary list or flashcard application.
+
+The system must preserve the distinction between:
+
+- Lexical identity.
+- Individual meanings.
+- Word formation.
+- Semantic relationships.
+- Semantic clusters.
+
+These concepts must not be merged into one generic relationship system.
+
+---
+
+# 2. CORE DATA MODEL
+
+## 2.1. Word Profile
+
+**STATUS: DECIDED**
+
+A Word Profile represents one lexical item as a whole.
+
+It contains lexical information such as:
+
+- Headword.
+- Pronunciation.
+- Part of speech, where applicable.
+- Word forms.
+- Other lexical information.
+
+One Word Profile may contain multiple Sense Nodes.
+
+For example, a polysemous word has one Word Profile but multiple Sense Nodes representing its different meanings.
+
+## 2.2. Sense Node
+
+**STATUS: DECIDED**
+
+A Sense Node represents one specific meaning of a lexical item.
+
+It contains meaning-specific information, potentially including:
+
+- Definition.
+- Vietnamese meaning.
+- Context.
+- Register.
+- Connotation.
+- Intensity.
+- Examples.
+- Supporting evidence.
+
+A Sense Node is the fundamental unit of the Meaning Engine.
+
+Similarity and Antonym relationships must connect Sense Nodes rather than entire Word Profiles.
+
+## 2.3. Same Word Connection
+
+**STATUS: DECIDED**
+
+Same Word Connection links different Sense Nodes belonging to the same Word Profile.
+
+It is a special structural connection, not an ordinary Bond.
+
+Properties:
+
+- No Strength.
+- No Confidence.
+- Not evaluated like Similarity or Antonym.
+- Selecting a Sense Node opens its shared Word Profile and highlights the selected meaning.
+- Selecting another Sense Node navigates to that meaning.
+
+Its purpose is to preserve the structural relationship between different meanings of one lexical item.
+
+---
+
+# 3. BOND SYSTEM
+
+## 3.1. General Architecture
+
+**STATUS: DECIDED**
+
+A Bond represents a specific, typed relationship.
+
+Lexigraph has three primary Bond families:
+
+| Bond | Connects | Purpose |
+|---|---|---|
+| Wordform Bond | Word Profiles | Word formation and etymological relationships |
+| Similarity Bond | Sense Nodes | Semantic similarity |
+| Antonym Bond | Sense Nodes | Semantic opposition |
+
+A Cluster is not a Bond.
+
+## 3.2. Bond Direction
+
+**STATUS: DECIDED**
+
+Some Bonds contain directional subattributes.
+
+Examples:
+
+- More general / More specific.
+- Stronger / Weaker.
+- More formal / Less formal.
+
+Direction must be explicit.
+
+When reversing a relationship, the corresponding inverse label must be used.
+
+## 3.3. Bond Uniqueness – M2
+
+**STATUS: DECIDED**
+
+For every unordered pair of Sense Nodes:
+
+1. At most one active Similarity Bond.
+2. At most one active Antonym Bond.
+3. Similarity and Antonym cannot coexist as active Bonds for the same pair.
+4. Duplicate or conflicting proposals may temporarily coexist during AI analysis.
+5. AI must detect and resolve conflicts before leaving the result as active Bonds.
+
+The fundamental invariant is:
+
+> At most one active Meaning Bond may exist between an unordered pair of Sense Nodes. Its type must be either Similarity or Antonym.
+
+Historical evidence, user corrections and decision history must be preserved during conflict resolution.
+
+Temporary proposals must be distinguished from active Bonds.
+
+---
+
+# 4. WORDFORM ENGINE
+
+## 4.1. Purpose
+
+The Wordform Engine identifies genuine word-formation and etymological relationships between lexical items.
+
+It must not confuse visual resemblance with actual linguistic relationships.
+
+**Wordform Bond applies only to single-word lexical items.**
+
+The following do not receive Wordform Bonds:
+
+- Phrases.
+- Idioms.
+- Collocations.
+- Other multiword expressions.
+
+## 4.2. Wordform Bond Levels
+
+**STATUS: DECIDED**
+
+There are five levels.
+
+| Level | Definition |
+|---|---|
+| Level 0 | Not related |
+| Level 1 | Same genuine etymological root, but no higher level applies |
+| Level 2 | Same root, with multiple differing affixes needed to transform one into the other |
+| Level 3 | Base word and a form differing through exactly one derivational affix |
+| Level 4 | Inflectional forms, including irregular forms |
+
+### Level 0 – Not Related
+
+The words do not have the required word-formation relationship.
+
+Similar spelling is insufficient evidence.
+
+### Level 1 – Shared Root
+
+The words share a genuine etymological root, but do not qualify for Levels 2, 3 or 4.
+
+### Level 2 – Multiple Differing Affixes
+
+The words share a root but require multiple differing affixes to transform one into the other.
+
+Examples:
+
+- Predict – Unpredictable.
+- Predict – Unpredictability.
+
+### Level 3 – One Differing Affix
+
+One word is the base and the other differs through exactly one derivational affix.
+
+Examples:
+
+- Use – Reuse.
+- Unpredictable – Unpredictability.
+
+### Level 4 – Inflection
+
+The relationship involves inflectional forms, including regular and irregular forms.
+
+Examples:
+
+- Child – Children.
+- Go – Went.
+
+## 4.3. Affix Counting Rule
+
+**STATUS: DECIDED – OPTION A**
+
+Count only the differing affixes needed to transform one word into the other.
+
+Do not count every affix appearing in either word.
+
+Examples:
+
+| Pair | Level |
+|---|---:|
+| Use – Reuse | 3 |
+| Predict – Unpredictable | 2 |
+| Unpredictable – Unpredictability | 3 |
+| Predict – Unpredictability | 2 |
+
+## 4.4. Etymological Verification
+
+**STATUS: DECIDED**
+
+A genuine etymological relationship is required.
+
+The AI must not infer shared roots merely from spelling or substring resemblance.
+
+The following technical cases remain open:
+
+- Compound words.
+- Multiple-root words.
+- Root variants.
+- Difficult Level 2 affix comparisons.
+- Evidence standards for irregular inflections.
+- Accepted etymological reference sources.
+
+## 4.5. Wordform Cluster
+
+**STATUS: DECIDED – REJECTED**
+
+Lexigraph does not create Wordform Clusters.
+
+Wordform Bonds directly connect Word Profiles.
+
+No separate grouping layer should be introduced for words merely because they share a root.
+
+---
+
+# 5. MEANING ENGINE
+
+## 5.1. Similarity Bond
+
+**STATUS: DECIDED**
+
+Similarity Bond connects two Sense Nodes.
+
+It represents the semantic closeness between two specific meanings.
+
+Similarity Strength ranges from 0 to 100.
+
+- Higher Strength indicates greater semantic closeness.
+- Lower Strength indicates greater semantic distance.
+
+Strength measures semantic closeness, not AI confidence.
+
+The system must distinguish similarity from:
+
+- Shared topics.
+- Shared categories.
+- General associations.
+- Hypernymy and hyponymy.
+- Co-hyponymy.
+
+The existence of a semantic relationship does not automatically establish high Similarity.
+
+## 5.2. Antonym Bond
+
+**STATUS: DECIDED**
+
+Antonym is a separate Bond type.
+
+It is not negative Similarity.
+
+Antonym Strength is fixed at 0.
+
+### Antonym Mode
+
+The UI contains an Antonym Mode toggle.
+
+| Mode | Display |
+|---|---|
+| OFF | Normal Similarity relationships |
+| ON | Antonym relationships only |
+
+When Antonym Mode is ON, normal Similarity relationships are hidden.
+
+## 5.3. Antonym Types – M3
+
+**STATUS: DECIDED**
+
+AI internally determines whether an Antonym relationship is:
+
+- Gradable.
+- Complementary.
+- Converse.
+
+However, the UI displays the relationship simply as:
+
+**Anto**
+
+These categories are internal AI analysis metadata.
+
+The UI must not display additional subtype explanations or create separate visible Bond types for them.
+
+---
+
+# 6. SIMILARITY ENGINE – M1
+
+## 6.1. Official Definition
+
+**STATUS: DECIDED**
+
+> Similarity Strength measures the overall semantic closeness between two Sense Nodes, considering both their shared meaning and the differences in their semantic characteristics and usage.
+
+This is the official definition of Similarity Strength.
+
+The system evaluates:
+
+1. What the two meanings have in common.
+2. How their semantic characteristics and usage differ.
+
+Similarity is not determined solely by shared vocabulary, topic or category.
+
+## 6.2. Evaluation Criteria
+
+**STATUS: DECIDED**
+
+AI must consider seven criteria:
+
+| Criterion | Description |
+|---|---|
+| Core Meaning | Fundamental meaning of each Sense Node |
+| Semantic Overlap | Extent to which their meanings overlap |
+| Specificity | Differences in semantic scope and specificity |
+| Contextual Usage | Similarities and differences in usage contexts |
+| Nuance | Subtle differences in meaning and expression |
+| Connotation | Positive, negative or neutral associations |
+| Intensity | Differences in degree or strength of meaning |
+
+These are analytical dimensions, not independent numerical scores.
+
+No fixed weights are required.
+
+## 6.3. Evaluation Process
+
+**STATUS: DECIDED**
+
+The Similarity Engine follows four conceptual stages.
+
+### Stage 1 – Sense Alignment
+
+AI verifies that the two Sense Nodes are correctly identified and that the intended meanings are being compared.
+
+If the available information is insufficient, AI must account for uncertainty through Confidence rather than presenting an unjustifiably certain assessment.
+
+### Stage 2 – Semantic Analysis
+
+AI autonomously analyzes the two Sense Nodes using the seven evaluation criteria.
+
+No rigid internal analysis procedure is required.
+
+No mandatory intermediate output format is required.
+
+### Stage 3 – Relationship Analysis
+
+AI autonomously identifies relevant semantic relationships.
+
+It must not confuse semantic similarity with mere topic association or shared category membership.
+
+### Stage 4 – Strength Estimation
+
+AI independently estimates the final Similarity Strength from 0 to 100.
+
+The system does not require:
+
+- Fixed criterion weights.
+- A mandatory mathematical formula.
+- Simple averaging of criterion scores.
+
+AI must synthesize its analysis and calibration experience to produce the final estimate.
+
+## 6.4. Strength and Confidence
+
+**STATUS: DECIDED**
+
+These are separate concepts.
+
+**Strength:** How semantically close two Sense Nodes are.
+
+**Confidence:** How certain AI is that its assessment is accurate.
+
+For example, AI may determine that two meanings are highly similar but have low Confidence because the available definitions are ambiguous.
+
+Confidence must not automatically increase or decrease Strength.
+
+## 6.5. Calibration
+
+**STATUS: DECIDED**
+
+AI must use the user's 60 scored examples from Calibration Rounds 1–4 as long-term reference data.
+
+Calibration principles:
+
+1. Use user ratings to improve future Strength estimates.
+2. Treat ratings as user-specific calibration evidence.
+3. Do not convert individual ratings into rigid universal rules.
+4. Do not mechanically reproduce a reference score for a different pair.
+5. Incorporate future user ratings into calibration.
+
+The objective is to make future assessments increasingly consistent with the user's semantic judgments.
+
+---
+
+# 7. SIMILARITY CALIBRATION DATA
+
+The following dataset is part of the official M1 reference material.
+
+All 60 scores are user-provided ratings.
+
+Unscored examples must not be treated as ratings.
+
+## 7.1. Round 1 – Initial Calibration
+
+| No. | Pair | Score |
+|---:|---|---:|
+| 1 | Angry – Furious | 91 |
+| 2 | Frustrated – Annoyed | 85 |
+| 3 | Afraid – Terrified | 70 |
+| 4 | Sad – Miserable | 70 |
+| 5 | Intelligent – Clever | 70 |
+| 6 | Difficult – Challenging | 90 |
+| 7 | Huge – Enormous | 85 |
+| 8 | Begin – Commence | 85 |
+| 9 | End – Conclude | 62 |
+| 10 | Help – Assist | 85 |
+| 11 | Observe – Notice | 25 |
+| 12 | Watch – Stare | 25 |
+| 13 | Walk – Stroll | 52 |
+| 14 | Reduce – Diminish | 71 |
+| 15 | Persuade – Convince | 86 |
+| 16 | Refuse – Reject | 92 |
+| 17 | Thin – Slim | 50 |
+| 18 | Famous – Notorious | 10 |
+| 19 | Economical – Cheap | 50 |
+| 20 | Curious – Nosy | 36 |
+
+## 7.2. Round 2 – Nuance and Usage
+
+| No. | Pair | Score |
+|---:|---|---:|
+| 1 | Whisper – Murmur | 91 |
+| 2 | Scream – Shout | 54 |
+| 3 | Hate – Detest | 55 |
+| 4 | Purchase – Acquire | 71 |
+| 5 | Teach – Instruct | 86 |
+| 6 | Damage – Destroy | 29 |
+| 7 | Run – Sprint | 87 |
+| 8 | Look – Glance | 23 |
+| 9 | Resent – Regret | 8 |
+| 10 | Lonely – Alone | 83 |
+| 11 | Brave – Reckless | 14 |
+| 12 | Frugal – Stingy | 9 |
+| 13 | Ancient – Old | 33 |
+| 14 | Prevent – Protect | 0 |
+
+Accurate – Precise was not scored.
+
+## 7.3. Round 3 – Semantic Relationships
+
+| No. | Pair | Score |
+|---:|---|---:|
+| 1 | Vehicle – Car | 34 |
+| 2 | Apple – Orange | 0 |
+| 3 | Reply – Respond | 40 |
+| 4 | Bird – Eagle | 31 |
+| 5 | Violin – Guitar | 0 |
+| 6 | Purchase – Buy | 73 |
+| 7 | Furniture – Chair | 34 |
+| 8 | Rose – Tulip | 0 |
+| 9 | Terminate – End | 68 |
+| 10 | Dog – Wolf | 50 |
+| 11 | Beverage – Coffee | 33 |
+| 12 | Physician – Doctor | 32 |
+| 13 | Shirt – Clothing | 25 |
+| 14 | Piano – Keyboard | 0 |
+
+Vacant – Empty was not scored.
+
+## 7.4. Round 4 – Final Calibration
+
+| No. | Pair | Score |
+|---:|---|---:|
+| 1 | Slim – Skinny | 30 |
+| 2 | Frugal – Economical | 48 |
+| 3 | Angry – Resentful | 12 |
+| 4 | House – Home | 87 |
+| 5 | Job – Occupation | 75 |
+| 6 | Fear – Anxiety | 28 |
+| 7 | Reply – Answer | 28 |
+| 8 | Look – Examine | 20 |
+| 9 | Hear – Listen | 74 |
+| 10 | Warm – Hot | 76 |
+| 11 | Walk – Hike | 62 |
+| 12 | Tiny – Small | 78 |
+
+## 7.5. Calibration Observations
+
+These observations describe tendencies in the user's ratings. They are not universal scoring rules.
+
+**A. Topic association is not semantic similarity.**
+
+Apple – Orange, Violin – Guitar, Rose – Tulip and Piano – Keyboard received 0.
+
+**B. Hypernymy and hyponymy do not automatically produce high similarity.**
+
+Examples:
+
+- Vehicle – Car: 34.
+- Bird – Eagle: 31.
+- Furniture – Chair: 34.
+- Beverage – Coffee: 33.
+- Shirt – Clothing: 25.
+
+**C. Connotation can significantly influence similarity.**
+
+Examples:
+
+- Famous – Notorious: 10.
+- Frugal – Stingy: 9.
+- Brave – Reckless: 14.
+
+**D. Register differences do not necessarily reduce similarity substantially.**
+
+Examples:
+
+- Teach – Instruct: 86.
+- Purchase – Buy: 73.
+- Terminate – End: 68.
+
+**E. Intensity differences do not automatically imply low similarity.**
+
+Examples:
+
+- Angry – Furious: 91.
+- Afraid – Terrified: 70.
+- Warm – Hot: 76.
+
+**F. Contextual distinctions matter.**
+
+Examples:
+
+- Hear – Listen: 74.
+- Look – Examine: 20.
+- Reply – Answer: 28.
+
+---
+
+# 8. CLUSTER ENGINE
+
+## 8.1. Purpose
+
+**STATUS: DECIDED**
+
+Clusters group Sense Nodes that share meaningful semantic properties.
+
+A Cluster is a grouping structure, not a Bond.
+
+Cluster membership does not automatically create Similarity or Antonym relationships between its members.
+
+## 8.2. Topic Bond
+
+**STATUS: DECIDED – REMOVED**
+
+Topic Bond is not part of Lexigraph.
+
+Its function overlaps with Clusters, and its relationship strength is considered too weak to justify a separate Bond family.
+
+Topic-based organization must be handled through Clusters.
+
+## 8.3. Cluster Hierarchy
+
+**STATUS: DECIDED – UNLIMITED HIERARCHY**
+
+Clusters may contain parent-child relationships.
+
+Example:
+
+Emotion  
+└── Negative Emotion  
+    └── Anger
+
+The hierarchy is unlimited.
+
+Additional levels should only be created when they provide meaningful classification value.
+
+## 8.4. Automatic Cluster Creation
+
+**STATUS: DECIDED**
+
+AI may automatically create Clusters.
+
+Rules:
+
+- At least four suitable Sense Nodes are required to create a new Main Cluster or Subcluster.
+- AI does not need user approval before creating an appropriate Cluster.
+- AI may create Clusters at any hierarchy level.
+- AI may automatically assign parent-child relationships.
+
+Cluster formation should consider shared semantic properties.
+
+Similarity Bond analysis is considered first, followed by shared properties and topics that may justify grouping.
+
+## 8.5. Cluster Maintenance
+
+**STATUS: DECIDED**
+
+AI may automatically:
+
+- Create Clusters.
+- Merge Clusters.
+- Split Clusters.
+- Move Sense Nodes.
+- Adjust parent-child relationships.
+
+The system must preserve:
+
+- Sense Nodes.
+- Word Profiles.
+- Existing Bonds.
+
+An existing Cluster does not automatically disappear when its membership falls below four.
+
+The minimum of four applies to creating a new Cluster, not deleting an existing one.
+
+---
+
+# 9. AI OPERATING PRINCIPLES
+
+## 9.1. AI Autonomy
+
+**STATUS: DECIDED**
+
+AI should autonomously handle tasks that do not require meaningful product decisions from the user.
+
+Examples:
+
+- Semantic analysis.
+- Similarity estimation.
+- Antonym identification.
+- Word formation analysis.
+- Cluster creation and maintenance.
+- Duplicate and conflict detection.
+
+The user should not need to control every internal analytical step.
+
+## 9.2. Preserve Product Decisions
+
+AI must respect all established product rules.
+
+It must not silently:
+
+- Change the meaning of a Bond type.
+- Reinterpret Strength as Confidence.
+- Introduce rejected relationship types.
+- Create Wordform Clusters.
+- Treat topic association as Similarity.
+- Modify established data relationships without preserving their history.
+
+Meaningful decisions affecting product semantics, data models, reversibility, security, cost or maintenance must be presented to the user.
+
+Trivial implementation decisions may be handled through engineering judgment.
+
+## 9.3. Decision Status
+
+All project discussions and specifications should distinguish:
+
+- **DECIDED:** Explicitly approved by the user.
+- **PROPOSED:** Suggested but not yet approved.
+- **OPEN:** Requires further discussion or a decision.
+- **REJECTED:** Explicitly declined by the user.
+
+Never silently convert a proposal into an approved decision.
+
+---
+
+# 10. TECHNICAL ARCHITECTURE
+
+## 10.1. Current Status
+
+**STATUS: OPEN – NOT YET DESIGNED**
+
+The product model and core semantic rules are defined, but the technical architecture has not yet been approved.
+
+The following areas require architecture design:
+
+1. Data Model.
+2. Graph Architecture.
+3. Bond Engine.
+4. Wordform Engine implementation.
+5. Similarity Engine implementation.
+6. Antonym Engine implementation.
+7. Cluster Engine implementation.
+8. AI Integration.
+9. Data Persistence.
+10. Graph Visualization.
+11. User Interface.
+12. Data Import and Export.
+
+## 10.2. Architecture Principles
+
+The architecture must:
+
+- Follow this Guide.
+- Preserve the distinction between Word Profiles and Sense Nodes.
+- Preserve Bond uniqueness rules.
+- Support directional relationships.
+- Support unlimited Cluster hierarchy.
+- Allow AI-driven analysis and maintenance.
+- Preserve historical decisions and user corrections.
+- Avoid unnecessary complexity.
+- Be maintainable and extensible.
+
+No technology stack or database has been approved by this document.
+
+AI must not assume a particular framework, database or architecture without evaluating the actual project requirements.
+
+---
+
+# 11. DEVELOPMENT WORKFLOW
+
+## 11.1. Required Workflow
+
+AI must follow this sequence when beginning technical work:
+
+**Step 1 – Read the Guide**
+
+Read this entire document before making architectural recommendations or writing code.
+
+**Step 2 – Inspect the Repository**
+
+Inspect the actual repository structure and existing files.
+
+Do not assume that files, features or dependencies exist without verification.
+
+**Step 3 – Analyze Requirements**
+
+Identify the technical requirements implied by the approved product specifications.
+
+**Step 4 – Propose Architecture**
+
+Present a coherent architecture proposal.
+
+Explain important design decisions, trade-offs and potential risks.
+
+**Step 5 – Obtain User Approval**
+
+Do not begin implementation before the user approves the architecture.
+
+**Step 6 – Implement Incrementally**
+
+Implement in manageable stages.
+
+Verify each major component against the approved architecture and product rules.
+
+## 11.2. Collaboration Rules
+
+The AI acts as:
+
+- Product design advisor.
+- Technical architect.
+- Engineering assistant.
+- Code reviewer.
+
+The user retains authority over meaningful product decisions.
+
+The AI should:
+
+- Be concise and focused.
+- Avoid unnecessary questions.
+- Avoid overengineering.
+- Present meaningful decisions one at a time when appropriate.
+- Clearly distinguish facts, proposals and unresolved questions.
+- Never invent project state or claim that an implementation has been completed without verification.
+
+---
+
+# 12. OPEN ISSUES
+
+The following areas require further decisions or technical investigation.
+
+## 12.1. Wordform Engine
+
+- Compound-word handling.
+- Multiple-root words.
+- Root variants.
+- Difficult Level 2 comparisons.
+- Irregular inflection evidence.
+- Accepted etymological sources.
+
+## 12.2. Technical Architecture
+
+- Database selection.
+- Data schema.
+- Graph rendering architecture.
+- AI provider and integration.
+- AI processing workflow.
+- Data persistence and synchronization.
+- Bond proposal and activation lifecycle.
+- Historical versioning.
+- Performance and scalability.
+
+## 12.3. UI and UX
+
+- Word Profile presentation.
+- Sense Node presentation.
+- Bond visualization.
+- Cluster navigation.
+- Antonym Mode interaction.
+- Large graph navigation.
+- Vocabulary search and filtering.
+
+These issues must be addressed during the appropriate design or architecture phase.
+
+They must not be silently treated as finalized specifications.
+
+---
+
+# 13. FINAL PRODUCT PRINCIPLES
+
+The following principles are fundamental to Lexigraph.
+
+1. **Word Profile and Sense Node are distinct entities.** One lexical item may have multiple meanings.
+
+2. **Different linguistic relationships require different Bond types.** Word formation, semantic similarity and antonymy must remain separate.
+
+3. **Similarity is about meaning, not association.** Sharing a topic or category does not automatically establish semantic closeness.
+
+4. **AI should operate autonomously.** The user defines product semantics; AI handles internal semantic analysis.
+
+5. **Clusters are organizational structures, not Bonds.** They group Sense Nodes without automatically creating semantic relationships.
+
+6. **Calibration reflects user judgments.** The AI learns from the reference dataset without treating individual scores as universal rules.
+
+7. **Product decisions must be preserved.** AI must not silently modify approved semantics.
+
+8. **Architecture must follow the specification.** Technical implementation must be based on the approved product model rather than assumptions.
+
+---
+
+# END OF GUIDE
+
+**Lexigraph – Project Guide & Product Specification**  
+**Version 1.0 – 08 December 2026**
+
+This document is the authoritative reference for Lexigraph's approved product concepts and design decisions.
+
+All future changes must be incorporated into an updated version of this Guide.
+
+Unresolved issues must remain explicitly marked as OPEN until the user approves a decision.
+
+**Next major milestone: Technical Architecture Proposal.**
