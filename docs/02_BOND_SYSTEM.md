@@ -20,9 +20,11 @@ Connects two Sense Nodes whose meanings are antonymous.
 Meaning Bonds may have directional subattributes. Direction must be explicit.
 
 Examples include:
-- more specific / more general;
-- stronger / weaker;
-- more formal / less formal.
+- more specific / less specific (`SPECIFICITY`);
+- stronger / weaker (`INTENSITY`);
+- more formal / less formal (`FORMALITY`).
+
+The approved directional dimensions are `INTENSITY`, `SPECIFICITY`, `FORMALITY`, `CONNOTATION`, and `CONTEXTUAL_SCOPE`. `GENERALITY` is not an approved dimension.
 
 When direction is reversed, use the corresponding inverse label. Do not treat a directional relationship as symmetric when it is not.
 
@@ -45,13 +47,13 @@ Resolution must not erase historical evidence, user corrections, or decision his
 
 The AI internally determines whether an antonym relationship is Gradable, Complementary, or Converse.
 
-**UI decision (DECIDED):** the UI displays the relationship simply as **Anto**. Do not display the subtype.
+**UI decision (APPROVED):** the UI control is labelled **Antonym Filter**. Keep the database property name `antonymMode`. The AI internally determines whether an antonym relationship is Gradable, Complementary, or Converse; do not expose that subtype as the UI label.
 
 ## 7. Antonym Strength
 
 **DECIDED:** Antonym Strength is fixed at 0. It is not a negative Similarity score.
 
-## 8. Antonym Mode
+## 8. Antonym Filter (`antonymMode`)
 
 **DECIDED:**
 - OFF: show normal Similarity relationships.

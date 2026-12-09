@@ -1,7 +1,7 @@
 # 10 — Database Schema
 
 **Status:** Product-level database decisions APPROVED  
-**Last updated:** 09 December 2026  
+**Last updated:** 10 December 2026  
 **Implementation status:** Initial Prisma schema scaffold added under `apps/api/prisma/schema.prisma`; Prisma schema validation passes in CI. Database-level constraints/migrations and persistence integration remain pending.
 
 This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
@@ -16,11 +16,11 @@ This document records the database decisions approved in the design discussion. 
 - Backend authorization is mandatory; frontend filtering alone is insufficient.
 - Every linked object must belong to the same User. A Bond, Cluster membership, or parent-child Cluster relationship must never cross user boundaries.
 
-Root/owner-scoped records carry `userId`: WordProfiles, Clusters, AIProposals, and ChangeHistory. Dependent records inherit ownership through their parent/entity relationships and must be validated accordingly.
+Root/owner-scoped records carry `userId`: WordProfiles, Clusters, AIProposals, CalibrationExamples, AIJobs, and ChangeHistory. Dependent records inherit ownership through their parent/entity relationships and must be validated accordingly.
 
 ## 2. Approved tables
 
-The approved model contains 10 tables:
+The approved model contains 12 tables:
 
 1. Users
 2. WordProfiles
@@ -31,7 +31,9 @@ The approved model contains 10 tables:
 7. Clusters
 8. ClusterMemberships
 9. AIProposals
-10. ChangeHistory
+10. CalibrationExamples
+11. AIJobs
+12. ChangeHistory
 
 ### 2.1 Users
 
@@ -45,10 +47,14 @@ The approved model contains 10 tables:
 | `updatedAt` | Update timestamp |
 
 Account rules:
-- Admin manually creates accounts; there is no public self-registration.
+- Create the first `ADMIN` account through a controlled CLI/manual bootstrap process.
+- After the first `ADMIN` exists, only an `ADMIN` may create new accounts and assign usernames/passwords; there is no public self-registration.
 - Admin controls usernames; regular Users cannot change their usernames.
 - Users may change their own passwords.
-- Admin may reset a password but cannot view the current password.
+- Admin may set/reset a password but cannot view the current password.
+- Password length is 8–128 characters. Spaces are allowed; no mandatory character-composition rules are imposed.
+- Passwords are stored using Argon2id password hashing, never plaintext.
+- Do not hardcode a default ADMIN username/password; bootstrap credentials are supplied during the controlled initial setup.
 - Admin has access to all users' data; regular Users have access only to their own data.
 
 ### 2.2 WordProfiles
@@ -131,9 +137,9 @@ Approved constraints:
 - Similarity and Antonym are mutually exclusive for the same pair.
 - Similarity Strength is an integer from 0 to 100 and measures semantic closeness, not confidence.
 - Antonym Strength is fixed at 0.
-- `antonymMode` is nullable: `GRADABLE`, `COMPLEMENTARY`, or `CONVERSE` when `type=ANTONYM`; it must be NULL for `SIMILARITY`. The UI displays only **Anto**.
+- `antonymMode` is nullable: `GRADABLE`, `COMPLEMENTARY`, or `CONVERSE` when `type=ANTONYM`; it must be NULL for `SIMILARITY`. The UI control is labelled **Antonym Filter**; the database property remains `antonymMode`.
 - `senseNodeAId` and `senseNodeBId` are neutral endpoints; the pair is unordered for uniqueness.
-- `directionalAttributes` is a nullable JSON array of objects: each object has `dimension` (`INTENSITY`, `SPECIFICITY`, `GENERALITY`, `FORMALITY`, `CONNOTATION`, `CONTEXTUAL_SCOPE`) and `relation` (`A_LESS_THAN_B`, `A_GREATER_THAN_B`, `A_EQUAL_TO_B`). Reverse endpoint ordering requires inverting the relation.
+- `directionalAttributes` is a nullable JSON array of objects: each object has `dimension` (`INTENSITY`, `SPECIFICITY`, `FORMALITY`, `CONNOTATION`, `CONTEXTUAL_SCOPE`) and `relation` (`A_LESS_THAN_B`, `A_GREATER_THAN_B`, `A_EQUAL_TO_B`). Reverse endpoint ordering requires inverting the relation.
 - Similarity Strength is not Confidence; no `confidence` field is part of MeaningBonds.
 
 **Approved field names:** `senseNodeAId`, `senseNodeBId`, `type`, `strength`, `antonymMode`, `directionalAttributes`, `createdAt`, `updatedAt` (plus `id`).
@@ -179,9 +185,31 @@ A SenseNode may belong to multiple Clusters; a Cluster may contain multiple Sens
 | `createdAt` | Creation timestamp |
 | `updatedAt` | Update timestamp |
 
-AI proposals are validated by the backend. Valid changes are automatically activated; per-proposal manual user approval is not required. Invalid proposals are not activated.
+AI proposals are validated by the backend. Valid changes are automatically activated; per-proposal manual user approval is not required. Invalid proposals are not activated. Confidence from AI analysis is persisted with the AIProposal analysis/payload data. It is not a MeaningBond field and does not alter Similarity Strength.
 
-### 2.10 ChangeHistory
+### 2.10 CalibrationExamples
+
+CalibrationExamples stores user-specific calibration evidence used to estimate Similarity Strength.
+
+Approved rules:
+- Each record is owned by one User through `userId`.
+- Calibration data is private to that User and must not be shared across users or treated as global calibration truth.
+- The user's scored calibration examples are separate from active MeaningBonds and are not graph entities.
+- Exact physical field names and representation of the example pair, score, and any notes remain implementation details; preserve the approved ownership and calibration semantics.
+
+### 2.11 AIJobs
+
+AIJobs stores queued AI work and is separate from AIProposals.
+
+Approved rules:
+- Each job is scoped to one User through `userId`.
+- The job record tracks its work/status, retry information, and idempotency so retries or quota recovery do not duplicate completed processing.
+- A queued AIJob is not an AIProposal with status `PENDING`; the two records represent different lifecycle stages.
+- If free AI quota is exhausted or a free provider is temporarily unavailable, keep affected jobs queued/pending and resume when free capacity returns.
+- Never trigger paid fallback or paid usage without explicit prior approval.
+- Exact field names, status enum, retry policy, and idempotency-key scope remain implementation details and must not alter these approved behaviors.
+
+### 2.12 ChangeHistory
 
 | Field | Meaning / rule |
 |---|---|
@@ -216,6 +244,8 @@ ChangeHistory currently provides traceability; Undo/Rollback is not included in 
 | ClusterMemberships | `clusterId` | Clusters |
 | ClusterMemberships | `senseNodeId` | SenseNodes |
 | AIProposals | `userId` | Users |
+| CalibrationExamples | `userId` | Users |
+| AIJobs | `userId` | Users |
 | ChangeHistory | `userId` | Users |
 | ChangeHistory | `aiProposalId` | AIProposals (optional) |
 
@@ -225,7 +255,7 @@ All relationships must preserve same-user ownership. A normal foreign key proves
 
 | Deleted record | Approved behavior |
 |---|---|
-| User | Delete all data owned by that User |
+| User | Delete all data owned by that User, including CalibrationExamples, AIJobs, and ChangeHistory |
 | WordProfile | Delete its SenseNodes and related WordformBonds |
 | SenseNode | Delete its SenseExamples, related MeaningBonds, and ClusterMemberships |
 | Cluster | Delete its ClusterMemberships and descendant Clusters |
@@ -246,6 +276,8 @@ ChangeHistory must be retained when a referenced entity is deleted. Deleting the
 | ClusterMemberships | `(clusterId, senseNodeId)` |
 | SenseExamples | No content-based uniqueness |
 | Clusters | Names may repeat |
+| CalibrationExamples | No additional uniqueness rule approved yet |
+| AIJobs | Idempotency must prevent duplicate processing; exact database uniqueness rule remains to be finalized |
 
 The unordered-pair rules must be enforced safely in the database/application so concurrent requests cannot create reversed duplicates.
 
@@ -259,3 +291,5 @@ These do not reopen approved product decisions:
 5. Choose a ChangeHistory reference/snapshot strategy that survives entity and proposal deletion.
 6. Implement recursive Cluster deletion safely and prevent hierarchy cycles.
 7. Keep the domain scaffold types/invariants synchronized with these approved decisions before database integration.
+8. Finalize the concrete CalibrationExamples field layout while preserving per-user isolation.
+9. Finalize AIJobs field names, status lifecycle, retry policy, and idempotency-key scope without changing the approved queue behavior.

@@ -49,11 +49,14 @@ Do not silently replace these choices.
 Lexigraph supports multiple accounts with separate personal vocabulary graphs. There is no Workspaces table; ownership is managed with `userId`.
 
 Approved account model:
-- Admin manually creates accounts; no public self-registration.
+- The first `ADMIN` account is created through a controlled CLI/manual bootstrap process.
+- After the first `ADMIN` exists, only an `ADMIN` can create new accounts and assign usernames/passwords; there is no public self-registration.
 - Admin controls usernames; regular Users cannot change their usernames.
 - Users can change their own passwords.
-- Admin can reset passwords, but cannot view current plaintext passwords.
-- Passwords must be stored as one-way hashes.
+- Admin can set/reset passwords, but cannot view current plaintext passwords.
+- Password length is 8–128 characters. Spaces are allowed; no mandatory character-composition rules are imposed.
+- Store passwords using Argon2id password hashing; never store plaintext passwords.
+- Do not hardcode a default ADMIN username/password. The initial ADMIN credentials are supplied during the controlled bootstrap process.
 - Roles are `ADMIN` and `USER`.
 - Admin can access all users' data; a regular User can access only their own data.
 
@@ -61,7 +64,7 @@ Security requirements:
 - Enforce authorization in the backend, not only in the frontend.
 - Do not trust a client-supplied userId as proof of ownership.
 - Every linked object must belong to the same User. For example, MeaningBond endpoints, WordformBond endpoints, Cluster membership, and Cluster hierarchy must not cross user boundaries.
-- User deletion removes that User's data according to the approved deletion policy.
+- Deleting a User deletes all data owned by that User, including that User's ChangeHistory. History is preserved when individual graph entities or AIProposals are deleted; deleting the owning User is the explicit exception.
 
 ## 6. AI proposal lifecycle
 
@@ -75,6 +78,14 @@ Approved lifecycle:
 5. Changes and relevant decisions remain traceable through ChangeHistory.
 
 Approved proposal statuses: `PENDING`, `VALIDATED`, `ACTIVATED`, `REJECTED`.
+
+Confidence is separate from Similarity Strength. Persist Confidence with AI analysis / the AIProposal data; do not add it to MeaningBond and do not use it to automatically alter Strength.
+
+### AIJobs queue
+
+`AIJobs` is a separate table for queued AI work. It tracks job status, retry information, and idempotency so a task can resume without duplicate processing. It is distinct from `AIProposals`: an AIJob represents queued/execution work, while an AIProposal represents the proposed domain changes produced by analysis. An `AIProposal` with status `PENDING` is not the same thing as an AIJob waiting for free quota or execution capacity.
+
+When Gemini quota is exhausted or temporarily unavailable, keep affected jobs queued/pending and resume them when free capacity returns. Preserve completed work and prevent duplicate processing. Never use a paid fallback or automatically incur charges.
 
 AI output is untrusted input. The backend, not the AI model, enforces invariants. The implementation must not retain an obsolete manual-approval gate that conflicts with automatic activation.
 

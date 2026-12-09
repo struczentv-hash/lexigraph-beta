@@ -1,7 +1,7 @@
 # 09 — Technical Architecture
 
 **Status:** APPROVED  
-**Last updated:** 09 December 2026
+**Last updated:** 10 December 2026
 
 This document records the approved technical direction. It is authoritative for implementation unless the user explicitly approves a revision.
 
@@ -51,12 +51,14 @@ The database and backend must enforce this boundary. Frontend filtering alone is
 ## 4. Account model
 
 - Roles: `ADMIN` and `USER`.
-- Admin creates accounts manually; public self-registration is not included.
+- The first `ADMIN` account is created through a controlled CLI/manual bootstrap process.
+- After the first `ADMIN` exists, only an `ADMIN` can create new accounts and assign usernames/passwords; public self-registration is not included.
 - Admin controls usernames; regular Users cannot change them.
 - Users can change their own passwords.
-- Admin can reset passwords.
-- Store only one-way password hashes, never plaintext passwords.
-- Admin cannot view a user's current password.
+- Admin can set/reset passwords but cannot view a user's current password.
+- Password length is 8–128 characters. Spaces are allowed; no mandatory character-composition rules are imposed.
+- Store passwords using Argon2id password hashing, never plaintext.
+- Do not hardcode a default ADMIN username/password; bootstrap credentials are entered through the controlled initial setup process.
 
 ## 5. High-level application structure
 
@@ -117,13 +119,13 @@ Implementation must preserve the approved Guide decisions, including:
 - Similarity and Antonym Bonds connect Sense Nodes.
 - At most one active Meaning Bond exists per unordered pair of Sense Nodes; it is either Similarity or Antonym, never both.
 - Antonym Strength is fixed at 0.
-- Antonym subtype (Gradable, Complementary, or Converse) is internal AI metadata; the UI displays **Anto** only.
+- Antonym subtype (Gradable, Complementary, or Converse) is internal AI metadata. The UI control is labelled **Antonym Filter**; the database property remains `antonymMode`.
 - Cluster hierarchy supports parent-child relationships and must be acyclic.
 - A new Cluster requires at least four suitable Sense Nodes; the threshold does not apply to existing Cluster membership after creation.
 - A Sense Node may belong to multiple Clusters.
 - Calibration examples remain distinct from active Bonds.
 - AI proposals are distinct from active domain records until validated and activated.
-- Preserve user corrections, historical evidence, and decision history.
+- Preserve user corrections, historical evidence, and decision history. ChangeHistory remains when an individual entity or AIProposal is deleted; deleting the owning User deletes all of that User's data, including ChangeHistory.
 - Do not infer relationships transitively.
 - Cluster membership does not automatically create Similarity or Antonym Bonds.
 - Wordform Clusters and Topic Bonds remain rejected.

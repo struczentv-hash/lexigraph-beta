@@ -16,7 +16,7 @@ Its two Meaning Bond types are:
 
 Strength ranges from 0 to 100.
 
-It measures semantic closeness, **not AI confidence**. Confidence must be represented separately and must never automatically modify Strength.
+It measures semantic closeness, **not AI confidence**. Confidence is a separate AI-analysis value, persisted with the `AIProposal` / AI analysis data. It must never be stored on `MeaningBond` or automatically modify Similarity Strength.
 
 ## 3. Seven analytical criteria
 
@@ -35,7 +35,7 @@ These are analytical dimensions, not independent numerical scores or fixed weigh
 
 The agreed conceptual process is:
 
-1. **Sense Alignment:** verify that the exact intended senses have been selected. If information is insufficient, reflect uncertainty in Confidence rather than assigning unjustified Strength.
+1. **Sense Alignment:** verify that the exact intended senses have been selected. If information is insufficient, reflect uncertainty in the separate Confidence value rather than assigning unjustified Strength. Confidence belongs to AI analysis / `AIProposal`, not `MeaningBond`.
 2. **Semantic Analysis:** autonomously analyze the seven criteria.
 3. **Relationship Analysis:** identify the nature of the semantic relationship and avoid confusing similarity with topic association or category membership.
 4. **Strength Estimation:** autonomously estimate a value from 0 to 100.
@@ -53,7 +53,7 @@ The AI is not required to produce a fixed intermediate assessment, evidence, or 
 
 ## 6. Antonym
 
-Antonym is a separate relationship type, not a negative Similarity value. The AI internally classifies antonymy as Gradable, Complementary, or Converse, while the UI displays only **Anto**.
+Antonym is a separate relationship type, not a negative Similarity value. The AI internally classifies antonymy as Gradable, Complementary, or Converse. The UI control is labelled **Antonym Filter**; the subtype is not used as the UI label.
 
 ## 7. No transitivity
 

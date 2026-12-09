@@ -17,12 +17,20 @@ The product-level database decisions are approved and summarized in [10 — Data
 1. Choose concrete PostgreSQL/Prisma types and indexes for JSON payloads, snapshots, directional attributes, and validation errors.
 2. Implement unordered-pair uniqueness for Bonds safely under concurrent requests.
 3. Enforce same-user ownership across all foreign-key relationships, using database constraints and backend validation as appropriate.
-4. Preserve ChangeHistory when referenced entities or AIProposals are deleted; history must not be cascade-deleted.
+4. Implement the approved ChangeHistory retention behavior: preserve history when individual entities or AIProposals are deleted, use the approved nullable AIProposal reference behavior, and delete all history only when its owning User is deleted.
 5. Implement safe recursive Cluster deletion and prevent hierarchy cycles.
 
 ## Technical architecture
 
 **RESOLVED — APPROVED:** The technology stack is approved and documented in [09 — Technical Architecture](09_TECHNICAL_ARCHITECTURE.md).
+
+## Resolved product decisions
+
+The following decisions are approved and are not open questions:
+
+- The first `ADMIN` account is created through a controlled CLI/manual bootstrap process. Thereafter, only an `ADMIN` can create accounts; there is no public self-registration.
+- Password length is 8–128 characters; spaces are allowed; no mandatory character-composition rules are imposed; passwords are hashed with Argon2id. No default ADMIN credentials are hardcoded.
+- Deleting a User deletes all of that User's data, including ChangeHistory. ChangeHistory is retained when an individual entity or AIProposal is deleted.
 
 ## Change management
 
