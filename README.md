@@ -1,9 +1,9 @@
 # LEXIGRAPH — Project Guide
 
-**Version:** 1.1  
-**Date:** 08 December 2026
+**Version:** 1.2  
+**Date:** 09 December 2026
 
-Lexigraph is an English vocabulary knowledge graph. It models lexical items, individual senses, semantic relationships, and semantic clusters.
+Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical items, individual senses, semantic relationships, and semantic clusters. Each regular user owns an isolated personal dataset.
 
 ## Guide index
 
@@ -17,13 +17,14 @@ Lexigraph is an English vocabulary knowledge graph. It models lexical items, ind
 8. [AI operating guide](docs/07_AI_OPERATING_GUIDE.md)
 9. [Open questions](docs/08_OPEN_QUESTIONS.md)
 10. [Technical architecture — APPROVED](docs/09_TECHNICAL_ARCHITECTURE.md)
+11. [Database schema — DECISIONS APPROVED](docs/10_DATABASE_SCHEMA.md)
 
 ## Status conventions
 
 - **DECIDED** — explicitly agreed product behavior.
 - **APPROVED** — architecture or implementation direction explicitly approved by the user.
 - **PROPOSED** — recommendation not yet approved.
-- **OPEN** — unresolved question.
+- **OPEN** — unresolved.
 - **REJECTED** — explicitly ruled out; do not reintroduce without discussion.
 
 ## Core principles
@@ -33,9 +34,10 @@ Lexigraph is an English vocabulary knowledge graph. It models lexical items, ind
 - Treat Bonds as specific typed relationships.
 - Do not confuse semantic similarity with topic association or category membership.
 - Do not infer a relationship transitively.
+- Enforce user-data isolation in the backend and database, not only in the frontend.
 - Preserve user corrections and decision history.
-- Implement within the approved architecture; seek approval before materially changing product semantics, data integrity, security/privacy, cost, maintainability, or user-visible behavior.
+- Do not incur paid service charges without explicit prior user approval.
 
 ## Current technical status
 
-The approved architecture is documented in [09 — Technical Architecture](docs/09_TECHNICAL_ARCHITECTURE.md). The current application foundation is an initial scaffold, not a completed implementation of the Engines, backend, database, or AI workflow.
+The approved stack and database decisions are documented in [09 — Technical Architecture](docs/09_TECHNICAL_ARCHITECTURE.md) and [10 — Database Schema](docs/10_DATABASE_SCHEMA.md). The repository contains an initial domain/application scaffold; it is not yet a complete backend, database integration, AI workflow, or Graph Workspace.

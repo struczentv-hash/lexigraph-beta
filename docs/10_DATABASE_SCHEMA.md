@@ -1,0 +1,250 @@
+# 10 — Database Schema
+
+**Status:** Product-level database decisions APPROVED  
+**Last updated:** 09 December 2026  
+**Implementation status:** Not yet implemented as Prisma schema/migrations.
+
+This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
+
+## 1. Ownership model
+
+**APPROVED:** Lexigraph uses `userId` directly to manage ownership and isolation. There is no `Workspaces` table and no `workspaceId`.
+
+- Every regular User has a separate personal vocabulary graph.
+- Admin can access all users' data.
+- A regular User can access only records belonging to that User.
+- Backend authorization is mandatory; frontend filtering alone is insufficient.
+- Every linked object must belong to the same User. A Bond, Cluster membership, or parent-child Cluster relationship must never cross user boundaries.
+
+Root/owner-scoped records carry `userId`: WordProfiles, Clusters, AIProposals, and ChangeHistory. Dependent records inherit ownership through their parent/entity relationships and must be validated accordingly.
+
+## 2. Approved tables
+
+The approved model contains 10 tables:
+
+1. Users
+2. WordProfiles
+3. SenseNodes
+4. SenseExamples
+5. WordformBonds
+6. MeaningBonds
+7. Clusters
+8. ClusterMemberships
+9. AIProposals
+10. ChangeHistory
+
+### 2.1 Users
+
+| Field | Meaning / rule |
+|---|---|
+| `id` | Primary key |
+| `username` | Unique login name |
+| `passwordHash` | One-way password hash; never plaintext |
+| `role` | `ADMIN` or `USER` |
+| `createdAt` | Creation timestamp |
+| `updatedAt` | Update timestamp |
+
+Account rules:
+- Admin manually creates accounts; there is no public self-registration.
+- Admin controls usernames; regular Users cannot change their usernames.
+- Users may change their own passwords.
+- Admin may reset a password but cannot view the current password.
+- Admin has access to all users' data; regular Users have access only to their own data.
+
+### 2.2 WordProfiles
+
+| Field | Meaning / rule |
+|---|---|
+| `id` | Primary key |
+| `userId` | Owner; FK to Users |
+| `headword` | Lexical item |
+| `lexicalType` | `WORD`, `PHRASE`, or `IDIOM` |
+| `pronunciation` | AmE IPA only; no BrE field |
+| `createdAt` | Creation timestamp |
+| `updatedAt` | Update timestamp |
+
+Unique constraint: `(userId, headword, lexicalType)`.
+
+Phrase and Idiom are valid lexical items and may each have a WordProfile. They cannot have Wordform Bonds.
+
+### 2.3 SenseNodes
+
+Each SenseNode belongs to exactly one WordProfile. Part of speech is stored on each SenseNode because different senses of one headword may have different grammatical functions.
+
+Sense-specific content includes:
+- definition;
+- Vietnamese meaning;
+- part of speech;
+- context;
+- register;
+- connotation;
+- intensity.
+
+A SenseNode may have multiple examples, stored in SenseExamples. SenseNode details are displayed inside the corresponding WordProfile interface.
+
+**Schema detail still to verify:** The complete physical field list and exact field names for SenseNodes must be reconciled with the approved domain specification before Prisma implementation. Do not infer missing columns from the current scaffold.
+
+### 2.4 SenseExamples
+
+| Field | Meaning / rule |
+|---|---|
+| `id` | Primary key |
+| `senseNodeId` | FK to SenseNodes |
+| `sentence` | English example sentence |
+| `translation` | Vietnamese translation; nullable |
+| `createdAt` | Creation timestamp |
+
+One SenseNode may have multiple examples; each example belongs to exactly one SenseNode. There is intentionally no `source` field and no content-based unique constraint.
+
+### 2.5 WordformBonds
+
+| Field | Meaning / rule |
+|---|---|
+| `id` | Primary key |
+| `sourceWordProfileId` | One endpoint; FK to WordProfiles |
+| `targetWordProfileId` | Other endpoint; FK to WordProfiles |
+| `level` | Persisted values: 1, 2, 3, or 4 |
+| `evidence` | Supporting etymological/morphological evidence; required |
+| `createdAt` | Creation timestamp |
+| `updatedAt` | Update timestamp |
+
+The Engine may evaluate Levels 0–4. Level 0 means no qualifying relationship and does **not** create a database record. Only Levels 1–4 are stored.
+
+Unique rule: the unordered pair of WordProfile endpoints is unique; A–B and B–A are the same pair. No self-link. Phrase and Idiom profiles cannot be endpoints.
+
+### 2.6 MeaningBonds
+
+Meaning Bonds connect two SenseNodes. There are two types: Similarity and Antonym.
+
+Approved constraints:
+- No self-link.
+- Endpoint pair is unordered for duplicate detection.
+- At most one active MeaningBond per unordered SenseNode pair.
+- Similarity and Antonym are mutually exclusive for the same pair.
+- Similarity Strength is an integer from 0 to 100 and measures semantic closeness, not confidence.
+- Antonym Strength is fixed at 0.
+- AI determines Antonym subtype (Gradable, Complementary, or Converse); the UI displays only **Anto**.
+- Directional attributes may preserve directional semantic differences and their inverse labels.
+
+**Schema detail still to verify:** Confirm the final physical columns and JSON representation for directional attributes and internal Antonym metadata during Prisma design. Do not treat illustrative field names as a final approved column list.
+
+### 2.7 Clusters
+
+| Field | Meaning / rule |
+|---|---|
+| `id` | Primary key |
+| `userId` | Owner; FK to Users |
+| `name` | Cluster name; names need not be unique |
+| `description` | Description |
+| `parentClusterId` | Nullable self-reference; NULL for a root Cluster |
+| `createdAt` | Creation timestamp |
+| `updatedAt` | Update timestamp |
+
+Clusters support an unlimited parent-child hierarchy. Cycles and cross-user parent-child links are forbidden.
+
+A new Cluster requires at least four suitable SenseNodes. This threshold applies only at creation; an existing Cluster remains valid if membership later falls below four.
+
+### 2.8 ClusterMemberships
+
+| Field | Meaning / rule |
+|---|---|
+| `id` | Primary key |
+| `clusterId` | FK to Clusters |
+| `senseNodeId` | FK to SenseNodes |
+| `createdAt` | Creation timestamp |
+
+A SenseNode may belong to multiple Clusters; a Cluster may contain multiple SenseNodes. Unique constraint: `(clusterId, senseNodeId)`. The Cluster and SenseNode must belong to the same User.
+
+### 2.9 AIProposals
+
+| Field | Meaning / rule |
+|---|---|
+| `id` | Primary key |
+| `userId` | Owner; FK to Users |
+| `type` | Type of proposed change |
+| `payload` | Proposed change data as JSON |
+| `status` | `PENDING`, `VALIDATED`, `ACTIVATED`, or `REJECTED` |
+| `validationErrors` | Validation errors, if any |
+| `createdAt` | Creation timestamp |
+| `updatedAt` | Update timestamp |
+
+AI proposals are validated by the backend. Valid changes are automatically activated; per-proposal manual user approval is not required. Invalid proposals are not activated.
+
+### 2.10 ChangeHistory
+
+| Field | Meaning / rule |
+|---|---|
+| `id` | Primary key |
+| `userId` | Owner of the history record; FK to Users |
+| `entityType` | Type of changed entity |
+| `entityId` | Identifier of the changed entity |
+| `action` | Action performed |
+| `beforeData` | Previous state as JSON |
+| `afterData` | New state as JSON |
+| `reason` | Reason for the change |
+| `aiProposalId` | Optional reference to related AIProposal |
+| `createdAt` | Change timestamp |
+
+ChangeHistory records changes made by AI and by users. History must remain available when the referenced WordProfile, SenseNode, Cluster, or AIProposal is deleted. The implementation must not use cascading deletion that removes history. The exact nullable-FK/snapshot strategy is an implementation detail still to be settled.
+
+ChangeHistory currently provides traceability; Undo/Rollback is not included in the approved scope.
+
+## 3. Foreign-key relationships
+
+| Child table | Field | Parent table |
+|---|---|---|
+| WordProfiles | `userId` | Users |
+| SenseNodes | `wordProfileId` | WordProfiles |
+| SenseExamples | `senseNodeId` | SenseNodes |
+| WordformBonds | `sourceWordProfileId` | WordProfiles |
+| WordformBonds | `targetWordProfileId` | WordProfiles |
+| MeaningBonds | source SenseNode endpoint | SenseNodes |
+| MeaningBonds | target SenseNode endpoint | SenseNodes |
+| Clusters | `userId` | Users |
+| Clusters | `parentClusterId` | Clusters |
+| ClusterMemberships | `clusterId` | Clusters |
+| ClusterMemberships | `senseNodeId` | SenseNodes |
+| AIProposals | `userId` | Users |
+| ChangeHistory | `userId` | Users |
+| ChangeHistory | `aiProposalId` | AIProposals (optional) |
+
+All relationships must preserve same-user ownership. A normal foreign key proves that a referenced row exists; it does not, by itself, prove that both endpoints have the same `userId`. Backend validation and appropriate database-level constraints must enforce this invariant.
+
+## 4. Delete behavior
+
+| Deleted record | Approved behavior |
+|---|---|
+| User | Delete all data owned by that User |
+| WordProfile | Delete its SenseNodes and related WordformBonds |
+| SenseNode | Delete its SenseExamples, related MeaningBonds, and ClusterMemberships |
+| Cluster | Delete its ClusterMemberships and descendant Clusters |
+| AIProposal | Do not delete related ChangeHistory |
+| MeaningBond | Delete only that Bond |
+| WordformBond | Delete only that Bond |
+
+ChangeHistory must be retained when a referenced entity is deleted. Deleting the User is the explicit exception: all data owned by that User, including that User's history, is deleted.
+
+## 5. Unique constraints
+
+| Table | Unique rule |
+|---|---|
+| Users | `username` |
+| WordProfiles | `(userId, headword, lexicalType)` |
+| WordformBonds | Unordered pair of WordProfile endpoints |
+| MeaningBonds | Unordered pair of SenseNode endpoints |
+| ClusterMemberships | `(clusterId, senseNodeId)` |
+| SenseExamples | No content-based uniqueness |
+| Clusters | Names may repeat |
+
+The unordered-pair rules must be enforced safely in the database/application so concurrent requests cannot create reversed duplicates.
+
+## 6. Remaining implementation checks
+
+These do not reopen approved product decisions:
+1. Verify the complete SenseNodes field list against the authoritative domain specification.
+2. Select exact Prisma/PostgreSQL representations for JSON fields and directional metadata.
+3. Implement unordered-pair uniqueness for Bonds.
+4. Enforce same-user ownership across relationships.
+5. Choose a ChangeHistory reference/snapshot strategy that survives entity and proposal deletion.
+6. Implement recursive Cluster deletion safely and prevent hierarchy cycles.
+7. Reconcile existing domain scaffold types/invariants with these approved decisions before database integration.

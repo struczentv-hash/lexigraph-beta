@@ -1,7 +1,7 @@
 # 09 — Technical Architecture
 
 **Status:** APPROVED  
-**Decision:** Initial architecture approved by the user on 08 December 2026.
+**Last updated:** 09 December 2026
 
 This document records the approved technical direction. It is authoritative for implementation unless the user explicitly approves a revision.
 
@@ -17,73 +17,110 @@ The architecture should keep product/domain rules independent from UI rendering 
 
 | Area | Approved choice |
 |---|---|
+| Architecture | Modular Monolith |
 | Frontend | React + TypeScript + Vite |
 | Graph visualization | Cytoscape.js |
 | UI styling | CSS Modules or plain CSS |
-| Backend | TypeScript API |
+| Backend language | TypeScript |
+| Backend framework | NestJS |
+| Backend hosting | Render |
+| ORM | Prisma |
+| Migration tool | Prisma Migrate |
 | Database | PostgreSQL |
-| AI integration | Server-side AI API integration |
-| Version control | GitHub |
+| Database hosting | Neon |
+| Initial AI provider | Google Gemini API |
 | Frontend hosting | Netlify |
+| Version control | GitHub |
 
-The approval does not select a specific backend framework, ORM, database migration tool, AI provider, or backend hosting provider. Those details must not be represented as already decided. Routine reversible choices may be made by engineering judgment; material trade-offs should be proposed.
+The project target is **$0/month within free-tier limits**. Cold starts and free-tier restrictions are accepted. Free tiers and provider policies can change; do not promise unlimited free usage.
 
-## 3. High-level structure
+## 3. Multi-user architecture
 
-The intended application flow is:
+Lexigraph supports multiple accounts, initially for a small group. Each regular User owns a separate personal vocabulary graph.
+
+- There is no Workspaces table.
+- Data ownership is managed directly through `userId`.
+- Root records such as WordProfiles, Clusters, AIProposals, and ChangeHistory carry `userId`.
+- Dependent records inherit ownership through their parent/entity relationships.
+- Backend authorization must verify the authenticated user's ownership for every operation.
+- Admin can access all users' data; regular Users can access only their own data.
+- Every relationship must connect objects owned by the same User.
+
+The database and backend must enforce this boundary. Frontend filtering alone is not security.
+
+## 4. Account model
+
+- Roles: `ADMIN` and `USER`.
+- Admin creates accounts manually; public self-registration is not included.
+- Admin controls usernames; regular Users cannot change them.
+- Users can change their own passwords.
+- Admin can reset passwords.
+- Store only one-way password hashes, never plaintext passwords.
+- Admin cannot view a user's current password.
+
+## 5. High-level application structure
+
+The intended flow is:
 - React + TypeScript frontend;
-- TypeScript backend API;
+- NestJS backend API;
 - core domain engines and server-side AI integration;
-- PostgreSQL persistence.
+- Prisma persistence to PostgreSQL on Neon.
 
-The frontend is responsible for user interaction and graph presentation. The backend owns application workflows, domain validation, persistence, and server-side AI communication.
+The frontend is responsible for user interaction and graph presentation. The backend owns application workflows, domain validation, authorization, persistence, and server-side AI communication.
 
-## 4. Core modules
+## 6. Core modules
 
-The backend application is organized around the following domain capabilities:
+The backend application is organized around:
 - **Wordform Engine** — evaluates Wordform Bonds between Word Profiles.
 - **Similarity Engine** — evaluates Similarity relationships between Sense Nodes.
 - **Antonym Engine** — evaluates Antonym relationships between Sense Nodes.
 - **Cluster Engine** — manages semantic Clusters, membership, and hierarchy.
-- **AI Integration** — sends analysis requests to an AI service and converts results into proposals for application-level validation.
+- **AI Integration** — sends analysis requests to Gemini and converts results into proposals for application-level validation.
 
 These are logical modules within the Modular Monolith, not separate services.
 
-## 5. AI proposal lifecycle
+## 7. AI integration and proposal lifecycle
 
-**APPROVED:** AI must not write arbitrary domain data directly.
+Gemini is the approved initial provider. API keys must remain on the backend and must never be exposed to the frontend.
 
-The required lifecycle is:
-1. AI analyzes a request and produces an AI Proposal.
+AI must not write arbitrary domain data directly. The approved lifecycle is:
+1. AI analyzes a request and produces an AIProposal.
 2. The application validates the proposal against business rules and domain invariants.
-3. Only a valid proposal may proceed through the approved activation process.
-4. Changes and relevant decisions must remain traceable through history.
+3. Valid proposals are automatically activated by the system.
+4. Invalid proposals are not activated.
+5. Changes and decisions remain traceable through ChangeHistory.
 
-AI output is untrusted input. The backend, not the AI model, is responsible for enforcing invariants.
+Approved proposal statuses: `PENDING`, `VALIDATED`, `ACTIVATED`, and `REJECTED`.
 
-## 6. Core domain entities
+The project selected an **Automatic Fallback** strategy at the strategy level, but no backup provider has been approved. Do not invent or configure a backup provider. Ollama was explicitly rejected.
 
-The initial conceptual model includes:
-- **WordProfile**
-- **SenseNode**
-- **MeaningBond**
-- **WordformBond**
-- **Cluster**
-- **AIProposal**
-- **ChangeHistory**
-- **SameWordConnection** — a derived structural connection between Sense Nodes belonging to the same Word Profile, never a semantic Bond.
+## 8. Zero-Cost Protection
 
-## 7. Required domain constraints
+**APPROVED:** No external service may incur charges without explicit prior user approval.
+
+- Never automatically switch to a paid provider, model, plan, or tier.
+- Never automatically upgrade any service.
+- Never intentionally exceed free limits.
+- Never use a paid fallback without explicit approval.
+- If free quota is exhausted or a free service is unavailable, keep affected tasks Pending and resume when free capacity returns.
+- Preserve completed work and prevent duplicate processing when resuming.
+- Any paid usage requires explicit approval first.
+
+## 9. Core domain constraints
 
 Implementation must preserve the approved Guide decisions, including:
 - Each Sense Node belongs to one Word Profile.
+- Each Sense Node has its own part of speech.
+- Word Profiles represent WORD, PHRASE, or IDIOM; pronunciation stores AmE IPA only.
+- Wordform Bonds connect Word Profiles and apply only to single-word items.
+- The Wordform Engine may return Level 0–4, but only Levels 1–4 are persisted as Wordform Bonds.
 - Similarity and Antonym Bonds connect Sense Nodes.
-- Wordform Bonds connect Word Profiles.
 - At most one active Meaning Bond exists per unordered pair of Sense Nodes; it is either Similarity or Antonym, never both.
 - Antonym Strength is fixed at 0.
-- Antonym subtype (Gradable, Complementary, or Converse) is internal AI metadata; the UI displays the relationship as **Anto** only.
+- Antonym subtype (Gradable, Complementary, or Converse) is internal AI metadata; the UI displays **Anto** only.
 - Cluster hierarchy supports parent-child relationships and must be acyclic.
 - A new Cluster requires at least four suitable Sense Nodes; the threshold does not apply to existing Cluster membership after creation.
+- A Sense Node may belong to multiple Clusters.
 - Calibration examples remain distinct from active Bonds.
 - AI proposals are distinct from active domain records until validated and activated.
 - Preserve user corrections, historical evidence, and decision history.
@@ -91,18 +128,22 @@ Implementation must preserve the approved Guide decisions, including:
 - Cluster membership does not automatically create Similarity or Antonym Bonds.
 - Wordform Clusters and Topic Bonds remain rejected.
 
-## 8. Deployment boundary
+## 10. Deployment boundary
 
-The frontend is approved for Netlify hosting. GitHub is the approved version-control platform.
+- Frontend hosting: Netlify.
+- Backend hosting: Render.
+- PostgreSQL hosting: Neon.
+- GitHub is the version-control platform.
 
-The approved architecture does not yet select a backend hosting provider or a managed PostgreSQL provider. Do not assume that the frontend host also hosts the backend or database.
+Use free tiers and their current limits. No paid upgrade or paid usage is permitted without explicit approval.
 
-## 9. Implementation principles
+## 11. Implementation principles
 
 - Keep domain rules in the backend/domain layer, not solely in the frontend or AI prompt.
 - Keep AI-provider integration behind a server-side boundary.
 - Validate all AI-proposed changes before activation.
-- Preserve history and traceability for changes.
+- Enforce authorization and same-user relationship invariants on the backend.
+- Preserve history and traceability for changes, including deletion events.
 - Keep modules cohesive and interfaces explicit.
 - Avoid introducing infrastructure or dependencies without a concrete need.
 - Do not change approved product semantics or architecture silently.

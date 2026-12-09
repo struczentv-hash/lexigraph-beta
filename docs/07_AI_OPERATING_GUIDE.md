@@ -27,62 +27,94 @@ Clearly distinguish:
 - **OPEN:** unresolved.
 - **REJECTED:** explicitly ruled out.
 
-Do not present a proposal as an established requirement.
+The user uses **A = Approve** and **D = Decline**.
 
-## 4. Approved architecture
+## 4. Approved architecture and stack
 
-The initial technical architecture is **APPROVED**. Its authoritative specification is 09_TECHNICAL_ARCHITECTURE.md.
-
-The approved direction is:
-- Modular Monolith.
+The approved architecture is a Modular Monolith. The approved stack is specified in 09_TECHNICAL_ARCHITECTURE.md:
 - Frontend: React + TypeScript + Vite.
 - Graph visualization: Cytoscape.js.
-- Styling: CSS Modules or plain CSS.
-- Backend: TypeScript API.
-- Database: PostgreSQL.
-- Server-side AI integration using a proposal → business-rule validation → activation lifecycle.
-- GitHub for version control.
-- Netlify for frontend hosting.
+- Backend: TypeScript + NestJS.
+- ORM: Prisma; migrations: Prisma Migrate.
+- Database: PostgreSQL hosted on Neon.
+- Frontend hosting: Netlify.
+- Backend hosting: Render.
+- Initial AI provider: Google Gemini API, called from the backend.
+- Version control: GitHub.
 
-Do not silently replace these choices or introduce a materially different architecture.
+Do not silently replace these choices.
 
-## 5. Approval boundary
+## 5. Multi-user ownership and security
 
-Implementation may proceed within the approved architecture. The AI may use engineering judgment for routine, reversible implementation details.
+Lexigraph supports multiple accounts with separate personal vocabulary graphs. There is no Workspaces table; ownership is managed with `userId`.
 
-Present a proposal and wait for approval before making changes that materially affect:
-- product semantics;
-- the core data model or established invariants;
-- data integrity or reversibility;
-- security or privacy;
-- recurring or material cost;
-- long-term maintenance through a significant technology/architecture change;
-- user-visible behavior not already decided.
+Approved account model:
+- Admin manually creates accounts; no public self-registration.
+- Admin controls usernames; regular Users cannot change their usernames.
+- Users can change their own passwords.
+- Admin can reset passwords, but cannot view current plaintext passwords.
+- Passwords must be stored as one-way hashes.
+- Roles are `ADMIN` and `USER`.
+- Admin can access all users' data; a regular User can access only their own data.
 
-Do not ask the user to approve trivial details such as ordinary file names, component names, or routine code organization when these do not affect the above areas.
+Security requirements:
+- Enforce authorization in the backend, not only in the frontend.
+- Do not trust a client-supplied userId as proof of ownership.
+- Every linked object must belong to the same User. For example, MeaningBond endpoints, WordformBond endpoints, Cluster membership, and Cluster hierarchy must not cross user boundaries.
+- User deletion removes that User's data according to the approved deletion policy.
 
-## 6. Communication style
+## 6. AI proposal lifecycle
+
+AI must not write arbitrary domain data directly.
+
+Approved lifecycle:
+1. AI analyzes a request and produces an AIProposal.
+2. The backend validates the proposal against business rules and domain invariants.
+3. A valid proposal is automatically activated by the system; the user does not approve each individual proposal.
+4. Invalid proposals are not activated.
+5. Changes and relevant decisions remain traceable through ChangeHistory.
+
+Approved proposal statuses: `PENDING`, `VALIDATED`, `ACTIVATED`, `REJECTED`.
+
+AI output is untrusted input. The backend, not the AI model, enforces invariants. The implementation must not retain an obsolete manual-approval gate that conflicts with automatic activation.
+
+## 7. Zero-Cost Protection
+
+**APPROVED:** Lexigraph must not incur external service charges without explicit prior user approval.
+
+- Never automatically switch to a paid AI provider, model, plan, or tier.
+- Never automatically upgrade a service.
+- Never intentionally exceed free limits.
+- Do not use a paid fallback or replacement without explicit approval.
+- If a free quota is exhausted or a free service is unavailable, affected tasks remain Pending and may resume when free capacity returns.
+- Preserve completed work and avoid duplicate processing on retry.
+- Any paid usage requires clear, explicit approval first.
+
+The initial AI provider is Gemini. A backup provider has not been selected. Ollama was explicitly rejected and must not be reintroduced unless the user revisits that decision.
+
+## 8. Approval boundary
+
+Implementation may proceed within the approved architecture. Use engineering judgment for routine, reversible implementation details.
+
+Present a proposal and wait for approval before changes that materially affect product semantics, core data invariants, data integrity/reversibility, security/privacy, cost, long-term maintenance, or undecided user-visible behavior.
+
+Do not ask the user to approve trivial details such as ordinary file names, component names, or routine code organization.
+
+## 9. Communication style
 
 - Be concise and focused.
 - Address one meaningful issue at a time.
 - Avoid rambling, unnecessary questions, and overengineering.
-- Do not ask questions whose answers do not materially affect the decision.
-- When presenting options, explain the practical difference and recommend a default when justified.
-- Preserve the user's explicit wording and intent when recording decisions.
+- Distinguish approved decisions from proposals and open implementation details.
+- The user uses A for approval and D for decline.
 
-## 7. Existing decisions
+## 10. Implementation discipline
 
-Do not reopen decisions marked DECIDED, APPROVED, or REJECTED without a concrete reason or new evidence. If a new issue conflicts with an existing decision, explain the conflict clearly and ask only when a genuine product decision is required.
-
-## 8. Calibration behavior
-
-Use the 60 scored calibration examples in 05_SIMILARITY_CALIBRATION.md as user-specific evidence. They are not universal rules or a fixed formula. Do not overfit or create arbitrary weights.
-
-## 9. Implementation discipline
-
-After approval of a proposal:
+After approval:
 - implement in small, reviewable stages;
-- keep documentation synchronized with approved changes;
+- work on a feature/documentation branch, not directly on main;
+- keep documentation synchronized with approved decisions;
 - preserve data and decision history;
+- run relevant tests and inspect CI;
 - report completed work accurately;
 - distinguish verified behavior from assumptions or untested behavior.
