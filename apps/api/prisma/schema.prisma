@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  USER
+}
+enum LexicalType {
+  WORD
+  PHRASE
+  IDIOM
+}
+enum PartOfSpeech {
+  NOUN
+  VERB
+  ADJECTIVE
+  ADVERB
+  PRONOUN
+  DETERMINER
+  PREPOSITION
+  CONJUNCTION
+  INTERJECTION
+}
+enum MeaningBondType {
+  SIMILARITY
+  ANTONYM
+}
+enum AntonymMode {
+  GRADABLE
+  COMPLEMENTARY
+  CONVERSE
+}
+enum ProposalStatus {
+  PENDING
+  VALIDATED
+  ACTIVATED
+  REJECTED
+}
+enum ChangeEntityType {
+  WORD_PROFILE
+  SENSE_NODE
+  SENSE_EXAMPLE
+  MEANING_BOND
+  WORDFORM_BOND
+  CLUSTER
+  CLUSTER_MEMBERSHIP
+}
+enum ChangeAction {
+  CREATED
+  UPDATED
+  DELETED
+  MERGED
+  SPLIT
+  MOVED
+  ACTIVATED
+}
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  username      String         @unique
+  passwordHash  String
+  role          UserRole       @default(USER)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  wordProfiles  WordProfile[]
+  clusters      Cluster[]
+  proposals     AIProposal[]
+  changeHistory ChangeHistory[]
+}
+
+model WordProfile {
+  id             String          @id @default(uuid()) @db.Uuid
+  userId         String          @db.Uuid
+  headword       String
+  lexicalType    LexicalType
+  pronunciation  String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  senses         SenseNode[]
+  wordformA      WordformBond[]  @relation("WordformA")
+  wordformB      WordformBond[]  @relation("WordformB")
+  @@unique([userId, headword, lexicalType])
+  @@unique([id, userId])
+}
+
+model SenseNode {
+  id                    String             @id @default(uuid()) @db.Uuid
+  wordProfileId         String             @db.Uuid
+  partOfSpeech          PartOfSpeech
+  definition            String?            @db.Text
+  vietnameseMeaning     String             @db.Text
+  context               String?            @db.Text
+  register              String?            @db.Text
+  connotation           String?            @db.Text
+  intensity             String?            @db.Text
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+  wordProfile           WordProfile        @relation(fields: [wordProfileId], references: [id], onDelete: Cascade)
+  examples              SenseExample[]
+  meaningA              MeaningBond[]      @relation("MeaningA")
+  meaningB              MeaningBond[]      @relation("MeaningB")
+  memberships           ClusterMembership[]
+  @@unique([id, wordProfileId])
+}
+
+model SenseExample {
+  id          String     @id @default(uuid()) @db.Uuid
+  senseNodeId String     @db.Uuid
+  sentence    String     @db.Text
+  translation String?    @db.Text
+  createdAt   DateTime   @default(now())
+  senseNode   SenseNode  @relation(fields: [senseNodeId], references: [id], onDelete: Cascade)
+}
+
+model WordformBond {
+  id              String       @id @default(uuid()) @db.Uuid
+  wordProfileAId  String       @db.Uuid
+  wordProfileBId  String       @db.Uuid
+  level           Int
+  evidence        String       @db.Text
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  wordProfileA    WordProfile  @relation("WordformA", fields: [wordProfileAId], references: [id], onDelete: Cascade)
+  wordProfileB    WordProfile  @relation("WordformB", fields: [wordProfileBId], references: [id], onDelete: Cascade)
+}
+
+model MeaningBond {
+  id                    String          @id @default(uuid()) @db.Uuid
+  senseNodeAId          String          @db.Uuid
+  senseNodeBId          String          @db.Uuid
+  type                  MeaningBondType
+  strength              Int
+  antonymMode           AntonymMode?
+  directionalAttributes Json?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  senseNodeA            SenseNode       @relation("MeaningA", fields: [senseNodeAId], references: [id], onDelete: Cascade)
+  senseNodeB            SenseNode       @relation("MeaningB", fields: [senseNodeBId], references: [id], onDelete: Cascade)
+}
+
+model Cluster {
+  id              String              @id @default(uuid()) @db.Uuid
+  userId          String              @db.Uuid
+  name            String
+  description     String?             @db.Text
+  parentClusterId String?             @db.Uuid
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent          Cluster?            @relation("ClusterTree", fields: [parentClusterId, userId], references: [id, userId], onDelete: Cascade)
+  children        Cluster[]           @relation("ClusterTree")
+  memberships     ClusterMembership[]
+  @@unique([id, userId])
+}
+
+model ClusterMembership {
+  id          String      @id @default(uuid()) @db.Uuid
+  clusterId   String      @db.Uuid
+  senseNodeId String      @db.Uuid
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  cluster     Cluster     @relation(fields: [clusterId], references: [id], onDelete: Cascade)
+  senseNode   SenseNode   @relation(fields: [senseNodeId], references: [id], onDelete: Cascade)
+  @@unique([clusterId, senseNodeId])
+}
+
+model AIProposal {
+  id               String         @id @default(uuid()) @db.Uuid
+  userId           String         @db.Uuid
+  type             String
+  payload          Json
+  status           ProposalStatus @default(PENDING)
+  validationErrors Json?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  changeHistory    ChangeHistory[]
+}
+
+model ChangeHistory {
+  id           String          @id @default(uuid()) @db.Uuid
+  userId       String          @db.Uuid
+  entityType   ChangeEntityType
+  entityId     String          @db.Uuid
+  action       ChangeAction
+  beforeData   Json?
+  afterData    Json?
+  reason       String?         @db.Text
+  aiProposalId String?         @db.Uuid
+  createdAt    DateTime        @default(now())
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  aiProposal   AIProposal?     @relation(fields: [aiProposalId], references: [id], onDelete: SetNull)
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+}

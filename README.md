@@ -5,6 +5,11 @@
 
 Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical items, individual senses, semantic relationships, and semantic clusters. Each regular user owns an isolated personal dataset.
 
+## Development requirements
+
+- Node.js 22.12.0 or newer.
+- npm (included with Node.js).
+
 ## Guide index
 
 1. [Project overview](docs/00_PROJECT_OVERVIEW.md)
@@ -40,4 +45,4 @@ Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical 
 
 ## Current technical status
 
-The approved stack and database decisions are documented in [09 — Technical Architecture](docs/09_TECHNICAL_ARCHITECTURE.md) and [10 — Database Schema](docs/10_DATABASE_SCHEMA.md). The repository contains an initial domain/application scaffold; it is not yet a complete backend, database integration, AI workflow, or Graph Workspace.
+The approved stack and database decisions are documented in [09 — Technical Architecture](docs/09_TECHNICAL_ARCHITECTURE.md) and [10 — Database Schema](docs/10_DATABASE_SCHEMA.md). The repository contains the frontend import prototype, the domain foundation, and an initial NestJS API/Prisma schema scaffold under `apps/api`. Database migrations, Prisma Client integration, authentication, persistent import APIs, AI workflows, and the Graph Workspace are still pending.

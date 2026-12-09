@@ -2,7 +2,7 @@
 
 **Status:** Product-level database decisions APPROVED  
 **Last updated:** 09 December 2026  
-**Implementation status:** Not yet implemented as Prisma schema/migrations.
+**Implementation status:** Initial Prisma schema scaffold added under `apps/api/prisma/schema.prisma`; Prisma schema validation passes in CI. Database-level constraints/migrations and persistence integration remain pending.
 
 This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
 

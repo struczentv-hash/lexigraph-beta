@@ -1,0 +1,1 @@
+Prisma schema is defined in ../../prisma/schema.prisma. The Prisma Client service/module and first migration are planned for a subsequent P4 increment. Database-level constraints that cannot be expressed in the Prisma schema will be added with the migration.
