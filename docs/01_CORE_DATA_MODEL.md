@@ -29,7 +29,7 @@ A Sense Node represents one distinct meaning of a lexical item and belongs to ex
 | `id` | UUID | Yes | Primary identifier |
 | `wordProfileId` | UUID | Yes | References its parent WordProfile |
 | `partOfSpeech` | Enum | Yes | POS for this specific sense |
-| `definition` | Text | Yes | English definition |
+| `definition` | Text | No (nullable) | Optional English definition; absence does not block SenseNode creation |
 | `vietnameseMeaning` | Text | Yes | Vietnamese meaning |
 | `context` | Text | No (nullable) | Usage context |
 | `register` | Text | No (nullable) | Register/style information |
@@ -39,6 +39,7 @@ A Sense Node represents one distinct meaning of a lexical item and belongs to ex
 | `updatedAt` | Timestamp | Yes | Last update time |
 
 Additional approved rules:
+- The English `definition` is optional/nullable. Its absence does not block SenseNode creation; `partOfSpeech` and `vietnameseMeaning` remain required.
 - Part of speech is stored on each Sense Node. One headword can have senses with different grammatical functions.
 - `context`, `register`, `connotation`, and `intensity` are nullable.
 - `intensity` is free-form text, not a fixed numeric scale or a predefined set of labels.
