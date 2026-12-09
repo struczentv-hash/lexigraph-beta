@@ -53,7 +53,7 @@ The AI is not required to produce a fixed intermediate assessment, evidence, or 
 
 ## 6. Antonym
 
-Antonym is a separate relationship type, not a negative Similarity value. The AI internally classifies antonymy as Gradable, Complementary, or Converse, while the UI displays only **Anto**.
+Antonym is a separate relationship type, not a negative Similarity value. The AI internally classifies antonymy as Gradable, Complementary, or Converse. The UI control is labelled **Antonym Filter**; the subtype is not used as the UI label.
 
 ## 7. No transitivity
 
