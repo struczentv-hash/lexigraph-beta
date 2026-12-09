@@ -55,3 +55,13 @@ jobs:
       - name: Backend production build
         run: npm run api:build
 
+      - name: Commit regenerated lockfile to the development branch
+        if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        run: |
+          if [ -n "$(git status --porcelain -- package-lock.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore: update npm lockfile"
+            git push
+          fi
