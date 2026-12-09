@@ -1,7 +1,7 @@
 # The Ongoing
 
 Documented by: The Grand Prophet  
-Updated at (Time+Date): 2026-12-10 06:37:45 +07:00 ; Vers: 1.2.5.4
+Updated at (Time+Date): 2026-12-10 06:38:12 +07:00 ; Vers: 1.2.5.4
 
 > This file is the persistent planning and change-history record for Lexigraph. Keep it in the repository; do not delete it after a commit. Update it for every new version while preserving all previous entries.
 
@@ -123,12 +123,12 @@ Record every released/committed version and every child version here. For each e
 ### Version 1.2.5.4
 
 - **Date:** 2026-12-10
-- **Commits:** `73b46e2`, `e356357`, `9619ca9`, `f4e74d6`, `ac72606`, `1774435`
+- **Commits:** `73b46e2`, `e356357`, `9619ca9`, `f4e74d6`, `ac72606`, `1774435`, `e49ea64`
 - **Changes:**
   - Documented controlled first-ADMIN CLI/manual bootstrap and ADMIN-only account creation; public self-registration remains excluded.
   - Recorded approved password rules: 8–128 characters, spaces allowed, no mandatory character-composition rules, Argon2id hashing, and no hardcoded default ADMIN credentials.
   - Clarified that deleting a User deletes all of that User's data, including ChangeHistory, while history remains when individual entities or AIProposals are deleted.
-  - Added the resolved account/deletion decisions to the resolved section of the Open Questions guide.
+  - Added the resolved account/deletion decisions to the resolved section of the Open Questions guide, and clarified that ChangeHistory retention is an approved policy with implementation work still pending.
   - Corrected remaining architecture and Meaning Engine references to use the approved **Antonym Filter** UI label.
 - **Verification:** Re-fetched edited documents and checked account policy, deletion behavior, and Antonym Filter terminology.
 - **Status:** Completed on the working branch; included in open PR #11, not yet merged.
