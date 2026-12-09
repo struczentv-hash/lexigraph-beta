@@ -40,4 +40,4 @@ Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical 
 
 ## Current technical status
 
-The approved stack and database decisions are documented in [09 — Technical Architecture](docs/09_TECHNICAL_ARCHITECTURE.md) and [10 — Database Schema](docs/10_DATABASE_SCHEMA.md). The repository contains an initial domain/application scaffold; it is not yet a complete backend, database integration, AI workflow, or Graph Workspace.
+The approved stack and database decisions are documented in [09 — Technical Architecture](docs/09_TECHNICAL_ARCHITECTURE.md) and [10 — Database Schema](docs/10_DATABASE_SCHEMA.md). The repository contains the frontend import prototype, the domain foundation, and an initial NestJS API/Prisma schema scaffold under `apps/api`. Database migrations, Prisma Client integration, authentication, persistent import APIs, AI workflows, and the Graph Workspace are still pending.
