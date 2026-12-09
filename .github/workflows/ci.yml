@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   quality:
-    name: Frontend tests, TypeScript and production build
+    name: Frontend and backend quality checks
     runs-on: ubuntu-latest
 
     steps:
