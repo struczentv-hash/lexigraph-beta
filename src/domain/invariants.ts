@@ -15,19 +15,18 @@ export function validateMeaningBond(
   activeBonds: MeaningBond[],
   senses?: SenseNode[],
 ): ValidationResult {
-  if (bond.sourceSenseId === bond.targetSenseId) return invalid("A Sense Node cannot be bonded to itself.");
+  if (bond.senseNodeAId === bond.senseNodeBId) return invalid("A Sense Node cannot be bonded to itself.");
   if (senses) {
-    const source = senses.find(s => s.id === bond.sourceSenseId);
-    const target = senses.find(s => s.id === bond.targetSenseId);
+    const source = senses.find(s => s.id === bond.senseNodeAId);
+    const target = senses.find(s => s.id === bond.senseNodeBId);
     if (!source || !target) return invalid("Both endpoints must reference existing Sense Nodes.");
     if (source.userId !== target.userId) return invalid("Meaning Bond endpoints must belong to the same User.");
   }
   if (!Number.isInteger(bond.strength) || bond.strength < 0 || bond.strength > 100) return invalid("Meaning Bond strength must be an integer from 0 to 100.");
-  if (bond.type === "antonym" && bond.strength !== 0) return invalid("Antonym Strength is fixed at 0.");
-  if (bond.type === "similarity" && bond.antonymMode !== undefined) return invalid("Antonym classification metadata is only valid on Antonym Bonds.");
-  if (bond.type === "antonym" && bond.antonymMode === undefined) return invalid("Antonym Bonds require an internal antonym classification.");
-  if (bond.confidence !== undefined && (!Number.isFinite(bond.confidence) || bond.confidence < 0 || bond.confidence > 100)) return invalid("Confidence must be between 0 and 100.");
-  if (activeBonds.some(item => unorderedPairKey(item.sourceSenseId, item.targetSenseId) === unorderedPairKey(bond.sourceSenseId, bond.targetSenseId))) return invalid("Only one active Meaning Bond may exist for an unordered Sense Node pair.");
+  if (bond.type === "ANTONYM" && bond.strength !== 0) return invalid("Antonym Strength is fixed at 0.");
+  if (bond.type === "SIMILARITY" && bond.antonymMode !== null) return invalid("Antonym classification metadata is only valid on Antonym Bonds.");
+  if (bond.type === "ANTONYM" && bond.antonymMode === null) return invalid("Antonym Bonds require an internal antonym classification.");
+  if (activeBonds.some(item => unorderedPairKey(item.senseNodeAId, item.senseNodeBId) === unorderedPairKey(bond.senseNodeAId, bond.senseNodeBId))) return invalid("Only one active Meaning Bond may exist for an unordered Sense Node pair.");
   return { valid: true };
 }
 
@@ -36,13 +35,13 @@ export function validateWordformBond(
   profiles?: WordProfile[],
   activeBonds: WordformBond[] = [],
 ): ValidationResult {
-  if (bond.sourceWordProfileId === bond.targetWordProfileId) return invalid("A Word Profile cannot be bonded to itself.");
+  if (bond.wordProfileAId === bond.wordProfileBId) return invalid("A Word Profile cannot be bonded to itself.");
   if (![1, 2, 3, 4].includes(bond.level)) return invalid("Wordform Bond level must be between 1 and 4.");
   if (!bond.evidence.trim()) return invalid("A Wordform Bond requires supporting etymological or morphological evidence.");
-  if (activeBonds.some(item => unorderedPairKey(item.sourceWordProfileId, item.targetWordProfileId) === unorderedPairKey(bond.sourceWordProfileId, bond.targetWordProfileId))) return invalid("Only one Wordform Bond may exist for an unordered Word Profile pair.");
+  if (activeBonds.some(item => unorderedPairKey(item.wordProfileAId, item.wordProfileBId) === unorderedPairKey(bond.wordProfileAId, bond.wordProfileBId))) return invalid("Only one Wordform Bond may exist for an unordered Word Profile pair.");
   if (profiles) {
-    const source = profiles.find(p => p.id === bond.sourceWordProfileId);
-    const target = profiles.find(p => p.id === bond.targetWordProfileId);
+    const source = profiles.find(p => p.id === bond.wordProfileAId);
+    const target = profiles.find(p => p.id === bond.wordProfileBId);
     if (!source || !target) return invalid("Both endpoints must reference existing Word Profiles.");
     if (source.userId !== target.userId) return invalid("Wordform Bond endpoints must belong to the same User.");
     if (source.lexicalType !== "WORD" || target.lexicalType !== "WORD") return invalid("Wordform Bonds apply only to single-word Word Profiles.");
@@ -97,8 +96,15 @@ export function validateClusterMembership(membership: ClusterMembership, cluster
 }
 
 /** Only backend-validated proposals can activate; no manual approval gate exists. */
+function hasValidationErrors(errors: unknown | null): boolean {
+  if (errors === null) return false;
+  if (Array.isArray(errors)) return errors.length > 0;
+  // Any non-null JSON value other than an empty array is treated conservatively as an error.
+  return true;
+}
+
 export function validateProposalForActivation(proposal: AIProposal): ValidationResult {
   if (proposal.status !== "VALIDATED") return invalid("A proposal must pass backend validation before activation.");
-  if (proposal.validationErrors.length > 0) return invalid("A proposal with validation errors cannot be activated.");
+  if (hasValidationErrors(proposal.validationErrors)) return invalid("A proposal with validation errors cannot be activated.");
   return { valid: true };
 }
