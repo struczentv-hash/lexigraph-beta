@@ -17,7 +17,7 @@ The product-level database decisions are approved and summarized in [10 — Data
 1. Choose concrete PostgreSQL/Prisma types and indexes for JSON payloads, snapshots, directional attributes, and validation errors.
 2. Implement unordered-pair uniqueness for Bonds safely under concurrent requests.
 3. Enforce same-user ownership across all foreign-key relationships, using database constraints and backend validation as appropriate.
-4. Preserve ChangeHistory when referenced entities or AIProposals are deleted; history must not be cascade-deleted.
+4. Implement the approved ChangeHistory retention behavior: preserve history when individual entities or AIProposals are deleted, use the approved nullable AIProposal reference behavior, and delete all history only when its owning User is deleted.
 5. Implement safe recursive Cluster deletion and prevent hierarchy cycles.
 
 ## Technical architecture
