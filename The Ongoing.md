@@ -1,13 +1,15 @@
 # The Ongoing
 
 Documented by: The Grand Prophet  
-Updated at (Time+Date): 2026-12-10 06:34:21 +07:00 ; Vers: 1.2.5.1
+Updated at (Time+Date): 2026-12-10 06:35:14 +07:00 ; Vers: 1.2.5.2
 
 > This file is the persistent planning and change-history record for Lexigraph. Keep it in the repository; do not delete it after a commit. Update it for every new version while preserving all previous entries.
 
-## Current Commit — Version 1.2.5
+## Current Commit — Version 1.2.5.2
 
-**Scope restriction: documentation only.**
+**Parent version:** 1.2.5  
+**Scope restriction:** documentation only.  
+**Current child-version focus:** synchronize core domain documentation.
 
 Version 1.2.5 may update Markdown guides and other documentation files only. It must not modify application source code, Prisma schema files, dependencies, lockfiles, CI workflows, or application configuration.
 
@@ -17,7 +19,7 @@ The work may be divided into child versions (for example, 1.2.5.1). Child versio
 
 #### 1.2.5.1 — Establish the ongoing record
 
-**Status:** In progress
+**Status:** Committed; PR #11 is open and awaiting review
 
 - Create and retain this `The Ongoing.md` file.
 - Establish the versioning, planning, incomplete-work, and Changed History conventions.
@@ -26,7 +28,7 @@ The work may be divided into child versions (for example, 1.2.5.1). Child versio
 
 #### 1.2.5.2 — Synchronize core domain documentation
 
-**Status:** Planned
+**Status:** In progress
 
 Review and update the relevant documentation, including (where applicable):
 
@@ -89,8 +91,9 @@ Record every released/committed version and every child version here. For each e
 ### Version 1.2.5.1
 
 - **Date:** 2026-12-10
+- **Commit:** `f50140a` — [PR #11](https://github.com/struczentv-hash/lexigraph-beta/pull/11)
 - **Changes:** Established this persistent planning document; recorded the documentation-only boundary for 1.2.5; defined child-version planning; added Upcoming Commits, Incomplete / Deferred Tasks, and Changed History.
-- **Status:** In progress — this entry records the planning/documentation setup only. The remaining 1.2.5 documentation synchronization is not complete.
+- **Status:** Committed; PR #11 is open and has not been merged.
 
 ### Pre-1.2.5 repository history
 
