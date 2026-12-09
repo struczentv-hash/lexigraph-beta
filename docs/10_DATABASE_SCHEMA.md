@@ -71,14 +71,14 @@ Phrase and Idiom are valid lexical items and may each have a WordProfile. They c
 
 Each SenseNode belongs to exactly one WordProfile. The `partOfSpeech` enum is `NOUN`, `VERB`, `ADJECTIVE`, `ADVERB`, `PRONOUN`, `DETERMINER`, `PREPOSITION`, `CONJUNCTION`, or `INTERJECTION`. Auxiliary verbs are classified as `VERB`; articles are classified as `DETERMINER`.
 
-**APPROVED — SenseNode fields:**
+**UPDATED — SenseNode fields (definition optional):**
 
 | Field | Type | Required? | Rule |
 |---|---|---|---|
 | `id` | UUID | Yes | Primary key |
 | `wordProfileId` | UUID | Yes | FK to WordProfiles |
 | `partOfSpeech` | Enum | Yes | POS for this specific sense |
-| `definition` | Text | Yes | English definition |
+| `definition` | Text | No (nullable) | Optional English definition |
 | `vietnameseMeaning` | Text | Yes | Vietnamese meaning |
 | `context` | Text | No (nullable) | Usage context |
 | `register` | Text | No (nullable) | Register/style information |
