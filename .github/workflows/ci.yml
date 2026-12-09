@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   quality:
-    name: Domain tests, TypeScript and production build
+    name: Frontend tests, TypeScript and production build
     runs-on: ubuntu-latest
 
     steps:
@@ -34,18 +34,29 @@ jobs:
       - name: Domain unit tests
         run: npm test
 
-      - name: TypeScript check
+      - name: Frontend TypeScript check
         run: npm run typecheck
 
-      - name: Production build
+      - name: Frontend production build
         run: npm run build
+
+      - name: Backend TypeScript check
+        run: npm run api:typecheck
+
+      - name: Validate Prisma schema
+        run: npm run api:prisma:validate
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/lexigraph?schema=public
+
+      - name: Backend production build
+        run: npm run api:build
 
       - name: Commit an updated lockfile to the development branch
         if: github.event_name == 'push' && github.ref != 'refs/heads/main'
         run: |
           if [ -n "$(git status --porcelain -- package-lock.json)" ]; then
             git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git config user.email "41898282+users.noreply.github.com"
             git add package-lock.json
             git commit -m "chore: update npm lockfile"
             git push
