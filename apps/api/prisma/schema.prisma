@@ -7,14 +7,14 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum UserRole { ADMIN USER }
-enum LexicalType { WORD PHRASE IDIOM }
-enum PartOfSpeech { NOUN VERB ADJECTIVE ADVERB PRONOUN DETERMINER PREPOSITION CONJUNCTION INTERJECTION }
-enum MeaningBondType { SIMILARITY ANTONYM }
-enum AntonymMode { GRADABLE COMPLEMENTARY CONVERSE }
-enum ProposalStatus { PENDING VALIDATED ACTIVATED REJECTED }
-enum ChangeEntityType { WORD_PROFILE SENSE_NODE SENSE_EXAMPLE MEANING_BOND WORDFORM_BOND CLUSTER CLUSTER_MEMBERSHIP }
-enum ChangeAction { CREATED UPDATED DELETED MERGED SPLIT MOVED ACTIVATED }
+enum UserRole {\n  ADMIN\n  USER\n}
+enum LexicalType {\n  WORD\n  PHRASE\n  IDIOM\n}
+enum PartOfSpeech {\n  NOUN\n  VERB\n  ADJECTIVE\n  ADVERB\n  PRONOUN\n  DETERMINER\n  PREPOSITION\n  CONJUNCTION\n  INTERJECTION\n}
+enum MeaningBondType {\n  SIMILARITY\n  ANTONYM\n}
+enum AntonymMode {\n  GRADABLE\n  COMPLEMENTARY\n  CONVERSE\n}
+enum ProposalStatus {\n  PENDING\n  VALIDATED\n  ACTIVATED\n  REJECTED\n}
+enum ChangeEntityType {\n  WORD_PROFILE\n  SENSE_NODE\n  SENSE_EXAMPLE\n  MEANING_BOND\n  WORDFORM_BOND\n  CLUSTER\n  CLUSTER_MEMBERSHIP\n}
+enum ChangeAction {\n  CREATED\n  UPDATED\n  DELETED\n  MERGED\n  SPLIT\n  MOVED\n  ACTIVATED\n}
 
 model User {
   id            String         @id @default(uuid()) @db.Uuid
