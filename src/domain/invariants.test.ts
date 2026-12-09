@@ -7,15 +7,15 @@ import {
 import type { AIProposal, Cluster, MeaningBond, SenseNode, WordProfile } from "./types";
 
 const sense = (id: string, wordProfileId = "word-1", userId = "user-1"): SenseNode => ({
-  id, wordProfileId, userId, partOfSpeech: "noun", definition: "definition",
+  id, wordProfileId, userId, partOfSpeech: "NOUN", definition: "definition",
   vietnameseMeaning: "nghĩa", createdAt: "", updatedAt: "",
 });
 const cluster = (id: string, parentClusterId: string | null = null, userId = "user-1"): Cluster => ({
   id, name: id, userId, parentClusterId, createdAt: "", updatedAt: "",
 });
-const bond = (sourceSenseId: string, targetSenseId: string, type: "similarity" | "antonym" = "similarity", strength = 60): MeaningBond => ({
-  id: "bond", sourceSenseId, targetSenseId, type, strength,
-  ...(type === "antonym" ? { antonymMode: "gradable" as const } : {}),
+const bond = (senseNodeAId: string, senseNodeBId: string, type: "SIMILARITY" | "ANTONYM" = "SIMILARITY", strength = 60): MeaningBond => ({
+  id: "bond", senseNodeAId, senseNodeBId, type, strength,
+  ...(type === "ANTONYM" ? { antonymMode: "GRADABLE" as const } : {}),
   createdAt: "", updatedAt: "",
 });
 
@@ -25,14 +25,14 @@ describe("Meaning Bond invariants", () => {
     expect(validateMeaningBond(bond("b", "a"), [bond("a", "b")])).toMatchObject({ valid: false });
   });
   it("fixes Antonym Strength at zero and requires an internal type", () => {
-    expect(validateMeaningBond(bond("a", "b", "antonym", 1), [])).toMatchObject({ valid: false });
-    expect(validateMeaningBond(bond("a", "b", "antonym", 0), [])).toEqual({ valid: true });
-    expect(validateMeaningBond({ ...bond("a", "b", "antonym", 0), antonymMode: undefined }, [])).toMatchObject({ valid: false });
+    expect(validateMeaningBond(bond("a", "b", "ANTONYM", 1), [])).toMatchObject({ valid: false });
+    expect(validateMeaningBond(bond("a", "b", "ANTONYM", 0), [])).toEqual({ valid: true });
+    expect(validateMeaningBond({ ...bond("a", "b", "ANTONYM", 0), antonymMode: null }, [])).toMatchObject({ valid: false });
   });
   it("checks endpoints, ownership and numeric ranges", () => {
     expect(validateMeaningBond(bond("a", "b"), [], [sense("a")])).toMatchObject({ valid: false });
     expect(validateMeaningBond(bond("a", "b"), [], [sense("a"), sense("b", "w2", "user-2")])).toMatchObject({ valid: false });
-    expect(validateMeaningBond(bond("a", "b", "similarity", 101), [])).toMatchObject({ valid: false });
+    expect(validateMeaningBond(bond("a", "b", "SIMILARITY", 101), [])).toMatchObject({ valid: false });
   });
 });
 
@@ -43,8 +43,8 @@ describe("Wordform and Same Word invariants", () => {
     { id: "w3", userId: "user-1", headword: "take off", lexicalType: "PHRASE", createdAt: "", updatedAt: "" },
     { id: "w4", userId: "user-2", headword: "actor", lexicalType: "WORD", createdAt: "", updatedAt: "" },
   ];
-  const wordform = (sourceWordProfileId: string, targetWordProfileId: string) => ({
-    id: "wf", sourceWordProfileId, targetWordProfileId, level: 3 as const,
+  const wordform = (wordProfileAId: string, wordProfileBId: string) => ({
+    id: "wf", wordProfileAId, wordProfileBId, level: 3 as const,
     evidence: "verified derivation", createdAt: "", updatedAt: "",
   });
   it("requires evidence and only allows same-user single-word profiles", () => {
@@ -57,8 +57,8 @@ describe("Wordform and Same Word invariants", () => {
     expect(validateWordformBond(wordform("w2", "w1"), profiles, [wordform("w1", "w2")])).toMatchObject({ valid: false });
   });
   it("allows Same Word Connection only within one shared Word Profile", () => {
-    expect(validateSameWordConnection({ sourceSenseId: "s1", targetSenseId: "s2", wordProfileId: "word-1" }, [sense("s1"), sense("s2")])).toEqual({ valid: true });
-    expect(validateSameWordConnection({ sourceSenseId: "s1", targetSenseId: "s3", wordProfileId: "word-1" }, [sense("s1"), sense("s3", "word-2")])).toMatchObject({ valid: false });
+    expect(validateSameWordConnection({ senseNodeAId: "s1", senseNodeBId: "s2", wordProfileId: "word-1" }, [sense("s1"), sense("s2")])).toEqual({ valid: true });
+    expect(validateSameWordConnection({ senseNodeAId: "s1", senseNodeBId: "s3", wordProfileId: "word-1" }, [sense("s1"), sense("s3", "word-2")])).toMatchObject({ valid: false });
   });
 });
 
@@ -78,7 +78,7 @@ describe("Cluster invariants", () => {
     expect(validateClusterHierarchy(cluster("b", "a"), existing)).toMatchObject({ valid: false });
   });
   it("validates membership ownership and duplicates without a four-member threshold", () => {
-    const membership = { clusterId: "c1", senseNodeId: "s1" };
+    const membership = { id: "m1", clusterId: "c1", senseNodeId: "s1", createdAt: "", updatedAt: "" };
     expect(validateClusterMembership(membership, [cluster("c1")], [sense("s1")], [])).toEqual({ valid: true });
     expect(validateClusterMembership(membership, [cluster("c1")], [sense("s1", "w", "user-2")], [])).toMatchObject({ valid: false });
     expect(validateClusterMembership(membership, [cluster("c1")], [sense("s1")], [membership])).toMatchObject({ valid: false });
@@ -88,7 +88,7 @@ describe("Cluster invariants", () => {
 describe("AI Proposal activation", () => {
   const proposal: AIProposal = {
     id: "p1", userId: "user-1", type: "create_bond", payload: {},
-    status: "VALIDATED", validationErrors: [], createdAt: "", updatedAt: "",
+    status: "VALIDATED", validationErrors: null, createdAt: "", updatedAt: "",
   };
   it("activates only backend-validated proposals with no errors, without manual approval", () => {
     expect(validateProposalForActivation(proposal)).toEqual({ valid: true });
