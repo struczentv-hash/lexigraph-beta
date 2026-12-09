@@ -39,8 +39,8 @@ export default function App() {
   function handleImport(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const cleanHeadword = headword.trim();
-    if (!cleanHeadword || !definition.trim() || !vietnameseMeaning.trim()) {
-      setError("Please enter the lexical item, its definition, and Vietnamese meaning.");
+    if (!cleanHeadword || !vietnameseMeaning.trim()) {
+      setError("Please enter the lexical item and Vietnamese meaning.");
       return;
     }
     if (lexicalType === "WORD" && /\s/.test(cleanHeadword)) {
@@ -72,7 +72,7 @@ export default function App() {
       wordProfileId: profile.id,
       userId: DEMO_USER_ID,
       partOfSpeech,
-      definition: definition.trim(),
+      ...(definition.trim() ? { definition: definition.trim() } : {}),
       vietnameseMeaning: vietnameseMeaning.trim(),
       ...(context.trim() ? { context: context.trim() } : {}),
       ...(register.trim() ? { register: register.trim() } : {}),
@@ -176,7 +176,7 @@ export default function App() {
                 </select>
               </label>
               <label className="field field-wide">
-                <span>English definition <b>*</b></span>
+                <span>English definition <small>optional</small></span>
                 <textarea value={definition} onChange={(e) => setDefinition(e.target.value)} rows={2} placeholder="To leave someone or something behind..." />
               </label>
               <label className="field field-wide">
@@ -245,7 +245,7 @@ export default function App() {
                           <span>Sense {index + 1}</span>
                           <span>{sense.partOfSpeech}</span>
                         </div>
-                        <p className="sense-definition">{sense.definition}</p>
+                        {sense.definition && <p className="sense-definition">{sense.definition}</p>}
                         <p className="sense-translation">{sense.vietnameseMeaning}</p>
                         {examples.length > 0 && (
                           <ul className="example-list">
