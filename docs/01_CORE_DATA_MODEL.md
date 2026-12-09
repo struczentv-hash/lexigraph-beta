@@ -2,7 +2,7 @@
 
 ## 1. Word Profile
 
-A Word Profile represents one lexical item. Its lexical type is one of:
+A Word Profile represents one supported lexical item. Its lexical type is one of:
 - `WORD`
 - `PHRASE`
 - `IDIOM`
@@ -46,6 +46,12 @@ Additional approved rules:
 - A Sense Node may have multiple examples. Examples are stored in the separate `SenseExamples` table.
 - Sense Node information is displayed within its parent Word Profile interface, while each Sense Node remains a distinct data record.
 - Polysemous words use separate Sense Nodes when meanings are genuinely distinct; minor contextual or register nuances do not automatically require separate nodes.
+
+The supported import types are strictly `WORD`, `PHRASE`, and `IDIOM`. Grammar structures are not supported lexical items; if submitted for import, the backend must reject them rather than create a Word Profile or Sense Node.
+
+Approved English Part-of-Speech enum values for each Sense Node:
+`NOUN`, `VERB`, `ADJECTIVE`, `ADVERB`, `PRONOUN`, `DETERMINER`, `PREPOSITION`, `CONJUNCTION`, `INTERJECTION`.
+Auxiliary verbs are classified as `VERB`; articles are classified as `DETERMINER`.
 
 ## 3. Relationship ownership
 
