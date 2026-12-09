@@ -7,7 +7,7 @@ A Bond is a specific, typed relationship between two compatible entities. It mus
 ## 2. Bond families
 
 ### Wordform Bond
-Connects two Word Profiles when their lexical forms have a valid morphological or etymological relationship. See the Wordform Engine guide.
+Connects two Word Profiles when their lexical forms have a valid morphological or etymological relationship. It applies only to single-word items; Phrase and Idiom profiles cannot have Wordform Bonds. See the Wordform Engine guide.
 
 ### Similarity Bond
 Connects two Sense Nodes whose meanings are semantically close.
@@ -17,16 +17,16 @@ Connects two Sense Nodes whose meanings are antonymous.
 
 ## 3. Directionality
 
-Some relationships have directional subattributes. Direction must be explicit.
+Meaning Bonds may have directional subattributes. Direction must be explicit.
 
-Examples of directional distinctions include:
+Examples include:
 - more specific / more general;
 - stronger / weaker;
 - more formal / less formal.
 
 When direction is reversed, use the corresponding inverse label. Do not treat a directional relationship as symmetric when it is not.
 
-The domain model stores directional labels together with their inverse labels, while retaining the explicit source and target Sense Node IDs on the Meaning Bond. This preserves direction without imposing an unapproved fixed taxonomy of directional attributes.
+Wordform Bond endpoints are treated as an unordered pair for duplicate detection. The stored source/target endpoint names do not, by themselves, assert a derivational direction.
 
 ## 4. No transitive inference
 
@@ -37,30 +37,28 @@ If A is related to B, and B is related to C, the system must not infer that A is
 For any unordered pair of Sense Nodes:
 - at most one active Meaning Bond may exist;
 - the active Bond is either Similarity or Antonym, never both;
-- at most one active Similarity Bond may exist;
-- at most one active Antonym Bond may exist.
+- duplicate/conflicting proposals may temporarily coexist during analysis but must be resolved before activation.
 
-During analysis, the AI may temporarily surface duplicate or conflicting proposals. It must detect and resolve these before they become active Bonds.
-
-Resolution must not erase historical evidence, user corrections, or decision history. Implementations should distinguish temporary proposals from active Bonds.
+Resolution must not erase historical evidence, user corrections, or decision history. Distinguish temporary proposals from active Bonds.
 
 ## 6. Antonym presentation and type
 
-Antonym is a separate Bond type, not a negative Similarity score.
+The AI internally determines whether an antonym relationship is Gradable, Complementary, or Converse.
 
-The AI internally determines whether an antonym relationship is:
-- Gradable;
-- Complementary;
-- Converse.
-
-**UI decision (DECIDED):** the UI displays the relationship simply as **Anto**. Do not display the subtype or add a subtype explanation to the Bond UI.
+**UI decision (DECIDED):** the UI displays the relationship simply as **Anto**. Do not display the subtype.
 
 ## 7. Antonym Strength
 
-**DECIDED:** Antonym Strength is fixed at 0. Do not reinterpret it as a negative Similarity score or introduce a variable Antonym Strength without approval.
+**DECIDED:** Antonym Strength is fixed at 0. It is not a negative Similarity score.
 
 ## 8. Antonym Mode
 
 **DECIDED:**
 - OFF: show normal Similarity relationships.
 - ON: hide normal Similarity relationships and show only Antonym relationships.
+
+## 9. Pair uniqueness and ownership
+
+**APPROVED:** A–B and B–A are the same pair. The database/application must prevent more than one active Meaning Bond for an unordered Sense Node pair and more than one Wordform Bond for an unordered Word Profile pair.
+
+Every Bond endpoint must belong to the same User. Backend enforcement is mandatory; frontend checks alone are insufficient.

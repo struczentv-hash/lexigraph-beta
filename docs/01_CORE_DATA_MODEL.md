@@ -2,32 +2,34 @@
 
 ## 1. Word Profile
 
-A Word Profile represents one lexical item at the word level.
+A Word Profile represents one lexical item. Its lexical type is one of:
+- `WORD`
+- `PHRASE`
+- `IDIOM`
 
-It may contain:
-- headword;
-- pronunciation;
-- part of speech, where applicable;
-- word-form information;
-- one or more Sense Nodes.
+Approved WordProfile fields:
+- `id`
+- `userId`
+- `headword`
+- `lexicalType`
+- `pronunciation` — AmE IPA only
+- `createdAt`
+- `updatedAt`
 
-A Word Profile is not itself a meaning. Do not attach sense-specific semantic relationships directly to the entire Word Profile.
+A Word Profile is not itself a meaning. Do not attach sense-specific semantic relationships directly to the entire Word Profile. Phrase and Idiom items may have Word Profiles, but cannot own Wordform Bonds.
 
 ## 2. Sense Node
 
-A Sense Node represents one distinct meaning of a lexical item.
+A Sense Node represents one distinct meaning of a lexical item and belongs to exactly one Word Profile.
 
-It may contain:
-- its parent Word Profile;
-- a clear definition;
-- Vietnamese meaning;
-- usage context;
-- register;
-- connotation;
-- intensity;
-- examples and supporting evidence.
+Approved product decisions:
+- Part of speech is stored on each Sense Node, not only as a WordProfile-level summary. One headword can have senses with different parts of speech.
+- Sense-specific information includes definition, Vietnamese meaning, context, register, connotation, intensity, and examples.
+- A Sense Node may have multiple examples. Examples are stored in the separate `SenseExamples` table.
+- Sense Node information is displayed within its parent Word Profile interface, while each Sense Node remains a distinct data record.
+- Polysemous words use separate Sense Nodes when meanings are genuinely distinct; minor contextual or register nuances do not automatically require separate nodes.
 
-Polysemous words must be represented with separate Sense Nodes when their meanings are distinct enough to require separate semantic analysis.
+The complete physical field list for SenseNodes must be checked against the approved domain specification before Prisma implementation. Do not infer missing columns from an incomplete scaffold.
 
 ## 3. Relationship ownership
 
@@ -38,6 +40,7 @@ Polysemous words must be represented with separate Sense Nodes when their meanin
 | Antonym Bond | Sense Node ↔ Sense Node |
 | Cluster Membership | Sense Node → Cluster |
 | Same Word Connection | Sense Nodes within one Word Profile |
+| Sense Example | One Sense Node |
 
 ## 4. Same Word Connection
 
@@ -50,16 +53,16 @@ It is not a normal semantic Bond:
 
 Selecting a Sense Node should open the shared Word Profile and highlight the selected sense. Selecting another sense should navigate to that sense.
 
-The domain model represents this as a structural connection with source/target Sense Node IDs and the shared Word Profile ID. It must not be treated as a Meaning Bond or included in Similarity/Antonym scoring.
+It must not be treated as a Meaning Bond or included in Similarity/Antonym scoring.
 
-## 5. Data integrity
+## 5. User ownership
 
-Automated operations must not silently erase:
-- Word Profiles;
-- Sense Nodes;
-- existing Bonds;
-- user corrections;
-- historical evidence;
-- decision history.
+Personal data is owned directly by `userId`; there is no Workspace entity.
 
-If the AI proposes merging, splitting, or moving entities, it must preserve traceability and avoid destructive changes without authorization.
+Root records such as WordProfiles, Clusters, AIProposals, and ChangeHistory carry `userId`. Dependent records inherit ownership through their parent/entity relationships. The backend must verify that every linked object belongs to the same User.
+
+## 6. Data integrity and history
+
+Automated operations must not silently erase user corrections, historical evidence, or decision history. If AI proposes merging, splitting, moving, or deleting entities, affected Bonds and Cluster Memberships must be checked so that no invalid links remain.
+
+See [10 — Database Schema](10_DATABASE_SCHEMA.md) for approved tables, relationships, deletion behavior, and unique constraints.

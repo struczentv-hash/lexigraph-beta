@@ -1,21 +1,27 @@
 export type EntityId = string;
 
+export type UserRole = "ADMIN" | "USER";
+export interface User {
+  id: EntityId;
+  username: string;
+  passwordHash: string;
+  role: UserRole;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type LexicalType = "WORD" | "PHRASE" | "IDIOM";
 export type PartOfSpeech =
-  | "noun"
-  | "verb"
-  | "adjective"
-  | "adverb"
-  | "pronoun"
-  | "preposition"
-  | "conjunction"
-  | "interjection"
-  | "other";
+  | "noun" | "verb" | "adjective" | "adverb" | "pronoun"
+  | "preposition" | "conjunction" | "interjection" | "other";
 
 export interface WordProfile {
   id: EntityId;
+  userId: EntityId;
   headword: string;
-  pronunciations: { accent: "UK" | "US" | "other"; ipa: string }[];
-  partsOfSpeech: PartOfSpeech[];
+  lexicalType: LexicalType;
+  /** American English IPA only. */
+  pronunciation?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -23,15 +29,25 @@ export interface WordProfile {
 export interface SenseNode {
   id: EntityId;
   wordProfileId: EntityId;
+  /** Derived ownership context from the parent WordProfile; not a separate DB column. */
+  userId: EntityId;
+  partOfSpeech: PartOfSpeech;
   definition: string;
   vietnameseMeaning: string;
   context?: string;
   register?: string;
   connotation?: string;
   intensity?: string;
-  examples: string[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface SenseExample {
+  id: EntityId;
+  senseNodeId: EntityId;
+  sentence: string;
+  translation?: string;
+  createdAt: string;
 }
 
 /** Structural connection derived from two senses sharing one Word Profile. */
@@ -44,7 +60,6 @@ export interface SameWordConnection {
 export type MeaningBondType = "similarity" | "antonym";
 export type AntonymMode = "gradable" | "complementary" | "converse";
 
-/** Directional labels are stored from source to target; inverseLabel describes the reverse direction. */
 export interface DirectionalAttribute {
   label: string;
   inverseLabel: string;
@@ -57,7 +72,7 @@ export interface MeaningBond {
   type: MeaningBondType;
   strength: number;
   confidence?: number;
-  /** Internal AI metadata. Do not expose as a UI subtype. */
+  /** Internal AI metadata; the UI displays only "Anto". */
   antonymMode?: AntonymMode;
   directionalAttributes?: DirectionalAttribute[];
   createdAt: string;
@@ -76,42 +91,48 @@ export interface WordformBond {
 
 export interface Cluster {
   id: EntityId;
+  userId: EntityId;
   name: string;
   description?: string;
-  parentClusterId?: EntityId;
+  /** null denotes a root Cluster. */
+  parentClusterId: EntityId | null;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface ClusterMembership {
-  senseNodeId: EntityId;
   clusterId: EntityId;
+  senseNodeId: EntityId;
 }
 
-export type ProposalStatus = "pending" | "approved" | "rejected" | "superseded";
-export type ProposalValidationStatus = "not_validated" | "valid" | "invalid";
+export type ProposalStatus = "PENDING" | "VALIDATED" | "ACTIVATED" | "REJECTED";
 
 export interface AIProposal {
   id: EntityId;
-  operation: string;
+  userId: EntityId;
+  type: string;
   payload: unknown;
   status: ProposalStatus;
-  validationStatus: ProposalValidationStatus;
   validationErrors: string[];
   createdAt: string;
-  validatedAt?: string;
-  resolvedAt?: string;
-  activatedAt?: string;
+  updatedAt: string;
 }
+
+export type ChangeEntityType =
+  | "WORD_PROFILE" | "SENSE_NODE" | "SENSE_EXAMPLE"
+  | "MEANING_BOND" | "WORDFORM_BOND" | "CLUSTER" | "CLUSTER_MEMBERSHIP";
+export type ChangeAction = "CREATED" | "UPDATED" | "DELETED" | "MERGED" | "SPLIT" | "MOVED" | "ACTIVATED";
 
 export interface ChangeHistory {
   id: EntityId;
-  entityType: "word_profile" | "sense_node" | "meaning_bond" | "wordform_bond" | "cluster" | "cluster_membership";
+  userId: EntityId;
+  entityType: ChangeEntityType;
   entityId: EntityId;
-  action: "created" | "updated" | "deleted" | "merged" | "split" | "moved" | "activated";
-  changedAt: string;
-  /** Snapshot/diff payload is retained as opaque historical evidence. */
-  change: unknown;
-  actor: "user" | "ai" | "system";
-  proposalId?: EntityId;
+  action: ChangeAction;
+  beforeData?: unknown;
+  afterData?: unknown;
+  reason: string;
+  /** Optional logical reference; history must survive proposal deletion. */
+  aiProposalId?: EntityId;
+  createdAt: string;
 }
