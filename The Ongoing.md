@@ -1,7 +1,7 @@
 # The Ongoing
 
 Documented by: The Grand Prophet  
-Updated at (Time+Date): 2026-12-10 06:36:45 +07:00 ; Vers: 1.2.5.4
+Updated at (Time+Date): 2026-12-10 06:37:45 +07:00 ; Vers: 1.2.5.4
 
 > This file is the persistent planning and change-history record for Lexigraph. Keep it in the repository; do not delete it after a commit. Update it for every new version while preserving all previous entries.
 
@@ -53,7 +53,7 @@ Likely documents: `04_MEANING_ENGINE.md`, `05_SIMILARITY_CALIBRATION.md`, `07_AI
 
 #### 1.2.5.4 — Synchronize account, deletion, and architecture documentation
 
-**Status:** In progress
+**Status:** Completed on the working branch; PR #11 remains open for review
 
 - Document first-ADMIN bootstrap and ADMIN-managed account creation; no self-registration.
 - Document the approved password rules and Argon2id hashing.
@@ -118,6 +118,19 @@ Record every released/committed version and every child version here. For each e
   - Documented Confidence as AIProposal / AI analysis metadata, separate from Similarity Strength and not stored in MeaningBonds.
   - Updated the database guide to include the two approved tables and their ownership/deletion behavior, while leaving unapproved physical field details open.
 - **Verification:** Re-fetched the edited guides; confirmed the 12-table list, section order, Confidence placement, and absence of `GENERALITY` from directional dimensions.
+- **Status:** Completed on the working branch; included in open PR #11, not yet merged.
+
+### Version 1.2.5.4
+
+- **Date:** 2026-12-10
+- **Commits:** `73b46e2`, `e356357`, `9619ca9`, `f4e74d6`, `ac72606`, `1774435`
+- **Changes:**
+  - Documented controlled first-ADMIN CLI/manual bootstrap and ADMIN-only account creation; public self-registration remains excluded.
+  - Recorded approved password rules: 8–128 characters, spaces allowed, no mandatory character-composition rules, Argon2id hashing, and no hardcoded default ADMIN credentials.
+  - Clarified that deleting a User deletes all of that User's data, including ChangeHistory, while history remains when individual entities or AIProposals are deleted.
+  - Added the resolved account/deletion decisions to the resolved section of the Open Questions guide.
+  - Corrected remaining architecture and Meaning Engine references to use the approved **Antonym Filter** UI label.
+- **Verification:** Re-fetched edited documents and checked account policy, deletion behavior, and Antonym Filter terminology.
 - **Status:** Completed on the working branch; included in open PR #11, not yet merged.
 
 ### Pre-1.2.5 repository history
