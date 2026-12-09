@@ -12,8 +12,8 @@ export interface User {
 
 export type LexicalType = "WORD" | "PHRASE" | "IDIOM";
 export type PartOfSpeech =
-  | "noun" | "verb" | "adjective" | "adverb" | "pronoun"
-  | "preposition" | "conjunction" | "interjection" | "other";
+  | "NOUN" | "VERB" | "ADJECTIVE" | "ADVERB" | "PRONOUN"
+  | "DETERMINER" | "PREPOSITION" | "CONJUNCTION" | "INTERJECTION";
 
 export interface WordProfile {
   id: EntityId;
@@ -57,23 +57,26 @@ export interface SameWordConnection {
   wordProfileId: EntityId;
 }
 
-export type MeaningBondType = "similarity" | "antonym";
-export type AntonymMode = "gradable" | "complementary" | "converse";
+export type MeaningBondType = "SIMILARITY" | "ANTONYM";
+export type AntonymMode = "GRADABLE" | "COMPLEMENTARY" | "CONVERSE";
+export type DirectionalDimension =
+  | "INTENSITY" | "SPECIFICITY" | "GENERALITY"
+  | "FORMALITY" | "CONNOTATION" | "CONTEXTUAL_SCOPE";
+export type DirectionalRelation = "A_LESS_THAN_B" | "A_GREATER_THAN_B" | "A_EQUAL_TO_B";
 
 export interface DirectionalAttribute {
-  label: string;
-  inverseLabel: string;
+  dimension: DirectionalDimension;
+  relation: DirectionalRelation;
 }
 
 export interface MeaningBond {
   id: EntityId;
-  sourceSenseId: EntityId;
-  targetSenseId: EntityId;
+  senseNodeAId: EntityId;
+  senseNodeBId: EntityId;
   type: MeaningBondType;
   strength: number;
-  confidence?: number;
-  /** Internal AI metadata; the UI displays only "Anto". */
-  antonymMode?: AntonymMode;
+  /** Required for ANTONYM; NULL for SIMILARITY. UI displays only "Anto". */
+  antonymMode: AntonymMode | null;
   directionalAttributes?: DirectionalAttribute[];
   createdAt: string;
   updatedAt: string;
@@ -81,8 +84,8 @@ export interface MeaningBond {
 
 export interface WordformBond {
   id: EntityId;
-  sourceWordProfileId: EntityId;
-  targetWordProfileId: EntityId;
+  wordProfileAId: EntityId;
+  wordProfileBId: EntityId;
   level: 1 | 2 | 3 | 4;
   evidence: string;
   createdAt: string;
@@ -101,8 +104,11 @@ export interface Cluster {
 }
 
 export interface ClusterMembership {
+  id: EntityId;
   clusterId: EntityId;
   senseNodeId: EntityId;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type ProposalStatus = "PENDING" | "VALIDATED" | "ACTIVATED" | "REJECTED";
@@ -113,7 +119,7 @@ export interface AIProposal {
   type: string;
   payload: unknown;
   status: ProposalStatus;
-  validationErrors: string[];
+  validationErrors: unknown | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -131,8 +137,8 @@ export interface ChangeHistory {
   action: ChangeAction;
   beforeData?: unknown;
   afterData?: unknown;
-  reason: string;
-  /** Optional logical reference; history must survive proposal deletion. */
-  aiProposalId?: EntityId;
+  reason: string | null;
+  /** Nullable logical reference; history must survive proposal deletion. */
+  aiProposalId: EntityId | null;
   createdAt: string;
 }

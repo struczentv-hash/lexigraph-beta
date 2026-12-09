@@ -65,11 +65,11 @@ Account rules:
 
 Unique constraint: `(userId, headword, lexicalType)`.
 
-Phrase and Idiom are valid lexical items and may each have a WordProfile. They cannot have Wordform Bonds.
+Phrase and Idiom are valid lexical items and may each have a WordProfile. They cannot have Wordform Bonds. Grammar structures are unsupported and must be rejected by the backend during import; they must never be stored as a lexical type.
 
 ### 2.3 SenseNodes
 
-Each SenseNode belongs to exactly one WordProfile.
+Each SenseNode belongs to exactly one WordProfile. The `partOfSpeech` enum is `NOUN`, `VERB`, `ADJECTIVE`, `ADVERB`, `PRONOUN`, `DETERMINER`, `PREPOSITION`, `CONJUNCTION`, or `INTERJECTION`. Auxiliary verbs are classified as `VERB`; articles are classified as `DETERMINER`.
 
 **APPROVED — SenseNode fields:**
 
@@ -109,8 +109,8 @@ One SenseNode may have multiple examples; each example belongs to exactly one Se
 | Field | Meaning / rule |
 |---|---|
 | `id` | Primary key |
-| `sourceWordProfileId` | One endpoint; FK to WordProfiles |
-| `targetWordProfileId` | Other endpoint; FK to WordProfiles |
+| `wordProfileAId` | One endpoint; FK to WordProfiles |
+| `wordProfileBId` | Other endpoint; FK to WordProfiles |
 | `level` | Persisted values: 1, 2, 3, or 4 |
 | `evidence` | Supporting etymological/morphological evidence; required |
 | `createdAt` | Creation timestamp |
@@ -122,7 +122,7 @@ Unique rule: the unordered pair of WordProfile endpoints is unique; A–B and B�
 
 ### 2.6 MeaningBonds
 
-Meaning Bonds connect two SenseNodes. There are two types: Similarity and Antonym.
+Meaning Bonds connect two SenseNodes. There are two types: `SIMILARITY` and `ANTONYM`.
 
 Approved constraints:
 - No self-link.
@@ -131,10 +131,12 @@ Approved constraints:
 - Similarity and Antonym are mutually exclusive for the same pair.
 - Similarity Strength is an integer from 0 to 100 and measures semantic closeness, not confidence.
 - Antonym Strength is fixed at 0.
-- AI determines Antonym subtype (Gradable, Complementary, or Converse); the UI displays only **Anto**.
-- Directional attributes may preserve directional semantic differences and their inverse labels.
+- `antonymMode` is nullable: `GRADABLE`, `COMPLEMENTARY`, or `CONVERSE` when `type=ANTONYM`; it must be NULL for `SIMILARITY`. The UI displays only **Anto**.
+- `senseNodeAId` and `senseNodeBId` are neutral endpoints; the pair is unordered for uniqueness.
+- `directionalAttributes` is a nullable JSON array of objects: each object has `dimension` (`INTENSITY`, `SPECIFICITY`, `GENERALITY`, `FORMALITY`, `CONNOTATION`, `CONTEXTUAL_SCOPE`) and `relation` (`A_LESS_THAN_B`, `A_GREATER_THAN_B`, `A_EQUAL_TO_B`). Reverse endpoint ordering requires inverting the relation.
+- Similarity Strength is not Confidence; no `confidence` field is part of MeaningBonds.
 
-**Schema detail still to verify:** Confirm the final physical columns and JSON representation for directional attributes and internal Antonym metadata during Prisma design. Do not treat illustrative field names as a final approved column list.
+**Approved field names:** `senseNodeAId`, `senseNodeBId`, `type`, `strength`, `antonymMode`, `directionalAttributes`, `createdAt`, `updatedAt` (plus `id`).
 
 ### 2.7 Clusters
 
@@ -160,6 +162,7 @@ A new Cluster requires at least four suitable SenseNodes. This threshold applies
 | `clusterId` | FK to Clusters |
 | `senseNodeId` | FK to SenseNodes |
 | `createdAt` | Creation timestamp |
+| `updatedAt` | Last update timestamp |
 
 A SenseNode may belong to multiple Clusters; a Cluster may contain multiple SenseNodes. Unique constraint: `(clusterId, senseNodeId)`. The Cluster and SenseNode must belong to the same User.
 
@@ -172,7 +175,7 @@ A SenseNode may belong to multiple Clusters; a Cluster may contain multiple Sens
 | `type` | Type of proposed change |
 | `payload` | Proposed change data as JSON |
 | `status` | `PENDING`, `VALIDATED`, `ACTIVATED`, or `REJECTED` |
-| `validationErrors` | Validation errors, if any |
+| `validationErrors` | Nullable JSON containing validation errors, when present |
 | `createdAt` | Creation timestamp |
 | `updatedAt` | Update timestamp |
 
@@ -189,11 +192,11 @@ AI proposals are validated by the backend. Valid changes are automatically activ
 | `action` | Action performed |
 | `beforeData` | Previous state as JSON |
 | `afterData` | New state as JSON |
-| `reason` | Reason for the change |
+| `reason` | Nullable reason for the change |
 | `aiProposalId` | Optional reference to related AIProposal |
 | `createdAt` | Change timestamp |
 
-ChangeHistory records changes made by AI and by users. History must remain available when the referenced WordProfile, SenseNode, Cluster, or AIProposal is deleted. The implementation must not use cascading deletion that removes history. The exact nullable-FK/snapshot strategy is an implementation detail still to be settled.
+ChangeHistory records changes made by AI and by users. History must remain available when the referenced WordProfile, SenseNode, Cluster, or AIProposal is deleted. The implementation must not use cascading deletion that removes history. The `aiProposalId` reference is nullable and must use `ON DELETE SET NULL`; `beforeData` and `afterData` retain the historical snapshots.
 
 ChangeHistory currently provides traceability; Undo/Rollback is not included in the approved scope.
 
@@ -204,10 +207,10 @@ ChangeHistory currently provides traceability; Undo/Rollback is not included in 
 | WordProfiles | `userId` | Users |
 | SenseNodes | `wordProfileId` | WordProfiles |
 | SenseExamples | `senseNodeId` | SenseNodes |
-| WordformBonds | `sourceWordProfileId` | WordProfiles |
-| WordformBonds | `targetWordProfileId` | WordProfiles |
-| MeaningBonds | source SenseNode endpoint | SenseNodes |
-| MeaningBonds | target SenseNode endpoint | SenseNodes |
+| WordformBonds | `wordProfileAId` | WordProfiles |
+| WordformBonds | `wordProfileBId` | WordProfiles |
+| MeaningBonds | `senseNodeAId` | SenseNodes |
+| MeaningBonds | `senseNodeBId` | SenseNodes |
 | Clusters | `userId` | Users |
 | Clusters | `parentClusterId` | Clusters |
 | ClusterMemberships | `clusterId` | Clusters |
@@ -255,4 +258,4 @@ These do not reopen approved product decisions:
 4. Enforce same-user ownership across relationships.
 5. Choose a ChangeHistory reference/snapshot strategy that survives entity and proposal deletion.
 6. Implement recursive Cluster deletion safely and prevent hierarchy cycles.
-7. Reconcile existing domain scaffold types/invariants with these approved decisions before database integration.
+7. Keep the domain scaffold types/invariants synchronized with these approved decisions before database integration.
