@@ -119,7 +119,7 @@ Implementation must preserve the approved Guide decisions, including:
 - Similarity and Antonym Bonds connect Sense Nodes.
 - At most one active Meaning Bond exists per unordered pair of Sense Nodes; it is either Similarity or Antonym, never both.
 - Antonym Strength is fixed at 0.
-- Antonym subtype (Gradable, Complementary, or Converse) is internal AI metadata; the UI displays **Anto** only.
+- Antonym subtype (Gradable, Complementary, or Converse) is internal AI metadata. The UI control is labelled **Antonym Filter**; the database property remains `antonymMode`.
 - Cluster hierarchy supports parent-child relationships and must be acyclic.
 - A new Cluster requires at least four suitable Sense Nodes; the threshold does not apply to existing Cluster membership after creation.
 - A Sense Node may belong to multiple Clusters.
