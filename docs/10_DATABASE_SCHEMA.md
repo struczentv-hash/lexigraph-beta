@@ -69,20 +69,28 @@ Phrase and Idiom are valid lexical items and may each have a WordProfile. They c
 
 ### 2.3 SenseNodes
 
-Each SenseNode belongs to exactly one WordProfile. Part of speech is stored on each SenseNode because different senses of one headword may have different grammatical functions.
+Each SenseNode belongs to exactly one WordProfile.
 
-Sense-specific content includes:
-- definition;
-- Vietnamese meaning;
-- part of speech;
-- context;
-- register;
-- connotation;
-- intensity.
+**APPROVED — SenseNode fields:**
 
-A SenseNode may have multiple examples, stored in SenseExamples. SenseNode details are displayed inside the corresponding WordProfile interface.
+| Field | Type | Required? | Rule |
+|---|---|---|---|
+| `id` | UUID | Yes | Primary key |
+| `wordProfileId` | UUID | Yes | FK to WordProfiles |
+| `partOfSpeech` | Enum | Yes | POS for this specific sense |
+| `definition` | Text | Yes | English definition |
+| `vietnameseMeaning` | Text | Yes | Vietnamese meaning |
+| `context` | Text | No (nullable) | Usage context |
+| `register` | Text | No (nullable) | Register/style information |
+| `connotation` | Text | No (nullable) | Connotative nuance |
+| `intensity` | Text | No (nullable) | Free-form intensity description |
+| `createdAt` | Timestamp | Yes | Creation time |
+| `updatedAt` | Timestamp | Yes | Last update time |
 
-**Schema detail still to verify:** The complete physical field list and exact field names for SenseNodes must be reconciled with the approved domain specification before Prisma implementation. Do not infer missing columns from the current scaffold.
+Additional rules:
+- A SenseNode does not have a separate `userId` column; ownership is derived through its parent WordProfile.
+- `intensity` is free-form text, not a numeric scale or fixed label set.
+- A SenseNode may have multiple examples, stored in SenseExamples. SenseNode details are displayed inside the corresponding WordProfile interface.
 
 ### 2.4 SenseExamples
 
