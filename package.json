@@ -3,12 +3,19 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "workspaces": [
+    "apps/api"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty",
-    "test": "vitest run"
+    "test": "vitest run",
+    "api:dev": "npm run dev --workspace @lexigraph/api",
+    "api:build": "npm run build --workspace @lexigraph/api",
+    "api:typecheck": "npm run typecheck --workspace @lexigraph/api",
+    "api:prisma:validate": "npm run prisma:validate --workspace @lexigraph/api"
   },
   "dependencies": {
     "cytoscape": "^3.33.1",
