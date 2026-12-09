@@ -131,9 +131,9 @@ Approved constraints:
 - Similarity and Antonym are mutually exclusive for the same pair.
 - Similarity Strength is an integer from 0 to 100 and measures semantic closeness, not confidence.
 - Antonym Strength is fixed at 0.
-- `antonymMode` is nullable: `GRADABLE`, `COMPLEMENTARY`, or `CONVERSE` when `type=ANTONYM`; it must be NULL for `SIMILARITY`. The UI displays only **Anto**.
+- `antonymMode` is nullable: `GRADABLE`, `COMPLEMENTARY`, or `CONVERSE` when `type=ANTONYM`; it must be NULL for `SIMILARITY`. The UI control is labelled **Antonym Filter**; the database property remains `antonymMode`.
 - `senseNodeAId` and `senseNodeBId` are neutral endpoints; the pair is unordered for uniqueness.
-- `directionalAttributes` is a nullable JSON array of objects: each object has `dimension` (`INTENSITY`, `SPECIFICITY`, `GENERALITY`, `FORMALITY`, `CONNOTATION`, `CONTEXTUAL_SCOPE`) and `relation` (`A_LESS_THAN_B`, `A_GREATER_THAN_B`, `A_EQUAL_TO_B`). Reverse endpoint ordering requires inverting the relation.
+- `directionalAttributes` is a nullable JSON array of objects: each object has `dimension` (`INTENSITY`, `SPECIFICITY`, `FORMALITY`, `CONNOTATION`, `CONTEXTUAL_SCOPE`) and `relation` (`A_LESS_THAN_B`, `A_GREATER_THAN_B`, `A_EQUAL_TO_B`). Reverse endpoint ordering requires inverting the relation.
 - Similarity Strength is not Confidence; no `confidence` field is part of MeaningBonds.
 
 **Approved field names:** `senseNodeAId`, `senseNodeBId`, `type`, `strength`, `antonymMode`, `directionalAttributes`, `createdAt`, `updatedAt` (plus `id`).
