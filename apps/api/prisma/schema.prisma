@@ -12,7 +12,6 @@ enum LexicalType { WORD PHRASE IDIOM }
 enum PartOfSpeech { NOUN VERB ADJECTIVE ADVERB PRONOUN DETERMINER PREPOSITION CONJUNCTION INTERJECTION }
 enum MeaningBondType { SIMILARITY ANTONYM }
 enum AntonymMode { GRADABLE COMPLEMENTARY CONVERSE }
-enum WordformLevel { LEVEL_1 LEVEL_2 LEVEL_3 LEVEL_4 }
 enum ProposalStatus { PENDING VALIDATED ACTIVATED REJECTED }
 enum ChangeEntityType { WORD_PROFILE SENSE_NODE SENSE_EXAMPLE MEANING_BOND WORDFORM_BOND CLUSTER CLUSTER_MEMBERSHIP }
 enum ChangeAction { CREATED UPDATED DELETED MERGED SPLIT MOVED ACTIVATED }
@@ -79,7 +78,7 @@ model WordformBond {
   id              String       @id @default(uuid()) @db.Uuid
   wordProfileAId  String       @db.Uuid
   wordProfileBId  String       @db.Uuid
-  level           WordformLevel
+  level           Int
   evidence        String       @db.Text
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
