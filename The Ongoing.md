@@ -1,0 +1,118 @@
+# The Ongoing
+
+Documented by: The Grand Prophet  
+Updated at (Time+Date): 2026-12-10 06:34:21 +07:00 ; Vers: 1.2.5.1
+
+> This file is the persistent planning and change-history record for Lexigraph. Keep it in the repository; do not delete it after a commit. Update it for every new version while preserving all previous entries.
+
+## Current Commit — Version 1.2.5
+
+**Scope restriction: documentation only.**
+
+Version 1.2.5 may update Markdown guides and other documentation files only. It must not modify application source code, Prisma schema files, dependencies, lockfiles, CI workflows, or application configuration.
+
+The work may be divided into child versions (for example, 1.2.5.1). Child versions remain part of 1.2.5 and must each be recorded separately in this document.
+
+### Planned child versions
+
+#### 1.2.5.1 — Establish the ongoing record
+
+**Status:** In progress
+
+- Create and retain this `The Ongoing.md` file.
+- Establish the versioning, planning, incomplete-work, and Changed History conventions.
+- Record the documentation-only scope of 1.2.5.
+- Record verified pre-1.2.5 repository history without inventing semantic version labels.
+
+#### 1.2.5.2 — Synchronize core domain documentation
+
+**Status:** Planned
+
+Review and update the relevant documentation, including (where applicable):
+
+- SenseNode English `definition` is optional.
+- Antonym UI label is `Antonym Filter`; database property remains `antonymMode`.
+- Directional dimensions retain `SPECIFICITY` and remove `GENERALITY`.
+- Ensure Bond and domain descriptions consistently reflect approved behavior.
+
+Likely documents: `01_CORE_DATA_MODEL.md`, `02_BOND_SYSTEM.md`, `03_WORDFORM_ENGINE.md`, `04_MEANING_ENGINE.md`, and `06_CLUSTER_ENGINE.md`.
+
+#### 1.2.5.3 — Synchronize AI and calibration documentation
+
+**Status:** Planned
+
+- Document Confidence separately from Similarity Strength; persist it in AIProposal / AI analysis, not MeaningBond.
+- Document the separate, user-scoped `CalibrationExamples` data model.
+- Document the separate `AIJobs` queue model, including statuses, retries, idempotency, and quota-resume behavior.
+- Preserve the approved conservative sense-deduplication behavior and zero-cost restrictions.
+- Ensure the AI guide, calibration guide, and database documentation agree.
+
+Likely documents: `04_MEANING_ENGINE.md`, `05_SIMILARITY_CALIBRATION.md`, `07_AI_OPERATING_GUIDE.md`, and `10_DATABASE_SCHEMA.md`.
+
+#### 1.2.5.4 — Synchronize account, deletion, and architecture documentation
+
+**Status:** Planned
+
+- Document first-ADMIN bootstrap and ADMIN-managed account creation; no self-registration.
+- Document the approved password rules and Argon2id hashing.
+- Ensure User deletion behavior explicitly includes deletion of that User's ChangeHistory.
+- Reconcile approved database tables, constraints, and unresolved implementation details across the guides.
+- Update `08_OPEN_QUESTIONS.md` so resolved product decisions are not presented as open questions.
+
+Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN_QUESTIONS.md`, `09_TECHNICAL_ARCHITECTURE.md`, and `10_DATABASE_SCHEMA.md`.
+
+## Upcoming Commits
+
+- **1.2.6:** Not yet scoped. Determine its scope after reviewing the completed 1.2.5 documentation work and the remaining implementation priorities.
+- Do not assume that 1.2.6 is documentation-only; its scope must be explicitly planned before work begins.
+
+## Incomplete / Deferred Tasks
+
+These are known follow-up implementation areas, not work authorized for version 1.2.5:
+
+- Complete Backend Foundation beyond the initial scaffold in PR #10.
+- Implement database-level constraints and safe unordered-pair uniqueness for Bonds.
+- Implement and verify Prisma migrations.
+- Establish and test the Prisma/PostgreSQL connection.
+- Implement backend ownership and same-user relationship enforcement.
+- Implement safe recursive Cluster deletion and prevent hierarchy cycles.
+- Implement persistence and application workflows for the approved domain model.
+- Implement the separate `CalibrationExamples` and `AIJobs` tables and their application behavior.
+- Complete authentication, ADMIN bootstrap, and ADMIN-managed account workflows.
+
+These items must remain marked incomplete until implementation and verification are actually finished. They must not be represented as completed merely because their product rules are documented.
+
+## Changed History
+
+Record every released/committed version and every child version here. For each entry, include its date, scope, meaningful changes, and completion status. Never delete or rewrite an older version's historical record; append new entries instead.
+
+### Version 1.2.5.1
+
+- **Date:** 2026-12-10
+- **Changes:** Established this persistent planning document; recorded the documentation-only boundary for 1.2.5; defined child-version planning; added Upcoming Commits, Incomplete / Deferred Tasks, and Changed History.
+- **Status:** In progress — this entry records the planning/documentation setup only. The remaining 1.2.5 documentation synchronization is not complete.
+
+### Pre-1.2.5 repository history
+
+The repository's available GitHub pull-request history identifies the following completed milestones. The inspected repository history did not provide reliable semantic-version labels for these earlier milestones, so no version numbers are inferred here. Preserve this section until verified historical version labels can be recovered.
+
+- **PR #1 — Initial application foundation:** Added the initial Lexigraph application foundation.
+- **PR #2 and PR #3 — Project Guide synchronization:** Synchronized the Project Guide with the approved architecture and decisions.
+- **PR #4 — Development environment:** Stabilized the development environment.
+- **PR #5 — Domain foundation:** Established the Lexigraph domain foundation.
+- **PR #6 — Domain/architecture synchronization:** Synchronized domain code with the approved architecture.
+- **PR #7 — Schema/domain synchronization:** Synchronized the domain model with the approved schema.
+- **PR #8 — Vocabulary import prototype:** Added the basic vocabulary import prototype.
+- **PR #9 — Import prototype integration:** Brought the vocabulary import prototype into the main branch.
+- **PR #10 — Backend foundation scaffold:** Established the NestJS backend and initial Prisma schema foundation. This is a scaffold milestone, not completion of the Backend Foundation.
+
+## Versioning and Update Rules
+
+1. Before starting work for a new version, update this file with the planned scope and child versions.
+2. Record the plan before making the other changes belonging to that version.
+3. Keep each child version's scope narrow and document-only when it belongs to 1.2.5.
+4. Update a version's status only when its work has actually been completed and verified.
+5. After a commit, append its actual changes to Changed History; do not record planned work as completed.
+6. Keep unfinished work in Incomplete / Deferred Tasks until it is implemented and verified.
+7. On the next version, update the metadata line and Current Commit section while preserving all previous Changed History entries.
+8. Never delete this file after a commit.
