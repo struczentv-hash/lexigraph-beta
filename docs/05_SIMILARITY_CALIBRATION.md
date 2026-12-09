@@ -6,6 +6,12 @@ The examples below are user-specific calibration evidence for estimating Similar
 
 Use them to understand the user's holistic judgments. Do not overfit to individual examples.
 
+## 1.1 Storage and ownership
+
+The approved model stores calibration examples in a separate `CalibrationExamples` table. Each record is scoped to its owner through `userId`. Calibration examples are personal calibration evidence for that user's account; they are not global training data, shared calibration records, active MeaningBonds, or graph entities. The user's 60 scored examples across Rounds 1–4 belong to that user's calibration set.
+
+The exact physical field layout is an implementation detail that must preserve the approved per-user ownership and the example/score information. Do not invent cross-user sharing or treat these scores as universal linguistic truths.
+
 ## 2. Calibration principles observed
 
 - The user strongly distinguishes semantic similarity from topic association.
