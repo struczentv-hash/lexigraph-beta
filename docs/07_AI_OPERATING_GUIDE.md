@@ -76,6 +76,14 @@ Approved lifecycle:
 
 Approved proposal statuses: `PENDING`, `VALIDATED`, `ACTIVATED`, `REJECTED`.
 
+Confidence is separate from Similarity Strength. Persist Confidence with AI analysis / the AIProposal data; do not add it to MeaningBond and do not use it to automatically alter Strength.
+
+### AIJobs queue
+
+`AIJobs` is a separate table for queued AI work. It tracks job status, retry information, and idempotency so a task can resume without duplicate processing. It is distinct from `AIProposals`: an AIJob represents queued/execution work, while an AIProposal represents the proposed domain changes produced by analysis. An `AIProposal` with status `PENDING` is not the same thing as an AIJob waiting for free quota or execution capacity.
+
+When Gemini quota is exhausted or temporarily unavailable, keep affected jobs queued/pending and resume them when free capacity returns. Preserve completed work and prevent duplicate processing. Never use a paid fallback or automatically incur charges.
+
 AI output is untrusted input. The backend, not the AI model, enforces invariants. The implementation must not retain an obsolete manual-approval gate that conflicts with automatic activation.
 
 ## 7. Import and duplicate-sense handling
