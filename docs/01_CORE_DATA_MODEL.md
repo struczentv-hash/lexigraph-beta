@@ -22,14 +22,30 @@ A Word Profile is not itself a meaning. Do not attach sense-specific semantic re
 
 A Sense Node represents one distinct meaning of a lexical item and belongs to exactly one Word Profile.
 
-Approved product decisions:
-- Part of speech is stored on each Sense Node, not only as a WordProfile-level summary. One headword can have senses with different parts of speech.
-- Sense-specific information includes definition, Vietnamese meaning, context, register, connotation, intensity, and examples.
+**APPROVED — SenseNode fields:**
+
+| Field | Type | Required? | Rule |
+|---|---|---|---|
+| `id` | UUID | Yes | Primary identifier |
+| `wordProfileId` | UUID | Yes | References its parent WordProfile |
+| `partOfSpeech` | Enum | Yes | POS for this specific sense |
+| `definition` | Text | Yes | English definition |
+| `vietnameseMeaning` | Text | Yes | Vietnamese meaning |
+| `context` | Text | No (nullable) | Usage context |
+| `register` | Text | No (nullable) | Register/style information |
+| `connotation` | Text | No (nullable) | Connotative nuance |
+| `intensity` | Text | No (nullable) | Free-form description of intensity |
+| `createdAt` | Timestamp | Yes | Creation time |
+| `updatedAt` | Timestamp | Yes | Last update time |
+
+Additional approved rules:
+- Part of speech is stored on each Sense Node. One headword can have senses with different grammatical functions.
+- `context`, `register`, `connotation`, and `intensity` are nullable.
+- `intensity` is free-form text, not a fixed numeric scale or a predefined set of labels.
+- SenseNode ownership is derived through its parent WordProfile; it does not require a separate `userId` column.
 - A Sense Node may have multiple examples. Examples are stored in the separate `SenseExamples` table.
 - Sense Node information is displayed within its parent Word Profile interface, while each Sense Node remains a distinct data record.
 - Polysemous words use separate Sense Nodes when meanings are genuinely distinct; minor contextual or register nuances do not automatically require separate nodes.
-
-The complete physical field list for SenseNodes must be checked against the approved domain specification before Prisma implementation. Do not infer missing columns from an incomplete scaffold.
 
 ## 3. Relationship ownership
 
