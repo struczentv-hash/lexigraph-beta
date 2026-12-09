@@ -15,7 +15,7 @@ const cluster = (id: string, parentClusterId: string | null = null, userId = "us
 });
 const bond = (senseNodeAId: string, senseNodeBId: string, type: "SIMILARITY" | "ANTONYM" = "SIMILARITY", strength = 60): MeaningBond => ({
   id: "bond", senseNodeAId, senseNodeBId, type, strength,
-  ...(type === "ANTONYM" ? { antonymMode: "GRADABLE" as const } : {}),
+  antonymMode: type === "ANTONYM" ? "GRADABLE" : null,
   createdAt: "", updatedAt: "",
 });
 
@@ -57,8 +57,8 @@ describe("Wordform and Same Word invariants", () => {
     expect(validateWordformBond(wordform("w2", "w1"), profiles, [wordform("w1", "w2")])).toMatchObject({ valid: false });
   });
   it("allows Same Word Connection only within one shared Word Profile", () => {
-    expect(validateSameWordConnection({ senseNodeAId: "s1", senseNodeBId: "s2", wordProfileId: "word-1" }, [sense("s1"), sense("s2")])).toEqual({ valid: true });
-    expect(validateSameWordConnection({ senseNodeAId: "s1", senseNodeBId: "s3", wordProfileId: "word-1" }, [sense("s1"), sense("s3", "word-2")])).toMatchObject({ valid: false });
+    expect(validateSameWordConnection({ sourceSenseId: "s1", targetSenseId: "s2", wordProfileId: "word-1" }, [sense("s1"), sense("s2")])).toEqual({ valid: true });
+    expect(validateSameWordConnection({ sourceSenseId: "s1", targetSenseId: "s3", wordProfileId: "word-1" }, [sense("s1"), sense("s3", "word-2")])).toMatchObject({ valid: false });
   });
 });
 
