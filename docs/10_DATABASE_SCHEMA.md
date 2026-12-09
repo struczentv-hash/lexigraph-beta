@@ -162,6 +162,7 @@ A new Cluster requires at least four suitable SenseNodes. This threshold applies
 | `clusterId` | FK to Clusters |
 | `senseNodeId` | FK to SenseNodes |
 | `createdAt` | Creation timestamp |
+| `updatedAt` | Last update timestamp |
 
 A SenseNode may belong to multiple Clusters; a Cluster may contain multiple SenseNodes. Unique constraint: `(clusterId, senseNodeId)`. The Cluster and SenseNode must belong to the same User.
 
