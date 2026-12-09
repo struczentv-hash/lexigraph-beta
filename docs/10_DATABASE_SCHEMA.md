@@ -1,7 +1,7 @@
 # 10 — Database Schema
 
 **Status:** Product-level database decisions APPROVED  
-**Last updated:** 09 December 2026  
+**Last updated:** 10 December 2026  
 **Implementation status:** Initial Prisma schema scaffold added under `apps/api/prisma/schema.prisma`; Prisma schema validation passes in CI. Database-level constraints/migrations and persistence integration remain pending.
 
 This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
@@ -47,10 +47,14 @@ The approved model contains 12 tables:
 | `updatedAt` | Update timestamp |
 
 Account rules:
-- Admin manually creates accounts; there is no public self-registration.
+- Create the first `ADMIN` account through a controlled CLI/manual bootstrap process.
+- After the first `ADMIN` exists, only an `ADMIN` may create new accounts and assign usernames/passwords; there is no public self-registration.
 - Admin controls usernames; regular Users cannot change their usernames.
 - Users may change their own passwords.
-- Admin may reset a password but cannot view the current password.
+- Admin may set/reset a password but cannot view the current password.
+- Password length is 8–128 characters. Spaces are allowed; no mandatory character-composition rules are imposed.
+- Passwords are stored using Argon2id password hashing, never plaintext.
+- Do not hardcode a default ADMIN username/password; bootstrap credentials are supplied during the controlled initial setup.
 - Admin has access to all users' data; regular Users have access only to their own data.
 
 ### 2.2 WordProfiles
