@@ -181,26 +181,7 @@ A SenseNode may belong to multiple Clusters; a Cluster may contain multiple Sens
 | `createdAt` | Creation timestamp |
 | `updatedAt` | Update timestamp |
 
-AI proposals are validated by the backend. Valid changes are automatically activated; per-proposal manual user approval is not required. Invalid proposals are not activated.
-
-### 2.12 ChangeHistory
-
-| Field | Meaning / rule |
-|---|---|
-| `id` | Primary key |
-| `userId` | Owner of the history record; FK to Users |
-| `entityType` | Type of changed entity |
-| `entityId` | Identifier of the changed entity |
-| `action` | Action performed |
-| `beforeData` | Previous state as JSON |
-| `afterData` | New state as JSON |
-| `reason` | Nullable reason for the change |
-| `aiProposalId` | Optional reference to related AIProposal |
-| `createdAt` | Change timestamp |
-
-ChangeHistory records changes made by AI and by users. History must remain available when the referenced WordProfile, SenseNode, Cluster, or AIProposal is deleted. The implementation must not use cascading deletion that removes history. The `aiProposalId` reference is nullable and must use `ON DELETE SET NULL`; `beforeData` and `afterData` retain the historical snapshots.
-
-ChangeHistory currently provides traceability; Undo/Rollback is not included in the approved scope.
+AI proposals are validated by the backend. Valid changes are automatically activated; per-proposal manual user approval is not required. Invalid proposals are not activated. Confidence from AI analysis is persisted with the AIProposal analysis/payload data. It is not a MeaningBond field and does not alter Similarity Strength.
 
 ### 2.10 CalibrationExamples
 
@@ -225,6 +206,23 @@ Approved rules:
 - Exact field names, status enum, retry policy, and idempotency-key scope remain implementation details and must not alter these approved behaviors.
 
 ### 2.12 ChangeHistory
+
+| Field | Meaning / rule |
+|---|---|
+| `id` | Primary key |
+| `userId` | Owner of the history record; FK to Users |
+| `entityType` | Type of changed entity |
+| `entityId` | Identifier of the changed entity |
+| `action` | Action performed |
+| `beforeData` | Previous state as JSON |
+| `afterData` | New state as JSON |
+| `reason` | Nullable reason for the change |
+| `aiProposalId` | Optional reference to related AIProposal |
+| `createdAt` | Change timestamp |
+
+ChangeHistory records changes made by AI and by users. History must remain available when the referenced WordProfile, SenseNode, Cluster, or AIProposal is deleted. The implementation must not use cascading deletion that removes history. The `aiProposalId` reference is nullable and must use `ON DELETE SET NULL`; `beforeData` and `afterData` retain the historical snapshots.
+
+ChangeHistory currently provides traceability; Undo/Rollback is not included in the approved scope.
 
 ## 3. Foreign-key relationships
 
