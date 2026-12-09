@@ -5,6 +5,11 @@
 
 Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical items, individual senses, semantic relationships, and semantic clusters. Each regular user owns an isolated personal dataset.
 
+## Development requirements
+
+- Node.js 22.12.0 or newer.
+- npm (included with Node.js).
+
 ## Guide index
 
 1. [Project overview](docs/00_PROJECT_OVERVIEW.md)
