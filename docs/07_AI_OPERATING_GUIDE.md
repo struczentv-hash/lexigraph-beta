@@ -78,7 +78,13 @@ Approved proposal statuses: `PENDING`, `VALIDATED`, `ACTIVATED`, `REJECTED`.
 
 AI output is untrusted input. The backend, not the AI model, enforces invariants. The implementation must not retain an obsolete manual-approval gate that conflicts with automatic activation.
 
-## 7. Zero-Cost Protection
+## 7. Import and duplicate-sense handling
+
+**DECIDED — Conservative Deduplication:** During import or extension of an existing Word Profile, compare proposed Sense Nodes with existing senses in that same profile. Automatically deduplicate only when the system is sufficiently confident that the meanings are genuinely equivalent. If the distinction is uncertain, retain the proposed Sense Node rather than risk losing a distinct meaning. When a duplicate is confirmed, retain the existing Sense Node as the canonical record so its identifiers, Meaning Bonds, and Cluster Memberships remain intact. Different wording alone does not establish a new meaning, and similar Vietnamese translations alone do not establish duplication.
+
+The English `definition` field is optional. Its absence must not block creation of a Sense Node; POS and Vietnamese meaning remain required.
+
+## 8. Zero-Cost Protection
 
 **APPROVED:** Lexigraph must not incur external service charges without explicit prior user approval.
 
@@ -92,7 +98,7 @@ AI output is untrusted input. The backend, not the AI model, enforces invariants
 
 The initial AI provider is Gemini. A backup provider has not been selected. Ollama was explicitly rejected and must not be reintroduced unless the user revisits that decision.
 
-## 8. Approval boundary
+## 9. Approval boundary
 
 Implementation may proceed within the approved architecture. Use engineering judgment for routine, reversible implementation details.
 
@@ -100,7 +106,7 @@ Present a proposal and wait for approval before changes that materially affect p
 
 Do not ask the user to approve trivial details such as ordinary file names, component names, or routine code organization.
 
-## 9. Communication style
+## 10. Communication style
 
 - Be concise and focused.
 - Address one meaningful issue at a time.
@@ -108,7 +114,7 @@ Do not ask the user to approve trivial details such as ordinary file names, comp
 - Distinguish approved decisions from proposals and open implementation details.
 - The user uses A for approval and D for decline.
 
-## 10. Implementation discipline
+## 11. Implementation discipline
 
 After approval:
 - implement in small, reviewable stages;

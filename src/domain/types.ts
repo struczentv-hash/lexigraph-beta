@@ -32,7 +32,7 @@ export interface SenseNode {
   /** Derived ownership context from the parent WordProfile; not a separate DB column. */
   userId: EntityId;
   partOfSpeech: PartOfSpeech;
-  definition: string;
+  definition?: string;
   vietnameseMeaning: string;
   context?: string;
   register?: string;
