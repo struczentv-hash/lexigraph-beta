@@ -302,8 +302,8 @@ The unordered-pair rules must be enforced safely in the database/application so 
 ## 6. Remaining implementation checks
 
 These are engineering tasks, not unresolved product decisions:
-1. Enforce same-user ownership across Bonds, Cluster memberships, and parent-child Cluster relationships at the database/backend boundary.
-2. Complete multi-node Cluster cycle prevention and safe recursive deletion. Database-level self-parent rejection is already implemented.
+1. Add application-service authorization and same-user validation to every future CRUD/workflow path; database triggers now provide a final integrity boundary for Bonds, Cluster memberships, and ChangeHistory-to-AIProposal references.
+2. Verify recursive Cluster deletion and its interaction with memberships/history in CI; PostgreSQL self-referential cascading foreign keys provide the recursive delete behavior, while the new trigger prevents multi-node cycles.
 3. Configure the production Neon connection and apply the initial migration only after the connection is supplied and deployment is explicitly authorized.
 4. Implement application workflows for the approved domain model, including AIJobs and CalibrationExamples; seed the 60 calibration examples only after the explicitly designated personal User account exists.
 5. Audit remaining domain scaffold types/invariants against the approved rules and add tests for any uncovered behavior.
