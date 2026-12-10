@@ -5,15 +5,24 @@ type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string };
 type Tokens = { accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number };
 type Page = "overview" | "users" | "account" | "prototype" | "workspace";
-const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
-const API = `${API_BASE}/api`;
+const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
+// Relative /api requests are valid only in Vite development, where vite.config.ts
+// proxies them to the local NestJS server. Netlify must use the Render API origin.
+const API = configuredApiBase ? `${configuredApiBase}/api` : import.meta.env.DEV ? "/api" : "";
+
+function apiUrl(path: string): string {
+  if (!API) {
+    throw new Error("Backend API is not configured. Set VITE_API_BASE_URL in Netlify to your Render API origin, then redeploy the site.");
+  }
+  return `${API}${path}`;
+}
 
 let refreshInFlight: Promise<Tokens> | null = null;
 
 async function rotateRefreshToken(refreshToken: string): Promise<Tokens> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
-      const response = await fetch(`${API}/auth/refresh`, {
+      const response = await fetch(apiUrl("/auth/refresh"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refreshToken }),
@@ -53,7 +62,7 @@ export default function App() {
   const checkSetupStatus = useCallback(async () => {
     setSetupCheckError("");
     try {
-      const response = await fetch(`${API}/auth/setup-status`);
+      const response = await fetch(apiUrl("/auth/setup-status"));
       if (!response.ok) throw new Error(await errorMessage(response));
       const data = await response.json() as { adminExists: boolean };
       setSetupStatus(data.adminExists);
@@ -68,7 +77,7 @@ export default function App() {
     const headers = new Headers(init.headers);
     if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
     if (auth?.accessToken) headers.set("Authorization", `Bearer ${auth.accessToken}`);
-    let response = await fetch(`${API}${path}`, { ...init, headers });
+    let response = await fetch(apiUrl(path), { ...init, headers });
     if (response.status === 401 && retry && auth?.refreshToken && path !== "/auth/refresh") {
       let next: Tokens;
       try {
@@ -81,7 +90,7 @@ export default function App() {
       const retryHeaders = new Headers(init.headers);
       if (init.body && !retryHeaders.has("Content-Type")) retryHeaders.set("Content-Type", "application/json");
       retryHeaders.set("Authorization", `Bearer ${next.accessToken}`);
-      response = await fetch(`${API}${path}`, { ...init, headers: retryHeaders });
+      response = await fetch(apiUrl(path), { ...init, headers: retryHeaders });
     }
     if (!response.ok) throw new Error(await errorMessage(response));
     return response.status === 204 ? undefined as T : response.json() as Promise<T>;
@@ -102,7 +111,7 @@ export default function App() {
     }
     setSetupBusy(true);
     try {
-      const response = await fetch(`${API}/auth/bootstrap-admin`, {
+      const response = await fetch(apiUrl("/auth/bootstrap-admin"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: setupUsername.trim(), password: setupPassword }),
@@ -123,7 +132,7 @@ export default function App() {
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setLoginError("");
     try {
-      const response = await fetch(`${API}/auth/login`, {
+      const response = await fetch(apiUrl("/auth/login"), {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: username.trim(), password }),
       });
@@ -141,7 +150,7 @@ export default function App() {
   async function signOut() {
     const current = tokens; setBusy(true);
     try {
-      if (current?.refreshToken) await fetch(`${API}/auth/logout`, {
+      if (current?.refreshToken) await fetch(apiUrl("/auth/logout"), {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refreshToken: current.refreshToken }),
       });
