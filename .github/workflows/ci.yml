@@ -72,7 +72,7 @@ jobs:
         run: npm run api:prisma:validate
 
       - name: Create migration shadow database
-        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE lexigraph_shadow'
+        run: PGPASSWORD=ci psql -h localhost -U ci -d lexigraph -v ON_ERROR_STOP=1 -c 'CREATE DATABASE lexigraph_shadow'
 
       - name: Check Prisma schema and migrations are synchronized
         working-directory: apps/api
