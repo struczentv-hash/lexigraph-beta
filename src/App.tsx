@@ -8,6 +8,23 @@ type Page = "overview" | "users" | "account" | "prototype" | "workspace";
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
 const API = `${API_BASE}/api`;
 
+let refreshInFlight: Promise<Tokens> | null = null;
+
+async function rotateRefreshToken(refreshToken: string): Promise<Tokens> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      const response = await fetch(`${API}/auth/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken }),
+      });
+      if (!response.ok) throw new Error("Your session expired. Please sign in again.");
+      return response.json() as Promise<Tokens>;
+    })().finally(() => { refreshInFlight = null; });
+  }
+  return refreshInFlight;
+}
+
 async function errorMessage(response: Response): Promise<string> {
   try {
     const data = await response.json() as { message?: string | string[]; error?: string };
@@ -31,15 +48,13 @@ export default function App() {
     if (auth?.accessToken) headers.set("Authorization", `Bearer ${auth.accessToken}`);
     let response = await fetch(`${API}${path}`, { ...init, headers });
     if (response.status === 401 && retry && auth?.refreshToken && path !== "/auth/refresh") {
-      const refreshResponse = await fetch(`${API}/auth/refresh`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refreshToken: auth.refreshToken }),
-      });
-      if (!refreshResponse.ok) {
+      let next: Tokens;
+      try {
+        next = await rotateRefreshToken(auth.refreshToken);
+      } catch (error) {
         setTokens(null); setAccount(null);
-        throw new Error("Your session expired. Please sign in again.");
+        throw error;
       }
-      const next = await refreshResponse.json() as Tokens;
       setTokens(next);
       const retryHeaders = new Headers(init.headers);
       if (init.body && !retryHeaders.has("Content-Type")) retryHeaders.set("Content-Type", "application/json");

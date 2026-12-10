@@ -24,11 +24,20 @@ Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical 
 10. [Technical architecture — APPROVED](docs/09_TECHNICAL_ARCHITECTURE.md)
 11. [Database schema — DECISIONS APPROVED](docs/10_DATABASE_SCHEMA.md)
 
+## Status conventions
+
+- DECIDED — explicitly agreed product behavior.
+- APPROVED — architecture or implementation direction explicitly approved by the user.
+- PROPOSED — recommendation not yet approved.
+- OPEN — unresolved.
+- REJECTED — explicitly ruled out; do not reintroduce without discussion.
+
 ## Core principles
 
 - Model meanings, not merely word strings.
 - Keep Word Profiles separate from Sense Nodes.
 - Treat Bonds as specific typed relationships.
+- Do not infer a relationship transitively.
 - Do not confuse semantic similarity with topic association or category membership.
 - Enforce user-data isolation in the backend and database, not only in the frontend.
 - Preserve user corrections and decision history.
