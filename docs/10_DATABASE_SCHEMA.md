@@ -156,7 +156,7 @@ Approved constraints:
 | `createdAt` | Creation timestamp |
 | `updatedAt` | Update timestamp |
 
-Clusters support an unlimited parent-child hierarchy. Cycles and cross-user parent-child links are forbidden.
+Clusters support an unlimited parent-child hierarchy. Cycles and cross-user parent-child links are forbidden. A composite foreign key enforces same-user parent links, and a PostgreSQL trigger rejects multi-level cycles. Hierarchy mutations are serialized per User during cycle validation.
 
 A new Cluster requires at least four suitable SenseNodes. This threshold applies only at creation; an existing Cluster remains valid if membership later falls below four.
 
