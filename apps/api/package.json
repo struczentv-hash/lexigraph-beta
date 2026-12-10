@@ -10,7 +10,8 @@
     "typecheck": "npm run prisma:generate && tsc -p tsconfig.json --noEmit",
     "prisma:validate": "prisma validate --schema prisma/schema.prisma",
     "prisma:generate": "prisma generate --schema prisma/schema.prisma",
-    "prisma:migrate:deploy": "prisma migrate deploy --schema prisma/schema.prisma"
+    "prisma:migrate:deploy": "prisma migrate deploy --schema prisma/schema.prisma",
+    "prisma:verify-constraints": "node scripts/verify-database-constraints.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",

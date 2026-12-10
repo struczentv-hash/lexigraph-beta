@@ -354,6 +354,10 @@ BEGIN
   LOOP
     IF jsonb_typeof(item) <> 'object'
       OR (item - 'dimension' - 'relation') <> '{}'::jsonb
+      OR NOT (item ? 'dimension')
+      OR NOT (item ? 'relation')
+      OR jsonb_typeof(item->'dimension') <> 'string'
+      OR jsonb_typeof(item->'relation') <> 'string'
       OR item->>'dimension' NOT IN (
         'INTENSITY',
         'SPECIFICITY',

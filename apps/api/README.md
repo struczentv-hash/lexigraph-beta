@@ -26,6 +26,7 @@ Prisma 7 reads its CLI configuration from `apps/api/prisma.config.ts`.
 - Generate the typed client: `npm run api:prisma:generate`.
 - Validate the schema: `npm run api:prisma:validate`.
 - Apply existing migrations: `npm run api:prisma:migrate:deploy`.
+- Verify database constraints against the configured database: `npm run api:prisma:verify-constraints` (the verification runs inside a rolled-back transaction).
 
 The initial migration is generated from the Prisma schema and extended with database constraints that Prisma Schema cannot represent, including unordered Bond pair uniqueness and domain checks. CI verifies the migration against a temporary PostgreSQL 16 service. CI does not connect to or modify the production Neon database.
 

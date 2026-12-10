@@ -67,6 +67,10 @@ jobs:
             ) > "$MIGRATION_FILE"
             cat apps/api/prisma/constraints/initial.sql >> "$MIGRATION_FILE"
           fi
+          LOCK_FILE="apps/api/prisma/migrations/migration_lock.toml"
+          if [ ! -f "$LOCK_FILE" ]; then
+            printf 'provider = "postgresql"\n' > "$LOCK_FILE"
+          fi
 
       - name: Commit generated lockfile and initial migration
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -82,12 +86,19 @@ jobs:
           git config user.email "229873695+struczentv-hash@users.noreply.github.com"
           git config committer.name "The Grand Prophet"
           git config committer.email "229873695+struczentv-hash@users.noreply.github.com"
-          git add package-lock.json apps/api/prisma/migrations/20261210000000_initial/migration.sql
+          git add package-lock.json apps/api/prisma/migrations/20261210000000_initial/migration.sql apps/api/prisma/migrations/migration_lock.toml
           git commit -m "chore: generate Prisma lockfile and initial migration"
 
           BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
-          git push origin "HEAD:$BRANCH"
-          gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/dispatches" -f ref="$BRANCH"
+          if ! git push origin "HEAD:$BRANCH"; then
+            git fetch origin "$BRANCH"
+            if git diff --quiet "origin/$BRANCH" HEAD -- package-lock.json apps/api/prisma/migrations/20261210000000_initial/migration.sql apps/api/prisma/migrations/migration_lock.toml; then
+              echo "Another CI run already committed the same generated files."
+            else
+              echo "The branch changed concurrently with different generated outputs."
+              exit 1
+            fi
+          fi
 
       - name: Dependency security audit
         run: npm audit
@@ -110,5 +121,26 @@ jobs:
       - name: Apply migrations to PostgreSQL
         run: npm run api:prisma:migrate:deploy
 
+      - name: Verify database constraints and deletion behavior
+        run: npm run api:prisma:verify-constraints
+
       - name: Backend production build
         run: npm run api:build
+
+      - name: Verify Prisma connection and API lifecycle
+        run: |
+          node apps/api/dist/main.js > /tmp/lexigraph-api.log 2>&1 &
+          API_PID=$!
+          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:3000/api/health; then
+              exit 0
+            fi
+            if ! kill -0 "$API_PID" 2>/dev/null; then
+              cat /tmp/lexigraph-api.log
+              exit 1
+            fi
+            sleep 1
+          done
+          cat /tmp/lexigraph-api.log
+          exit 1

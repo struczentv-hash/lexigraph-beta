@@ -1,0 +1,231 @@
+import { randomUUID } from "node:crypto";
+import { Client } from "pg";
+
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  throw new Error("DATABASE_URL is required to verify database constraints.");
+}
+
+const client = new Client({ connectionString });
+const now = new Date();
+const id = () => randomUUID();
+
+async function expectSqlState(expectedCode, operation, label) {
+  await client.query("SAVEPOINT expected_constraint_failure");
+  let actualError;
+  try {
+    await operation();
+  } catch (error) {
+    actualError = error;
+  }
+  await client.query("ROLLBACK TO SAVEPOINT expected_constraint_failure");
+  await client.query("RELEASE SAVEPOINT expected_constraint_failure");
+
+  if (!actualError) {
+    throw new Error(`Expected ${label} to fail with SQLSTATE ${expectedCode}.`);
+  }
+  if (actualError.code !== expectedCode) {
+    throw new Error(
+      `${label} failed with ${actualError.code ?? "unknown"} instead of ${expectedCode}: ${actualError.message}`,
+    );
+  }
+}
+
+async function insertUser(userId, username) {
+  await client.query(
+    `INSERT INTO "User" ("id", "username", "passwordHash", "role", "createdAt", "updatedAt")
+     VALUES ($1, $2, 'test-only-hash', 'USER', $3, $3)`,
+    [userId, username, now],
+  );
+}
+
+async function insertProfile(profileId, userId, headword) {
+  await client.query(
+    `INSERT INTO "WordProfile" ("id", "userId", "headword", "lexicalType", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, 'WORD', $4, $4)`,
+    [profileId, userId, headword, now],
+  );
+}
+
+async function insertSense(senseId, profileId) {
+  await client.query(
+    `INSERT INTO "SenseNode" ("id", "wordProfileId", "partOfSpeech", "vietnameseMeaning", "createdAt", "updatedAt")
+     VALUES ($1, $2, 'NOUN', 'test meaning', $3, $3)`,
+    [senseId, profileId, now],
+  );
+}
+
+async function countRows(table, where, value) {
+  const result = await client.query(
+    `SELECT count(*)::int AS count FROM "${table}" WHERE ${where} = $1`,
+    [value],
+  );
+  return result.rows[0].count;
+}
+
+await client.connect();
+await client.query("BEGIN");
+
+try {
+  const userId = id();
+  const profileA = id();
+  const profileB = id();
+  const profileC = id();
+  const senseA = id();
+  const senseB = id();
+  const senseC = id();
+
+  await insertUser(userId, `constraint-test-${userId}`);
+  await insertProfile(profileA, userId, "alpha");
+  await insertProfile(profileB, userId, "beta");
+  await insertProfile(profileC, userId, "gamma");
+  await insertSense(senseA, profileA);
+  await insertSense(senseB, profileB);
+  await insertSense(senseC, profileC);
+
+  await expectSqlState("23505", () => insertProfile(id(), userId, "alpha"), "duplicate WordProfile");
+
+  const wordformBondId = id();
+  await client.query(
+    `INSERT INTO "WordformBond" ("id", "wordProfileAId", "wordProfileBId", "level", "evidence", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, 3, 'verified derivational evidence', $4, $4)`,
+    [wordformBondId, profileA, profileB, now],
+  );
+  await expectSqlState("23505", () =>
+    client.query(
+      `INSERT INTO "WordformBond" ("id", "wordProfileAId", "wordProfileBId", "level", "evidence", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 3, 'reversed duplicate', $4, $4)`,
+      [id(), profileB, profileA, now],
+    ), "reversed WordformBond pair");
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "WordformBond" ("id", "wordProfileAId", "wordProfileBId", "level", "evidence", "createdAt", "updatedAt")
+       VALUES ($1, $2, $2, 3, 'self link', $3, $3)`,
+      [id(), profileA, now],
+    ), "WordformBond self-link");
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "WordformBond" ("id", "wordProfileAId", "wordProfileBId", "level", "evidence", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 0, 'invalid level', $4, $4)`,
+      [id(), profileA, profileC, now],
+    ), "WordformBond level zero");
+
+  const meaningBondId = id();
+  await client.query(
+    `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "antonymMode", "directionalAttributes", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, 'SIMILARITY', 65, NULL, $4::jsonb, $5, $5)`,
+    [
+      meaningBondId,
+      senseA,
+      senseB,
+      JSON.stringify([{ dimension: "SPECIFICITY", relation: "A_LESS_THAN_B" }]),
+      now,
+    ],
+  );
+  await expectSqlState("23505", () =>
+    client.query(
+      `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 'SIMILARITY', 65, $4, $4)`,
+      [id(), senseB, senseA, now],
+    ), "reversed MeaningBond pair");
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 'SIMILARITY', 101, $4, $4)`,
+      [id(), senseA, senseC, now],
+    ), "Similarity strength outside 0–100");
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "antonymMode", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 'ANTONYM', 1, 'GRADABLE', $4, $4)`,
+      [id(), senseA, senseC, now],
+    ), "Antonym strength not fixed at zero");
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "directionalAttributes", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 'SIMILARITY', 20, $4::jsonb, $5, $5)`,
+      [id(), senseA, senseC, JSON.stringify([{ dimension: "GENERALITY", relation: "A_LESS_THAN_B" }]), now],
+    ), "unsupported directional dimension");
+
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "CalibrationExample" ("id", "userId", "leftItem", "rightItem", "score", "createdAt", "updatedAt")
+       VALUES ($1, $2, 'a', 'b', 101, $3, $3)`,
+      [id(), userId, now],
+    ), "CalibrationExample score outside 0–100");
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "AIJob" ("id", "userId", "jobType", "payload", "attemptCount", "idempotencyKey", "createdAt", "updatedAt")
+       VALUES ($1, $2, 'TEST', '{}'::jsonb, -1, $3, $4, $4)`,
+      [id(), userId, id(), now],
+    ), "negative AIJob attempt count");
+
+  const clusterId = id();
+  await client.query(
+    `INSERT INTO "Cluster" ("id", "userId", "name", "createdAt", "updatedAt")
+     VALUES ($1, $2, 'constraint test', $3, $3)`,
+    [clusterId, userId, now],
+  );
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "Cluster" ("id", "userId", "name", "parentClusterId", "createdAt", "updatedAt")
+       VALUES ($1, $2, 'self parent', $1, $3, $3)`,
+      [id(), userId, now],
+    ), "Cluster self-parent");
+
+  await client.query(
+    `INSERT INTO "SenseExample" ("id", "senseNodeId", "sentence", "createdAt")
+     VALUES ($1, $2, 'Example sentence.', $3)`,
+    [id(), senseA, now],
+  );
+  await client.query(
+    `INSERT INTO "ClusterMembership" ("id", "clusterId", "senseNodeId", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, $4, $4)`,
+    [id(), clusterId, senseA, now],
+  );
+  await client.query(
+    `INSERT INTO "ChangeHistory" ("id", "userId", "entityType", "entityId", "action", "createdAt")
+     VALUES ($1, $2, 'WORD_PROFILE', $3, 'DELETED', $4)`,
+    [id(), userId, profileA, now],
+  );
+
+  const proposalId = id();
+  await client.query(
+    `INSERT INTO "AIProposal" ("id", "userId", "type", "payload", "createdAt", "updatedAt")
+     VALUES ($1, $2, 'TEST', '{}'::jsonb, $3, $3)`,
+    [proposalId, userId, now],
+  );
+  const proposalHistoryId = id();
+  await client.query(
+    `INSERT INTO "ChangeHistory" ("id", "userId", "entityType", "entityId", "action", "aiProposalId", "createdAt")
+     VALUES ($1, $2, 'WORD_PROFILE', $3, 'ACTIVATED', $4, $5)`,
+    [proposalHistoryId, userId, profileB, proposalId, now],
+  );
+
+  await client.query('DELETE FROM "WordProfile" WHERE "id" = $1', [profileA]);
+  if (await countRows("SenseNode", "id", senseA) !== 0) throw new Error("SenseNode was not cascaded with WordProfile.");
+  if (await countRows("WordformBond", "id", wordformBondId) !== 0) throw new Error("WordformBond was not cascaded.");
+  if (await countRows("MeaningBond", "id", meaningBondId) !== 0) throw new Error("MeaningBond was not cascaded.");
+  if (await countRows("SenseExample", "senseNodeId", senseA) !== 0) throw new Error("SenseExample was not cascaded.");
+  if (await countRows("ClusterMembership", "senseNodeId", senseA) !== 0) throw new Error("ClusterMembership was not cascaded.");
+  if (await countRows("ChangeHistory", "entityId", profileA) !== 1) throw new Error("ChangeHistory did not survive entity deletion.");
+
+  await client.query('DELETE FROM "AIProposal" WHERE "id" = $1', [proposalId]);
+  const proposalHistory = await client.query(
+    'SELECT "aiProposalId" FROM "ChangeHistory" WHERE "id" = $1',
+    [proposalHistoryId],
+  );
+  if (proposalHistory.rows[0]?.aiProposalId !== null) {
+    throw new Error("ChangeHistory.aiProposalId was not set to NULL after proposal deletion.");
+  }
+
+  await client.query('DELETE FROM "User" WHERE "id" = $1', [userId]);
+  if (await countRows("ChangeHistory", "userId", userId) !== 0) {
+    throw new Error("User deletion did not cascade to owned ChangeHistory.");
+  }
+
+  console.log("Database constraints, unordered-pair uniqueness, foreign-key cascades, and ChangeHistory retention verified.");
+} finally {
+  await client.query("ROLLBACK");
+  await client.end();
+}
