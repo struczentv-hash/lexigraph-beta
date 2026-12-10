@@ -161,6 +161,21 @@ try {
        VALUES ($1, $2, $3, 'SIMILARITY', 20, $4::jsonb, $5, $5)`,
       [id(), senseA, senseC, JSON.stringify([{ dimension: "GENERALITY", relation: "A_LESS_THAN_B" }]), now],
     ), "unsupported directional dimension");
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "directionalAttributes", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 'SIMILARITY', 20, $4::jsonb, $5, $5)`,
+      [
+        id(),
+        senseA,
+        senseC,
+        JSON.stringify([
+          { dimension: "SPECIFICITY", relation: "A_LESS_THAN_B" },
+          { dimension: "SPECIFICITY", relation: "A_GREATER_THAN_B" },
+        ]),
+        now,
+      ],
+    ), "contradictory duplicate directional dimension");
 
   await expectSqlState("23514", () =>
     client.query(

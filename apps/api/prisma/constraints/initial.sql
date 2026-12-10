@@ -58,6 +58,7 @@ IMMUTABLE
 AS $$
 DECLARE
   item jsonb;
+  seen_dimensions text[] := ARRAY[]::text[];
 BEGIN
   IF value IS NULL THEN
     RETURN TRUE;
@@ -90,6 +91,12 @@ BEGIN
     THEN
       RETURN FALSE;
     END IF;
+
+    IF item->>'dimension' = ANY(seen_dimensions) THEN
+      RETURN FALSE;
+    END IF;
+
+    seen_dimensions := array_append(seen_dimensions, item->>'dimension');
   END LOOP;
 
   RETURN TRUE;
