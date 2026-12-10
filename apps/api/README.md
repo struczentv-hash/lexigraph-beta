@@ -1,20 +1,33 @@
 # Lexigraph API
 
-NestJS API scaffold for the Lexigraph modular monolith.
+NestJS API for the Lexigraph modular monolith.
 
 ## Requirements
 
-- Node.js 22.12.0 or newer (the project CI uses Node.js 22).
+- Node.js 22.12.0 or newer.
 - npm, installed with Node.js.
+- A PostgreSQL database for running the API.
 
 ## Local development
 
 1. From the repository root, install dependencies with `npm install`.
-2. Run the API with `npm run api:dev`.
-3. Check `http://localhost:3000/api/health`.
+2. Copy `apps/api/.env.example` to `apps/api/.env`.
+3. Set `DATABASE_URL` to the PostgreSQL connection string for your database. Keep real credentials out of Git.
+4. Apply checked-in migrations with `npm run api:prisma:migrate:deploy`.
+5. Start the API with `npm run api:dev`.
+6. Check `http://localhost:3000/api/health`.
 
-## Prisma CLI configuration
+The API requires `DATABASE_URL` at startup. Prisma Client uses Prisma 7's PostgreSQL driver adapter, connects during NestJS module initialization, and disconnects during application shutdown.
 
-The Prisma 7 CLI reads its configuration from `apps/api/prisma.config.ts`. When running Prisma commands locally, copy `apps/api/.env.example` to `apps/api/.env` and set `DATABASE_URL` to a PostgreSQL connection string. The current milestone validates the schema but does not connect to or provision a database.
+## Prisma commands
 
-The initial milestone intentionally exposes only a health endpoint. Database migrations, Prisma Client service integration, authentication, domain APIs, and AI integration remain subsequent P4 tasks. Do not put real secrets in Git.
+Prisma 7 reads its CLI configuration from `apps/api/prisma.config.ts`.
+
+- Generate the typed client: `npm run api:prisma:generate`.
+- Validate the schema: `npm run api:prisma:validate`.
+- Apply existing migrations: `npm run api:prisma:migrate:deploy`.
+- Verify database constraints against the configured database: `npm run api:prisma:verify-constraints` (the verification runs inside a rolled-back transaction).
+
+The initial migration is generated from the Prisma schema and extended with database constraints that Prisma Schema cannot represent, including unordered Bond pair uniqueness and domain checks. CI verifies the migration against a temporary PostgreSQL 16 service. CI does not connect to or modify the production Neon database.
+
+Do not run a migration reset against a database containing user data. Do not commit real connection strings or credentials.

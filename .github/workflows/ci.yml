@@ -7,26 +7,51 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   quality:
-    name: Frontend and backend quality checks
+    name: Frontend, backend, and database checks
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/lexigraph?schema=public
+      SHADOW_DATABASE_URL: postgresql://ci:ci@localhost:5432/lexigraph_shadow?schema=public
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: lexigraph
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d lexigraph"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
-      - name: Check out repository
+      - name: Check out repository branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Install exact dependencies
         run: npm ci
+
+      - name: Generate Prisma Client
+        run: npm run api:prisma:generate
 
       - name: Dependency security audit
         run: npm audit
@@ -45,8 +70,41 @@ jobs:
 
       - name: Validate Prisma schema
         run: npm run api:prisma:validate
-        env:
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/lexigraph?schema=public
+
+      - name: Create migration shadow database
+        run: PGPASSWORD=ci psql -h localhost -U ci -d lexigraph -v ON_ERROR_STOP=1 -c 'CREATE DATABASE lexigraph_shadow'
+
+      - name: Check Prisma schema and migrations are synchronized
+        working-directory: apps/api
+        run: >-
+          npx prisma migrate diff
+          --from-migrations ./prisma/migrations
+          --to-schema ./prisma/schema.prisma
+          --exit-code
+
+      - name: Apply migrations to PostgreSQL
+        run: npm run api:prisma:migrate:deploy
+
+      - name: Verify database constraints and deletion behavior
+        run: npm run api:prisma:verify-constraints
 
       - name: Backend production build
         run: npm run api:build
+
+      - name: Verify Prisma connection and API lifecycle
+        run: |
+          node apps/api/dist/main.js > /tmp/lexigraph-api.log 2>&1 &
+          API_PID=$!
+          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:3000/api/health; then
+              exit 0
+            fi
+            if ! kill -0 "$API_PID" 2>/dev/null; then
+              cat /tmp/lexigraph-api.log
+              exit 1
+            fi
+            sleep 1
+          done
+          cat /tmp/lexigraph-api.log
+          exit 1
