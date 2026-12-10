@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   quality:
@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/lexigraph?schema=public
+      SHADOW_DATABASE_URL: postgresql://ci:ci@localhost:5432/lexigraph_shadow?schema=public
 
     services:
       postgres:
@@ -46,59 +47,11 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Resolve dependencies and refresh lockfile
-        run: npm install --package-lock-only --ignore-scripts
-
       - name: Install exact dependencies
         run: npm ci
 
       - name: Generate Prisma Client
         run: npm run api:prisma:generate
-
-      - name: Generate the initial migration when absent
-        run: |
-          MIGRATION_DIR="apps/api/prisma/migrations/20261210000000_initial"
-          MIGRATION_FILE="$MIGRATION_DIR/migration.sql"
-          if [ ! -f "$MIGRATION_FILE" ]; then
-            mkdir -p "$MIGRATION_DIR"
-            (
-              cd apps/api
-              npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script
-            ) > "$MIGRATION_FILE"
-            cat apps/api/prisma/constraints/initial.sql >> "$MIGRATION_FILE"
-          fi
-          LOCK_FILE="apps/api/prisma/migrations/migration_lock.toml"
-          if [ ! -f "$LOCK_FILE" ]; then
-            printf 'provider = "postgresql"\n' > "$LOCK_FILE"
-          fi
-
-      - name: Commit generated lockfile and initial migration
-        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if git diff --quiet -- package-lock.json apps/api/prisma/migrations/20261210000000_initial/migration.sql; then
-            echo "Lockfile and initial migration are already synchronized."
-            exit 0
-          fi
-
-          git config user.name "The Grand Prophet"
-          git config user.email "229873695+struczentv-hash@users.noreply.github.com"
-          git config committer.name "The Grand Prophet"
-          git config committer.email "229873695+struczentv-hash@users.noreply.github.com"
-          git add package-lock.json apps/api/prisma/migrations/20261210000000_initial/migration.sql apps/api/prisma/migrations/migration_lock.toml
-          git commit -m "chore: generate Prisma lockfile and initial migration"
-
-          BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
-          if ! git push origin "HEAD:$BRANCH"; then
-            git fetch origin "$BRANCH"
-            if git diff --quiet "origin/$BRANCH" HEAD -- package-lock.json apps/api/prisma/migrations/20261210000000_initial/migration.sql apps/api/prisma/migrations/migration_lock.toml; then
-              echo "Another CI run already committed the same generated files."
-            else
-              echo "The branch changed concurrently with different generated outputs."
-              exit 1
-            fi
-          fi
 
       - name: Dependency security audit
         run: npm audit
@@ -117,6 +70,18 @@ jobs:
 
       - name: Validate Prisma schema
         run: npm run api:prisma:validate
+
+      - name: Create migration shadow database
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE lexigraph_shadow'
+
+      - name: Check Prisma schema and migrations are synchronized
+        working-directory: apps/api
+        run: >-
+          npx prisma migrate diff
+          --from-migrations ./prisma/migrations
+          --to-schema-datamodel ./prisma/schema.prisma
+          --shadow-database-url "$SHADOW_DATABASE_URL"
+          --exit-code
 
       - name: Apply migrations to PostgreSQL
         run: npm run api:prisma:migrate:deploy
