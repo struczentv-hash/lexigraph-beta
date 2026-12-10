@@ -9,7 +9,7 @@ Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.6
 
 **Parent version:** 1.2.6  
 **Scope:** Backend Foundation implementation.  
-**Current child-version focus:** 1.2.6.1–1.2.6.5 are implemented, CI-verified, and merged via PRs #15 and #16. Work now proceeds on 1.2.6.6 — Runtime Database Readiness & Resilience.
+**Current child-version focus:** 1.2.6.1–1.2.6.6 are implemented, CI-verified, and merged via PRs #15, #16, and #17. Work now proceeds on 1.2.6.7 — Neon Connection Configuration.
 
 **Version 1.2.5 status: CLOSED.** All child versions are complete and merged: PR #11 (1.2.5.1–1.2.5.4), PR #12 (1.2.5.5), and PR #13 (1.2.5.6). The final child hotfix was merged into `main` on 2026-12-10 with merge commit `de3a7e4b56eb53b9b03c289b4095224bdf3f039b`. The documentation-only rule for 1.2.5 and its explicitly approved 1.2.5.6 hotfix exception are preserved in the historical record.
 
@@ -119,13 +119,13 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 ## Upcoming Commits
 
-- **1.2.6:** Current version — Backend Foundation. PR #15 merged 1.2.6.1–1.2.6.3; PR #16 merged 1.2.6.4–1.2.6.5. Current work: 1.2.6.6 — Runtime Database Readiness & Resilience.
+- **1.2.6:** Current version — Backend Foundation. PR #15 merged 1.2.6.1–1.2.6.3; PR #16 merged 1.2.6.4–1.2.6.5; PR #17 merged 1.2.6.6. Current work: 1.2.6.7 — Neon Connection Configuration.
 
 ## Incomplete / Deferred Tasks
 
 These are known follow-up implementation areas:
 
-- Configure the production Neon connection and apply the initial migration only after the connection is supplied and deployment is explicitly authorized. Render's dashboard Health Check Path must be set to `/api/health/ready` after the runtime-readiness change is merged.
+- Configure Neon pooled/direct connection secrets in Render and apply the initial production migration only after configuration is verified and deployment is explicitly authorized. Render's dashboard Health Check Path must be set to `/api/health/ready`.
 - Implement persistence and application workflows for the approved domain model.
 - Implement the application behavior for `CalibrationExamples` and `AIJobs`, and seed the 60 calibration examples only after the explicitly designated personal User account exists.
 - Complete authentication, ADMIN bootstrap, and ADMIN-managed account workflows.
@@ -297,3 +297,20 @@ The repository's available GitHub pull-request history identifies the following 
 - **Verification:** Pending CI for this branch.
 - **Boundary:** No Render dashboard configuration, production Neon connection, migration, or deployment is performed.
 - **Status:** In progress; do not mark complete until CI passes and the PR is merged.
+
+
+### Version 1.2.6.6 — Runtime Database Readiness & Resilience — closeout
+
+- **Date:** 2026-12-10
+- **PR:** [#17](https://github.com/struczentv-hash/lexigraph-beta/pull/17)
+- **Merge commit:** `04e3ae7c5508587d0b6a9fbd2caf2ea61914763e`
+- **Changes:** Added non-blocking API startup when PostgreSQL is unavailable, bounded connection retries, independent liveness and database-readiness endpoints, and CI smoke tests for healthy, missing, and unreachable database configurations.
+- **Status:** Implemented, CI-verified, and merged into `main`.
+
+### Version 1.2.6.7 — Neon Connection Configuration
+
+- **Date:** 2026-12-10
+- **Branch:** `feat/1.2.6.7-neon-connection-config`
+- **Scope:** Separate the pooled runtime connection (`DATABASE_URL`) from the direct Prisma CLI/migration connection (`DATABASE_URL_UNPOOLED`); update CI and environment examples; document deployment secret requirements.
+- **Boundary:** No Neon credentials are committed. No Render environment variables are set, no production migration is run, and no deployment is performed.
+- **Status:** In progress; pending CI verification and PR review.
