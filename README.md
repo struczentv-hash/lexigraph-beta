@@ -23,6 +23,7 @@ Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical 
 9. [Open questions](docs/08_OPEN_QUESTIONS.md)
 10. [Technical architecture — APPROVED](docs/09_TECHNICAL_ARCHITECTURE.md)
 11. [Database schema — DECISIONS APPROVED](docs/10_DATABASE_SCHEMA.md)
+12. [Production rollout plan](docs/11_PRODUCTION_ROLLOUT_PLAN.md)
 
 ## Status conventions
 
