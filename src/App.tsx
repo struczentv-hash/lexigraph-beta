@@ -41,6 +41,28 @@ export default function App() {
   const [loginError, setLoginError] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [setupStatus, setSetupStatus] = useState<boolean | null>(null);
+  const [setupCheckError, setSetupCheckError] = useState("");
+  const [setupUsername, setSetupUsername] = useState("");
+  const [setupPassword, setSetupPassword] = useState("");
+  const [setupConfirmPassword, setSetupConfirmPassword] = useState("");
+  const [setupError, setSetupError] = useState("");
+  const [setupBusy, setSetupBusy] = useState(false);
+  const [setupSuccess, setSetupSuccess] = useState("");
+
+  const checkSetupStatus = useCallback(async () => {
+    setSetupCheckError("");
+    try {
+      const response = await fetch(`${API}/auth/setup-status`);
+      if (!response.ok) throw new Error(await errorMessage(response));
+      const data = await response.json() as { adminExists: boolean };
+      setSetupStatus(data.adminExists);
+    } catch (error) {
+      setSetupCheckError(error instanceof Error ? error.message : "Unable to check initial setup status.");
+    }
+  }, []);
+
+  useEffect(() => { void checkSetupStatus(); }, [checkSetupStatus]);
 
   const apiRequest = useCallback(async <T,>(path: string, init: RequestInit = {}, auth = tokens, retry = true): Promise<T> => {
     const headers = new Headers(init.headers);
@@ -70,6 +92,33 @@ export default function App() {
     if (cursor) params.set("cursor", cursor);
     return apiRequest<{ items: Account[]; nextCursor: string | null }>(`/users?${params}`);
   }, [apiRequest]);
+
+  async function createInitialAdmin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSetupError("");
+    if (setupPassword !== setupConfirmPassword) {
+      setSetupError("The passwords do not match.");
+      return;
+    }
+    setSetupBusy(true);
+    try {
+      const response = await fetch(`${API}/auth/bootstrap-admin`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: setupUsername.trim(), password: setupPassword }),
+      });
+      if (!response.ok) throw new Error(await errorMessage(response));
+      setSetupStatus(true);
+      setUsername(setupUsername.trim());
+      setSetupPassword("");
+      setSetupConfirmPassword("");
+      setSetupUsername("");
+      setSetupSuccess("Your ADMIN account has been created. Sign in to continue.");
+    } catch (error) {
+      setSetupError(error instanceof Error ? error.message : "Unable to create the initial ADMIN account.");
+      void checkSetupStatus();
+    } finally { setSetupBusy(false); }
+  }
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setLoginError("");
@@ -101,20 +150,45 @@ export default function App() {
     }
   }
 
-  if (!account || !tokens) return <main className="auth-screen">
-    <section className="login-card">
+  if (!account || !tokens) {
+    if (setupStatus === null) return <main className="auth-screen"><section className="login-card">
       <a className="brand login-brand" href="/"><span className="brand-mark">L</span><span>Lexigraph</span></a>
-      <p className="eyebrow">PERSONAL KNOWLEDGE GRAPH</p><h1>Welcome back.</h1>
-      <p className="login-copy">Sign in to access your Lexigraph account.</p>
-      <form className="login-form" onSubmit={signIn}>
-        <label className="field"><span>Username</span><input autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} required maxLength={128} placeholder="Enter your username" /></label>
-        <label className="field"><span>Password</span><input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required maxLength={128} placeholder="Enter your password" /></label>
-        {loginError && <p className="form-error" role="alert">{loginError}</p>}
-        <button className="primary-button login-submit" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"} <span>→</span></button>
-      </form>
-      <p className="login-footnote">Accounts are created by the Lexigraph administrator. There is no public sign-up.</p>
-    </section><span className="auth-version">LEXIGRAPH · PRIVATE BETA</span>
-  </main>;
+      <p className="eyebrow">SYSTEM INITIALIZATION</p><h1>Checking setup…</h1>
+      {setupCheckError ? <><p className="form-error" role="alert">{setupCheckError}</p><button className="primary-button login-submit" onClick={() => void checkSetupStatus()}>Retry setup check</button></> : <p className="login-copy">Checking whether the first administrator account has been created.</p>}
+    </section><span className="auth-version">LEXIGRAPH · PRIVATE BETA</span></main>;
+
+    if (!setupStatus) return <main className="auth-screen">
+      <section className="login-card">
+        <a className="brand login-brand" href="/"><span className="brand-mark">L</span><span>Lexigraph</span></a>
+        <p className="eyebrow">FIRST-TIME SETUP</p><h1>Create your ADMIN.</h1>
+        <p className="login-copy">This system has no administrator yet. Create the one and only ADMIN account to initialize Lexigraph.</p>
+        <form className="login-form" onSubmit={createInitialAdmin}>
+          <label className="field"><span>Administrator username</span><input autoComplete="username" value={setupUsername} onChange={e => setSetupUsername(e.target.value)} required maxLength={128} placeholder="Choose a username" /></label>
+          <label className="field"><span>Password</span><input type="password" autoComplete="new-password" value={setupPassword} onChange={e => setSetupPassword(e.target.value)} required minLength={8} maxLength={128} placeholder="At least 8 characters" /></label>
+          <label className="field"><span>Confirm password</span><input type="password" autoComplete="new-password" value={setupConfirmPassword} onChange={e => setSetupConfirmPassword(e.target.value)} required minLength={8} maxLength={128} placeholder="Enter the password again" /></label>
+          {setupError && <p className="form-error" role="alert">{setupError}</p>}
+          <button className="primary-button login-submit" type="submit" disabled={setupBusy}>{setupBusy ? "Creating account…" : "Create ADMIN account"} <span>→</span></button>
+        </form>
+        <p className="login-footnote">Only the first ADMIN can be created here. After setup, this page is replaced by the sign-in screen.</p>
+      </section><span className="auth-version">LEXIGRAPH · PRIVATE BETA</span>
+    </main>;
+
+    return <main className="auth-screen">
+      <section className="login-card">
+        <a className="brand login-brand" href="/"><span className="brand-mark">L</span><span>Lexigraph</span></a>
+        <p className="eyebrow">PERSONAL KNOWLEDGE GRAPH</p><h1>Welcome back.</h1>
+        <p className="login-copy">Sign in to access your Lexigraph account.</p>
+        {setupSuccess && <p className="notice-banner" role="status">{setupSuccess}</p>}
+        <form className="login-form" onSubmit={signIn}>
+          <label className="field"><span>Username</span><input autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} required maxLength={128} placeholder="Enter your username" /></label>
+          <label className="field"><span>Password</span><input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required maxLength={128} placeholder="Enter your password" /></label>
+          {loginError && <p className="form-error" role="alert">{loginError}</p>}
+          <button className="primary-button login-submit" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"} <span>→</span></button>
+        </form>
+        <p className="login-footnote">Accounts are created by the Lexigraph administrator. There is no public sign-up.</p>
+      </section><span className="auth-version">LEXIGRAPH · PRIVATE BETA</span>
+    </main>;
+  }
 
   return <main className="admin-shell">
     <aside className="sidebar">
