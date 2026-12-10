@@ -427,3 +427,15 @@ The repository's available GitHub pull-request history identifies the following 
 - **Scope:** Prevent deletion/demotion of the sole ADMIN after bootstrap; add regression tests; document RefreshTokenUse and correct project status records.
 - **Boundary:** Adds a new database migration for future deployments and CI verification only. No production Neon migration, credential change, or deployment is performed.
 - **Status:** Implementation submitted for CI verification and PR review.
+
+
+## Version 1.2.7.6 — Authentication UI and Admin Menu
+
+- **Date:** 2026-12-10
+- **PR:** [#28](https://github.com/struczentv-hash/lexigraph-beta/pull/28)
+- **Scope:** Implement the approved login screen; role-aware ADMIN and USER navigation; ADMIN overview; USER account creation/list/details/password reset UI; self-service password change; preserve the existing local-only vocabulary import prototype; show a Phase 2 workspace placeholder.
+- **Security:** Tokens remain in React memory only and are not persisted in browser storage. API role checks remain authoritative. Password changes/reset revoke sessions. A page reload requires sign-in again.
+- **Local development:** Vite proxies /api to localhost:3000 by default. Separate-origin hosting requires VITE_API_BASE_URL and an explicit API CORS allowlist.
+- **Boundary:** No API schema, database migration, production secrets, CORS deployment settings, Neon migration, Render configuration, or production deployment.
+- **Verification:** Pending CI; no local build/test is claimed.
+- **Status:** Submitted for CI and review; not merged.

@@ -50,3 +50,8 @@ When an open question is resolved:
 4. preserve relevant rationale and historical context where useful.
 
 Do not add speculative questions merely to make this list longer.
+
+
+## Phase 1.3 UI status
+
+The login screen, role-aware navigation, ADMIN overview, USER account-management interface, account settings, and local-only prototype entry point are being implemented in PR #28. The persistent Graph Workspace remains deferred to Phase 2. Production CORS and hosting configuration remain unconfigured and require separate review before deployment.

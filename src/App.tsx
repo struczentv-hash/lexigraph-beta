@@ -1,275 +1,240 @@
-import { useState, type FormEvent } from "react";
-import type {
-  LexicalType,
-  PartOfSpeech,
-  SenseExample,
-  SenseNode,
-  WordProfile,
-} from "./domain/types";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import PrototypeWorkspace from "./PrototypeWorkspace";
 
-type ImportedEntry = {
-  profile: WordProfile;
-  senses: Array<{ sense: SenseNode; examples: SenseExample[] }>;
-};
+type Role = "ADMIN" | "USER";
+type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string };
+type Tokens = { accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number };
+type Page = "overview" | "users" | "account" | "prototype" | "workspace";
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
+const API = `${API_BASE}/api`;
 
-const DEMO_USER_ID = "local-demo-user";
-const POS_OPTIONS: PartOfSpeech[] = [
-  "NOUN", "VERB", "ADJECTIVE", "ADVERB", "PRONOUN",
-  "DETERMINER", "PREPOSITION", "CONJUNCTION", "INTERJECTION",
-];
-
-const now = () => new Date().toISOString();
-const newId = () => crypto.randomUUID();
+async function errorMessage(response: Response): Promise<string> {
+  try {
+    const data = await response.json() as { message?: string | string[]; error?: string };
+    return Array.isArray(data.message) ? data.message.join(" ") : data.message || data.error || `Request failed (${response.status}).`;
+  } catch { return `Request failed (${response.status}).`; }
+}
 
 export default function App() {
-  const [entries, setEntries] = useState<ImportedEntry[]>([]);
-  const [headword, setHeadword] = useState("");
-  const [lexicalType, setLexicalType] = useState<LexicalType>("WORD");
-  const [pronunciation, setPronunciation] = useState("");
-  const [partOfSpeech, setPartOfSpeech] = useState<PartOfSpeech>("VERB");
-  const [definition, setDefinition] = useState("");
-  const [vietnameseMeaning, setVietnameseMeaning] = useState("");
-  const [context, setContext] = useState("");
-  const [register, setRegister] = useState("");
-  const [connotation, setConnotation] = useState("");
-  const [intensity, setIntensity] = useState("");
-  const [exampleLines, setExampleLines] = useState("");
-  const [error, setError] = useState("");
+  const [account, setAccount] = useState<Account | null>(null);
+  const [tokens, setTokens] = useState<Tokens | null>(null);
+  const [page, setPage] = useState<Page>("overview");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
 
-  function handleImport(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const cleanHeadword = headword.trim();
-    if (!cleanHeadword || !vietnameseMeaning.trim()) {
-      setError("Please enter the lexical item and Vietnamese meaning.");
-      return;
-    }
-    if (lexicalType === "WORD" && /\s/.test(cleanHeadword)) {
-      setError("A WORD must be a single word. Choose PHRASE or IDIOM for a multi-word item.");
-      return;
-    }
-
-    const timestamp = now();
-    const existingIndex = entries.findIndex(
-      (entry) =>
-        entry.profile.headword.toLocaleLowerCase() === cleanHeadword.toLocaleLowerCase() &&
-        entry.profile.lexicalType === lexicalType,
-    );
-    const profile: WordProfile =
-      existingIndex >= 0
-        ? entries[existingIndex].profile
-        : {
-            id: newId(),
-            userId: DEMO_USER_ID,
-            headword: cleanHeadword,
-            lexicalType,
-            ...(pronunciation.trim() ? { pronunciation: pronunciation.trim() } : {}),
-            createdAt: timestamp,
-            updatedAt: timestamp,
-          };
-
-    const sense: SenseNode = {
-      id: newId(),
-      wordProfileId: profile.id,
-      userId: DEMO_USER_ID,
-      partOfSpeech,
-      ...(definition.trim() ? { definition: definition.trim() } : {}),
-      vietnameseMeaning: vietnameseMeaning.trim(),
-      ...(context.trim() ? { context: context.trim() } : {}),
-      ...(register.trim() ? { register: register.trim() } : {}),
-      ...(connotation.trim() ? { connotation: connotation.trim() } : {}),
-      ...(intensity.trim() ? { intensity: intensity.trim() } : {}),
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    };
-
-    const examples = exampleLines
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map((sentence): SenseExample => ({
-        id: newId(),
-        senseNodeId: sense.id,
-        sentence,
-        createdAt: timestamp,
-      }));
-
-    setEntries((current) => {
-      if (existingIndex >= 0) {
-        return current.map((entry, index) =>
-          index === existingIndex
-            ? {
-                ...entry,
-                profile: { ...entry.profile, updatedAt: timestamp },
-                senses: [...entry.senses, { sense, examples }],
-              }
-            : entry,
-        );
+  const apiRequest = useCallback(async <T,>(path: string, init: RequestInit = {}, auth = tokens, retry = true): Promise<T> => {
+    const headers = new Headers(init.headers);
+    if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+    if (auth?.accessToken) headers.set("Authorization", `Bearer ${auth.accessToken}`);
+    let response = await fetch(`${API}${path}`, { ...init, headers });
+    if (response.status === 401 && retry && auth?.refreshToken && path !== "/auth/refresh") {
+      const refreshResponse = await fetch(`${API}/auth/refresh`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: auth.refreshToken }),
+      });
+      if (!refreshResponse.ok) {
+        setTokens(null); setAccount(null);
+        throw new Error("Your session expired. Please sign in again.");
       }
-      return [...current, { profile, senses: [{ sense, examples }] }];
-    });
+      const next = await refreshResponse.json() as Tokens;
+      setTokens(next);
+      const retryHeaders = new Headers(init.headers);
+      if (init.body && !retryHeaders.has("Content-Type")) retryHeaders.set("Content-Type", "application/json");
+      retryHeaders.set("Authorization", `Bearer ${next.accessToken}`);
+      response = await fetch(`${API}${path}`, { ...init, headers: retryHeaders });
+    }
+    if (!response.ok) throw new Error(await errorMessage(response));
+    return response.status === 204 ? undefined as T : response.json() as Promise<T>;
+  }, [tokens]);
 
-    setHeadword("");
-    setPronunciation("");
-    setDefinition("");
-    setVietnameseMeaning("");
-    setContext("");
-    setRegister("");
-    setConnotation("");
-    setIntensity("");
-    setExampleLines("");
-    setError("");
+  const loadAccounts = useCallback(async (cursor?: string) => {
+    const params = new URLSearchParams({ limit: "50" });
+    if (cursor) params.set("cursor", cursor);
+    return apiRequest<{ items: Account[]; nextCursor: string | null }>(`/users?${params}`);
+  }, [apiRequest]);
+
+  async function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setLoginError("");
+    try {
+      const response = await fetch(`${API}/auth/login`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: username.trim(), password }),
+      });
+      if (!response.ok) throw new Error(await errorMessage(response));
+      const next = await response.json() as Tokens;
+      setTokens(next);
+      const me = await apiRequest<Account>("/auth/me", {}, next, false);
+      setAccount(me); setPage(me.role === "ADMIN" ? "overview" : "workspace"); setPassword("");
+    } catch (error) {
+      setTokens(null); setAccount(null);
+      setLoginError(error instanceof Error ? error.message : "Unable to sign in.");
+    } finally { setBusy(false); }
   }
 
-  return (
-    <main className="app-shell">
-      <header className="topbar">
-        <a className="brand" href="/" aria-label="Lexigraph home">
-          <span className="brand-mark">L</span>
-          <span>Lexigraph</span>
-        </a>
-        <span className="environment-label">Prototype · local session only</span>
-      </header>
+  async function signOut() {
+    const current = tokens; setBusy(true);
+    try {
+      if (current?.refreshToken) await fetch(`${API}/auth/logout`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: current.refreshToken }),
+      });
+    } finally {
+      setTokens(null); setAccount(null); setPage("overview"); setNotice(""); setBusy(false);
+    }
+  }
 
-      <section className="welcome">
-        <p className="eyebrow">BASIC VOCABULARY IMPORT</p>
-        <h1>Build your vocabulary graph, one meaning at a time.</h1>
-        <p className="intro">
-          Add a word, phrase, or idiom and describe one of its meanings.
-          Re-importing the same item adds another Sense Node to its existing Word Profile.
-        </p>
+  if (!account || !tokens) return <main className="auth-screen">
+    <section className="login-card">
+      <a className="brand login-brand" href="/"><span className="brand-mark">L</span><span>Lexigraph</span></a>
+      <p className="eyebrow">PERSONAL KNOWLEDGE GRAPH</p><h1>Welcome back.</h1>
+      <p className="login-copy">Sign in to access your Lexigraph account.</p>
+      <form className="login-form" onSubmit={signIn}>
+        <label className="field"><span>Username</span><input autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} required maxLength={128} placeholder="Enter your username" /></label>
+        <label className="field"><span>Password</span><input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required maxLength={128} placeholder="Enter your password" /></label>
+        {loginError && <p className="form-error" role="alert">{loginError}</p>}
+        <button className="primary-button login-submit" type="submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"} <span>→</span></button>
+      </form>
+      <p className="login-footnote">Accounts are created by the Lexigraph administrator. There is no public sign-up.</p>
+    </section><span className="auth-version">LEXIGRAPH · PRIVATE BETA</span>
+  </main>;
+
+  return <main className="admin-shell">
+    <aside className="sidebar">
+      <a className="brand sidebar-brand" href="/"><span className="brand-mark">L</span><span>Lexigraph</span></a>
+      <div className="sidebar-caption">{account.role === "ADMIN" ? "ADMINISTRATION" : "PERSONAL SPACE"}</div>
+      <nav className="side-nav" aria-label="Main navigation">
+        {account.role === "ADMIN" ? <>
+          <button className={page === "overview" ? "nav-item active" : "nav-item"} onClick={() => { setPage("overview"); setNotice(""); }}><span>◫</span> Overview</button>
+          <button className={page === "users" ? "nav-item active" : "nav-item"} onClick={() => { setPage("users"); setNotice(""); }}><span>♙</span> User management</button>
+        </> : <button className={page === "workspace" ? "nav-item active" : "nav-item"} onClick={() => setPage("workspace")}><span>⌘</span> Workspace</button>}
+        <button className={page === "prototype" ? "nav-item active" : "nav-item"} onClick={() => setPage("prototype")}><span>✧</span> Import prototype</button>
+      </nav>
+      <div className="sidebar-bottom">
+        <div className="profile-chip"><span className="avatar">{account.username.slice(0,1).toUpperCase()}</span><span className="profile-text"><strong>{account.username}</strong><small>{account.role}</small></span></div>
+        <button className={page === "account" ? "nav-item active" : "nav-item"} onClick={() => { setPage("account"); setNotice(""); }}><span>⚙</span> Account settings</button>
+        <button className="nav-item signout" onClick={signOut} disabled={busy}><span>↪</span> Sign out</button>
+      </div>
+    </aside>
+    <section className="workspace-main">
+      <header className="workspace-topbar"><div><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span>{page === "overview" ? "Overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "prototype" ? "Import prototype" : "Workspace"}</div><div className="topbar-user"><span className="status-dot" /> Signed in as <strong>{account.username}</strong></div></header>
+      <div className="page-content">
+        {notice && <p className="notice-banner" role="status">{notice}</p>}
+        {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
+        {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}
+        {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} />}
+        {page === "prototype" && <PrototypeWorkspace />}
+        {page === "workspace" && <WorkspacePlaceholder username={account.username} />}
+      </div>
+    </section>
+  </main>;
+}
+
+function AdminOverview({ onUsers, loadAccounts }: { onUsers: () => void; loadAccounts: () => Promise<{items: Account[]; nextCursor: string | null}> }) {
+  const [count, setCount] = useState<number | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => { let active = true; loadAccounts().then(data => { if (active) setCount(data.items.length); }).catch(e => { if (active) setError(e.message); }); return () => { active = false; }; }, [loadAccounts]);
+  return <>
+    <div className="page-heading"><div><p className="eyebrow">ADMIN CONSOLE</p><h1>Overview</h1><p>Manage Lexigraph accounts and access.</p></div><span className="role-tag">ADMINISTRATOR</span></div>
+    <div className="stat-grid">
+      <article className="stat-card"><span className="stat-label">ACCOUNTS IN FIRST PAGE</span><strong>{count ?? "—"}</strong><small>Up to 50 accounts shown</small></article>
+      <article className="stat-card"><span className="stat-label">ADMIN ACCOUNTS</span><strong>1</strong><small>Single-ADMIN invariant enforced</small></article>
+      <article className="stat-card"><span className="stat-label">ACCOUNT CREATION</span><strong>USER</strong><small>Only regular accounts can be created</small></article>
+    </div>
+    <section className="content-card quick-card"><div><p className="eyebrow">ACCOUNT OPERATIONS</p><h2>User management</h2><p>Create accounts, review details, and reset USER passwords.</p>{error && <p className="form-error">{error}</p>}</div><button className="primary-button" onClick={onUsers}>Open user management <span>→</span></button></section>
+  </>;
+}
+
+function UserManagement({ apiRequest, loadAccounts, setNotice }: {
+  apiRequest: <T,>(path: string, init?: RequestInit) => Promise<T>;
+  loadAccounts: (cursor?: string) => Promise<{items: Account[]; nextCursor: string | null}>;
+  setNotice: (message: string) => void;
+}) {
+  const [users, setUsers] = useState<Account[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [resetId, setResetId] = useState("");
+  const [resetPassword, setResetPassword] = useState("");
+  const [detail, setDetail] = useState<Account | null>(null);
+
+  const refresh = useCallback(async () => {
+    setLoading(true); setError("");
+    try { const data = await loadAccounts(); setUsers(data.items); setNextCursor(data.nextCursor); }
+    catch (e) { setError(e instanceof Error ? e.message : "Unable to load accounts."); }
+    finally { setLoading(false); }
+  }, [loadAccounts]);
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  async function createUser(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setCreating(true); setError("");
+    try {
+      await apiRequest<Account>("/users", { method: "POST", body: JSON.stringify({ username: username.trim(), password }) });
+      setUsername(""); setPassword(""); setNotice("USER account created successfully."); await refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to create account."); }
+    finally { setCreating(false); }
+  }
+  async function loadMore() {
+    if (!nextCursor) return;
+    try { const data = await loadAccounts(nextCursor); setUsers(current => [...current, ...data.items]); setNextCursor(data.nextCursor); }
+    catch (e) { setError(e instanceof Error ? e.message : "Unable to load more accounts."); }
+  }
+  async function showDetails(id: string) {
+    try { setDetail(await apiRequest<Account>(`/users/${id}`)); }
+    catch (e) { setError(e instanceof Error ? e.message : "Unable to load account."); }
+  }
+  async function resetUser(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    try {
+      await apiRequest<{success: true}>(`/users/${resetId}/password`, { method: "PATCH", body: JSON.stringify({ newPassword: resetPassword }) });
+      setResetId(""); setResetPassword(""); setNotice("Password reset. All active sessions for that USER have been revoked.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to reset password."); }
+  }
+
+  return <>
+    <div className="page-heading"><div><p className="eyebrow">ADMIN CONSOLE</p><h1>User management</h1><p>Create and manage regular USER accounts. ADMIN privileges cannot be assigned here.</p></div><span className="role-tag">ADMIN ONLY</span></div>
+    <div className="management-grid">
+      <section className="content-card create-card"><p className="eyebrow">NEW ACCOUNT</p><h2>Create a USER</h2><form className="stack-form" onSubmit={createUser}>
+        <label className="field"><span>Username</span><input value={username} onChange={e => setUsername(e.target.value)} required maxLength={128} placeholder="Choose a username" /></label>
+        <label className="field"><span>Initial password</span><input type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} maxLength={128} placeholder="8–128 characters" /></label>
+        <p className="helper-text">Usernames are case-sensitive. Passwords may contain spaces.</p>
+        <button className="primary-button" type="submit" disabled={creating}>{creating ? "Creating…" : "Create USER account"} <span>→</span></button>
+      </form></section>
+      <section className="content-card account-list-card"><div className="card-title-row"><div><p className="eyebrow">DIRECTORY</p><h2>Accounts</h2></div><button className="quiet-button" onClick={() => void refresh()}>Refresh</button></div>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        {loading ? <p className="helper-text">Loading accounts…</p> : users.length === 0 ? <p className="helper-text">No accounts found.</p> : <div className="table-wrap"><table className="account-table"><thead><tr><th>Username</th><th>Role</th><th>Created</th><th>Actions</th></tr></thead><tbody>{users.map(user => <tr key={user.id}><td><strong>{user.username}</strong></td><td><span className={user.role === "ADMIN" ? "role-pill admin-pill" : "role-pill"}>{user.role}</span></td><td>{new Date(user.createdAt).toLocaleDateString()}</td><td><div className="table-actions"><button onClick={() => void showDetails(user.id)}>Details</button>{user.role === "USER" && <button onClick={() => { setResetId(user.id); setResetPassword(""); }}>Reset password</button>}</div></td></tr>)}</tbody></table></div>}
+        {nextCursor && <button className="quiet-button load-more" onClick={() => void loadMore()}>Load more accounts</button>}
       </section>
+    </div>
+    {detail && <section className="content-card detail-card"><div className="card-title-row"><div><p className="eyebrow">ACCOUNT DETAILS</p><h2>{detail.username}</h2></div><button className="quiet-button" onClick={() => setDetail(null)}>Close</button></div><div className="detail-grid"><span>Role<strong>{detail.role}</strong></span><span>Created<strong>{new Date(detail.createdAt).toLocaleString()}</strong></span><span>Last updated<strong>{new Date(detail.updatedAt).toLocaleString()}</strong></span><span>Account ID<strong className="mono">{detail.id}</strong></span></div></section>}
+    {resetId && <section className="content-card reset-card"><div className="card-title-row"><div><p className="eyebrow">SECURITY</p><h2>Reset USER password</h2></div><button className="quiet-button" onClick={() => setResetId("")}>Cancel</button></div><form className="reset-form" onSubmit={resetUser}><label className="field"><span>New password</span><input type="password" value={resetPassword} onChange={e => setResetPassword(e.target.value)} required minLength={8} maxLength={128} /></label><button className="primary-button" type="submit">Confirm reset</button></form><p className="helper-text">This immediately revokes all active sessions for the selected account.</p></section>}
+  </>;
+}
 
-      <section className="prototype-layout">
-        <section className="panel import-panel" aria-labelledby="import-title">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">NEW ENTRY</p>
-              <h2 id="import-title">Import vocabulary</h2>
-            </div>
-            <span className="version">MVP prototype</span>
-          </div>
+function AccountSettings({ apiRequest, onPasswordChanged }: { apiRequest: <T,>(path: string, init?: RequestInit) => Promise<T>; onPasswordChanged: () => Promise<void> }) {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError("");
+    if (newPassword !== confirmPassword) { setError("The new passwords do not match."); return; }
+    setSaving(true);
+    try {
+      await apiRequest<{success: true}>("/auth/me/password", { method: "PATCH", body: JSON.stringify({ currentPassword, newPassword }) });
+      await onPasswordChanged();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to change password."); }
+    finally { setSaving(false); }
+  }
+  return <><div className="page-heading"><div><p className="eyebrow">SECURITY</p><h1>Account settings</h1><p>Update your password and protect your account.</p></div></div><section className="content-card password-card"><p className="eyebrow">PASSWORD</p><h2>Change password</h2><form className="stack-form" onSubmit={submit}><label className="field"><span>Current password</span><input type="password" autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} required maxLength={128} /></label><label className="field"><span>New password</span><input type="password" autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} required minLength={8} maxLength={128} /></label><label className="field"><span>Confirm new password</span><input type="password" autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required minLength={8} maxLength={128} /></label>{error && <p className="form-error">{error}</p>}<button className="primary-button" type="submit" disabled={saving}>{saving ? "Updating…" : "Update password"}</button></form><p className="helper-text">Passwords must contain 8–128 characters. Spaces are allowed. Changing your password signs out all active sessions.</p></section></>;
+}
 
-          <form onSubmit={handleImport}>
-            <div className="form-grid">
-              <label className="field field-wide">
-                <span>Word / phrase / idiom <b>*</b></span>
-                <input value={headword} onChange={(e) => setHeadword(e.target.value)} placeholder="e.g. abandon" />
-              </label>
-              <label className="field">
-                <span>Lexical type</span>
-                <select value={lexicalType} onChange={(e) => setLexicalType(e.target.value as LexicalType)}>
-                  <option value="WORD">Word</option>
-                  <option value="PHRASE">Phrase</option>
-                  <option value="IDIOM">Idiom</option>
-                </select>
-              </label>
-              <label className="field">
-                <span>AmE pronunciation (IPA)</span>
-                <input value={pronunciation} onChange={(e) => setPronunciation(e.target.value)} placeholder="/əˈbæn.dən/" />
-              </label>
-              <div className="field-divider" />
-              <p className="subsection-label field-wide">MEANING · SENSE NODE</p>
-              <label className="field">
-                <span>Part of speech <b>*</b></span>
-                <select value={partOfSpeech} onChange={(e) => setPartOfSpeech(e.target.value as PartOfSpeech)}>
-                  {POS_OPTIONS.map((pos) => <option key={pos} value={pos}>{pos.replaceAll("_", " ")}</option>)}
-                </select>
-              </label>
-              <label className="field field-wide">
-                <span>English definition <small>optional</small></span>
-                <textarea value={definition} onChange={(e) => setDefinition(e.target.value)} rows={2} placeholder="To leave someone or something behind..." />
-              </label>
-              <label className="field field-wide">
-                <span>Vietnamese meaning <b>*</b></span>
-                <input value={vietnameseMeaning} onChange={(e) => setVietnameseMeaning(e.target.value)} placeholder="từ bỏ; bỏ rơi..." />
-              </label>
-              <label className="field">
-                <span>Context <small>optional</small></span>
-                <input value={context} onChange={(e) => setContext(e.target.value)} placeholder="e.g. relationships" />
-              </label>
-              <label className="field">
-                <span>Register <small>optional</small></span>
-                <input value={register} onChange={(e) => setRegister(e.target.value)} placeholder="e.g. formal, informal" />
-              </label>
-              <label className="field">
-                <span>Connotation <small>optional</small></span>
-                <input value={connotation} onChange={(e) => setConnotation(e.target.value)} placeholder="e.g. negative" />
-              </label>
-              <label className="field">
-                <span>Intensity <small>optional</small></span>
-                <input value={intensity} onChange={(e) => setIntensity(e.target.value)} placeholder="Free-form description" />
-              </label>
-              <label className="field field-wide">
-                <span>Example sentences <small>optional · one per line</small></span>
-                <textarea value={exampleLines} onChange={(e) => setExampleLines(e.target.value)} rows={3} placeholder={"He abandoned the old house.\nShe refused to abandon her principles."} />
-              </label>
-            </div>
-
-            {error && <p className="form-error" role="alert">{error}</p>}
-            <div className="form-actions">
-              <p className="required-note"><b>*</b> Required fields</p>
-              <button className="primary-button" type="submit">Add to prototype <span>→</span></button>
-            </div>
-          </form>
-        </section>
-
-        <aside className="panel data-panel" aria-labelledby="data-title">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">CURRENT SESSION</p>
-              <h2 id="data-title">Imported entries</h2>
-            </div>
-            <span className="count-badge">{entries.length}</span>
-          </div>
-          {entries.length === 0 ? (
-            <div className="empty-state">
-              <div className="empty-icon">＋</div>
-              <h3>No entries yet</h3>
-              <p>Your imported Word Profiles and Sense Nodes will appear here.</p>
-            </div>
-          ) : (
-            <>
-              <div className="entry-list">
-                {entries.map(({ profile, senses }) => (
-                  <article className="entry-card" key={profile.id}>
-                    <div className="entry-heading">
-                      <div>
-                        <h3>{profile.headword}</h3>
-                        <p>{profile.pronunciation || "Pronunciation not provided"}</p>
-                      </div>
-                      <span className="type-pill">{profile.lexicalType}</span>
-                    </div>
-                    {senses.map(({ sense, examples }, index) => (
-                      <div className="sense-card" key={sense.id}>
-                        <div className="sense-meta">
-                          <span>Sense {index + 1}</span>
-                          <span>{sense.partOfSpeech}</span>
-                        </div>
-                        {sense.definition && <p className="sense-definition">{sense.definition}</p>}
-                        <p className="sense-translation">{sense.vietnameseMeaning}</p>
-                        {examples.length > 0 && (
-                          <ul className="example-list">
-                            {examples.map((example) => <li key={example.id}>{example.sentence}</li>)}
-                          </ul>
-                        )}
-                      </div>
-                    ))}
-                  </article>
-                ))}
-              </div>
-              <button className="clear-button" type="button" onClick={() => setEntries([])}>Clear session data</button>
-            </>
-          )}
-          <p className="storage-note">
-            <span className="note-dot" /> Data is held in React memory only. Refreshing this page clears the session.
-          </p>
-        </aside>
-      </section>
-
-      <footer className="footer">
-        <span>Lexigraph · Basic Import Prototype</span>
-        <span>No backend or database connected</span>
-      </footer>
-    </main>
-  );
+function WorkspacePlaceholder({ username }: { username: string }) {
+  return <div className="placeholder-wrap"><div className="placeholder-icon">⌘</div><p className="eyebrow">PERSONAL WORKSPACE</p><h1>Welcome, {username}.</h1><p>Your account is ready. The persistent Graph Workspace will be introduced with the Domain API in Phase 2.</p><span className="coming-soon">GRAPH WORKSPACE · COMING IN PHASE 2</span></div>;
 }
