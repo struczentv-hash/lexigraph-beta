@@ -31,10 +31,23 @@ function createHarness(existingAdmin: { id: string } | null = null) {
     service: new AdminBootstrapService(prisma, passwordHasher),
     tx,
     passwordHasher,
+    prisma,
   };
 }
 
 describe("AdminBootstrapService", () => {
+  it("reports whether the initial ADMIN setup is required", async () => {
+    const empty = createHarness();
+    await expect(empty.service.getSetupStatus()).resolves.toEqual({ adminExists: false });
+    expect((empty.prisma.user.findFirst as ReturnType<typeof vi.fn>)).toHaveBeenCalledWith({
+      where: { role: "ADMIN" },
+      select: { id: true },
+    });
+
+    const initialized = createHarness({ id: "admin-id" });
+    await expect(initialized.service.getSetupStatus()).resolves.toEqual({ adminExists: true });
+  });
+
   it("creates the first ADMIN with an Argon2id hash inside a serialized transaction", async () => {
     const { service, tx, passwordHasher } = createHarness();
 
