@@ -45,7 +45,7 @@ describe("AdminBootstrapService", () => {
       role: "ADMIN",
     });
 
-    expect(passwordHasher.hash).toHaveBeenCalledWith("a secure password");
+    expect(passwordHasher.hash).toHaveBeenCalledWith("a secure password");\n    expect(tx.user.findFirst).toHaveBeenCalledTimes(2);
     expect(tx.$queryRaw).toHaveBeenCalledOnce();
     expect(tx.user.findFirst).toHaveBeenCalledWith({
       where: { role: "ADMIN" },
@@ -72,7 +72,7 @@ describe("AdminBootstrapService", () => {
     await expect(
       service.createInitialAdmin("another", "a secure password"),
     ).rejects.toBeInstanceOf(ConflictException);
-    expect(tx.user.create).not.toHaveBeenCalled();
+    expect(tx.user.create).not.toHaveBeenCalled();\n    expect(passwordHasher.hash).not.toHaveBeenCalled();
   });
 
   it("enforces the approved username and password length limits", async () => {
