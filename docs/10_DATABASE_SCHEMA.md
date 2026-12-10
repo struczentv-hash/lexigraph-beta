@@ -301,11 +301,11 @@ The unordered-pair rules must be enforced safely in the database/application so 
 
 ## 6. Remaining implementation checks
 
-These are engineering tasks, not unresolved product decisions:
-1. Add application-service authorization and same-user validation to every future CRUD/workflow path; database triggers now provide a final integrity boundary for Bonds, Cluster memberships, and ChangeHistory-to-AIProposal references.
-2. Verify recursive Cluster deletion and its interaction with memberships/history in CI; PostgreSQL self-referential cascading foreign keys provide the recursive delete behavior, while the new trigger prevents multi-node cycles.
-3. Configure the production Neon connection and apply the initial migration only after the connection is supplied and deployment is explicitly authorized.
-4. Implement application workflows for the approved domain model, including AIJobs and CalibrationExamples; seed the 60 calibration examples only after the explicitly designated personal User account exists.
-5. Audit remaining domain scaffold types/invariants against the approved rules and add tests for any uncovered behavior.
+These are engineering tasks, not unresolved product decisions. Database-level unordered-pair uniqueness, same-user relationship guards, immutable ownership, ChangeHistory retention behavior, Cluster cycle prevention, and recursive deletion have been implemented and verified in PRs #15 and #16.
+
+1. Complete application-service authorization and same-user validation for every future CRUD/workflow path. Database triggers provide a final integrity boundary for the relationships covered by migrations; they do not replace application authorization.
+2. Configure production Neon secrets and apply the initial migration only after the connection is verified and deployment is explicitly authorized. Production migration has not been applied.
+3. Implement application workflows for the approved domain model, including AIJobs and CalibrationExamples; seed the 60 calibration examples only after the explicitly designated personal User account exists.
+4. Continue auditing domain scaffold types/invariants against approved rules as application workflows are implemented, with tests for uncovered behavior.
 
 The complete SenseNodes field list is already approved in [01 — Core Data Model](01_CORE_DATA_MODEL.md); it is not an open implementation check. The concrete CalibrationExamples and AIJobs model fields are defined above. Production migration deployment and application-level persistence/processing remain separate follow-up work.

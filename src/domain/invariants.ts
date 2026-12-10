@@ -26,6 +26,18 @@ export function validateMeaningBond(
   if (bond.type === "ANTONYM" && bond.strength !== 0) return invalid("Antonym Strength is fixed at 0.");
   if (bond.type === "SIMILARITY" && bond.antonymMode !== null) return invalid("Antonym classification metadata is only valid on Antonym Bonds.");
   if (bond.type === "ANTONYM" && bond.antonymMode === null) return invalid("Antonym Bonds require an internal antonym classification.");
+  if (bond.type !== "SIMILARITY" && bond.type !== "ANTONYM") return invalid("Meaning Bond type must be SIMILARITY or ANTONYM.");
+  if (bond.antonymMode !== null && !["GRADABLE", "COMPLEMENTARY", "CONVERSE"].includes(bond.antonymMode)) return invalid("Antonym classification must be GRADABLE, COMPLEMENTARY, or CONVERSE.");
+  const validDimensions = ["INTENSITY", "SPECIFICITY", "FORMALITY", "CONNOTATION", "CONTEXTUAL_SCOPE"];
+  const validRelations = ["A_LESS_THAN_B", "A_GREATER_THAN_B", "A_EQUAL_TO_B"];
+  const attributes = bond.directionalAttributes ?? [];
+  const seenDimensions = new Set<string>();
+  for (const attribute of attributes) {
+    if (!validDimensions.includes(attribute.dimension)) return invalid("Directional Attribute dimension is not supported.");
+    if (!validRelations.includes(attribute.relation)) return invalid("Directional Attribute relation is not supported.");
+    if (seenDimensions.has(attribute.dimension)) return invalid("A Directional Attribute dimension may appear only once per Meaning Bond.");
+    seenDimensions.add(attribute.dimension);
+  }
   if (activeBonds.some(item => unorderedPairKey(item.senseNodeAId, item.senseNodeBId) === unorderedPairKey(bond.senseNodeAId, bond.senseNodeBId))) return invalid("Only one active Meaning Bond may exist for an unordered Sense Node pair.");
   return { valid: true };
 }
