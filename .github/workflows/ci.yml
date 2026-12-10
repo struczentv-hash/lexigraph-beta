@@ -91,14 +91,14 @@ jobs:
       - name: Backend production build
         run: npm run api:build
 
-      - name: Verify Prisma connection and API lifecycle
+      - name: Verify Prisma connection, liveness, and database readiness
         run: |
           node apps/api/dist/main.js > /tmp/lexigraph-api.log 2>&1 &
           API_PID=$!
           trap 'kill "$API_PID" 2>/dev/null || true' EXIT
           for attempt in {1..20}; do
             if curl --fail --silent http://127.0.0.1:3000/api/health; then
-              exit 0
+              break
             fi
             if ! kill -0 "$API_PID" 2>/dev/null; then
               cat /tmp/lexigraph-api.log
@@ -106,5 +106,31 @@ jobs:
             fi
             sleep 1
           done
+          curl --fail --silent http://127.0.0.1:3000/api/health/ready
+          echo
           cat /tmp/lexigraph-api.log
-          exit 1
+
+      - name: Verify API starts without DATABASE_URL and reports not-ready
+        run: |
+          env -u DATABASE_URL PORT=3001 node apps/api/dist/main.js > /tmp/lexigraph-api-no-db.log 2>&1 &
+          API_PID=$!
+          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:3001/api/health; then
+              break
+            fi
+            if ! kill -0 "$API_PID" 2>/dev/null; then
+              cat /tmp/lexigraph-api-no-db.log
+              exit 1
+            fi
+            sleep 1
+          done
+          STATUS=$(curl --silent --output /tmp/lexigraph-ready-no-db.json --write-out '%{http_code}' http://127.0.0.1:3001/api/health/ready)
+          if [ "$STATUS" != "503" ]; then
+            cat /tmp/lexigraph-api-no-db.log
+            echo "Expected readiness HTTP 503 without DATABASE_URL, received $STATUS"
+            exit 1
+          fi
+          cat /tmp/lexigraph-ready-no-db.json
+          echo
+          cat /tmp/lexigraph-api-no-db.log
