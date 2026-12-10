@@ -34,6 +34,26 @@ describe("Meaning Bond invariants", () => {
     expect(validateMeaningBond(bond("a", "b"), [], [sense("a"), sense("b", "w2", "user-2")])).toMatchObject({ valid: false });
     expect(validateMeaningBond(bond("a", "b", "SIMILARITY", 101), [])).toMatchObject({ valid: false });
   });
+  it("validates directional attribute dimensions, relations and uniqueness", () => {
+    const valid = {
+      ...bond("a", "b"),
+      directionalAttributes: [
+        { dimension: "INTENSITY" as const, relation: "A_GREATER_THAN_B" as const },
+        { dimension: "SPECIFICITY" as const, relation: "A_LESS_THAN_B" as const },
+      ],
+    };
+    expect(validateMeaningBond(valid, [])).toEqual({ valid: true });
+    expect(validateMeaningBond({ ...valid, directionalAttributes: [
+      ...valid.directionalAttributes,
+      { dimension: "INTENSITY", relation: "A_EQUAL_TO_B" },
+    ] }, [])).toMatchObject({ valid: false });
+    expect(validateMeaningBond({ ...valid, directionalAttributes: [
+      { dimension: "GENERALITY", relation: "A_EQUAL_TO_B" },
+    ] as unknown as MeaningBond["directionalAttributes"] }, [])).toMatchObject({ valid: false });
+    expect(validateMeaningBond({ ...valid, directionalAttributes: [
+      { dimension: "INTENSITY", relation: "B_GREATER_THAN_A" },
+    ] as unknown as MeaningBond["directionalAttributes"] }, [])).toMatchObject({ valid: false });
+  });
 });
 
 describe("Wordform and Same Word invariants", () => {
