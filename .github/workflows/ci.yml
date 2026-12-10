@@ -20,6 +20,7 @@ jobs:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/lexigraph?schema=public
       DATABASE_URL_UNPOOLED: postgresql://ci:ci@localhost:5432/lexigraph?schema=public
       SHADOW_DATABASE_URL: postgresql://ci:ci@localhost:5432/lexigraph_shadow?schema=public
+      JWT_ACCESS_SECRET: ci-only-test-secret-at-least-32-bytes-long
 
     services:
       postgres:
