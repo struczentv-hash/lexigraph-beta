@@ -1,15 +1,15 @@
 # The Ongoing
 
 Documented by: The Grand Prophet  
-Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.6
+Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.7.3
 
 > This file is the persistent planning and change-history record for Lexigraph. Keep it in the repository; do not delete it after a commit. Update it for every new version while preserving all previous entries.
 
-## Current Commit — Version 1.2.6
+## Current Commit — Version 1.2.7.3
 
-**Parent version:** 1.2.6  
-**Scope:** Backend Foundation implementation.  
-**Current child-version focus:** 1.2.6.1–1.2.6.7 are implemented, CI-verified, and merged via PRs #15, #16, #17, and #18. Current hotfix: 1.2.6.8 — Repository Consistency Cleanup.
+**Parent version:** 1.2.7  
+**Scope:** Authentication, initial ADMIN bootstrap, account management, and authorization.  
+**Current child-version focus:** 1.2.7.2 — authentication security hardening integration (PR #23, open against `main`) and 1.2.7.3 — single-ADMIN bootstrap (PR #24, dependent on PR #23). PR #21 is merged into `main`; PR #22 was merged into the feature branch and its remaining delta is being brought into `main` through PR #23. The 1.2.6 Backend Foundation remains historical completed work; no production database migration or deployment has been performed.
 
 **Version 1.2.5 status: CLOSED.** All child versions are complete and merged: PR #11 (1.2.5.1–1.2.5.4), PR #12 (1.2.5.5), and PR #13 (1.2.5.6). The final child hotfix was merged into `main` on 2026-12-10 with merge commit `de3a7e4b56eb53b9b03c289b4095224bdf3f039b`. The documentation-only rule for 1.2.5 and its explicitly approved 1.2.5.6 hotfix exception are preserved in the historical record.
 
@@ -332,3 +332,53 @@ The repository's available GitHub pull-request history identifies the following 
 - **Scope:** Align API setup documentation with runtime behavior and Neon connection roles; complete Directional Attribute domain validation and tests; remove stale resolved database tasks from guides; synchronize version status and remove duplicated deferred tasks.
 - **Boundary:** No product decisions, Prisma schema, migrations, production credentials, Neon data, Render settings, or deployment behavior are changed.
 - **Status:** In progress; pending CI verification and PR review.
+
+
+## Planned child versions — 1.2.7
+
+#### 1.2.7.1 — Authentication foundation
+
+**Status:** Implemented and merged via PR #20.
+
+- Added persisted AuthSession records and the approved Argon2id password hasher.
+
+#### 1.2.7.2 — Authentication API and security hardening
+
+- PR #21 implements login, refresh-token rotation, logout, and the guarded current-user endpoint; merged into `main`.
+- PR #22 adds replay detection, a 10-active-session limit, fail-fast JWT secret validation, narrower AuthGuard selection, case-insensitive Bearer parsing, and scheduled session cleanup. PR #22 was merged into `feature/1.2.7-authentication-api`, not directly into `main`.
+- PR #23 brings the PR #22 delta into `main`; pending review and CI.
+
+#### 1.2.7.3 — Single-ADMIN bootstrap
+
+**Status:** Implemented on `feature/1.2.7.3-admin-bootstrap`; PR #24 is dependent on PR #23 and pending CI/review.
+
+- Add a controlled interactive CLI to create the first and only ADMIN.
+- Hide password input, confirm the password, preserve spaces, enforce the approved 8–128 character password limit, and hash with Argon2id.
+- Refuse bootstrap when an ADMIN already exists.
+- Add a PostgreSQL trigger that rejects a second ADMIN insert or promotion, including concurrent attempts.
+- Add service-level and database-level tests.
+- No second-ADMIN creation path is included.
+
+#### 1.2.7.4 — ADMIN-managed Account Management API
+
+**Status:** Not started.
+
+- ADMIN creates USER accounts only.
+- Implement account listing/details, password reset, self-service password change, and USER deletion.
+- Revoke all affected sessions after password changes/resets.
+- Do not expose an endpoint to create, promote, or delete an ADMIN.
+
+#### 1.2.7.5 — Authorization and Ownership
+
+**Status:** Not started.
+
+- ADMIN may access all users' data.
+- USER may access only their own data.
+- Enforce role and ownership checks in backend guards/services and verify them with cross-user tests.
+
+## Version 1.2.7 — Incomplete / Deferred Tasks
+
+- Merge and verify PR #23 before retargeting dependent PR #24 to `main`.
+- Complete ADMIN-managed account workflows and authorization.
+- Complete domain CRUD and AIJobs/CalibrationExamples workflows in later phases.
+- Production Neon configuration, production migrations, and deployment remain deferred until explicitly authorized.
