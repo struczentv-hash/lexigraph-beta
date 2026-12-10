@@ -3,7 +3,7 @@
 **Project:** Lexigraph  
 **Plan date:** 10 December 2026  
 **Target environment:** Render API + Neon PostgreSQL + Netlify frontend  
-**Status:** Planning document; production migration and account bootstrap have not been run.
+**Status:** Staged rollout record. The initial six production migrations were applied according to the owner's terminal output; API deployment/readiness was verified at the time recorded in the handover. Netlify production frontend remains blocked/unverified and the first ADMIN has not been created.
 
 ## 1. Current verified state
 
@@ -14,9 +14,9 @@
 - The readiness response proves that the running API can reach PostgreSQL. It does **not** prove that all Prisma migrations have been applied.
 - The Render service uses the root npm workspace build/start commands configured during deployment.
 - The repository's `main` branch contains six checked-in Prisma migrations.
-- The production Neon migration has not been confirmed as applied.
+- The owner reported that all six migrations were applied and a subsequent Prisma status check returned `Database schema is up to date!`; the assistant did not independently inspect Neon.
 - The first ADMIN account has not yet been bootstrapped.
-- The exact Netlify site origin and deployed frontend configuration still need verification.
+- The primary Netlify domain is configured as `lexigraph-beta.netlify.app` in the dashboard screenshot, but the production site returns 404; the production deploy remains unresolved. Frontend/API browser integration is not yet verified.
 
 Do not place database URLs, JWT secrets, passwords, or other credentials in this document, GitHub issues, or chat messages.
 
@@ -177,4 +177,4 @@ The production rollout is complete only when:
 
 ## 7. Current next action
 
-**Start with Phase A: production database preflight.** Inspect the migration SQL and determine the actual Neon schema and migration history. Do not execute Phase B until the findings have been reviewed and the user has explicitly authorized the production migration.
+**Current next action: resolve the Netlify production 404.** Inspect the Production deploy status and Deploy File Explorer for the `lexigraph-beta` site. Do not repeat the initial migration sequence or attempt ADMIN bootstrap through an unverified frontend.

@@ -51,7 +51,7 @@ The database and backend must enforce this boundary. Frontend filtering alone is
 ## 4. Account model
 
 - Roles: `ADMIN` and `USER`.
-- Exactly one `ADMIN` account may exist. On first launch, the frontend checks setup status and offers a one-time ADMIN setup screen when no ADMIN exists. The backend accepts the first ADMIN creation only while the database has no ADMIN; the existing CLI bootstrap remains available as a controlled operational alternative.
+- Exactly one `ADMIN` account may exist. On first launch, the frontend checks setup status and offers a one-time ADMIN setup screen when no ADMIN exists. The backend accepts the first ADMIN creation only while the database has no ADMIN. Production first-ADMIN creation is UI-first; do not use the CLI bootstrap unless the user explicitly revises this decision.
 - After the first `ADMIN` exists, that account may create `USER` accounts only. No second `ADMIN` can be created or assigned; public self-registration is not included.
 - A PostgreSQL trigger enforces the single-ADMIN invariant independently of application code, including concurrent creation or role-promotion attempts. After bootstrap, the sole ADMIN cannot be deleted or demoted; the database guard protects these operations as well.
 - Admin controls usernames; regular Users cannot change them.
@@ -66,7 +66,7 @@ The database and backend must enforce this boundary. Frontend filtering alone is
 - Support refresh-token rotation and per-session logout/revocation. Detect reuse of a previously consumed refresh token and revoke the affected session.
 - Retain expired/revoked session records for 30 days, then remove them through scheduled cleanup; consumed refresh-token hashes are removed with their session.
 - Password reset revokes all sessions belonging to the affected User.
-- Do not hardcode a default ADMIN username/password; bootstrap credentials are entered by the operator through the first-run UI or the controlled CLI alternative. Password input is masked, and passwords are stored only as Argon2id hashes.
+- Do not hardcode a default ADMIN username/password; bootstrap credentials are entered by the owner through the first-run UI. Password input is masked, and passwords are stored only as Argon2id hashes.
 
 ## 5. High-level application structure
 

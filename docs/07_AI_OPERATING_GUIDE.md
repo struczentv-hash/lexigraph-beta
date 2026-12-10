@@ -49,14 +49,14 @@ Do not silently replace these choices.
 Lexigraph supports multiple accounts with separate personal vocabulary graphs. There is no Workspaces table; ownership is managed with `userId`.
 
 Approved account model:
-- The first `ADMIN` account is created through a controlled CLI/manual bootstrap process.
+- The first `ADMIN` account is created through the one-time first-run web UI bootstrap flow. Do not use the CLI bootstrap flow for production; the user explicitly chose UI-first creation.
 - After the first `ADMIN` exists, only an `ADMIN` can create new accounts and assign usernames/passwords; there is no public self-registration.
 - Admin controls usernames; regular Users cannot change their usernames.
 - Users can change their own passwords.
 - Admin can set/reset passwords, but cannot view current plaintext passwords.
 - Password length is 8–128 characters. Spaces are allowed; no mandatory character-composition rules are imposed.
 - Store passwords using Argon2id password hashing; never store plaintext passwords.
-- Do not hardcode a default ADMIN username/password. The initial ADMIN credentials are supplied during the controlled bootstrap process.
+- Do not hardcode a default ADMIN username/password. The initial ADMIN credentials are entered by the owner through the first-run web UI.
 - Roles are `ADMIN` and `USER`.
 - Admin can access all users' data; a regular User can access only their own data.
 

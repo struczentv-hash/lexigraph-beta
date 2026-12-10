@@ -10,7 +10,7 @@ Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.7.7
 
 > This file is the persistent planning and change-history record for Lexigraph. Keep it in the repository; do not delete it after a commit. Update it for every new version while preserving all previous entries.
 
-## Current Commit — Version 1.2.7.5
+## Historical Implementation Plan — Version 1.2.7.5 (completed; retained for history)
 
 **Parent version:** 1.2.7  
 **Scope:** Complete Phase 1 Account Management and Authorization & Ownership at the application/API layer.  
@@ -124,7 +124,7 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 ### Planned child version — 1.2.7.5
 
-**Status:** In progress; implementation is in PR #27. CI run #292 passed for implementation commit `cd64b83364718a9f9b58e80be3ebadd186a79b6c`; a later commit only synchronizes documentation. Awaiting merge.
+**Historical status:** Completed and merged into `main`. The earlier note that PR #27 was awaiting merge is retained here only as the state recorded at that point in the project history.
 
 **Scope:** Complete the two remaining Phase 1 workstreams without changing the approved account model, role model, authentication architecture, or single-ADMIN invariant.
 
@@ -152,16 +152,16 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 ## Upcoming Commits
 
-- **1.2.7:** Current parent version — Authentication and account security. PRs #20–#26 are integrated into `main`; current child version: 1.2.7.5 — Account Management and Authorization & Ownership.
+- **1.2.7:** Authentication and account security. PRs #20–#27 are integrated into `main`; account management and authorization are complete. PRs #28–#33 add the authentication UI, deployment hardening, rollout documentation, production handover, and CORS diagnostics.
 
 ## Incomplete / Deferred Tasks
 
 These are known follow-up implementation areas:
 
-- Configure Neon pooled/direct connection secrets in Render and apply the initial production migration only after configuration is verified and deployment is explicitly authorized. Render's dashboard Health Check Path must be set to `/api/health/ready`.
+- Resolve the Netlify production 404 and verify the deployed frontend/API integration. The initial six Neon migrations were applied according to the owner's terminal output; do not repeat the initial migration sequence.
 - Implement persistence and application workflows for the approved domain model.
 - Implement the application behavior for `CalibrationExamples` and `AIJobs`, and seed the 60 calibration examples only after the explicitly designated personal User account exists.
-- Merge PR #27 for ADMIN-managed account workflows and reusable backend role/ownership authorization (CI run #292 passed for the implementation commit); apply ownership checks to each future Domain API during Phase 2.
+- Apply the reusable ownership policy to each future Domain API during Phase 2.
 
 
 These items must remain marked incomplete until implementation and verification are actually finished. They must not be represented as completed merely because their product rules are documented.
