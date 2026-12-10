@@ -89,6 +89,22 @@ try {
     "promotion to a second ADMIN",
   );
 
+  await expectSqlState("23514", () =>
+    client.query('UPDATE "User" SET "role" = \'USER\' WHERE "id" = $1', [adminId]),
+    "demotion of the sole ADMIN",
+  );
+  await expectSqlState("23514", () =>
+    client.query('DELETE FROM "User" WHERE "id" = $1', [adminId]),
+    "deletion of the sole ADMIN",
+  );
+  const preservedAdmin = await client.query(
+    'SELECT "role" FROM "User" WHERE "id" = $1',
+    [adminId],
+  );
+  if (preservedAdmin.rows[0]?.role !== "ADMIN") {
+    throw new Error("The sole ADMIN was not preserved after rejected demotion/deletion.");
+  }
+
   await insertProfile(profileA, userId, "alpha");
   await insertProfile(profileB, userId, "beta");
   await insertProfile(profileC, userId, "gamma");
