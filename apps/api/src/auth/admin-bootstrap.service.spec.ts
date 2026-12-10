@@ -46,7 +46,8 @@ describe("AdminBootstrapService", () => {
       role: "ADMIN",
     });
 
-    expect(passwordHasher.hash).toHaveBeenCalledWith("a secure password");\n    expect(tx.user.findFirst).toHaveBeenCalledTimes(1);
+    expect(passwordHasher.hash).toHaveBeenCalledWith("a secure password");
+    expect(tx.user.findFirst).toHaveBeenCalledTimes(1);
     expect(tx.$queryRaw).toHaveBeenCalledOnce();
     expect((service as unknown as { prisma: PrismaService }).prisma.user.findFirst).toHaveBeenCalledOnce();
     expect(tx.user.findFirst).toHaveBeenCalledWith({
@@ -69,14 +70,14 @@ describe("AdminBootstrapService", () => {
   });
 
   it("refuses to create a second ADMIN", async () => {
-    const { service, tx } = createHarness({ id: "existing-admin" });
+    const { service, tx, passwordHasher } = createHarness({ id: "existing-admin" });
 
     await expect(
       service.createInitialAdmin("another", "a secure password"),
     ).rejects.toBeInstanceOf(ConflictException);
     expect(tx.user.create).not.toHaveBeenCalled();
     expect(passwordHasher.hash).not.toHaveBeenCalled();
-    expect(tx.$queryRaw).not.toHaveBeenCalled();\n    expect(passwordHasher.hash).not.toHaveBeenCalled();
+    expect(tx.$queryRaw).not.toHaveBeenCalled();
   });
 
   it("enforces the approved username and password length limits", async () => {
