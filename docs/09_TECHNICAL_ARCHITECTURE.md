@@ -168,3 +168,14 @@ Do not apply production Neon migrations as part of ordinary application startup.
 - Keep modules cohesive and interfaces explicit.
 - Avoid introducing infrastructure or dependencies without a concrete need.
 - Do not change approved product semantics or architecture silently.
+
+
+## Authentication API (implementation detail)
+
+The initial authentication API exposes:
+- `POST /api/auth/login` — username/password authentication; returns an access token and refresh token.
+- `POST /api/auth/refresh` — atomically rotates the refresh token and returns a new access token.
+- `POST /api/auth/logout` — revokes the session associated with the supplied refresh token; repeated logout is safe.
+- `GET /api/auth/me` — returns the authenticated account and current role.
+
+Access tokens are HS256 JWTs with a 15-minute lifetime, issuer and audience checks, and a required `JWT_ACCESS_SECRET` of at least 32 bytes. The API checks that the referenced AuthSession remains active on each guarded request, so revocation takes effect immediately. Refresh sessions expire after 30 days and rotation keeps the original session expiry. Refresh-token digests are SHA-256 hashes; the opaque token itself is returned only to the client. Configure the secret in each environment's secret store; never commit a real value.
