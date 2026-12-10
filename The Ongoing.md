@@ -1,15 +1,19 @@
 # The Ongoing
 
 Documented by: The Grand Prophet  
-Updated at (Time+Date): 2026-12-10 06:38:12 +07:00 ; Vers: 1.2.5.4
+Updated at (Time+Date): 2026-12-10 09:21:00 +07:00 ; Vers: 1.2.5.5
 
 > This file is the persistent planning and change-history record for Lexigraph. Keep it in the repository; do not delete it after a commit. Update it for every new version while preserving all previous entries.
 
-## Current Commit — Version 1.2.5.4
+## Current Commit — Version 1.2.5.5
 
 **Parent version:** 1.2.5  
 **Scope restriction:** documentation only.  
-**Current child-version focus:** synchronize account, deletion, and architecture documentation.
+**Current child-version focus:** post-merge closeout and verification of the 1.2.5 documentation release.
+
+- Verify PR #11 is merged into `main`.
+- Correct the stale PR status references for child versions 1.2.5.1–1.2.5.4.
+- Preserve the existing change history and document this closeout update.
 
 Version 1.2.5 may update Markdown guides and other documentation files only. It must not modify application source code, Prisma schema files, dependencies, lockfiles, CI workflows, or application configuration.
 
@@ -19,7 +23,7 @@ The work may be divided into child versions (for example, 1.2.5.1). Child versio
 
 #### 1.2.5.1 — Establish the ongoing record
 
-**Status:** Committed; PR #11 is open and awaiting review
+**Status:** Merged via PR #11
 
 - Create and retain this `The Ongoing.md` file.
 - Establish the versioning, planning, incomplete-work, and Changed History conventions.
@@ -28,7 +32,7 @@ The work may be divided into child versions (for example, 1.2.5.1). Child versio
 
 #### 1.2.5.2 — Synchronize core domain documentation
 
-**Status:** Completed on the working branch; PR #11 remains open for review
+**Status:** Merged via PR #11
 
 Review and update the relevant documentation, including (where applicable):
 
@@ -41,7 +45,7 @@ Likely documents: `01_CORE_DATA_MODEL.md`, `02_BOND_SYSTEM.md`, `03_WORDFORM_ENG
 
 #### 1.2.5.3 — Synchronize AI and calibration documentation
 
-**Status:** Completed on the working branch; PR #11 remains open for review
+**Status:** Merged via PR #11
 
 - Document Confidence separately from Similarity Strength; persist it in AIProposal / AI analysis, not MeaningBond.
 - Document the separate, user-scoped `CalibrationExamples` data model.
@@ -53,7 +57,7 @@ Likely documents: `04_MEANING_ENGINE.md`, `05_SIMILARITY_CALIBRATION.md`, `07_AI
 
 #### 1.2.5.4 — Synchronize account, deletion, and architecture documentation
 
-**Status:** Completed on the working branch; PR #11 remains open for review
+**Status:** Merged via PR #11
 
 - Document first-ADMIN bootstrap and ADMIN-managed account creation; no self-registration.
 - Document the approved password rules and Argon2id hashing.
@@ -93,7 +97,7 @@ Record every released/committed version and every child version here. For each e
 - **Date:** 2026-12-10
 - **Commit:** `f50140a` — [PR #11](https://github.com/struczentv-hash/lexigraph-beta/pull/11)
 - **Changes:** Established this persistent planning document; recorded the documentation-only boundary for 1.2.5; defined child-version planning; added Upcoming Commits, Incomplete / Deferred Tasks, and Changed History.
-- **Status:** Committed; PR #11 is open and has not been merged.
+- **Status:** Merged into `main` via PR #11 on 2026-12-10. Merge commit: `e25693a1997ee8295f3d17f907ac4af7b7514fb9`.
 
 ### Version 1.2.5.2
 
@@ -105,7 +109,7 @@ Record every released/committed version and every child version here. For each e
   - Removed `GENERALITY` from the approved directional dimensions and documented the remaining dimensions.
   - Clarified that Confidence is separate from Similarity Strength and belongs to AIProposal / AI analysis, not MeaningBond.
 - **Verification:** Re-fetched the four edited documents from the working branch and checked the approved terms and field rules.
-- **Status:** Completed on the working branch; included in open PR #11, not yet merged.
+- **Status:** Merged via PR #11.
 
 ### Version 1.2.5.3
 
@@ -118,7 +122,7 @@ Record every released/committed version and every child version here. For each e
   - Documented Confidence as AIProposal / AI analysis metadata, separate from Similarity Strength and not stored in MeaningBonds.
   - Updated the database guide to include the two approved tables and their ownership/deletion behavior, while leaving unapproved physical field details open.
 - **Verification:** Re-fetched the edited guides; confirmed the 12-table list, section order, Confidence placement, and absence of `GENERALITY` from directional dimensions.
-- **Status:** Completed on the working branch; included in open PR #11, not yet merged.
+- **Status:** Merged via PR #11.
 
 ### Version 1.2.5.4
 
@@ -131,7 +135,15 @@ Record every released/committed version and every child version here. For each e
   - Added the resolved account/deletion decisions to the resolved section of the Open Questions guide, and clarified that ChangeHistory retention is an approved policy with implementation work still pending.
   - Corrected remaining architecture and Meaning Engine references to use the approved **Antonym Filter** UI label.
 - **Verification:** Re-fetched edited documents and checked account policy, deletion behavior, and Antonym Filter terminology.
-- **Status:** Completed on the working branch; included in open PR #11, not yet merged.
+- **Status:** Merged via PR #11.
+
+### Version 1.2.5.5
+
+- **Date:** 2026-12-10
+- **Scope:** Post-merge documentation closeout.
+- **Changes:** Verified that PR #11 was merged into `main`; corrected the status of versions 1.2.5.1–1.2.5.4 from pending review to merged; recorded the merge commit SHA.
+- **Verification:** GitHub reports PR #11 as closed and merged. Merge commit: `e25693a1997ee8295f3d17f907ac4af7b7514fb9`.
+- **Status:** This closeout update is prepared on a follow-up branch and awaits its own PR merge.
 
 ### Pre-1.2.5 repository history
 
