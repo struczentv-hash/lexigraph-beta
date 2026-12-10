@@ -2,7 +2,7 @@
 
 **Status:** Product-level database decisions APPROVED  
 **Last updated:** 10 December 2026  
-**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents all 12 approved models, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. Production Neon connection/application remains separate and is not performed by CI. Runtime readiness work adds a non-blocking API startup retry policy, keeps liveness independent of PostgreSQL, and exposes `/api/health/ready` for database-aware readiness; see the deployment rules in `docs/09_TECHNICAL_ARCHITECTURE.md`.
+**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents the 12 approved domain models plus the authentication `AuthSession` model, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. Production Neon connection/application remains separate and is not performed by CI. Runtime readiness work adds a non-blocking API startup retry policy, keeps liveness independent of PostgreSQL, and exposes `/api/health/ready` for database-aware readiness; see the deployment rules in `docs/09_TECHNICAL_ARCHITECTURE.md`.
 
 This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
 
@@ -20,7 +20,7 @@ Root/owner-scoped records carry `userId`: WordProfiles, Clusters, AIProposals, C
 
 ## 2. Approved tables
 
-The approved model contains 12 tables:
+The approved model contains 13 tables, including the authentication session table:
 
 1. Users
 2. WordProfiles
@@ -34,6 +34,7 @@ The approved model contains 12 tables:
 10. CalibrationExamples
 11. AIJobs
 12. ChangeHistory
+13. AuthSessions
 
 ### 2.1 Users
 
@@ -309,3 +310,20 @@ These are engineering tasks, not unresolved product decisions. Database-level un
 4. Continue auditing domain scaffold types/invariants against approved rules as application workflows are implemented, with tests for uncovered behavior.
 
 The complete SenseNodes field list is already approved in [01 — Core Data Model](01_CORE_DATA_MODEL.md); it is not an open implementation check. The concrete CalibrationExamples and AIJobs model fields are defined above. Production migration deployment and application-level persistence/processing remain separate follow-up work.
+
+
+### 2.13 AuthSessions
+
+Authentication sessions support the approved JWT Access Token + Refresh Token design. Each session belongs to one User and is revoked automatically when that User is deleted.
+
+| Field | Meaning / rule |
+|---|---|
+| `id` | UUID primary key; referenced by access-token claims |
+| `userId` | Session owner; FK to Users |
+| `refreshTokenHash` | Unique SHA-256 digest of the opaque refresh token; never store the raw token |
+| `expiresAt` | Refresh-session expiration timestamp |
+| `revokedAt` | Nullable revocation timestamp; non-null means the session is inactive |
+| `lastUsedAt` | Nullable timestamp of the latest successful refresh |
+| `createdAt` | Session creation timestamp |
+
+Multiple sessions per User are supported. Refresh tokens are rotated; only the current token digest is stored. Logout revokes the corresponding session. Password reset revokes all sessions belonging to the affected User. Access tokens have a short lifetime (approximately 15 minutes) and are tied to an active session.
