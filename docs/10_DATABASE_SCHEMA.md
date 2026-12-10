@@ -2,7 +2,7 @@
 
 **Status:** Product-level database decisions APPROVED  
 **Last updated:** 10 December 2026  
-**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents all 12 approved models, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and the approved database constraints are implemented and CI-verified against ephemeral PostgreSQL 16. CI verifies migration application, constraint/deletion behavior, and the API's Prisma connection lifecycle. Production Neon connection/application, same-user ownership enforcement, and multi-node Cluster cycle/deletion safeguards remain pending.
+**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents all 12 approved models, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. Production Neon connection/application remains separate and is not performed by CI.
 
 This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
 
