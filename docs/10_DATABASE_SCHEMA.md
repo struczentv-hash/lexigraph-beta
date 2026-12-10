@@ -2,7 +2,7 @@
 
 **Status:** Product-level database decisions APPROVED  
 **Last updated:** 10 December 2026  
-**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` now represents all 12 approved models, including `CalibrationExample` and `AIJob`. This is a schema definition only: database migrations, database-level constraints, and persistence integration remain pending verification/implementation.
+**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents all 12 approved models, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and the approved database constraints are implemented and CI-verified against ephemeral PostgreSQL 16. CI verifies migration application, constraint/deletion behavior, and the API's Prisma connection lifecycle. Production Neon connection/application, same-user ownership enforcement, and multi-node Cluster cycle/deletion safeguards remain pending.
 
 This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
 
@@ -302,11 +302,10 @@ The unordered-pair rules must be enforced safely in the database/application so 
 ## 6. Remaining implementation checks
 
 These are engineering tasks, not unresolved product decisions:
-1. Select and verify exact Prisma/PostgreSQL representations and indexes for JSON fields, directional metadata, snapshots, and validation errors.
-2. Implement database-safe unordered-pair uniqueness for WordformBonds and MeaningBonds.
-3. Enforce same-user ownership across relationships at the database/backend boundary.
-4. Implement and test ChangeHistory retention and nullable AIProposal reference behavior.
-5. Implement safe recursive Cluster deletion and prevent hierarchy cycles.
-6. Audit remaining domain scaffold types/invariants against the approved rules and add tests for any uncovered behavior.
+1. Enforce same-user ownership across Bonds, Cluster memberships, and parent-child Cluster relationships at the database/backend boundary.
+2. Complete multi-node Cluster cycle prevention and safe recursive deletion. Database-level self-parent rejection is already implemented.
+3. Configure the production Neon connection and apply the initial migration only after the connection is supplied and deployment is explicitly authorized.
+4. Implement application workflows for the approved domain model, including AIJobs and CalibrationExamples; seed the 60 calibration examples only after the explicitly designated personal User account exists.
+5. Audit remaining domain scaffold types/invariants against the approved rules and add tests for any uncovered behavior.
 
-The complete SenseNodes field list is already approved in [01 — Core Data Model](01_CORE_DATA_MODEL.md); it is not an open implementation check. The concrete CalibrationExamples and AIJobs model fields are now defined above. Database migrations and application-level persistence/processing remain separate follow-up work.
+The complete SenseNodes field list is already approved in [01 — Core Data Model](01_CORE_DATA_MODEL.md); it is not an open implementation check. The concrete CalibrationExamples and AIJobs model fields are defined above. Production migration deployment and application-level persistence/processing remain separate follow-up work.
