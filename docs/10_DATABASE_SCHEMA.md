@@ -2,7 +2,7 @@
 
 **Status:** Product-level database decisions APPROVED  
 **Last updated:** 10 December 2026  
-**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents the 12 approved domain models plus the authentication `AuthSession` and `RefreshTokenUse` models, for 14 models total, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. Production Neon connection/application remains separate and is not performed by CI. Runtime readiness work adds a non-blocking API startup retry policy, keeps liveness independent of PostgreSQL, and exposes `/api/health/ready` for database-aware readiness; see the deployment rules in `docs/09_TECHNICAL_ARCHITECTURE.md`.
+**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents the 12 approved domain models plus the authentication `AuthSession` and `RefreshTokenUse` models, for 14 models total, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. Production Neon migrations were applied by the owner and a subsequent Prisma status check reported `Database schema is up to date!` (user-reported; not independently inspected by the assistant). Production database state is not exercised by CI. Runtime readiness work adds a non-blocking API startup retry policy, keeps liveness independent of PostgreSQL, and exposes `/api/health/ready` for database-aware readiness; see the deployment rules in `docs/09_TECHNICAL_ARCHITECTURE.md`.
 
 This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
 
@@ -49,14 +49,14 @@ The implemented Prisma schema contains 14 tables: 12 approved domain tables and 
 | `updatedAt` | Update timestamp |
 
 Account rules:
-- Create the first `ADMIN` account through a controlled CLI/manual bootstrap process.
+- Create the first `ADMIN` account through the one-time first-run web UI bootstrap flow. The owner explicitly chose UI-first creation; do not substitute the CLI bootstrap in production unless this decision is revised.
 - After the first `ADMIN` exists, only an `ADMIN` may create new accounts and assign usernames/passwords; there is no public self-registration.
 - Admin controls usernames; regular Users cannot change their usernames.
 - Users may change their own passwords.
 - Admin may set/reset a password but cannot view the current password.
 - Password length is 8–128 characters. Spaces are allowed; no mandatory character-composition rules are imposed.
 - Passwords are stored using Argon2id password hashing, never plaintext.
-- Do not hardcode a default ADMIN username/password; bootstrap credentials are supplied during the controlled initial setup.
+- Do not hardcode a default ADMIN username/password; bootstrap credentials are entered through the first-run web UI.
 - After bootstrap, the sole ADMIN cannot be deleted or demoted. The database trigger rejects either operation when it would leave the system without an ADMIN.
 - Admin has access to all users' data; regular Users have access only to their own data.
 
@@ -312,7 +312,7 @@ The unordered-pair rules must be enforced safely in the database/application so 
 These are engineering tasks, not unresolved product decisions. Database-level unordered-pair uniqueness, same-user relationship guards, immutable ownership, ChangeHistory retention behavior, Cluster cycle prevention, and recursive deletion have been implemented and verified in PRs #15 and #16.
 
 1. Complete application-service authorization and same-user validation for every future CRUD/workflow path. Database triggers provide a final integrity boundary for the relationships covered by migrations; they do not replace application authorization.
-2. Configure production Neon secrets and apply the initial migration only after the connection is verified and deployment is explicitly authorized. Production migration has not been applied.
+2. Future production schema migrations require a verified target, reviewed migration SQL, and explicit authorization. The initial six migrations have already been applied according to the owner's terminal output; do not rerun them as a fresh initialization.
 3. Implement application workflows for the approved domain model, including AIJobs and CalibrationExamples; seed the 60 calibration examples only after the explicitly designated personal User account exists.
 4. Continue auditing domain scaffold types/invariants against approved rules as application workflows are implemented, with tests for uncovered behavior.
 
