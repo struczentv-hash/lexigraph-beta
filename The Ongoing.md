@@ -1,15 +1,15 @@
 # The Ongoing
 
 Documented by: The Grand Prophet  
-Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.7.3.1
+Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.7.5
 
 > This file is the persistent planning and change-history record for Lexigraph. Keep it in the repository; do not delete it after a commit. Update it for every new version while preserving all previous entries.
 
-## Current Commit — Version 1.2.7.3.1
+## Current Commit — Version 1.2.7.5
 
 **Parent version:** 1.2.7  
-**Scope:** Harden the sole-ADMIN database invariant and synchronize authentication/database project documentation.  
-**Current child-version focus:** 1.2.7.3.1 — preserve the sole ADMIN after bootstrap and correct documentation drift. PR #23 and PR #24 were integrated into `main` through PR #25 (merge commit `9e91a0ae19de119ccae6ab2aa68bea89334b5f41`). PR #21 remains merged into `main`; PR #22 security hardening is also present on `main`. The 1.2.6 Backend Foundation remains completed historical work; no production database migration or deployment has been performed.
+**Scope:** Complete Phase 1 Account Management and Authorization & Ownership at the application/API layer.  
+**Current child-version focus:** 1.2.7.5 — ADMIN-managed USER accounts, self-service password changes, session revocation, role authorization, and reusable ownership enforcement. The previous authentication and sole-ADMIN protections remain in place. No production database migration or deployment is included.
 
 **Version 1.2.5 status: CLOSED.** All child versions are complete and merged: PR #11 (1.2.5.1–1.2.5.4), PR #12 (1.2.5.5), and PR #13 (1.2.5.6). The final child hotfix was merged into `main` on 2026-12-10 with merge commit `de3a7e4b56eb53b9b03c289b4095224bdf3f039b`. The documentation-only rule for 1.2.5 and its explicitly approved 1.2.5.6 hotfix exception are preserved in the historical record.
 
@@ -117,9 +117,37 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 - Expand ephemeral-PostgreSQL tests for cross-user rejection, owner immutability, cross-user SenseNode moves, cycle prevention, recursive cascade behavior, and ChangeHistory retention.
 - Verify Prisma schema/migration drift and apply the complete migration sequence in CI.
 
+### Planned child version — 1.2.7.5
+
+**Status:** Planned; implementation authorized.
+
+**Scope:** Complete the two remaining Phase 1 workstreams without changing the approved account model, role model, authentication architecture, or single-ADMIN invariant.
+
+**1.2.7.5.1 — Account Management API**
+- ADMIN can create USER accounts only; role is always assigned by the backend.
+- ADMIN can list accounts and retrieve account details without exposing password hashes.
+- ADMIN can reset a USER password; the sole ADMIN cannot be reset through the administrative reset endpoint.
+- An authenticated account can change its own password after supplying the current password.
+- Password changes and administrative resets revoke every active session for the affected account.
+- Preserve case-sensitive usernames and trim surrounding whitespace only.
+
+**1.2.7.5.2 — Authorization & Ownership**
+- Add reusable role-based authorization for ADMIN-only routes.
+- ADMIN can access records belonging to any user; USER is restricted to their own records.
+- Provide a reusable backend ownership policy for owner-scoped records and parent-owned dependent records.
+- Deny cross-user access with a forbidden response; do not rely on frontend filtering or database constraints alone.
+- Add tests for role checks, owner checks, account boundaries, and session revocation.
+- Keep the sole-ADMIN invariant: no second ADMIN can be created or promoted, and the existing ADMIN cannot be deleted or demoted.
+
+**Verification and boundaries**
+- Add focused unit/integration tests and rely on CI for the full PostgreSQL-backed verification.
+- Update the API and architecture documentation.
+- No self-registration, account deletion, role promotion, second ADMIN, new authentication provider, production secrets, production migration, or deployment.
+- Do not begin Phase 2 Domain API work in this version.
+
 ## Upcoming Commits
 
-- **1.2.7:** Current version — Authentication and account security. PRs #20–#25 have been integrated into `main`; current hotfix: 1.2.7.3.1 — Sole-ADMIN invariant and documentation consistency.
+- **1.2.7:** Current parent version — Authentication and account security. PRs #20–#26 are integrated into `main`; current child version: 1.2.7.5 — Account Management and Authorization & Ownership.
 
 ## Incomplete / Deferred Tasks
 
