@@ -24,6 +24,7 @@ Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical 
 10. [Technical architecture — APPROVED](docs/09_TECHNICAL_ARCHITECTURE.md)
 11. [Database schema — DECISIONS APPROVED](docs/10_DATABASE_SCHEMA.md)
 12. [Production rollout plan](docs/11_PRODUCTION_ROLLOUT_PLAN.md)
+13. [Production progress & handover](docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md)
 
 ## Status conventions
 
@@ -46,7 +47,7 @@ Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical 
 
 ## Current technical status
 
-The repository contains the vocabulary import prototype, domain foundation, and NestJS API with Prisma integration, PostgreSQL migrations, integrity constraints, authentication, controlled single-ADMIN bootstrap, Account Management API, and role/ownership authorization. The Phase 1.3 login screen and role-aware account console are being implemented in PR #28. Persistent Domain APIs, AI workflows, and the Graph Workspace remain pending. Production Neon/Render configuration, migration, and deployment remain deferred and require explicit authorization.
+The repository contains the vocabulary import prototype, domain foundation, and NestJS API with Prisma integration, PostgreSQL migrations, integrity constraints, authentication, controlled single-ADMIN bootstrap, Account Management API, and role/ownership authorization. Phase 1.3 authentication UI, first-run ADMIN setup UI, API build hardening, and the production rollout plan have been merged. The Neon migrations were applied successfully according to the owner's terminal output, and the Render API readiness endpoint has returned database `ok`. The Netlify production frontend currently returns a 404 and its deployment/domain status remains unresolved; the first ADMIN has not been created. Persistent Domain APIs, AI workflows, and the Graph Workspace remain pending. See [Production Progress & Handover](docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md) for verified status, blockers, and next steps.
 
 ## Frontend authentication
 
