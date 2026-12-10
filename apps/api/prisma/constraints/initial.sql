@@ -15,12 +15,6 @@ CREATE UNIQUE INDEX "WordformBond_unordered_pair_key"
     GREATEST("wordProfileAId", "wordProfileBId")
   );
 
-CREATE INDEX "WordformBond_wordProfileAId_idx"
-  ON "WordformBond" ("wordProfileAId");
-
-CREATE INDEX "WordformBond_wordProfileBId_idx"
-  ON "WordformBond" ("wordProfileBId");
-
 ALTER TABLE "MeaningBond"
   ADD CONSTRAINT "MeaningBond_no_self_link_check"
   CHECK ("senseNodeAId" <> "senseNodeBId"),
@@ -44,12 +38,6 @@ CREATE UNIQUE INDEX "MeaningBond_unordered_pair_key"
     LEAST("senseNodeAId", "senseNodeBId"),
     GREATEST("senseNodeAId", "senseNodeBId")
   );
-
-CREATE INDEX "MeaningBond_senseNodeAId_idx"
-  ON "MeaningBond" ("senseNodeAId");
-
-CREATE INDEX "MeaningBond_senseNodeBId_idx"
-  ON "MeaningBond" ("senseNodeBId");
 
 CREATE OR REPLACE FUNCTION "is_valid_directional_attributes"(value jsonb)
 RETURNS boolean
@@ -110,12 +98,6 @@ ALTER TABLE "MeaningBond"
 ALTER TABLE "Cluster"
   ADD CONSTRAINT "Cluster_no_self_parent_check"
   CHECK ("parentClusterId" IS NULL OR "parentClusterId" <> "id");
-
-CREATE INDEX "Cluster_parentClusterId_idx"
-  ON "Cluster" ("parentClusterId");
-
-CREATE INDEX "ClusterMembership_senseNodeId_idx"
-  ON "ClusterMembership" ("senseNodeId");
 
 ALTER TABLE "CalibrationExample"
   ADD CONSTRAINT "CalibrationExample_score_range_check"
