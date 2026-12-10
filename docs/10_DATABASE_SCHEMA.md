@@ -124,7 +124,7 @@ One SenseNode may have multiple examples; each example belongs to exactly one Se
 
 The Engine may evaluate Levels 0–4. Level 0 means no qualifying relationship and does **not** create a database record. Only Levels 1–4 are stored.
 
-Unique rule: the unordered pair of WordProfile endpoints is unique; A–B and B–A are the same pair. No self-link. Phrase and Idiom profiles cannot be endpoints.
+Unique rule: the unordered pair of WordProfile endpoints is unique; A–B and B–A are the same pair. No self-link. Phrase and Idiom profiles cannot be endpoints. PostgreSQL triggers also reject endpoints owned by different Users and reject non-WORD endpoints.
 
 ### 2.6 MeaningBonds
 
