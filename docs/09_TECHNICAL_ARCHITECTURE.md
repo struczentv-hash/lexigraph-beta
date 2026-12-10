@@ -55,6 +55,7 @@ The database and backend must enforce this boundary. Frontend filtering alone is
 - After the first `ADMIN` exists, that account may create `USER` accounts only. No second `ADMIN` can be created or assigned; public self-registration is not included.
 - A PostgreSQL trigger enforces the single-ADMIN invariant independently of application code, including concurrent creation or role-promotion attempts.
 - Admin controls usernames; regular Users cannot change them.
+- Usernames are case-sensitive (`Admin` and `admin` are distinct accounts). Trim leading and trailing whitespace consistently before account creation and login; do not change letter casing.
 - Users can change their own passwords.
 - Admin can set/reset passwords but cannot view a user's current password.
 - Password length is 8–128 characters. Spaces are allowed; no mandatory character-composition rules are imposed.
