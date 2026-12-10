@@ -1,7 +1,12 @@
 # The Ongoing
 
+## Current Update — Version 1.2.7.7
+
+**Scope:** Add first-run ADMIN setup through the web UI. The frontend checks whether an ADMIN exists, displays the one-time setup form only when none exists, and then switches to the existing login flow. The backend exposes setup status and a one-time bootstrap endpoint; creation is rechecked under the existing advisory lock and remains protected by the database single-ADMIN invariant. No schema migration, production database change, or deployment is included. The setup endpoint is intentionally available without a separate setup secret, as explicitly accepted by the project owner for the initial private bootstrap.
+
+
 Documented by: The Grand Prophet  
-Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.7.5
+Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.7.7
 
 > This file is the persistent planning and change-history record for Lexigraph. Keep it in the repository; do not delete it after a commit. Update it for every new version while preserving all previous entries.
 
