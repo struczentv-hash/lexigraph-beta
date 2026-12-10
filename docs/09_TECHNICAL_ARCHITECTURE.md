@@ -51,8 +51,9 @@ The database and backend must enforce this boundary. Frontend filtering alone is
 ## 4. Account model
 
 - Roles: `ADMIN` and `USER`.
-- The first `ADMIN` account is created through a controlled CLI/manual bootstrap process.
-- After the first `ADMIN` exists, only an `ADMIN` can create new accounts and assign usernames/passwords; public self-registration is not included.
+- Exactly one `ADMIN` account may exist. The first and only `ADMIN` account is created through a controlled CLI bootstrap process.
+- After the first `ADMIN` exists, that account may create `USER` accounts only. No second `ADMIN` can be created or assigned; public self-registration is not included.
+- A PostgreSQL trigger enforces the single-ADMIN invariant independently of application code, including concurrent creation or role-promotion attempts.
 - Admin controls usernames; regular Users cannot change them.
 - Users can change their own passwords.
 - Admin can set/reset passwords but cannot view a user's current password.
@@ -64,7 +65,7 @@ The database and backend must enforce this boundary. Frontend filtering alone is
 - Support refresh-token rotation and per-session logout/revocation. Detect reuse of a previously consumed refresh token and revoke the affected session.
 - Retain expired/revoked session records for 30 days, then remove them through scheduled cleanup; consumed refresh-token hashes are removed with their session.
 - Password reset revokes all sessions belonging to the affected User.
-- Do not hardcode a default ADMIN username/password; bootstrap credentials are entered through the controlled initial setup process.
+- Do not hardcode a default ADMIN username/password; bootstrap credentials are entered interactively through the controlled initial setup process, with password input hidden.
 
 ## 5. High-level application structure
 
