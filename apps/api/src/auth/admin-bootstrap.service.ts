@@ -51,7 +51,7 @@ export class AdminBootstrapService {
           );
         }
 
-        return tx.user.create({
+        const admin = await tx.user.create({
           data: {
             username: normalizedUsername,
             passwordHash,
@@ -64,6 +64,9 @@ export class AdminBootstrapService {
             createdAt: true,
           },
         });
+
+        // Prisma exposes the enum union; this creation path explicitly sets ADMIN.
+        return { ...admin, role: "ADMIN" as const };
       });
     } catch (error) {
       if (
