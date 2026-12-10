@@ -6,6 +6,7 @@ import {
 import { PrismaService } from "../prisma/prisma.service.js";
 import { PasswordHasher } from "./password-hasher.service.js";
 import { AccessTokenService } from "./access-token.service.js";
+import { assertValidPassword } from "./password-policy.js";
 
 const REFRESH_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_ACTIVE_SESSIONS_PER_USER = 10;
@@ -160,6 +161,43 @@ export class AuthService {
       },
       data: { revokedAt: now },
     });
+    return { success: true };
+  }
+
+  async changeOwnPassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<{ success: true }> {
+    assertValidPassword(newPassword);
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { passwordHash: true },
+    });
+    if (!user || !(await this.passwordHasher.verify(currentPassword, user.passwordHash))) {
+      throw new UnauthorizedException("Current password is incorrect.");
+    }
+
+    const nextPasswordHash = await this.passwordHasher.hash(newPassword);
+    const changed = await this.prisma.$transaction(async (tx) => {
+      // Compare the verified hash to prevent a concurrent reset/change from being overwritten.
+      const result = await tx.user.updateMany({
+        where: { id: userId, passwordHash: user.passwordHash },
+        data: { passwordHash: nextPasswordHash },
+      });
+      if (result.count !== 1) return false;
+
+      // Access tokens are checked against active AuthSession rows on every guarded request.
+      await tx.authSession.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      return true;
+    });
+
+    if (!changed) {
+      throw new UnauthorizedException("The password changed during this request. Please sign in again.");
+    }
     return { success: true };
   }
 

@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   Post,
+  Patch,
   Req,
   UseGuards,
   BadRequestException,
@@ -50,6 +51,17 @@ export class AuthController {
   logout(@Body() body: Record<string, unknown>) {
     const token = requiredString(body?.refreshToken, "refreshToken", 256);
     return this.auth.logout(token);
+  }
+
+  @Patch("me/password")
+  @UseGuards(AuthGuard)
+  changeOwnPassword(@Req() request: AuthRequest, @Body() body: Record<string, unknown>) {
+    if (!request.user) {
+      throw new BadRequestException("Authenticated user context is missing.");
+    }
+    const currentPassword = requiredString(body?.currentPassword, "currentPassword", 128);
+    const newPassword = requiredString(body?.newPassword, "newPassword", 128);
+    return this.auth.changeOwnPassword(request.user.id, currentPassword, newPassword);
   }
 
   @Get("me")

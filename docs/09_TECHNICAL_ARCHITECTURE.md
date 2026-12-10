@@ -183,3 +183,20 @@ The initial authentication API exposes:
 - `GET /api/auth/me` — returns the authenticated account and current role.
 
 Access tokens are HS256 JWTs with a 15-minute lifetime, issuer and audience checks, and a required `JWT_ACCESS_SECRET` of at least 32 bytes. The secret is validated during Nest module initialization so the API fails before accepting traffic when configuration is missing or too short. The API checks that the referenced AuthSession remains active on each guarded request, so revocation takes effect immediately; the Guard selects only the account ID, username, and role. Bearer scheme matching is case-insensitive. Refresh sessions expire after 30 days and rotation keeps the original session expiry. Refresh-token digests are SHA-256 hashes; the opaque token itself is returned only to the client. Hashes of consumed tokens are retained in `RefreshTokenUse` so replay can revoke the corresponding session. Expired/revoked session rows are cleaned daily after a 30-day retention period. Configure the secret in each environment's secret store; never commit a real value.
+
+
+## Account management and API authorization
+
+The authenticated API supports these account workflows:
+
+- `POST /api/users` — ADMIN-only; creates a USER account. The backend always assigns role `USER`; clients cannot choose or promote an account to ADMIN.
+- `GET /api/users` — ADMIN-only; returns a cursor-paginated account list with safe account fields.
+- `GET /api/users/:id` — ADMIN-only; returns safe account details.
+- `PATCH /api/users/:id/password` — ADMIN-only; resets a USER password. It cannot reset or modify the sole ADMIN account.
+- `PATCH /api/auth/me/password` — authenticated account changes its own password after supplying the current password.
+
+Passwords remain 8–128 characters; spaces are preserved and are not trimmed. Passwords are hashed with Argon2id. A password change or administrative reset revokes all active sessions for that account in the same database transaction. Since guarded requests check the active AuthSession, existing access tokens stop working immediately after revocation.
+
+ADMIN-only routes use authentication followed by role authorization. The reusable ownership policy scopes root records with a direct `userId` to the authenticated USER; ADMIN may query across owners or filter a specific owner. For dependent records without their own `userId`, the backend must resolve ownership through the parent relation and authorize the resolved owner before reading or mutating the record. Frontend filtering and database constraints do not replace these API checks.
+
+The single-ADMIN invariant remains unchanged: the bootstrap process creates the only ADMIN; normal account APIs can create USER accounts only; no endpoint promotes a USER to ADMIN or creates a second ADMIN.
