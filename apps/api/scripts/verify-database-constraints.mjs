@@ -90,6 +90,13 @@ try {
   await insertProfile(otherProfile, otherUserId, "other-user-word");
   await insertSense(otherSense, otherProfile);
 
+  await expectSqlState("23514", () =>
+    client.query('UPDATE "WordProfile" SET "userId" = $1 WHERE "id" = $2', [otherUserId, profileA]),
+    "WordProfile owner change");
+  await expectSqlState("23514", () =>
+    client.query('UPDATE "SenseNode" SET "wordProfileId" = $1 WHERE "id" = $2', [otherProfile, senseA]),
+    "cross-user SenseNode move");
+
   await expectSqlState("23503", () =>
     insertSense(id(), id()), "SenseNode with a missing WordProfile");
 
@@ -236,6 +243,9 @@ try {
       [otherClusterId, clusterId],
     ), "cross-user Cluster parent");
   await expectSqlState("23514", () =>
+    client.query('UPDATE "Cluster" SET "userId" = $1 WHERE "id" = $2', [otherUserId, clusterId]),
+    "Cluster owner change");
+  await expectSqlState("23514", () =>
     client.query(
       `INSERT INTO "ClusterMembership" ("id", "clusterId", "senseNodeId", "createdAt", "updatedAt")
        VALUES ($1, $2, $3, $4, $4)`,
@@ -280,6 +290,19 @@ try {
      VALUES ($1, $2, 'TEST', '{}'::jsonb, $3, $3)`,
     [proposalId, userId, now],
   );
+  const otherProposalId = id();
+  await client.query(
+    `INSERT INTO "AIProposal" ("id", "userId", "type", "payload", "createdAt", "updatedAt")
+     VALUES ($1, $2, 'TEST', '{}'::jsonb, $3, $3)`,
+    [otherProposalId, otherUserId, now],
+  );
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "ChangeHistory" ("id", "userId", "entityType", "entityId", "action", "aiProposalId", "createdAt")
+       VALUES ($1, $2, 'WORD_PROFILE', $3, 'ACTIVATED', $4, $5)`,
+      [id(), userId, profileB, otherProposalId, now],
+    ), "cross-user ChangeHistory proposal reference");
+
   const proposalHistoryId = id();
   await client.query(
     `INSERT INTO "ChangeHistory" ("id", "userId", "entityType", "entityId", "action", "aiProposalId", "createdAt")
