@@ -9,11 +9,11 @@ Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.6
 
 **Parent version:** 1.2.6  
 **Scope:** Backend Foundation implementation.  
-**Current child-version focus:** 1.2.6.1–1.2.6.3 are implemented and CI-verified in PR #15; 1.2.6.4 — Ownership & Data Integrity — is the next planned child version after PR #15 is merged.
+**Current child-version focus:** 1.2.6.1–1.2.6.3 are merged via PR #15. Work now proceeds on 1.2.6.4 — Ownership & Data Integrity — followed by 1.2.6.5 — Database Testing & Verification.
 
 **Version 1.2.5 status: CLOSED.** All child versions are complete and merged: PR #11 (1.2.5.1–1.2.5.4), PR #12 (1.2.5.5), and PR #13 (1.2.5.6). The final child hotfix was merged into `main` on 2026-12-10 with merge commit `de3a7e4b56eb53b9b03c289b4095224bdf3f039b`. The documentation-only rule for 1.2.5 and its explicitly approved 1.2.5.6 hotfix exception are preserved in the historical record.
 
-The 1.2.6 Backend Foundation plan was approved before execution. Child versions 1.2.6.1–1.2.6.3 have been implemented and verified by the latest successful CI run for PR #15. They remain awaiting merge; no production Neon database was modified.
+The 1.2.6 Backend Foundation plan was approved before execution. Child versions 1.2.6.1–1.2.6.3 were implemented, CI-verified, and merged into `main` via PR #15 (merge commit `d650c239d6c5d94c29cabd1115e98a971b6b3211`). No production Neon database was modified.
 
 ### Planned child versions
 
@@ -80,7 +80,7 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 #### 1.2.6.1 — Prisma Client Integration
 
-**Status:** Implemented and CI-verified in PR #15; awaiting merge.
+**Status:** Implemented, CI-verified, and merged via PR #15.
 
 - Integrate Prisma Client into the NestJS backend.
 - Configure the Prisma service and connect it to the application lifecycle.
@@ -88,7 +88,7 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 #### 1.2.6.2 — PostgreSQL Connection & Migration
 
-**Status:** Implemented and CI-verified against ephemeral PostgreSQL 16 in PR #15; awaiting merge. Production Neon connection/application remains pending.
+**Status:** Implemented, CI-verified against ephemeral PostgreSQL 16, and merged via PR #15. Production Neon connection/application remains pending.
 
 - Configure the PostgreSQL connection for the API.
 - Connect Prisma to the configured database.
@@ -96,25 +96,31 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 #### 1.2.6.3 — Database Constraints
 
-**Status:** Implemented and CI-verified in PR #15; awaiting merge.
+**Status:** Implemented, CI-verified, and merged via PR #15.
 
 - Implement approved database constraints, including safe unordered-pair uniqueness for Bonds.
 - Verify foreign keys, uniqueness, and deletion behavior against the approved model.
 
 #### 1.2.6.4 — Ownership & Data Integrity
 
-- Enforce same-user ownership across related records.
-- Prevent cross-user Bonds and invalid Cluster hierarchy operations.
-- Preserve approved ChangeHistory retention behavior.
+**Status:** In progress on branch `feat/1.2.6.4-1.2.6.5-ownership-integrity`.
+
+- Enforce same-user ownership for WordformBonds, MeaningBonds, and ClusterMemberships at the database boundary.
+- Prevent multi-node cycles in Cluster hierarchy, including concurrent hierarchy updates.
+- Preserve the approved recursive Cluster cascade behavior and ChangeHistory retention rules.
+- Add backend ownership/integrity validation helpers where the current API scaffold supports them; do not invent unauthenticated CRUD endpoints.
 
 #### 1.2.6.5 — Database Testing & Verification
 
-- Test database CRUD, constraints, ownership, migrations, and deletion/integrity behavior.
+**Status:** Planned in the same focused implementation branch after 1.2.6.4.
+
+- Expand ephemeral-PostgreSQL tests for cross-user rejection, cycle prevention, cascade behavior, and ChangeHistory retention.
+- Verify Prisma schema/migration drift and apply the complete migration sequence in CI.
 - Keep any unverified implementation items marked incomplete.
 
 ## Upcoming Commits
 
-- **1.2.6:** Current version — Backend Foundation. PR #15 implements and verifies 1.2.6.1–1.2.6.3. The next planned child version is 1.2.6.4 — Ownership & Data Integrity.
+- **1.2.6:** Current version — Backend Foundation. PR #15 merged 1.2.6.1–1.2.6.3. Current work: 1.2.6.4 — Ownership & Data Integrity, followed by 1.2.6.5 — Database Testing & Verification.
 
 ## Incomplete / Deferred Tasks
 
@@ -122,8 +128,8 @@ These are known follow-up implementation areas, not work authorized for version 
 
 - Complete Backend Foundation beyond the initial scaffold in PR #10.
 - Configure the production Neon connection and apply the initial migration to that database after the connection is supplied and deployment is explicitly authorized.
-- Implement backend ownership and same-user relationship enforcement across Bonds, Cluster memberships, and parent-child Cluster links.
-- Complete multi-node Cluster cycle prevention and safe recursive deletion; self-parent rejection is already enforced by the database.
+- Complete backend ownership and same-user relationship enforcement across Bonds and Cluster memberships.
+- Complete multi-node Cluster cycle prevention and verify safe recursive deletion; self-parent rejection and same-user parent references are already enforced by the database.
 - Implement persistence and application workflows for the approved domain model.
 - Implement the application behavior for `CalibrationExamples` and `AIJobs`, and seed the 60 calibration examples only after the explicitly designated personal User account exists.
 - Complete authentication, ADMIN bootstrap, and ADMIN-managed account workflows.
@@ -253,3 +259,13 @@ The repository's available GitHub pull-request history identifies the following 
 6. Keep unfinished work in Incomplete / Deferred Tasks until it is implemented and verified.
 7. On the next version, update the metadata line and Current Commit section while preserving all previous Changed History entries.
 8. Never delete this file after a commit.
+
+
+### Version 1.2.6.4–1.2.6.5 — Ownership, integrity, and verification plan
+
+- **Date:** 2026-12-10
+- **Branch:** `feat/1.2.6.4-1.2.6.5-ownership-integrity`
+- **Starting point:** PR #15 merged into `main` at `d650c239d6c5d94c29cabd1115e98a971b6b3211`.
+- **Planned scope:** Enforce same-user ownership for Bonds and Cluster memberships; prevent multi-node Cluster cycles; verify cascading deletion and ChangeHistory retention; expand PostgreSQL integration checks and CI verification.
+- **Boundary:** No production database provisioning, migration, or deployment is included.
+- **Status:** Plan recorded; implementation in progress.
