@@ -278,7 +278,7 @@ All relationships must preserve same-user ownership. A normal foreign key proves
 
 | Deleted record | Approved behavior |
 |---|---|
-| User | Delete all data owned by that User, including CalibrationExamples, AIJobs, and ChangeHistory |
+| User | Delete all data owned by that User, including CalibrationExamples, AIJobs, ChangeHistory, and AuthSessions (with their RefreshTokenUses) |
 | WordProfile | Delete its SenseNodes and related WordformBonds |
 | SenseNode | Delete its SenseExamples, related MeaningBonds, and ClusterMemberships |
 | Cluster | Delete its ClusterMemberships and descendant Clusters |
