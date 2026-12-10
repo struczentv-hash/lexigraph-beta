@@ -139,7 +139,20 @@ Implementation must preserve the approved Guide decisions, including:
 
 Use free tiers and their current limits. No paid upgrade or paid usage is permitted without explicit approval.
 
-## 11. Implementation principles
+## 11. Runtime health and deployment readiness
+
+The API exposes two distinct health endpoints:
+
+- `GET /api/health` is a **liveness** check. It reports whether the NestJS process is running and must not depend on PostgreSQL availability.
+- `GET /api/health/ready` is a **readiness** check. It runs a lightweight database query (`SELECT 1`) and returns HTTP 200 only when PostgreSQL is reachable; otherwise it returns HTTP 503.
+
+The API may start in a degraded state when `DATABASE_URL` is missing or PostgreSQL is temporarily unavailable. Initial database connection attempts use bounded exponential backoff. If the initial retry window is exhausted, the API remains running; readiness probes continue checking the database so the service can become ready when PostgreSQL recovers.
+
+**Render configuration:** Set the Web Service's **Health Check Path** to `/api/health/ready`. Keep `DATABASE_URL` configured as a secret environment variable. The liveness endpoint is intended for process-level diagnostics, not as the deployment readiness path. This repository does not manage the Render dashboard configuration; the health-check path must be set in the Render service settings.
+
+Do not apply production Neon migrations as part of ordinary application startup. Run migrations as a separately reviewed deployment step after the production connection is supplied and deployment is explicitly authorized.
+
+## 12. Implementation principles
 
 - Keep domain rules in the backend/domain layer, not solely in the frontend or AI prompt.
 - Keep AI-provider integration behind a server-side boundary.
