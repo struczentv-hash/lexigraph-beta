@@ -148,7 +148,9 @@ The API exposes two distinct health endpoints:
 
 The API may start in a degraded state when `DATABASE_URL` is missing or PostgreSQL is temporarily unavailable. Initial database connection attempts use bounded exponential backoff. If the initial retry window is exhausted, the API remains running; readiness probes continue checking the database so the service can become ready when PostgreSQL recovers.
 
-**Render configuration:** Set the Web Service's **Health Check Path** to `/api/health/ready`. Keep `DATABASE_URL` configured as a secret environment variable. The liveness endpoint is intended for process-level diagnostics, not as the deployment readiness path. This repository does not manage the Render dashboard configuration; the health-check path must be set in the Render service settings.
+**Render configuration:** Set the Web Service's **Health Check Path** to `/api/health/ready`. Keep `DATABASE_URL` configured as a secret environment variable. For Neon, `DATABASE_URL` should use the pooled endpoint (hostname contains `-pooler`) for runtime API traffic. Set `DATABASE_URL_UNPOOLED` to the direct endpoint (hostname does not contain `-pooler`) for Prisma CLI operations such as migrations. The liveness endpoint is intended for process-level diagnostics, not as the deployment readiness path. This repository does not manage the Render dashboard configuration; the health-check path and environment variables must be set in the Render service settings.
+
+Prisma CLI reads `DATABASE_URL_UNPOOLED` from `apps/api/prisma.config.ts`; the running API's PostgreSQL adapter reads `DATABASE_URL`. CI supplies both variables using its ephemeral PostgreSQL service. Do not commit real connection strings or passwords to the repository.
 
 Do not apply production Neon migrations as part of ordinary application startup. Run migrations as a separately reviewed deployment step after the production connection is supplied and deployment is explicitly authorized.
 
