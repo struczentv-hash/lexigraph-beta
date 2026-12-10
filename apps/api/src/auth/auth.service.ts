@@ -26,8 +26,10 @@ export class AuthService {
   ) {}
 
   async login(username: string, password: string): Promise<AuthTokens> {
+    // Normalize surrounding whitespace only. Username casing remains significant.
+    const normalizedUsername = username.trim();
     const user = await this.prisma.user.findUnique({
-      where: { username },
+      where: { username: normalizedUsername },
       select: { id: true, passwordHash: true },
     });
     if (!user || !(await this.passwordHasher.verify(password, user.passwordHash))) {
