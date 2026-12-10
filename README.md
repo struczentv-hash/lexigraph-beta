@@ -1,7 +1,7 @@
 # LEXIGRAPH — Project Guide
 
 **Version:** 1.2  
-**Date:** 09 December 2026
+**Date:** 10 December 2026
 
 Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical items, individual senses, semantic relationships, and semantic clusters. Each regular user owns an isolated personal dataset.
 
@@ -26,23 +26,27 @@ Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical 
 
 ## Status conventions
 
-- **DECIDED** — explicitly agreed product behavior.
-- **APPROVED** — architecture or implementation direction explicitly approved by the user.
-- **PROPOSED** — recommendation not yet approved.
-- **OPEN** — unresolved.
-- **REJECTED** — explicitly ruled out; do not reintroduce without discussion.
+- DECIDED — explicitly agreed product behavior.
+- APPROVED — architecture or implementation direction explicitly approved by the user.
+- PROPOSED — recommendation not yet approved.
+- OPEN — unresolved.
+- REJECTED — explicitly ruled out; do not reintroduce without discussion.
 
 ## Core principles
 
 - Model meanings, not merely word strings.
 - Keep Word Profiles separate from Sense Nodes.
 - Treat Bonds as specific typed relationships.
-- Do not confuse semantic similarity with topic association or category membership.
 - Do not infer a relationship transitively.
+- Do not confuse semantic similarity with topic association or category membership.
 - Enforce user-data isolation in the backend and database, not only in the frontend.
 - Preserve user corrections and decision history.
 - Do not incur paid service charges without explicit prior user approval.
 
 ## Current technical status
 
-The approved stack and database decisions are documented in [09 — Technical Architecture](docs/09_TECHNICAL_ARCHITECTURE.md) and [10 — Database Schema](docs/10_DATABASE_SCHEMA.md). The repository contains the frontend import prototype, the domain foundation, and a NestJS API with Prisma Client integration, an initial PostgreSQL migration, database constraints, ownership-integrity guards, and CI verification against ephemeral PostgreSQL. The API exposes liveness and database-readiness endpoints and can start in a degraded state while PostgreSQL is unavailable. Authentication is implemented with JWT access tokens, refresh-session rotation/reuse detection, Argon2id password hashing, and controlled single-ADMIN bootstrap. Account Management API and application-layer role/ownership authorization are implemented in PR #27; CI run #292 passed for the implementation commit, and the PR is awaiting merge. Persistent Domain APIs, AI workflows, and the Graph Workspace remain pending. Production Neon configuration/migration and Render service configuration remain pending and require explicit authorization.
+The repository contains the vocabulary import prototype, domain foundation, and NestJS API with Prisma integration, PostgreSQL migrations, integrity constraints, authentication, controlled single-ADMIN bootstrap, Account Management API, and role/ownership authorization. The Phase 1.3 login screen and role-aware account console are being implemented in PR #28. Persistent Domain APIs, AI workflows, and the Graph Workspace remain pending. Production Neon/Render configuration, migration, and deployment remain deferred and require explicit authorization.
+
+## Frontend authentication
+
+The frontend calls the existing /api/auth and /api/users endpoints. Set VITE_API_BASE_URL to the backend origin when frontend and backend are hosted separately. Local development proxies /api to localhost:3000 by default. Access and Refresh Tokens are held in React memory only; refreshing the page requires a new sign-in. Configure the API CORS allowlist for the exact frontend origin before separate-origin deployment.

@@ -200,3 +200,12 @@ Passwords remain 8–128 characters; spaces are preserved and are not trimmed. P
 ADMIN-only routes use authentication followed by role authorization. The reusable ownership policy scopes root records with a direct `userId` to the authenticated USER; ADMIN may query across owners or filter a specific owner. For dependent records without their own `userId`, the backend must resolve ownership through the parent relation and authorize the resolved owner before reading or mutating the record. Frontend filtering and database constraints do not replace these API checks.
 
 The single-ADMIN invariant remains unchanged: the bootstrap process creates the only ADMIN; normal account APIs can create USER accounts only; no endpoint promotes a USER to ADMIN or creates a second ADMIN.
+
+
+## Frontend authentication and account console
+
+The Phase 1.3 UI uses the existing authentication and account-management API. Login calls POST /api/auth/login and loads the current account through GET /api/auth/me. Navigation is role-aware: ADMIN sees the administration console and USER sees the personal-space placeholder. This frontend visibility is for usability only; backend guards remain authoritative.
+
+ADMIN account management UI supports creating USER accounts, listing and inspecting accounts, and resetting USER passwords. Both roles can change their own password; session revocation is handled by the API. The existing vocabulary import interface is retained as a local-only prototype and is not connected to backend persistence. The persistent Graph Workspace remains Phase 2 work.
+
+Access and Refresh Tokens are held in React memory only, not localStorage or sessionStorage. A page reload requires sign-in again. Refresh-token rotation is used after an API 401 response. For local development Vite proxies /api to http://localhost:3000 by default. For separate frontend/backend origins, set VITE_API_BASE_URL and configure an exact API CORS allowlist before deployment. No production CORS or hosting settings are changed by this UI work.
