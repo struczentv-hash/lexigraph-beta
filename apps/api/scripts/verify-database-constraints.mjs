@@ -83,6 +83,20 @@ try {
   await insertSense(senseB, profileB);
   await insertSense(senseC, profileC);
 
+  const otherUserId = id();
+  const otherProfile = id();
+  const otherSense = id();
+  await insertUser(otherUserId, `ownership-test-${otherUserId}`);
+  await insertProfile(otherProfile, otherUserId, "other-user-word");
+  await insertSense(otherSense, otherProfile);
+
+  await expectSqlState("23514", () =>
+    client.query('UPDATE "WordProfile" SET "userId" = $1 WHERE "id" = $2', [otherUserId, profileA]),
+    "WordProfile owner change");
+  await expectSqlState("23514", () =>
+    client.query('UPDATE "SenseNode" SET "wordProfileId" = $1 WHERE "id" = $2', [otherProfile, senseA]),
+    "cross-user SenseNode move");
+
   await expectSqlState("23503", () =>
     insertSense(id(), id()), "SenseNode with a missing WordProfile");
 
@@ -119,6 +133,13 @@ try {
       [id(), profileA, profileC, now],
     ), "empty WordformBond evidence");
 
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "WordformBond" ("id", "wordProfileAId", "wordProfileBId", "level", "evidence", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 3, 'cross-user link', $4, $4)`,
+      [id(), profileA, otherProfile, now],
+    ), "cross-user WordformBond");
+
   const meaningBondId = id();
   await client.query(
     `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "antonymMode", "directionalAttributes", "createdAt", "updatedAt")
@@ -131,6 +152,13 @@ try {
       now,
     ],
   );
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 'SIMILARITY', 50, $4, $4)`,
+      [id(), senseA, otherSense, now],
+    ), "cross-user MeaningBond");
+
   await expectSqlState("23505", () =>
     client.query(
       `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "createdAt", "updatedAt")
@@ -203,6 +231,43 @@ try {
       [id(), userId, now],
     ), "Cluster self-parent");
 
+  const otherClusterId = id();
+  await client.query(
+    `INSERT INTO "Cluster" ("id", "userId", "name", "createdAt", "updatedAt")
+     VALUES ($1, $2, 'other user cluster', $3, $3)`,
+    [otherClusterId, otherUserId, now],
+  );
+  await expectSqlState("23503", () =>
+    client.query(
+      `UPDATE "Cluster" SET "parentClusterId" = $1 WHERE "id" = $2`,
+      [otherClusterId, clusterId],
+    ), "cross-user Cluster parent");
+  await expectSqlState("23514", () =>
+    client.query('UPDATE "Cluster" SET "userId" = $1 WHERE "id" = $2', [otherUserId, clusterId]),
+    "Cluster owner change");
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "ClusterMembership" ("id", "clusterId", "senseNodeId", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, $4, $4)`,
+      [id(), clusterId, otherSense, now],
+    ), "cross-user ClusterMembership");
+
+  const cycleA = id();
+  const cycleB = id();
+  const cycleC = id();
+  for (const [cluster, name] of [[cycleA, "cycle A"], [cycleB, "cycle B"], [cycleC, "cycle C"]]) {
+    await client.query(
+      `INSERT INTO "Cluster" ("id", "userId", "name", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, $4, $4)`,
+      [cluster, userId, name, now],
+    );
+  }
+  await client.query('UPDATE "Cluster" SET "parentClusterId" = $1 WHERE "id" = $2', [cycleA, cycleB]);
+  await client.query('UPDATE "Cluster" SET "parentClusterId" = $1 WHERE "id" = $2', [cycleB, cycleC]);
+  await expectSqlState("23514", () =>
+    client.query('UPDATE "Cluster" SET "parentClusterId" = $1 WHERE "id" = $2', [cycleC, cycleA]),
+    "multi-level Cluster cycle");
+
   await client.query(
     `INSERT INTO "SenseExample" ("id", "senseNodeId", "sentence", "createdAt")
      VALUES ($1, $2, 'Example sentence.', $3)`,
@@ -225,12 +290,62 @@ try {
      VALUES ($1, $2, 'TEST', '{}'::jsonb, $3, $3)`,
     [proposalId, userId, now],
   );
+  const otherProposalId = id();
+  await client.query(
+    `INSERT INTO "AIProposal" ("id", "userId", "type", "payload", "createdAt", "updatedAt")
+     VALUES ($1, $2, 'TEST', '{}'::jsonb, $3, $3)`,
+    [otherProposalId, otherUserId, now],
+  );
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "ChangeHistory" ("id", "userId", "entityType", "entityId", "action", "aiProposalId", "createdAt")
+       VALUES ($1, $2, 'WORD_PROFILE', $3, 'ACTIVATED', $4, $5)`,
+      [id(), userId, profileB, otherProposalId, now],
+    ), "cross-user ChangeHistory proposal reference");
+
   const proposalHistoryId = id();
   await client.query(
     `INSERT INTO "ChangeHistory" ("id", "userId", "entityType", "entityId", "action", "aiProposalId", "createdAt")
      VALUES ($1, $2, 'WORD_PROFILE', $3, 'ACTIVATED', $4, $5)`,
     [proposalHistoryId, userId, profileB, proposalId, now],
   );
+
+  const recursiveRoot = id();
+  const recursiveChild = id();
+  const recursiveGrandchild = id();
+  for (const [cluster, name, parent] of [
+    [recursiveRoot, "recursive root", null],
+    [recursiveChild, "recursive child", recursiveRoot],
+    [recursiveGrandchild, "recursive grandchild", recursiveChild],
+  ]) {
+    await client.query(
+      `INSERT INTO "Cluster" ("id", "userId", "name", "parentClusterId", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, $4, $5, $5)`,
+      [cluster, userId, name, parent, now],
+    );
+  }
+  await client.query(
+    `INSERT INTO "ClusterMembership" ("id", "clusterId", "senseNodeId", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, $4, $4)`,
+    [id(), recursiveGrandchild, senseB, now],
+  );
+  await client.query(
+    `INSERT INTO "ChangeHistory" ("id", "userId", "entityType", "entityId", "action", "createdAt")
+     VALUES ($1, $2, 'CLUSTER', $3, 'DELETED', $4)`,
+    [id(), userId, recursiveGrandchild, now],
+  );
+  await client.query('DELETE FROM "Cluster" WHERE "id" = $1', [recursiveRoot]);
+  for (const deletedClusterId of [recursiveRoot, recursiveChild, recursiveGrandchild]) {
+    if (await countRows("Cluster", "id", deletedClusterId) !== 0) {
+      throw new Error("Recursive Cluster deletion did not remove every descendant.");
+    }
+  }
+  if (await countRows("ClusterMembership", "clusterId", recursiveGrandchild) !== 0) {
+    throw new Error("Recursive Cluster deletion did not cascade to descendant memberships.");
+  }
+  if (await countRows("ChangeHistory", "entityId", recursiveGrandchild) !== 1) {
+    throw new Error("ChangeHistory did not survive recursive Cluster deletion.");
+  }
 
   await client.query('DELETE FROM "WordProfile" WHERE "id" = $1', [profileA]);
   if (await countRows("SenseNode", "id", senseA) !== 0) throw new Error("SenseNode was not cascaded with WordProfile.");
@@ -254,7 +369,7 @@ try {
     throw new Error("User deletion did not cascade to owned ChangeHistory.");
   }
 
-  console.log("Database constraints, unordered-pair uniqueness, foreign-key cascades, and ChangeHistory retention verified.");
+  console.log("Database constraints, same-user ownership, acyclic Cluster hierarchy, recursive cascades, and ChangeHistory retention verified.");
 } finally {
   await client.query("ROLLBACK");
   await client.end();

@@ -2,7 +2,7 @@
 
 **Status:** Product-level database decisions APPROVED  
 **Last updated:** 10 December 2026  
-**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents all 12 approved models, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and the approved database constraints are implemented and CI-verified against ephemeral PostgreSQL 16. CI verifies migration application, constraint/deletion behavior, and the API's Prisma connection lifecycle. Production Neon connection/application, same-user ownership enforcement, and multi-node Cluster cycle/deletion safeguards remain pending.
+**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents all 12 approved models, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. Production Neon connection/application remains separate and is not performed by CI.
 
 This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
 
@@ -16,7 +16,7 @@ This document records the database decisions approved in the design discussion. 
 - Backend authorization is mandatory; frontend filtering alone is insufficient.
 - Every linked object must belong to the same User. A Bond, Cluster membership, or parent-child Cluster relationship must never cross user boundaries.
 
-Root/owner-scoped records carry `userId`: WordProfiles, Clusters, AIProposals, CalibrationExamples, AIJobs, and ChangeHistory. Dependent records inherit ownership through their parent/entity relationships and must be validated accordingly.
+Root/owner-scoped records carry `userId`: WordProfiles, Clusters, AIProposals, CalibrationExamples, AIJobs, and ChangeHistory. Dependent records inherit ownership through their parent/entity relationships and must be validated accordingly. The database prevents changing a root record's `userId` after creation; ownership transfer is not an approved operation. Moving a SenseNode between WordProfiles is permitted only when both profiles have the same owner.
 
 ## 2. Approved tables
 
@@ -124,7 +124,7 @@ One SenseNode may have multiple examples; each example belongs to exactly one Se
 
 The Engine may evaluate Levels 0–4. Level 0 means no qualifying relationship and does **not** create a database record. Only Levels 1–4 are stored.
 
-Unique rule: the unordered pair of WordProfile endpoints is unique; A–B and B–A are the same pair. No self-link. Phrase and Idiom profiles cannot be endpoints.
+Unique rule: the unordered pair of WordProfile endpoints is unique; A–B and B–A are the same pair. No self-link. Phrase and Idiom profiles cannot be endpoints. PostgreSQL triggers also reject endpoints owned by different Users and reject non-WORD endpoints.
 
 ### 2.6 MeaningBonds
 
@@ -138,7 +138,7 @@ Approved constraints:
 - Similarity Strength is an integer from 0 to 100 and measures semantic closeness, not confidence.
 - Antonym Strength is fixed at 0.
 - `antonymMode` is nullable at the column level. It is **required** (`GRADABLE`, `COMPLEMENTARY`, or `CONVERSE`) when `type=ANTONYM`, and must be `NULL` when `type=SIMILARITY`. The UI control is labelled **Antonym Filter**; the database property remains `antonymMode`.
-- `senseNodeAId` and `senseNodeBId` are neutral endpoints; the pair is unordered for uniqueness.
+- `senseNodeAId` and `senseNodeBId` are neutral endpoints; the pair is unordered for uniqueness. PostgreSQL triggers reject a MeaningBond whose SenseNodes resolve to different User owners.
 - `directionalAttributes` is a nullable JSON array of objects: each object has `dimension` (`INTENSITY`, `SPECIFICITY`, `FORMALITY`, `CONNOTATION`, `CONTEXTUAL_SCOPE`) and `relation` (`A_LESS_THAN_B`, `A_GREATER_THAN_B`, `A_EQUAL_TO_B`). Reverse endpoint ordering requires inverting the relation. Each dimension may appear at most once per MeaningBond; duplicate dimensions are rejected even if their relations are identical, and contradictory duplicate entries are invalid.
 - Similarity Strength is not Confidence; no `confidence` field is part of MeaningBonds.
 
@@ -156,7 +156,7 @@ Approved constraints:
 | `createdAt` | Creation timestamp |
 | `updatedAt` | Update timestamp |
 
-Clusters support an unlimited parent-child hierarchy. Cycles and cross-user parent-child links are forbidden.
+Clusters support an unlimited parent-child hierarchy. Cycles and cross-user parent-child links are forbidden. A composite foreign key enforces same-user parent links, and a PostgreSQL trigger rejects multi-level cycles. Hierarchy mutations are serialized per User during cycle validation.
 
 A new Cluster requires at least four suitable SenseNodes. This threshold applies only at creation; an existing Cluster remains valid if membership later falls below four.
 
@@ -170,7 +170,7 @@ A new Cluster requires at least four suitable SenseNodes. This threshold applies
 | `createdAt` | Creation timestamp |
 | `updatedAt` | Last update timestamp |
 
-A SenseNode may belong to multiple Clusters; a Cluster may contain multiple SenseNodes. Unique constraint: `(clusterId, senseNodeId)`. The Cluster and SenseNode must belong to the same User.
+A SenseNode may belong to multiple Clusters; a Cluster may contain multiple SenseNodes. Unique constraint: `(clusterId, senseNodeId)`. The Cluster and SenseNode must belong to the same User; a PostgreSQL trigger enforces this for inserts and updates.
 
 ### 2.9 AIProposals
 
@@ -242,7 +242,7 @@ A queued AIJob is not an AIProposal with status `PENDING`; the two records repre
 | `aiProposalId` | Optional reference to related AIProposal |
 | `createdAt` | Change timestamp |
 
-ChangeHistory records changes made by AI and by users. History must remain available when the referenced WordProfile, SenseNode, Cluster, or AIProposal is deleted. The implementation must not use cascading deletion that removes history. The `aiProposalId` reference is nullable and must use `ON DELETE SET NULL`; `beforeData` and `afterData` retain the historical snapshots.
+ChangeHistory records changes made by AI and by users. History must remain available when the referenced WordProfile, SenseNode, Cluster, or AIProposal is deleted. The implementation must not use cascading deletion that removes history. The `aiProposalId` reference is nullable and must use `ON DELETE SET NULL`; `beforeData` and `afterData` retain the historical snapshots. A database trigger requires a referenced AIProposal to have the same `userId` as its ChangeHistory record. Deleting the owning User still deletes that User's entire history.
 
 ChangeHistory currently provides traceability; Undo/Rollback is not included in the approved scope.
 
@@ -302,8 +302,8 @@ The unordered-pair rules must be enforced safely in the database/application so 
 ## 6. Remaining implementation checks
 
 These are engineering tasks, not unresolved product decisions:
-1. Enforce same-user ownership across Bonds, Cluster memberships, and parent-child Cluster relationships at the database/backend boundary.
-2. Complete multi-node Cluster cycle prevention and safe recursive deletion. Database-level self-parent rejection is already implemented.
+1. Add application-service authorization and same-user validation to every future CRUD/workflow path; database triggers now provide a final integrity boundary for Bonds, Cluster memberships, and ChangeHistory-to-AIProposal references.
+2. Verify recursive Cluster deletion and its interaction with memberships/history in CI; PostgreSQL self-referential cascading foreign keys provide the recursive delete behavior, while the new trigger prevents multi-node cycles.
 3. Configure the production Neon connection and apply the initial migration only after the connection is supplied and deployment is explicitly authorized.
 4. Implement application workflows for the approved domain model, including AIJobs and CalibrationExamples; seed the 60 calibration examples only after the explicitly designated personal User account exists.
 5. Audit remaining domain scaffold types/invariants against the approved rules and add tests for any uncovered behavior.
