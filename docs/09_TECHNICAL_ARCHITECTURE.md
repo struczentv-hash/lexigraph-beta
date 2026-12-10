@@ -58,6 +58,10 @@ The database and backend must enforce this boundary. Frontend filtering alone is
 - Admin can set/reset passwords but cannot view a user's current password.
 - Password length is 8–128 characters. Spaces are allowed; no mandatory character-composition rules are imposed.
 - Store passwords using Argon2id password hashing, never plaintext.
+- Authentication uses short-lived JWT Access Tokens (approximately 15 minutes) and opaque Refresh Tokens.
+- Store only a SHA-256 hash of each Refresh Token in `AuthSession`; never store the raw token.
+- Support multiple active sessions per User, refresh-token rotation, and per-session logout/revocation.
+- Password reset revokes all sessions belonging to the affected User.
 - Do not hardcode a default ADMIN username/password; bootstrap credentials are entered through the controlled initial setup process.
 
 ## 5. High-level application structure
