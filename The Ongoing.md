@@ -311,7 +311,7 @@ The repository's available GitHub pull-request history identifies the following 
 - **Branch:** `feat/1.2.6.7-neon-connection-config`
 - **Scope:** Separate the pooled runtime connection (`DATABASE_URL`) from the direct Prisma CLI/migration connection (`DATABASE_URL_UNPOOLED`); update CI and environment examples; document deployment secret requirements.
 - **Boundary:** No Neon credentials are committed. No Render environment variables are set, no production migration is run, and no deployment is performed.
-- **Status:** Implemented, CI-verified, and merged into `main` via PR #19. Merge commit: `b14ec92`.
+- **Status:** Implemented, CI-verified, and merged into `main` via PR #18.
 
 
 ### Version 1.2.6.6 — Runtime Database Readiness & Resilience
@@ -331,7 +331,7 @@ The repository's available GitHub pull-request history identifies the following 
 - **Branch:** `hotfix/1.2.6.8-consistency-cleanup`
 - **Scope:** Align API setup documentation with runtime behavior and Neon connection roles; complete Directional Attribute domain validation and tests; remove stale resolved database tasks from guides; synchronize version status and remove duplicated deferred tasks.
 - **Boundary:** No product decisions, Prisma schema, migrations, production credentials, Neon data, Render settings, or deployment behavior are changed.
-- **Status:** In progress; pending CI verification and PR review.
+- **Status:** Implemented, CI-verified, and merged into `main` via PR #19. Merge commit: `b14ec92`.
 
 
 ## Planned child versions — 1.2.7
