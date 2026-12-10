@@ -15,7 +15,9 @@
     "api:dev": "npm run dev --workspace @lexigraph/api",
     "api:build": "npm run build --workspace @lexigraph/api",
     "api:typecheck": "npm run typecheck --workspace @lexigraph/api",
-    "api:prisma:validate": "npm run prisma:validate --workspace @lexigraph/api"
+    "api:prisma:validate": "npm run prisma:validate --workspace @lexigraph/api",
+    "api:prisma:generate": "npm run prisma:generate --workspace @lexigraph/api",
+    "api:prisma:migrate:deploy": "npm run prisma:migrate:deploy --workspace @lexigraph/api"
   },
   "dependencies": {
     "cytoscape": "^3.33.1",

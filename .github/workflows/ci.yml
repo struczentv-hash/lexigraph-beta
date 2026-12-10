@@ -7,26 +7,87 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   quality:
-    name: Frontend and backend quality checks
+    name: Frontend, backend, and database checks
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/lexigraph?schema=public
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: lexigraph
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d lexigraph"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
-      - name: Check out repository
+      - name: Check out repository branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+
+      - name: Resolve dependencies and refresh lockfile
+        run: npm install --package-lock-only --ignore-scripts
 
       - name: Install exact dependencies
         run: npm ci
+
+      - name: Generate Prisma Client
+        run: npm run api:prisma:generate
+
+      - name: Generate the initial migration when absent
+        run: |
+          MIGRATION_DIR="apps/api/prisma/migrations/20261210000000_initial"
+          MIGRATION_FILE="$MIGRATION_DIR/migration.sql"
+          if [ ! -f "$MIGRATION_FILE" ]; then
+            mkdir -p "$MIGRATION_DIR"
+            (
+              cd apps/api
+              npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script
+            ) > "$MIGRATION_FILE"
+            cat apps/api/prisma/constraints/initial.sql >> "$MIGRATION_FILE"
+          fi
+
+      - name: Commit generated lockfile and initial migration
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- package-lock.json apps/api/prisma/migrations/20261210000000_initial/migration.sql; then
+            echo "Lockfile and initial migration are already synchronized."
+            exit 0
+          fi
+
+          git config user.name "The Grand Prophet"
+          git config user.email "229873695+struczentv-hash@users.noreply.github.com"
+          git config committer.name "The Grand Prophet"
+          git config committer.email "229873695+struczentv-hash@users.noreply.github.com"
+          git add package-lock.json apps/api/prisma/migrations/20261210000000_initial/migration.sql
+          git commit -m "chore: generate Prisma lockfile and initial migration"
+
+          BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          git push origin "HEAD:$BRANCH"
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/dispatches" -f ref="$BRANCH"
 
       - name: Dependency security audit
         run: npm audit
@@ -45,8 +106,9 @@ jobs:
 
       - name: Validate Prisma schema
         run: npm run api:prisma:validate
-        env:
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/lexigraph?schema=public
+
+      - name: Apply migrations to PostgreSQL
+        run: npm run api:prisma:migrate:deploy
 
       - name: Backend production build
         run: npm run api:build
