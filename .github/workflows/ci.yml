@@ -79,7 +79,7 @@ jobs:
         run: >-
           npx prisma migrate diff
           --from-migrations ./prisma/migrations
-          --to-schema-datamodel ./prisma/schema.prisma
+          --to-schema ./prisma/schema.prisma
           --exit-code
 
       - name: Apply migrations to PostgreSQL
