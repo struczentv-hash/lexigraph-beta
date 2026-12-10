@@ -169,3 +169,105 @@ BEFORE INSERT OR UPDATE OF "parentClusterId", "userId"
 ON "Cluster"
 FOR EACH ROW
 EXECUTE FUNCTION "prevent_cluster_hierarchy_cycles"();
+
+
+-- Owner identifiers are immutable after creation. Ownership transfers are not
+-- an approved product operation; blocking them prevents existing relationships
+-- from silently becoming cross-user.
+CREATE OR REPLACE FUNCTION "prevent_user_owner_change"()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF NEW."userId" IS DISTINCT FROM OLD."userId" THEN
+    RAISE EXCEPTION 'Record ownership cannot be changed'
+      USING ERRCODE = '23514', CONSTRAINT = TG_TABLE_NAME || '_owner_immutable_check';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "WordProfile_owner_immutable"
+BEFORE UPDATE OF "userId" ON "WordProfile"
+FOR EACH ROW EXECUTE FUNCTION "prevent_user_owner_change"();
+
+CREATE TRIGGER "Cluster_owner_immutable"
+BEFORE UPDATE OF "userId" ON "Cluster"
+FOR EACH ROW EXECUTE FUNCTION "prevent_user_owner_change"();
+
+CREATE TRIGGER "AIProposal_owner_immutable"
+BEFORE UPDATE OF "userId" ON "AIProposal"
+FOR EACH ROW EXECUTE FUNCTION "prevent_user_owner_change"();
+
+CREATE TRIGGER "CalibrationExample_owner_immutable"
+BEFORE UPDATE OF "userId" ON "CalibrationExample"
+FOR EACH ROW EXECUTE FUNCTION "prevent_user_owner_change"();
+
+CREATE TRIGGER "AIJob_owner_immutable"
+BEFORE UPDATE OF "userId" ON "AIJob"
+FOR EACH ROW EXECUTE FUNCTION "prevent_user_owner_change"();
+
+CREATE TRIGGER "ChangeHistory_owner_immutable"
+BEFORE UPDATE OF "userId" ON "ChangeHistory"
+FOR EACH ROW EXECUTE FUNCTION "prevent_user_owner_change"();
+
+-- A SenseNode may move between WordProfiles only when both profiles have
+-- the same owner; its existing Bonds and ClusterMemberships then stay scoped.
+CREATE OR REPLACE FUNCTION "enforce_sense_node_owner_on_move"()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  old_owner UUID;
+  new_owner UUID;
+BEGIN
+  IF NEW."wordProfileId" IS NOT DISTINCT FROM OLD."wordProfileId" THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT "userId" INTO old_owner
+    FROM "WordProfile" WHERE "id" = OLD."wordProfileId";
+  SELECT "userId" INTO new_owner
+    FROM "WordProfile" WHERE "id" = NEW."wordProfileId";
+
+  IF old_owner IS NOT NULL AND new_owner IS NOT NULL
+    AND old_owner <> new_owner THEN
+    RAISE EXCEPTION 'SenseNode cannot be moved to a WordProfile owned by another User'
+      USING ERRCODE = '23514', CONSTRAINT = 'SenseNode_same_user_on_move_check';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "SenseNode_owner_on_move_guard"
+BEFORE UPDATE OF "wordProfileId" ON "SenseNode"
+FOR EACH ROW EXECUTE FUNCTION "enforce_sense_node_owner_on_move"();
+
+-- ChangeHistory may reference only a proposal owned by the same User.
+CREATE OR REPLACE FUNCTION "enforce_change_history_proposal_ownership"()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  proposal_owner UUID;
+BEGIN
+  IF NEW."aiProposalId" IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT "userId" INTO proposal_owner
+    FROM "AIProposal" WHERE "id" = NEW."aiProposalId";
+
+  IF proposal_owner IS NOT NULL AND proposal_owner <> NEW."userId" THEN
+    RAISE EXCEPTION 'ChangeHistory and AIProposal must belong to the same User'
+      USING ERRCODE = '23514', CONSTRAINT = 'ChangeHistory_proposal_same_user_check';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "ChangeHistory_proposal_ownership_guard"
+BEFORE INSERT OR UPDATE OF "userId", "aiProposalId" ON "ChangeHistory"
+FOR EACH ROW EXECUTE FUNCTION "enforce_change_history_proposal_ownership"();
