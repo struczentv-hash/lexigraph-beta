@@ -34,7 +34,7 @@ export class AdminBootstrapService {
       throw new BadRequestException("Password must contain 8–128 characters.");
     }
 
-    const passwordHash = await this.passwordHasher.hash(password);
+    // Avoid expensive password hashing after setup has already been completed.\n    // The transaction below repeats this check under the shared advisory lock.\n    const existingAdmin = await this.prisma.user.findFirst({\n      where: { role: "ADMIN" },\n      select: { id: true },\n    });\n    if (existingAdmin) {\n      throw new ConflictException(\n        "An ADMIN account already exists. Initial setup is closed.",\n      );\n    }\n\n    const passwordHash = await this.passwordHasher.hash(password);
 
     try {
       return await this.prisma.$transaction(async (tx) => {
