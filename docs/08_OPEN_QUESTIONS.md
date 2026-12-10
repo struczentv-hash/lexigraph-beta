@@ -25,9 +25,9 @@ The following implementation work remains open:
 1. Apply the reusable application authorization and ownership policy to every Domain API and workflow as those endpoints are implemented. Database triggers provide a final integrity boundary for the relationships covered by migrations; they do not replace application authorization.
 2. Implement persistence and application workflows for the approved domain model, including AIJobs and CalibrationExamples.
 3. Implement AIJobs, CalibrationExamples, and the approved Gemini processing workflow.
-4. Configure and verify production Neon secrets and deployment only when explicitly authorized; production migrations have not been applied.
+4. The initial six production Neon migrations were applied according to the owner's terminal output, and a subsequent Prisma status check reported `Database schema is up to date!` (user-reported, not independently inspected). Future production schema changes still require explicit authorization.
 
-Authentication and the controlled first-ADMIN bootstrap are implemented. The Account Management API and reusable role/ownership authorization are implemented in PR #27 (CI run #292 passed for the implementation commit); the PR must still be merged before Phase 1 is marked complete.
+Authentication, UI-first first-ADMIN bootstrap, Account Management API, and reusable role/ownership authorization are implemented and merged into `main`. PR #27's earlier pending-merge note is historical and no longer describes the current repository state. Apply ownership checks to each future Domain API during Phase 2.
 
 ## Technical architecture
 
@@ -37,7 +37,7 @@ Authentication and the controlled first-ADMIN bootstrap are implemented. The Acc
 
 The following decisions are approved and are not open questions:
 
-- The first `ADMIN` account is created through a controlled CLI/manual bootstrap process. Thereafter, only an `ADMIN` can create accounts; there is no public self-registration.
+- The first `ADMIN` account is created through the one-time first-run web UI bootstrap flow. Thereafter, only an `ADMIN` can create `USER` accounts; there is no public self-registration.
 - Password length is 8–128 characters; spaces are allowed; no mandatory character-composition rules are imposed; passwords are hashed with Argon2id. No default ADMIN credentials are hardcoded.
 - Deleting a User deletes all of that User's data, including ChangeHistory. ChangeHistory is retained when an individual entity or AIProposal is deleted.
 
@@ -54,4 +54,4 @@ Do not add speculative questions merely to make this list longer.
 
 ## Phase 1.3 UI status
 
-The login screen, role-aware navigation, ADMIN overview, USER account-management interface, account settings, and local-only prototype entry point are being implemented in PR #28. The persistent Graph Workspace remains deferred to Phase 2. Production CORS and hosting configuration remain unconfigured and require separate review before deployment.
+The login screen, role-aware navigation, ADMIN overview, USER account-management interface, account settings, and local-only prototype entry point are implemented and merged. The persistent Graph Workspace remains deferred to Phase 2. Production frontend hosting remains blocked/unverified as recorded in `docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md`; do not conflate the Netlify 404 with API CORS.
