@@ -46,6 +46,8 @@ The following recent changes are present on `main`:
   - PR CI passed on the recorded latest PR head; its Netlify Deploy Preview check succeeded at that time. A successful preview does not prove the current production site is deployed.
 - **PR #30 — API production build fix:** excludes `*.spec.ts` and `*.test.ts` from the production TypeScript build while leaving tests available to Vitest/CI.
 - **PR #31 — Production rollout plan:** adds `docs/11_PRODUCTION_ROLLOUT_PLAN.md` and its README index entry.
+- **PR #32 — Production progress and handover:** records verified rollout execution, remaining Netlify blocker, and safe next steps.
+- **PR #33 — CORS validation and API connection diagnostics:** validates exact CORS origins, adds CORS preflight coverage, and improves frontend diagnostics for API network failures. PR #33 was merged; its CI checks passed before merge.
 
 PR references:
 - [PR #28](https://github.com/struczentv-hash/lexigraph-beta/pull/28)
@@ -130,7 +132,7 @@ The value must be the API origin only: no trailing `/api` and no trailing slash.
 
 The Render variable `CORS_ALLOWED_ORIGINS` must contain the exact trusted frontend origin(s), comma-separated, without wildcard. The user confirmed that the Netlify origin was present in Render. The user also reported completing the Netlify environment-variable setup, but neither dashboard value was independently inspected.
 
-At the time of rollout, the Netlify team dashboard indicated that operational credits were exhausted and production deploys were paused. The current browser screenshot also shows a Netlify 404 **Site not found** page. The exact cause remains unresolved: the site may be unavailable, the domain may not be attached to the intended site, or the expected production deployment may not exist. Do not assume which cause applies until checking Netlify's project Overview, Domains, and Deploys pages.
+At the time of rollout, the Netlify team dashboard indicated that operational credits were exhausted and production deploys were paused. The current browser screenshot also shows a Netlify 404 **Site not found** page. A later dashboard screenshot confirms `lexigraph-beta.netlify.app` is assigned as the site's Primary domain. The cause therefore remains most likely related to the production deploy/published files or Netlify availability, but has not yet been established. Do not diagnose it as a CORS failure. Do not assume which cause applies until checking Netlify's project Overview, Domains, and Deploys pages.
 
 ## 3. First ADMIN bootstrap: current state and security boundary
 
