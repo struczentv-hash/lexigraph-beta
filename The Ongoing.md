@@ -9,7 +9,7 @@ Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.6
 
 **Parent version:** 1.2.6  
 **Scope:** Backend Foundation implementation.  
-**Current child-version focus:** 1.2.6.1–1.2.6.6 are implemented, CI-verified, and merged via PRs #15, #16, and #17. Work now proceeds on 1.2.6.7 — Neon Connection Configuration.
+**Current child-version focus:** 1.2.6.1–1.2.6.7 are implemented, CI-verified, and merged via PRs #15, #16, #17, and #18. Current hotfix: 1.2.6.8 — Repository Consistency Cleanup.
 
 **Version 1.2.5 status: CLOSED.** All child versions are complete and merged: PR #11 (1.2.5.1–1.2.5.4), PR #12 (1.2.5.5), and PR #13 (1.2.5.6). The final child hotfix was merged into `main` on 2026-12-10 with merge commit `de3a7e4b56eb53b9b03c289b4095224bdf3f039b`. The documentation-only rule for 1.2.5 and its explicitly approved 1.2.5.6 hotfix exception are preserved in the historical record.
 
@@ -119,7 +119,7 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 ## Upcoming Commits
 
-- **1.2.6:** Current version — Backend Foundation. PR #15 merged 1.2.6.1–1.2.6.3; PR #16 merged 1.2.6.4–1.2.6.5; PR #17 merged 1.2.6.6. Current work: 1.2.6.7 — Neon Connection Configuration.
+- **1.2.6:** Current version — Backend Foundation. PR #15 merged 1.2.6.1–1.2.6.3; PR #16 merged 1.2.6.4–1.2.6.5; PR #17 merged 1.2.6.6; PR #18 merged 1.2.6.7. Current hotfix: 1.2.6.8 — Repository Consistency Cleanup.
 
 ## Incomplete / Deferred Tasks
 
@@ -129,9 +129,7 @@ These are known follow-up implementation areas:
 - Implement persistence and application workflows for the approved domain model.
 - Implement the application behavior for `CalibrationExamples` and `AIJobs`, and seed the 60 calibration examples only after the explicitly designated personal User account exists.
 - Complete authentication, ADMIN bootstrap, and ADMIN-managed account workflows.
-- Implement persistence and application workflows for the approved domain model.
-- Implement the application behavior for `CalibrationExamples` and `AIJobs`, and seed the 60 calibration examples only after the explicitly designated personal User account exists.
-- Complete authentication, ADMIN bootstrap, and ADMIN-managed account workflows.
+
 
 These items must remain marked incomplete until implementation and verification are actually finished. They must not be represented as completed merely because their product rules are documented.
 
@@ -313,4 +311,24 @@ The repository's available GitHub pull-request history identifies the following 
 - **Branch:** `feat/1.2.6.7-neon-connection-config`
 - **Scope:** Separate the pooled runtime connection (`DATABASE_URL`) from the direct Prisma CLI/migration connection (`DATABASE_URL_UNPOOLED`); update CI and environment examples; document deployment secret requirements.
 - **Boundary:** No Neon credentials are committed. No Render environment variables are set, no production migration is run, and no deployment is performed.
+- **Status:** In progress; pending CI verification and PR review.
+
+
+### Version 1.2.6.6 — Runtime Database Readiness & Resilience
+
+- **PR:** [#17](https://github.com/struczentv-hash/lexigraph-beta/pull/17)
+- **Status:** Implemented, CI-verified, and merged into `main`.
+
+### Version 1.2.6.7 — Neon Connection Configuration
+
+- **PR:** [#18](https://github.com/struczentv-hash/lexigraph-beta/pull/18)
+- **Status:** Implemented, CI-verified, and merged into `main`.
+- **Configuration:** Runtime API uses pooled `DATABASE_URL`; Prisma CLI uses direct `DATABASE_URL_UNPOOLED`.
+
+### Version 1.2.6.8 — Repository Consistency Cleanup
+
+- **Date:** 2026-12-10
+- **Branch:** `hotfix/1.2.6.8-consistency-cleanup`
+- **Scope:** Align API setup documentation with runtime behavior and Neon connection roles; complete Directional Attribute domain validation and tests; remove stale resolved database tasks from guides; synchronize version status and remove duplicated deferred tasks.
+- **Boundary:** No product decisions, Prisma schema, migrations, production credentials, Neon data, Render settings, or deployment behavior are changed.
 - **Status:** In progress; pending CI verification and PR review.
