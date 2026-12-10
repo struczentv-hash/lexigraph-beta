@@ -57,7 +57,7 @@ async function insertSense(senseId, profileId) {
 
 async function countRows(table, where, value) {
   const result = await client.query(
-    `SELECT count(*)::int AS count FROM "${table}" WHERE ${where} = $1`,
+    `SELECT count(*)::int AS count FROM "${table}" WHERE "${where}" = $1`,
     [value],
   );
   return result.rows[0].count;
@@ -82,6 +82,9 @@ try {
   await insertSense(senseA, profileA);
   await insertSense(senseB, profileB);
   await insertSense(senseC, profileC);
+
+  await expectSqlState("23503", () =>
+    insertSense(id(), id()), "SenseNode with a missing WordProfile");
 
   await expectSqlState("23505", () => insertProfile(id(), userId, "alpha"), "duplicate WordProfile");
 
@@ -109,6 +112,12 @@ try {
        VALUES ($1, $2, $3, 0, 'invalid level', $4, $4)`,
       [id(), profileA, profileC, now],
     ), "WordformBond level zero");
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "WordformBond" ("id", "wordProfileAId", "wordProfileBId", "level", "evidence", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 3, '   ', $4, $4)`,
+      [id(), profileA, profileC, now],
+    ), "empty WordformBond evidence");
 
   const meaningBondId = id();
   await client.query(
@@ -128,6 +137,12 @@ try {
        VALUES ($1, $2, $3, 'SIMILARITY', 65, $4, $4)`,
       [id(), senseB, senseA, now],
     ), "reversed MeaningBond pair");
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "createdAt", "updatedAt")
+       VALUES ($1, $2, $2, 'SIMILARITY', 50, $3, $3)`,
+      [id(), senseA, now],
+    ), "MeaningBond self-link");
   await expectSqlState("23514", () =>
     client.query(
       `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "createdAt", "updatedAt")
