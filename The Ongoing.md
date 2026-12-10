@@ -1,23 +1,19 @@
 # The Ongoing
 
 Documented by: The Grand Prophet  
-Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.5.6
+Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.6
 
 > This file is the persistent planning and change-history record for Lexigraph. Keep it in the repository; do not delete it after a commit. Update it for every new version while preserving all previous entries.
 
-## Current Commit — Version 1.2.5.6
+## Current Commit — Version 1.2.6
 
-**Parent version:** 1.2.5  
-**Scope:** targeted domain/schema consistency hotfix.  
-**Current child-version focus:** align domain types, Prisma models, ownership documentation, calibration account assignment, and implementation checklists.
+**Parent version:** 1.2.6  
+**Scope:** Backend Foundation implementation.  
+**Current child-version focus:** Prisma Client integration, followed by PostgreSQL connection and the first Prisma migration.
 
-- Verify PR #11 is merged into `main`.
-- Correct the stale PR status references for child versions 1.2.5.1–1.2.5.4.
-- Preserve the existing change history and document this closeout update.
+**Version 1.2.5 status: CLOSED.** All child versions are complete and merged: PR #11 (1.2.5.1–1.2.5.4), PR #12 (1.2.5.5), and PR #13 (1.2.5.6). The final child hotfix was merged into `main` on 2026-12-10 with merge commit `de3a7e4b56eb53b9b03c289b4095224bdf3f039b`. The documentation-only rule for 1.2.5 and its explicitly approved 1.2.5.6 hotfix exception are preserved in the historical record.
 
-Version 1.2.5 is documentation-only except for explicitly authorized, narrowly scoped hotfixes. This 1.2.5.6 hotfix is an approved exception limited to the minimum domain source and Prisma schema changes required to correct documented inconsistencies, alongside related documentation. It does not authorize migrations, persistence integration, or broader backend implementation.
-
-PR #12 (the 1.2.5.5 post-merge documentation closeout) has been merged. The parent version 1.2.5 will receive its formal final transition/closure when work begins on 1.2.6, as previously directed. Child versions remain part of 1.2.5 and must each be recorded separately.
+The 1.2.6 Backend Foundation plan was approved before execution. Its first priorities are 1.2.6.1 and 1.2.6.2; no implementation is recorded as complete until verified.
 
 ### Planned child versions
 
@@ -61,7 +57,7 @@ Likely documents: `04_MEANING_ENGINE.md`, `05_SIMILARITY_CALIBRATION.md`, `07_AI
 
 #### 1.2.5.6 — Domain/schema consistency hotfix
 
-**Status:** In progress on `hotfix/1.2.5.6-domain-schema-sync`; PR #13 open for review.
+**Status:** Merged via PR #13 on 2026-12-10; merge commit `de3a7e4b56eb53b9b03c289b4095224bdf3f039b`.
 
 - Remove the unapproved `GENERALITY` directional dimension and correct the stale Antonym Filter comment.
 - Add the approved `CalibrationExample` and `AIJob` Prisma models.
@@ -80,10 +76,39 @@ Likely documents: `04_MEANING_ENGINE.md`, `05_SIMILARITY_CALIBRATION.md`, `07_AI
 
 Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN_QUESTIONS.md`, `09_TECHNICAL_ARCHITECTURE.md`, and `10_DATABASE_SCHEMA.md`.
 
+## Planned child versions — 1.2.6
+
+#### 1.2.6.1 — Prisma Client Integration
+
+- Integrate Prisma Client into the NestJS backend.
+- Configure the Prisma service and connect it to the application lifecycle.
+- Verify client initialization and clean shutdown.
+
+#### 1.2.6.2 — PostgreSQL Connection & Migration
+
+- Configure the PostgreSQL connection for the API.
+- Connect Prisma to the configured database.
+- Create the first Prisma migration and verify that it applies successfully.
+
+#### 1.2.6.3 — Database Constraints
+
+- Implement approved database constraints, including safe unordered-pair uniqueness for Bonds.
+- Verify foreign keys, uniqueness, and deletion behavior against the approved model.
+
+#### 1.2.6.4 — Ownership & Data Integrity
+
+- Enforce same-user ownership across related records.
+- Prevent cross-user Bonds and invalid Cluster hierarchy operations.
+- Preserve approved ChangeHistory retention behavior.
+
+#### 1.2.6.5 — Database Testing & Verification
+
+- Test database CRUD, constraints, ownership, migrations, and deletion/integrity behavior.
+- Keep any unverified implementation items marked incomplete.
+
 ## Upcoming Commits
 
-- **1.2.6:** Approved plan — Backend Foundation. The planned order is 1.2.6.1 Prisma Client Integration, 1.2.6.2 PostgreSQL Connection & Migration, 1.2.6.3 Database Constraints, 1.2.6.4 Ownership & Data Integrity, and 1.2.6.5 Database Testing & Verification. Execution is deferred; 1.2.6.1 and 1.2.6.2 are the first priorities when work begins.
-- Do not assume that 1.2.6 is documentation-only; its scope must be explicitly planned before work begins.
+- **1.2.6:** Current version — Backend Foundation. Its approved child-version plan is recorded below. 1.2.6.1 and 1.2.6.2 are the first priorities.
 
 ## Incomplete / Deferred Tasks
 
@@ -169,7 +194,21 @@ Record every released/committed version and every child version here. For each e
   - Clarified that the 60 scored calibration examples belong to the personal User account explicitly designated by you, not automatically to the first ADMIN.
   - Synchronized ownership lists and remaining implementation checks across docs/01, docs/05, docs/08, docs/09, and docs/10.
 - **PR:** [#13](https://github.com/struczentv-hash/lexigraph-beta/pull/13)
-- **Status:** Open for review; changes are not yet merged. Parent version 1.2.5 remains open pending its formal transition at the beginning of 1.2.6.
+- **Status:** Merged into `main` via PR #13. Merge commit: `de3a7e4b56eb53b9b03c289b4095224bdf3f039b`. Parent version 1.2.5 is now formally closed.
+
+### Version 1.2.5 — Parent-version closeout
+
+- **Date:** 2026-12-10
+- **Scope:** Formal closure and transition to 1.2.6.
+- **Verification:** PR #11, PR #12, and PR #13 are all merged into `main`. The final child, 1.2.5.6, was merged via PR #13 with merge commit `de3a7e4b56eb53b9b03c289b4095224bdf3f039b`.
+- **Status:** CLOSED. All recorded child versions 1.2.5.1–1.2.5.6 are merged.
+
+### Version 1.2.6 — Backend Foundation plan and commencement
+
+- **Date:** 2026-12-10
+- **Scope:** Backend Foundation, following the approved five-part plan recorded above.
+- **Initial priority:** 1.2.6.1 Prisma Client Integration, followed by 1.2.6.2 PostgreSQL Connection & Migration.
+- **Status:** Started. Planning and version transition are being recorded; implementation tasks remain incomplete until individually implemented and verified.
 
 ### Pre-1.2.5 repository history
 
