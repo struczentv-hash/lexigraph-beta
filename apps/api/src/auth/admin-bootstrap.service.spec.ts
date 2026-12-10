@@ -18,6 +18,7 @@ function createHarness(existingAdmin: { id: string } | null = null) {
     },
   };
   const prisma = {
+    user: { findFirst: vi.fn().mockResolvedValue(existingAdmin) },
     $transaction: vi.fn(async (operation: (client: typeof tx) => unknown) =>
       operation(tx),
     ),
@@ -45,8 +46,9 @@ describe("AdminBootstrapService", () => {
       role: "ADMIN",
     });
 
-    expect(passwordHasher.hash).toHaveBeenCalledWith("a secure password");\n    expect(tx.user.findFirst).toHaveBeenCalledTimes(2);
+    expect(passwordHasher.hash).toHaveBeenCalledWith("a secure password");\n    expect(tx.user.findFirst).toHaveBeenCalledTimes(1);
     expect(tx.$queryRaw).toHaveBeenCalledOnce();
+    expect((service as unknown as { prisma: PrismaService }).prisma.user.findFirst).toHaveBeenCalledOnce();
     expect(tx.user.findFirst).toHaveBeenCalledWith({
       where: { role: "ADMIN" },
       select: { id: true },
@@ -72,7 +74,9 @@ describe("AdminBootstrapService", () => {
     await expect(
       service.createInitialAdmin("another", "a secure password"),
     ).rejects.toBeInstanceOf(ConflictException);
-    expect(tx.user.create).not.toHaveBeenCalled();\n    expect(passwordHasher.hash).not.toHaveBeenCalled();
+    expect(tx.user.create).not.toHaveBeenCalled();
+    expect(passwordHasher.hash).not.toHaveBeenCalled();
+    expect(tx.$queryRaw).not.toHaveBeenCalled();\n    expect(passwordHasher.hash).not.toHaveBeenCalled();
   });
 
   it("enforces the approved username and password length limits", async () => {
