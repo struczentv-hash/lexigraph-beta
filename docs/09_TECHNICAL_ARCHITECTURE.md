@@ -51,7 +51,7 @@ The database and backend must enforce this boundary. Frontend filtering alone is
 ## 4. Account model
 
 - Roles: `ADMIN` and `USER`.
-- Exactly one `ADMIN` account may exist. The first and only `ADMIN` account is created through a controlled CLI bootstrap process.
+- Exactly one `ADMIN` account may exist. On first launch, the frontend checks setup status and offers a one-time ADMIN setup screen when no ADMIN exists. The backend accepts the first ADMIN creation only while the database has no ADMIN; the existing CLI bootstrap remains available as a controlled operational alternative.
 - After the first `ADMIN` exists, that account may create `USER` accounts only. No second `ADMIN` can be created or assigned; public self-registration is not included.
 - A PostgreSQL trigger enforces the single-ADMIN invariant independently of application code, including concurrent creation or role-promotion attempts. After bootstrap, the sole ADMIN cannot be deleted or demoted; the database guard protects these operations as well.
 - Admin controls usernames; regular Users cannot change them.
@@ -66,7 +66,7 @@ The database and backend must enforce this boundary. Frontend filtering alone is
 - Support refresh-token rotation and per-session logout/revocation. Detect reuse of a previously consumed refresh token and revoke the affected session.
 - Retain expired/revoked session records for 30 days, then remove them through scheduled cleanup; consumed refresh-token hashes are removed with their session.
 - Password reset revokes all sessions belonging to the affected User.
-- Do not hardcode a default ADMIN username/password; bootstrap credentials are entered interactively through the controlled initial setup process, with password input hidden.
+- Do not hardcode a default ADMIN username/password; bootstrap credentials are entered by the operator through the first-run UI or the controlled CLI alternative. Password input is masked, and passwords are stored only as Argon2id hashes.
 
 ## 5. High-level application structure
 
@@ -176,7 +176,9 @@ Do not apply production Neon migrations as part of ordinary application startup.
 
 ## Authentication API (implementation detail)
 
-The initial authentication API exposes:
+The authentication and initial setup API exposes:
+- `GET /api/auth/setup-status` — public, returns only whether an ADMIN account exists so the frontend can choose between first-run setup and sign-in.
+- `POST /api/auth/bootstrap-admin` — public but one-time; creates the sole ADMIN only if none exists. The service checks before hashing and rechecks inside a transaction protected by the same advisory lock as the database invariant. Concurrent or subsequent attempts are rejected.
 - `POST /api/auth/login` — username/password authentication; returns an access token and refresh token.
 - `POST /api/auth/refresh` — atomically rotates the refresh token and returns a new access token.
 - `POST /api/auth/logout` — revokes the session associated with the supplied refresh token; repeated logout is safe.
@@ -204,8 +206,8 @@ The single-ADMIN invariant remains unchanged: the bootstrap process creates the 
 
 ## Frontend authentication and account console
 
-The Phase 1.3 UI uses the existing authentication and account-management API. Login calls POST /api/auth/login and loads the current account through GET /api/auth/me. Navigation is role-aware: ADMIN sees the administration console and USER sees the personal-space placeholder. This frontend visibility is for usability only; backend guards remain authoritative.
+The Phase 1.3 UI first calls GET /api/auth/setup-status. If no ADMIN exists, it presents a first-run setup form with username, password, and password confirmation; submission calls POST /api/auth/bootstrap-admin. After successful creation, the UI switches to the existing sign-in screen rather than automatically creating a session. Once an ADMIN exists, the setup form is unavailable and the UI presents sign-in. The backend and database remain authoritative, so concurrent or replayed setup submissions cannot create a second ADMIN. Login calls POST /api/auth/login and loads the current account through GET /api/auth/me. Navigation is role-aware: ADMIN sees the administration console and USER sees the personal-space placeholder. This frontend visibility is for usability only; backend guards remain authoritative.
 
 ADMIN account management UI supports creating USER accounts, listing and inspecting accounts, and resetting USER passwords. Both roles can change their own password; session revocation is handled by the API. The existing vocabulary import interface is retained as a local-only prototype and is not connected to backend persistence. The persistent Graph Workspace remains Phase 2 work.
 
-Access and Refresh Tokens are held in React memory only, not localStorage or sessionStorage. A page reload requires sign-in again. Refresh-token rotation is used after an API 401 response. For local development Vite proxies /api to http://localhost:3000 by default. For separate frontend/backend origins, set VITE_API_BASE_URL and configure an exact API CORS allowlist before deployment. No production CORS or hosting settings are changed by this UI work.
+Access and Refresh Tokens are held in React memory only, not localStorage or sessionStorage. A page reload requires sign-in again. Refresh-token rotation is used after an API 401 response. For local development Vite proxies /api to http://localhost:3000 by default. For separate frontend/backend origins, set `VITE_API_BASE_URL` to the Render API origin (without `/api`) in Netlify for both Production and Deploy Previews, then redeploy. Set `CORS_ALLOWED_ORIGINS` on Render to a comma-separated allowlist of exact trusted Netlify origins; wildcard origins are not allowed. The NestJS bootstrap disables cross-origin browser access when this allowlist is empty. No production hosting settings are changed by this UI work.

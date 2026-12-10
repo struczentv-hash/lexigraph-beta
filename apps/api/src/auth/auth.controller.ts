@@ -11,6 +11,7 @@ import {
 } from "@nestjs/common";
 import { AuthService } from "./auth.service.js";
 import { AuthGuard, AuthenticatedUser } from "./auth.guard.js";
+import { AdminBootstrapService } from "./admin-bootstrap.service.js";
 
 interface AuthRequest {
   user?: AuthenticatedUser;
@@ -25,7 +26,27 @@ function requiredString(value: unknown, field: string, maxLength: number): strin
 
 @Controller("auth")
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly adminBootstrap: AdminBootstrapService,
+  ) {}
+
+  @Get("setup-status")
+  setupStatus() {
+    return this.adminBootstrap.getSetupStatus();
+  }
+
+  @Post("bootstrap-admin")
+  @HttpCode(201)
+  bootstrapAdmin(@Body() body: Record<string, unknown>) {
+    const username = requiredString(
+      typeof body?.username === "string" ? body.username.trim() : body?.username,
+      "username",
+      128,
+    );
+    const password = requiredString(body?.password, "password", 128);
+    return this.adminBootstrap.createInitialAdmin(username, password);
+  }
 
   @Post("login")
   @HttpCode(200)

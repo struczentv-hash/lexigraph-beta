@@ -18,6 +18,7 @@ function createHarness(existingAdmin: { id: string } | null = null) {
     },
   };
   const prisma = {
+    user: { findFirst: vi.fn().mockResolvedValue(existingAdmin) },
     $transaction: vi.fn(async (operation: (client: typeof tx) => unknown) =>
       operation(tx),
     ),
@@ -30,10 +31,23 @@ function createHarness(existingAdmin: { id: string } | null = null) {
     service: new AdminBootstrapService(prisma, passwordHasher),
     tx,
     passwordHasher,
+    prisma,
   };
 }
 
 describe("AdminBootstrapService", () => {
+  it("reports whether the initial ADMIN setup is required", async () => {
+    const empty = createHarness();
+    await expect(empty.service.getSetupStatus()).resolves.toEqual({ adminExists: false });
+    expect((empty.prisma.user.findFirst as ReturnType<typeof vi.fn>)).toHaveBeenCalledWith({
+      where: { role: "ADMIN" },
+      select: { id: true },
+    });
+
+    const initialized = createHarness({ id: "admin-id" });
+    await expect(initialized.service.getSetupStatus()).resolves.toEqual({ adminExists: true });
+  });
+
   it("creates the first ADMIN with an Argon2id hash inside a serialized transaction", async () => {
     const { service, tx, passwordHasher } = createHarness();
 
@@ -46,7 +60,9 @@ describe("AdminBootstrapService", () => {
     });
 
     expect(passwordHasher.hash).toHaveBeenCalledWith("a secure password");
+    expect(tx.user.findFirst).toHaveBeenCalledTimes(1);
     expect(tx.$queryRaw).toHaveBeenCalledOnce();
+    expect((service as unknown as { prisma: PrismaService }).prisma.user.findFirst).toHaveBeenCalledOnce();
     expect(tx.user.findFirst).toHaveBeenCalledWith({
       where: { role: "ADMIN" },
       select: { id: true },
@@ -67,12 +83,14 @@ describe("AdminBootstrapService", () => {
   });
 
   it("refuses to create a second ADMIN", async () => {
-    const { service, tx } = createHarness({ id: "existing-admin" });
+    const { service, tx, passwordHasher } = createHarness({ id: "existing-admin" });
 
     await expect(
       service.createInitialAdmin("another", "a secure password"),
     ).rejects.toBeInstanceOf(ConflictException);
     expect(tx.user.create).not.toHaveBeenCalled();
+    expect(passwordHasher.hash).not.toHaveBeenCalled();
+    expect(tx.$queryRaw).not.toHaveBeenCalled();
   });
 
   it("enforces the approved username and password length limits", async () => {

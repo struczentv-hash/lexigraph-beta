@@ -22,6 +22,14 @@ export class AdminBootstrapService {
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
+  async getSetupStatus(): Promise<{ adminExists: boolean }> {
+    const admin = await this.prisma.user.findFirst({
+      where: { role: "ADMIN" },
+      select: { id: true },
+    });
+    return { adminExists: Boolean(admin) };
+  }
+
   async createInitialAdmin(
     username: string,
     password: string,
@@ -32,6 +40,18 @@ export class AdminBootstrapService {
     }
     if (password.length < 8 || password.length > 128) {
       throw new BadRequestException("Password must contain 8–128 characters.");
+    }
+
+    // Avoid expensive password hashing after setup has already been completed.
+    // The transaction below repeats this check under the shared advisory lock.
+    const existingAdmin = await this.prisma.user.findFirst({
+      where: { role: "ADMIN" },
+      select: { id: true },
+    });
+    if (existingAdmin) {
+      throw new ConflictException(
+        "An ADMIN account already exists. Initial setup is closed.",
+      );
     }
 
     const passwordHash = await this.passwordHasher.hash(password);
