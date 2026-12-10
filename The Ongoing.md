@@ -2,7 +2,7 @@
 
 ## Current Update — Version 1.2.7.7
 
-**Scope:** Add first-run ADMIN setup through the web UI. The frontend checks whether an ADMIN exists, displays the one-time setup form only when none exists, and then switches to the existing login flow. The backend exposes setup status and a one-time bootstrap endpoint; creation is rechecked under the existing advisory lock and remains protected by the database single-ADMIN invariant. No schema migration, production database change, or deployment is included. The setup endpoint is intentionally available without a separate setup secret, as explicitly accepted by the project owner for the initial private bootstrap.
+**Scope:** Add first-run ADMIN setup through the web UI. The frontend checks whether an ADMIN exists, displays the one-time setup form only when none exists, and then switches to the existing login flow. The backend exposes setup status and a one-time bootstrap endpoint; creation is rechecked under the existing advisory lock and remains protected by the database single-ADMIN invariant. No schema migration, production database change, or deployment is included. The setup endpoint is intentionally available without a separate setup secret, as explicitly accepted by the project owner for the initial private bootstrap. Deployment wiring is explicit: Netlify must set `VITE_API_BASE_URL` to the Render API origin for Production and Deploy Previews; Render must set `CORS_ALLOWED_ORIGINS` to the exact trusted Netlify origins. Production builds now fail with a clear configuration message instead of silently requesting `/api` from Netlify, and NestJS only enables browser CORS for configured origins.
 
 
 Documented by: The Grand Prophet  
