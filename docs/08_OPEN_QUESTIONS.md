@@ -10,16 +10,22 @@ This file records unresolved design or implementation details. Do not silently i
 4. What sources are acceptable for verifying irregular inflection and etymology?
 5. How should the system handle conflicting etymological sources?
 
-## Database implementation details
+## Remaining implementation work
 
-The product-level database decisions and the current Prisma model shape are documented in [10 — Database Schema](10_DATABASE_SCHEMA.md). The following engineering work remains open; none of these items reopens an approved product decision:
+The approved database integrity rules below have been implemented and verified in the merged database foundation work (PRs #15 and #16). They are not open design questions:
 
-1. Choose and verify concrete PostgreSQL/Prisma types and indexes for JSON payloads, snapshots, directional attributes, and validation errors.
-2. Implement unordered-pair uniqueness for Bonds safely under concurrent requests.
-3. Enforce same-user ownership across all foreign-key relationships, using database constraints and backend validation as appropriate.
-4. Implement the approved ChangeHistory retention behavior: preserve history when individual entities or AIProposals are deleted, use the approved nullable AIProposal reference behavior, and delete all history only when its owning User is deleted.
-5. Implement safe recursive Cluster deletion and prevent hierarchy cycles.
-6. Audit the remaining domain scaffold types and invariants against the approved domain rules, and add tests for any uncovered rules before database integration.
+- Unordered-pair uniqueness for WordformBonds and MeaningBonds.
+- Same-user ownership for Bonds and ClusterMemberships.
+- Immutable ownership and same-user ChangeHistory-to-AIProposal references.
+- Cluster hierarchy cycle prevention and recursive deletion behavior.
+- ChangeHistory retention behavior covered by database integration tests.
+
+The following implementation work remains open:
+
+1. Complete application-service authorization and same-user validation for every future CRUD and workflow path. Database triggers provide a final integrity boundary for the relationships covered by migrations; they do not replace application authorization.
+2. Implement persistence and application workflows for the approved domain model, including AIJobs and CalibrationExamples.
+3. Implement authentication, first-ADMIN bootstrap, and ADMIN-managed account workflows.
+4. Configure and verify production Neon secrets and deployment only when explicitly authorized; production migrations have not been applied.
 
 ## Technical architecture
 
