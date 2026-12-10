@@ -12,7 +12,7 @@
     "prisma:generate": "prisma generate --schema prisma/schema.prisma",
     "prisma:migrate:deploy": "prisma migrate deploy --schema prisma/schema.prisma",
     "prisma:verify-constraints": "node scripts/verify-database-constraints.mjs",
-    "admin:bootstrap": "npm run build && node dist/cli/bootstrap-admin.js"
+    "admin:bootstrap": "npm run build && node --env-file-if-exists=.env dist/cli/bootstrap-admin.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
