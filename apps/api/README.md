@@ -40,3 +40,17 @@ Prisma 7 reads its CLI configuration from `apps/api/prisma.config.ts`, which use
 The initial migration is generated from the Prisma schema and extended with database constraints that Prisma Schema cannot represent, including unordered Bond pair uniqueness and domain checks. CI verifies the migration against a temporary PostgreSQL 16 service. CI does not connect to or modify the production Neon database.
 
 Do not run a migration reset against a database containing user data. Do not commit real connection strings or credentials.
+
+## Initial ADMIN bootstrap
+
+After configuring `DATABASE_URL` and applying the checked-in migrations, create the one and only ADMIN account from an interactive terminal:
+
+```bash
+npm run api:admin:bootstrap
+```
+
+The command prompts for the username and asks for the password twice with terminal echo disabled. It applies the existing 1–128 character username and 8–128 character password limits; password spaces are preserved. Passwords are stored using Argon2id. No default credentials or password values are stored in source control or accepted from command-line arguments.
+
+The bootstrap operation is one-time. It refuses to run after an ADMIN already exists. A PostgreSQL trigger independently prevents a second ADMIN from being inserted or another account from being promoted to ADMIN, including concurrent attempts. Regular account-management flows must create USER accounts only.
+
+Do not run this command against production until the production database and migration have been explicitly configured and deployment has been authorized.
