@@ -49,7 +49,8 @@ describe("ClusterService", () => {
     await expect(service.updateCluster(user, "c1", { parentClusterId: "c1" })).rejects.toBeInstanceOf(BadRequestException);
     prisma.cluster.findUnique.mockResolvedValueOnce(cluster("c1"))
       .mockResolvedValueOnce(cluster("ancestor", user.id, "root"))
-      .mockResolvedValueOnce(cluster("root", user.id, "c1"));
+      .mockResolvedValueOnce(cluster("root", user.id, "c1"))
+      .mockResolvedValueOnce(cluster("c1"));
     await expect(service.updateCluster(user, "c1", { parentClusterId: "ancestor" })).rejects.toBeInstanceOf(BadRequestException);
   });
   it("allows ADMIN access but prevents USER access to another owner's Cluster", async () => {
