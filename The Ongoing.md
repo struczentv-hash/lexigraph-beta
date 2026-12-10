@@ -1,15 +1,15 @@
 # The Ongoing
 
 Documented by: The Grand Prophet  
-Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.7.3
+Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.7.3.1
 
 > This file is the persistent planning and change-history record for Lexigraph. Keep it in the repository; do not delete it after a commit. Update it for every new version while preserving all previous entries.
 
-## Current Commit — Version 1.2.7.3
+## Current Commit — Version 1.2.7.3.1
 
 **Parent version:** 1.2.7  
-**Scope:** Authentication, initial ADMIN bootstrap, account management, and authorization.  
-**Current child-version focus:** 1.2.7.2 — authentication security hardening integration (PR #23, open against `main`) and 1.2.7.3 — single-ADMIN bootstrap (PR #24, dependent on PR #23). PR #21 is merged into `main`; PR #22 was merged into the feature branch and its remaining delta is being brought into `main` through PR #23. The 1.2.6 Backend Foundation remains historical completed work; no production database migration or deployment has been performed.
+**Scope:** Harden the sole-ADMIN database invariant and synchronize authentication/database project documentation.  
+**Current child-version focus:** 1.2.7.3.1 — preserve the sole ADMIN after bootstrap and correct documentation drift. PR #23 and PR #24 were integrated into `main` through PR #25 (merge commit `9e91a0ae19de119ccae6ab2aa68bea89334b5f41`). PR #21 remains merged into `main`; PR #22 security hardening is also present on `main`. The 1.2.6 Backend Foundation remains completed historical work; no production database migration or deployment has been performed.
 
 **Version 1.2.5 status: CLOSED.** All child versions are complete and merged: PR #11 (1.2.5.1–1.2.5.4), PR #12 (1.2.5.5), and PR #13 (1.2.5.6). The final child hotfix was merged into `main` on 2026-12-10 with merge commit `de3a7e4b56eb53b9b03c289b4095224bdf3f039b`. The documentation-only rule for 1.2.5 and its explicitly approved 1.2.5.6 hotfix exception are preserved in the historical record.
 
@@ -119,7 +119,7 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 ## Upcoming Commits
 
-- **1.2.6:** Current version — Backend Foundation. PR #15 merged 1.2.6.1–1.2.6.3; PR #16 merged 1.2.6.4–1.2.6.5; PR #17 merged 1.2.6.6; PR #18 merged 1.2.6.7. Current hotfix: 1.2.6.8 — Repository Consistency Cleanup.
+- **1.2.7:** Current version — Authentication and account security. PRs #20–#25 have been integrated into `main`; current hotfix: 1.2.7.3.1 — Sole-ADMIN invariant and documentation consistency.
 
 ## Incomplete / Deferred Tasks
 
@@ -128,7 +128,7 @@ These are known follow-up implementation areas:
 - Configure Neon pooled/direct connection secrets in Render and apply the initial production migration only after configuration is verified and deployment is explicitly authorized. Render's dashboard Health Check Path must be set to `/api/health/ready`.
 - Implement persistence and application workflows for the approved domain model.
 - Implement the application behavior for `CalibrationExamples` and `AIJobs`, and seed the 60 calibration examples only after the explicitly designated personal User account exists.
-- Complete authentication, ADMIN bootstrap, and ADMIN-managed account workflows.
+- Complete ADMIN-managed account workflows and backend authorization.
 
 
 These items must remain marked incomplete until implementation and verification are actually finished. They must not be represented as completed merely because their product rules are documented.
@@ -311,7 +311,7 @@ The repository's available GitHub pull-request history identifies the following 
 - **Branch:** `feat/1.2.6.7-neon-connection-config`
 - **Scope:** Separate the pooled runtime connection (`DATABASE_URL`) from the direct Prisma CLI/migration connection (`DATABASE_URL_UNPOOLED`); update CI and environment examples; document deployment secret requirements.
 - **Boundary:** No Neon credentials are committed. No Render environment variables are set, no production migration is run, and no deployment is performed.
-- **Status:** In progress; pending CI verification and PR review.
+- **Status:** Implemented, CI-verified, and merged into `main` via PR #19. Merge commit: `b14ec92`.
 
 
 ### Version 1.2.6.6 — Runtime Database Readiness & Resilience
@@ -346,11 +346,11 @@ The repository's available GitHub pull-request history identifies the following 
 
 - PR #21 implements login, refresh-token rotation, logout, and the guarded current-user endpoint; merged into `main`.
 - PR #22 adds replay detection, a 10-active-session limit, fail-fast JWT secret validation, narrower AuthGuard selection, case-insensitive Bearer parsing, and scheduled session cleanup. PR #22 was merged into `feature/1.2.7-authentication-api`, not directly into `main`.
-- PR #23 brings the PR #22 delta into `main`; pending review and CI.
+- PR #23 brings the PR #22 security-hardening delta into `main`; merged and subsequently included in PR #25.
 
 #### 1.2.7.3 — Single-ADMIN bootstrap
 
-**Status:** Implemented on `feature/1.2.7.3-admin-bootstrap`; PR #24 is dependent on PR #23 and pending CI/review.
+**Status:** Implemented and merged into `main` through PR #25. PR #24 was first merged into the authentication feature branch, then integrated into `main` by PR #25.
 
 - Add a controlled interactive CLI to create the first and only ADMIN.
 - Hide password input, confirm the password, preserve spaces, enforce the approved 8–128 character password limit, and hash with Argon2id.
@@ -358,6 +358,16 @@ The repository's available GitHub pull-request history identifies the following 
 - Add a PostgreSQL trigger that rejects a second ADMIN insert or promotion, including concurrent attempts.
 - Add service-level and database-level tests.
 - No second-ADMIN creation path is included.
+
+#### 1.2.7.3.1 — Sole-ADMIN invariant and documentation consistency hotfix
+
+**Status:** In progress in PR #26; pending CI verification and review.
+
+- Extend the PostgreSQL guard to reject deletion or demotion of the sole ADMIN after bootstrap.
+- Add database verification for rejected sole-ADMIN deletion and demotion, and confirm the ADMIN remains intact.
+- Document all 14 Prisma models, including RefreshTokenUse, and clarify the authentication foreign-key and cleanup behavior.
+- Correct stale PR/version statuses in this record without removing historical entries.
+- No production database migration, credential configuration, or deployment is included.
 
 #### 1.2.7.4 — ADMIN-managed Account Management API
 
@@ -378,7 +388,14 @@ The repository's available GitHub pull-request history identifies the following 
 
 ## Version 1.2.7 — Incomplete / Deferred Tasks
 
-- Merge and verify PR #23 before retargeting dependent PR #24 to `main`.
 - Complete ADMIN-managed account workflows and authorization.
 - Complete domain CRUD and AIJobs/CalibrationExamples workflows in later phases.
 - Production Neon configuration, production migrations, and deployment remain deferred until explicitly authorized.
+
+### Version 1.2.7.3.1 — Sole-ADMIN invariant and documentation consistency hotfix
+
+- **Date:** 2026-12-10
+- **PR:** [#26](https://github.com/struczentv-hash/lexigraph-beta/pull/26)
+- **Scope:** Prevent deletion/demotion of the sole ADMIN after bootstrap; add regression tests; document RefreshTokenUse and correct project status records.
+- **Boundary:** Adds a new database migration for future deployments and CI verification only. No production Neon migration, credential change, or deployment is performed.
+- **Status:** Implementation submitted for CI verification and PR review.
