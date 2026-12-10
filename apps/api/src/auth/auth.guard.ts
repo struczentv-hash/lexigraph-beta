@@ -29,11 +29,12 @@ export class AuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const authorization = request.headers.authorization;
-    if (!authorization?.startsWith("Bearer ")) {
+    const bearerMatch = authorization?.match(/^Bearer\s+([^\s]+)$/i);
+    if (!bearerMatch) {
       throw new UnauthorizedException("Bearer access token is required.");
     }
 
-    const claims = this.accessTokens.verify(authorization.slice(7));
+    const claims = this.accessTokens.verify(bearerMatch[1]);
     const session = await this.prisma.authSession.findFirst({
       where: {
         id: claims.sid,
@@ -41,7 +42,16 @@ export class AuthGuard implements CanActivate {
         revokedAt: null,
         expiresAt: { gt: new Date() },
       },
-      include: { user: true },
+      select: {
+        id: true,
+        user: {
+          select: {
+            id: true,
+            username: true,
+            role: true,
+          },
+        },
+      },
     });
     if (!session) {
       throw new UnauthorizedException("Session is no longer active.");

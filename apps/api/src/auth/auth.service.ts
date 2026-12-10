@@ -8,6 +8,7 @@ import { PasswordHasher } from "./password-hasher.service.js";
 import { AccessTokenService } from "./access-token.service.js";
 
 const REFRESH_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const MAX_ACTIVE_SESSIONS_PER_USER = 10;
 
 export interface AuthTokens {
   accessToken: string;
@@ -25,19 +26,44 @@ export class AuthService {
   ) {}
 
   async login(username: string, password: string): Promise<AuthTokens> {
-    const user = await this.prisma.user.findUnique({ where: { username } });
+    const user = await this.prisma.user.findUnique({
+      where: { username },
+      select: { id: true, passwordHash: true },
+    });
     if (!user || !(await this.passwordHasher.verify(password, user.passwordHash))) {
       throw new UnauthorizedException("Invalid username or password.");
     }
 
     const refreshToken = this.createRefreshToken();
-    const expiresAt = new Date(Date.now() + REFRESH_SESSION_TTL_MS);
-    const session = await this.prisma.authSession.create({
-      data: {
-        userId: user.id,
-        refreshTokenHash: this.hashRefreshToken(refreshToken),
-        expiresAt,
-      },
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + REFRESH_SESSION_TTL_MS);
+    const session = await this.prisma.$transaction(async (tx) => {
+      // Serialize session creation per account so concurrent logins cannot exceed the cap.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${user.id}, 0))`;
+
+      const activeSessions = await tx.authSession.findMany({
+        where: { userId: user.id, revokedAt: null, expiresAt: { gt: now } },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        select: { id: true },
+      });
+      const sessionsToRevoke = activeSessions.slice(
+        0,
+        Math.max(0, activeSessions.length - MAX_ACTIVE_SESSIONS_PER_USER + 1),
+      );
+      if (sessionsToRevoke.length > 0) {
+        await tx.authSession.updateMany({
+          where: { id: { in: sessionsToRevoke.map((item) => item.id) }, revokedAt: null },
+          data: { revokedAt: now },
+        });
+      }
+
+      return tx.authSession.create({
+        data: {
+          userId: user.id,
+          refreshTokenHash: this.hashRefreshToken(refreshToken),
+          expiresAt,
+        },
+      });
     });
 
     return this.buildTokens(user.id, session.id, refreshToken);
@@ -45,38 +71,82 @@ export class AuthService {
 
   async refresh(refreshToken: string): Promise<AuthTokens> {
     const oldHash = this.hashRefreshToken(refreshToken);
-    const session = await this.prisma.authSession.findUnique({
-      where: { refreshTokenHash: oldHash },
-      include: { user: true },
-    });
     const now = new Date();
-    if (
-      !session ||
-      session.revokedAt ||
-      session.expiresAt <= now
-    ) {
-      throw new UnauthorizedException("Invalid or expired refresh token.");
-    }
+    const outcome = await this.prisma.$transaction(async (tx) => {
+      const session = await tx.authSession.findUnique({
+        where: { refreshTokenHash: oldHash },
+        select: { id: true, userId: true, revokedAt: true, expiresAt: true },
+      });
 
-    const nextRefreshToken = this.createRefreshToken();
-    const nextHash = this.hashRefreshToken(nextRefreshToken);
-    const rotated = await this.prisma.authSession.updateMany({
-      where: {
-        id: session.id,
-        refreshTokenHash: oldHash,
-        revokedAt: null,
-        expiresAt: { gt: now },
-      },
-      data: {
-        refreshTokenHash: nextHash,
-        lastUsedAt: now,
-      },
+      if (!session) {
+        const previouslyUsed = await tx.refreshTokenUse.findUnique({
+          where: { tokenHash: oldHash },
+          select: { sessionId: true },
+        });
+        if (previouslyUsed) {
+          await tx.authSession.updateMany({
+            where: { id: previouslyUsed.sessionId, revokedAt: null },
+            data: { revokedAt: now },
+          });
+          return { kind: "reused" as const };
+        }
+        return { kind: "invalid" as const };
+      }
+
+      if (session.revokedAt || session.expiresAt <= now) {
+        return { kind: "invalid" as const };
+      }
+
+      const nextRefreshToken = this.createRefreshToken();
+      const rotated = await tx.authSession.updateMany({
+        where: {
+          id: session.id,
+          refreshTokenHash: oldHash,
+          revokedAt: null,
+          expiresAt: { gt: now },
+        },
+        data: {
+          refreshTokenHash: this.hashRefreshToken(nextRefreshToken),
+          lastUsedAt: now,
+        },
+      });
+
+      if (rotated.count !== 1) {
+        const previouslyUsed = await tx.refreshTokenUse.findUnique({
+          where: { tokenHash: oldHash },
+          select: { sessionId: true },
+        });
+        if (previouslyUsed) {
+          await tx.authSession.updateMany({
+            where: { id: previouslyUsed.sessionId, revokedAt: null },
+            data: { revokedAt: now },
+          });
+          return { kind: "reused" as const };
+        }
+        return { kind: "invalid" as const };
+      }
+
+      await tx.refreshTokenUse.create({
+        data: { sessionId: session.id, tokenHash: oldHash, usedAt: now },
+      });
+
+      return {
+        kind: "rotated" as const,
+        userId: session.userId,
+        sessionId: session.id,
+        refreshToken: nextRefreshToken,
+      };
     });
-    if (rotated.count !== 1) {
-      throw new UnauthorizedException("Refresh token is no longer valid.");
+
+    if (outcome.kind !== "rotated") {
+      throw new UnauthorizedException(
+        outcome.kind === "reused"
+          ? "Refresh token reuse detected; this session has been revoked."
+          : "Invalid or expired refresh token.",
+      );
     }
 
-    return this.buildTokens(session.userId, session.id, nextRefreshToken);
+    return this.buildTokens(outcome.userId, outcome.sessionId, outcome.refreshToken);
   }
 
   async logout(refreshToken: string): Promise<{ success: true }> {

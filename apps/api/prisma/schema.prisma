@@ -259,6 +259,7 @@ model AuthSession {
   lastUsedAt       DateTime?
   createdAt        DateTime  @default(now())
   user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenUses RefreshTokenUse[]
   @@index([userId, revokedAt])
   @@index([expiresAt])
 }
