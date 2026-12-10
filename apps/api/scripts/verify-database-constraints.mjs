@@ -68,6 +68,7 @@ await client.query("BEGIN");
 
 try {
   const userId = id();
+  const otherUserId = id();
   const profileA = id();
   const profileB = id();
   const profileC = id();
