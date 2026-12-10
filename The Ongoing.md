@@ -9,11 +9,11 @@ Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.6
 
 **Parent version:** 1.2.6  
 **Scope:** Backend Foundation implementation.  
-**Current child-version focus:** Prisma Client integration, followed by PostgreSQL connection and the first Prisma migration.
+**Current child-version focus:** 1.2.6.1–1.2.6.3 are implemented and CI-verified in PR #15; 1.2.6.4 — Ownership & Data Integrity — is the next planned child version after PR #15 is merged.
 
 **Version 1.2.5 status: CLOSED.** All child versions are complete and merged: PR #11 (1.2.5.1–1.2.5.4), PR #12 (1.2.5.5), and PR #13 (1.2.5.6). The final child hotfix was merged into `main` on 2026-12-10 with merge commit `de3a7e4b56eb53b9b03c289b4095224bdf3f039b`. The documentation-only rule for 1.2.5 and its explicitly approved 1.2.5.6 hotfix exception are preserved in the historical record.
 
-The 1.2.6 Backend Foundation plan was approved before execution. Its first priorities are 1.2.6.1 and 1.2.6.2; no implementation is recorded as complete until verified.
+The 1.2.6 Backend Foundation plan was approved before execution. Child versions 1.2.6.1–1.2.6.3 have been implemented and verified by the latest successful CI run for PR #15. They remain awaiting merge; no production Neon database was modified.
 
 ### Planned child versions
 
@@ -80,17 +80,23 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 #### 1.2.6.1 — Prisma Client Integration
 
+**Status:** Implemented and CI-verified in PR #15; awaiting merge.
+
 - Integrate Prisma Client into the NestJS backend.
 - Configure the Prisma service and connect it to the application lifecycle.
 - Verify client initialization and clean shutdown.
 
 #### 1.2.6.2 — PostgreSQL Connection & Migration
 
+**Status:** Implemented and CI-verified against ephemeral PostgreSQL 16 in PR #15; awaiting merge. Production Neon connection/application remains pending.
+
 - Configure the PostgreSQL connection for the API.
 - Connect Prisma to the configured database.
 - Create the first Prisma migration and verify that it applies successfully.
 
 #### 1.2.6.3 — Database Constraints
+
+**Status:** Implemented and CI-verified in PR #15; awaiting merge.
 
 - Implement approved database constraints, including safe unordered-pair uniqueness for Bonds.
 - Verify foreign keys, uniqueness, and deletion behavior against the approved model.
@@ -108,20 +114,18 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 ## Upcoming Commits
 
-- **1.2.6:** Current version — Backend Foundation. Its approved child-version plan is recorded below. 1.2.6.1 and 1.2.6.2 are the first priorities.
+- **1.2.6:** Current version — Backend Foundation. PR #15 implements and verifies 1.2.6.1–1.2.6.3. The next planned child version is 1.2.6.4 — Ownership & Data Integrity.
 
 ## Incomplete / Deferred Tasks
 
 These are known follow-up implementation areas, not work authorized for version 1.2.5:
 
 - Complete Backend Foundation beyond the initial scaffold in PR #10.
-- Implement database-level constraints and safe unordered-pair uniqueness for Bonds.
-- Implement and verify Prisma migrations.
-- Establish and test the Prisma/PostgreSQL connection.
-- Implement backend ownership and same-user relationship enforcement.
-- Implement safe recursive Cluster deletion and prevent hierarchy cycles.
+- Configure the production Neon connection and apply the initial migration to that database after the connection is supplied and deployment is explicitly authorized.
+- Implement backend ownership and same-user relationship enforcement across Bonds, Cluster memberships, and parent-child Cluster links.
+- Complete multi-node Cluster cycle prevention and safe recursive deletion; self-parent rejection is already enforced by the database.
 - Implement persistence and application workflows for the approved domain model.
-- Add and validate migrations for the `CalibrationExamples` and `AIJobs` Prisma models; implement their application behavior and seed the 60 calibration examples only after the explicitly designated personal User account exists.
+- Implement the application behavior for `CalibrationExamples` and `AIJobs`, and seed the 60 calibration examples only after the explicitly designated personal User account exists.
 - Complete authentication, ADMIN bootstrap, and ADMIN-managed account workflows.
 
 These items must remain marked incomplete until implementation and verification are actually finished. They must not be represented as completed merely because their product rules are documented.
@@ -209,6 +213,21 @@ Record every released/committed version and every child version here. For each e
 - **Scope:** Backend Foundation, following the approved five-part plan recorded above.
 - **Initial priority:** 1.2.6.1 Prisma Client Integration, followed by 1.2.6.2 PostgreSQL Connection & Migration.
 - **Status:** Started. Planning and version transition are being recorded; implementation tasks remain incomplete until individually implemented and verified.
+
+### Version 1.2.6.1–1.2.6.3
+
+- **Date:** 2026-12-10
+- **PR:** [#15](https://github.com/struczentv-hash/lexigraph-beta/pull/15)
+- **Commits:** `3605373`, `600f77f`, `35b0216`, `2e20194`, `75a49b0`
+- **Changes:**
+  - Integrated Prisma 7 with the PostgreSQL driver adapter through a NestJS `PrismaService` and `PrismaModule`, including connect/disconnect lifecycle handling.
+  - Added the generated initial migration for all 12 approved tables and committed the dependency lockfile.
+  - Added database-safe unordered-pair uniqueness for WordformBonds and MeaningBonds.
+  - Added database checks for self-links, WordformBond levels/evidence, MeaningBond strength/type/antonym mode, directional metadata, Cluster self-parenting, CalibrationExample scores, and AIJob attempt counts.
+  - Added database verification for foreign keys, uniqueness, deletion cascades, and ChangeHistory retention, plus an API startup/health/lifecycle smoke test.
+- **Verification:** GitHub Actions run [#166](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/48464402033) passed on 2026-12-10, including `npm audit`, domain tests, frontend/backend type checks and builds, Prisma validation, migration application to ephemeral PostgreSQL 16, database constraint tests, and Prisma connection/API lifecycle verification.
+- **Boundary:** CI used a temporary database only. No production Neon database was provisioned or modified. Same-user ownership and recursive Cluster cycle/deletion safeguards remain in 1.2.6.4.
+- **Status:** Implemented and CI-verified; awaiting PR #15 merge.
 
 ### Pre-1.2.5 repository history
 
