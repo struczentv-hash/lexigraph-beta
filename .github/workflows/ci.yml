@@ -134,3 +134,28 @@ jobs:
           cat /tmp/lexigraph-ready-no-db.json
           echo
           cat /tmp/lexigraph-api-no-db.log
+
+      - name: Verify API starts while configured PostgreSQL is unreachable
+        run: |
+          DATABASE_URL=postgresql://ci:ci@127.0.0.1:1/lexigraph PORT=3002 node apps/api/dist/main.js > /tmp/lexigraph-api-unreachable-db.log 2>&1 &
+          API_PID=$!
+          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:3002/api/health; then
+              break
+            fi
+            if ! kill -0 "$API_PID" 2>/dev/null; then
+              cat /tmp/lexigraph-api-unreachable-db.log
+              exit 1
+            fi
+            sleep 1
+          done
+          STATUS=$(curl --silent --output /tmp/lexigraph-ready-unreachable-db.json --write-out '%{http_code}' http://127.0.0.1:3002/api/health/ready)
+          if [ "$STATUS" != "503" ]; then
+            cat /tmp/lexigraph-api-unreachable-db.log
+            echo "Expected readiness HTTP 503 while PostgreSQL is unreachable, received $STATUS"
+            exit 1
+          fi
+          cat /tmp/lexigraph-ready-unreachable-db.json
+          echo
+          cat /tmp/lexigraph-api-unreachable-db.log
