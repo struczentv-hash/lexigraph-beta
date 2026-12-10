@@ -53,7 +53,7 @@ The database and backend must enforce this boundary. Frontend filtering alone is
 - Roles: `ADMIN` and `USER`.
 - Exactly one `ADMIN` account may exist. The first and only `ADMIN` account is created through a controlled CLI bootstrap process.
 - After the first `ADMIN` exists, that account may create `USER` accounts only. No second `ADMIN` can be created or assigned; public self-registration is not included.
-- A PostgreSQL trigger enforces the single-ADMIN invariant independently of application code, including concurrent creation or role-promotion attempts.
+- A PostgreSQL trigger enforces the single-ADMIN invariant independently of application code, including concurrent creation or role-promotion attempts. After bootstrap, the sole ADMIN cannot be deleted or demoted; the database guard protects these operations as well.
 - Admin controls usernames; regular Users cannot change them.
 - Usernames are case-sensitive (`Admin` and `admin` are distinct accounts). Trim leading and trailing whitespace consistently before account creation and login; do not change letter casing.
 - Users can change their own passwords.
