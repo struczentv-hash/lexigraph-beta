@@ -22,10 +22,12 @@ The approved database integrity rules below have been implemented and verified i
 
 The following implementation work remains open:
 
-1. Complete application-service authorization and same-user validation for every future CRUD and workflow path. Database triggers provide a final integrity boundary for the relationships covered by migrations; they do not replace application authorization.
+1. Apply the reusable application authorization and ownership policy to every Domain API and workflow as those endpoints are implemented. Database triggers provide a final integrity boundary for the relationships covered by migrations; they do not replace application authorization.
 2. Implement persistence and application workflows for the approved domain model, including AIJobs and CalibrationExamples.
-3. Implement authentication, first-ADMIN bootstrap, and ADMIN-managed account workflows.
+3. Implement AIJobs, CalibrationExamples, and the approved Gemini processing workflow.
 4. Configure and verify production Neon secrets and deployment only when explicitly authorized; production migrations have not been applied.
+
+Authentication and the controlled first-ADMIN bootstrap are implemented. The Account Management API and reusable role/ownership authorization are being completed in PR #27; they must be treated as complete only after CI verification and merge.
 
 ## Technical architecture
 
