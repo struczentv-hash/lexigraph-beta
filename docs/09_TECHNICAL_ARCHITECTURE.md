@@ -60,7 +60,9 @@ The database and backend must enforce this boundary. Frontend filtering alone is
 - Store passwords using Argon2id password hashing, never plaintext.
 - Authentication uses short-lived JWT Access Tokens (approximately 15 minutes) and opaque Refresh Tokens.
 - Store only a SHA-256 hash of each Refresh Token in `AuthSession`; never store the raw token.
-- Support multiple active sessions per User, refresh-token rotation, and per-session logout/revocation.
+- Support at most 10 active sessions per User; when a new login exceeds the limit, revoke the oldest active session first.
+- Support refresh-token rotation and per-session logout/revocation. Detect reuse of a previously consumed refresh token and revoke the affected session.
+- Retain expired/revoked session records for 30 days, then remove them through scheduled cleanup; consumed refresh-token hashes are removed with their session.
 - Password reset revokes all sessions belonging to the affected User.
 - Do not hardcode a default ADMIN username/password; bootstrap credentials are entered through the controlled initial setup process.
 
@@ -178,4 +180,4 @@ The initial authentication API exposes:
 - `POST /api/auth/logout` — revokes the session associated with the supplied refresh token; repeated logout is safe.
 - `GET /api/auth/me` — returns the authenticated account and current role.
 
-Access tokens are HS256 JWTs with a 15-minute lifetime, issuer and audience checks, and a required `JWT_ACCESS_SECRET` of at least 32 bytes. The API checks that the referenced AuthSession remains active on each guarded request, so revocation takes effect immediately. Refresh sessions expire after 30 days and rotation keeps the original session expiry. Refresh-token digests are SHA-256 hashes; the opaque token itself is returned only to the client. Configure the secret in each environment's secret store; never commit a real value.
+Access tokens are HS256 JWTs with a 15-minute lifetime, issuer and audience checks, and a required `JWT_ACCESS_SECRET` of at least 32 bytes. The secret is validated during Nest module initialization so the API fails before accepting traffic when configuration is missing or too short. The API checks that the referenced AuthSession remains active on each guarded request, so revocation takes effect immediately; the Guard selects only the account ID, username, and role. Bearer scheme matching is case-insensitive. Refresh sessions expire after 30 days and rotation keeps the original session expiry. Refresh-token digests are SHA-256 hashes; the opaque token itself is returned only to the client. Hashes of consumed tokens are retained in `RefreshTokenUse` so replay can revoke the corresponding session. Expired/revoked session rows are cleaned daily after a 30-day retention period. Configure the secret in each environment's secret store; never commit a real value.

@@ -5,6 +5,7 @@ import {
 import {
   Injectable,
   InternalServerErrorException,
+  OnModuleInit,
   UnauthorizedException,
 } from "@nestjs/common";
 
@@ -20,7 +21,12 @@ export interface AccessTokenClaims {
 const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 
 @Injectable()
-export class AccessTokenService {
+export class AccessTokenService implements OnModuleInit {
+  onModuleInit(): void {
+    // Fail fast before the HTTP server starts accepting requests.
+    this.getSecret();
+  }
+
   sign(userId: string, sessionId: string): {
     token: string;
     expiresIn: number;
@@ -73,12 +79,7 @@ export class AccessTokenService {
     const expected = createHmac("sha256", secret)
       .update(`${headerPart}.${payloadPart}`)
       .digest();
-    let supplied: Buffer;
-    try {
-      supplied = Buffer.from(signaturePart, "base64url");
-    } catch {
-      throw new UnauthorizedException("Invalid access token.");
-    }
+    const supplied = Buffer.from(signaturePart, "base64url");
     if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
       throw new UnauthorizedException("Invalid access token.");
     }
