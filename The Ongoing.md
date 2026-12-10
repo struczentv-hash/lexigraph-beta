@@ -1,23 +1,23 @@
 # The Ongoing
 
 Documented by: The Grand Prophet  
-Updated at (Time+Date): 2026-12-10 09:21:00 +07:00 ; Vers: 1.2.5.5
+Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.5.6
 
 > This file is the persistent planning and change-history record for Lexigraph. Keep it in the repository; do not delete it after a commit. Update it for every new version while preserving all previous entries.
 
-## Current Commit — Version 1.2.5.5
+## Current Commit — Version 1.2.5.6
 
 **Parent version:** 1.2.5  
-**Scope restriction:** documentation only.  
-**Current child-version focus:** post-merge closeout and verification of the 1.2.5 documentation release.
+**Scope:** targeted domain/schema consistency hotfix.  
+**Current child-version focus:** align domain types, Prisma models, ownership documentation, calibration account assignment, and implementation checklists.
 
 - Verify PR #11 is merged into `main`.
 - Correct the stale PR status references for child versions 1.2.5.1–1.2.5.4.
 - Preserve the existing change history and document this closeout update.
 
-Version 1.2.5 may update Markdown guides and other documentation files only. It must not modify application source code, Prisma schema files, dependencies, lockfiles, CI workflows, or application configuration.
+Version 1.2.5 is documentation-only except for explicitly authorized, narrowly scoped hotfixes. This 1.2.5.6 hotfix is an approved exception limited to the minimum domain source and Prisma schema changes required to correct documented inconsistencies, alongside related documentation. It does not authorize migrations, persistence integration, or broader backend implementation.
 
-The work may be divided into child versions (for example, 1.2.5.1). Child versions remain part of 1.2.5 and must each be recorded separately in this document.
+PR #12 (the 1.2.5.5 post-merge documentation closeout) has been merged. The parent version 1.2.5 will receive its formal final transition/closure when work begins on 1.2.6, as previously directed. Child versions remain part of 1.2.5 and must each be recorded separately.
 
 ### Planned child versions
 
@@ -55,6 +55,19 @@ Likely documents: `01_CORE_DATA_MODEL.md`, `02_BOND_SYSTEM.md`, `03_WORDFORM_ENG
 
 Likely documents: `04_MEANING_ENGINE.md`, `05_SIMILARITY_CALIBRATION.md`, `07_AI_OPERATING_GUIDE.md`, and `10_DATABASE_SCHEMA.md`.
 
+#### 1.2.5.5 — Post-merge closeout
+
+**Status:** Merged via PR #12. This records the post-merge documentation closeout; formal parent-version transition remains deferred until the beginning of 1.2.6.
+
+#### 1.2.5.6 — Domain/schema consistency hotfix
+
+**Status:** In progress on `hotfix/1.2.5.6-domain-schema-sync`; PR #13 open for review.
+
+- Remove the unapproved `GENERALITY` directional dimension and correct the stale Antonym Filter comment.
+- Add the approved `CalibrationExample` and `AIJob` Prisma models.
+- Synchronize user ownership lists, calibration account assignment, and implementation checklists.
+- Do not create or apply migrations or implement persistence workflows in this hotfix.
+
 #### 1.2.5.4 — Synchronize account, deletion, and architecture documentation
 
 **Status:** Merged via PR #11
@@ -69,7 +82,7 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 ## Upcoming Commits
 
-- **1.2.6:** Not yet scoped. Determine its scope after reviewing the completed 1.2.5 documentation work and the remaining implementation priorities.
+- **1.2.6:** Approved plan — Backend Foundation. The planned order is 1.2.6.1 Prisma Client Integration, 1.2.6.2 PostgreSQL Connection & Migration, 1.2.6.3 Database Constraints, 1.2.6.4 Ownership & Data Integrity, and 1.2.6.5 Database Testing & Verification. Execution is deferred; 1.2.6.1 and 1.2.6.2 are the first priorities when work begins.
 - Do not assume that 1.2.6 is documentation-only; its scope must be explicitly planned before work begins.
 
 ## Incomplete / Deferred Tasks
@@ -83,7 +96,7 @@ These are known follow-up implementation areas, not work authorized for version 
 - Implement backend ownership and same-user relationship enforcement.
 - Implement safe recursive Cluster deletion and prevent hierarchy cycles.
 - Implement persistence and application workflows for the approved domain model.
-- Implement the separate `CalibrationExamples` and `AIJobs` tables and their application behavior.
+- Add and validate migrations for the `CalibrationExamples` and `AIJobs` Prisma models; implement their application behavior and seed the 60 calibration examples only after the explicitly designated personal User account exists.
 - Complete authentication, ADMIN bootstrap, and ADMIN-managed account workflows.
 
 These items must remain marked incomplete until implementation and verification are actually finished. They must not be represented as completed merely because their product rules are documented.
@@ -143,7 +156,20 @@ Record every released/committed version and every child version here. For each e
 - **Scope:** Post-merge documentation closeout.
 - **Changes:** Verified that PR #11 was merged into `main`; corrected the status of versions 1.2.5.1–1.2.5.4 from pending review to merged; recorded the merge commit SHA.
 - **Verification:** GitHub reports PR #11 as closed and merged. Merge commit: `e25693a1997ee8295f3d17f907ac4af7b7514fb9`.
-- **Status:** This closeout update is prepared on a follow-up branch and awaits its own PR merge.
+- **Status:** Merged into `main` via PR #12. The parent 1.2.5 transition remains deferred until the beginning of 1.2.6.
+
+### Version 1.2.5.6
+
+- **Date:** 2026-12-10
+- **Branch:** `hotfix/1.2.5.6-domain-schema-sync`
+- **Changes:**
+  - Removed the unapproved `GENERALITY` directional dimension and corrected the stale Antonym Filter comment in domain types.
+  - Added the `CalibrationExample` and `AIJob` Prisma models, bringing the Prisma schema to 12 models.
+  - Defined per-user calibration-example fields and an AI-job queue shape with per-user idempotency.
+  - Clarified that the 60 scored calibration examples belong to the personal User account explicitly designated by you, not automatically to the first ADMIN.
+  - Synchronized ownership lists and remaining implementation checks across docs/01, docs/05, docs/08, docs/09, and docs/10.
+- **PR:** [#13](https://github.com/struczentv-hash/lexigraph-beta/pull/13)
+- **Status:** Open for review; changes are not yet merged. Parent version 1.2.5 remains open pending its formal transition at the beginning of 1.2.6.
 
 ### Pre-1.2.5 repository history
 
@@ -163,7 +189,7 @@ The repository's available GitHub pull-request history identifies the following 
 
 1. Before starting work for a new version, update this file with the planned scope and child versions.
 2. Record the plan before making the other changes belonging to that version.
-3. Keep each child version's scope narrow and document-only when it belongs to 1.2.5.
+3. Keep each child version's scope narrow. Version 1.2.5 is documentation-only except for explicitly authorized, narrowly scoped hotfixes that identify and justify source/schema changes.
 4. Update a version's status only when its work has actually been completed and verified.
 5. After a commit, append its actual changes to Changed History; do not record planned work as completed.
 6. Keep unfinished work in Incomplete / Deferred Tasks until it is implemented and verified.

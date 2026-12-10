@@ -8,9 +8,9 @@ Use them to understand the user's holistic judgments. Do not overfit to individu
 
 ## 1.1 Storage and ownership
 
-The approved model stores calibration examples in a separate `CalibrationExamples` table. Each record is scoped to its owner through `userId`. Calibration examples are personal calibration evidence for that user's account; they are not global training data, shared calibration records, active MeaningBonds, or graph entities. The user's 60 scored examples across Rounds 1–4 belong to that user's calibration set.
+The approved model stores calibration examples in a separate `CalibrationExamples` table. Each record is scoped to its owner through `userId`. Calibration examples are personal calibration evidence for that user's account; they are not global training data, shared calibration records, active MeaningBonds, or graph entities. The user's 60 scored examples across Rounds 1–4 belong to that user's calibration set. For Lexigraph setup, these 60 examples must be loaded into the specific personal User account designated by you as the calibration account; they are not assigned automatically to the first ADMIN. The seed/import operation must receive that account's explicit `userId`. If the designated account has not yet been created, defer loading the examples until it exists.
 
-The exact physical field layout is an implementation detail that must preserve the approved per-user ownership and the example/score information. Do not invent cross-user sharing or treat these scores as universal linguistic truths.
+The concrete field layout is specified in [10 — Database Schema](10_DATABASE_SCHEMA.md). It must preserve per-user ownership and the example/score information. Do not invent cross-user sharing or treat these scores as universal linguistic truths.
 
 ## 2. Calibration principles observed
 
