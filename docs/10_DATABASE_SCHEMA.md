@@ -170,7 +170,7 @@ A new Cluster requires at least four suitable SenseNodes. This threshold applies
 | `createdAt` | Creation timestamp |
 | `updatedAt` | Last update timestamp |
 
-A SenseNode may belong to multiple Clusters; a Cluster may contain multiple SenseNodes. Unique constraint: `(clusterId, senseNodeId)`. The Cluster and SenseNode must belong to the same User.
+A SenseNode may belong to multiple Clusters; a Cluster may contain multiple SenseNodes. Unique constraint: `(clusterId, senseNodeId)`. The Cluster and SenseNode must belong to the same User; a PostgreSQL trigger enforces this for inserts and updates.
 
 ### 2.9 AIProposals
 
