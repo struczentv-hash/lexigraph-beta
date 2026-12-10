@@ -16,7 +16,7 @@ This document records the database decisions approved in the design discussion. 
 - Backend authorization is mandatory; frontend filtering alone is insufficient.
 - Every linked object must belong to the same User. A Bond, Cluster membership, or parent-child Cluster relationship must never cross user boundaries.
 
-Root/owner-scoped records carry `userId`: WordProfiles, Clusters, AIProposals, CalibrationExamples, AIJobs, and ChangeHistory. Dependent records inherit ownership through their parent/entity relationships and must be validated accordingly.
+Root/owner-scoped records carry `userId`: WordProfiles, Clusters, AIProposals, CalibrationExamples, AIJobs, and ChangeHistory. Dependent records inherit ownership through their parent/entity relationships and must be validated accordingly. The database prevents changing a root record's `userId` after creation; ownership transfer is not an approved operation. Moving a SenseNode between WordProfiles is permitted only when both profiles have the same owner.
 
 ## 2. Approved tables
 
