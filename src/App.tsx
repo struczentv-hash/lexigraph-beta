@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import PrototypeWorkspace from "./PrototypeWorkspace";
+import { getApiErrorMessage } from "./api-errors";
 
 type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string };
@@ -67,7 +68,7 @@ export default function App() {
       const data = await response.json() as { adminExists: boolean };
       setSetupStatus(data.adminExists);
     } catch (error) {
-      setSetupCheckError(error instanceof Error ? error.message : "Unable to check initial setup status.");
+      setSetupCheckError(getApiErrorMessage(error, "Unable to check initial setup status."));
     }
   }, []);
 
@@ -124,7 +125,7 @@ export default function App() {
       setSetupUsername("");
       setSetupSuccess("Your ADMIN account has been created. Sign in to continue.");
     } catch (error) {
-      setSetupError(error instanceof Error ? error.message : "Unable to create the initial ADMIN account.");
+      setSetupError(getApiErrorMessage(error, "Unable to create the initial ADMIN account."));
       void checkSetupStatus();
     } finally { setSetupBusy(false); }
   }
@@ -143,7 +144,7 @@ export default function App() {
       setAccount(me); setPage(me.role === "ADMIN" ? "overview" : "workspace"); setPassword("");
     } catch (error) {
       setTokens(null); setAccount(null);
-      setLoginError(error instanceof Error ? error.message : "Unable to sign in.");
+      setLoginError(getApiErrorMessage(error, "Unable to sign in."));
     } finally { setBusy(false); }
   }
 
