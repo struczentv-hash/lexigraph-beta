@@ -137,6 +137,8 @@ model WordformBond {
   updatedAt       DateTime     @updatedAt
   wordProfileA    WordProfile  @relation("WordformA", fields: [wordProfileAId], references: [id], onDelete: Cascade)
   wordProfileB    WordProfile  @relation("WordformB", fields: [wordProfileBId], references: [id], onDelete: Cascade)
+  @@index([wordProfileAId])
+  @@index([wordProfileBId])
 }
 
 model MeaningBond {
@@ -151,6 +153,8 @@ model MeaningBond {
   updatedAt             DateTime        @updatedAt
   senseNodeA            SenseNode       @relation("MeaningA", fields: [senseNodeAId], references: [id], onDelete: Cascade)
   senseNodeB            SenseNode       @relation("MeaningB", fields: [senseNodeBId], references: [id], onDelete: Cascade)
+  @@index([senseNodeAId])
+  @@index([senseNodeBId])
 }
 
 model Cluster {
@@ -166,6 +170,7 @@ model Cluster {
   children        Cluster[]           @relation("ClusterTree")
   memberships     ClusterMembership[]
   @@unique([id, userId])
+  @@index([parentClusterId])
 }
 
 model ClusterMembership {
@@ -177,6 +182,7 @@ model ClusterMembership {
   cluster     Cluster     @relation(fields: [clusterId], references: [id], onDelete: Cascade)
   senseNode   SenseNode   @relation(fields: [senseNodeId], references: [id], onDelete: Cascade)
   @@unique([clusterId, senseNodeId])
+  @@index([senseNodeId])
 }
 
 model AIProposal {
