@@ -108,15 +108,14 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 - Enforce same-user ownership for WordformBonds, MeaningBonds, and ClusterMemberships at the database boundary.
 - Prevent multi-node cycles in Cluster hierarchy, including concurrent hierarchy updates.
 - Preserve the approved recursive Cluster cascade behavior and ChangeHistory retention rules.
-- Add backend ownership/integrity validation helpers where the current API scaffold supports them; do not invent unauthenticated CRUD endpoints.
+- Add database protection for immutable ownership and same-user ChangeHistory-to-AIProposal references.
 
 #### 1.2.6.5 — Database Testing & Verification
 
 **Status:** Implemented, CI-verified, and merged via PR #16.
 
-- Expand ephemeral-PostgreSQL tests for cross-user rejection, cycle prevention, cascade behavior, and ChangeHistory retention.
+- Expand ephemeral-PostgreSQL tests for cross-user rejection, owner immutability, cross-user SenseNode moves, cycle prevention, recursive cascade behavior, and ChangeHistory retention.
 - Verify Prisma schema/migration drift and apply the complete migration sequence in CI.
-- Keep any unverified implementation items marked incomplete.
 
 ## Upcoming Commits
 
@@ -124,9 +123,9 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 ## Incomplete / Deferred Tasks
 
-These are known follow-up implementation areas, not work authorized for version 1.2.5:
+These are known follow-up implementation areas:
 
-- Configure the production Neon connection and apply the initial migration only after the connection is supplied and deployment is explicitly authorized.
+- Configure the production Neon connection and apply the initial migration only after the connection is supplied and deployment is explicitly authorized. Render's dashboard Health Check Path must be set to `/api/health/ready` after the runtime-readiness change is merged.
 - Implement persistence and application workflows for the approved domain model.
 - Implement the application behavior for `CalibrationExamples` and `AIJobs`, and seed the 60 calibration examples only after the explicitly designated personal User account exists.
 - Complete authentication, ADMIN bootstrap, and ADMIN-managed account workflows.
@@ -288,3 +287,13 @@ The repository's available GitHub pull-request history identifies the following 
 - **Planned scope:** Allow the API process to start in a degraded state when PostgreSQL is temporarily unavailable; add bounded exponential-backoff connection retries; expose a database-aware `/api/health/ready` endpoint while preserving `/api/health` as liveness; verify both endpoints in CI; document the Render health-check path.
 - **Boundary:** No Render dashboard changes, production Neon connection, migration, or deployment is performed in this branch.
 - **Status:** Plan recorded; implementation in progress.
+
+
+### Version 1.2.6.6 — Runtime Database Readiness & Resilience
+
+- **Date:** 2026-12-10
+- **Branch:** `feat/1.2.6.6-runtime-readiness`
+- **Changes in progress:** Allow the API process to start without a configured/reachable database; use bounded exponential-backoff startup probes; preserve `/api/health` as liveness; add `/api/health/ready` for database readiness; extend CI smoke checks for connected and no-database startup; document the Render health-check setting.
+- **Verification:** Pending CI for this branch.
+- **Boundary:** No Render dashboard configuration, production Neon connection, migration, or deployment is performed.
+- **Status:** In progress; do not mark complete until CI passes and the PR is merged.
