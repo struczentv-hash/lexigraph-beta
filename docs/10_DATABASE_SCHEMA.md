@@ -2,7 +2,7 @@
 
 **Status:** Product-level database decisions APPROVED  
 **Last updated:** 10 December 2026  
-**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents the 12 approved domain models plus the authentication `AuthSession` model, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. Production Neon connection/application remains separate and is not performed by CI. Runtime readiness work adds a non-blocking API startup retry policy, keeps liveness independent of PostgreSQL, and exposes `/api/health/ready` for database-aware readiness; see the deployment rules in `docs/09_TECHNICAL_ARCHITECTURE.md`.
+**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents the 12 approved domain models plus the authentication `AuthSession` and `RefreshTokenUse` models, for 14 models total, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. Production Neon connection/application remains separate and is not performed by CI. Runtime readiness work adds a non-blocking API startup retry policy, keeps liveness independent of PostgreSQL, and exposes `/api/health/ready` for database-aware readiness; see the deployment rules in `docs/09_TECHNICAL_ARCHITECTURE.md`.
 
 This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
 
@@ -20,7 +20,7 @@ Root/owner-scoped records carry `userId`: WordProfiles, Clusters, AIProposals, C
 
 ## 2. Approved tables
 
-The approved model contains 13 tables, including the authentication session table:
+The implemented Prisma schema contains 14 tables: 12 approved domain tables and two authentication tables:
 
 1. Users
 2. WordProfiles
@@ -35,6 +35,7 @@ The approved model contains 13 tables, including the authentication session tabl
 11. AIJobs
 12. ChangeHistory
 13. AuthSessions
+14. RefreshTokenUses
 
 ### 2.1 Users
 
@@ -56,6 +57,7 @@ Account rules:
 - Password length is 8–128 characters. Spaces are allowed; no mandatory character-composition rules are imposed.
 - Passwords are stored using Argon2id password hashing, never plaintext.
 - Do not hardcode a default ADMIN username/password; bootstrap credentials are supplied during the controlled initial setup.
+- After bootstrap, the sole ADMIN cannot be deleted or demoted. The database trigger rejects either operation when it would leave the system without an ADMIN.
 - Admin has access to all users' data; regular Users have access only to their own data.
 
 ### 2.2 WordProfiles
@@ -266,6 +268,8 @@ ChangeHistory currently provides traceability; Undo/Rollback is not included in 
 | CalibrationExamples | `userId` | Users |
 | AIJobs | `userId` | Users |
 | ChangeHistory | `userId` | Users |
+| AuthSessions | `userId` | Users |
+| RefreshTokenUses | `sessionId` | AuthSessions |
 | ChangeHistory | `aiProposalId` | AIProposals (optional) |
 
 All relationships must preserve same-user ownership. A normal foreign key proves that a referenced row exists; it does not, by itself, prove that both endpoints have the same `userId`. Backend validation and appropriate database-level constraints must enforce this invariant.
@@ -279,6 +283,7 @@ All relationships must preserve same-user ownership. A normal foreign key proves
 | SenseNode | Delete its SenseExamples, related MeaningBonds, and ClusterMemberships |
 | Cluster | Delete its ClusterMemberships and descendant Clusters |
 | AIProposal | Do not delete related ChangeHistory |
+| AuthSession | Delete its consumed RefreshTokenUses |
 | MeaningBond | Delete only that Bond |
 | WordformBond | Delete only that Bond |
 
@@ -297,6 +302,8 @@ ChangeHistory must be retained when a referenced entity is deleted. Deleting the
 | Clusters | Names may repeat |
 | CalibrationExamples | No additional uniqueness rule approved |
 | AIJobs | `(userId, idempotencyKey)` |
+| AuthSessions | `refreshTokenHash` |
+| RefreshTokenUses | `tokenHash` |
 
 The unordered-pair rules must be enforced safely in the database/application so concurrent requests cannot create reversed duplicates.
 
@@ -327,3 +334,16 @@ Authentication sessions support the approved JWT Access Token + Refresh Token de
 | `createdAt` | Session creation timestamp |
 
 Multiple sessions per User are supported. Refresh tokens are rotated; only the current token digest is stored. Logout revokes the corresponding session. Password reset revokes all sessions belonging to the affected User. Access tokens have a short lifetime (approximately 15 minutes) and are tied to an active session.
+
+### 2.14 RefreshTokenUses
+
+RefreshTokenUses stores the SHA-256 hashes of refresh tokens that have already been consumed during rotation. It allows the authentication service to detect reuse of an old token and revoke the affected session.
+
+| Field | Meaning / rule |
+|---|---|
+| `id` | UUID primary key |
+| `sessionId` | Owning AuthSession; FK to AuthSessions |
+| `tokenHash` | Unique SHA-256 digest of a consumed refresh token; never store the raw token |
+| `usedAt` | Timestamp when the token was consumed |
+
+Each consumed-token record belongs to exactly one AuthSession. Deleting the session cascades to its RefreshTokenUses. The records are retained only as long as the parent session is retained; expired/revoked sessions and their consumed-token hashes are cleaned up after the approved 30-day retention period. A reused consumed token causes the associated session to be revoked.
