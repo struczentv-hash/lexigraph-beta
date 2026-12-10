@@ -8,12 +8,14 @@ import { AuthorizationService } from "./authorization.service.js";
 import { RolesGuard } from "./roles.guard.js";
 import { PasswordHasher } from "./password-hasher.service.js";
 import { SessionMaintenanceService } from "./session-maintenance.service.js";
+import { AdminBootstrapService } from "./admin-bootstrap.service.js";
 
 @Module({
   imports: [PrismaModule],
   controllers: [AuthController],
   providers: [
     AccessTokenService,
+    AdminBootstrapService,
     AuthGuard,
     AuthService,
     AuthorizationService,
