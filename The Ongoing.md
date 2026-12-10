@@ -225,7 +225,7 @@ Record every released/committed version and every child version here. For each e
   - Added database-safe unordered-pair uniqueness for WordformBonds and MeaningBonds.
   - Added database checks for self-links, WordformBond levels/evidence, MeaningBond strength/type/antonym mode, directional metadata, Cluster self-parenting, CalibrationExample scores, and AIJob attempt counts.
   - Added database verification for foreign keys, uniqueness, deletion cascades, and ChangeHistory retention, plus an API startup/health/lifecycle smoke test.
-- **Verification:** GitHub Actions run [#166](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/48464402033) passed on 2026-12-10, including `npm audit`, domain tests, frontend/backend type checks and builds, Prisma validation, migration application to ephemeral PostgreSQL 16, database constraint tests, and Prisma connection/API lifecycle verification.
+- **Verification:** GitHub Actions run [#167](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/48464402033) passed on 2026-12-10, including `npm audit`, domain tests, frontend/backend type checks and builds, Prisma validation, migration application to ephemeral PostgreSQL 16, database constraint tests, and Prisma connection/API lifecycle verification.
 - **Boundary:** CI used a temporary database only. No production Neon database was provisioned or modified. Same-user ownership and recursive Cluster cycle/deletion safeguards remain in 1.2.6.4.
 - **Status:** Implemented and CI-verified; awaiting PR #15 merge.
 
