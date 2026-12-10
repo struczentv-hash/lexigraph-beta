@@ -119,7 +119,7 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 ### Planned child version — 1.2.7.5
 
-**Status:** In progress; implementation is in PR #27 and awaiting CI verification and merge.
+**Status:** In progress; implementation is in PR #27. CI run #292 passed for implementation commit `cd64b83364718a9f9b58e80be3ebadd186a79b6c`; a later commit only synchronizes documentation. Awaiting merge.
 
 **Scope:** Complete the two remaining Phase 1 workstreams without changing the approved account model, role model, authentication architecture, or single-ADMIN invariant.
 
@@ -156,7 +156,7 @@ These are known follow-up implementation areas:
 - Configure Neon pooled/direct connection secrets in Render and apply the initial production migration only after configuration is verified and deployment is explicitly authorized. Render's dashboard Health Check Path must be set to `/api/health/ready`.
 - Implement persistence and application workflows for the approved domain model.
 - Implement the application behavior for `CalibrationExamples` and `AIJobs`, and seed the 60 calibration examples only after the explicitly designated personal User account exists.
-- Complete and merge PR #27 for ADMIN-managed account workflows and reusable backend role/ownership authorization; apply ownership checks to each future Domain API during Phase 2.
+- Merge PR #27 for ADMIN-managed account workflows and reusable backend role/ownership authorization (CI run #292 passed for the implementation commit); apply ownership checks to each future Domain API during Phase 2.
 
 
 These items must remain marked incomplete until implementation and verification are actually finished. They must not be represented as completed merely because their product rules are documented.

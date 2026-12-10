@@ -27,7 +27,7 @@ The following implementation work remains open:
 3. Implement AIJobs, CalibrationExamples, and the approved Gemini processing workflow.
 4. Configure and verify production Neon secrets and deployment only when explicitly authorized; production migrations have not been applied.
 
-Authentication and the controlled first-ADMIN bootstrap are implemented. The Account Management API and reusable role/ownership authorization are being completed in PR #27; they must be treated as complete only after CI verification and merge.
+Authentication and the controlled first-ADMIN bootstrap are implemented. The Account Management API and reusable role/ownership authorization are implemented in PR #27 (CI run #292 passed for the implementation commit); the PR must still be merged before Phase 1 is marked complete.
 
 ## Technical architecture
 
