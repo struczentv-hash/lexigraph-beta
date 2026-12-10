@@ -242,7 +242,7 @@ A queued AIJob is not an AIProposal with status `PENDING`; the two records repre
 | `aiProposalId` | Optional reference to related AIProposal |
 | `createdAt` | Change timestamp |
 
-ChangeHistory records changes made by AI and by users. History must remain available when the referenced WordProfile, SenseNode, Cluster, or AIProposal is deleted. The implementation must not use cascading deletion that removes history. The `aiProposalId` reference is nullable and must use `ON DELETE SET NULL`; `beforeData` and `afterData` retain the historical snapshots.
+ChangeHistory records changes made by AI and by users. History must remain available when the referenced WordProfile, SenseNode, Cluster, or AIProposal is deleted. The implementation must not use cascading deletion that removes history. The `aiProposalId` reference is nullable and must use `ON DELETE SET NULL`; `beforeData` and `afterData` retain the historical snapshots. A database trigger requires a referenced AIProposal to have the same `userId` as its ChangeHistory record. Deleting the owning User still deletes that User's entire history.
 
 ChangeHistory currently provides traceability; Undo/Rollback is not included in the approved scope.
 
