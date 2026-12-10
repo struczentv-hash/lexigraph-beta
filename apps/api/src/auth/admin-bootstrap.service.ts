@@ -22,6 +22,14 @@ export class AdminBootstrapService {
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
+  async getSetupStatus(): Promise<{ adminExists: boolean }> {
+    const admin = await this.prisma.user.findFirst({
+      where: { role: "ADMIN" },
+      select: { id: true },
+    });
+    return { adminExists: Boolean(admin) };
+  }
+
   async createInitialAdmin(
     username: string,
     password: string,
