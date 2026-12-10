@@ -9,7 +9,7 @@ Updated at (Time+Date): 2026-12-10 ; Vers: 1.2.6
 
 **Parent version:** 1.2.6  
 **Scope:** Backend Foundation implementation.  
-**Current child-version focus:** 1.2.6.1–1.2.6.3 are merged via PR #15. Work now proceeds on 1.2.6.4 — Ownership & Data Integrity — followed by 1.2.6.5 — Database Testing & Verification.
+**Current child-version focus:** 1.2.6.1–1.2.6.5 are implemented, CI-verified, and merged via PRs #15 and #16. Work now proceeds on 1.2.6.6 — Runtime Database Readiness & Resilience.
 
 **Version 1.2.5 status: CLOSED.** All child versions are complete and merged: PR #11 (1.2.5.1–1.2.5.4), PR #12 (1.2.5.5), and PR #13 (1.2.5.6). The final child hotfix was merged into `main` on 2026-12-10 with merge commit `de3a7e4b56eb53b9b03c289b4095224bdf3f039b`. The documentation-only rule for 1.2.5 and its explicitly approved 1.2.5.6 hotfix exception are preserved in the historical record.
 
@@ -103,7 +103,7 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 #### 1.2.6.4 — Ownership & Data Integrity
 
-**Status:** In progress on branch `feat/1.2.6.4-1.2.6.5-ownership-integrity`.
+**Status:** Implemented, CI-verified, and merged via PR #16.
 
 - Enforce same-user ownership for WordformBonds, MeaningBonds, and ClusterMemberships at the database boundary.
 - Prevent multi-node cycles in Cluster hierarchy, including concurrent hierarchy updates.
@@ -112,7 +112,7 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 #### 1.2.6.5 — Database Testing & Verification
 
-**Status:** Planned in the same focused implementation branch after 1.2.6.4.
+**Status:** Implemented, CI-verified, and merged via PR #16.
 
 - Expand ephemeral-PostgreSQL tests for cross-user rejection, cycle prevention, cascade behavior, and ChangeHistory retention.
 - Verify Prisma schema/migration drift and apply the complete migration sequence in CI.
@@ -120,16 +120,16 @@ Likely documents: `00_PROJECT_OVERVIEW.md`, `07_AI_OPERATING_GUIDE.md`, `08_OPEN
 
 ## Upcoming Commits
 
-- **1.2.6:** Current version — Backend Foundation. PR #15 merged 1.2.6.1–1.2.6.3. Current work: 1.2.6.4 — Ownership & Data Integrity, followed by 1.2.6.5 — Database Testing & Verification.
+- **1.2.6:** Current version — Backend Foundation. PR #15 merged 1.2.6.1–1.2.6.3; PR #16 merged 1.2.6.4–1.2.6.5. Current work: 1.2.6.6 — Runtime Database Readiness & Resilience.
 
 ## Incomplete / Deferred Tasks
 
 These are known follow-up implementation areas, not work authorized for version 1.2.5:
 
-- Complete Backend Foundation beyond the initial scaffold in PR #10.
-- Configure the production Neon connection and apply the initial migration to that database after the connection is supplied and deployment is explicitly authorized.
-- Complete backend ownership and same-user relationship enforcement across Bonds and Cluster memberships.
-- Complete multi-node Cluster cycle prevention and verify safe recursive deletion; self-parent rejection and same-user parent references are already enforced by the database.
+- Configure the production Neon connection and apply the initial migration only after the connection is supplied and deployment is explicitly authorized.
+- Implement persistence and application workflows for the approved domain model.
+- Implement the application behavior for `CalibrationExamples` and `AIJobs`, and seed the 60 calibration examples only after the explicitly designated personal User account exists.
+- Complete authentication, ADMIN bootstrap, and ADMIN-managed account workflows.
 - Implement persistence and application workflows for the approved domain model.
 - Implement the application behavior for `CalibrationExamples` and `AIJobs`, and seed the 60 calibration examples only after the explicitly designated personal User account exists.
 - Complete authentication, ADMIN bootstrap, and ADMIN-managed account workflows.
@@ -268,4 +268,23 @@ The repository's available GitHub pull-request history identifies the following 
 - **Starting point:** PR #15 merged into `main` at `d650c239d6c5d94c29cabd1115e98a971b6b3211`.
 - **Planned scope:** Enforce same-user ownership for Bonds and Cluster memberships; prevent multi-node Cluster cycles; verify cascading deletion and ChangeHistory retention; expand PostgreSQL integration checks and CI verification.
 - **Boundary:** No production database provisioning, migration, or deployment is included.
+- **Status:** Plan recorded; implementation in progress.
+
+
+### Version 1.2.6.4–1.2.6.5 — Ownership, integrity, and verification
+
+- **Date:** 2026-12-10
+- **PR:** [#16](https://github.com/struczentv-hash/lexigraph-beta/pull/16)
+- **Merge commit:** `79d2d0585e979a39c118c1e536f2301f4b48d24b`
+- **Changes:** Added PostgreSQL ownership guards for WordformBonds, MeaningBonds, ClusterMemberships, owner immutability, SenseNode moves, and ChangeHistory-to-AIProposal ownership. Added multi-level Cluster cycle prevention and expanded ephemeral-PostgreSQL tests for cross-user links, recursive deletion, and history retention.
+- **Verification:** Final GitHub Actions run [#204](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/48468475456) passed.
+- **Boundary:** CI used ephemeral PostgreSQL only. No production Neon database was modified and no Render deployment was performed.
+- **Status:** Implemented, CI-verified, and merged into `main` via PR #16.
+
+### Version 1.2.6.6 — Runtime Database Readiness & Resilience
+
+- **Date:** 2026-12-10
+- **Branch:** `feat/1.2.6.6-runtime-readiness`
+- **Planned scope:** Allow the API process to start in a degraded state when PostgreSQL is temporarily unavailable; add bounded exponential-backoff connection retries; expose a database-aware `/api/health/ready` endpoint while preserving `/api/health` as liveness; verify both endpoints in CI; document the Render health-check path.
+- **Boundary:** No Render dashboard changes, production Neon connection, migration, or deployment is performed in this branch.
 - **Status:** Plan recorded; implementation in progress.
