@@ -60,8 +60,8 @@ export interface SameWordConnection {
 export type MeaningBondType = "SIMILARITY" | "ANTONYM";
 export type AntonymMode = "GRADABLE" | "COMPLEMENTARY" | "CONVERSE";
 export type DirectionalDimension =
-  | "INTENSITY" | "SPECIFICITY" | "GENERALITY"
-  | "FORMALITY" | "CONNOTATION" | "CONTEXTUAL_SCOPE";
+  | "INTENSITY" | "SPECIFICITY" | "FORMALITY"
+  | "CONNOTATION" | "CONTEXTUAL_SCOPE";
 export type DirectionalRelation = "A_LESS_THAN_B" | "A_GREATER_THAN_B" | "A_EQUAL_TO_B";
 
 export interface DirectionalAttribute {
@@ -75,7 +75,7 @@ export interface MeaningBond {
   senseNodeBId: EntityId;
   type: MeaningBondType;
   strength: number;
-  /** Required for ANTONYM; NULL for SIMILARITY. UI displays only "Anto". */
+  /** Required for ANTONYM; NULL for SIMILARITY. The UI control is labelled "Antonym Filter". */
   antonymMode: AntonymMode | null;
   directionalAttributes?: DirectionalAttribute[];
   createdAt: string;

@@ -2,7 +2,7 @@
 
 **Status:** Product-level database decisions APPROVED  
 **Last updated:** 10 December 2026  
-**Implementation status:** Initial Prisma schema scaffold added under `apps/api/prisma/schema.prisma`; Prisma schema validation passes in CI. Database-level constraints/migrations and persistence integration remain pending.
+**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` now represents all 12 approved models, including `CalibrationExample` and `AIJob`. This is a schema definition only: database migrations, database-level constraints, and persistence integration remain pending verification/implementation.
 
 This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
 
@@ -189,25 +189,43 @@ AI proposals are validated by the backend. Valid changes are automatically activ
 
 ### 2.10 CalibrationExamples
 
-CalibrationExamples stores user-specific calibration evidence used to estimate Similarity Strength.
+CalibrationExamples stores user-specific calibration evidence used to estimate Similarity Strength. Each record is owned by one User through `userId`; the examples are private calibration evidence, separate from active MeaningBonds, and are not graph entities.
 
-Approved rules:
-- Each record is owned by one User through `userId`.
-- Calibration data is private to that User and must not be shared across users or treated as global calibration truth.
-- The user's scored calibration examples are separate from active MeaningBonds and are not graph entities.
-- Exact physical field names and representation of the example pair, score, and any notes remain implementation details; preserve the approved ownership and calibration semantics.
+| Field | Meaning / rule |
+|---|---|
+| `id` | Primary key |
+| `userId` | Owner; FK to Users |
+| `leftItem` | First lexical item/sense description in the calibration pair |
+| `rightItem` | Second lexical item/sense description in the calibration pair |
+| `score` | User-assigned Similarity Strength reference score, from 0 to 100 |
+| `round` | Optional source round (Rounds 1–4 for the existing calibration set) |
+| `notes` | Optional context or rationale |
+| `createdAt` | Creation timestamp |
+| `updatedAt` | Update timestamp |
+
+These records must never be shared across users or treated as global calibration truth. The 60 existing scored examples are loaded only into the personal User account explicitly designated by you as the calibration account; they are not assigned automatically to the first ADMIN. The seed/import operation must receive that account's explicit `userId`.
 
 ### 2.11 AIJobs
 
-AIJobs stores queued AI work and is separate from AIProposals.
+AIJobs stores queued AI work and is separate from AIProposals. Each job belongs to one User through `userId`.
 
-Approved rules:
-- Each job is scoped to one User through `userId`.
-- The job record tracks its work/status, retry information, and idempotency so retries or quota recovery do not duplicate completed processing.
-- A queued AIJob is not an AIProposal with status `PENDING`; the two records represent different lifecycle stages.
-- If free AI quota is exhausted or a free provider is temporarily unavailable, keep affected jobs queued/pending and resume when free capacity returns.
-- Never trigger paid fallback or paid usage without explicit prior approval.
-- Exact field names, status enum, retry policy, and idempotency-key scope remain implementation details and must not alter these approved behaviors.
+| Field | Meaning / rule |
+|---|---|
+| `id` | Primary key |
+| `userId` | Owner; FK to Users |
+| `jobType` | Type of AI work to perform |
+| `payload` | Input data for the job, stored as JSON |
+| `status` | `PENDING`, `PROCESSING`, `COMPLETED`, or `FAILED` |
+| `attemptCount` | Number of processing attempts so far |
+| `availableAt` | Earliest time the job may be attempted or retried |
+| `startedAt` | Nullable time the current processing attempt began |
+| `completedAt` | Nullable completion time |
+| `lastError` | Nullable details of the most recent failure |
+| `idempotencyKey` | Per-user key used to prevent duplicate job creation/processing |
+| `createdAt` | Creation timestamp |
+| `updatedAt` | Update timestamp |
+
+A queued AIJob is not an AIProposal with status `PENDING`; the two records represent different lifecycle stages. The pair `(userId, idempotencyKey)` is unique. If free AI quota is exhausted or a free provider is temporarily unavailable, keep affected jobs `PENDING` and resume when free capacity returns; do not mark quota exhaustion as a paid-fallback opportunity. Retry scheduling uses `availableAt` and `attemptCount`; retry limits/backoff remain runtime policy and must not alter the approved queue behavior. Never trigger paid fallback or paid usage without explicit prior approval.
 
 ### 2.12 ChangeHistory
 
@@ -276,20 +294,19 @@ ChangeHistory must be retained when a referenced entity is deleted. Deleting the
 | ClusterMemberships | `(clusterId, senseNodeId)` |
 | SenseExamples | No content-based uniqueness |
 | Clusters | Names may repeat |
-| CalibrationExamples | No additional uniqueness rule approved yet |
-| AIJobs | Idempotency must prevent duplicate processing; exact database uniqueness rule remains to be finalized |
+| CalibrationExamples | No additional uniqueness rule approved |
+| AIJobs | `(userId, idempotencyKey)` |
 
 The unordered-pair rules must be enforced safely in the database/application so concurrent requests cannot create reversed duplicates.
 
 ## 6. Remaining implementation checks
 
-These do not reopen approved product decisions:
-1. Verify the complete SenseNodes field list against the authoritative domain specification.
-2. Select exact Prisma/PostgreSQL representations for JSON fields and directional metadata.
-3. Implement unordered-pair uniqueness for Bonds.
-4. Enforce same-user ownership across relationships.
-5. Choose a ChangeHistory reference/snapshot strategy that survives entity and proposal deletion.
-6. Implement recursive Cluster deletion safely and prevent hierarchy cycles.
-7. Keep the domain scaffold types/invariants synchronized with these approved decisions before database integration.
-8. Finalize the concrete CalibrationExamples field layout while preserving per-user isolation.
-9. Finalize AIJobs field names, status lifecycle, retry policy, and idempotency-key scope without changing the approved queue behavior.
+These are engineering tasks, not unresolved product decisions:
+1. Select and verify exact Prisma/PostgreSQL representations and indexes for JSON fields, directional metadata, snapshots, and validation errors.
+2. Implement database-safe unordered-pair uniqueness for WordformBonds and MeaningBonds.
+3. Enforce same-user ownership across relationships at the database/backend boundary.
+4. Implement and test ChangeHistory retention and nullable AIProposal reference behavior.
+5. Implement safe recursive Cluster deletion and prevent hierarchy cycles.
+6. Audit remaining domain scaffold types/invariants against the approved rules and add tests for any uncovered behavior.
+
+The complete SenseNodes field list is already approved in [01 — Core Data Model](01_CORE_DATA_MODEL.md); it is not an open implementation check. The concrete CalibrationExamples and AIJobs model fields are now defined above. Database migrations and application-level persistence/processing remain separate follow-up work.

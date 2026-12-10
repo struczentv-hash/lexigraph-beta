@@ -12,13 +12,14 @@ This file records unresolved design or implementation details. Do not silently i
 
 ## Database implementation details
 
-The product-level database decisions are approved and summarized in [10 — Database Schema](10_DATABASE_SCHEMA.md). The following engineering details remain to be settled during Prisma implementation without changing approved product behavior:
+The product-level database decisions and the current Prisma model shape are documented in [10 — Database Schema](10_DATABASE_SCHEMA.md). The following engineering work remains open; none of these items reopens an approved product decision:
 
-1. Choose concrete PostgreSQL/Prisma types and indexes for JSON payloads, snapshots, directional attributes, and validation errors.
+1. Choose and verify concrete PostgreSQL/Prisma types and indexes for JSON payloads, snapshots, directional attributes, and validation errors.
 2. Implement unordered-pair uniqueness for Bonds safely under concurrent requests.
 3. Enforce same-user ownership across all foreign-key relationships, using database constraints and backend validation as appropriate.
 4. Implement the approved ChangeHistory retention behavior: preserve history when individual entities or AIProposals are deleted, use the approved nullable AIProposal reference behavior, and delete all history only when its owning User is deleted.
 5. Implement safe recursive Cluster deletion and prevent hierarchy cycles.
+6. Audit the remaining domain scaffold types and invariants against the approved domain rules, and add tests for any uncovered rules before database integration.
 
 ## Technical architecture
 

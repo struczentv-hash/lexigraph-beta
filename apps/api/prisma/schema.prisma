@@ -42,6 +42,12 @@ enum ProposalStatus {
   ACTIVATED
   REJECTED
 }
+enum AIJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
 enum ChangeEntityType {
   WORD_PROFILE
   SENSE_NODE
@@ -70,8 +76,10 @@ model User {
   updatedAt     DateTime       @updatedAt
   wordProfiles  WordProfile[]
   clusters      Cluster[]
-  proposals     AIProposal[]
-  changeHistory ChangeHistory[]
+  proposals          AIProposal[]
+  calibrationExamples CalibrationExample[]
+  aiJobs              AIJob[]
+  changeHistory       ChangeHistory[]
 }
 
 model WordProfile {
@@ -182,6 +190,40 @@ model AIProposal {
   updatedAt        DateTime       @updatedAt
   user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   changeHistory    ChangeHistory[]
+}
+
+model CalibrationExample {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  leftItem  String   @db.Text
+  rightItem String   @db.Text
+  score     Int
+  round     Int?
+  notes     String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, round])
+}
+
+model AIJob {
+  id             String      @id @default(uuid()) @db.Uuid
+  userId         String      @db.Uuid
+  jobType        String
+  payload        Json
+  status         AIJobStatus @default(PENDING)
+  attemptCount   Int         @default(0)
+  availableAt    DateTime    @default(now())
+  startedAt      DateTime?
+  completedAt    DateTime?
+  lastError      String?     @db.Text
+  idempotencyKey String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, idempotencyKey])
+  @@index([status, availableAt])
+  @@index([userId, createdAt])
 }
 
 model ChangeHistory {

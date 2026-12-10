@@ -40,7 +40,7 @@ Lexigraph supports multiple accounts, initially for a small group. Each regular 
 
 - There is no Workspaces table.
 - Data ownership is managed directly through `userId`.
-- Root records such as WordProfiles, Clusters, AIProposals, and ChangeHistory carry `userId`.
+- Root/owner-scoped records such as WordProfiles, Clusters, AIProposals, CalibrationExamples, AIJobs, and ChangeHistory carry `userId`.
 - Dependent records inherit ownership through their parent/entity relationships.
 - Backend authorization must verify the authenticated user's ownership for every operation.
 - Admin can access all users' data; regular Users can access only their own data.

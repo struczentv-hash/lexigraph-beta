@@ -82,7 +82,7 @@ It must not be treated as a Meaning Bond or included in Similarity/Antonym scori
 
 Personal data is owned directly by `userId`; there is no Workspace entity.
 
-Root records such as WordProfiles, Clusters, AIProposals, and ChangeHistory carry `userId`. Dependent records inherit ownership through their parent/entity relationships. The backend must verify that every linked object belongs to the same User.
+Root/owner-scoped records such as WordProfiles, Clusters, AIProposals, CalibrationExamples, AIJobs, and ChangeHistory carry `userId`. Dependent records inherit ownership through their parent/entity relationships. The backend must verify that every linked object belongs to the same User.
 
 ## 6. Data integrity and history
 
