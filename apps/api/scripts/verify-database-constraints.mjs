@@ -31,11 +31,11 @@ async function expectSqlState(expectedCode, operation, label) {
   }
 }
 
-async function insertUser(userId, username) {
+async function insertUser(userId, username, role = "USER") {
   await client.query(
     `INSERT INTO "User" ("id", "username", "passwordHash", "role", "createdAt", "updatedAt")
-     VALUES ($1, $2, 'test-only-hash', 'USER', $3, $3)`,
-    [userId, username, now],
+     VALUES ($1, $2, 'test-only-hash', $4, $3, $3)`,
+    [userId, username, now, role],
   );
 }
 
@@ -68,6 +68,7 @@ await client.query("BEGIN");
 
 try {
   const userId = id();
+  const otherUserId = id();
   const profileA = id();
   const profileB = id();
   const profileC = id();
@@ -76,6 +77,18 @@ try {
   const senseC = id();
 
   await insertUser(userId, `constraint-test-${userId}`);
+  await insertUser(otherUserId, `ownership-test-${otherUserId}`);
+  const adminId = id();
+  await insertUser(adminId, `single-admin-test-${adminId}`, "ADMIN");
+  await expectSqlState("23505", () =>
+    insertUser(id(), `second-admin-test-${id()}`, "ADMIN"),
+    "second ADMIN account",
+  );
+  await expectSqlState("23505", () =>
+    client.query('UPDATE "User" SET "role" = \'ADMIN\' WHERE "id" = $1', [userId]),
+    "promotion to a second ADMIN",
+  );
+
   await insertProfile(profileA, userId, "alpha");
   await insertProfile(profileB, userId, "beta");
   await insertProfile(profileC, userId, "gamma");
@@ -83,10 +96,8 @@ try {
   await insertSense(senseB, profileB);
   await insertSense(senseC, profileC);
 
-  const otherUserId = id();
   const otherProfile = id();
   const otherSense = id();
-  await insertUser(otherUserId, `ownership-test-${otherUserId}`);
   await insertProfile(otherProfile, otherUserId, "other-user-word");
   await insertSense(otherSense, otherProfile);
 
@@ -369,7 +380,7 @@ try {
     throw new Error("User deletion did not cascade to owned ChangeHistory.");
   }
 
-  console.log("Database constraints, same-user ownership, acyclic Cluster hierarchy, recursive cascades, and ChangeHistory retention verified.");
+  console.log("Database constraints, single-ADMIN enforcement, same-user ownership, acyclic Cluster hierarchy, recursive cascades, and ChangeHistory retention verified.");
 } finally {
   await client.query("ROLLBACK");
   await client.end();

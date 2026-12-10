@@ -29,7 +29,11 @@ export class AuthController {
   @Post("login")
   @HttpCode(200)
   login(@Body() body: Record<string, unknown>) {
-    const username = requiredString(body?.username, "username", 128);
+    const username = requiredString(
+      typeof body?.username === "string" ? body.username.trim() : body?.username,
+      "username",
+      128,
+    );
     const password = requiredString(body?.password, "password", 128);
     return this.auth.login(username, password);
   }

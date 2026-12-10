@@ -1,0 +1,91 @@
+import { ConflictException } from "@nestjs/common";
+import { describe, expect, it, vi } from "vitest";
+import { PrismaService } from "../prisma/prisma.service.js";
+import { PasswordHasher } from "./password-hasher.service.js";
+import { AdminBootstrapService } from "./admin-bootstrap.service.js";
+
+function createHarness(existingAdmin: { id: string } | null = null) {
+  const tx = {
+    $queryRaw: vi.fn(),
+    user: {
+      findFirst: vi.fn().mockResolvedValue(existingAdmin),
+      create: vi.fn().mockResolvedValue({
+        id: "admin-id",
+        username: "root",
+        role: "ADMIN",
+        createdAt: new Date("2026-12-10T00:00:00.000Z"),
+      }),
+    },
+  };
+  const prisma = {
+    $transaction: vi.fn(async (operation: (client: typeof tx) => unknown) =>
+      operation(tx),
+    ),
+  } as unknown as PrismaService;
+  const passwordHasher = {
+    hash: vi.fn().mockResolvedValue("$argon2id$test-hash"),
+  } as unknown as PasswordHasher;
+
+  return {
+    service: new AdminBootstrapService(prisma, passwordHasher),
+    tx,
+    passwordHasher,
+  };
+}
+
+describe("AdminBootstrapService", () => {
+  it("creates the first ADMIN with an Argon2id hash inside a serialized transaction", async () => {
+    const { service, tx, passwordHasher } = createHarness();
+
+    await expect(
+      service.createInitialAdmin(" root ", "a secure password"),
+    ).resolves.toMatchObject({
+      id: "admin-id",
+      username: "root",
+      role: "ADMIN",
+    });
+
+    expect(passwordHasher.hash).toHaveBeenCalledWith("a secure password");
+    expect(tx.$queryRaw).toHaveBeenCalledOnce();
+    expect(tx.user.findFirst).toHaveBeenCalledWith({
+      where: { role: "ADMIN" },
+      select: { id: true },
+    });
+    expect(tx.user.create).toHaveBeenCalledWith({
+      data: {
+        username: "root",
+        passwordHash: "$argon2id$test-hash",
+        role: "ADMIN",
+      },
+      select: {
+        id: true,
+        username: true,
+        role: true,
+        createdAt: true,
+      },
+    });
+  });
+
+  it("refuses to create a second ADMIN", async () => {
+    const { service, tx } = createHarness({ id: "existing-admin" });
+
+    await expect(
+      service.createInitialAdmin("another", "a secure password"),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.user.create).not.toHaveBeenCalled();
+  });
+
+  it("enforces the approved username and password length limits", async () => {
+    const { service, tx, passwordHasher } = createHarness();
+
+    await expect(service.createInitialAdmin(" ", "a secure password"))
+      .rejects.toThrow();
+    await expect(service.createInitialAdmin("root", "short"))
+      .rejects.toThrow();
+    await expect(service.createInitialAdmin("root", "x".repeat(129)))
+      .rejects.toThrow();
+
+    expect(passwordHasher.hash).not.toHaveBeenCalled();
+    expect(tx.user.create).not.toHaveBeenCalled();
+  });
+});
