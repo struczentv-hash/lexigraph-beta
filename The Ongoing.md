@@ -1,8 +1,8 @@
 # The Ongoing
 
 **Last updated:** 2026-12-11  
-**Baseline:** `main` at `e572608` (PR #34)  
-**Current phase:** Phase 2 — Persistent Domain Implementation
+**Baseline:** `main` at `d1b3cbe` (PR #37)  
+**Current phase:** Phase 2.2 — WordformBond and MeaningBond APIs
 
 This file is the concise source of truth for current project status and the next implementation steps. Superseded plans, stale PR states, and completed child-version narratives have intentionally been removed. Git history and merged pull requests remain the historical record.
 
@@ -16,11 +16,12 @@ This file is the concise source of truth for current project status and the next
 - Authentication, session handling, controlled first-ADMIN bootstrap, ADMIN-managed USER accounts, and role/ownership authorization.
 - Health/readiness endpoints, CORS allowlist handling, database constraints, and CI coverage for migration/integrity behavior.
 - Frontend authentication and first-run ADMIN setup UI.
+- Phase 2.1 core lexical APIs are implemented on `main`: WordProfile, SenseNode, and SenseExample authenticated CRUD, including parent/child ownership checks.
 
 ### Not yet completed
 
-- Persistent application APIs for WordProfile, SenseNode, and SenseExample.
-- Persistent APIs for WordformBond, MeaningBond, and Cluster/ClusterMembership.
+- Phase 2.2 WordformBond and MeaningBond APIs (implemented in the current child-version branch; completion depends on CI and merge).
+- Persistent APIs for Cluster and ClusterMembership.
 - AI workflow execution and AIJob processing using Gemini as the approved initial provider.
 - Graph Workspace connected to persistent domain data.
 - Production frontend deployment and frontend-to-API integration remain unverified. Netlify currently has an unresolved production 404/deployment issue; do not treat it as a code diagnosis.
@@ -49,28 +50,45 @@ This file is the concise source of truth for current project status and the next
 
 ### Phase 2.0 — Documentation closeout
 
-**Goal:** Keep this file aligned with README, the numbered guides, the current `main` branch, and verified deployment/database evidence.
-
-**Status:** In progress in this PR. Outdated historical implementation-plan sections have been removed from this file; GitHub PR/commit history remains the audit trail.
+**Status: COMPLETED.** The current-state handover was reconciled in PR #35 and merged to `main`.
 
 ### Phase 2.1 — Core Domain APIs
 
-**Goal:** Implement authenticated, persistent CRUD for the core lexical records.
+**Status: COMPLETED on `main` by PR #37.**
 
-1. WordProfile API: create, list, retrieve, update, and delete the current user's profiles.
-2. SenseNode API: create, list within a parent profile, retrieve, update, and delete; enforce parent ownership.
-3. SenseExample API: create, list, update, and delete examples through their owning SenseNode.
-4. Validate all inputs at the API boundary; reject unsupported lexical types and invalid POS values.
-5. Use explicit DTO validation and stable response shapes; never expose internal Prisma errors.
-6. Enforce ownership for every parent/child lookup. ADMIN access must follow the approved authorization policy; USER access is restricted to their own records.
-7. Add unit/integration tests for CRUD, validation, not-found behavior, cross-user access denial, and cascades.
-8. Do not add Bonds, Cluster, AI workflows, production migrations, or frontend Graph Workspace in Phase 2.1 unless a separate approved child version requires them.
+Implemented authenticated CRUD:
+- WordProfile: create, list, retrieve, update, delete.
+- SenseNode: create, list within a parent profile, retrieve, update, delete.
+- SenseExample: create, list, update, delete through its owning SenseNode.
 
-**Completion gate:** API build/typecheck and all relevant CI checks pass; PostgreSQL-backed tests verify ownership and persistence; no production database or hosting changes are made.
+Ownership and validation safeguards:
+- USER access is restricted to owned records; ADMIN access follows the approved authorization policy.
+- Parent ownership is checked for child operations.
+- WordProfile ownership is immutable; SenseNode cannot be moved through its update endpoint.
+- Supported lexical types and POS values are validated at the API boundary.
+- Duplicate WordProfiles map to HTTP Conflict.
+
+**Closeout verification added in this child version:** a PostgreSQL-backed DomainService integration script exercises persistence across create/list/retrieve/update/delete, duplicate handling, USER ownership denial, ADMIN listing, not-found behavior, and cascading deletion. CI runs it after the backend build. This supplements the existing database-constraint verification; it does not modify production data.
+
+### Phase 2.2 — WordformBond and MeaningBond APIs
+
+**Goal:** Implement authenticated, persistent CRUD for both approved Bond families.
+
+1. WordformBond: create, list, retrieve, update level/evidence, and delete.
+2. WordformBond endpoints must both be `WORD` profiles owned by the same User.
+3. Persist only levels 1–4; require non-empty evidence; reject self-links.
+4. MeaningBond: create, list, retrieve, update semantic attributes, and delete.
+5. Similarity: Strength is an integer from 0 to 100 and `antonymMode` must be null.
+6. Antonym: Strength is fixed at 0 and `antonymMode` is required.
+7. Validate directional attributes against the five approved dimensions and three approved relations; no repeated dimensions.
+8. Enforce same-user ownership for both endpoints, ADMIN/USER access policy, and unordered-pair uniqueness.
+9. Map duplicate pairs to HTTP Conflict and domain constraint failures to safe client errors.
+10. Add unit tests and PostgreSQL-backed service tests for CRUD, ownership, pair uniqueness, and semantic invariants.
+
+**Completion gate:** frontend/backend checks, API unit tests, Prisma validation/migration checks, existing database-integrity checks, and the new PostgreSQL-backed Domain/Bond service tests all pass. No production migrations, data changes, or hosting changes.
 
 ### Later phases
 
-- Phase 2.2 — WordformBond and MeaningBond APIs.
 - Phase 2.3 — Cluster and ClusterMembership APIs.
 - Phase 2.4 — AIJobs, CalibrationExamples, Gemini workflow, and proposal validation/activation.
 - Phase 2.5 — Persistent Graph Workspace and end-to-end integration.
