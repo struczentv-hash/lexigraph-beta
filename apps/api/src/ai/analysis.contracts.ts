@@ -375,12 +375,11 @@ function validateProfileReference(
   throw new TypeError("Invalid profile reference kind.");
 }
 
-function sameReference(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
-  return a.kind === b.kind && (
-    a.kind === "EXISTING_SENSE" ? a.senseNodeId === b.senseNodeId :
-    a.kind === "EXISTING_PROFILE" ? a.wordProfileId === b.wordProfileId :
-    a.itemKey === b.itemKey && (a.senseIndex === undefined || a.senseIndex === b.senseIndex)
-  );
+function sameReference(left: unknown, right: unknown): boolean {
+  if (!isRecord(left) || !isRecord(right) || left.kind !== right.kind) return false;
+  if (left.kind === "EXISTING_SENSE") return left.senseNodeId === right.senseNodeId;
+  if (left.kind === "EXISTING_PROFILE") return left.wordProfileId === right.wordProfileId;
+  return left.itemKey === right.itemKey && left.senseIndex === right.senseIndex;
 }
 
 function profileType(
