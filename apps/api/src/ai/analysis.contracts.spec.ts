@@ -1,0 +1,160 @@
+import { describe, expect, it } from "vitest";
+import {
+  ANALYSIS_SCHEMA_VERSION,
+  BATCH_ANALYSIS_RESPONSE_SCHEMA,
+  buildBatchAnalysisPrompt,
+  parseBatchAnalysisResult,
+  type BatchAnalysisInput,
+  type BatchAnalysisResult,
+} from "./analysis.contracts.js";
+
+const input: BatchAnalysisInput = {
+  schemaVersion: ANALYSIS_SCHEMA_VERSION,
+  incomingItems: [{
+    itemKey: "batch-1",
+    headword: "bright",
+    lexicalType: "WORD",
+    senses: [{
+      partOfSpeech: "ADJECTIVE",
+      vietnameseMeaning: "sáng",
+      definition: "Giving out or reflecting much light.",
+    }],
+  }],
+  existingGraph: {
+    profiles: [{
+      id: "profile-1",
+      headword: "brilliant",
+      lexicalType: "WORD",
+      senses: [{
+        id: "sense-1",
+        partOfSpeech: "ADJECTIVE",
+        vietnameseMeaning: "thông minh",
+        definition: "Very intelligent.",
+      }],
+    }],
+    meaningBonds: [],
+    wordformBonds: [],
+  },
+  calibrationExamples: [{
+    leftItem: "Angry",
+    rightItem: "Furious",
+    score: 91,
+    notes: "Very close meanings.",
+  }],
+};
+
+const validResult: BatchAnalysisResult = {
+  schemaVersion: ANALYSIS_SCHEMA_VERSION,
+  summary: "One incoming sense was analyzed.",
+  senseCandidates: [{
+    sourceItemKey: "batch-1",
+    sense: { partOfSpeech: "ADJECTIVE", vietnameseMeaning: "sáng" },
+    resolution: "CREATE",
+    confidence: 0.92,
+    rationale: "This is a distinct light-related sense.",
+  }],
+  meaningRelationships: [{
+    left: { kind: "INCOMING_SENSE", itemKey: "batch-1", senseIndex: 0 },
+    right: { kind: "EXISTING_SENSE", senseNodeId: "sense-1" },
+    relationship: "SIMILARITY",
+    strength: 12,
+    confidence: 0.81,
+    rationale: "The exact senses overlap only slightly.",
+  }],
+  wordformRelationships: [],
+};
+
+describe("batch analysis contracts", () => {
+  it("builds a prompt that includes all seven approved criteria without fixed weights", () => {
+    const prompt = buildBatchAnalysisPrompt(input);
+    for (const criterion of [
+      "Core Meaning", "Semantic Overlap", "Specificity", "Contextual Usage",
+      "Nuance", "Connotation", "Intensity",
+    ]) expect(prompt).toContain(criterion);
+    expect(prompt).toContain("do not average");
+    expect(prompt).toContain("Shared calibration examples");
+    expect(prompt).toContain("bright");
+    expect(prompt).toContain("Angry");
+  });
+
+  it("publishes a structured response schema with separate confidence and strength", () => {
+    expect(BATCH_ANALYSIS_RESPONSE_SCHEMA).toMatchObject({
+      type: "OBJECT",
+      required: ["schemaVersion", "summary", "senseCandidates", "meaningRelationships", "wordformRelationships"],
+    });
+    const properties = BATCH_ANALYSIS_RESPONSE_SCHEMA.properties as Record<string, unknown>;
+    expect(properties.confidence).toBeUndefined();
+    expect(properties.meaningRelationships).toBeDefined();
+  });
+
+  it("accepts valid candidates tied to incoming and existing graph references", () => {
+    expect(parseBatchAnalysisResult(validResult, input)).toEqual(validResult);
+  });
+
+  it("rejects duplicate decisions that point outside this user's graph", () => {
+    const invalid = structuredClone(validResult);
+    invalid.senseCandidates[0] = {
+      ...invalid.senseCandidates[0],
+      resolution: "DUPLICATE_EXISTING",
+      canonicalSenseId: "someone-elses-sense",
+    };
+    expect(() => parseBatchAnalysisResult(invalid, input)).toThrow("existing canonical sense");
+  });
+
+  it("rejects relationships with unknown existing sense IDs", () => {
+    const invalid = structuredClone(validResult);
+    invalid.meaningRelationships[0].right = {
+      kind: "EXISTING_SENSE",
+      senseNodeId: "unknown-sense",
+    };
+    expect(() => parseBatchAnalysisResult(invalid, input)).toThrow("Unknown existing SenseNode");
+  });
+
+  it("rejects self-relations and invalid similarity strength", () => {
+    const self = structuredClone(validResult);
+    self.meaningRelationships[0].right = self.meaningRelationships[0].left;
+    expect(() => parseBatchAnalysisResult(self, input)).toThrow("cannot connect a sense to itself");
+
+    const badStrength = structuredClone(validResult);
+    badStrength.meaningRelationships[0].strength = 101;
+    expect(() => parseBatchAnalysisResult(badStrength, input)).toThrow("Similarity Strength");
+  });
+
+  it("rejects antonym candidates carrying a similarity strength", () => {
+    const invalid = structuredClone(validResult);
+    invalid.meaningRelationships[0] = {
+      ...invalid.meaningRelationships[0],
+      relationship: "ANTONYM",
+    };
+    expect(() => parseBatchAnalysisResult(invalid, input)).toThrow("Antonym must not include Similarity Strength");
+  });
+
+  it("rejects confidence outside its separate 0-to-1 range", () => {
+    const invalid = structuredClone(validResult);
+    invalid.senseCandidates[0].confidence = 92;
+    expect(() => parseBatchAnalysisResult(invalid, input)).toThrow("Confidence");
+  });
+
+  it("rejects Wordform relationships involving phrases", () => {
+    const phraseInput = structuredClone(input);
+    phraseInput.incomingItems[0].lexicalType = "PHRASE";
+    const invalid = structuredClone(validResult);
+    invalid.wordformRelationships.push({
+      left: { kind: "INCOMING_PROFILE", itemKey: "batch-1" },
+      right: { kind: "EXISTING_PROFILE", wordProfileId: "profile-1" },
+      level: 2,
+      confidence: 0.9,
+      evidence: "shared root",
+    });
+    expect(() => parseBatchAnalysisResult(invalid, phraseInput)).toThrow("require WORD profiles");
+  });
+
+  it("rejects missing schema versions and malformed sense content", () => {
+    const invalid = structuredClone(validResult) as unknown as Record<string, unknown>;
+    invalid.schemaVersion = "2.0";
+    expect(() => parseBatchAnalysisResult(invalid, input)).toThrow("schemaVersion");
+    const badSense = structuredClone(validResult);
+    badSense.senseCandidates[0].sense.vietnameseMeaning = " ";
+    expect(() => parseBatchAnalysisResult(badSense, input)).toThrow("Vietnamese meaning");
+  });
+});
