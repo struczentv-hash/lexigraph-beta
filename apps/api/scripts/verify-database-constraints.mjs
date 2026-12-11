@@ -220,6 +220,12 @@ try {
     client.query(
       `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "directionalAttributes", "createdAt", "updatedAt")
        VALUES ($1, $2, $3, 'SIMILARITY', 20, $4::jsonb, $5, $5)`,
+      [id(), senseA, senseC, JSON.stringify([{ dimension: "INTENSITY", relation: "A_LESS_THAN_B" }]), now],
+    ), "unapproved INTENSITY directional dimension");
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "directionalAttributes", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 'SIMILARITY', 20, $4::jsonb, $5, $5)`,
       [
         id(),
         senseA,
