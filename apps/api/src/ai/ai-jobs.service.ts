@@ -52,6 +52,14 @@ export class AIJobsService {
   /** Atomically claims one due job. Replacing its lease token fences off any old worker. */
   async claimNext() {
     return this.prisma.$transaction(async (tx) => {
+      const staleBefore = new Date(Date.now() - 5 * 60_000);
+      await tx.aIJob.updateMany({
+        where: { status: "PROCESSING", startedAt: { lte: staleBefore }, attemptCount: { gte: MAX_ATTEMPTS } },
+        data: {
+          status: "FAILED", startedAt: null, completedAt: new Date(), leaseToken: null,
+          lastError: "Processing lease expired after the maximum number of attempts.",
+        },
+      });
       const candidates = await tx.$queryRaw<Array<{ id: string }>>`
         SELECT "id"
         FROM "AIJob"
@@ -60,7 +68,8 @@ export class AIJobsService {
           OR
           ("status" = 'PROCESSING'::"AIJobStatus"
             AND "startedAt" IS NOT NULL
-            AND "startedAt" <= NOW() - INTERVAL '5 minutes')
+            AND "startedAt" <= NOW() - INTERVAL '5 minutes'
+            AND "attemptCount" < 5)
         )
         ORDER BY "availableAt" ASC, "createdAt" ASC
         LIMIT 1
