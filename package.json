@@ -19,7 +19,8 @@
     "api:prisma:generate": "npm run prisma:generate --workspace @lexigraph/api",
     "api:prisma:migrate:deploy": "npm run prisma:migrate:deploy --workspace @lexigraph/api",
     "api:prisma:verify-constraints": "npm run prisma:verify-constraints --workspace @lexigraph/api",
-    "api:admin:bootstrap": "npm run admin:bootstrap --workspace @lexigraph/api"
+    "api:admin:bootstrap": "npm run admin:bootstrap --workspace @lexigraph/api",
+    "deploy:cloudflare": "npx --yes wrangler@4.173.0 deploy"
   },
   "dependencies": {
     "cytoscape": "^3.33.1",
