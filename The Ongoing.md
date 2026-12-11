@@ -62,7 +62,7 @@ This file is the concise source of truth for current project status and next imp
 ### Phase 2.4 — AIJobs, CalibrationExamples, Gemini workflow, and proposal lifecycle
 **Status: IN PROGRESS.**
 
-**2.4.1 — Global CalibrationExamples** (this child branch)
+**2.4.1 — Global CalibrationExamples** (implemented; PR #41 open)
 - Shared system-wide CalibrationExample records; no `userId` ownership.
 - Seed the 60 scored examples from Rounds 1–4; omit the two unrated pairs.
 - Every authenticated account may read; ADMIN alone may create, update, and delete.
