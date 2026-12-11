@@ -97,7 +97,7 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
       } else {
         if (lexicalType === "WORD" && /\\s/.test(headword.trim())) throw new Error("A WORD must be a single word. Choose PHRASE or IDIOM for multi-word items.");
         const created = await apiRequest<WordProfile>("/word-profiles", { method: "POST", body: JSON.stringify({
-          headword: headword.trim(), lexicalType, pronunciation: pronunciation.trim() || null,
+          headword: headword.trim(), lexicalType, pronunciation: pronunciation.trim() || null, cefrBand: cefrBand || null,
         }) });
         setHeadword(""); setPronunciation(""); setCefrBand(""); setLexicalType("WORD"); setShowCreate(false);
         setNotice("Entry created. Add one or more meanings to complete it.");
