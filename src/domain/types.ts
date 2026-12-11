@@ -11,6 +11,7 @@ export interface User {
 }
 
 export type LexicalType = "WORD" | "PHRASE" | "IDIOM";
+export type CEFRBand = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 export type PartOfSpeech =
   | "NOUN" | "VERB" | "ADJECTIVE" | "ADVERB" | "PRONOUN"
   | "DETERMINER" | "PREPOSITION" | "CONJUNCTION" | "INTERJECTION";
@@ -22,6 +23,7 @@ export interface WordProfile {
   lexicalType: LexicalType;
   /** American English IPA only. */
   pronunciation?: string;
+  cefrBand?: CEFRBand | null;
   createdAt: string;
   updatedAt: string;
 }
