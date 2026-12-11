@@ -39,6 +39,14 @@ describe("AIJobsService", () => {
     prisma.aIJob.updateMany.mockResolvedValue({ count: 1 }); prisma.aIJob.findUniqueOrThrow.mockResolvedValue({ ...job(), status: "COMPLETED" });
     await expect(service.complete("job-1", "lease-1")).resolves.toMatchObject({ status: "COMPLETED" });
   });
+  it("renews only the currently held processing lease", async () => {
+    const { service, prisma } = harness();
+    prisma.aIJob.updateMany.mockResolvedValue({ count: 0 });
+    await expect(service.renewLease("job-1", "old-lease")).rejects.toBeInstanceOf(ConflictException);
+    prisma.aIJob.updateMany.mockResolvedValue({ count: 1 });
+    prisma.aIJob.findUniqueOrThrow.mockResolvedValue(job());
+    await expect(service.renewLease("job-1", "lease-1")).resolves.toMatchObject({ id: "job-1" });
+  });
   it("schedules retry and marks jobs terminal after the attempt limit", async () => {
     const { service, prisma } = harness(); prisma.aIJob.findFirst.mockResolvedValue(job()); prisma.aIJob.updateMany.mockResolvedValue({ count: 1 }); prisma.aIJob.findUniqueOrThrow.mockResolvedValue({ ...job(), status: "PENDING" });
     await expect(service.retryOrFail("job-1", "lease-1", "temporary failure")).resolves.toMatchObject({ status: "PENDING" });
