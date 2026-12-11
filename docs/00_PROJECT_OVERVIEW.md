@@ -59,7 +59,7 @@ Account creation and password rules are specified in [10 — Database Schema](10
 
 **APPROVED:** The initial architecture and specific technology choices are recorded in [09 — Technical Architecture](09_TECHNICAL_ARCHITECTURE.md).
 
-The application is a Modular Monolith using React + TypeScript + Vite, Cytoscape.js, NestJS, Prisma, PostgreSQL on Neon, Gemini API for initial AI integration, Netlify for frontend hosting, and Render for backend hosting.
+The application is a Modular Monolith using React + TypeScript + Vite, Cytoscape.js, NestJS, Prisma, PostgreSQL on Neon, Gemini API for initial AI integration, Cloudflare Workers Static Assets for frontend hosting, and Render for backend hosting.
 
 ## 6. Current development approach
 
@@ -67,4 +67,4 @@ Develop from the current repository and approved Guide. Do not assume that any p
 
 Material changes to product semantics, data integrity, security/privacy, cost, long-term maintenance, or user-visible behavior require a proposal and user approval before implementation. Routine reversible engineering details may be handled autonomously.
 
-The current application foundation is an initial scaffold. It must not be described as a completed Graph Workspace or completed Engine implementation.
+The repository now contains a persistent vocabulary workspace (WordProfile/SenseNode/SenseExample CRUD), an interactive graph with MeaningBond/WordformBond and Cluster management, and optional manual CEFR assignment with Standard and Custom graph filters. The import/review UI and full end-to-end multi-user acceptance work remain outstanding. These shipped UI capabilities do not mean every planned linguistic Engine or import workflow is complete.
