@@ -221,12 +221,14 @@ model AIJob {
   startedAt      DateTime?
   completedAt    DateTime?
   lastError      String?     @db.Text
+  leaseToken     String?     @db.Uuid
   idempotencyKey String
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
   user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@unique([userId, idempotencyKey])
   @@index([status, availableAt])
+  @@index([status, startedAt, availableAt])
   @@index([userId, createdAt])
 }
 

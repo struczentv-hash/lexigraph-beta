@@ -210,11 +210,11 @@ AIJobs stores queued AI work and is separate from AIProposals. Each job belongs 
 | `startedAt` | Nullable time the current processing attempt began |
 | `completedAt` | Nullable completion time |
 | `lastError` | Nullable details of the most recent failure |
-| `idempotencyKey` | Per-user key used to prevent duplicate job creation/processing |
+| `leaseToken` | Nullable UUID fencing token for the current processing lease; replaced on reclaim and cleared on release |\n| `idempotencyKey` | Per-user key used to prevent duplicate job creation/processing |
 | `createdAt` | Creation timestamp |
 | `updatedAt` | Update timestamp |
 
-A queued AIJob is not an AIProposal with status `PENDING`; the two records represent different lifecycle stages. The pair `(userId, idempotencyKey)` is unique. If free AI quota is exhausted or a free provider is temporarily unavailable, keep affected jobs `PENDING` and resume when free capacity returns; do not mark quota exhaustion as a paid-fallback opportunity. Retry scheduling uses `availableAt` and `attemptCount`; retry limits/backoff remain runtime policy and must not alter the approved queue behavior. Never trigger paid fallback or paid usage without explicit prior approval.
+A queued AIJob is not an AIProposal with status `PENDING`; the two records represent different lifecycle stages. The pair `(userId, idempotencyKey)` is unique. Reusing a key with identical job type and payload returns the existing job; reusing it with different content returns a conflict. If free AI quota is exhausted or a free provider is temporarily unavailable, keep affected jobs `PENDING` and resume when free capacity returns; do not mark quota exhaustion as a paid-fallback opportunity. Retry scheduling uses `availableAt` and `attemptCount`; the implementation caps processing at five attempts and uses exponential backoff from 30 seconds up to 30 minutes. A processing lease expires after five minutes, may be renewed by its current lease holder, and may be reclaimed after expiry. Each claim replaces `leaseToken`, so an old worker cannot complete or retry a job after it has been reclaimed. Claiming uses PostgreSQL row locks with `SKIP LOCKED` to avoid duplicate concurrent claims. `PENDING` and terminal states have no active lease; `PROCESSING` requires both `startedAt` and `leaseToken`. Never trigger paid fallback or paid usage without explicit prior approval.
 
 ### 2.12 ChangeHistory
 
