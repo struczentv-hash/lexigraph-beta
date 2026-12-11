@@ -277,7 +277,7 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
           <p className="helper-text graph-band-help">Shows every {primaryBand} word plus directly connected words from the allowed bands. Expansion stops after one Bond; it does not continue through neighboring words.</p>
         </>}
       </div>
-      {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>Your graph is ready for its first meaning.</h3><p>Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically.</p></div> : <>
+      {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>{allNodeList.length === 0 ? "Your graph is ready for its first meaning." : "No words match the current CEFR filter."}</h3><p>{allNodeList.length === 0 ? "Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically." : "Try selecting another band, or turn the CEFR Filter off to show all entries."}</p></div> : <>
         <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span><i className="legend-dot selected" /> Selected meaning</span></div>
         <div className="graph-canvas" role="img" aria-label="Interactive semantic graph. Select a meaning node to inspect it.">
           <svg viewBox={`0 0 900 ${Math.max(420, Math.ceil(allNodeList.length / Math.max(1, Math.min(4, Math.ceil(Math.sqrt(allNodeList.length * 1.45))))) * 128 + 60)}`} preserveAspectRatio="xMidYMid meet">
@@ -294,13 +294,13 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
             {nodeList.map(node => <g key={node.sense.id} className="graph-node" onClick={() => setSelectedNodeId(node.sense.id)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") setSelectedNodeId(node.sense.id); }}>
               <rect x={node.x - 75} y={node.y - 31} width="150" height="62" rx="11" className={node.sense.id === selectedNodeId ? "graph-node-box active" : "graph-node-box"} />
               <text x={node.x} y={node.y - 5} className="graph-node-title" textAnchor="middle">{node.profile.headword.length > 19 ? node.profile.headword.slice(0, 17) + "…" : node.profile.headword}</text>
-              <text x={node.x} y={node.y + 13} className="graph-node-subtitle" textAnchor="middle">{POS_LABEL[node.sense.partOfSpeech]} · {node.sense.vietnameseMeaning.length > 17 ? node.sense.vietnameseMeaning.slice(0, 15) + "…" : node.sense.vietnameseMeaning}</text>
+              <text x={node.x} y={node.y + 13} className="graph-node-subtitle" textAnchor="middle">{node.profile.cefrBand ? `${node.profile.cefrBand} · ` : ""}{POS_LABEL[node.sense.partOfSpeech]} · {node.sense.vietnameseMeaning.length > 17 ? node.sense.vietnameseMeaning.slice(0, 15) + "…" : node.sense.vietnameseMeaning}</text>
             </g>)}
           </svg>
         </div>
       </>}
       {selectedNode && <div className="graph-selected">
-        <div><p className="eyebrow">SELECTED MEANING</p><h3>{selectedNode.profile.headword} <span>· {POS_LABEL[selectedNode.sense.partOfSpeech]}</span></h3><p>{selectedNode.sense.vietnameseMeaning}</p>{selectedNode.sense.definition && <small>{selectedNode.sense.definition}</small>}</div>
+        <div><p className="eyebrow">SELECTED MEANING</p><h3>{selectedNode.profile.headword} <span>· {POS_LABEL[selectedNode.sense.partOfSpeech]} · {selectedNode.profile.cefrBand ?? "No CEFR band"}</span></h3><p>{selectedNode.sense.vietnameseMeaning}</p>{selectedNode.sense.definition && <small>{selectedNode.sense.definition}</small>}</div>
         <label className="graph-select-check"><input type="checkbox" checked={selectedSenseIds.includes(selectedNode.sense.id)} onChange={() => toggleSenseSelection(selectedNode.sense.id)} /> Include in new Cluster</label>
       </div>}
     </section>
