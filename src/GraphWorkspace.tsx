@@ -108,6 +108,16 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
     finally { setSaving(false); }
   }
 
+  async function updateMeaningBond(bond: MeaningBondRecord, value: number | string) {
+    setSaving(true); setError("");
+    try {
+      const body = bond.type === "SIMILARITY" ? { strength: Number(value) } : { antonymMode: value };
+      await apiRequest(`/meaning-bonds/${bond.id}`, { method: "PATCH", body: JSON.stringify(body) });
+      setNotice("Meaning relationship updated."); await refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to update the relationship."); }
+    finally { setSaving(false); }
+  }
+
   async function deleteMeaningBond(id: string) {
     if (!window.confirm("Delete this meaning relationship?")) return;
     setSaving(true); setError("");
@@ -258,7 +268,7 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
           <button className="primary-button" type="submit" disabled={saving || nodeList.length < 2}>Create Meaning Bond</button>
         </form>
         <div className="graph-record-list">
-          {meaningBonds.map(bond => <div className="graph-record" key={bond.id}><div><strong>{bond.senseNodeA.wordProfile.headword} ↔ {bond.senseNodeB.wordProfile.headword}</strong><small>{bond.type === "SIMILARITY" ? `Similarity · strength ${bond.strength}` : `Antonym · ${bond.antonymMode}`}</small></div><button className="text-button danger-text" onClick={() => void deleteMeaningBond(bond.id)} disabled={saving}>Delete</button></div>)}
+          {meaningBonds.map(bond => <MeaningRecord key={bond.id} bond={bond} disabled={saving} onSave={updateMeaningBond} onDelete={deleteMeaningBond} />)}
           {meaningBonds.length === 0 && <p className="helper-text">No Meaning Bonds yet.</p>}
         </div>
       </section>
@@ -295,6 +305,23 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
         <label className="field cluster-add-member"><span>Add an existing meaning</span><select defaultValue="" onChange={e => { if (e.target.value) void addToCluster(selectedCluster.id, e.target.value); }}><option value="">Choose a meaning</option>{nodeList.filter(n => !selectedCluster.memberships.some(m => m.senseNodeId === n.sense.id)).map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
       </div>}
     </section>
+  </div>;
+}
+
+function MeaningRecord({ bond, disabled, onSave, onDelete }: {
+  bond: MeaningBondRecord; disabled: boolean;
+  onSave: (bond: MeaningBondRecord, value: number | string) => void;
+  onDelete: (id: string) => void;
+}) {
+  const [strength, setStrength] = useState(bond.strength);
+  const [mode, setMode] = useState(bond.antonymMode ?? "GRADABLE");
+  return <div className="graph-record graph-record-edit">
+    <div className="graph-record-main"><strong>{bond.senseNodeA.wordProfile.headword} ↔ {bond.senseNodeB.wordProfile.headword}</strong>
+      {bond.type === "SIMILARITY"
+        ? <label className="graph-inline-range"><span>Similarity Strength: {strength}</span><input type="range" min="0" max="100" value={strength} onChange={e => setStrength(Number(e.target.value))} /></label>
+        : <label className="graph-record-fields"><span>Antonym Filter subtype</span><select value={mode} onChange={e => setMode(e.target.value as typeof mode)}><option value="GRADABLE">Gradable</option><option value="COMPLEMENTARY">Complementary</option><option value="CONVERSE">Converse</option></select></label>}
+    </div>
+    <div className="graph-record-actions"><button className="text-button" onClick={() => onSave(bond, bond.type === "SIMILARITY" ? strength : mode)} disabled={disabled}>Save</button><button className="text-button danger-text" onClick={() => onDelete(bond.id)} disabled={disabled}>Delete</button></div>
   </div>;
 }
 
