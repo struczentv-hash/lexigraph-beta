@@ -97,6 +97,18 @@ describe("AIProposalsService", () => {
     }));
   });
 
+
+  it("does not reject a graph-invalid proposal after its worker lease becomes stale", async () => {
+    const { service, prisma, tx } = harness();
+    tx.senseNode.create.mockRejectedValue({ code: "P2004" });
+    tx.$queryRawUnsafe.mockResolvedValueOnce([{ id: "job-1" }]).mockResolvedValueOnce([]);
+    await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", input, result))
+      .rejects.toThrow("AIJob lease is no longer valid.");
+    expect(prisma.$transaction).toHaveBeenCalledTimes(2);
+    expect(tx.aIProposal.update).not.toHaveBeenCalled();
+    expect(prisma.aIProposal.update).not.toHaveBeenCalled();
+  });
+
   it("rolls back the batch and rejects it when a graph invariant fails", async () => {
     const { service, prisma, tx } = harness();
     tx.senseNode.create.mockRejectedValue({ code: "P2004" });
