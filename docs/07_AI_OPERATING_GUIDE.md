@@ -87,6 +87,8 @@ Confidence is separate from Similarity Strength. Persist Confidence with AI anal
 
 When Gemini quota is exhausted or temporarily unavailable, keep affected jobs queued/pending and resume them when free capacity returns. Preserve completed work and prevent duplicate processing. Never use a paid fallback or automatically incur charges.
 
+The queue uses per-user idempotency keys, atomic PostgreSQL `FOR UPDATE SKIP LOCKED` claiming, five-minute renewable processing leases, and lease tokens that fence off stale workers after a reclaim. Failed attempts are rescheduled with bounded exponential backoff; after five attempts the job becomes terminal `FAILED`. Queue APIs expose only the caller's jobs to USER accounts; ADMIN may inspect jobs across users. Worker claim/complete/retry operations are internal service methods, not public endpoints. Provider execution is a later phase.
+
 AI output is untrusted input. The backend, not the AI model, enforces invariants. The implementation must not retain an obsolete manual-approval gate that conflicts with automatic activation.
 
 ### Shared CalibrationExamples
