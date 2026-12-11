@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import type { PartOfSpeech, SenseNode, WordProfile } from "./domain/types";
+import type { CEFRBand, PartOfSpeech, SenseNode, WordProfile } from "./domain/types";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Profile = WordProfile & { senses: SenseNode[] };
@@ -21,6 +21,8 @@ type ClusterRecord = {
 type ClusterDetail = ClusterRecord & { memberships: Membership[]; children: ClusterRecord[] };
 type GraphNode = { sense: SenseNode; profile: Profile; x: number; y: number };
 
+const CEFR_BANDS: CEFRBand[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
+
 const POS_LABEL: Record<PartOfSpeech, string> = {
   NOUN: "Noun", VERB: "Verb", ADJECTIVE: "Adjective", ADVERB: "Adverb", PRONOUN: "Pronoun",
   DETERMINER: "Determiner", PREPOSITION: "Preposition", CONJUNCTION: "Conjunction", INTERJECTION: "Interjection",
@@ -37,6 +39,10 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
   const [selectedSenseIds, setSelectedSenseIds] = useState<string[]>([]);
   const [showAntonyms, setShowAntonyms] = useState(false);
   const [showWordforms, setShowWordforms] = useState(true);
+  const [bandFilterMode, setBandFilterMode] = useState<"OFF" | "STANDARD" | "CUSTOM">("OFF");
+  const [selectedBands, setSelectedBands] = useState<CEFRBand[]>(["A1"]);
+  const [primaryBand, setPrimaryBand] = useState<CEFRBand>("A1");
+  const [customAllowedBands, setCustomAllowedBands] = useState<CEFRBand[]>(["A2", "B1"]);
   const [meaningA, setMeaningA] = useState("");
   const [meaningB, setMeaningB] = useState("");
   const [strength, setStrength] = useState(50);
@@ -71,7 +77,7 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
 
   useEffect(() => { void refresh(); }, [refresh]);
 
-  const nodeList = useMemo(() => {
+  const allNodeList = useMemo(() => {
     const senses = profiles.flatMap(profile => profile.senses.map(sense => ({ sense, profile })));
     const columns = Math.max(1, Math.min(4, Math.ceil(Math.sqrt(senses.length * 1.45))));
     const rows = Math.max(1, Math.ceil(senses.length / columns));
@@ -82,12 +88,48 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
       y: 65 + Math.floor(index / columns) * ((height - 130) / Math.max(1, rows - 1)),
     }));
   }, [profiles]);
+  const activeMeaningType = showAntonyms ? "ANTONYM" : "SIMILARITY";
+  const visibleProfileIds = useMemo(() => {
+    if (bandFilterMode === "OFF") return new Set(profiles.map(profile => profile.id));
+    if (bandFilterMode === "STANDARD") {
+      return new Set(profiles.filter(profile => profile.cefrBand && selectedBands.includes(profile.cefrBand)).map(profile => profile.id));
+    }
+
+    const primaryIds = new Set(profiles.filter(profile => profile.cefrBand === primaryBand).map(profile => profile.id));
+    const neighbors = new Set<string>();
+    const addNeighbor = (candidateId: string, primaryId: string) => {
+      const candidate = profiles.find(profile => profile.id === candidateId);
+      if (primaryIds.has(primaryId) && candidate?.cefrBand && customAllowedBands.includes(candidate.cefrBand)) neighbors.add(candidateId);
+    };
+
+    for (const bond of meaningBonds) {
+      if (bond.type !== activeMeaningType) continue;
+      const a = allNodeList.find(node => node.sense.id === bond.senseNodeAId)?.profile.id;
+      const b = allNodeList.find(node => node.sense.id === bond.senseNodeBId)?.profile.id;
+      if (a && b) { addNeighbor(a, b); addNeighbor(b, a); }
+    }
+    if (showWordforms) {
+      for (const bond of wordformBonds) {
+        addNeighbor(bond.wordProfileAId, bond.wordProfileBId);
+        addNeighbor(bond.wordProfileBId, bond.wordProfileAId);
+      }
+    }
+    return new Set([...primaryIds, ...neighbors]);
+  }, [bandFilterMode, profiles, selectedBands, primaryBand, customAllowedBands, meaningBonds, activeMeaningType, allNodeList, showWordforms, wordformBonds]);
+
+  const nodeList = useMemo(
+    () => allNodeList.filter(node => visibleProfileIds.has(node.profile.id)),
+    [allNodeList, visibleProfileIds],
+  );
   const nodeById = useMemo(() => new Map(nodeList.map(node => [node.sense.id, node])), [nodeList]);
   const visibleMeaningBonds = useMemo(
-    () => meaningBonds.filter(bond => bond.type === (showAntonyms ? "ANTONYM" : "SIMILARITY")),
-    [meaningBonds, showAntonyms],
+    () => meaningBonds.filter(bond => bond.type === activeMeaningType && nodeById.has(bond.senseNodeAId) && nodeById.has(bond.senseNodeBId)),
+    [meaningBonds, activeMeaningType, nodeById],
   );
-  const visibleWordformBonds = useMemo(() => showWordforms ? wordformBonds : [], [wordformBonds, showWordforms]);
+  const visibleWordformBonds = useMemo(
+    () => showWordforms ? wordformBonds.filter(bond => visibleProfileIds.has(bond.wordProfileAId) && visibleProfileIds.has(bond.wordProfileBId)) : [],
+    [wordformBonds, showWordforms, visibleProfileIds],
+  );
   const selectedNode = nodeList.find(node => node.sense.id === selectedNodeId) ?? null;
   const selectedCluster = clusterDetail;
 
@@ -226,10 +268,19 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
           <label><input type="checkbox" checked={showWordforms} onChange={e => setShowWordforms(e.target.checked)} /> Wordform Bonds</label>
         </div>
       </div>
-      {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>Your graph is ready for its first meaning.</h3><p>Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically.</p></div> : <>
+      <div className="graph-band-filters">
+        <label className="field"><span>CEFR Filter</span><select value={bandFilterMode} onChange={e => setBandFilterMode(e.target.value as "OFF" | "STANDARD" | "CUSTOM")}><option value="OFF">Off — show all bands</option><option value="STANDARD">Standard — selected bands</option><option value="CUSTOM">Custom — one-hop expansion</option></select></label>
+        {bandFilterMode === "STANDARD" && <div className="graph-band-options"><span>Show bands:</span>{CEFR_BANDS.map(band => <label key={band}><input type="checkbox" checked={selectedBands.includes(band)} onChange={e => setSelectedBands(current => e.target.checked ? [...current, band] : current.filter(value => value !== band))} /> {band}</label>)}</div>}
+        {bandFilterMode === "CUSTOM" && <>
+          <label className="field"><span>Primary band</span><select value={primaryBand} onChange={e => setPrimaryBand(e.target.value as CEFRBand)}>{CEFR_BANDS.map(band => <option key={band} value={band}>{band}</option>)}</select></label>
+          <div className="graph-band-options"><span>Allow direct neighbors from:</span>{CEFR_BANDS.filter(band => band !== primaryBand).map(band => <label key={band}><input type="checkbox" checked={customAllowedBands.includes(band)} onChange={e => setCustomAllowedBands(current => e.target.checked ? [...current, band] : current.filter(value => value !== band))} /> {band}</label>)}</div>
+          <p className="helper-text graph-band-help">Shows every {primaryBand} word plus directly connected words from the allowed bands. Expansion stops after one Bond; it does not continue through neighboring words.</p>
+        </>}
+      </div>
+      {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>{allNodeList.length === 0 ? "Your graph is ready for its first meaning." : "No words match the current CEFR filter."}</h3><p>{allNodeList.length === 0 ? "Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically." : "Try selecting another band, or turn the CEFR Filter off to show all entries."}</p></div> : <>
         <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span><i className="legend-dot selected" /> Selected meaning</span></div>
         <div className="graph-canvas" role="img" aria-label="Interactive semantic graph. Select a meaning node to inspect it.">
-          <svg viewBox={`0 0 900 ${Math.max(420, Math.ceil(nodeList.length / Math.max(1, Math.min(4, Math.ceil(Math.sqrt(nodeList.length * 1.45))))) * 128 + 60)}`} preserveAspectRatio="xMidYMid meet">
+          <svg viewBox={`0 0 900 ${Math.max(420, Math.ceil(allNodeList.length / Math.max(1, Math.min(4, Math.ceil(Math.sqrt(allNodeList.length * 1.45))))) * 128 + 60)}`} preserveAspectRatio="xMidYMid meet">
             {visibleMeaningBonds.map(bond => {
               const a = nodeById.get(bond.senseNodeAId), b = nodeById.get(bond.senseNodeBId);
               if (!a || !b) return null;
@@ -243,13 +294,13 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
             {nodeList.map(node => <g key={node.sense.id} className="graph-node" onClick={() => setSelectedNodeId(node.sense.id)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") setSelectedNodeId(node.sense.id); }}>
               <rect x={node.x - 75} y={node.y - 31} width="150" height="62" rx="11" className={node.sense.id === selectedNodeId ? "graph-node-box active" : "graph-node-box"} />
               <text x={node.x} y={node.y - 5} className="graph-node-title" textAnchor="middle">{node.profile.headword.length > 19 ? node.profile.headword.slice(0, 17) + "…" : node.profile.headword}</text>
-              <text x={node.x} y={node.y + 13} className="graph-node-subtitle" textAnchor="middle">{POS_LABEL[node.sense.partOfSpeech]} · {node.sense.vietnameseMeaning.length > 17 ? node.sense.vietnameseMeaning.slice(0, 15) + "…" : node.sense.vietnameseMeaning}</text>
+              <text x={node.x} y={node.y + 13} className="graph-node-subtitle" textAnchor="middle">{node.profile.cefrBand ? `${node.profile.cefrBand} · ` : ""}{POS_LABEL[node.sense.partOfSpeech]} · {node.sense.vietnameseMeaning.length > 17 ? node.sense.vietnameseMeaning.slice(0, 15) + "…" : node.sense.vietnameseMeaning}</text>
             </g>)}
           </svg>
         </div>
       </>}
       {selectedNode && <div className="graph-selected">
-        <div><p className="eyebrow">SELECTED MEANING</p><h3>{selectedNode.profile.headword} <span>· {POS_LABEL[selectedNode.sense.partOfSpeech]}</span></h3><p>{selectedNode.sense.vietnameseMeaning}</p>{selectedNode.sense.definition && <small>{selectedNode.sense.definition}</small>}</div>
+        <div><p className="eyebrow">SELECTED MEANING</p><h3>{selectedNode.profile.headword} <span>· {POS_LABEL[selectedNode.sense.partOfSpeech]} · {selectedNode.profile.cefrBand ?? "No CEFR band"}</span></h3><p>{selectedNode.sense.vietnameseMeaning}</p>{selectedNode.sense.definition && <small>{selectedNode.sense.definition}</small>}</div>
         <label className="graph-select-check"><input type="checkbox" checked={selectedSenseIds.includes(selectedNode.sense.id)} onChange={() => toggleSenseSelection(selectedNode.sense.id)} /> Include in new Cluster</label>
       </div>}
     </section>
@@ -257,11 +308,11 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
       <section className="content-card">
         <p className="eyebrow">MEANING RELATIONSHIPS</p><h2>Create a Meaning Bond</h2>
         <form className="stack-form" onSubmit={createMeaningBond}>
-          <label className="field"><span>First meaning</span><select value={meaningA} onChange={e => setMeaningA(e.target.value)} required><option value="">Select a meaning</option>{nodeList.map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
-          <label className="field"><span>Second meaning</span><select value={meaningB} onChange={e => setMeaningB(e.target.value)} required><option value="">Select a meaning</option>{nodeList.map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
+          <label className="field"><span>First meaning</span><select value={meaningA} onChange={e => setMeaningA(e.target.value)} required><option value="">Select a meaning</option>{allNodeList.map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
+          <label className="field"><span>Second meaning</span><select value={meaningB} onChange={e => setMeaningB(e.target.value)} required><option value="">Select a meaning</option>{allNodeList.map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
           <label className="field"><span>Similarity Strength: {strength}</span><input type="range" min="0" max="100" value={strength} onChange={e => setStrength(Number(e.target.value))} /></label>
           <p className="helper-text">This form creates Similarity Bonds. Antonym subtypes are determined by validated analysis and are not manually assigned here.</p>
-          <button className="primary-button" type="submit" disabled={saving || nodeList.length < 2}>Create Similarity Bond</button>
+          <button className="primary-button" type="submit" disabled={saving || allNodeList.length < 2}>Create Similarity Bond</button>
         </form>
         <div className="graph-record-list">
           {meaningBonds.map(bond => <MeaningRecord key={bond.id} bond={bond} disabled={saving} onSave={updateMeaningBond} onDelete={deleteMeaningBond} />)}
@@ -298,7 +349,7 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
         <div className="cluster-members">
           {selectedCluster.memberships.map(m => <div className="graph-record" key={m.id}><div><strong>{m.senseNode.wordProfile.headword}</strong><small>{m.senseNode.vietnameseMeaning}</small></div><button className="text-button danger-text" onClick={() => void removeFromCluster(m.id, selectedCluster.id)} disabled={saving}>Remove</button></div>)}
         </div>
-        <label className="field cluster-add-member"><span>Add an existing meaning</span><select defaultValue="" onChange={e => { if (e.target.value) void addToCluster(selectedCluster.id, e.target.value); }}><option value="">Choose a meaning</option>{nodeList.filter(n => !selectedCluster.memberships.some(m => m.senseNodeId === n.sense.id)).map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
+        <label className="field cluster-add-member"><span>Add an existing meaning</span><select defaultValue="" onChange={e => { if (e.target.value) void addToCluster(selectedCluster.id, e.target.value); }}><option value="">Choose a meaning</option>{allNodeList.filter(n => !selectedCluster.memberships.some(m => m.senseNodeId === n.sense.id)).map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
       </div>}
     </section>
   </div>;

@@ -1,6 +1,6 @@
 # LEXIGRAPH — Project Guide
 
-**Version:** 1.3  
+**Version:** 1.4  
 **Date:** 11 December 2026
 
 Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical items, individual senses, semantic relationships, and semantic clusters. Each regular user owns an isolated personal dataset.
@@ -55,7 +55,7 @@ The production stack is:
 
 The owner has confirmed successful production creation of the first ADMIN, ADMIN login, ADMIN creation of a USER account, USER login, and denial of ADMIN privileges to the USER account. PR #47 fixed the first-ADMIN bootstrap advisory-lock query; PR #48 fixed the corresponding login session advisory-lock query. The frontend-to-API connection was also confirmed after correcting Render CORS.
 
-The backend domain APIs, shared calibration collection, AIJobs queue, Gemini provider, analysis contracts, AIProposal lifecycle, and worker integration are implemented. Phase 2.5.1 has delivered persistent vocabulary CRUD for WordProfiles, SenseNodes, and SenseExamples. Phase 2.5.2 is implementing the interactive graph explorer, Bond controls, and Cluster management. Import/review UI and end-to-end multi-user acceptance remain outstanding. Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed.
+The backend domain APIs, shared calibration collection, AIJobs queue, Gemini provider, analysis contracts, AIProposal lifecycle, and worker integration are implemented. Phase 2.5.1 has delivered persistent vocabulary CRUD for WordProfiles, SenseNodes, and SenseExamples. Phase 2.5.2 has delivered the interactive graph explorer, Bond controls, and Cluster management. PR #58 adds optional manual CEFR assignment (`A1`–`C2`) to WordProfiles and Standard/Custom graph filters. Standard mode supports multiple selected bands and shows only Bonds with both endpoints visible. Custom mode shows all profiles in one primary band plus directly bonded profiles in explicitly allowed bands, with exactly one-hop expansion and no recursion. Antonym Filter can be combined with CEFR filtering. AI band assignment is deferred. The additive production migration is not yet confirmed applied. Import/review UI and end-to-end multi-user acceptance remain outstanding. Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed.
 
 See [The Ongoing](The%20Ongoing.md) for the live implementation roadmap and [Production Progress & Handover](docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md) for production acceptance evidence and outstanding checks.
 

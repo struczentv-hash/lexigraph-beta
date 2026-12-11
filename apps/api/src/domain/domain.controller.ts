@@ -44,6 +44,17 @@ function optionalText(value: unknown, field: string, max = 10_000): string | nul
   return value.trim();
 }
 
+const cefrBands = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
+
+function optionalCefrBand(value: unknown): typeof cefrBands[number] | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null || value === "") return null;
+  if (typeof value !== "string" || !cefrBands.includes(value as typeof cefrBands[number])) {
+    throw new BadRequestException("cefrBand must be A1, A2, B1, B2, C1, C2, or null.");
+  }
+  return value as typeof cefrBands[number];
+}
+
 function uuid(value: string, field: string): string {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) {
     throw new BadRequestException(`${field} must be a UUID.`);
@@ -77,6 +88,7 @@ export class DomainController {
       headword: requiredText(body.headword, "headword", 256),
       lexicalType: body.lexicalType as typeof lexicalTypes[number],
       pronunciation: optionalText(body.pronunciation, "pronunciation", 256),
+      cefrBand: optionalCefrBand(body.cefrBand),
     });
   }
 
@@ -94,7 +106,7 @@ export class DomainController {
   updateWordProfile(@Req() req: AuthenticatedRequest, @Param("id") id: string, @Body() raw: unknown) {
     const body = objectBody(raw);
     if ("userId" in body) throw new BadRequestException("Record ownership cannot be changed.");
-    const data: { headword?: string; lexicalType?: typeof lexicalTypes[number]; pronunciation?: string | null } = {};
+    const data: { headword?: string; lexicalType?: typeof lexicalTypes[number]; pronunciation?: string | null; cefrBand?: typeof cefrBands[number] | null } = {};
     if ("headword" in body) data.headword = requiredText(body.headword, "headword", 256);
     if ("lexicalType" in body) {
       if (typeof body.lexicalType !== "string" || !lexicalTypes.includes(body.lexicalType as typeof lexicalTypes[number])) {
@@ -103,6 +115,7 @@ export class DomainController {
       data.lexicalType = body.lexicalType as typeof lexicalTypes[number];
     }
     if ("pronunciation" in body) data.pronunciation = optionalText(body.pronunciation, "pronunciation", 256) ?? null;
+    if ("cefrBand" in body) data.cefrBand = optionalCefrBand(body.cefrBand) ?? null;
     if (Object.keys(data).length === 0) throw new BadRequestException("At least one supported field is required.");
     return this.domain.updateWordProfile(req.user, uuid(id, "id"), data);
   }

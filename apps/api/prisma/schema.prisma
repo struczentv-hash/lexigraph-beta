@@ -16,6 +16,14 @@ enum LexicalType {
   PHRASE
   IDIOM
 }
+enum CEFRBand {
+  A1
+  A2
+  B1
+  B2
+  C1
+  C2
+}
 enum PartOfSpeech {
   NOUN
   VERB
@@ -88,6 +96,7 @@ model WordProfile {
   headword       String
   lexicalType    LexicalType
   pronunciation  String?
+  cefrBand       CEFRBand?
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)

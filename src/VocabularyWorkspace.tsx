@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import type { LexicalType, PartOfSpeech, SenseExample, SenseNode, WordProfile } from "./domain/types";
+import type { CEFRBand, LexicalType, PartOfSpeech, SenseExample, SenseNode, WordProfile } from "./domain/types";
 
 type ProfileSummary = WordProfile & { senses: SenseNode[] };
 type ProfileDetail = WordProfile & { senses: Array<SenseNode & { examples: SenseExample[] }> };
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 
+const CEFR_BANDS: CEFRBand[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const POS_OPTIONS: PartOfSpeech[] = ["NOUN", "VERB", "ADJECTIVE", "ADVERB", "PRONOUN", "DETERMINER", "PREPOSITION", "CONJUNCTION", "INTERJECTION"];
 const POS_LABEL: Record<PartOfSpeech, string> = {
   NOUN: "Noun", VERB: "Verb", ADJECTIVE: "Adjective", ADVERB: "Adverb", PRONOUN: "Pronoun",
@@ -25,6 +26,7 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
   const [headword, setHeadword] = useState("");
   const [lexicalType, setLexicalType] = useState<LexicalType>("WORD");
   const [pronunciation, setPronunciation] = useState("");
+  const [cefrBand, setCefrBand] = useState<CEFRBand | "">("");
   const [senseForm, setSenseForm] = useState(false);
   const [editingSenseId, setEditingSenseId] = useState("");
   const [pos, setPos] = useState<PartOfSpeech>("NOUN");
@@ -87,7 +89,7 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
     try {
       if (editingProfile && detail) {
         await apiRequest(`/word-profiles/${detail.id}`, { method: "PATCH", body: JSON.stringify({
-          headword: headword.trim(), lexicalType, pronunciation: pronunciation.trim() || null,
+          headword: headword.trim(), lexicalType, pronunciation: pronunciation.trim() || null, cefrBand: cefrBand || null,
         }) });
         setNotice("Vocabulary entry updated.");
         setEditingProfile(false);
@@ -95,9 +97,9 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
       } else {
         if (lexicalType === "WORD" && /\\s/.test(headword.trim())) throw new Error("A WORD must be a single word. Choose PHRASE or IDIOM for multi-word items.");
         const created = await apiRequest<WordProfile>("/word-profiles", { method: "POST", body: JSON.stringify({
-          headword: headword.trim(), lexicalType, pronunciation: pronunciation.trim() || null,
+          headword: headword.trim(), lexicalType, pronunciation: pronunciation.trim() || null, cefrBand: cefrBand || null,
         }) });
-        setHeadword(""); setPronunciation(""); setLexicalType("WORD"); setShowCreate(false);
+        setHeadword(""); setPronunciation(""); setCefrBand(""); setLexicalType("WORD"); setShowCreate(false);
         setNotice("Entry created. Add one or more meanings to complete it.");
         await refreshProfiles(created.id);
       }
@@ -106,11 +108,11 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
   }
 
   function startCreate() {
-    setEditingProfile(false); setHeadword(""); setPronunciation(""); setLexicalType("WORD"); setShowCreate(true);
+    setEditingProfile(false); setHeadword(""); setPronunciation(""); setCefrBand(""); setLexicalType("WORD"); setShowCreate(true);
   }
   function startEditProfile() {
     if (!detail) return;
-    setHeadword(detail.headword); setLexicalType(detail.lexicalType); setPronunciation(detail.pronunciation ?? "");
+    setHeadword(detail.headword); setLexicalType(detail.lexicalType); setPronunciation(detail.pronunciation ?? ""); setCefrBand(detail.cefrBand ?? "");
     setEditingProfile(true); setShowCreate(true);
   }
 
@@ -178,6 +180,7 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
       <form className="vocab-form-grid" onSubmit={submitProfile}>
         <label className="field"><span>Word / phrase / idiom</span><input value={headword} onChange={e => setHeadword(e.target.value)} required maxLength={256} placeholder="e.g. resilient" /></label>
         <label className="field"><span>Lexical type</span><select value={lexicalType} onChange={e => setLexicalType(e.target.value as LexicalType)}><option value="WORD">Word</option><option value="PHRASE">Phrase</option><option value="IDIOM">Idiom</option></select></label>
+        <label className="field"><span>CEFR band <small>optional</small></span><select value={cefrBand} onChange={e => setCefrBand(e.target.value as CEFRBand | "")}><option value="">Not assigned</option>{CEFR_BANDS.map(band => <option key={band} value={band}>{band}</option>)}</select></label>
         <label className="field vocab-wide"><span>AmE pronunciation (IPA) <small>optional</small></span><input value={pronunciation} onChange={e => setPronunciation(e.target.value)} maxLength={256} placeholder="Optional" /></label>
         <div className="vocab-wide vocab-actions"><button className="primary-button" disabled={saving}>{saving ? "Saving…" : editingProfile ? "Save changes" : "Create entry"}</button></div>
       </form>
@@ -189,14 +192,14 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
         <label className="field vocab-search"><span className="sr-only">Search vocabulary</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search entries…" /></label>
         {loading ? <p className="helper-text">Loading your library…</p> : filteredProfiles.length === 0 ? <div className="empty-state"><div className="empty-icon">＋</div><h3>{profiles.length ? "No matches" : "Your library is empty"}</h3><p>{profiles.length ? "Try another search term." : "Add your first word, phrase, or idiom to begin."}</p></div> :
           <div className="vocab-list">{filteredProfiles.map(profile => <button key={profile.id} className={selectedId === profile.id ? "vocab-list-item selected" : "vocab-list-item"} onClick={() => void selectProfile(profile.id)}>
-            <span><strong>{profile.headword}</strong><small>{profile.lexicalType} · {profile.senses?.length ?? 0} meanings</small></span><span className="vocab-chevron">›</span>
+            <span><strong>{profile.headword}</strong><small>{profile.lexicalType} · {profile.senses?.length ?? 0} meanings{profile.cefrBand ? ` · ${profile.cefrBand}` : ""}</small></span><span className="vocab-chevron">›</span>
           </button>)}</div>}
       </aside>
 
       <section className="vocab-detail">
         {!detail ? <div className="content-card empty-state vocab-empty"><div className="empty-icon">⌘</div><h3>Select an entry</h3><p>Choose a saved item or create a new one.</p></div> : <>
           <section className="content-card vocab-profile-card">
-            <div className="vocab-profile-top"><div><p className="eyebrow">WORD PROFILE</p><h2>{detail.headword}</h2><p className="vocab-pronunciation">{detail.pronunciation || "Pronunciation not added"}</p></div><span className="type-pill">{detail.lexicalType}</span></div>
+            <div className="vocab-profile-top"><div><p className="eyebrow">WORD PROFILE</p><h2>{detail.headword}</h2><p className="vocab-pronunciation">{detail.pronunciation || "Pronunciation not added"}</p></div><span className="type-pill">{detail.lexicalType}{detail.cefrBand ? ` · ${detail.cefrBand}` : ""}</span></div>
             <div className="vocab-profile-actions"><button className="quiet-button" onClick={startEditProfile}>Edit entry</button><button className="quiet-button danger-text" onClick={() => void deleteProfile()} disabled={saving}>Delete entry</button></div>
           </section>
           <div className="vocab-section-heading"><div><p className="eyebrow">MEANING LAYER</p><h2>Sense nodes <span className="count-badge">{detail.senses.length}</span></h2></div><button className="primary-button" onClick={() => { resetSenseForm(); setSenseForm(true); }}>＋ Add meaning</button></div>
