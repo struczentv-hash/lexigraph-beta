@@ -103,6 +103,9 @@ jobs:
       - name: Verify Phase 2.3 Cluster APIs against PostgreSQL
         run: node apps/api/scripts/verify-cluster-apis.mjs
 
+      - name: Verify Phase 2.4 CalibrationExamples against PostgreSQL
+        run: node apps/api/scripts/verify-calibration-apis.mjs
+
       - name: Verify Prisma connection, liveness, and database readiness
         run: |
           node apps/api/dist/main.js > /tmp/lexigraph-api.log 2>&1 &

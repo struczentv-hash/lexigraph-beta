@@ -1,8 +1,8 @@
 # The Ongoing
 
 **Last updated:** 2026-12-11  
-**Baseline:** `main` at `381ac94` (PR #38 merged)  
-**Current phase:** Phase 2.3 — Cluster and ClusterMembership APIs
+**Baseline:** `main` at `6afc964` (PR #39 merged)  
+**Current phase:** Phase 2.4 — AI foundation and Gemini workflow
 
 This file is the concise source of truth for current project status and next implementation steps.
 
@@ -16,6 +16,7 @@ This file is the concise source of truth for current project status and next imp
 - Frontend authentication and first-run ADMIN setup UI.
 - Phase 2.1: authenticated CRUD for WordProfile, SenseNode, and SenseExample, including parent/child ownership checks and PostgreSQL-backed verification.
 - Phase 2.2: authenticated CRUD for WordformBond and MeaningBond, including same-owner endpoints, unordered-pair uniqueness, semantic invariants, and PostgreSQL-backed verification.
+- Phase 2.3: authenticated Cluster and ClusterMembership APIs, including four-member initial creation, same-owner membership, hierarchy cycle prevention, and PostgreSQL-backed verification.
 
 ### Production / hosting status
 - Six production Neon migrations were previously applied successfully according to the owner's terminal output. Do not rerun the initial migration sequence.
@@ -35,7 +36,9 @@ This file is the concise source of truth for current project status and next imp
 - SenseExamples are separate records; a SenseNode may have multiple examples.
 - Domain records enforce user ownership in backend services as well as database constraints.
 - Preserve approved WordformBond, MeaningBond, Cluster, Similarity calibration, conservative deduplication, ChangeHistory, and AI lifecycle semantics in the numbered guides.
-- No paid service or credit purchase without explicit approval.
+- AI must propose changes; backend validation enforces invariants; valid proposals auto-activate; invalid proposals are rejected.
+- AIJobs are separate from AIProposals. Quota exhaustion and temporary provider unavailability leave work pending for later retry.
+- Never incur paid AI usage or switch to a paid provider without explicit approval.
 
 ## 3. Phase 2 roadmap
 
@@ -47,27 +50,38 @@ This file is the concise source of truth for current project status and next imp
 
 ### Phase 2.2 — WordformBond and MeaningBond APIs
 **Status: COMPLETED on main** (PR #38).
-- WordformBond and MeaningBond authenticated CRUD.
-- Same-user endpoint ownership, USER/ADMIN access, self-link rejection, unordered-pair uniqueness.
-- WordformBond WORD-only endpoints, levels 1–4, non-empty evidence.
-- Similarity Strength 0–100; Antonym Strength 0 with required antonymMode; directional attribute validation.
-- Unit and PostgreSQL-backed integration verification.
 
 ### Phase 2.3 — Cluster and ClusterMembership APIs
-**Status: IN PROGRESS in `feature/phase-2.3-cluster-apis`.**
-- Authenticated Cluster CRUD and hierarchy listing/retrieval.
+**Status: COMPLETED on main** (PR #39).
+- Authenticated Cluster CRUD and hierarchy.
 - Authenticated ClusterMembership add/list/remove.
-- New Cluster creation requires at least four distinct SenseNodes; initial memberships are created atomically.
-- Cluster, parent, and SenseNode ownership must match; USER/ADMIN access is enforced.
-- Reject self-parenting and hierarchy cycles; preserve unlimited hierarchy depth.
-- Existing Clusters may fall below four members after creation.
-- Use the existing schema and database cascades; no production migrations or data changes.
-- Add unit tests and PostgreSQL-backed integration verification in CI.
+- At least four distinct SenseNodes at initial creation; existing Clusters may later fall below four.
+- Same-user ownership, ADMIN/USER authorization, cycle prevention.
+- Unit and PostgreSQL-backed integration verification.
 
-### Later phases
-- Phase 2.4 — AIJobs, CalibrationExamples, Gemini workflow, and proposal validation/activation.
-- Phase 2.5 — Persistent Graph Workspace and end-to-end integration.
-- Production recovery and acceptance testing can proceed independently when hosting access permits.
+### Phase 2.4 — AIJobs, CalibrationExamples, Gemini workflow, and proposal lifecycle
+**Status: IN PROGRESS.**
+
+**2.4.1 — CalibrationExamples API** (current child branch)
+- Authenticated per-user CalibrationExample CRUD.
+- Score validation from 0 to 100; optional positive source round and notes.
+- ADMIN access and strict USER ownership isolation.
+- No seed/import of the 60 existing examples until the owner explicitly designates the target personal User account.
+- No schema or migration changes.
+
+**Remaining 2.4 work**
+- AIJobs queue service: idempotent enqueue, safe claiming, retry scheduling, crash recovery, and user-scoped visibility.
+- Gemini backend integration using server-side credentials only.
+- AI analysis contracts and structured output validation.
+- AIProposal persistence, backend business-rule validation, automatic activation of valid proposals, rejection of invalid proposals, and ChangeHistory traceability.
+- Conservative deduplication within the current WordProfile; preserve canonical SenseNode IDs and existing Bonds/Cluster memberships.
+- Batch import analysis against both the batch and the user's existing graph.
+- Similarity estimation using the seven approved criteria and the user's personal calibration evidence, without fixed weights or formula.
+
+### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
+**Status: NOT STARTED.**
+
+Production recovery and acceptance testing remain separate and depend on hosting availability.
 
 ## 4. Operating rules
 
