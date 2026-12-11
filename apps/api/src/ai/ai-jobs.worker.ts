@@ -2,7 +2,7 @@ import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { AIJobsService } from "./ai-jobs.service.js";
 import { AIProposalsService } from "./ai-proposals.service.js";
-import { buildBatchAnalysisPrompt, BATCH_ANALYSIS_RESPONSE_SCHEMA, type BatchAnalysisInput, type IncomingWordInput } from "./analysis.contracts.js";
+import { buildBatchAnalysisPrompt, BATCH_ANALYSIS_RESPONSE_SCHEMA, type BatchAnalysisInput, type IncomingSenseInput, type IncomingWordInput } from "./analysis.contracts.js";
 import { GeminiProvider } from "./gemini.provider.js";
 
 @Injectable()
@@ -10,17 +10,26 @@ export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
   private timer: NodeJS.Timeout | undefined;
   private stopped = false;
   private running = false;
+  private inFlight?: Promise<void>;
   constructor(private readonly jobs: AIJobsService, private readonly proposals: AIProposalsService, private readonly gemini: GeminiProvider, private readonly prisma: PrismaService) {}
   onModuleInit() { this.schedule(5_000); }
-  onModuleDestroy() { this.stopped = true; if (this.timer) clearTimeout(this.timer); }
+  async onModuleDestroy() {
+    this.stopped = true;
+    if (this.timer) clearTimeout(this.timer);
+    await this.inFlight;
+  }
   private schedule(delay = 5_000) { if (!this.stopped) this.timer = setTimeout(() => void this.tick(), delay); }
   private canRun() { return this.gemini.isEnabled() && process.env.GEMINI_FREE_TIER_ONLY === "true" && Boolean(process.env.GEMINI_API_KEY?.trim()); }
   private async tick() {
     if (this.running || !this.canRun()) { this.schedule(); return; }
     this.running = true;
-    try { const job = await this.jobs.claimNext(); if (job) await this.process(job); }
-    catch { /* Keep polling after transient database failures. */ }
-    finally { this.running = false; this.schedule(); }
+    const work = (async () => {
+      try { const job = await this.jobs.claimNext(); if (job) await this.process(job); }
+      catch { /* Keep polling after transient database failures. */ }
+      finally { this.running = false; this.schedule(); }
+    })();
+    this.inFlight = work;
+    try { await work; } finally { if (this.inFlight === work) this.inFlight = undefined; }
   }
   private async process(job: NonNullable<Awaited<ReturnType<AIJobsService["claimNext"]>>>) {
     try {
@@ -41,8 +50,7 @@ export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
   }
   private async buildInput(userId: string, payload: unknown): Promise<BatchAnalysisInput> {
     if (typeof payload !== "object" || payload === null || !("incomingItems" in payload)) throw new Error("ANALYZE_IMPORT payload must contain incomingItems.");
-    const items = (payload as { incomingItems?: unknown }).incomingItems;
-    if (!Array.isArray(items) || items.length === 0) throw new Error("incomingItems must be a non-empty array.");
+    const items = parseIncomingItems((payload as { incomingItems?: unknown }).incomingItems);
     const profiles = await this.prisma.wordProfile.findMany({ where: { userId }, include: { senses: { include: { examples: true } } }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
     const profileIds = profiles.map((p) => p.id);
     const senseIds = profiles.flatMap((p) => p.senses.map((s) => s.id));
@@ -52,7 +60,7 @@ export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
       this.prisma.calibrationExample.findMany({ orderBy: [{ round: "asc" }, { createdAt: "asc" }] }),
     ]);
     return {
-      schemaVersion: "1.0", incomingItems: items as IncomingWordInput[],
+      schemaVersion: "1.0", incomingItems: items,
       existingGraph: {
         profiles: profiles.map((p) => ({ id: p.id, headword: p.headword, lexicalType: p.lexicalType, senses: p.senses.map((s) => ({
           id: s.id, partOfSpeech: s.partOfSpeech, definition: s.definition, vietnameseMeaning: s.vietnameseMeaning, context: s.context,
@@ -64,4 +72,61 @@ export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
       calibrationExamples: calibration.map((e) => ({ leftItem: e.leftItem, rightItem: e.rightItem, score: e.score, notes: e.notes })),
     };
   }
+}
+
+function parseIncomingItems(value: unknown): IncomingWordInput[] {
+  if (!Array.isArray(value) || value.length === 0 || value.length > 100) {
+    throw new Error("incomingItems must be an array containing 1–100 lexical items.");
+  }
+  const lexicalTypes = ["WORD", "PHRASE", "IDIOM"];
+  const partsOfSpeech = ["NOUN", "VERB", "ADJECTIVE", "ADVERB", "PRONOUN", "DETERMINER", "PREPOSITION", "CONJUNCTION", "INTERJECTION"];
+  const isRecord = (entry: unknown): entry is Record<string, unknown> =>
+    typeof entry === "object" && entry !== null && !Array.isArray(entry);
+  const requiredText = (entry: unknown, field: string, max: number): string => {
+    if (typeof entry !== "string" || !entry.trim() || entry.length > max) throw new Error(`Incoming import ${field} must be a non-empty string of at most ${max} characters.`);
+    return entry.trim();
+  };
+  const optionalText = (entry: unknown, field: string, max: number): string | null | undefined => {
+    if (entry === undefined || entry === null) return entry;
+    if (typeof entry !== "string" || entry.length > max) throw new Error(`Incoming import ${field} must be text of at most ${max} characters.`);
+    return entry;
+  };
+  return value.map((rawItem, itemIndex) => {
+    if (!isRecord(rawItem)) throw new Error(`Incoming item ${itemIndex + 1} must be an object.`);
+    const itemKey = requiredText(rawItem.itemKey, "itemKey", 128);
+    const headword = requiredText(rawItem.headword, "headword", 200);
+    if (!lexicalTypes.includes(rawItem.lexicalType as string)) throw new Error(`Incoming item ${itemKey} has an unsupported lexicalType.`);
+    if (!Array.isArray(rawItem.senses) || rawItem.senses.length === 0 || rawItem.senses.length > 50) {
+      throw new Error(`Incoming item ${itemKey} must contain 1–50 senses.`);
+    }
+    const senses: IncomingSenseInput[] = rawItem.senses.map((rawSense, senseIndex) => {
+      if (!isRecord(rawSense)) throw new Error(`Sense ${senseIndex + 1} in ${itemKey} must be an object.`);
+      if (!partsOfSpeech.includes(rawSense.partOfSpeech as string)) throw new Error(`Sense ${senseIndex + 1} in ${itemKey} has an invalid partOfSpeech.`);
+      const examplesRaw = rawSense.examples;
+      if (examplesRaw !== undefined && (!Array.isArray(examplesRaw) || examplesRaw.length > 30)) {
+        throw new Error(`Sense ${senseIndex + 1} in ${itemKey} has invalid examples.`);
+      }
+      const examples = (examplesRaw ?? []) as unknown[];
+      return {
+        partOfSpeech: rawSense.partOfSpeech as IncomingSenseInput["partOfSpeech"],
+        vietnameseMeaning: requiredText(rawSense.vietnameseMeaning, "vietnameseMeaning", 2_000),
+        definition: optionalText(rawSense.definition, "definition", 5_000),
+        context: optionalText(rawSense.context, "context", 2_000),
+        register: optionalText(rawSense.register, "register", 200),
+        connotation: optionalText(rawSense.connotation, "connotation", 500),
+        intensity: optionalText(rawSense.intensity, "intensity", 200),
+        examples: examples.map((rawExample, exampleIndex) => {
+          if (!isRecord(rawExample)) throw new Error(`Example ${exampleIndex + 1} in ${itemKey} must be an object.`);
+          return {
+            sentence: requiredText(rawExample.sentence, "example sentence", 2_000),
+            translation: optionalText(rawExample.translation, "example translation", 2_000),
+          };
+        }),
+      };
+    });
+    return {
+      itemKey, headword, lexicalType: rawItem.lexicalType as IncomingWordInput["lexicalType"],
+      pronunciation: optionalText(rawItem.pronunciation, "pronunciation", 500), senses,
+    };
+  });
 }

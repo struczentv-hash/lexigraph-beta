@@ -52,9 +52,16 @@ export class AIProposalsService {
       this.validateBatchCompleteness(input, result);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Analysis validation failed.";
-      return this.prisma.aIProposal.update({
-        where: { id: proposal.id },
-        data: { status: "REJECTED", validationErrors: json([message]) },
+      return this.prisma.$transaction(async (tx) => {
+        const leaseRows = await tx.$queryRawUnsafe<Array<{ id: string }>>(
+          'SELECT "id" FROM "AIJob" WHERE "id" = $1::uuid AND "userId" = $2::uuid AND "status" = $4::"AIJobStatus" AND "leaseToken" = $3::uuid FOR UPDATE',
+          jobId, userId, leaseToken, "PROCESSING",
+        );
+        if (leaseRows.length !== 1) throw new ConflictException("AIJob lease is no longer valid.");
+        return tx.aIProposal.update({
+          where: { id: proposal.id },
+          data: { status: "REJECTED", validationErrors: json([message]) },
+        });
       });
     }
 
@@ -78,13 +85,24 @@ export class AIProposalsService {
     } catch (error) {
       if (error instanceof ProposalValidationError || isPrismaCode(error, "P2002") || isPrismaCode(error, "P2003") || isPrismaCode(error, "P2004")) {
         const message = error instanceof Error ? error.message : "The proposal violates a graph integrity rule.";
-        return this.prisma.aIProposal.update({
-          where: { id: proposal.id },
-          data: { status: "REJECTED", validationErrors: json([message]) },
-        });
+        return this.rejectWithActiveLease(userId, jobId, leaseToken, proposal.id, message);
       }
       throw error;
     }
+  }
+
+  private async rejectWithActiveLease(userId: string, jobId: string, leaseToken: string, proposalId: string, message: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const leaseRows = await tx.$queryRawUnsafe<Array<{ id: string }>>(
+        'SELECT "id" FROM "AIJob" WHERE "id" = $1::uuid AND "userId" = $2::uuid AND "status" = $4::"AIJobStatus" AND "leaseToken" = $3::uuid FOR UPDATE',
+        jobId, userId, leaseToken, "PROCESSING",
+      );
+      if (leaseRows.length !== 1) throw new ConflictException("AIJob lease is no longer valid.");
+      return tx.aIProposal.update({
+        where: { id: proposalId },
+        data: { status: "REJECTED", validationErrors: json([message]) },
+      });
+    });
   }
 
   private validateBatchCompleteness(input: BatchAnalysisInput, result: BatchAnalysisResult): void {
