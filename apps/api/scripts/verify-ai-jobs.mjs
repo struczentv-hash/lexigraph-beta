@@ -27,14 +27,19 @@ try {
   if(userJobs.length!==1||userJobs[0].id!==first.id) throw new Error("USER queue visibility is not scoped.");
   const adminJobs=await service.list(admin);
   if(!adminJobs.some(job=>job.id===first.id)||!adminJobs.some(job=>job.id===second.id)) throw new Error("ADMIN could not inspect jobs across users.");
-  const claimed=await service.claimNext();
-  if(!claimed||claimed.id!==first.id||claimed.status!=="PROCESSING"||!claimed.leaseToken) throw new Error("Atomic queue claim failed.");
+  const third=await service.enqueue(userA,{...input,idempotencyKey:"ci-concurrent-claim"});
+  const claims=await Promise.all([service.claimNext(),service.claimNext()]);
+  if(claims.some(job=>!job||job.status!=="PROCESSING"||!job.leaseToken)||claims[0].id===claims[1].id) throw new Error("Concurrent claims did not reserve distinct jobs.");
+  const claimed=claims.find(job=>job.id===first.id);
+  const otherClaim=claims.find(job=>job.id===third.id);
+  if(!claimed||!otherClaim) throw new Error("The expected due jobs were not claimed.");
   await prisma.aIJob.update({where:{id:claimed.id},data:{startedAt:new Date(Date.now()-6*60_000)}});
   const reclaimed=await service.claimNext();
   if(!reclaimed||reclaimed.id!==first.id||reclaimed.leaseToken===claimed.leaseToken) throw new Error("Expired lease was not safely reclaimed.");
   await expectError(()=>service.complete(first.id,claimed.leaseToken),ConflictException,"stale lease fencing");
   const completed=await service.complete(first.id,reclaimed.leaseToken);
   if(completed.status!=="COMPLETED") throw new Error("Job completion failed.");
+  await service.complete(third.id,otherClaim.leaseToken);
   console.log("Phase 2.4.2 verified: per-user idempotency, conflict detection, ownership visibility, atomic claiming, stale lease recovery, and stale-worker fencing.");
 } finally {
   await prisma.user.deleteMany({where:{id:{in:[userAId,userBId]}}});
