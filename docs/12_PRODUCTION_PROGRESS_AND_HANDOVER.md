@@ -22,7 +22,7 @@
 | USER denied ADMIN privileges | VERIFIED BY OWNER | Owner explicitly confirmed USER cannot access ADMIN privileges. |
 | Vocabulary workspace | IMPLEMENTED | PR #56 delivered persistent WordProfile/SenseNode CRUD and SenseExample creation/display for authenticated ADMIN and USER accounts. |
 | Graph visualization and Bond/Cluster controls | IMPLEMENTED IN PR #57 | Persisted graph explorer, Antonym Filter, relationship management, and Cluster controls are merged. |
-| CEFR band assignment/filtering | IMPLEMENTED IN PR #58; NOT YET MERGED | Optional manual WordProfile band (`A1`–`C2`), Standard multi-band filter, and Custom exactly-one-hop expansion are implemented on the PR branch. Production migration is not yet confirmed applied. |
+| CEFR band assignment/filtering | MERGED — PR #58 | Optional manual WordProfile band (`A1`–`C2`), Standard multi-band filter, and Custom exactly-one-hop expansion are merged to `main`. The additive migration is included in the repository; production application is not confirmed. |
 
 The owner-confirmed browser and account tests are production acceptance evidence. The assistant did not access the owner's private credentials or independently operate the production dashboard.
 
@@ -39,6 +39,7 @@ The owner-confirmed browser and account tests are production acceptance evidence
 - **PRs #50–#55 — Phase 2.4.3:** Gemini adapter, analysis contracts, source-sense mapping, AIProposal lifecycle, worker integration, and lease/runtime validation hotfix. Gemini remains disabled by default.
 - **PR #56 — Phase 2.5.1 Vocabulary Workspace:** authenticated persistent CRUD for WordProfiles and SenseNodes, plus SenseExample creation/display.
 - **PR #57 — Phase 2.5.2 Graph Workspace:** interactive graph, Similarity/Antonym filter, MeaningBond/WordformBond controls, and Cluster management.
+- **PR #58 — CEFR assignment and graph filters:** optional manual CEFR band on WordProfiles; Standard multi-band filtering; Custom one-hop expansion within allowed bands; Antonym Filter remains independently combinable. CI verifies the migration against ephemeral PostgreSQL, not production Neon.
 
 PR #47 and #48 were followed by successful owner-reported ADMIN creation and login. The owner also confirmed successful USER creation and USER login.
 
@@ -88,7 +89,7 @@ Vocabulary CRUD is available through PR #56 and the graph/relationship UI is mer
 ### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
 - **2.5.1 Vocabulary workspace — COMPLETED (PR #56):** persistent WordProfile/SenseNode CRUD and SenseExample creation/display.
 - **2.5.2 Graph visualization and relationships — COMPLETED (PR #57):** persisted graph explorer, Similarity/Antonym filtering, MeaningBond and WordformBond controls, and Cluster creation/membership management.
-- **CEFR band feature — IMPLEMENTED IN PR #58 (not merged):** optional nullable `WordProfile.cefrBand` (`A1`–`C2`); users can assign, edit, or clear it manually. AI assignment is deferred.
+- **CEFR band feature — COMPLETED (PR #58 merged):** optional nullable `WordProfile.cefrBand` (`A1`–`C2`); users can assign, edit, or clear it manually. AI assignment is deferred.
   - **Standard:** multi-select bands; show only matching WordProfiles and Bonds whose two endpoints are both visible. MeaningBond visibility follows the active Similarity/Antonym mode; WordformBond visibility follows its display toggle.
   - **Custom:** choose one primary band and allowed neighboring bands. Show all primary-band profiles, then only directly connected profiles in allowed bands (exactly one hop; no recursion). MeaningBond/WordformBond expansion respects their respective active display filters.
   - Antonym Filter remains independently combinable. Relationship-management controls use the complete node list rather than the filtered display list, so filtering does not block relationship creation. Empty results have an explanatory state.
@@ -98,9 +99,9 @@ Vocabulary CRUD is available through PR #56 and the graph/relationship UI is mer
 
 ## 6. Next safe actions
 
-1. Complete CEFR feature CI and merge review; then apply and verify its additive production migration.
+1. Review and, with explicit authorization, apply and verify the additive CEFR migration on production Neon; CI success alone does not prove production migration status.
 2. Implement Phase 2.5.3 import and AIProposal review UI, keeping Gemini disabled unless free-tier-only safety is independently confirmed.
-3. Add automated ownership/isolation tests at service and database boundaries.
+3. Complete Phase 2.5.4 end-to-end ownership/isolation tests at service, database, and user-facing boundaries.
 4. Test with separate USER accounts and verify neither can read or mutate the other's records.
 5. Complete remaining session and password-management acceptance tests.
 

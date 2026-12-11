@@ -1,7 +1,7 @@
 # 10 — Database Schema
 
 **Status:** Product-level database decisions APPROVED  
-**Last updated:** 10 December 2026  
+**Last updated:** 11 December 2026  
 **Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents the 12 approved domain models plus the authentication `AuthSession` and `RefreshTokenUse` models, for 14 models total, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. Production Neon migrations were applied by the owner and a subsequent Prisma status check reported `Database schema is up to date!` (user-reported; not independently inspected by the assistant). Production database state is not exercised by CI. Runtime readiness work adds a non-blocking API startup retry policy, keeps liveness independent of PostgreSQL, and exposes `/api/health/ready` for database-aware readiness; see the deployment rules in `docs/09_TECHNICAL_ARCHITECTURE.md`.
 
 This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
@@ -69,10 +69,11 @@ Account rules:
 | `headword` | Lexical item |
 | `lexicalType` | `WORD`, `PHRASE`, or `IDIOM` |
 | `pronunciation` | AmE IPA only; no BrE field |
-| `createdAt` | Creation timestamp |
+| `cefrBand` | Nullable enum: `A1`, `A2`, `B1`, `B2`, `C1`, or `C2`; user-assigned; AI assignment deferred |
+| `createdAt | Creation timestamp |
 | `updatedAt` | Update timestamp |
 
-Unique constraint: `(userId, headword, lexicalType)`.
+Unique constraint: `(userId, headword, lexicalType)`. CEFR band is optional and does not participate in this uniqueness key.
 
 Phrase and Idiom are valid lexical items and may each have a WordProfile. They cannot have Wordform Bonds. Grammar structures are unsupported and must be rejected by the backend during import; they must never be stored as a lexical type.
 

@@ -20,14 +20,15 @@ The approved database integrity rules below have been implemented and verified i
 - Cluster hierarchy cycle prevention and recursive deletion behavior.
 - ChangeHistory retention behavior covered by database integration tests.
 
-The following implementation work remains open:
+Implementation status as of main commit `632f265b2b92b024c708591e3340d290dd58b43d`:
 
-1. Apply the reusable application authorization and ownership policy to every Domain API and workflow as those endpoints are implemented. Database triggers provide a final integrity boundary for the relationships covered by migrations; they do not replace application authorization.
-2. Implement persistence and application workflows for the approved domain model, including AIJobs and CalibrationExamples.
-3. Implement AIJobs, CalibrationExamples, and the approved Gemini processing workflow.
-4. The initial six production Neon migrations were applied according to the owner's terminal output, and a subsequent Prisma status check reported `Database schema is up to date!` (user-reported, not independently inspected). Future production schema changes still require explicit authorization.
+1. Authentication, UI-first first-ADMIN bootstrap, account management, role authorization, and user-scoped Domain APIs are implemented and merged.
+2. Shared CalibrationExamples (60 approved examples), AIJobs queue, Gemini adapter/contracts, AIProposal lifecycle, and worker integration are implemented. Production Gemini remains disabled until free-tier-only and billing safety are independently confirmed.
+3. Persistent vocabulary workspace and interactive graph/Bond/Cluster management are implemented (PRs #56–#57).
+4. Optional manual CEFR assignment and Standard/Custom graph filters are implemented (PR #58). Import/review UI and full end-to-end multi-user acceptance remain outstanding.
+5. Production migrations are not verified by CI. The CEFR migration is additive, but its application to Neon has not been confirmed; future production schema changes require reviewed SQL and explicit authorization.
 
-Authentication, UI-first first-ADMIN bootstrap, Account Management API, and reusable role/ownership authorization are implemented and merged into `main`. PR #27's earlier pending-merge note is historical and no longer describes the current repository state. Apply ownership checks to each future Domain API during Phase 2.
+Database triggers provide a final integrity boundary for covered relationships; they do not replace application authorization. Automated tests cover selected service and database invariants, but full user-facing cross-account acceptance remains outstanding.
 
 ## Technical architecture
 
@@ -54,4 +55,4 @@ Do not add speculative questions merely to make this list longer.
 
 ## Phase 1.3 UI status
 
-The login screen, role-aware navigation, ADMIN overview, USER account-management interface, account settings, and local-only prototype entry point are implemented and merged. The persistent Graph Workspace remains deferred to Phase 2. Production frontend hosting remains blocked/unverified as recorded in `docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md`; do not conflate the Netlify 404 with API CORS.
+The login screen, role-aware navigation, ADMIN overview, USER account-management interface, account settings, and local-only prototype entry point are implemented and merged. The persistent vocabulary and graph workspaces are implemented (PRs #56–#57); CEFR assignment and graph filters are implemented in PR #58. The production frontend is deployed on Cloudflare Workers Static Assets and the owner confirmed frontend-to-API connectivity. See `docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md` for verified production acceptance and remaining checks.

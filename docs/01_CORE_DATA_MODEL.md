@@ -13,7 +13,8 @@ Approved WordProfile fields:
 - `headword`
 - `lexicalType`
 - `pronunciation` — AmE IPA only
-- `createdAt`
+- `cefrBand` — nullable CEFR level (`A1`, `A2`, `B1`, `B2`, `C1`, or `C2`), assigned manually by the user; AI assignment is deferred
+- `createdAt
 - `updatedAt`
 
 A Word Profile is not itself a meaning. Do not attach sense-specific semantic relationships directly to the entire Word Profile. Phrase and Idiom items may have Word Profiles, but cannot own Wordform Bonds.

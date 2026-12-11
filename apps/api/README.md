@@ -43,7 +43,9 @@ Do not run a migration reset against a database containing user data. Do not com
 
 ## Initial ADMIN bootstrap
 
-After configuring `DATABASE_URL` in `apps/api/.env` (or exporting it in the shell) and applying the checked-in migrations, create the one and only ADMIN account from an interactive terminal. Run this command from the repository root:
+**Production rule:** create the first ADMIN through the one-time first-run web UI (`/api/auth/setup-status` followed by the frontend bootstrap flow). The owner explicitly chose UI-first production setup; do not substitute the CLI command below for production bootstrap.
+
+**Local development only:** the repository also contains an interactive CLI bootstrap utility. After configuring a local development database and applying migrations, it may be used for local-only setup. Run from the repository root:
 
 ```bash
 npm run api:admin:bootstrap
@@ -57,4 +59,4 @@ The CLI retries temporary PostgreSQL connection failures with bounded exponentia
 
 The bootstrap operation is one-time. It refuses to run after an ADMIN already exists. A PostgreSQL trigger independently prevents a second ADMIN from being inserted or another account from being promoted to ADMIN, including concurrent attempts. Regular account-management flows must create USER accounts only.
 
-Do not run this command against production until the production database and migration have been explicitly configured and deployment has been authorized.
+Do not run this CLI command against production. Production ADMIN bootstrap remains UI-first.

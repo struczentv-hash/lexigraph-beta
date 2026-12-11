@@ -3,9 +3,9 @@
 **Project:** Lexigraph  
 **Plan date:** 10 December 2026  
 **Historical target:** Render API + Neon PostgreSQL + Netlify frontend (superseded by the verified Cloudflare Workers deployment)  
-**Status:** HISTORICAL — superseded by the production handover dated 11 December 2026. Keep the original sequence as an audit record; do not follow its old Netlify/first-ADMIN next steps. The initial six production migrations were applied according to the owner's terminal output; API deployment/readiness was verified at the time recorded in the handover. Netlify production frontend remains blocked/unverified and the first ADMIN has not been created.
+**Status:** ARCHIVED HISTORICAL SNAPSHOT — superseded by `docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md` and `The Ongoing.md`. The statements below describe the rollout state on 10 December 2026 only; they are retained for audit context and are not current instructions. Do not follow the old Netlify deployment or first-ADMIN setup steps.
 
-## 1. Current verified state
+## 1. Historical state at the time this plan was written
 
 - The API is deployed on Render at `https://lexigraph-beta.onrender.com`.
 - `GET /api/health` has been used to wake and verify the service.
@@ -15,8 +15,8 @@
 - The Render service uses the root npm workspace build/start commands configured during deployment.
 - The repository's `main` branch contains six checked-in Prisma migrations.
 - The owner reported that all six migrations were applied and a subsequent Prisma status check returned `Database schema is up to date!`; the assistant did not independently inspect Neon.
-- The first ADMIN account has not yet been bootstrapped.
-- The primary Netlify domain is configured as `lexigraph-beta.netlify.app` in the dashboard screenshot, but the production site returns 404; the production deploy remains unresolved. Frontend/API browser integration is not yet verified.
+- At that historical point, the first ADMIN account had not yet been bootstrapped.
+- At that historical point, the Netlify frontend returned 404 and frontend/API browser integration had not yet been verified. These conditions were subsequently superseded by the Cloudflare Workers deployment and owner-confirmed authentication acceptance recorded in the current handover.
 
 Do not place database URLs, JWT secrets, passwords, or other credentials in this document, GitHub issues, or chat messages.
 
