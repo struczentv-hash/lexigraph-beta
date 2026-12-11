@@ -216,3 +216,6 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 @media(max-width:1000px){.cluster-create-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:850px){.graph-management-grid{grid-template-columns:1fr}.graph-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.graph-toolbar{align-items:flex-start;flex-direction:column}.graph-selected{align-items:flex-start;flex-direction:column}.cluster-create-form{grid-template-columns:1fr}.cluster-create-form .primary-button{width:100%}.graph-record{align-items:flex-start}.graph-record-fields{grid-template-columns:65px minmax(0,1fr)}.graph-record-edit{flex-direction:column}.graph-record-actions{padding-top:0}.graph-canvas svg{min-width:620px}}
+
+.graph-inline-range{display:grid;gap:6px;margin-top:10px;color:#94a2b9;font-size:9px}
+.graph-inline-range input{width:100%;accent-color:#a5b4fc}
