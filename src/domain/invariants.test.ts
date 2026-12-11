@@ -101,6 +101,8 @@ describe("Cluster invariants", () => {
   it("validates membership ownership and duplicates without a four-member threshold", () => {
     const membership = { id: "m1", clusterId: "c1", senseNodeId: "s1", createdAt: "", updatedAt: "" };
     expect(validateClusterMembership(membership, [cluster("c1")], [sense("s1")], [])).toEqual({ valid: true });
+    const apiSense = { ...sense("api-sense"), userId: undefined };
+    expect(validateClusterMembership({ ...membership, senseNodeId: "api-sense" }, [cluster("c1")], [apiSense], [])).toEqual({ valid: true });
     expect(validateClusterMembership(membership, [cluster("c1")], [sense("s1", "w", "user-2")], [])).toMatchObject({ valid: false });
     expect(validateClusterMembership(membership, [cluster("c1")], [sense("s1")], [membership])).toMatchObject({ valid: false });
   });
