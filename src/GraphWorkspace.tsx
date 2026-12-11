@@ -309,10 +309,10 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
         <p className="eyebrow">MEANING RELATIONSHIPS</p><h2>Create a Meaning Bond</h2>
         <form className="stack-form" onSubmit={createMeaningBond}>
           <label className="field"><span>First meaning</span><select value={meaningA} onChange={e => setMeaningA(e.target.value)} required><option value="">Select a meaning</option>{allNodeList.map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
-          <label className="field"><span>Second meaning</span><select value={meaningB} onChange={e => setMeaningB(e.target.value)} required><option value="">Select a meaning</option>{nodeList.map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
+          <label className="field"><span>Second meaning</span><select value={meaningB} onChange={e => setMeaningB(e.target.value)} required><option value="">Select a meaning</option>{allNodeList.map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
           <label className="field"><span>Similarity Strength: {strength}</span><input type="range" min="0" max="100" value={strength} onChange={e => setStrength(Number(e.target.value))} /></label>
           <p className="helper-text">This form creates Similarity Bonds. Antonym subtypes are determined by validated analysis and are not manually assigned here.</p>
-          <button className="primary-button" type="submit" disabled={saving || nodeList.length < 2}>Create Similarity Bond</button>
+          <button className="primary-button" type="submit" disabled={saving || allNodeList.length < 2}>Create Similarity Bond</button>
         </form>
         <div className="graph-record-list">
           {meaningBonds.map(bond => <MeaningRecord key={bond.id} bond={bond} disabled={saving} onSave={updateMeaningBond} onDelete={deleteMeaningBond} />)}
