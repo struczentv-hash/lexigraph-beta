@@ -69,7 +69,7 @@ This file is the concise source of truth for current project status and next imp
 - Preserve score validation from 0 to 100, optional positive round, and notes.
 - The shared collection may be extended over time.
 
-**2.4.2 — AIJobs Queue** (next child branch)
+**2.4.2 — AIJobs Queue** (this child branch; implementation in progress)
 - Idempotent enqueue per user and idempotency key.
 - Safe concurrent claiming with database row locks.
 - Lease tokens and stale-claim recovery after worker interruption.
