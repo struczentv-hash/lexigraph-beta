@@ -76,6 +76,8 @@ export class AIProposalsService {
 
   private validateBatchCompleteness(input: BatchAnalysisInput, result: BatchAnalysisResult): void {
     const expected = input.incomingItems.reduce((count, item) => count + item.senses.length, 0);
+    if (input.incomingItems.length === 0) throw new ProposalValidationError("An analysis batch must contain at least one lexical item.");
+    if (input.incomingItems.some((item) => !item.headword.trim())) throw new ProposalValidationError("Every incoming lexical item must have a headword.");
     if (result.senseCandidates.length !== expected) {
       throw new ProposalValidationError("Every incoming sense must have exactly one analysis candidate.");
     }
@@ -138,7 +140,7 @@ export class AIProposalsService {
       .map((candidate) => candidate.canonicalSenseId!))];
     if (existingIds.length) {
       const canonical = await tx.senseNode.findMany({
-        where: { id: { in: existingIds }, wordProfile: { userId } },
+        where: { id: { in: existingIds }, wordProfile: { is: { userId } } },
         select: { id: true },
       });
       const found = new Set(canonical.map((sense) => sense.id));
