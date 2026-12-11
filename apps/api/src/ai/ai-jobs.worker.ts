@@ -20,7 +20,7 @@ export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
     this.running = true;
     try { const job = await this.jobs.claimNext(); if (job) await this.process(job); }
     catch { /* Keep polling after transient database failures. */ }
-    finally { this.running = false; this.schedule(0); }
+    finally { this.running = false; this.schedule(); }
   }
   private async process(job: NonNullable<Awaited<ReturnType<AIJobsService["claimNext"]>>>) {
     try {
@@ -47,8 +47,8 @@ export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
     const profileIds = profiles.map((p) => p.id);
     const senseIds = profiles.flatMap((p) => p.senses.map((s) => s.id));
     const [meaning, wordform, calibration] = await Promise.all([
-      this.prisma.meaningBond.findMany({ where: { OR: [{ senseNodeAId: { in: senseIds } }, { senseNodeBId: { in: senseIds } }] } }),
-      this.prisma.wordformBond.findMany({ where: { OR: [{ wordProfileAId: { in: profileIds } }, { wordProfileBId: { in: profileIds } }] } }),
+      this.prisma.meaningBond.findMany({ where: { AND: [{ senseNodeAId: { in: senseIds } }, { senseNodeBId: { in: senseIds } }] } }),
+      this.prisma.wordformBond.findMany({ where: { AND: [{ wordProfileAId: { in: profileIds } }, { wordProfileBId: { in: profileIds } }] } }),
       this.prisma.calibrationExample.findMany({ orderBy: [{ round: "asc" }, { createdAt: "asc" }] }),
     ]);
     return {

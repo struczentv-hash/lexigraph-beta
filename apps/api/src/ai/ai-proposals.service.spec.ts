@@ -87,7 +87,7 @@ describe("AIProposalsService", () => {
   it("rolls back the batch and rejects it when a graph invariant fails", async () => {
     const { service, prisma, tx } = harness();
     tx.senseNode.create.mockRejectedValue({ code: "P2004" });
-    await expect(service.processBatchAnalysis("user-1", input, result)).resolves.toMatchObject({ status: "REJECTED" });
+    await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", input, result)).resolves.toMatchObject({ status: "REJECTED" });
     expect(prisma.aIProposal.update).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: "proposal-1" }, data: expect.objectContaining({ status: "REJECTED" }),
     }));
