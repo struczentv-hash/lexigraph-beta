@@ -1,0 +1,256 @@
+import { Injectable } from "@nestjs/common";
+import { Prisma } from "../generated/prisma/client.js";
+import {
+  parseBatchAnalysisResult,
+  type BatchAnalysisInput,
+  type BatchAnalysisResult,
+  type ProfileReference,
+  type SenseReference,
+} from "./analysis.contracts.js";
+import { PrismaService } from "../prisma/prisma.service.js";
+
+class ProposalValidationError extends Error {
+  constructor(message: string) { super(message); this.name = "ProposalValidationError"; }
+}
+function isPrismaCode(error: unknown, code: string): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === code;
+}
+function json(value: unknown): Prisma.InputJsonValue {
+  return value as Prisma.InputJsonValue;
+}
+type Tx = Prisma.TransactionClient;
+
+@Injectable()
+export class AIProposalsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * Persists one complete analysis batch as one proposal. The authenticated job owner
+   * is supplied by the trusted worker; ownership is never accepted from model output.
+   */
+  async processBatchAnalysis(userId: string, input: BatchAnalysisInput, rawResult: unknown) {
+    const proposal = await this.prisma.aIProposal.create({
+      data: {
+        userId,
+        type: "BATCH_ANALYSIS",
+        status: "PENDING",
+        payload: json({ schemaVersion: input.schemaVersion, input, result: rawResult ?? null }),
+      },
+    });
+
+    let result: BatchAnalysisResult;
+    try {
+      result = parseBatchAnalysisResult(rawResult, input);
+      this.validateBatchCompleteness(input, result);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Analysis validation failed.";
+      return this.prisma.aIProposal.update({
+        where: { id: proposal.id },
+        data: { status: "REJECTED", validationErrors: json([message]) },
+      });
+    }
+
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        await tx.aIProposal.update({ where: { id: proposal.id }, data: { status: "VALIDATED", validationErrors: Prisma.DbNull } });
+        const profiles = await this.resolveIncomingProfiles(tx, userId, proposal.id, input);
+        const senseIds = await this.activateSenses(tx, userId, proposal.id, result, profiles);
+        await this.activateMeaningBonds(tx, userId, proposal.id, result, senseIds);
+        await this.activateWordformBonds(tx, userId, proposal.id, result, profiles);
+        return tx.aIProposal.update({
+          where: { id: proposal.id },
+          data: { status: "ACTIVATED", validationErrors: Prisma.DbNull },
+        });
+      });
+    } catch (error) {
+      if (error instanceof ProposalValidationError || isPrismaCode(error, "P2002") || isPrismaCode(error, "P2003") || isPrismaCode(error, "P2004")) {
+        const message = error instanceof Error ? error.message : "The proposal violates a graph integrity rule.";
+        return this.prisma.aIProposal.update({
+          where: { id: proposal.id },
+          data: { status: "REJECTED", validationErrors: json([message]) },
+        });
+      }
+      throw error;
+    }
+  }
+
+  private validateBatchCompleteness(input: BatchAnalysisInput, result: BatchAnalysisResult): void {
+    const expected = input.incomingItems.reduce((count, item) => count + item.senses.length, 0);
+    if (input.incomingItems.length === 0) throw new ProposalValidationError("An analysis batch must contain at least one lexical item.");
+    if (input.incomingItems.some((item) => !item.headword.trim())) throw new ProposalValidationError("Every incoming lexical item must have a headword.");
+    if (result.senseCandidates.length !== expected) {
+      throw new ProposalValidationError("Every incoming sense must have exactly one analysis candidate.");
+    }
+    const keys = new Set(input.incomingItems.map((item) => item.itemKey));
+    if (keys.size !== input.incomingItems.length || input.incomingItems.some((item) => !item.itemKey.trim())) {
+      throw new ProposalValidationError("Incoming item keys must be non-empty and unique.");
+    }
+    if (input.incomingItems.some((item) => item.senses.length === 0)) {
+      throw new ProposalValidationError("Every incoming lexical item must contain at least one sense.");
+    }
+    for (const relationship of result.meaningRelationships) {
+      if (relationship.relationship === "ANTONYM" && !relationship.antonymMode) {
+        throw new ProposalValidationError("Every ANTONYM proposal must specify an antonym subtype.");
+      }
+    }
+  }
+
+  private async resolveIncomingProfiles(tx: Tx, userId: string, proposalId: string, input: BatchAnalysisInput) {
+    const incomingProfiles = new Map<string, string>();
+    for (const item of input.incomingItems) {
+      const unique = { userId_headword_lexicalType: { userId, headword: item.headword.trim(), lexicalType: item.lexicalType } };
+      let profile = await tx.wordProfile.findUnique({ where: unique });
+      if (!profile) {
+        profile = await tx.wordProfile.create({
+          data: {
+            userId,
+            headword: item.headword.trim(),
+            lexicalType: item.lexicalType,
+            pronunciation: item.pronunciation ?? null,
+          },
+        });
+        await this.history(tx, userId, "WORD_PROFILE", profile.id, "CREATED", profile, "AI batch analysis", proposalId);
+      }
+      incomingProfiles.set(item.itemKey, profile.id);
+    }
+
+    const existingIds = [...new Set(input.existingGraph.profiles.map((profile) => profile.id))];
+    if (existingIds.length) {
+      const owned = await tx.wordProfile.findMany({ where: { id: { in: existingIds }, userId }, include: { senses: true } });
+      const profileIds = new Set(owned.map((profile) => profile.id));
+      if (existingIds.some((id) => !profileIds.has(id))) {
+        throw new ProposalValidationError("Existing graph context contains a WordProfile outside the authenticated user's graph.");
+      }
+      const senseIds = new Set(owned.flatMap((profile) => profile.senses.map((sense) => sense.id)));
+      const requestedSenseIds = input.existingGraph.profiles.flatMap((profile) => profile.senses.map((sense) => sense.id));
+      if (requestedSenseIds.some((id) => !senseIds.has(id))) {
+        throw new ProposalValidationError("Existing graph context contains a SenseNode outside the authenticated user's graph.");
+      }
+    }
+    return { incomingProfiles };
+  }
+
+  private async activateSenses(
+    tx: Tx, userId: string, proposalId: string,
+    result: BatchAnalysisResult, profiles: { incomingProfiles: Map<string, string> },
+  ) {
+    const senseIds = new Map<string, string>();
+    const existingIds = [...new Set(result.senseCandidates
+      .filter((candidate) => candidate.resolution === "DUPLICATE_EXISTING")
+      .map((candidate) => candidate.canonicalSenseId!))];
+    if (existingIds.length) {
+      const canonical = await tx.senseNode.findMany({
+        where: { id: { in: existingIds }, wordProfile: { is: { userId } } },
+        select: { id: true },
+      });
+      const found = new Set(canonical.map((sense) => sense.id));
+      if (existingIds.some((id) => !found.has(id))) {
+        throw new ProposalValidationError("A canonical duplicate SenseNode is no longer owned by this user.");
+      }
+    }
+
+    for (const candidate of result.senseCandidates) {
+      const key = candidate.sourceItemKey + ":" + candidate.sourceSenseIndex;
+      if (candidate.resolution === "DUPLICATE_EXISTING") {
+        senseIds.set(key, candidate.canonicalSenseId!);
+        continue;
+      }
+      const profileId = profiles.incomingProfiles.get(candidate.sourceItemKey);
+      if (!profileId) throw new ProposalValidationError("A sense candidate references an unresolved incoming profile.");
+      const sense = await tx.senseNode.create({
+        data: {
+          wordProfileId: profileId,
+          partOfSpeech: candidate.sense.partOfSpeech,
+          vietnameseMeaning: candidate.sense.vietnameseMeaning,
+          definition: candidate.sense.definition ?? null,
+          context: candidate.sense.context ?? null,
+          register: candidate.sense.register ?? null,
+          connotation: candidate.sense.connotation ?? null,
+          intensity: candidate.sense.intensity ?? null,
+        },
+      });
+      senseIds.set(key, sense.id);
+      await this.history(tx, userId, "SENSE_NODE", sense.id, "CREATED", sense, candidate.rationale, proposalId);
+      for (const example of candidate.sense.examples ?? []) {
+        const created = await tx.senseExample.create({
+          data: { senseNodeId: sense.id, sentence: example.sentence, translation: example.translation ?? null },
+        });
+        await this.history(tx, userId, "SENSE_EXAMPLE", created.id, "CREATED", created, "AI-generated example", proposalId);
+      }
+    }
+    return senseIds;
+  }
+
+  private resolveSense(ref: SenseReference, senseIds: Map<string, string>): string {
+    if (ref.kind === "EXISTING_SENSE") return ref.senseNodeId;
+    const id = senseIds.get(ref.itemKey + ":" + ref.senseIndex);
+    if (!id) throw new ProposalValidationError("A relationship references an incoming sense that was not activated.");
+    return id;
+  }
+
+  private async activateMeaningBonds(
+    tx: Tx, userId: string, proposalId: string,
+    result: BatchAnalysisResult, senseIds: Map<string, string>,
+  ) {
+    for (const candidate of result.meaningRelationships) {
+      const senseNodeAId = this.resolveSense(candidate.left, senseIds);
+      const senseNodeBId = this.resolveSense(candidate.right, senseIds);
+      const [a, b] = await Promise.all([
+        tx.senseNode.findFirst({ where: { id: senseNodeAId, wordProfile: { is: { userId } } }, select: { id: true } }),
+        tx.senseNode.findFirst({ where: { id: senseNodeBId, wordProfile: { is: { userId } } }, select: { id: true } }),
+      ]);
+      if (!a || !b) throw new ProposalValidationError("A MeaningBond endpoint is no longer owned by this user.");
+      const bond = await tx.meaningBond.create({
+        data: {
+          senseNodeAId, senseNodeBId,
+          type: candidate.relationship,
+          strength: candidate.relationship === "ANTONYM" ? 0 : candidate.strength!,
+          antonymMode: candidate.relationship === "ANTONYM" ? candidate.antonymMode! : null,
+        },
+      });
+      await this.history(tx, userId, "MEANING_BOND", bond.id, "CREATED", bond, candidate.rationale, proposalId);
+    }
+  }
+
+  private resolveProfile(ref: ProfileReference, profiles: { incomingProfiles: Map<string, string> }): string {
+    if (ref.kind === "EXISTING_PROFILE") return ref.wordProfileId;
+    const id = profiles.incomingProfiles.get(ref.itemKey);
+    if (!id) throw new ProposalValidationError("A WordformBond references an unresolved incoming profile.");
+    return id;
+  }
+
+  private async activateWordformBonds(
+    tx: Tx, userId: string, proposalId: string,
+    result: BatchAnalysisResult, profiles: { incomingProfiles: Map<string, string> },
+  ) {
+    for (const candidate of result.wordformRelationships) {
+      const wordProfileAId = this.resolveProfile(candidate.left, profiles);
+      const wordProfileBId = this.resolveProfile(candidate.right, profiles);
+      const endpoints = await tx.wordProfile.findMany({
+        where: { id: { in: [wordProfileAId, wordProfileBId] }, userId },
+        select: { id: true, lexicalType: true },
+      });
+      if (endpoints.length !== 2 || endpoints.some((profile) => profile.lexicalType !== "WORD")) {
+        throw new ProposalValidationError("WordformBond endpoints must be existing WORD profiles owned by this user.");
+      }
+      const bond = await tx.wordformBond.create({
+        data: { wordProfileAId, wordProfileBId, level: candidate.level, evidence: candidate.evidence },
+      });
+      await this.history(tx, userId, "WORDFORM_BOND", bond.id, "CREATED", bond, candidate.evidence, proposalId);
+    }
+  }
+
+  private async history(
+    tx: Tx, userId: string, entityType: "WORD_PROFILE" | "SENSE_NODE" | "SENSE_EXAMPLE" | "MEANING_BOND" | "WORDFORM_BOND",
+    entityId: string, action: "CREATED", afterData: unknown,
+    reason: string, aiProposalId: string,
+  ) {
+    await tx.changeHistory.create({
+      data: {
+        userId, entityType, entityId, action,
+        afterData: json(afterData), reason,
+        aiProposalId,
+      },
+    });
+  }
+}

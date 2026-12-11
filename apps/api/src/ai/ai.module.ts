@@ -6,11 +6,12 @@ import { CalibrationService } from "./calibration.service.js";
 import { AIJobsController } from "./ai-jobs.controller.js";
 import { AIJobsService } from "./ai-jobs.service.js";
 import { GeminiProvider } from "./gemini.provider.js";
+import { AIProposalsService } from "./ai-proposals.service.js";
 
 @Module({
   imports: [AuthModule, PrismaModule],
   controllers: [CalibrationController, AIJobsController],
-  providers: [CalibrationService, AIJobsService, GeminiProvider],
-  exports: [GeminiProvider],
+  providers: [CalibrationService, AIJobsService, AIProposalsService, GeminiProvider],
+  exports: [GeminiProvider, AIProposalsService],
 })
 export class AiModule {}
