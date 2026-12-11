@@ -23,12 +23,12 @@ describe("DomainController — CEFR band", () => {
 
   it("rejects an unsupported CEFR band on create and update", async () => {
     const { controller } = harness();
-    await expect(controller.createWordProfile({ user } as never, {
+    expect(() => controller.createWordProfile({ user } as never, {
       headword: "resilient", lexicalType: "WORD", cefrBand: "D1",
-    })).rejects.toBeInstanceOf(BadRequestException);
-    await expect(controller.updateWordProfile({ user } as never, user.id, {
+    })).toThrow(BadRequestException);
+    expect(() => controller.updateWordProfile({ user } as never, user.id, {
       cefrBand: "D1",
-    })).rejects.toBeInstanceOf(BadRequestException);
+    })).toThrow(BadRequestException);
   });
 
   it("allows clearing a previously assigned band", async () => {
