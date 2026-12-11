@@ -40,7 +40,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - Phase 2.5.1: persistent vocabulary workspace (PR #56): user-facing WordProfile and SenseNode CRUD, sense examples, and authenticated ADMIN/USER workspace access.
 - Phase 2.5.2: graph visualization and interactive MeaningBond, WordformBond, and Cluster management (PR #57 merged).
 
-**Current product distinction:** vocabulary CRUD and the graph/Bond/Cluster workspace are available in the codebase. CEFR band assignment and graph filtering are the current feature under implementation; import/review and full end-to-end acceptance remain outstanding.
+**Current product distinction:** vocabulary CRUD and the graph/Bond/Cluster workspace are available in the codebase. PR #58 implements optional manual CEFR assignment (`A1`–`C2`) on each WordProfile and two graph-filter modes. In Standard mode, users can select multiple bands; only profiles in those bands and Bonds whose two endpoints are both visible are shown. In Custom mode, users choose one primary band plus explicitly allowed neighboring bands; the graph includes all primary-band profiles and only directly bonded profiles in the allowed bands (exactly one hop, no recursive expansion). Antonym Filter remains independently combinable. Band assignment is manual; AI assignment is deferred. The production migration is not yet confirmed applied. Import/review and full end-to-end acceptance remain outstanding.
 
 ## 2. Approved product and architecture constraints
 - Frontend: React/TypeScript/Vite; backend: NestJS/TypeScript; Prisma 7; PostgreSQL.
@@ -82,7 +82,11 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 **IN PROGRESS.**
 - **2.5.1 Vocabulary workspace — COMPLETED** (PR #56): persistent WordProfile and SenseNode CRUD, SenseExample creation/display, and authenticated ADMIN/USER workspace access.
 - **2.5.2 Graph visualization and relationships — COMPLETED** (PR #57): interactive graph from persisted SenseNodes, Similarity/Antonym filtering, MeaningBond and WordformBond controls, Cluster creation, and membership management.
-- **CEFR band assignment and filtering — IN PROGRESS:** optional manual band assignment on WordProfiles; Standard multi-band filtering; Custom one-hop expansion from a primary band, limited to directly bonded words in explicitly allowed bands. Antonym Filter remains independently combinable. A future AI-assignment option is deferred.
+- **CEFR band assignment and filtering — IMPLEMENTED IN PR #58 (not merged):** optional nullable `WordProfile.cefrBand` with `A1`, `A2`, `B1`, `B2`, `C1`, or `C2`; user can assign, edit, or clear the band manually. AI assignment is deferred.
+  - **Standard mode:** multi-select bands; display only profiles in the selected-band union. Display MeaningBonds and WordformBonds only when both endpoint profiles/senses are in the visible set; WordformBonds also require the existing display toggle. The active Similarity/Antonym mode continues to control MeaningBond visibility.
+  - **Custom mode:** select one primary band and an allowed set of neighboring bands. Display every profile in the primary band, then add only directly bonded profiles whose bands are in the allowed set. Expansion is exactly one hop and is not recursive. WordformBond expansion respects its display toggle; MeaningBond expansion respects the active Similarity/Antonym mode.
+  - Antonym Filter remains independently combinable with CEFR filtering. Relationship-management selectors use the full node set, so graph filters do not prevent creating relationships. Empty results show an explanatory state.
+  - Migration `20261211030000_word_profile_cefr_band` adds the enum and nullable column; it is additive and has **not** been confirmed applied in production. Apply/verify only after merge with explicit production-migration authorization.
 - **2.5.3 Import/review workflow — NOT STARTED:** connect import UI to AIJobs and AIProposals without enabling paid AI usage.
 - **2.5.4 End-to-end acceptance — NOT STARTED:** multi-user ownership isolation, role permissions, auth/session/password acceptance, usability, and production closeout.
 
