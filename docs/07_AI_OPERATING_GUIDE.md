@@ -37,7 +37,7 @@ The approved architecture is a Modular Monolith. The approved stack is specified
 - Backend: TypeScript + NestJS.
 - ORM: Prisma; migrations: Prisma Migrate.
 - Database: PostgreSQL hosted on Neon.
-- Frontend hosting: Netlify.
+- Frontend hosting: Cloudflare Workers Static Assets (single Worker).
 - Backend hosting: Render.
 - Initial AI provider: Google Gemini API, called from the backend.
 - Version control: GitHub.

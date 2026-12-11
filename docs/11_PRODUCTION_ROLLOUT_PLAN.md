@@ -2,8 +2,8 @@
 
 **Project:** Lexigraph  
 **Plan date:** 10 December 2026  
-**Target environment:** Render API + Neon PostgreSQL + Netlify frontend  
-**Status:** Staged rollout record. The initial six production migrations were applied according to the owner's terminal output; API deployment/readiness was verified at the time recorded in the handover. Netlify production frontend remains blocked/unverified and the first ADMIN has not been created.
+**Historical target:** Render API + Neon PostgreSQL + Netlify frontend (superseded by the verified Cloudflare Workers deployment)  
+**Status:** HISTORICAL — superseded by the production handover dated 11 December 2026. Keep the original sequence as an audit record; do not follow its old Netlify/first-ADMIN next steps. The initial six production migrations were applied according to the owner's terminal output; API deployment/readiness was verified at the time recorded in the handover. Netlify production frontend remains blocked/unverified and the first ADMIN has not been created.
 
 ## 1. Current verified state
 
@@ -177,4 +177,4 @@ The production rollout is complete only when:
 
 ## 7. Current next action
 
-**Current next action: resolve the Netlify production 404.** Inspect the Production deploy status and Deploy File Explorer for the `lexigraph-beta` site. Do not repeat the initial migration sequence or attempt ADMIN bootstrap through an unverified frontend.
+**Superseded:** The Netlify 404 and first-ADMIN setup blockers described above were resolved by the later Cloudflare Workers deployment and owner-confirmed production authentication acceptance. Use `docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md` and `The Ongoing.md` for current status.

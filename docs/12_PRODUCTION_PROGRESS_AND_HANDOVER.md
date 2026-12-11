@@ -70,9 +70,14 @@ The vocabulary isolation test is deferred because the complete vocabulary-entry 
 ## 5. Remaining product implementation
 
 ### Phase 2.4.3 — Gemini analysis and AIProposal lifecycle
-- **Completed:** Gemini provider (PR #50), analysis contracts (PR #51), source-sense mapping (PR #52), and proposal persistence/lifecycle (PR #53).
-- **In progress:** AIJobs Worker integration, trusted user-graph context assembly, idempotent job-to-proposal linkage, lease fencing, and retry/completion behavior.
-- Gemini remains disabled by default. Do not enable production calls until free-tier-only eligibility and billing safety are independently confirmed.
+- Gemini integration using backend-only credentials.
+- Typed analysis contracts and structured-output validation.
+- AIProposal persistence and lifecycle.
+- Backend validation of proposed changes; valid proposals auto-activate and invalid proposals are rejected.
+- ChangeHistory traceability.
+- Conservative deduplication preserving canonical SenseNode IDs and existing Bonds/Cluster memberships.
+- Batch-import analysis against both the incoming batch and the user's existing graph.
+- Similarity estimation using the seven approved criteria and shared calibration examples, without unapproved fixed weights or formulas.
 
 ### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
 - User-facing vocabulary create/read/update/delete workflows over the existing APIs.
@@ -83,7 +88,7 @@ The vocabulary isolation test is deferred because the complete vocabulary-entry 
 
 ## 6. Next safe actions
 
-1. Continue implementation with Phase 2.4.3; do not repeat ADMIN bootstrap or login fixes unless new evidence shows a regression.
+1. Complete Phase 2.4.3D worker integration and its automated tests; do not repeat ADMIN bootstrap or login fixes unless new evidence shows a regression.
 2. Build the Phase 2.5 vocabulary workspace and connect it to the existing authenticated APIs.
 3. Add automated ownership/isolation tests at service and database boundaries before exposing cross-user workflows.
 4. Once vocabulary UI exists, test with two separate accounts and verify neither can read or mutate the other's records.
