@@ -1,6 +1,6 @@
 # LEXIGRAPH — Project Guide
 
-**Version:** 1.2  
+**Version:** 1.3    
 **Date:** 11 December 2026
 
 Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical items, individual senses, semantic relationships, and semantic clusters. Each regular user owns an isolated personal dataset.
@@ -55,7 +55,7 @@ The production stack is:
 
 The owner has confirmed successful production creation of the first ADMIN, ADMIN login, ADMIN creation of a USER account, USER login, and denial of ADMIN privileges to the USER account. PR #47 fixed the first-ADMIN bootstrap advisory-lock query; PR #48 fixed the corresponding login session advisory-lock query. The frontend-to-API connection was also confirmed after correcting Render CORS.
 
-The backend domain APIs, shared calibration collection, AIJobs queue, Gemini provider, analysis contracts, and AIProposal lifecycle are implemented. Phase 2.4.3D connects queued imports to the analysis/proposal pipeline. The complete user-facing vocabulary memory and persistent graph workspace are **not yet built** (Phase 2.5).
+The backend domain APIs, shared calibration collection, AIJobs queue, Gemini provider, analysis contracts, AIProposal lifecycle, and worker integration are implemented. Phase 2.5.1 has delivered persistent vocabulary CRUD for WordProfiles, SenseNodes, and SenseExamples. Phase 2.5.2 is implementing the interactive graph explorer, Bond controls, and Cluster management. Import/review UI and end-to-end multi-user acceptance remain outstanding. Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed.
 
 See [The Ongoing](The%20Ongoing.md) for the live implementation roadmap and [Production Progress & Handover](docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md) for production acceptance evidence and outstanding checks.
 
