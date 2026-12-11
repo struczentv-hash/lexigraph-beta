@@ -21,7 +21,7 @@ jobs:
       DATABASE_URL_UNPOOLED: postgresql://ci:ci@localhost:5432/lexigraph?schema=public
       SHADOW_DATABASE_URL: postgresql://ci:ci@localhost:5432/lexigraph_shadow?schema=public
       JWT_ACCESS_SECRET: ci-only-test-secret-at-least-32-bytes-long
-      CORS_ALLOWED_ORIGINS: https://lexigraph-beta.netlify.app
+      CORS_ALLOWED_ORIGINS: https://lexigraph-beta.struczentv.workers.dev
 
     services:
       postgres:
@@ -129,12 +129,12 @@ jobs:
 
           curl --silent --show-error --output /dev/null --dump-header /tmp/lexigraph-cors-allowed.headers \
             --request OPTIONS http://127.0.0.1:3000/api/auth/setup-status \
-            --header 'Origin: https://lexigraph-beta.netlify.app' \
+            --header 'Origin: https://lexigraph-beta.struczentv.workers.dev' \
             --header 'Access-Control-Request-Method: GET' \
             --header 'Access-Control-Request-Headers: content-type'
-          if ! grep -Fqi 'Access-Control-Allow-Origin: https://lexigraph-beta.netlify.app' /tmp/lexigraph-cors-allowed.headers; then
+          if ! grep -Fqi 'Access-Control-Allow-Origin: https://lexigraph-beta.struczentv.workers.dev' /tmp/lexigraph-cors-allowed.headers; then
             cat /tmp/lexigraph-cors-allowed.headers
-            echo "Expected CORS allow-origin header for the configured Netlify origin"
+            echo "Expected CORS allow-origin header for the configured Cloudflare Worker origin"
             exit 1
           fi
 
