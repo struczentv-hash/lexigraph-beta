@@ -113,7 +113,7 @@ describe("AIProposalsService", () => {
     const { service, prisma, tx } = harness();
     tx.senseNode.create.mockRejectedValue({ code: "P2004" });
     await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", input, result)).resolves.toMatchObject({ status: "REJECTED" });
-    expect(tx.aIProposal.update).toHaveBeenCalledWith(expect.objectContaining({
+    expect(prisma.aIProposal.update).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: "proposal-1" }, data: expect.objectContaining({ status: "REJECTED" }),
     }));
   });
