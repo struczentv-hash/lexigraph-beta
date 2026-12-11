@@ -13,7 +13,7 @@
 |---|---|---|
 | Frontend hosting | DEPLOYED | Owner confirmed the production Worker is live at `https://lexigraph-beta.struczentv.workers.dev/`. |
 | Backend hosting | DEPLOYED | Render API is `https://lexigraph-beta.onrender.com`; readiness endpoint is `/api/health/ready`. |
-| Database | CONNECTED | Owner previously confirmed migrations applied; readiness endpoint has returned database `ok`. |
+| Database | CONNECTED — MIGRATION STATUS PARTIAL | Owner-reported: initial six migrations applied. Migrations #7–#11 are not confirmed; readiness `ok` proves connectivity, not schema completeness. |
 | Frontend-to-API connection | VERIFIED BY OWNER | Owner confirmed successful connection after correcting Render CORS. |
 | First ADMIN bootstrap | VERIFIED BY OWNER | ADMIN account creation succeeded after PR #47 deployment. |
 | ADMIN login | VERIFIED BY OWNER | Login succeeded after PR #48 deployment. |
@@ -93,13 +93,13 @@ Vocabulary CRUD is available through PR #56 and the graph/relationship UI is mer
   - **Standard:** multi-select bands; show only matching WordProfiles and Bonds whose two endpoints are both visible. MeaningBond visibility follows the active Similarity/Antonym mode; WordformBond visibility follows its display toggle.
   - **Custom:** choose one primary band and allowed neighboring bands. Show all primary-band profiles, then only directly connected profiles in allowed bands (exactly one hop; no recursion). MeaningBond/WordformBond expansion respects their respective active display filters.
   - Antonym Filter remains independently combinable. Relationship-management controls use the complete node list rather than the filtered display list, so filtering does not block relationship creation. Empty results have an explanatory state.
-  - Migration `20261211030000_word_profile_cefr_band` creates the enum and nullable WordProfile column. It is additive and has **not** been confirmed applied in production; apply/verify after merge only with explicit production-migration authorization.
+  - Migration `20261211030000_word_profile_cefr_band` creates the enum and nullable WordProfile column. It is additive and has **not** been confirmed applied in production. Migration `20261212000000_restrict_directional_dimension_specificity` is proposed in the current consistency-fix PR; it revalidates existing Bond rows and intentionally fails if unapproved dimensions are already stored. Apply/verify only after SQL review and explicit production-migration authorization.
 - **2.5.3 Import/review UI — NOT STARTED:** connect import UI to AIJobs and AIProposals; do not enable Gemini without independently verified free-tier-only safety.
 - **2.5.4 End-to-end acceptance — NOT STARTED:** ownership isolation, role permissions, session/password operations, usability, and production closeout.
 
 ## 6. Next safe actions
 
-1. Inspect Neon migration history against all ten migrations. The initial six are owner-reported applied; migrations #7–#10 are unconfirmed. Apply only missing migrations after SQL review and explicit authorization; CI success alone does not prove production status.
+1. Inspect Neon migration history against all eleven migrations. The initial six are owner-reported applied; migrations #7–#11 are unconfirmed. Apply only missing migrations after SQL review and explicit authorization; CI success alone does not prove production status.
 2. Implement Phase 2.5.3 import and AIProposal review UI, keeping Gemini disabled unless free-tier-only safety is independently confirmed.
 3. Complete Phase 2.5.4 end-to-end ownership/isolation tests at service, database, and user-facing boundaries.
 4. Test with separate USER accounts and verify neither can read or mutate the other's records.
