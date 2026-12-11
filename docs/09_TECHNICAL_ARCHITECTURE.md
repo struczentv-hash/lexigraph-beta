@@ -1,7 +1,7 @@
 # 09 — Technical Architecture
 
 **Status:** APPROVED  
-**Last updated:** 10 December 2026
+**Last updated:** 11 December 2026
 
 This document records the approved technical direction. It is authoritative for implementation unless the user explicitly approves a revision.
 
@@ -29,7 +29,7 @@ The architecture should keep product/domain rules independent from UI rendering 
 | Database | PostgreSQL |
 | Database hosting | Neon |
 | Initial AI provider | Google Gemini API |
-| Frontend hosting | Netlify |
+| Frontend hosting | Cloudflare Workers Static Assets |
 | Version control | GitHub |
 
 The project target is **$0/month within free-tier limits**. Cold starts and free-tier restrictions are accepted. Free tiers and provider policies can change; do not promise unlimited free usage.
@@ -140,7 +140,7 @@ Implementation must preserve the approved Guide decisions, including:
 
 ## 10. Deployment boundary
 
-- Frontend hosting: Netlify.
+- Frontend hosting: Cloudflare Workers Static Assets.
 - Backend hosting: Render.
 - PostgreSQL hosting: Neon.
 - GitHub is the version-control platform.
@@ -210,4 +210,4 @@ The Phase 1.3 UI first calls GET /api/auth/setup-status. If no ADMIN exists, it 
 
 ADMIN account management UI supports creating USER accounts, listing and inspecting accounts, and resetting USER passwords. Both roles can change their own password; session revocation is handled by the API. The existing vocabulary import interface is retained as a local-only prototype and is not connected to backend persistence. The persistent Graph Workspace remains Phase 2 work.
 
-Access and Refresh Tokens are held in React memory only, not localStorage or sessionStorage. A page reload requires sign-in again. Refresh-token rotation is used after an API 401 response. For local development Vite proxies /api to http://localhost:3000 by default. For separate frontend/backend origins, set `VITE_API_BASE_URL` to the Render API origin (without `/api`) in Netlify for both Production and Deploy Previews, then redeploy. Set `CORS_ALLOWED_ORIGINS` on Render to a comma-separated allowlist of exact trusted Netlify origins; wildcard origins are not allowed. The NestJS bootstrap disables cross-origin browser access when this allowlist is empty. No production hosting settings are changed by this UI work.
+Access and Refresh Tokens are held in React memory only, not localStorage or sessionStorage. A page reload requires sign-in again. Refresh-token rotation is used after an API 401 response. For local development Vite proxies /api to http://localhost:3000 by default. For separate frontend/backend origins, set `VITE_API_BASE_URL` to the Render API origin (without `/api`) in the Cloudflare Workers build environment, then redeploy. Set `CORS_ALLOWED_ORIGINS` on Render to a comma-separated allowlist of exact trusted frontend origins, including `https://lexigraph-beta.struczentv.workers.dev`; wildcard origins are not allowed. The NestJS bootstrap disables cross-origin browser access when this allowlist is empty. No production hosting settings are changed by this UI work.

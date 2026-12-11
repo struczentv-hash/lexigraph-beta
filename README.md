@@ -55,7 +55,7 @@ The production stack is:
 
 The owner has confirmed successful production creation of the first ADMIN, ADMIN login, ADMIN creation of a USER account, USER login, and denial of ADMIN privileges to the USER account. PR #47 fixed the first-ADMIN bootstrap advisory-lock query; PR #48 fixed the corresponding login session advisory-lock query. The frontend-to-API connection was also confirmed after correcting Render CORS.
 
-The backend domain APIs for WordProfiles, senses, examples, Bonds, and Clusters, plus the shared calibration collection and AIJobs queue, are implemented. However, the complete user-facing vocabulary memory and persistent graph workspace are **not yet built**. Gemini analysis, AIProposal lifecycle, and the full graph/import UI remain ahead.
+The backend domain APIs, shared calibration collection, AIJobs queue, Gemini provider, analysis contracts, and AIProposal lifecycle are implemented. Phase 2.4.3D connects queued imports to the analysis/proposal pipeline. The complete user-facing vocabulary memory and persistent graph workspace are **not yet built** (Phase 2.5).
 
 See [The Ongoing](The%20Ongoing.md) for the live implementation roadmap and [Production Progress & Handover](docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md) for production acceptance evidence and outstanding checks.
 

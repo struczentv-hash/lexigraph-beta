@@ -88,7 +88,7 @@ The vocabulary isolation test is deferred because the complete vocabulary-entry 
 
 ## 6. Next safe actions
 
-1. Continue implementation with Phase 2.4.3; do not repeat ADMIN bootstrap or login fixes unless new evidence shows a regression.
+1. Complete Phase 2.4.3D worker integration and its automated tests; do not repeat ADMIN bootstrap or login fixes unless new evidence shows a regression.
 2. Build the Phase 2.5 vocabulary workspace and connect it to the existing authenticated APIs.
 3. Add automated ownership/isolation tests at service and database boundaries before exposing cross-user workflows.
 4. Once vocabulary UI exists, test with two separate accounts and verify neither can read or mutate the other's records.

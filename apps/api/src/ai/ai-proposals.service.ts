@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { ConflictException, Injectable } from "@nestjs/common";
 import { Prisma } from "../generated/prisma/client.js";
 import {
   parseBatchAnalysisResult,
@@ -28,19 +28,27 @@ export class AIProposalsService {
    * Persists one complete analysis batch as one proposal. The authenticated job owner
    * is supplied by the trusted worker; ownership is never accepted from model output.
    */
-  async processBatchAnalysis(userId: string, input: BatchAnalysisInput, rawResult: unknown) {
-    const proposal = await this.prisma.aIProposal.create({
+  async findForJob(jobId: string) {
+    return this.prisma.aIProposal.findUnique({ where: { sourceJobId: jobId } });
+  }
+
+  async processBatchAnalysis(userId: string, jobId: string, leaseToken: string, input: BatchAnalysisInput, rawResult: unknown) {
+    const existing = await this.findForJob(jobId);
+    if (existing?.status === "ACTIVATED" || existing?.status === "REJECTED") return existing;
+    const storedResult = existing && typeof existing.payload === "object" && existing.payload !== null && "result" in existing.payload
+      ? (existing.payload as { result?: unknown }).result
+      : undefined;
+    const analysisResult = existing ? storedResult : rawResult;
+    const proposal = existing ?? await this.prisma.aIProposal.create({
       data: {
-        userId,
-        type: "BATCH_ANALYSIS",
-        status: "PENDING",
+        userId, sourceJobId: jobId, type: "BATCH_ANALYSIS", status: "PENDING",
         payload: json({ schemaVersion: input.schemaVersion, input, result: rawResult ?? null }),
       },
     });
 
     let result: BatchAnalysisResult;
     try {
-      result = parseBatchAnalysisResult(rawResult, input);
+      result = parseBatchAnalysisResult(analysisResult, input);
       this.validateBatchCompleteness(input, result);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Analysis validation failed.";
@@ -52,6 +60,11 @@ export class AIProposalsService {
 
     try {
       return await this.prisma.$transaction(async (tx) => {
+        const leaseRows = await tx.$queryRawUnsafe<Array<{ id: string }>>(
+          'SELECT "id" FROM "AIJob" WHERE "id" = $1::uuid AND "userId" = $2::uuid AND "status" = $4::"AIJobStatus" AND "leaseToken" = $3::uuid FOR UPDATE',
+          jobId, userId, leaseToken, "PROCESSING",
+        );
+        if (leaseRows.length !== 1) throw new ConflictException("AIJob lease is no longer valid.");
         await tx.aIProposal.update({ where: { id: proposal.id }, data: { status: "VALIDATED", validationErrors: Prisma.DbNull } });
         const profiles = await this.resolveIncomingProfiles(tx, userId, proposal.id, input);
         const senseIds = await this.activateSenses(tx, userId, proposal.id, result, profiles);
