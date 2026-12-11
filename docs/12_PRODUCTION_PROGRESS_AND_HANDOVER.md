@@ -20,7 +20,8 @@
 | ADMIN creates USER | VERIFIED BY OWNER | USER account creation succeeded. |
 | USER login | VERIFIED BY OWNER | Newly created USER account login succeeded. |
 | USER denied ADMIN privileges | VERIFIED BY OWNER | Owner explicitly confirmed USER cannot access ADMIN privileges. |
-| Vocabulary workspace | IMPLEMENTED | PR #56 delivered persistent WordProfile/SenseNode CRUD and SenseExample creation/display for authenticated ADMIN and USER accounts. |\n| Graph visualization and Bond/Cluster controls | IN REVIEW | Phase 2.5.2 adds a persisted graph explorer and interactive relationship management; CI/review pending. |
+| Vocabulary workspace | IMPLEMENTED | PR #56 delivered persistent WordProfile/SenseNode CRUD and SenseExample creation/display for authenticated ADMIN and USER accounts. |
+| Graph visualization and Bond/Cluster controls | IN REVIEW | Phase 2.5.2 adds a persisted graph explorer and interactive relationship management; CI/review pending. |
 
 The owner-confirmed browser and account tests are production acceptance evidence. The assistant did not access the owner's private credentials or independently operate the production dashboard.
 
@@ -32,7 +33,10 @@ The owner-confirmed browser and account tests are production acceptance evidence
 - **PR #45 — Pin Wrangler CLI:** reproducible deployment command.
 - **PR #46 — Production API configuration:** production frontend defaults to the Render API origin; Cloudflare-specific connection diagnostics.
 - **PR #47 — ADMIN bootstrap advisory-lock fix:** Prisma-compatible scalar result from the transaction-scoped PostgreSQL advisory lock.
-- **PR #48 — Login advisory-lock fix:** Prisma-compatible scalar result for per-user login session locking; adds a regression test.\n- **PR #49 — Documentation closeout:** records production authentication acceptance and roadmap.\n- **PRs #50–#55 — Phase 2.4.3:** Gemini adapter, analysis contracts, source-sense mapping, AIProposal lifecycle, worker integration, and lease/runtime validation hotfix. Gemini remains disabled by default.\n- **PR #56 — Phase 2.5.1 Vocabulary Workspace:** authenticated persistent CRUD for WordProfiles and SenseNodes, plus SenseExample creation/display.
+- **PR #48 — Login advisory-lock fix:** Prisma-compatible scalar result for per-user login session locking; adds a regression test.
+- **PR #49 — Documentation closeout:** records production authentication acceptance and roadmap.
+- **PRs #50–#55 — Phase 2.4.3:** Gemini adapter, analysis contracts, source-sense mapping, AIProposal lifecycle, worker integration, and lease/runtime validation hotfix. Gemini remains disabled by default.
+- **PR #56 — Phase 2.5.1 Vocabulary Workspace:** authenticated persistent CRUD for WordProfiles and SenseNodes, plus SenseExample creation/display.
 
 PR #47 and #48 were followed by successful owner-reported ADMIN creation and login. The owner also confirmed successful USER creation and USER login.
 
@@ -65,7 +69,7 @@ The owner confirmed the frontend could reach the API after the Render CORS corre
 - Production behavior of the last-ADMIN deletion/demotion protections.
 - Full per-user isolation of vocabulary records through user-facing workflows.
 
-The vocabulary isolation test is deferred because the complete vocabulary-entry and graph-management UI has not been built. This is not a reason to omit automated backend/database ownership tests while implementing the domain and workspace features.
+Vocabulary CRUD is now available through PR #56, and the graph/relationship UI is under review in Phase 2.5.2. Automated backend/database ownership tests remain required; after the graph UI is merged, validate isolation with separate USER accounts.
 
 ## 5. Remaining product implementation
 
