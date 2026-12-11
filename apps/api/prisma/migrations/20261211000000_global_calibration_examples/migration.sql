@@ -1,4 +1,5 @@
 -- Convert CalibrationExamples to shared system-wide reference data. Existing rows are preserved.
+DROP TRIGGER "CalibrationExample_owner_immutable" ON "CalibrationExample";
 ALTER TABLE "CalibrationExample" DROP CONSTRAINT "CalibrationExample_userId_fkey";
 DROP INDEX "CalibrationExample_userId_round_idx";
 ALTER TABLE "CalibrationExample" DROP COLUMN "userId";
