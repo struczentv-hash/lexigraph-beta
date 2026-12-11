@@ -7,14 +7,17 @@ type Account = { id: string; username: string; role: Role; createdAt: string; up
 type Tokens = { accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number };
 type Page = "overview" | "users" | "account" | "prototype" | "workspace";
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
-// Relative /api requests are valid only in Vite development, where vite.config.ts
-// proxies them to the local NestJS server. Netlify must use the Render API origin.
-const API = configuredApiBase ? `${configuredApiBase}/api` : import.meta.env.DEV ? "/api" : "";
+// Relative /api requests are used only in Vite development, where vite.config.ts
+// proxies them to the local NestJS server. Production defaults to the Render API,
+// so static-asset deployments do not require a platform-specific build variable.
+const productionApiBase = "https://lexigraph-beta.onrender.com";
+const API = configuredApiBase
+  ? `${configuredApiBase}/api`
+  : import.meta.env.DEV
+    ? "/api"
+    : `${productionApiBase}/api`;
 
 function apiUrl(path: string): string {
-  if (!API) {
-    throw new Error("Backend API is not configured. Set VITE_API_BASE_URL in Netlify to your Render API origin, then redeploy the site.");
-  }
   return `${API}${path}`;
 }
 
