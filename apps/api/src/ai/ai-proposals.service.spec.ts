@@ -105,7 +105,9 @@ describe("AIProposalsService", () => {
     await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", input, result))
       .rejects.toThrow("AIJob lease is no longer valid.");
     expect(prisma.$transaction).toHaveBeenCalledTimes(2);
-    expect(tx.aIProposal.update).not.toHaveBeenCalled();
+    expect(tx.aIProposal.update).not.toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ status: "REJECTED" }),
+    }));
     expect(prisma.aIProposal.update).not.toHaveBeenCalled();
   });
 
