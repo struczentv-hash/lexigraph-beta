@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import PrototypeWorkspace from "./PrototypeWorkspace";
+import VocabularyWorkspace from "./VocabularyWorkspace";
 import { getApiErrorMessage } from "./api-errors";
 
 type Role = "ADMIN" | "USER";
@@ -211,7 +212,8 @@ export default function App() {
         {account.role === "ADMIN" ? <>
           <button className={page === "overview" ? "nav-item active" : "nav-item"} onClick={() => { setPage("overview"); setNotice(""); }}><span>◫</span> Overview</button>
           <button className={page === "users" ? "nav-item active" : "nav-item"} onClick={() => { setPage("users"); setNotice(""); }}><span>♙</span> User management</button>
-        </> : <button className={page === "workspace" ? "nav-item active" : "nav-item"} onClick={() => setPage("workspace")}><span>⌘</span> Workspace</button>}
+        </> : null}
+        <button className={page === "workspace" ? "nav-item active" : "nav-item"} onClick={() => { setPage("workspace"); setNotice(""); }}><span>⌘</span> Vocabulary workspace</button>
         <button className={page === "prototype" ? "nav-item active" : "nav-item"} onClick={() => setPage("prototype")}><span>✧</span> Import prototype</button>
       </nav>
       <div className="sidebar-bottom">
@@ -228,7 +230,7 @@ export default function App() {
         {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}
         {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} />}
         {page === "prototype" && <PrototypeWorkspace />}
-        {page === "workspace" && <WorkspacePlaceholder username={account.username} />}
+        {page === "workspace" && <VocabularyWorkspace apiRequest={apiRequest} />}
       </div>
     </section>
   </main>;
@@ -337,6 +339,3 @@ function AccountSettings({ apiRequest, onPasswordChanged }: { apiRequest: <T,>(p
   return <><div className="page-heading"><div><p className="eyebrow">SECURITY</p><h1>Account settings</h1><p>Update your password and protect your account.</p></div></div><section className="content-card password-card"><p className="eyebrow">PASSWORD</p><h2>Change password</h2><form className="stack-form" onSubmit={submit}><label className="field"><span>Current password</span><input type="password" autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} required maxLength={128} /></label><label className="field"><span>New password</span><input type="password" autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} required minLength={8} maxLength={128} /></label><label className="field"><span>Confirm new password</span><input type="password" autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required minLength={8} maxLength={128} /></label>{error && <p className="form-error">{error}</p>}<button className="primary-button" type="submit" disabled={saving}>{saving ? "Updating…" : "Update password"}</button></form><p className="helper-text">Passwords must contain 8–128 characters. Spaces are allowed. Changing your password signs out all active sessions.</p></section></>;
 }
 
-function WorkspacePlaceholder({ username }: { username: string }) {
-  return <div className="placeholder-wrap"><div className="placeholder-icon">⌘</div><p className="eyebrow">PERSONAL WORKSPACE</p><h1>Welcome, {username}.</h1><p>Your account is ready. The persistent Graph Workspace will be introduced with the Domain API in Phase 2.</p><span className="coming-soon">GRAPH WORKSPACE · COMING IN PHASE 2</span></div>;
-}
