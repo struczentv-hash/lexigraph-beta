@@ -39,7 +39,7 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
   const [showWordforms, setShowWordforms] = useState(true);
   const [meaningA, setMeaningA] = useState("");
   const [meaningB, setMeaningB] = useState("");
-  const [strength, setStrength] = useState(75);
+  const [strength, setStrength] = useState(50);
   const [wordformA, setWordformA] = useState("");
   const [wordformB, setWordformB] = useState("");
   const [wordformLevel, setWordformLevel] = useState(2);
@@ -273,7 +273,7 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
         <form className="stack-form" onSubmit={createWordformBond}>
           <label className="field"><span>First WORD profile</span><select value={wordformA} onChange={e => setWordformA(e.target.value)} required><option value="">Select a word</option>{profiles.filter(p => p.lexicalType === "WORD").map(p => <option key={p.id} value={p.id}>{p.headword}</option>)}</select></label>
           <label className="field"><span>Second WORD profile</span><select value={wordformB} onChange={e => setWordformB(e.target.value)} required><option value="">Select a word</option>{profiles.filter(p => p.lexicalType === "WORD").map(p => <option key={p.id} value={p.id}>{p.headword}</option>)}</select></label>
-          <label className="field"><span>Wordform level</span><select value={wordformLevel} onChange={e => setWordformLevel(Number(e.target.value))}><option value={1}>1 · Strong</option><option value={2}>2 · Clear</option><option value={3}>3 · Related</option><option value={4}>4 · Weak</option></select></label>
+          <label className="field"><span>Wordform level</span><select value={wordformLevel} onChange={e => setWordformLevel(Number(e.target.value))}><option value={1}>Level 1</option><option value={2}>Level 2</option><option value={3}>Level 3</option><option value={4}>Level 4</option></select></label>
           <label className="field"><span>Evidence</span><input value={wordformEvidence} onChange={e => setWordformEvidence(e.target.value)} required maxLength={10000} placeholder="Explain the morphological relationship" /></label>
           <button className="primary-button" type="submit" disabled={saving || profiles.filter(p => p.lexicalType === "WORD").length < 2}>Create Wordform Bond</button>
         </form>
