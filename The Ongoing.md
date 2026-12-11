@@ -1,9 +1,9 @@
 # The Ongoing
 
 **Updated at:** 11 December 2026  
-**Vers:** 1.2.8  
+**Vers:** 1.3.0  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `e3445312c6273818c26dde1444dcd0871a134cb9` (PR #54 merged)  
+**Baseline:** `main` at `a86794e9f1af5496766a1915ca87664a126a58a7` (PR #56 merged)  
 **Current phase:** Phase 2.5 — Persistent Graph Workspace and end-to-end integration
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
@@ -35,9 +35,9 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - Phase 2.2: authenticated CRUD APIs for WordformBond and MeaningBond.
 - Phase 2.3: authenticated Cluster and ClusterMembership APIs, including ownership and hierarchy constraints.
 - Phase 2.4.1: shared global CalibrationExamples, including the 60 approved scored examples from Rounds 1–4.
-- Phase 2.4.2: AIJobs queue with idempotency, safe concurrent claiming, leases, stale-claim recovery, retry/backoff, and user-scoped visibility.
+- Phase 2.4.2: AIJobs queue with idempotency, safe concurrent claiming, leases, stale-claim recovery, retry/backoff, and user-scoped visibility.\n- Phase 2.4.3: Gemini analysis provider, typed contracts, source-sense mapping, AIProposal persistence/lifecycle, worker integration, and lease-fencing/runtime-validation hotfixes (PRs #50–#55). Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed.\n- Phase 2.5.1: persistent vocabulary workspace (PR #56): user-facing WordProfile and SenseNode CRUD, sense examples, and authenticated ADMIN/USER workspace access.
 
-**Important distinction:** domain APIs and database foundations exist, but the complete user-facing vocabulary memory / graph workspace has not yet been built. Do not describe the product as having a finished vocabulary-entry and graph-management experience.
+**Current product distinction:** vocabulary CRUD is now available in the authenticated workspace. The graph visualization and interactive Bond/Cluster management are being implemented in Phase 2.5.2; the import/review workflow and full end-to-end acceptance remain outstanding.
 
 ## 2. Approved product and architecture constraints
 - Frontend: React/TypeScript/Vite; backend: NestJS/TypeScript; Prisma 7; PostgreSQL.
@@ -101,7 +101,7 @@ Do not test vocabulary data isolation through the UI before the vocabulary workf
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
 
-- **1.2.9 — 11 Dec 2026:** Recorded PR #54 merge, Phase 2.4 completion, and Phase 2.5 as the next implementation phase.
+- **1.3.0 — 11 Dec 2026:** Recorded PR #56 merge and Phase 2.5.1 vocabulary CRUD completion; updated the Phase 2.5.2–2.5.4 roadmap and current implementation baseline.
 
 ## 6. Changed history
 - **1.2.7 — 11 Dec 2026:** Recorded successful production ADMIN/USER bootstrap and login verification; updated Cloudflare/Render/Neon deployment state; corrected Phase 2.4.1/2.4.2 completion and remaining Phase 2.4.3/2.5 roadmap.
