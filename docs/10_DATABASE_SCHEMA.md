@@ -312,7 +312,8 @@ All ten checked-in migrations are merged into `main` and the complete migration 
 | `20261211000000_global_calibration_examples` | Merged | Verified | Not confirmed |
 | `20261211010000_ai_jobs_queue_leases` | Merged | Verified | Not confirmed |
 | `20261211020000_ai_proposal_job_link` | Merged | Verified | Not confirmed |
-| `20261211030000_word_profile_cefr_band` | Merged | Verified | Not confirmed |\n| `20261212000000_restrict_directional_dimension_specificity` | Proposed in this PR | Pending CI | Not applied |
+| `20261211030000_word_profile_cefr_band` | Merged | Verified | Not confirmed |
+| `20261212000000_restrict_directional_dimension_specificity` | Proposed in this PR | Pending CI | Not applied |
 
 Do not infer production status from a merge, CI run, successful build, or ephemeral migration test. Before any production migration operation, inspect the actual Neon migration state using the approved production connection, review the SQL, and obtain explicit authorization. Never reset production or manually mark a migration applied to bypass an error.
 
