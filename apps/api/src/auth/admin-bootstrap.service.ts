@@ -58,8 +58,9 @@ export class AdminBootstrapService {
 
     try {
       return await this.prisma.$transaction(async (tx) => {
-        // Serialize bootstrap attempts; the database trigger independently enforces the invariant.
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(${ADMIN_BOOTSTRAP_LOCK_ID})`;
+        // Return a supported scalar instead of PostgreSQL's void return type.
+        // The advisory lock is still acquired within this transaction.
+        await tx.$queryRaw`SELECT 1::int AS lock_acquired FROM (SELECT pg_advisory_xact_lock(${ADMIN_BOOTSTRAP_LOCK_ID})) AS advisory_lock`;
 
         const existingAdmin = await tx.user.findFirst({
           where: { role: "ADMIN" },
