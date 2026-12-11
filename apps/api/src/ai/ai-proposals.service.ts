@@ -50,15 +50,11 @@ export class AIProposalsService {
       });
     }
 
-    await this.prisma.aIProposal.update({
-      where: { id: proposal.id },
-      data: { status: "VALIDATED", validationErrors: Prisma.DbNull },
-    });
-
     try {
       return await this.prisma.$transaction(async (tx) => {
+        await tx.aIProposal.update({ where: { id: proposal.id }, data: { status: "VALIDATED", validationErrors: Prisma.DbNull } });
         const profiles = await this.resolveIncomingProfiles(tx, userId, proposal.id, input);
-        const senseIds = await this.activateSenses(tx, userId, proposal.id, input, result, profiles);
+        const senseIds = await this.activateSenses(tx, userId, proposal.id, result, profiles);
         await this.activateMeaningBonds(tx, userId, proposal.id, result, senseIds);
         await this.activateWordformBonds(tx, userId, proposal.id, result, profiles);
         return tx.aIProposal.update({
@@ -222,7 +218,7 @@ export class AIProposalsService {
   }
 
   private async activateWordformBonds(
-    tx: Tx, userId: string, proposalId: string, input: BatchAnalysisInput,
+    tx: Tx, userId: string, proposalId: string,
     result: BatchAnalysisResult, profiles: { incomingProfiles: Map<string, string> },
   ) {
     for (const candidate of result.wordformRelationships) {
