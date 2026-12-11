@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import type { LexicalType, PartOfSpeech, SenseExample, SenseNode, WordProfile } from "./domain/types";
 
-type ProfileSummary = WordProfile & { senses: SenseNode[] };\ntype ProfileDetail = WordProfile & { senses: Array<SenseNode & { examples: SenseExample[] }> };
+type ProfileSummary = WordProfile & { senses: SenseNode[] };
+type ProfileDetail = WordProfile & { senses: Array<SenseNode & { examples: SenseExample[] }> };
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 
 const POS_OPTIONS: PartOfSpeech[] = ["NOUN", "VERB", "ADJECTIVE", "ADVERB", "PRONOUN", "DETERMINER", "PREPOSITION", "CONJUNCTION", "INTERJECTION"];
@@ -42,9 +43,7 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
     try {
       const data = await apiRequest<ProfileSummary[]>("/word-profiles");
       setProfiles(data);
-      const nextId = preferredId && data.some(item => item.id === preferredId)
-        ? preferredId
-        : data.some(item => item.id === selectedId) ? selectedId : data[0]?.id ?? "";
+      const nextId = preferredId && data.some(item => item.id === preferredId) ? preferredId : data[0]?.id ?? "";
       setSelectedId(nextId);
       if (nextId) {
         const selected = await apiRequest<ProfileDetail>(`/word-profiles/${nextId}`);
