@@ -84,18 +84,17 @@ Vocabulary CRUD is now available through PR #56, and the graph/relationship UI i
 - Similarity estimation using the seven approved criteria and shared calibration examples, without unapproved fixed weights or formulas.
 
 ### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
-- User-facing vocabulary create/read/update/delete workflows over the existing APIs.
-- Persistent graph workspace for WordProfiles, SenseNodes, WordformBonds, MeaningBonds, and Clusters.
-- Import and AI proposal review workflows.
-- End-to-end tests for ownership isolation, role permissions, and the main vocabulary workflows.
-- Usability, error handling, and production acceptance closeout.
+- **2.5.1 Vocabulary workspace — COMPLETED (PR #56):** persistent WordProfile/SenseNode CRUD and SenseExample creation/display.
+- **2.5.2 Graph visualization and relationships — IN REVIEW (PR #57):** persisted graph explorer, Similarity/Antonym filtering, MeaningBond and WordformBond controls, and Cluster creation/membership management.
+- **2.5.3 Import/review UI — NOT STARTED:** connect import UI to AIJobs and AIProposals; do not enable Gemini without independently verified free-tier-only safety.
+- **2.5.4 End-to-end acceptance — NOT STARTED:** ownership isolation, role permissions, session/password operations, usability, and production closeout.
 
 ## 6. Next safe actions
 
-1. Complete Phase 2.4.3D worker integration and its automated tests; do not repeat ADMIN bootstrap or login fixes unless new evidence shows a regression.
-2. Build the Phase 2.5 vocabulary workspace and connect it to the existing authenticated APIs.
-3. Add automated ownership/isolation tests at service and database boundaries before exposing cross-user workflows.
-4. Once vocabulary UI exists, test with two separate accounts and verify neither can read or mutate the other's records.
+1. Complete Phase 2.5.2 review and CI; fix any regressions before merge.
+2. Implement Phase 2.5.3 import and AIProposal review UI, keeping Gemini disabled unless free-tier-only safety is independently confirmed.
+3. Add automated ownership/isolation tests at service and database boundaries.
+4. After the graph UI is merged, test with separate USER accounts and verify neither can read or mutate the other's records.
 5. Complete remaining session and password-management acceptance tests.
 
 ## 7. Operational safety rules
