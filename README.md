@@ -1,7 +1,7 @@
 # LEXIGRAPH — Project Guide
 
 **Version:** 1.2  
-**Date:** 10 December 2026
+**Date:** 11 December 2026
 
 Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical items, individual senses, semantic relationships, and semantic clusters. Each regular user owns an isolated personal dataset.
 
@@ -45,10 +45,24 @@ Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical 
 - Preserve user corrections and decision history.
 - Do not incur paid service charges without explicit prior user approval.
 
-## Current technical status
+## Current technical and production status
 
-The repository contains the vocabulary import prototype, domain foundation, and NestJS API with Prisma integration, PostgreSQL migrations, integrity constraints, authentication, controlled single-ADMIN bootstrap, Account Management API, and role/ownership authorization. Phase 1.3 authentication UI, first-run ADMIN setup UI, API build hardening, and the production rollout plan have been merged. The Neon migrations were applied successfully according to the owner's terminal output, and the Render API readiness endpoint has returned database `ok`. The Netlify production frontend currently returns a 404 and its deployment/domain status remains unresolved; the first ADMIN has not been created. Persistent Domain APIs, AI workflows, and the Graph Workspace remain pending. See [Production Progress & Handover](docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md) for verified status, blockers, and next steps.
+The production stack is:
+- **Frontend:** React + TypeScript + Vite, deployed through Cloudflare Workers Static Assets.
+- **Backend:** NestJS API hosted on Render at `https://lexigraph-beta.onrender.com`.
+- **Database:** PostgreSQL hosted on Neon.
+- **Production frontend:** [https://lexigraph-beta.struczentv.workers.dev/](https://lexigraph-beta.struczentv.workers.dev/).
 
-## Frontend authentication
+The owner has confirmed successful production creation of the first ADMIN, ADMIN login, ADMIN creation of a USER account, USER login, and denial of ADMIN privileges to the USER account. PR #47 fixed the first-ADMIN bootstrap advisory-lock query; PR #48 fixed the corresponding login session advisory-lock query. The frontend-to-API connection was also confirmed after correcting Render CORS.
 
-The frontend calls the existing /api/auth and /api/users endpoints. Set `VITE_API_BASE_URL` to the Render API origin (for example, `https://your-api-service.onrender.com`, without a trailing `/api`) in Netlify environment variables. Apply it to both **Production** and **Deploy Previews**, then trigger a new deploy so Vite embeds the value in the frontend build. If it is missing in a production build, the UI now reports the missing configuration instead of sending `/api` requests to the Netlify site and receiving a misleading 404. Local development continues to use Vite's `/api` proxy to `http://localhost:3000`. On Render, set `CORS_ALLOWED_ORIGINS` to a comma-separated list of exact trusted frontend origins (for example, `https://lexigraph-beta.netlify.app,https://deploy-preview-29--lexigraph-beta.netlify.app`). The API rejects browser origins not in this list; do not use `*`. Update the list if the Netlify site or preview domain changes. Access and Refresh Tokens are held in React memory only; refreshing the page requires a new sign-in.
+The backend domain APIs for WordProfiles, senses, examples, Bonds, and Clusters, plus the shared calibration collection and AIJobs queue, are implemented. However, the complete user-facing vocabulary memory and persistent graph workspace are **not yet built**. Gemini analysis, AIProposal lifecycle, and the full graph/import UI remain ahead.
+
+See [The Ongoing](The%20Ongoing.md) for the live implementation roadmap and [Production Progress & Handover](docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md) for production acceptance evidence and outstanding checks.
+
+## Frontend and API configuration
+
+Production frontend API requests default to the Render API origin and use the `/api` path. Local Vite development uses the `/api` proxy. If `VITE_API_BASE_URL` is explicitly set, it takes precedence and should contain the API origin only (for example, `https://lexigraph-beta.onrender.com`), without a trailing `/api`.
+
+On Render, `CORS_ALLOWED_ORIGINS` must contain the exact trusted frontend origin(s), comma-separated, without wildcard. Preserve existing allowed origins when adding a new one. The current production Worker origin is `https://lexigraph-beta.struczentv.workers.dev`. Do not put database credentials, JWT secrets, or Gemini API keys in frontend variables or source control.
+
+Access and Refresh Tokens are held in React memory only; refreshing the page requires a new sign-in under the current design.
