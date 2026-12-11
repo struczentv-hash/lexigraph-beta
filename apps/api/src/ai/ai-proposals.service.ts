@@ -34,7 +34,7 @@ export class AIProposalsService {
         userId,
         type: "BATCH_ANALYSIS",
         status: "PENDING",
-        payload: json({ schemaVersion: input.schemaVersion, input, result: rawResult }),
+        payload: json({ schemaVersion: input.schemaVersion, input, result: rawResult ?? null }),
       },
     });
 
@@ -59,8 +59,8 @@ export class AIProposalsService {
       return await this.prisma.$transaction(async (tx) => {
         const profiles = await this.resolveIncomingProfiles(tx, userId, input);
         const senseIds = await this.activateSenses(tx, userId, proposal.id, input, result, profiles);
-        await this.activateMeaningBonds(tx, userId, proposal.id, input, result, profiles, senseIds);
-        await this.activateWordformBonds(tx, userId, proposal.id, input, result, profiles);
+        await this.activateMeaningBonds(tx, userId, proposal.id, result, senseIds);
+        await this.activateWordformBonds(tx, userId, proposal.id, result, profiles);
         return tx.aIProposal.update({
           where: { id: proposal.id },
           data: { status: "ACTIVATED", validationErrors: Prisma.DbNull },
@@ -111,7 +111,7 @@ export class AIProposalsService {
             pronunciation: item.pronunciation ?? null,
           },
         });
-        await this.history(tx, userId, "WORD_PROFILE", profile.id, "CREATED", profile, null, "AI batch analysis", null);
+        await this.history(tx, userId, "WORD_PROFILE", profile.id, "CREATED", profile, "AI batch analysis", proposalId);
       }
       incomingProfiles.set(item.itemKey, profile.id);
     }
@@ -133,7 +133,7 @@ export class AIProposalsService {
   }
 
   private async activateSenses(
-    tx: Tx, userId: string, proposalId: string, input: BatchAnalysisInput,
+    tx: Tx, userId: string, proposalId: string,
     result: BatchAnalysisResult, profiles: { incomingProfiles: Map<string, string> },
   ) {
     const senseIds = new Map<string, string>();
@@ -172,12 +172,12 @@ export class AIProposalsService {
         },
       });
       senseIds.set(key, sense.id);
-      await this.history(tx, userId, "SENSE_NODE", sense.id, "CREATED", sense, proposalId, candidate.rationale, proposalId);
+      await this.history(tx, userId, "SENSE_NODE", sense.id, "CREATED", sense, candidate.rationale, proposalId);
       for (const example of candidate.sense.examples ?? []) {
         const created = await tx.senseExample.create({
           data: { senseNodeId: sense.id, sentence: example.sentence, translation: example.translation ?? null },
         });
-        await this.history(tx, userId, "SENSE_EXAMPLE", created.id, "CREATED", created, proposalId, "AI-generated example", proposalId);
+        await this.history(tx, userId, "SENSE_EXAMPLE", created.id, "CREATED", created, "AI-generated example", proposalId);
       }
     }
     return senseIds;
@@ -191,9 +191,8 @@ export class AIProposalsService {
   }
 
   private async activateMeaningBonds(
-    tx: Tx, userId: string, proposalId: string, input: BatchAnalysisInput,
-    result: BatchAnalysisResult, _profiles: { incomingProfiles: Map<string, string> },
-    senseIds: Map<string, string>,
+    tx: Tx, userId: string, proposalId: string,
+    result: BatchAnalysisResult, senseIds: Map<string, string>,
   ) {
     for (const candidate of result.meaningRelationships) {
       const senseNodeAId = this.resolveSense(candidate.left, senseIds);
@@ -211,7 +210,7 @@ export class AIProposalsService {
           antonymMode: candidate.relationship === "ANTONYM" ? candidate.antonymMode! : null,
         },
       });
-      await this.history(tx, userId, "MEANING_BOND", bond.id, "CREATED", bond, proposalId, candidate.rationale, proposalId);
+      await this.history(tx, userId, "MEANING_BOND", bond.id, "CREATED", bond, candidate.rationale, proposalId);
     }
   }
 
@@ -239,20 +238,20 @@ export class AIProposalsService {
       const bond = await tx.wordformBond.create({
         data: { wordProfileAId, wordProfileBId, level: candidate.level, evidence: candidate.evidence },
       });
-      await this.history(tx, userId, "WORDFORM_BOND", bond.id, "CREATED", bond, proposalId, candidate.evidence, proposalId);
+      await this.history(tx, userId, "WORDFORM_BOND", bond.id, "CREATED", bond, candidate.evidence, proposalId);
     }
   }
 
   private async history(
     tx: Tx, userId: string, entityType: "WORD_PROFILE" | "SENSE_NODE" | "SENSE_EXAMPLE" | "MEANING_BOND" | "WORDFORM_BOND",
-    entityId: string, action: "CREATED", afterData: unknown, proposalId: string | null,
-    reason: string, aiProposalId: string | null,
+    entityId: string, action: "CREATED", afterData: unknown,
+    reason: string, aiProposalId: string,
   ) {
     await tx.changeHistory.create({
       data: {
         userId, entityType, entityId, action,
         afterData: json(afterData), reason,
-        aiProposalId: aiProposalId ?? proposalId,
+        aiProposalId,
       },
     });
   }
