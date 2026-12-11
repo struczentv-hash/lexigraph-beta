@@ -1,9 +1,9 @@
 # The Ongoing
 
 **Updated at:** 11 December 2026  
-**Vers:** 1.3.0  
+**Vers:** 1.3.1  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `a86794e9f1af5496766a1915ca87664a126a58a7` (PR #56 merged)  
+**Baseline:** `main` at `20720e6462960a4d8e974bc765304855d9818387` (PR #57 merged)  
 **Current phase:** Phase 2.5 — Persistent Graph Workspace and end-to-end integration
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
@@ -38,8 +38,9 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - Phase 2.4.2: AIJobs queue with idempotency, safe concurrent claiming, leases, stale-claim recovery, retry/backoff, and user-scoped visibility.
 - Phase 2.4.3: Gemini analysis provider, typed contracts, source-sense mapping, AIProposal persistence/lifecycle, worker integration, and lease-fencing/runtime-validation hotfixes (PRs #50–#55). Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed.
 - Phase 2.5.1: persistent vocabulary workspace (PR #56): user-facing WordProfile and SenseNode CRUD, sense examples, and authenticated ADMIN/USER workspace access.
+- Phase 2.5.2: graph visualization and interactive MeaningBond, WordformBond, and Cluster management (PR #57 merged).
 
-**Current product distinction:** vocabulary CRUD is now available in the authenticated workspace. The graph visualization and interactive Bond/Cluster management are being implemented in Phase 2.5.2; the import/review workflow and full end-to-end acceptance remain outstanding.
+**Current product distinction:** vocabulary CRUD and the graph/Bond/Cluster workspace are available in the codebase. CEFR band assignment and graph filtering are the current feature under implementation; import/review and full end-to-end acceptance remain outstanding.
 
 ## 2. Approved product and architecture constraints
 - Frontend: React/TypeScript/Vite; backend: NestJS/TypeScript; Prisma 7; PostgreSQL.
@@ -49,6 +50,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - No paid AI provider, paid fallback, hosting upgrade, or credit purchase without explicit approval.
 - Supported lexical types: `WORD`, `PHRASE`, `IDIOM`; grammar structures are not supported.
 - WordProfile pronunciation stores AmE IPA only. SenseNode requires POS and Vietnamese meaning; English definition is optional.
+- CEFR band is an optional WordProfile attribute with values `A1`, `A2`, `B1`, `B2`, `C1`, `C2`; users assign it manually. AI assignment is deferred.
 - Domain records must enforce user ownership in backend services and database constraints, not only in the UI.
 - Preserve approved WordformBond, MeaningBond, Cluster, similarity calibration, conservative deduplication, ChangeHistory, and AI lifecycle semantics in the numbered guides.
 - AI proposes changes; backend validation enforces invariants; valid proposals auto-activate; invalid proposals are rejected.
@@ -79,14 +81,15 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 ### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
 **IN PROGRESS.**
 - **2.5.1 Vocabulary workspace — COMPLETED** (PR #56): persistent WordProfile and SenseNode CRUD, SenseExample creation/display, and authenticated ADMIN/USER workspace access.
-- **2.5.2 Graph visualization and relationships — IN REVIEW** (PR #57): interactive graph from persisted SenseNodes, Similarity/Antonym filtering, MeaningBond and WordformBond controls, Cluster creation, and membership management.
+- **2.5.2 Graph visualization and relationships — COMPLETED** (PR #57): interactive graph from persisted SenseNodes, Similarity/Antonym filtering, MeaningBond and WordformBond controls, Cluster creation, and membership management.
+- **CEFR band assignment and filtering — IN PROGRESS:** optional manual band assignment on WordProfiles; Standard multi-band filtering; Custom one-hop expansion from a primary band, limited to directly bonded words in explicitly allowed bands. Antonym Filter remains independently combinable. A future AI-assignment option is deferred.
 - **2.5.3 Import/review workflow — NOT STARTED:** connect import UI to AIJobs and AIProposals without enabling paid AI usage.
 - **2.5.4 End-to-end acceptance — NOT STARTED:** multi-user ownership isolation, role permissions, auth/session/password acceptance, usability, and production closeout.
 
 Production account setup is no longer the current blocker. Continue product implementation without repeating already completed bootstrap work.
 
 ## 4. Next implementation order
-1. Complete review and CI for Phase 2.5.2 graph visualization and relationship/Cluster controls.
+1. Complete CEFR band assignment/filtering, migration validation, and CI.
 2. Implement Phase 2.5.3 import and AIProposal review UI; keep Gemini disabled unless free-tier-only safety is independently confirmed.
 3. Implement Phase 2.5.4 end-to-end tests for USER/ADMIN permissions and strict per-user data isolation.
 4. Complete production acceptance checks for session lifecycle, password operations, and account-management protections.
@@ -102,7 +105,7 @@ Automated API/database ownership invariants remain required. Once the graph work
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
 
-- **1.3.0 — 11 Dec 2026:** Recorded PR #56 merge and Phase 2.5.1 vocabulary CRUD completion; updated the Phase 2.5.2–2.5.4 roadmap and current implementation baseline.
+- **1.3.1 — 11 Dec 2026:** Recorded PR #57 merge and Phase 2.5.2 graph workspace completion; documented approved CEFR band assignment and Standard/Custom graph-filter behavior.
 
 ## 6. Changed history
 - **1.2.7 — 11 Dec 2026:** Recorded successful production ADMIN/USER bootstrap and login verification; updated Cloudflare/Render/Neon deployment state; corrected Phase 2.4.1/2.4.2 completion and remaining Phase 2.4.3/2.5 roadmap.
