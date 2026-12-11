@@ -1,7 +1,7 @@
 # Production Progress & Handover
 
 **Project:** Lexigraph  
-**Last updated:** 11 December 2026  
+**Last updated:** 12 December 2026  
 **Environment:** Cloudflare Workers Static Assets + Render API + Neon PostgreSQL  
 **Purpose:** Record production outcomes confirmed by the owner, distinguish completed acceptance checks from outstanding checks, and identify safe next actions.
 
@@ -22,7 +22,7 @@
 | USER denied ADMIN privileges | VERIFIED BY OWNER | Owner explicitly confirmed USER cannot access ADMIN privileges. |
 | Vocabulary workspace | IMPLEMENTED | PR #56 delivered persistent WordProfile/SenseNode CRUD and SenseExample creation/display for authenticated ADMIN and USER accounts. |
 | Graph visualization and Bond/Cluster controls | IMPLEMENTED IN PR #57 | Persisted graph explorer, Antonym Filter, relationship management, and Cluster controls are merged. |
-| CEFR band assignment/filtering | MERGED — PR #58 | Optional manual WordProfile band (`A1`–`C2`), Standard multi-band filter, and Custom exactly-one-hop expansion are merged to `main`. The additive migration is included in the repository; production application is not confirmed. |
+| CEFR band assignment/filtering | MERGED — PR #58 | Optional manual WordProfile band (`A1`–`C2`), Standard multi-band filter, and Custom exactly-one-hop expansion are merged to `main`. The migration is included in the repository; production application is not confirmed. CI validates all migrations on ephemeral PostgreSQL only. |
 
 The owner-confirmed browser and account tests are production acceptance evidence. The assistant did not access the owner's private credentials or independently operate the production dashboard.
 
@@ -54,7 +54,7 @@ PR #47 and #48 were followed by successful owner-reported ADMIN creation and log
 - Render `CORS_ALLOWED_ORIGINS` must include the exact Worker origin `https://lexigraph-beta.struczentv.workers.dev`. Append it while preserving existing trusted origins; never replace the list blindly and never use wildcard CORS.
 - Database URLs, JWT secrets, and Gemini credentials remain backend-only.
 
-The owner confirmed the frontend could reach the API after the Render CORS correction. The exact current dashboard environment-variable values were not independently inspected.
+The owner confirmed the frontend could reach the API after the Render CORS correction. The exact current dashboard environment-variable values were not independently inspected. Neon migration status beyond the initial six owner-reported migrations remains unverified; do not infer it from CI.
 
 ## 4. Authentication acceptance record
 
@@ -99,7 +99,7 @@ Vocabulary CRUD is available through PR #56 and the graph/relationship UI is mer
 
 ## 6. Next safe actions
 
-1. Review and, with explicit authorization, apply and verify the additive CEFR migration on production Neon; CI success alone does not prove production migration status.
+1. Inspect Neon migration history against all ten migrations. The initial six are owner-reported applied; migrations #7–#10 are unconfirmed. Apply only missing migrations after SQL review and explicit authorization; CI success alone does not prove production status.
 2. Implement Phase 2.5.3 import and AIProposal review UI, keeping Gemini disabled unless free-tier-only safety is independently confirmed.
 3. Complete Phase 2.5.4 end-to-end ownership/isolation tests at service, database, and user-facing boundaries.
 4. Test with separate USER accounts and verify neither can read or mutate the other's records.
