@@ -21,8 +21,8 @@ export interface WordProfile {
   headword: string;
   lexicalType: LexicalType;
   /** American English IPA only. */
-  pronunciation: string | null;
-  cefrBand: CEFRBand | null;
+  pronunciation?: string | null;
+  cefrBand?: CEFRBand | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -33,12 +33,12 @@ export interface SenseNode {
   /** Derived ownership context from the parent WordProfile; not a separate DB column. */
   userId?: EntityId;
   partOfSpeech: PartOfSpeech;
-  definition: string | null;
+  definition?: string | null;
   vietnameseMeaning: string;
-  context: string | null;
-  register: string | null;
-  connotation: string | null;
-  intensity: string | null;
+  context?: string | null;
+  register?: string | null;
+  connotation?: string | null;
+  intensity?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -47,7 +47,7 @@ export interface SenseExample {
   id: EntityId;
   senseNodeId: EntityId;
   sentence: string;
-  translation: string | null;
+  translation?: string | null;
   createdAt: string;
 }
 
@@ -95,7 +95,7 @@ export interface Cluster {
   id: EntityId;
   userId: EntityId;
   name: string;
-  description: string | null;
+  description?: string | null;
   /** null denotes a root Cluster. */
   parentClusterId: EntityId | null;
   createdAt: string;
