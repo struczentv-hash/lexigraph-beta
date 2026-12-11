@@ -295,16 +295,33 @@ ChangeHistory must be retained when a referenced entity is deleted. Deleting the
 
 The unordered-pair rules must be enforced safely in the database/application so concurrent requests cannot create reversed duplicates.
 
-## 6. Remaining implementation checks
+## 6. Implementation status and production migration inventory
 
-These are engineering tasks, not unresolved product decisions. Database-level unordered-pair uniqueness, same-user relationship guards, immutable ownership, ChangeHistory retention behavior, Cluster cycle prevention, and recursive deletion have been implemented and verified in PRs #15 and #16.
+The current codebase includes authenticated Domain APIs, shared CalibrationExamples (60 records), the AIJobs queue, Gemini adapter/contracts, AIProposal lifecycle and worker integration, the persistent vocabulary/graph workspace, and manual CEFR assignment/filtering. The import/review UI and full end-to-end multi-user acceptance remain outstanding. Database-level ownership and integrity guards do not replace application authorization.
 
-1. Complete application-service authorization and same-user validation for every future CRUD/workflow path. Database triggers provide a final integrity boundary for the relationships covered by migrations; they do not replace application authorization.
-2. Future production schema migrations require a verified target, reviewed migration SQL, and explicit authorization. The initial six migrations have already been applied according to the owner's terminal output; do not rerun them as a fresh initialization.
-3. Implement application workflows for the approved domain model, including AIJobs and shared CalibrationExamples; seed the 60 global calibration examples through the global-data migration.
-4. Continue auditing domain scaffold types/invariants against approved rules as application workflows are implemented, with tests for uncovered behavior.
+All ten checked-in migrations are merged into `main` and the complete migration chain is exercised by CI against an ephemeral PostgreSQL database. That CI result does not establish whether a migration was applied to production Neon.
 
-The complete SenseNodes field list is already approved in [01 — Core Data Model](01_CORE_DATA_MODEL.md); it is not an open implementation check. The concrete CalibrationExamples and AIJobs model fields are defined above. Production migration deployment and application-level persistence/processing remain separate follow-up work.
+| Migration | Main | Ephemeral CI | Neon production |
+|---|---|---|---|
+| `20261210000000_initial` | Merged | Verified | Owner-reported applied |
+| `20261210010000_ownership_integrity` | Merged | Verified | Owner-reported applied |
+| `20261210020000_auth_sessions` | Merged | Verified | Owner-reported applied |
+| `20261210030000_refresh_token_reuse_detection` | Merged | Verified | Owner-reported applied |
+| `20261210040000_single_admin_invariant` | Merged | Verified | Owner-reported applied |
+| `20261210050000_preserve_single_admin` | Merged | Verified | Owner-reported applied |
+| `20261211000000_global_calibration_examples` | Merged | Verified | Not confirmed |
+| `20261211010000_ai_jobs_queue_leases` | Merged | Verified | Not confirmed |
+| `20261211020000_ai_proposal_job_link` | Merged | Verified | Not confirmed |
+| `20261211030000_word_profile_cefr_band` | Merged | Verified | Not confirmed |
+
+Do not infer production status from a merge, CI run, successful build, or ephemeral migration test. Before any production migration operation, inspect the actual Neon migration state using the approved production connection, review the SQL, and obtain explicit authorization. Never reset production or manually mark a migration applied to bypass an error.
+
+Routine remaining work:
+1. Complete end-to-end multi-user ownership and role acceptance.
+2. Complete import/review UI integration with AIJobs and AIProposals; keep Gemini disabled until free-tier-only and billing safety are independently confirmed.
+3. Complete remaining production session/password acceptance checks.
+
+The complete SenseNode fields and concrete CalibrationExamples/AIJobs schema are defined above and in [01 — Core Data Model](01_CORE_DATA_MODEL.md).
 
 
 ### 2.13 AuthSessions
