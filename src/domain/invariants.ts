@@ -76,7 +76,7 @@ export function validateClusterCreation(cluster: Cluster, proposedSenseNodeIds: 
   if (new Set(proposedSenseNodeIds).size !== proposedSenseNodeIds.length) return invalid("A Sense Node cannot be included more than once in the same Cluster proposal.");
   const members = proposedSenseNodeIds.map(id => senses.find(s => s.id === id));
   if (members.some(s => !s)) return invalid("Every proposed Cluster member must reference an existing Sense Node.");
-  if (members.some(s => s!.userId !== cluster.userId)) return invalid("Cluster members must belong to the same User as the Cluster.");
+  if (members.some(s => s!.userId && s!.userId !== cluster.userId)) return invalid("Cluster members must belong to the same User as the Cluster.");
   if (existingClusters.some(item => item.id === cluster.id)) return invalid("Cluster ID already exists.");
   return validateClusterHierarchy(cluster, existingClusters);
 }
@@ -102,7 +102,7 @@ export function validateClusterMembership(membership: ClusterMembership, cluster
   const sense = senses.find(s => s.id === membership.senseNodeId);
   if (!cluster) return invalid("Cluster does not exist.");
   if (!sense) return invalid("Sense Node does not exist.");
-  if (cluster.userId !== sense.userId) return invalid("Cluster and Sense Node must belong to the same User.");
+  if (sense.userId && cluster.userId !== sense.userId) return invalid("Cluster and Sense Node must belong to the same User.");
   if (existing.some(m => m.clusterId === membership.clusterId && m.senseNodeId === membership.senseNodeId)) return invalid("Duplicate Cluster Membership is not allowed.");
   return { valid: true };
 }
