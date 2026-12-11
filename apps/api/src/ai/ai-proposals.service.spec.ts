@@ -40,9 +40,11 @@ function harness() {
     wordformBond: { create: vi.fn() },
     changeHistory: { create: vi.fn().mockResolvedValue({ id: "history-1" }) },
     aIProposal: { update: vi.fn().mockResolvedValue({ ...proposal, status: "ACTIVATED" }) },
+    $queryRawUnsafe: vi.fn().mockResolvedValue([{ id: "job-1" }]),
   };
   const prisma = {
     aIProposal: {
+      findUnique: vi.fn().mockResolvedValue(null),
       create: vi.fn().mockResolvedValue(proposal),
       update: vi.fn().mockImplementation(({ data }) => Promise.resolve({ ...proposal, ...data })),
     },
@@ -55,7 +57,7 @@ describe("AIProposalsService", () => {
   it("persists an invalid analysis as REJECTED without touching the graph", async () => {
     const { service, prisma, tx } = harness();
     const invalid = { ...result, schemaVersion: "unsupported" };
-    await expect(service.processBatchAnalysis("user-1", input, invalid)).resolves.toMatchObject({ status: "REJECTED" });
+    await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", input, invalid)).resolves.toMatchObject({ status: "REJECTED" });
     expect(prisma.aIProposal.create).toHaveBeenCalled();
     expect(prisma.aIProposal.update).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: "proposal-1" }, data: expect.objectContaining({ status: "REJECTED" }),
@@ -66,7 +68,7 @@ describe("AIProposalsService", () => {
 
   it("activates the whole batch atomically and links ChangeHistory to its proposal", async () => {
     const { service, prisma, tx } = harness();
-    await expect(service.processBatchAnalysis("user-1", input, result)).resolves.toMatchObject({ status: "ACTIVATED" });
+    await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", input, result)).resolves.toMatchObject({ status: "ACTIVATED" });
     expect(prisma.$transaction).toHaveBeenCalledOnce();
     expect(tx.wordProfile.create).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ userId: "user-1", headword: "bright", lexicalType: "WORD" }),

@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 11 December 2026  
-**Vers:** 1.2.7  
+**Vers:** 1.2.8  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `ccc811b833af00a2d13727ed55341f713b1de701` (PR #48 merged)  
-**Current phase:** Phase 2.4.3 — Gemini analysis and AIProposal lifecycle
+**Baseline:** `main` at `c3af3738352f3813ffe8e9290549eca8097b5c7a` (PR #53 merged)  
+**Current phase:** Phase 2.4.3D — AIJobs Worker integration
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -70,15 +70,9 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 **IN PROGRESS.**
 - **2.4.1 Global CalibrationExamples — COMPLETED** (PR #41).
 - **2.4.2 AIJobs Queue — COMPLETED** (PRs #42–43; final merge to main).
-- **2.4.3 Gemini analysis and proposal lifecycle — NOT COMPLETED.** Remaining:
-  - Gemini integration with server-side secrets only.
-  - Typed analysis contracts and structured-output validation.
-  - AIProposal persistence and lifecycle.
-  - Backend validation of proposals against domain invariants; auto-activate valid proposals and reject invalid ones.
-  - ChangeHistory traceability.
-  - Conservative deduplication that preserves canonical SenseNode IDs and existing Bonds/Cluster memberships.
-  - Batch-import analysis against both the incoming batch and the user's existing graph.
-  - Similarity estimation using the seven approved criteria and shared calibration examples, without inventing fixed weights or formulas.
+- **2.4.3 Gemini analysis and proposal lifecycle — IN PROGRESS.** Completed: Gemini provider (PR #50), analysis contracts (PR #51), source-sense mapping (PR #52), and AIProposal persistence/lifecycle (PR #53). Remaining:
+  - Complete and verify 2.4.3D worker integration, retry behavior, and job/proposal idempotency.
+  - Keep production Gemini disabled until free-tier-only eligibility and billing safety are independently confirmed.
 
 ### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
 **NOT STARTED.** Expected scope:
@@ -91,7 +85,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 Production account setup is no longer the current blocker. Continue product implementation without repeating already completed bootstrap work.
 
 ## 4. Next implementation order
-1. Complete Phase 2.4.3: Gemini analysis contracts, proposal lifecycle, validation, activation/rejection, and traceability.
+1. Complete Phase 2.4.3D worker integration and automated end-to-end tests.
 2. Implement Phase 2.5 user-facing vocabulary workflows and persistent graph workspace.
 3. Connect import and AI proposal review to the UI.
 4. Run end-to-end tests for USER/ADMIN permissions and strict per-user data isolation.
@@ -107,6 +101,8 @@ Do not test vocabulary data isolation through the UI before the vocabulary workf
 - After merge, verify PR state and `main` HEAD.
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
+
+- **1.2.8 — 11 Dec 2026:** Recorded PR #50–#53 completion and Phase 2.4.3D worker integration; corrected main baseline.
 
 ## 6. Changed history
 - **1.2.7 — 11 Dec 2026:** Recorded successful production ADMIN/USER bootstrap and login verification; updated Cloudflare/Render/Neon deployment state; corrected Phase 2.4.1/2.4.2 completion and remaining Phase 2.4.3/2.5 roadmap.

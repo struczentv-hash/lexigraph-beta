@@ -70,14 +70,9 @@ The vocabulary isolation test is deferred because the complete vocabulary-entry 
 ## 5. Remaining product implementation
 
 ### Phase 2.4.3 — Gemini analysis and AIProposal lifecycle
-- Gemini integration using backend-only credentials.
-- Typed analysis contracts and structured-output validation.
-- AIProposal persistence and lifecycle.
-- Backend validation of proposed changes; valid proposals auto-activate and invalid proposals are rejected.
-- ChangeHistory traceability.
-- Conservative deduplication preserving canonical SenseNode IDs and existing Bonds/Cluster memberships.
-- Batch-import analysis against both the incoming batch and the user's existing graph.
-- Similarity estimation using the seven approved criteria and shared calibration examples, without unapproved fixed weights or formulas.
+- **Completed:** Gemini provider (PR #50), analysis contracts (PR #51), source-sense mapping (PR #52), and proposal persistence/lifecycle (PR #53).
+- **In progress:** AIJobs Worker integration, trusted user-graph context assembly, idempotent job-to-proposal linkage, lease fencing, and retry/completion behavior.
+- Gemini remains disabled by default. Do not enable production calls until free-tier-only eligibility and billing safety are independently confirmed.
 
 ### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
 - User-facing vocabulary create/read/update/delete workflows over the existing APIs.
