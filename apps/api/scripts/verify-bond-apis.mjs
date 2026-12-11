@@ -65,7 +65,7 @@ try {
   if (!listedMeanings.some((item) => item.id === meaning.id)) throw new Error("MeaningBond list omitted the saved record.");
   await bonds.updateMeaningBond(userA, meaning.id, {
     type: "ANTONYM", strength: 0, antonymMode: "GRADABLE",
-    directionalAttributes: [{ dimension: "INTENSITY", relation: "A_GREATER_THAN_B" }],
+    directionalAttributes: [{ dimension: "SPECIFICITY", relation: "A_GREATER_THAN_B" }],
   });
   const updatedMeaning = await prisma.meaningBond.findUnique({ where: { id: meaning.id } });
   if (updatedMeaning?.type !== "ANTONYM" || updatedMeaning.strength !== 0 || updatedMeaning.antonymMode !== "GRADABLE") {
