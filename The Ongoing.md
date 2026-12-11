@@ -77,22 +77,21 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
   - Keep production Gemini disabled until free-tier-only eligibility and billing safety are independently confirmed.
 
 ### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
-**NOT STARTED.** Expected scope:
-- User-facing vocabulary creation, viewing, editing, and deletion workflows over the existing domain APIs.
-- Persistent graph workspace and visualization of WordProfiles, senses, Bonds, and Clusters.
-- Import/review workflow connected to AIJobs and AIProposals.
-- End-to-end integration and multi-user acceptance tests, including data isolation.
-- Usability, error handling, and production acceptance closeout.
+**IN PROGRESS.**
+- **2.5.1 Vocabulary workspace — COMPLETED** (PR #56): persistent WordProfile and SenseNode CRUD, SenseExample creation/display, and authenticated ADMIN/USER workspace access.
+- **2.5.2 Graph visualization and relationships — IN REVIEW** (PR #57): interactive graph from persisted SenseNodes, Similarity/Antonym filtering, MeaningBond and WordformBond controls, Cluster creation, and membership management.
+- **2.5.3 Import/review workflow — NOT STARTED:** connect import UI to AIJobs and AIProposals without enabling paid AI usage.
+- **2.5.4 End-to-end acceptance — NOT STARTED:** multi-user ownership isolation, role permissions, auth/session/password acceptance, usability, and production closeout.
 
 Production account setup is no longer the current blocker. Continue product implementation without repeating already completed bootstrap work.
 
 ## 4. Next implementation order
-1. Implement Phase 2.5 user-facing vocabulary workflows and persistent graph workspace.
-2. Connect import and AI proposal review to the UI.
-3. Run end-to-end tests for USER/ADMIN permissions and strict per-user data isolation.
+1. Complete review and CI for Phase 2.5.2 graph visualization and relationship/Cluster controls.
+2. Implement Phase 2.5.3 import and AIProposal review UI; keep Gemini disabled unless free-tier-only safety is independently confirmed.
+3. Implement Phase 2.5.4 end-to-end tests for USER/ADMIN permissions and strict per-user data isolation.
 4. Complete production acceptance checks for session lifecycle, password operations, and account-management protections.
 
-Do not test vocabulary data isolation through the UI before the vocabulary workflows exist. API/database ownership invariants should still receive automated tests during implementation.
+Automated API/database ownership invariants remain required. Once the graph workspace is merged, validate cross-account isolation through separate USER accounts.
 
 ## 5. Operating rules
 - Each implementation/documentation unit uses its own branch and PR.
