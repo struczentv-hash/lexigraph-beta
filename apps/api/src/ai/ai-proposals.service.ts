@@ -196,8 +196,8 @@ export class AIProposalsService {
       const senseNodeAId = this.resolveSense(candidate.left, senseIds);
       const senseNodeBId = this.resolveSense(candidate.right, senseIds);
       const [a, b] = await Promise.all([
-        tx.senseNode.findFirst({ where: { id: senseNodeAId, wordProfile: { userId } }, select: { id: true } }),
-        tx.senseNode.findFirst({ where: { id: senseNodeBId, wordProfile: { userId } }, select: { id: true } }),
+        tx.senseNode.findFirst({ where: { id: senseNodeAId, wordProfile: { is: { userId } } }, select: { id: true } }),
+        tx.senseNode.findFirst({ where: { id: senseNodeBId, wordProfile: { is: { userId } } }, select: { id: true } }),
       ]);
       if (!a || !b) throw new ProposalValidationError("A MeaningBond endpoint is no longer owned by this user.");
       const bond = await tx.meaningBond.create({
