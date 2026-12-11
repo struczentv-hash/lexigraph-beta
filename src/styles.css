@@ -111,3 +111,49 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 .placeholder-wrap h1{font-size:36px}.placeholder-wrap>p:not(.eyebrow){margin:14px auto 20px;color:#9ba7bb;font-size:13px;line-height:1.7}
 @media(max-width:980px){.admin-shell{grid-template-columns:210px minmax(0,1fr)}.management-grid{grid-template-columns:1fr}.page-content{padding:30px 22px 48px}.workspace-topbar{padding:0 22px}}
 @media(max-width:680px){.admin-shell{display:block}.sidebar{position:static;width:100%;height:auto;padding:13px 14px;border-right:0;border-bottom:1px solid var(--line)}.sidebar-brand{padding:0 5px 13px}.sidebar-caption{display:none}.side-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar-bottom{grid-template-columns:1fr 1fr;align-items:center;margin-top:10px}.profile-chip{grid-column:1/-1;padding:8px 5px}.nav-item{padding:9px 8px;font-size:10px}.workspace-topbar{height:54px;padding:0 15px;font-size:10px}.topbar-user{font-size:0}.topbar-user strong{font-size:10px}.page-content{padding:26px 14px 42px}.page-heading h1{font-size:29px}.stat-grid{grid-template-columns:1fr}.quick-card,.reset-form{align-items:stretch;flex-direction:column}.quick-card .primary-button{width:100%;justify-content:center}.login-card{padding:27px 22px}.detail-grid{grid-template-columns:1fr}}
+
+
+/* Persistent vocabulary workspace */
+.vocab-workspace{display:grid;gap:18px}
+.vocab-editor{margin-bottom:2px}
+.vocab-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.vocab-wide{grid-column:1/-1}
+.vocab-actions{display:flex;justify-content:flex-end;gap:10px}
+.vocab-layout{display:grid;grid-template-columns:minmax(230px,.72fr) minmax(0,1.7fr);gap:16px;align-items:start}
+.vocab-library{position:sticky;top:18px;max-height:calc(100vh - 100px);overflow:auto}
+.vocab-library .card-title-row h2{display:flex;align-items:center;gap:10px}
+.vocab-search{margin-bottom:14px}
+.vocab-list{display:grid;gap:5px}
+.vocab-list-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid transparent;border-radius:9px;padding:12px;color:#aab4c5;background:transparent;text-align:left;cursor:pointer}
+.vocab-list-item>span:first-child{display:grid;gap:5px;min-width:0}
+.vocab-list-item strong{overflow:hidden;color:#e1e7f4;font-size:12px;text-overflow:ellipsis}
+.vocab-list-item small{color:#8290a8;font-size:9px;letter-spacing:.05em}
+.vocab-list-item:hover,.vocab-list-item.selected{border-color:rgba(165,180,252,.2);background:rgba(165,180,252,.08)}
+.vocab-list-item.selected strong{color:#cbd3ff}
+.vocab-chevron{color:#8492b0;font-size:20px}
+.vocab-detail{display:grid;gap:14px;min-width:0}
+.vocab-profile-card{padding:23px}
+.vocab-profile-top{display:flex;align-items:start;justify-content:space-between;gap:12px}
+.vocab-profile-top h2{margin:0;color:#f0f2fb;font-family:Manrope,sans-serif;font-size:29px;letter-spacing:-.04em}
+.vocab-pronunciation{margin:7px 0 0;color:#9aa7bc;font-size:12px}
+.vocab-profile-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.danger-text{color:#e6a4a4}
+.vocab-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:5px 2px}
+.vocab-section-heading h2{margin:0;color:#e9edfa;font-size:20px}
+.vocab-section-heading .eyebrow{margin-bottom:5px}
+.sense-node-list{display:grid;gap:12px}
+.workspace-sense{padding:19px}
+.sense-node-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sense-index{color:#aab6ff;font-size:9px;font-weight:700;letter-spacing:.14em}
+.pos-tag{border:1px solid rgba(165,180,252,.2);border-radius:999px;padding:5px 8px;color:#c1caff;font-size:9px}
+.workspace-definition{margin:14px 0 5px;color:#e1e7f2;font-size:13px;line-height:1.65}
+.workspace-meaning{margin:8px 0 0;color:#bfc9dc;font-size:13px;line-height:1.6}
+.sense-attributes{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.sense-attributes span{border:1px solid var(--line);border-radius:7px;padding:5px 7px;color:#9ca9be;font-size:9px}
+.workspace-examples{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.workspace-examples li{display:grid;gap:4px;border-left:2px solid rgba(165,180,252,.35);padding:2px 0 2px 11px;color:#d5dced;font-size:11px;line-height:1.5}
+.workspace-examples small{color:#8997ae;font-size:10px}
+.vocab-empty{min-height:260px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:900px){.vocab-layout{grid-template-columns:minmax(0,1fr)}.vocab-library{position:static;max-height:420px}.vocab-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.vocab-form-grid{grid-template-columns:1fr}.vocab-wide{grid-column:1}.vocab-list{grid-template-columns:1fr}.vocab-section-heading{align-items:stretch;flex-direction:column}.vocab-section-heading .primary-button{width:100%;justify-content:center}.vocab-profile-top h2{font-size:24px}.vocab-profile-actions{justify-content:flex-start;flex-wrap:wrap}.vocab-profile-actions button{flex:1}}
