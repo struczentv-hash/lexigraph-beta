@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { LexicalType, PartOfSpeech, SenseNode, WordProfile } from "./domain/types";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import type { PartOfSpeech, SenseNode, WordProfile } from "./domain/types";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Profile = WordProfile & { senses: SenseNode[] };
@@ -93,7 +93,7 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
   const selectedNode = nodeList.find(node => node.sense.id === selectedNodeId) ?? null;
   const selectedCluster = clusterDetail;
 
-  async function createMeaningBond(event: React.FormEvent<HTMLFormElement>) {
+  async function createMeaningBond(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!meaningA || !meaningB || meaningA === meaningB) { setError("Choose two different meanings."); return; }
     setSaving(true); setError(""); setNotice("");
