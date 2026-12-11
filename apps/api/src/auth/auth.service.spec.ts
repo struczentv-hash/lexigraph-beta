@@ -45,6 +45,7 @@ describe("AuthService login session locking", () => {
       expiresIn: 900,
     });
     expect(tx.$queryRaw).toHaveBeenCalledOnce();
+    expect(tx.$queryRaw.mock.calls[0][0].join("?")).toContain("SELECT 1::int AS lock_acquired");
     expect(tx.authSession.create).toHaveBeenCalledOnce();
   });
 });
