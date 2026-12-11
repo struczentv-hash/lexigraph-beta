@@ -48,6 +48,7 @@ const validResult: BatchAnalysisResult = {
   summary: "One incoming sense was analyzed.",
   senseCandidates: [{
     sourceItemKey: "batch-1",
+    sourceSenseIndex: 0,
     sense: { partOfSpeech: "ADJECTIVE", vietnameseMeaning: "sáng" },
     resolution: "CREATE",
     confidence: 0.92,
@@ -89,6 +90,18 @@ describe("batch analysis contracts", () => {
 
   it("accepts valid candidates tied to incoming and existing graph references", () => {
     expect(parseBatchAnalysisResult(validResult, input)).toEqual(validResult);
+  });
+
+  it("requires each candidate to map to one exact incoming source sense", () => {
+    const missingIndex = structuredClone(validResult) as unknown as { senseCandidates: Array<Record<string, unknown>> };
+    delete missingIndex.senseCandidates[0].sourceSenseIndex;
+    expect(() => parseBatchAnalysisResult(missingIndex, input)).toThrow("source sense");
+    const outOfRange = structuredClone(validResult);
+    outOfRange.senseCandidates[0].sourceSenseIndex = 1;
+    expect(() => parseBatchAnalysisResult(outOfRange, input)).toThrow("unknown incoming source sense");
+    const duplicate = structuredClone(validResult);
+    duplicate.senseCandidates.push({ ...duplicate.senseCandidates[0] });
+    expect(() => parseBatchAnalysisResult(duplicate, input)).toThrow("only one candidate");
   });
 
   it("rejects duplicate decisions that point outside this user's graph", () => {

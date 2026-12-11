@@ -85,6 +85,7 @@ export type ProfileReference =
 
 export interface SenseCandidate {
   sourceItemKey: string;
+  sourceSenseIndex: number;
   sense: IncomingSenseInput;
   resolution: "CREATE" | "DUPLICATE_EXISTING";
   canonicalSenseId?: string;
@@ -179,13 +180,14 @@ export const BATCH_ANALYSIS_RESPONSE_SCHEMA: GeminiJsonSchema = {
         type: "OBJECT",
         properties: {
           sourceItemKey: stringSchema,
+          sourceSenseIndex: { type: "INTEGER", minimum: 0 },
           sense: senseSchema,
           resolution: { type: "STRING", enum: ["CREATE", "DUPLICATE_EXISTING"] },
           canonicalSenseId: stringSchema,
           confidence: confidenceSchema,
           rationale: stringSchema,
         },
-        required: ["sourceItemKey", "sense", "resolution", "confidence", "rationale"],
+        required: ["sourceItemKey", "sourceSenseIndex", "sense", "resolution", "confidence", "rationale"],
       },
     },
     meaningRelationships: {
@@ -233,6 +235,7 @@ export function buildBatchAnalysisPrompt(input: BatchAnalysisInput): string {
     "Confidence is a separate self-assessment from 0 to 1. Never use confidence as Similarity Strength.",
     "For ANTONYM, do not output strength. Select the antonym subtype only when supported by the exact senses.",
     "Do not infer transitive relationships. Every proposed relationship needs direct evidence from the supplied senses.",
+    "Every sense candidate must identify its exact sourceSenseIndex (zero-based) within sourceItemKey. Return at most one candidate for each incoming source sense.",
     "For duplicate senses, choose DUPLICATE_EXISTING only when meanings are genuinely equivalent. Different wording or similar Vietnamese translations alone do not prove equivalence.",
     "When uncertain about duplication, choose CREATE. When choosing DUPLICATE_EXISTING, canonicalSenseId must be an existing sense ID from this user's graph.",
     "Never invent IDs. Incoming references use itemKey and zero-based senseIndex; existing references must use IDs supplied in the existing graph.",
@@ -261,10 +264,18 @@ export function parseBatchAnalysisResult(
   const existingSenseIds = new Set(input.existingGraph.profiles.flatMap((profile) => profile.senses.map((sense) => sense.id)));
   const existingProfileIds = new Set(input.existingGraph.profiles.map((profile) => profile.id));
 
+  const seenIncomingSenses = new Set<string>();
   for (const candidate of result.senseCandidates) {
     if (!isRecord(candidate) || !incomingByKey.has(candidate.sourceItemKey as string)) {
       throw new TypeError("Sense candidate references an unknown incoming item.");
     }
+    const sourceItem = incomingByKey.get(candidate.sourceItemKey as string)!;
+    if (!Number.isInteger(candidate.sourceSenseIndex) || (candidate.sourceSenseIndex as number) < 0 || (candidate.sourceSenseIndex as number) >= sourceItem.senses.length) {
+      throw new TypeError("Sense candidate references an unknown incoming source sense.");
+    }
+    const sourceKey = String(candidate.sourceItemKey) + ":" + String(candidate.sourceSenseIndex);
+    if (seenIncomingSenses.has(sourceKey)) throw new TypeError("An incoming source sense may have only one candidate.");
+    seenIncomingSenses.add(sourceKey);
     validateSense(candidate.sense);
     validateConfidence(candidate.confidence);
     if (candidate.resolution !== "CREATE" && candidate.resolution !== "DUPLICATE_EXISTING") {
