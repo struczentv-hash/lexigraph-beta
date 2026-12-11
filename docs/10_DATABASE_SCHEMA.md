@@ -16,7 +16,7 @@ This document records the database decisions approved in the design discussion. 
 - Backend authorization is mandatory; frontend filtering alone is insufficient.
 - Every linked object must belong to the same User. A Bond, Cluster membership, or parent-child Cluster relationship must never cross user boundaries.
 
-Root/owner-scoped records carry `userId`: WordProfiles, Clusters, AIProposals, CalibrationExamples, AIJobs, and ChangeHistory. Dependent records inherit ownership through their parent/entity relationships and must be validated accordingly. The database prevents changing a root record's `userId` after creation; ownership transfer is not an approved operation. Moving a SenseNode between WordProfiles is permitted only when both profiles have the same owner.
+Root/owner-scoped records carry `userId`: WordProfiles, Clusters, AIProposals, AIJobs, and ChangeHistory. CalibrationExamples are the exception: they are shared system-wide reference data and have no user owner. Dependent records inherit ownership through their parent/entity relationships and must be validated accordingly. The database prevents changing a root record's `userId` after creation; ownership transfer is not an approved operation. Moving a SenseNode between WordProfiles is permitted only when both profiles have the same owner.
 
 ## 2. Approved tables
 
@@ -31,7 +31,7 @@ The implemented Prisma schema contains 14 tables: 12 approved domain tables and 
 7. Clusters
 8. ClusterMemberships
 9. AIProposals
-10. CalibrationExamples
+10. CalibrationExamples (global shared reference data; no user owner)
 11. AIJobs
 12. ChangeHistory
 13. AuthSessions
@@ -192,21 +192,7 @@ AI proposals are validated by the backend. Valid changes are automatically activ
 
 ### 2.10 CalibrationExamples
 
-CalibrationExamples stores user-specific calibration evidence used to estimate Similarity Strength. Each record is owned by one User through `userId`; the examples are private calibration evidence, separate from active MeaningBonds, and are not graph entities.
-
-| Field | Meaning / rule |
-|---|---|
-| `id` | Primary key |
-| `userId` | Owner; FK to Users |
-| `leftItem` | First lexical item/sense description in the calibration pair |
-| `rightItem` | Second lexical item/sense description in the calibration pair |
-| `score` | User-assigned Similarity Strength reference score, from 0 to 100 |
-| `round` | Optional source round (Rounds 1–4 for the existing calibration set) |
-| `notes` | Optional context or rationale |
-| `createdAt` | Creation timestamp |
-| `updatedAt` | Update timestamp |
-
-These records must never be shared across users or treated as global calibration truth. The 60 existing scored examples are loaded only into the personal User account explicitly designated by you as the calibration account; they are not assigned automatically to the first ADMIN. The seed/import operation must receive that account's explicit `userId`.
+CalibrationExamples are shared system-wide reference records with no `userId` or User foreign key. All authenticated accounts may read the same collection; only ADMIN may create, update, or delete records. The initial 60 scored examples from Rounds 1–4 are seeded by migration. The collection may be extended over time. CalibrationExamples are not graph entities and do not create MeaningBonds automatically. Their scores are reference evidence, not fixed scoring rules.
 
 ### 2.11 AIJobs
 
@@ -265,7 +251,7 @@ ChangeHistory currently provides traceability; Undo/Rollback is not included in 
 | ClusterMemberships | `clusterId` | Clusters |
 | ClusterMemberships | `senseNodeId` | SenseNodes |
 | AIProposals | `userId` | Users |
-| CalibrationExamples | `userId` | Users |
+| CalibrationExamples | No owner (`userId` absent) | — (global shared data) |
 | AIJobs | `userId` | Users |
 | ChangeHistory | `userId` | Users |
 | AuthSessions | `userId` | Users |
@@ -278,7 +264,7 @@ All relationships must preserve same-user ownership. A normal foreign key proves
 
 | Deleted record | Approved behavior |
 |---|---|
-| User | Delete all data owned by that User, including CalibrationExamples, AIJobs, ChangeHistory, and AuthSessions (with their RefreshTokenUses) |
+| User | Delete all data owned by that User, including AIJobs, ChangeHistory, and AuthSessions (with their RefreshTokenUses); shared CalibrationExamples are unaffected |
 | WordProfile | Delete its SenseNodes and related WordformBonds |
 | SenseNode | Delete its SenseExamples, related MeaningBonds, and ClusterMemberships |
 | Cluster | Delete its ClusterMemberships and descendant Clusters |
@@ -313,7 +299,7 @@ These are engineering tasks, not unresolved product decisions. Database-level un
 
 1. Complete application-service authorization and same-user validation for every future CRUD/workflow path. Database triggers provide a final integrity boundary for the relationships covered by migrations; they do not replace application authorization.
 2. Future production schema migrations require a verified target, reviewed migration SQL, and explicit authorization. The initial six migrations have already been applied according to the owner's terminal output; do not rerun them as a fresh initialization.
-3. Implement application workflows for the approved domain model, including AIJobs and CalibrationExamples; seed the 60 calibration examples only after the explicitly designated personal User account exists.
+3. Implement application workflows for the approved domain model, including AIJobs and shared CalibrationExamples; seed the 60 global calibration examples through the global-data migration.
 4. Continue auditing domain scaffold types/invariants against approved rules as application workflows are implemented, with tests for uncovered behavior.
 
 The complete SenseNodes field list is already approved in [01 — Core Data Model](01_CORE_DATA_MODEL.md); it is not an open implementation check. The concrete CalibrationExamples and AIJobs model fields are defined above. Production migration deployment and application-level persistence/processing remain separate follow-up work.

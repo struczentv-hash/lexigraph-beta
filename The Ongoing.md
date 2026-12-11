@@ -62,15 +62,22 @@ This file is the concise source of truth for current project status and next imp
 ### Phase 2.4 — AIJobs, CalibrationExamples, Gemini workflow, and proposal lifecycle
 **Status: IN PROGRESS.**
 
-**2.4.1 — CalibrationExamples API** (current child branch)
-- Authenticated per-user CalibrationExample CRUD.
-- Score validation from 0 to 100; optional positive source round and notes.
-- ADMIN access and strict USER ownership isolation.
-- No seed/import of the 60 existing examples until the owner explicitly designates the target personal User account.
-- No schema or migration changes.
+**2.4.1 — Global CalibrationExamples** (this child branch)
+- Shared system-wide CalibrationExample records; no `userId` ownership.
+- Seed the 60 scored examples from Rounds 1–4; omit the two unrated pairs.
+- Every authenticated account may read; ADMIN alone may create, update, and delete.
+- Preserve score validation from 0 to 100, optional positive round, and notes.
+- The shared collection may be extended over time.
+
+**2.4.2 — AIJobs Queue** (next child branch)
+- Idempotent enqueue per user and idempotency key.
+- Safe concurrent claiming with database row locks.
+- Lease tokens and stale-claim recovery after worker interruption.
+- Retry scheduling with bounded attempts and backoff; terminal failure after the retry limit.
+- User-scoped visibility, with ADMIN cross-user access.
+- No provider execution in this phase; Gemini processing belongs to 2.4.3.
 
 **Remaining 2.4 work**
-- AIJobs queue service: idempotent enqueue, safe claiming, retry scheduling, crash recovery, and user-scoped visibility.
 - Gemini backend integration using server-side credentials only.
 - AI analysis contracts and structured output validation.
 - AIProposal persistence, backend business-rule validation, automatic activation of valid proposals, rejection of invalid proposals, and ChangeHistory traceability.
