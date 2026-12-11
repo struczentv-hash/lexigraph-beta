@@ -3,8 +3,8 @@
 **Updated at:** 11 December 2026  
 **Vers:** 1.2.8  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `c3af3738352f3813ffe8e9290549eca8097b5c7a` (PR #53 merged)  
-**Current phase:** Phase 2.4.3D — AIJobs Worker integration
+**Baseline:** `main` at `e3445312c6273818c26dde1444dcd0871a134cb9` (PR #54 merged)  
+**Current phase:** Phase 2.5 — Persistent Graph Workspace and end-to-end integration
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -67,11 +67,11 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 **COMPLETED** (PR #39).
 
 ### Phase 2.4 — AI foundation and workflow
-**IN PROGRESS.**
+**COMPLETED** (PRs #41–#54).
 - **2.4.1 Global CalibrationExamples — COMPLETED** (PR #41).
 - **2.4.2 AIJobs Queue — COMPLETED** (PRs #42–43; final merge to main).
-- **2.4.3 Gemini analysis and proposal lifecycle — IN PROGRESS.** Completed: Gemini provider (PR #50), analysis contracts (PR #51), source-sense mapping (PR #52), and AIProposal persistence/lifecycle (PR #53). Remaining:
-  - Complete and verify 2.4.3D worker integration, retry behavior, and job/proposal idempotency.
+- **2.4.3 Gemini analysis and proposal lifecycle — COMPLETED**: Gemini provider (PR #50), analysis contracts (PR #51), source-sense mapping (PR #52), AIProposal persistence/lifecycle (PR #53), and AIJobs worker integration (PR #54).
+  - Worker handles `ANALYZE_IMPORT`, user-scoped graph context, shared calibration examples, lease-fenced graph activation, proposal reuse, and retry/backoff.
   - Keep production Gemini disabled until free-tier-only eligibility and billing safety are independently confirmed.
 
 ### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
@@ -85,11 +85,10 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 Production account setup is no longer the current blocker. Continue product implementation without repeating already completed bootstrap work.
 
 ## 4. Next implementation order
-1. Complete Phase 2.4.3D worker integration and automated end-to-end tests.
-2. Implement Phase 2.5 user-facing vocabulary workflows and persistent graph workspace.
-3. Connect import and AI proposal review to the UI.
-4. Run end-to-end tests for USER/ADMIN permissions and strict per-user data isolation.
-5. Complete production acceptance checks for session lifecycle, password operations, and account-management protections.
+1. Implement Phase 2.5 user-facing vocabulary workflows and persistent graph workspace.
+2. Connect import and AI proposal review to the UI.
+3. Run end-to-end tests for USER/ADMIN permissions and strict per-user data isolation.
+4. Complete production acceptance checks for session lifecycle, password operations, and account-management protections.
 
 Do not test vocabulary data isolation through the UI before the vocabulary workflows exist. API/database ownership invariants should still receive automated tests during implementation.
 
@@ -102,7 +101,7 @@ Do not test vocabulary data isolation through the UI before the vocabulary workf
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
 
-- **1.2.8 — 11 Dec 2026:** Recorded PR #50–#53 completion and Phase 2.4.3D worker integration; corrected main baseline.
+- **1.2.9 — 11 Dec 2026:** Recorded PR #54 merge, Phase 2.4 completion, and Phase 2.5 as the next implementation phase.
 
 ## 6. Changed history
 - **1.2.7 — 11 Dec 2026:** Recorded successful production ADMIN/USER bootstrap and login verification; updated Cloudflare/Render/Neon deployment state; corrected Phase 2.4.1/2.4.2 completion and remaining Phase 2.4.3/2.5 roadmap.

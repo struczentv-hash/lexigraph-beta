@@ -52,9 +52,16 @@ export class AIProposalsService {
       this.validateBatchCompleteness(input, result);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Analysis validation failed.";
-      return this.prisma.aIProposal.update({
-        where: { id: proposal.id },
-        data: { status: "REJECTED", validationErrors: json([message]) },
+      return this.prisma.$transaction(async (tx) => {
+        const leaseRows = await tx.$queryRawUnsafe<Array<{ id: string }>>(
+          'SELECT "id" FROM "AIJob" WHERE "id" = $1::uuid AND "userId" = $2::uuid AND "status" = $4::"AIJobStatus" AND "leaseToken" = $3::uuid FOR UPDATE',
+          jobId, userId, leaseToken, "PROCESSING",
+        );
+        if (leaseRows.length !== 1) throw new ConflictException("AIJob lease is no longer valid.");
+        return tx.aIProposal.update({
+          where: { id: proposal.id },
+          data: { status: "REJECTED", validationErrors: json([message]) },
+        });
       });
     }
 

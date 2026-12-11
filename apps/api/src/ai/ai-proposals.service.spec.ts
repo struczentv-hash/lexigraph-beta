@@ -39,7 +39,7 @@ function harness() {
     meaningBond: { create: vi.fn() },
     wordformBond: { create: vi.fn() },
     changeHistory: { create: vi.fn().mockResolvedValue({ id: "history-1" }) },
-    aIProposal: { update: vi.fn().mockResolvedValue({ ...proposal, status: "ACTIVATED" }) },
+    aIProposal: { update: vi.fn().mockImplementation(({ data }) => Promise.resolve({ ...proposal, ...data })) },
     $queryRawUnsafe: vi.fn().mockResolvedValue([{ id: "job-1" }]),
   };
   const prisma = {
@@ -59,11 +59,24 @@ describe("AIProposalsService", () => {
     const invalid = { ...result, schemaVersion: "unsupported" };
     await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", input, invalid)).resolves.toMatchObject({ status: "REJECTED" });
     expect(prisma.aIProposal.create).toHaveBeenCalled();
-    expect(prisma.aIProposal.update).toHaveBeenCalledWith(expect.objectContaining({
+    expect(prisma.$transaction).toHaveBeenCalledOnce();
+    expect(tx.$queryRawUnsafe).toHaveBeenCalledOnce();
+    expect(tx.aIProposal.update).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: "proposal-1" }, data: expect.objectContaining({ status: "REJECTED" }),
     }));
-    expect(prisma.$transaction).not.toHaveBeenCalled();
     expect(tx.wordProfile.create).not.toHaveBeenCalled();
+  });
+
+
+  it("does not reject an invalid analysis when the worker lease is stale", async () => {
+    const { service, prisma, tx } = harness();
+    tx.$queryRawUnsafe.mockResolvedValue([]);
+    const invalid = { ...result, schemaVersion: "unsupported" };
+    await expect(service.processBatchAnalysis("user-1", "job-1", "stale-lease", input, invalid))
+      .rejects.toThrow("AIJob lease is no longer valid.");
+    expect(prisma.$transaction).toHaveBeenCalledOnce();
+    expect(tx.aIProposal.update).not.toHaveBeenCalled();
+    expect(prisma.aIProposal.update).not.toHaveBeenCalled();
   });
 
   it("activates the whole batch atomically and links ChangeHistory to its proposal", async () => {
