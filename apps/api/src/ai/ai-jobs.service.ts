@@ -93,6 +93,15 @@ export class AIJobsService {
     return this.prisma.aIJob.findUniqueOrThrow({ where: { id: jobId } });
   }
 
+  async renewLease(jobId: string, leaseToken: string) {
+    const result = await this.prisma.aIJob.updateMany({
+      where: { id: jobId, status: "PROCESSING", leaseToken },
+      data: { startedAt: new Date() },
+    });
+    if (result.count !== 1) throw new ConflictException("AIJob lease is no longer valid.");
+    return this.prisma.aIJob.findUniqueOrThrow({ where: { id: jobId } });
+  }
+
   async retryOrFail(jobId: string, leaseToken: string, errorMessage: string) {
     const current = await this.prisma.aIJob.findFirst({ where: { id: jobId, status: "PROCESSING", leaseToken } });
     if (!current) throw new ConflictException("AIJob lease is no longer valid.");
