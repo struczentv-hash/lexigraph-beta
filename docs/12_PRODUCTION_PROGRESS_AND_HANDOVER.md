@@ -22,7 +22,7 @@
 | USER denied ADMIN privileges | VERIFIED BY OWNER | Owner explicitly confirmed USER cannot access ADMIN privileges. |
 | Vocabulary workspace | IMPLEMENTED | PR #56 delivered persistent WordProfile/SenseNode CRUD and SenseExample creation/display for authenticated ADMIN and USER accounts. |
 | Graph visualization and Bond/Cluster controls | IMPLEMENTED IN PR #57 | Persisted graph explorer, Antonym Filter, relationship management, and Cluster controls are merged. |
-| CEFR band assignment/filtering | IN DEVELOPMENT | Optional manual WordProfile band and Standard/Custom graph filters are being added; migration is not yet confirmed in production. |
+| CEFR band assignment/filtering | IMPLEMENTED IN PR #58; NOT YET MERGED | Optional manual WordProfile band (`A1`–`C2`), Standard multi-band filter, and Custom exactly-one-hop expansion are implemented on the PR branch. Production migration is not yet confirmed applied. |
 
 The owner-confirmed browser and account tests are production acceptance evidence. The assistant did not access the owner's private credentials or independently operate the production dashboard.
 
@@ -88,7 +88,11 @@ Vocabulary CRUD is available through PR #56 and the graph/relationship UI is mer
 ### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
 - **2.5.1 Vocabulary workspace — COMPLETED (PR #56):** persistent WordProfile/SenseNode CRUD and SenseExample creation/display.
 - **2.5.2 Graph visualization and relationships — COMPLETED (PR #57):** persisted graph explorer, Similarity/Antonym filtering, MeaningBond and WordformBond controls, and Cluster creation/membership management.
-- **CEFR band feature — IN DEVELOPMENT:** manual optional band assignment on WordProfiles; Standard multi-band filtering; Custom one-hop expansion from a primary band. Migration `20261211030000_word_profile_cefr_band` must be applied and verified in production after the feature PR is merged.
+- **CEFR band feature — IMPLEMENTED IN PR #58 (not merged):** optional nullable `WordProfile.cefrBand` (`A1`–`C2`); users can assign, edit, or clear it manually. AI assignment is deferred.
+  - **Standard:** multi-select bands; show only matching WordProfiles and Bonds whose two endpoints are both visible. MeaningBond visibility follows the active Similarity/Antonym mode; WordformBond visibility follows its display toggle.
+  - **Custom:** choose one primary band and allowed neighboring bands. Show all primary-band profiles, then only directly connected profiles in allowed bands (exactly one hop; no recursion). MeaningBond/WordformBond expansion respects their respective active display filters.
+  - Antonym Filter remains independently combinable. Relationship-management controls use the complete node list rather than the filtered display list, so filtering does not block relationship creation. Empty results have an explanatory state.
+  - Migration `20261211030000_word_profile_cefr_band` creates the enum and nullable WordProfile column. It is additive and has **not** been confirmed applied in production; apply/verify after merge only with explicit production-migration authorization.
 - **2.5.3 Import/review UI — NOT STARTED:** connect import UI to AIJobs and AIProposals; do not enable Gemini without independently verified free-tier-only safety.
 - **2.5.4 End-to-end acceptance — NOT STARTED:** ownership isolation, role permissions, session/password operations, usability, and production closeout.
 
