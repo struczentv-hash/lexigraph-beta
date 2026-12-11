@@ -15,7 +15,7 @@ This is the concise source of truth for verified project status, approved constr
 - Production frontend is deployed as Cloudflare Workers Static Assets at [lexigraph-beta.struczentv.workers.dev](https://lexigraph-beta.struczentv.workers.dev/).
 - Backend is hosted on Render at `https://lexigraph-beta.onrender.com`; readiness endpoint: `/api/health/ready`.
 - Production frontend-to-API connection was confirmed by the owner after correcting the Render CORS allowlist.
-- Neon production: the owner previously reported the initial six migrations applied. Application of migrations #7–#10 is not confirmed; see the migration inventory in `docs/10_DATABASE_SCHEMA.md`. Do not rerun or reset the migration sequence.
+- Neon production: the owner previously reported the initial six migrations applied. Application of migrations #7–#11 is not confirmed; see the migration inventory in `docs/10_DATABASE_SCHEMA.md`. Do not rerun or reset the migration sequence.
 - No paid service, credit purchase, or upgrade is authorized.
 
 ### Authentication and account management — production acceptance
@@ -52,7 +52,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - WordProfile pronunciation stores AmE IPA only. SenseNode requires POS and Vietnamese meaning; English definition is optional.
 - CEFR band is an optional WordProfile attribute with values `A1`, `A2`, `B1`, `B2`, `C1`, `C2`; users assign it manually. AI assignment is deferred.
 - Domain records must enforce user ownership in backend services and database constraints, not only in the UI.
-- Preserve approved WordformBond, MeaningBond, Cluster, similarity calibration, conservative deduplication, ChangeHistory, and AI lifecycle semantics in the numbered guides. Directional Attributes are limited to `SPECIFICITY` only.
+- Preserve approved WordformBond, MeaningBond, Cluster, similarity calibration, conservative deduplication, ChangeHistory, and AI lifecycle semantics in the numbered guides. Directional Attributes are limited to `SPECIFICITY` only; the matching database constraint migration is proposed in the current consistency-fix PR.
 - AI proposes changes; backend validation enforces invariants; valid proposals auto-activate; invalid proposals are rejected.
 - AIJobs and AIProposals are separate concepts. Quota exhaustion or temporary provider unavailability must leave work pending for later retry.
 
