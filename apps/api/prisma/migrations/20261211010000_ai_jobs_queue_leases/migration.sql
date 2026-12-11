@@ -17,7 +17,7 @@ SET "startedAt" = NULL,
 WHERE "status" IN ('PENDING', 'COMPLETED', 'FAILED');
 
 UPDATE "AIJob"
-SET "completedAt" = COALESCE("completedAt", "updatedAt")
+SET "completedAt" = CASE WHEN "status" = 'PENDING' THEN NULL ELSE COALESCE("completedAt", "updatedAt") END
 WHERE "status" IN ('COMPLETED', 'FAILED');
 
 ALTER TABLE "AIJob"
