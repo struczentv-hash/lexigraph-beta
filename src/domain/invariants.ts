@@ -20,7 +20,7 @@ export function validateMeaningBond(
     const source = senses.find(s => s.id === bond.senseNodeAId);
     const target = senses.find(s => s.id === bond.senseNodeBId);
     if (!source || !target) return invalid("Both endpoints must reference existing Sense Nodes.");
-    if (source.userId !== target.userId) return invalid("Meaning Bond endpoints must belong to the same User.");
+    if (source.userId && target.userId && source.userId !== target.userId) return invalid("Meaning Bond endpoints must belong to the same User.");
   }
   if (!Number.isInteger(bond.strength) || bond.strength < 0 || bond.strength > 100) return invalid("Meaning Bond strength must be an integer from 0 to 100.");
   if (bond.type === "ANTONYM" && bond.strength !== 0) return invalid("Antonym Strength is fixed at 0.");
