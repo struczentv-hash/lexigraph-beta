@@ -1,9 +1,9 @@
 # The Ongoing
 
 **Updated at:** 11 December 2026  
-**Vers:** 1.2.8  
+**Vers:** 1.3.0  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `e3445312c6273818c26dde1444dcd0871a134cb9` (PR #54 merged)  
+**Baseline:** `main` at `a86794e9f1af5496766a1915ca87664a126a58a7` (PR #56 merged)  
 **Current phase:** Phase 2.5 — Persistent Graph Workspace and end-to-end integration
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
@@ -36,8 +36,10 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - Phase 2.3: authenticated Cluster and ClusterMembership APIs, including ownership and hierarchy constraints.
 - Phase 2.4.1: shared global CalibrationExamples, including the 60 approved scored examples from Rounds 1–4.
 - Phase 2.4.2: AIJobs queue with idempotency, safe concurrent claiming, leases, stale-claim recovery, retry/backoff, and user-scoped visibility.
+- Phase 2.4.3: Gemini analysis provider, typed contracts, source-sense mapping, AIProposal persistence/lifecycle, worker integration, and lease-fencing/runtime-validation hotfixes (PRs #50–#55). Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed.
+- Phase 2.5.1: persistent vocabulary workspace (PR #56): user-facing WordProfile and SenseNode CRUD, sense examples, and authenticated ADMIN/USER workspace access.
 
-**Important distinction:** domain APIs and database foundations exist, but the complete user-facing vocabulary memory / graph workspace has not yet been built. Do not describe the product as having a finished vocabulary-entry and graph-management experience.
+**Current product distinction:** vocabulary CRUD is now available in the authenticated workspace. The graph visualization and interactive Bond/Cluster management are being implemented in Phase 2.5.2; the import/review workflow and full end-to-end acceptance remain outstanding.
 
 ## 2. Approved product and architecture constraints
 - Frontend: React/TypeScript/Vite; backend: NestJS/TypeScript; Prisma 7; PostgreSQL.
@@ -75,22 +77,21 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
   - Keep production Gemini disabled until free-tier-only eligibility and billing safety are independently confirmed.
 
 ### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
-**NOT STARTED.** Expected scope:
-- User-facing vocabulary creation, viewing, editing, and deletion workflows over the existing domain APIs.
-- Persistent graph workspace and visualization of WordProfiles, senses, Bonds, and Clusters.
-- Import/review workflow connected to AIJobs and AIProposals.
-- End-to-end integration and multi-user acceptance tests, including data isolation.
-- Usability, error handling, and production acceptance closeout.
+**IN PROGRESS.**
+- **2.5.1 Vocabulary workspace — COMPLETED** (PR #56): persistent WordProfile and SenseNode CRUD, SenseExample creation/display, and authenticated ADMIN/USER workspace access.
+- **2.5.2 Graph visualization and relationships — IN REVIEW** (PR #57): interactive graph from persisted SenseNodes, Similarity/Antonym filtering, MeaningBond and WordformBond controls, Cluster creation, and membership management.
+- **2.5.3 Import/review workflow — NOT STARTED:** connect import UI to AIJobs and AIProposals without enabling paid AI usage.
+- **2.5.4 End-to-end acceptance — NOT STARTED:** multi-user ownership isolation, role permissions, auth/session/password acceptance, usability, and production closeout.
 
 Production account setup is no longer the current blocker. Continue product implementation without repeating already completed bootstrap work.
 
 ## 4. Next implementation order
-1. Implement Phase 2.5 user-facing vocabulary workflows and persistent graph workspace.
-2. Connect import and AI proposal review to the UI.
-3. Run end-to-end tests for USER/ADMIN permissions and strict per-user data isolation.
+1. Complete review and CI for Phase 2.5.2 graph visualization and relationship/Cluster controls.
+2. Implement Phase 2.5.3 import and AIProposal review UI; keep Gemini disabled unless free-tier-only safety is independently confirmed.
+3. Implement Phase 2.5.4 end-to-end tests for USER/ADMIN permissions and strict per-user data isolation.
 4. Complete production acceptance checks for session lifecycle, password operations, and account-management protections.
 
-Do not test vocabulary data isolation through the UI before the vocabulary workflows exist. API/database ownership invariants should still receive automated tests during implementation.
+Automated API/database ownership invariants remain required. Once the graph workspace is merged, validate cross-account isolation through separate USER accounts.
 
 ## 5. Operating rules
 - Each implementation/documentation unit uses its own branch and PR.
@@ -101,7 +102,7 @@ Do not test vocabulary data isolation through the UI before the vocabulary workf
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
 
-- **1.2.9 — 11 Dec 2026:** Recorded PR #54 merge, Phase 2.4 completion, and Phase 2.5 as the next implementation phase.
+- **1.3.0 — 11 Dec 2026:** Recorded PR #56 merge and Phase 2.5.1 vocabulary CRUD completion; updated the Phase 2.5.2–2.5.4 roadmap and current implementation baseline.
 
 ## 6. Changed history
 - **1.2.7 — 11 Dec 2026:** Recorded successful production ADMIN/USER bootstrap and login verification; updated Cloudflare/Render/Neon deployment state; corrected Phase 2.4.1/2.4.2 completion and remaining Phase 2.4.3/2.5 roadmap.

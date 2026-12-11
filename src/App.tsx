@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import PrototypeWorkspace from "./PrototypeWorkspace";
 import VocabularyWorkspace from "./VocabularyWorkspace";
+import GraphWorkspace from "./GraphWorkspace";
 import { getApiErrorMessage } from "./api-errors";
 
 type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string };
 type Tokens = { accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number };
-type Page = "overview" | "users" | "account" | "prototype" | "workspace";
+type Page = "overview" | "users" | "account" | "prototype" | "workspace" | "graph";
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
 // Relative /api requests are used only in Vite development, where vite.config.ts
 // proxies them to the local NestJS server. Production defaults to the Render API,
@@ -214,6 +215,7 @@ export default function App() {
           <button className={page === "users" ? "nav-item active" : "nav-item"} onClick={() => { setPage("users"); setNotice(""); }}><span>♙</span> User management</button>
         </> : null}
         <button className={page === "workspace" ? "nav-item active" : "nav-item"} onClick={() => { setPage("workspace"); setNotice(""); }}><span>⌘</span> Vocabulary workspace</button>
+        <button className={page === "graph" ? "nav-item active" : "nav-item"} onClick={() => { setPage("graph"); setNotice(""); }}><span>⌘</span> Graph workspace</button>
         <button className={page === "prototype" ? "nav-item active" : "nav-item"} onClick={() => setPage("prototype")}><span>✧</span> Import prototype</button>
       </nav>
       <div className="sidebar-bottom">
@@ -223,7 +225,7 @@ export default function App() {
       </div>
     </aside>
     <section className="workspace-main">
-      <header className="workspace-topbar"><div><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span>{page === "overview" ? "Overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "prototype" ? "Import prototype" : "Workspace"}</div><div className="topbar-user"><span className="status-dot" /> Signed in as <strong>{account.username}</strong></div></header>
+      <header className="workspace-topbar"><div><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span>{page === "overview" ? "Overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "prototype" ? "Import prototype" : page === "graph" ? "Graph workspace" : "Workspace"}</div><div className="topbar-user"><span className="status-dot" /> Signed in as <strong>{account.username}</strong></div></header>
       <div className="page-content">
         {notice && <p className="notice-banner" role="status">{notice}</p>}
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
@@ -231,6 +233,7 @@ export default function App() {
         {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} />}
         {page === "prototype" && <PrototypeWorkspace />}
         {page === "workspace" && <VocabularyWorkspace apiRequest={apiRequest} />}
+        {page === "graph" && <GraphWorkspace apiRequest={apiRequest} />}
       </div>
     </section>
   </main>;
