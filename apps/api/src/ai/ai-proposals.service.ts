@@ -57,7 +57,7 @@ export class AIProposalsService {
 
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const profiles = await this.resolveIncomingProfiles(tx, userId, input);
+        const profiles = await this.resolveIncomingProfiles(tx, userId, proposal.id, input);
         const senseIds = await this.activateSenses(tx, userId, proposal.id, input, result, profiles);
         await this.activateMeaningBonds(tx, userId, proposal.id, result, senseIds);
         await this.activateWordformBonds(tx, userId, proposal.id, result, profiles);
@@ -97,7 +97,7 @@ export class AIProposalsService {
     }
   }
 
-  private async resolveIncomingProfiles(tx: Tx, userId: string, input: BatchAnalysisInput) {
+  private async resolveIncomingProfiles(tx: Tx, userId: string, proposalId: string, input: BatchAnalysisInput) {
     const incomingProfiles = new Map<string, string>();
     for (const item of input.incomingItems) {
       const unique = { userId_headword_lexicalType: { userId, headword: item.headword.trim(), lexicalType: item.lexicalType } };
