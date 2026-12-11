@@ -234,9 +234,9 @@ try {
 
   await expectSqlState("23514", () =>
     client.query(
-      `INSERT INTO "CalibrationExample" ("id", "userId", "leftItem", "rightItem", "score", "createdAt", "updatedAt")
-       VALUES ($1, $2, 'a', 'b', 101, $3, $3)`,
-      [id(), userId, now],
+      `INSERT INTO "CalibrationExample" ("id", "leftItem", "rightItem", "score", "createdAt", "updatedAt")
+       VALUES ($1, 'a', 'b', 101, $2, $2)`,
+      [id(), now],
     ), "CalibrationExample score outside 0–100");
   await expectSqlState("23514", () =>
     client.query(
