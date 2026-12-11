@@ -8,6 +8,7 @@ import { AuthenticatedUser } from "../auth/auth.guard.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 
 type LexicalType = "WORD" | "PHRASE" | "IDIOM";
+type CEFRBand = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 type PartOfSpeech = "NOUN" | "VERB" | "ADJECTIVE" | "ADVERB" | "PRONOUN" | "DETERMINER" | "PREPOSITION" | "CONJUNCTION" | "INTERJECTION";
 
 function uniqueError(error: unknown): boolean {
@@ -50,7 +51,7 @@ export class DomainService {
     return example;
   }
 
-  async createWordProfile(input: { userId: string; headword: string; lexicalType: LexicalType; pronunciation?: string | null }) {
+  async createWordProfile(input: { userId: string; headword: string; lexicalType: LexicalType; pronunciation?: string | null; cefrBand?: CEFRBand | null }) {
     try {
       return await this.prisma.wordProfile.create({
         data: { ...input },
@@ -82,7 +83,7 @@ export class DomainService {
     });
   }
 
-  async updateWordProfile(user: AuthenticatedUser, id: string, data: { headword?: string; lexicalType?: LexicalType; pronunciation?: string | null }) {
+  async updateWordProfile(user: AuthenticatedUser, id: string, data: { headword?: string; lexicalType?: LexicalType; pronunciation?: string | null; cefrBand?: CEFRBand | null }) {
     const profile = await this.getProfile(user, id);
     try {
       return await this.prisma.wordProfile.update({ where: { id: profile.id }, data });
