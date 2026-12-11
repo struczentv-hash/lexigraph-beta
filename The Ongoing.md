@@ -69,10 +69,10 @@ This file is the concise source of truth for current project status and next imp
 - Preserve score validation from 0 to 100, optional positive round, and notes.
 - The shared collection may be extended over time.
 
-**2.4.2 — AIJobs Queue** (this child branch; implementation in progress)
+**2.4.2 — AIJobs Queue** (implemented; PR #42 open)
 - Idempotent enqueue per user and idempotency key.
-- Safe concurrent claiming with database row locks.
-- Lease tokens and stale-claim recovery after worker interruption.
+- Safe concurrent claiming with database row locks; integration-tested with simultaneous claimers.
+- Five-minute renewable leases, lease-token fencing, and stale-claim recovery after worker interruption.
 - Retry scheduling with bounded attempts and backoff; terminal failure after the retry limit.
 - User-scoped visibility, with ADMIN cross-user access.
 - No provider execution in this phase; Gemini processing belongs to 2.4.3.
@@ -83,7 +83,7 @@ This file is the concise source of truth for current project status and next imp
 - AIProposal persistence, backend business-rule validation, automatic activation of valid proposals, rejection of invalid proposals, and ChangeHistory traceability.
 - Conservative deduplication within the current WordProfile; preserve canonical SenseNode IDs and existing Bonds/Cluster memberships.
 - Batch import analysis against both the batch and the user's existing graph.
-- Similarity estimation using the seven approved criteria and the user's personal calibration evidence, without fixed weights or formula.
+- Similarity estimation using the seven approved criteria and the shared global calibration evidence, without fixed weights or formula.
 
 ### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
 **Status: NOT STARTED.**
