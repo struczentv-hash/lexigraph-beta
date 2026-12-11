@@ -76,7 +76,7 @@ export interface MeaningBond {
   strength: number;
   /** Required for ANTONYM; NULL for SIMILARITY. The UI control is labelled "Antonym Filter". */
   antonymMode: AntonymMode | null;
-  directionalAttributes?: DirectionalAttribute[];
+  directionalAttributes?: DirectionalAttribute[] | null;
   createdAt: string;
   updatedAt: string;
 }
