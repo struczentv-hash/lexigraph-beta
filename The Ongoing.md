@@ -35,7 +35,9 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - Phase 2.2: authenticated CRUD APIs for WordformBond and MeaningBond.
 - Phase 2.3: authenticated Cluster and ClusterMembership APIs, including ownership and hierarchy constraints.
 - Phase 2.4.1: shared global CalibrationExamples, including the 60 approved scored examples from Rounds 1–4.
-- Phase 2.4.2: AIJobs queue with idempotency, safe concurrent claiming, leases, stale-claim recovery, retry/backoff, and user-scoped visibility.\n- Phase 2.4.3: Gemini analysis provider, typed contracts, source-sense mapping, AIProposal persistence/lifecycle, worker integration, and lease-fencing/runtime-validation hotfixes (PRs #50–#55). Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed.\n- Phase 2.5.1: persistent vocabulary workspace (PR #56): user-facing WordProfile and SenseNode CRUD, sense examples, and authenticated ADMIN/USER workspace access.
+- Phase 2.4.2: AIJobs queue with idempotency, safe concurrent claiming, leases, stale-claim recovery, retry/backoff, and user-scoped visibility.
+- Phase 2.4.3: Gemini analysis provider, typed contracts, source-sense mapping, AIProposal persistence/lifecycle, worker integration, and lease-fencing/runtime-validation hotfixes (PRs #50–#55). Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed.
+- Phase 2.5.1: persistent vocabulary workspace (PR #56): user-facing WordProfile and SenseNode CRUD, sense examples, and authenticated ADMIN/USER workspace access.
 
 **Current product distinction:** vocabulary CRUD is now available in the authenticated workspace. The graph visualization and interactive Bond/Cluster management are being implemented in Phase 2.5.2; the import/review workflow and full end-to-end acceptance remain outstanding.
 
