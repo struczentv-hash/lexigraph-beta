@@ -21,7 +21,8 @@
 | USER login | VERIFIED BY OWNER | Newly created USER account login succeeded. |
 | USER denied ADMIN privileges | VERIFIED BY OWNER | Owner explicitly confirmed USER cannot access ADMIN privileges. |
 | Vocabulary workspace | IMPLEMENTED | PR #56 delivered persistent WordProfile/SenseNode CRUD and SenseExample creation/display for authenticated ADMIN and USER accounts. |
-| Graph visualization and Bond/Cluster controls | IN REVIEW | Phase 2.5.2 adds a persisted graph explorer and interactive relationship management; CI/review pending. |
+| Graph visualization and Bond/Cluster controls | IMPLEMENTED IN PR #57 | Persisted graph explorer, Antonym Filter, relationship management, and Cluster controls are merged. |
+| CEFR band assignment/filtering | IN DEVELOPMENT | Optional manual WordProfile band and Standard/Custom graph filters are being added; migration is not yet confirmed in production. |
 
 The owner-confirmed browser and account tests are production acceptance evidence. The assistant did not access the owner's private credentials or independently operate the production dashboard.
 
@@ -37,6 +38,7 @@ The owner-confirmed browser and account tests are production acceptance evidence
 - **PR #49 — Documentation closeout:** records production authentication acceptance and roadmap.
 - **PRs #50–#55 — Phase 2.4.3:** Gemini adapter, analysis contracts, source-sense mapping, AIProposal lifecycle, worker integration, and lease/runtime validation hotfix. Gemini remains disabled by default.
 - **PR #56 — Phase 2.5.1 Vocabulary Workspace:** authenticated persistent CRUD for WordProfiles and SenseNodes, plus SenseExample creation/display.
+- **PR #57 — Phase 2.5.2 Graph Workspace:** interactive graph, Similarity/Antonym filter, MeaningBond/WordformBond controls, and Cluster management.
 
 PR #47 and #48 were followed by successful owner-reported ADMIN creation and login. The owner also confirmed successful USER creation and USER login.
 
@@ -69,7 +71,7 @@ The owner confirmed the frontend could reach the API after the Render CORS corre
 - Production behavior of the last-ADMIN deletion/demotion protections.
 - Full per-user isolation of vocabulary records through user-facing workflows.
 
-Vocabulary CRUD is now available through PR #56, and the graph/relationship UI is under review in Phase 2.5.2. Automated backend/database ownership tests remain required; after the graph UI is merged, validate isolation with separate USER accounts.
+Vocabulary CRUD is available through PR #56 and the graph/relationship UI is merged through PR #57. Automated backend/database ownership tests remain required; validate isolation with separate USER accounts.
 
 ## 5. Remaining product implementation
 
@@ -85,16 +87,17 @@ Vocabulary CRUD is now available through PR #56, and the graph/relationship UI i
 
 ### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
 - **2.5.1 Vocabulary workspace — COMPLETED (PR #56):** persistent WordProfile/SenseNode CRUD and SenseExample creation/display.
-- **2.5.2 Graph visualization and relationships — IN REVIEW (PR #57):** persisted graph explorer, Similarity/Antonym filtering, MeaningBond and WordformBond controls, and Cluster creation/membership management.
+- **2.5.2 Graph visualization and relationships — COMPLETED (PR #57):** persisted graph explorer, Similarity/Antonym filtering, MeaningBond and WordformBond controls, and Cluster creation/membership management.
+- **CEFR band feature — IN DEVELOPMENT:** manual optional band assignment on WordProfiles; Standard multi-band filtering; Custom one-hop expansion from a primary band. Migration `20261211030000_word_profile_cefr_band` must be applied and verified in production after the feature PR is merged.
 - **2.5.3 Import/review UI — NOT STARTED:** connect import UI to AIJobs and AIProposals; do not enable Gemini without independently verified free-tier-only safety.
 - **2.5.4 End-to-end acceptance — NOT STARTED:** ownership isolation, role permissions, session/password operations, usability, and production closeout.
 
 ## 6. Next safe actions
 
-1. Complete Phase 2.5.2 review and CI; fix any regressions before merge.
+1. Complete CEFR feature CI and merge review; then apply and verify its additive production migration.
 2. Implement Phase 2.5.3 import and AIProposal review UI, keeping Gemini disabled unless free-tier-only safety is independently confirmed.
 3. Add automated ownership/isolation tests at service and database boundaries.
-4. After the graph UI is merged, test with separate USER accounts and verify neither can read or mutate the other's records.
+4. Test with separate USER accounts and verify neither can read or mutate the other's records.
 5. Complete remaining session and password-management acceptance tests.
 
 ## 7. Operational safety rules
