@@ -10,13 +10,45 @@ function createHarness() {
     user: { findUnique: vi.fn().mockResolvedValue(null) },
   } as unknown as PrismaService;
   const passwordHasher = { verify: vi.fn(), hash: vi.fn() } as unknown as PasswordHasher;
-  const accessTokens = {} as AccessTokenService;
+  const accessTokens = {
+    sign: vi.fn().mockReturnValue({ token: "access-token", expiresIn: 900 }),
+  } as unknown as AccessTokenService;
   return {
     service: new AuthService(prisma, passwordHasher, accessTokens),
     prisma,
     passwordHasher,
   };
 }
+
+describe("AuthService login session locking", () => {
+  it("creates a session using a Prisma-compatible advisory-lock result", async () => {
+    const { service, prisma, passwordHasher } = createHarness();
+    const tx = {
+      $queryRaw: vi.fn().mockResolvedValue([{ lock_acquired: 1 }]),
+      authSession: {
+        findMany: vi.fn().mockResolvedValue([]),
+        create: vi.fn().mockResolvedValue({ id: "session-1" }),
+      },
+    };
+    (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: "user-1",
+      passwordHash: "stored-hash",
+    });
+    (passwordHasher.verify as ReturnType<typeof vi.fn>).mockResolvedValue(true);
+    (prisma as unknown as { $transaction: unknown }).$transaction = vi.fn(
+      async (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
+    );
+
+    await expect(service.login("Admin", "correct-password")).resolves.toMatchObject({
+      accessToken: "access-token",
+      tokenType: "Bearer",
+      expiresIn: 900,
+    });
+    expect(tx.$queryRaw).toHaveBeenCalledOnce();
+    expect(tx.$queryRaw.mock.calls[0][0].join("?")).toContain("SELECT 1::int AS lock_acquired");
+    expect(tx.authSession.create).toHaveBeenCalledOnce();
+  });
+});
 
 describe("AuthService username normalization", () => {
   it("trims surrounding whitespace without changing username casing", async () => {
