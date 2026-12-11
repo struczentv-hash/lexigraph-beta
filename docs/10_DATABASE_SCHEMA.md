@@ -2,7 +2,7 @@
 
 **Status:** Product-level database decisions APPROVED  
 **Last updated:** 11 December 2026  
-**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents the 12 approved domain models plus the authentication `AuthSession` and `RefreshTokenUse` models, for 14 models total, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. Production Neon migrations were applied by the owner and a subsequent Prisma status check reported `Database schema is up to date!` (user-reported; not independently inspected by the assistant). Production database state is not exercised by CI. Runtime readiness work adds a non-blocking API startup retry policy, keeps liveness independent of PostgreSQL, and exposes `/api/health/ready` for database-aware readiness; see the deployment rules in `docs/09_TECHNICAL_ARCHITECTURE.md`.
+**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents the 12 approved domain models plus the authentication `AuthSession` and `RefreshTokenUse` models, for 14 models total, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. The owner previously reported that the initial six migrations were applied to Neon. Application of the three subsequent migrations and the CEFR migration has not been confirmed. CI migration success uses an ephemeral PostgreSQL database and is not evidence of production application. Runtime readiness work adds a non-blocking API startup retry policy, keeps liveness independent of PostgreSQL, and exposes `/api/health/ready` for database-aware readiness; see the deployment rules in `docs/09_TECHNICAL_ARCHITECTURE.md`.
 
 This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
 
@@ -70,7 +70,7 @@ Account rules:
 | `lexicalType` | `WORD`, `PHRASE`, or `IDIOM` |
 | `pronunciation` | AmE IPA only; no BrE field |
 | `cefrBand` | Nullable enum: `A1`, `A2`, `B1`, `B2`, `C1`, or `C2`; user-assigned; AI assignment deferred |
-| `createdAt | Creation timestamp |
+| `createdAt` | Creation timestamp |
 | `updatedAt` | Update timestamp |
 
 Unique constraint: `(userId, headword, lexicalType)`. CEFR band is optional and does not participate in this uniqueness key.
@@ -143,7 +143,7 @@ Approved constraints:
 - Antonym Strength is fixed at 0.
 - `antonymMode` is nullable at the column level. It is **required** (`GRADABLE`, `COMPLEMENTARY`, or `CONVERSE`) when `type=ANTONYM`, and must be `NULL` when `type=SIMILARITY`. The UI control is labelled **Antonym Filter**; the database property remains `antonymMode`.
 - `senseNodeAId` and `senseNodeBId` are neutral endpoints; the pair is unordered for uniqueness. PostgreSQL triggers reject a MeaningBond whose SenseNodes resolve to different User owners.
-- `directionalAttributes` is a nullable JSON array of objects: each object has `dimension` (`INTENSITY`, `SPECIFICITY`, `FORMALITY`, `CONNOTATION`, `CONTEXTUAL_SCOPE`) and `relation` (`A_LESS_THAN_B`, `A_GREATER_THAN_B`, `A_EQUAL_TO_B`). Reverse endpoint ordering requires inverting the relation. Each dimension may appear at most once per MeaningBond; duplicate dimensions are rejected even if their relations are identical, and contradictory duplicate entries are invalid.
+- `directionalAttributes` is a nullable JSON array of objects: each object has `dimension` (`SPECIFICITY` only) and `relation` (`A_LESS_THAN_B`, `A_GREATER_THAN_B`, `A_EQUAL_TO_B`). Reverse endpoint ordering requires inverting the relation. Each dimension may appear at most once per MeaningBond; duplicate dimensions are rejected even if their relations are identical, and contradictory duplicate entries are invalid.
 - Similarity Strength is not Confidence; no `confidence` field is part of MeaningBonds.
 
 **Approved field names:** `senseNodeAId`, `senseNodeBId`, `type`, `strength`, `antonymMode`, `directionalAttributes`, `createdAt`, `updatedAt` (plus `id`).
@@ -211,7 +211,8 @@ AIJobs stores queued AI work and is separate from AIProposals. Each job belongs 
 | `startedAt` | Nullable time the current processing attempt began |
 | `completedAt` | Nullable completion time |
 | `lastError` | Nullable details of the most recent failure |
-| `leaseToken` | Nullable UUID fencing token for the current processing lease; replaced on reclaim and cleared on release |\n| `idempotencyKey` | Per-user key used to prevent duplicate job creation/processing |
+| `leaseToken` | Nullable UUID fencing token for the current processing lease; replaced on reclaim and cleared on release |
+| `idempotencyKey` | Per-user key used to prevent duplicate job creation/processing |
 | `createdAt` | Creation timestamp |
 | `updatedAt` | Update timestamp |
 
