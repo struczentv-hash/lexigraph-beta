@@ -1,0 +1,314 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { LexicalType, PartOfSpeech, SenseNode, WordProfile } from "./domain/types";
+
+type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
+type Profile = WordProfile & { senses: SenseNode[] };
+type MeaningBondRecord = {
+  id: string; senseNodeAId: string; senseNodeBId: string; type: "SIMILARITY" | "ANTONYM";
+  strength: number; antonymMode: "GRADABLE" | "COMPLEMENTARY" | "CONVERSE" | null;
+  senseNodeA: SenseNode & { wordProfile: WordProfile };
+  senseNodeB: SenseNode & { wordProfile: WordProfile };
+};
+type WordformBondRecord = {
+  id: string; wordProfileAId: string; wordProfileBId: string; level: number; evidence: string;
+  wordProfileA: WordProfile; wordProfileB: WordProfile;
+};
+type Membership = { id: string; senseNodeId: string; senseNode: SenseNode & { wordProfile: WordProfile } };
+type ClusterRecord = {
+  id: string; name: string; description: string | null; parentClusterId: string | null;
+  _count?: { memberships: number; children: number };
+};
+type ClusterDetail = ClusterRecord & { memberships: Membership[]; children: ClusterRecord[] };
+type GraphNode = { sense: SenseNode; profile: Profile; x: number; y: number };
+
+const POS_LABEL: Record<PartOfSpeech, string> = {
+  NOUN: "Noun", VERB: "Verb", ADJECTIVE: "Adjective", ADVERB: "Adverb", PRONOUN: "Pronoun",
+  DETERMINER: "Determiner", PREPOSITION: "Preposition", CONJUNCTION: "Conjunction", INTERJECTION: "Interjection",
+};
+
+export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest }) {
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [meaningBonds, setMeaningBonds] = useState<MeaningBondRecord[]>([]);
+  const [wordformBonds, setWordformBonds] = useState<WordformBondRecord[]>([]);
+  const [clusters, setClusters] = useState<ClusterRecord[]>([]);
+  const [selectedNodeId, setSelectedNodeId] = useState("");
+  const [selectedClusterId, setSelectedClusterId] = useState("");
+  const [clusterDetail, setClusterDetail] = useState<ClusterDetail | null>(null);
+  const [selectedSenseIds, setSelectedSenseIds] = useState<string[]>([]);
+  const [showAntonyms, setShowAntonyms] = useState(false);
+  const [showWordforms, setShowWordforms] = useState(true);
+  const [meaningA, setMeaningA] = useState("");
+  const [meaningB, setMeaningB] = useState("");
+  const [meaningType, setMeaningType] = useState<"SIMILARITY" | "ANTONYM">("SIMILARITY");
+  const [strength, setStrength] = useState(75);
+  const [antonymMode, setAntonymMode] = useState<"GRADABLE" | "COMPLEMENTARY" | "CONVERSE">("GRADABLE");
+  const [wordformA, setWordformA] = useState("");
+  const [wordformB, setWordformB] = useState("");
+  const [wordformLevel, setWordformLevel] = useState(2);
+  const [wordformEvidence, setWordformEvidence] = useState("");
+  const [clusterName, setClusterName] = useState("");
+  const [clusterDescription, setClusterDescription] = useState("");
+  const [parentClusterId, setParentClusterId] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const refresh = useCallback(async () => {
+    setLoading(true); setError("");
+    try {
+      const [nextProfiles, nextMeaning, nextWordforms, nextClusters] = await Promise.all([
+        apiRequest<Profile[]>("/word-profiles"),
+        apiRequest<MeaningBondRecord[]>("/meaning-bonds"),
+        apiRequest<WordformBondRecord[]>("/wordform-bonds"),
+        apiRequest<ClusterRecord[]>("/clusters"),
+      ]);
+      setProfiles(nextProfiles); setMeaningBonds(nextMeaning); setWordformBonds(nextWordforms); setClusters(nextClusters);
+      setSelectedNodeId(current => current && nextProfiles.some(p => p.senses.some(s => s.id === current)) ? current : nextProfiles.find(p => p.senses.length)?.senses[0]?.id ?? "");
+      setSelectedSenseIds(current => current.filter(id => nextProfiles.some(p => p.senses.some(s => s.id === id))));
+      if (!nextProfiles.some(p => p.senses.length)) setSelectedNodeId("");
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load the graph."); }
+    finally { setLoading(false); }
+  }, [apiRequest]);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  const nodeList = useMemo(() => {
+    const senses = profiles.flatMap(profile => profile.senses.map(sense => ({ sense, profile })));
+    const columns = Math.max(1, Math.min(4, Math.ceil(Math.sqrt(senses.length * 1.45))));
+    const rows = Math.max(1, Math.ceil(senses.length / columns));
+    const width = 900, height = Math.max(420, rows * 128 + 60);
+    return senses.map(({ sense, profile }, index): GraphNode => ({
+      sense, profile,
+      x: 115 + (index % columns) * ((width - 230) / Math.max(1, columns - 1)),
+      y: 65 + Math.floor(index / columns) * ((height - 130) / Math.max(1, rows - 1)),
+    }));
+  }, [profiles]);
+  const nodeById = useMemo(() => new Map(nodeList.map(node => [node.sense.id, node])), [nodeList]);
+  const visibleMeaningBonds = useMemo(
+    () => meaningBonds.filter(bond => bond.type === (showAntonyms ? "ANTONYM" : "SIMILARITY")),
+    [meaningBonds, showAntonyms],
+  );
+  const visibleWordformBonds = useMemo(() => showWordforms ? wordformBonds : [], [wordformBonds, showWordforms]);
+  const selectedNode = nodeList.find(node => node.sense.id === selectedNodeId) ?? null;
+  const selectedCluster = clusterDetail;
+
+  async function createMeaningBond(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!meaningA || !meaningB || meaningA === meaningB) { setError("Choose two different meanings."); return; }
+    setSaving(true); setError(""); setNotice("");
+    try {
+      await apiRequest("/meaning-bonds", { method: "POST", body: JSON.stringify({
+        senseNodeAId: meaningA, senseNodeBId: meaningB, type: meaningType,
+        strength: meaningType === "ANTONYM" ? 0 : strength,
+        antonymMode: meaningType === "ANTONYM" ? antonymMode : null,
+      }) });
+      setNotice("Meaning relationship created."); await refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to create the relationship."); }
+    finally { setSaving(false); }
+  }
+
+  async function deleteMeaningBond(id: string) {
+    if (!window.confirm("Delete this meaning relationship?")) return;
+    setSaving(true); setError("");
+    try { await apiRequest(`/meaning-bonds/${id}`, { method: "DELETE" }); setNotice("Meaning relationship deleted."); await refresh(); }
+    catch (e) { setError(e instanceof Error ? e.message : "Unable to delete the relationship."); }
+    finally { setSaving(false); }
+  }
+
+  async function createWordformBond(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!wordformA || !wordformB || wordformA === wordformB) { setError("Choose two different WORD entries."); return; }
+    setSaving(true); setError(""); setNotice("");
+    try {
+      await apiRequest("/wordform-bonds", { method: "POST", body: JSON.stringify({
+        wordProfileAId: wordformA, wordProfileBId: wordformB, level: wordformLevel, evidence: wordformEvidence.trim(),
+      }) });
+      setWordformEvidence(""); setNotice("Wordform relationship created."); await refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to create the wordform relationship."); }
+    finally { setSaving(false); }
+  }
+
+  async function updateWordformBond(bond: WordformBondRecord, level: number, evidence: string) {
+    setSaving(true); setError("");
+    try {
+      await apiRequest(`/wordform-bonds/${bond.id}`, { method: "PATCH", body: JSON.stringify({ level, evidence }) });
+      setNotice("Wordform relationship updated."); await refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to update the relationship."); }
+    finally { setSaving(false); }
+  }
+
+  async function deleteWordformBond(id: string) {
+    if (!window.confirm("Delete this wordform relationship?")) return;
+    setSaving(true); setError("");
+    try { await apiRequest(`/wordform-bonds/${id}`, { method: "DELETE" }); setNotice("Wordform relationship deleted."); await refresh(); }
+    catch (e) { setError(e instanceof Error ? e.message : "Unable to delete the relationship."); }
+    finally { setSaving(false); }
+  }
+
+  async function openCluster(id: string) {
+    setSelectedClusterId(id); setError("");
+    try { setClusterDetail(await apiRequest<ClusterDetail>(`/clusters/${id}`)); }
+    catch (e) { setError(e instanceof Error ? e.message : "Unable to open this Cluster."); }
+  }
+
+  async function createCluster(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (selectedSenseIds.length < 4) { setError("Select at least four meanings to create a Cluster."); return; }
+    setSaving(true); setError(""); setNotice("");
+    try {
+      const created = await apiRequest<ClusterRecord>("/clusters", { method: "POST", body: JSON.stringify({
+        name: clusterName.trim(), description: clusterDescription.trim() || null,
+        parentClusterId: parentClusterId || null, senseNodeIds: selectedSenseIds,
+      }) });
+      setClusterName(""); setClusterDescription(""); setParentClusterId(""); setSelectedSenseIds([]);
+      setNotice("Cluster created."); await refresh(); await openCluster(created.id);
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to create the Cluster."); }
+    finally { setSaving(false); }
+  }
+
+  async function addToCluster(clusterId: string, senseNodeId: string) {
+    setSaving(true); setError("");
+    try {
+      await apiRequest(`/clusters/${clusterId}/memberships`, { method: "POST", body: JSON.stringify({ senseNodeId }) });
+      setNotice("Meaning added to Cluster."); await refresh(); await openCluster(clusterId);
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to add this meaning."); }
+    finally { setSaving(false); }
+  }
+
+  async function removeFromCluster(membershipId: string, clusterId: string) {
+    setSaving(true); setError("");
+    try {
+      await apiRequest(`/cluster-memberships/${membershipId}`, { method: "DELETE" });
+      setNotice("Meaning removed from Cluster."); await refresh(); await openCluster(clusterId);
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to remove this meaning."); }
+    finally { setSaving(false); }
+  }
+
+  async function deleteCluster(clusterId: string) {
+    if (!window.confirm("Delete this Cluster? Its meanings will remain in the vocabulary workspace.")) return;
+    setSaving(true); setError("");
+    try {
+      await apiRequest(`/clusters/${clusterId}`, { method: "DELETE" });
+      setClusterDetail(null); setSelectedClusterId(""); setNotice("Cluster deleted."); await refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to delete this Cluster."); }
+    finally { setSaving(false); }
+  }
+
+  function toggleSenseSelection(id: string) {
+    setSelectedSenseIds(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
+  }
+
+  return <div className="graph-workspace">
+    <div className="page-heading">
+      <div><p className="eyebrow">PERSISTENT KNOWLEDGE GRAPH</p><h1>Graph workspace</h1><p>Explore your saved meanings and manage their semantic, wordform, and Cluster relationships.</p></div>
+      <button className="quiet-button" onClick={() => void refresh()} disabled={loading || saving}>↻ Refresh graph</button>
+    </div>
+    {notice && <p className="notice-banner" role="status">{notice}</p>}
+    {error && <p className="form-error" role="alert">{error}</p>}
+    <section className="graph-stats">
+      <div className="stat-card"><span className="stat-label">WORD PROFILES</span><strong>{profiles.length}</strong></div>
+      <div className="stat-card"><span className="stat-label">MEANINGS</span><strong>{nodeList.length}</strong></div>
+      <div className="stat-card"><span className="stat-label">MEANING BONDS</span><strong>{meaningBonds.length}</strong></div>
+      <div className="stat-card"><span className="stat-label">CLUSTERS</span><strong>{clusters.length}</strong></div>
+    </section>
+    <section className="content-card graph-card">
+      <div className="card-title-row graph-toolbar">
+        <div><p className="eyebrow">VISUAL EXPLORER</p><h2>Meaning network</h2></div>
+        <div className="graph-toggles">
+          <label><input type="checkbox" checked={showAntonyms} onChange={e => setShowAntonyms(e.target.checked)} /> Antonym Filter</label>
+          <label><input type="checkbox" checked={showWordforms} onChange={e => setShowWordforms(e.target.checked)} /> Wordform Bonds</label>
+        </div>
+      </div>
+      {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>Your graph is ready for its first meaning.</h3><p>Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically.</p></div> : <>
+        <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span><i className="legend-dot selected" /> Selected meaning</span></div>
+        <div className="graph-canvas" role="img" aria-label="Interactive semantic graph. Select a meaning node to inspect it.">
+          <svg viewBox={`0 0 900 ${Math.max(420, Math.ceil(nodeList.length / Math.max(1, Math.min(4, Math.ceil(Math.sqrt(nodeList.length * 1.45))))) * 128 + 60)}`} preserveAspectRatio="xMidYMid meet">
+            {visibleMeaningBonds.map(bond => {
+              const a = nodeById.get(bond.senseNodeAId), b = nodeById.get(bond.senseNodeBId);
+              if (!a || !b) return null;
+              return <line key={bond.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={bond.type === "ANTONYM" ? "graph-edge antonym-edge" : "graph-edge similarity-edge"} />;
+            })}
+            {visibleWordformBonds.map(bond => {
+              const a = nodeList.find(node => node.profile.id === bond.wordProfileAId), b = nodeList.find(node => node.profile.id === bond.wordProfileBId);
+              if (!a || !b) return null;
+              return <line key={bond.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="graph-edge wordform-edge" />;
+            })}
+            {nodeList.map(node => <g key={node.sense.id} className="graph-node" onClick={() => setSelectedNodeId(node.sense.id)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") setSelectedNodeId(node.sense.id); }}>
+              <rect x={node.x - 75} y={node.y - 31} width="150" height="62" rx="11" className={node.sense.id === selectedNodeId ? "graph-node-box active" : "graph-node-box"} />
+              <text x={node.x} y={node.y - 5} className="graph-node-title" textAnchor="middle">{node.profile.headword.length > 19 ? node.profile.headword.slice(0, 17) + "…" : node.profile.headword}</text>
+              <text x={node.x} y={node.y + 13} className="graph-node-subtitle" textAnchor="middle">{POS_LABEL[node.sense.partOfSpeech]} · {node.sense.vietnameseMeaning.length > 17 ? node.sense.vietnameseMeaning.slice(0, 15) + "…" : node.sense.vietnameseMeaning}</text>
+            </g>)}
+          </svg>
+        </div>
+      </>}
+      {selectedNode && <div className="graph-selected">
+        <div><p className="eyebrow">SELECTED MEANING</p><h3>{selectedNode.profile.headword} <span>· {POS_LABEL[selectedNode.sense.partOfSpeech]}</span></h3><p>{selectedNode.sense.vietnameseMeaning}</p>{selectedNode.sense.definition && <small>{selectedNode.sense.definition}</small>}</div>
+        <label className="graph-select-check"><input type="checkbox" checked={selectedSenseIds.includes(selectedNode.sense.id)} onChange={() => toggleSenseSelection(selectedNode.sense.id)} /> Include in new Cluster</label>
+      </div>}
+    </section>
+    <div className="graph-management-grid">
+      <section className="content-card">
+        <p className="eyebrow">MEANING RELATIONSHIPS</p><h2>Create a Meaning Bond</h2>
+        <form className="stack-form" onSubmit={createMeaningBond}>
+          <label className="field"><span>First meaning</span><select value={meaningA} onChange={e => setMeaningA(e.target.value)} required><option value="">Select a meaning</option>{nodeList.map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
+          <label className="field"><span>Second meaning</span><select value={meaningB} onChange={e => setMeaningB(e.target.value)} required><option value="">Select a meaning</option>{nodeList.map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
+          <label className="field"><span>Relationship type</span><select value={meaningType} onChange={e => setMeaningType(e.target.value as "SIMILARITY" | "ANTONYM")}><option value="SIMILARITY">Similarity</option><option value="ANTONYM">Antonym</option></select></label>
+          {meaningType === "SIMILARITY" ? <label className="field"><span>Similarity Strength: {strength}</span><input type="range" min="0" max="100" value={strength} onChange={e => setStrength(Number(e.target.value))} /></label> : <label className="field"><span>Antonym Filter subtype</span><select value={antonymMode} onChange={e => setAntonymMode(e.target.value as typeof antonymMode)}><option value="GRADABLE">Gradable</option><option value="COMPLEMENTARY">Complementary</option><option value="CONVERSE">Converse</option></select></label>}
+          <button className="primary-button" type="submit" disabled={saving || nodeList.length < 2}>Create Meaning Bond</button>
+        </form>
+        <div className="graph-record-list">
+          {meaningBonds.map(bond => <div className="graph-record" key={bond.id}><div><strong>{bond.senseNodeA.wordProfile.headword} ↔ {bond.senseNodeB.wordProfile.headword}</strong><small>{bond.type === "SIMILARITY" ? `Similarity · strength ${bond.strength}` : `Antonym · ${bond.antonymMode}`}</small></div><button className="text-button danger-text" onClick={() => void deleteMeaningBond(bond.id)} disabled={saving}>Delete</button></div>)}
+          {meaningBonds.length === 0 && <p className="helper-text">No Meaning Bonds yet.</p>}
+        </div>
+      </section>
+      <section className="content-card">
+        <p className="eyebrow">WORD-FORM RELATIONSHIPS</p><h2>Create a Wordform Bond</h2>
+        <form className="stack-form" onSubmit={createWordformBond}>
+          <label className="field"><span>First WORD profile</span><select value={wordformA} onChange={e => setWordformA(e.target.value)} required><option value="">Select a word</option>{profiles.filter(p => p.lexicalType === "WORD").map(p => <option key={p.id} value={p.id}>{p.headword}</option>)}</select></label>
+          <label className="field"><span>Second WORD profile</span><select value={wordformB} onChange={e => setWordformB(e.target.value)} required><option value="">Select a word</option>{profiles.filter(p => p.lexicalType === "WORD").map(p => <option key={p.id} value={p.id}>{p.headword}</option>)}</select></label>
+          <label className="field"><span>Wordform level</span><select value={wordformLevel} onChange={e => setWordformLevel(Number(e.target.value))}><option value={1}>1 · Strong</option><option value={2}>2 · Clear</option><option value={3}>3 · Related</option><option value={4}>4 · Weak</option></select></label>
+          <label className="field"><span>Evidence</span><input value={wordformEvidence} onChange={e => setWordformEvidence(e.target.value)} required maxLength={10000} placeholder="Explain the morphological relationship" /></label>
+          <button className="primary-button" type="submit" disabled={saving || profiles.filter(p => p.lexicalType === "WORD").length < 2}>Create Wordform Bond</button>
+        </form>
+        <div className="graph-record-list">
+          {wordformBonds.map(bond => <WordformRecord key={bond.id} bond={bond} disabled={saving} onSave={updateWordformBond} onDelete={deleteWordformBond} />)}
+          {wordformBonds.length === 0 && <p className="helper-text">No Wordform Bonds yet.</p>}
+        </div>
+      </section>
+    </div>
+    <section className="content-card graph-clusters">
+      <div className="card-title-row"><div><p className="eyebrow">CONCEPTUAL GROUPS</p><h2>Clusters</h2></div><span className="role-tag">{selectedSenseIds.length} meanings selected</span></div>
+      <form className="cluster-create-form" onSubmit={createCluster}>
+        <label className="field"><span>Cluster name</span><input value={clusterName} onChange={e => setClusterName(e.target.value)} required maxLength={256} placeholder="e.g. Movement and motion" /></label>
+        <label className="field"><span>Description (optional)</span><input value={clusterDescription} onChange={e => setClusterDescription(e.target.value)} maxLength={10000} placeholder="What unites these meanings?" /></label>
+        <label className="field"><span>Parent Cluster (optional)</span><select value={parentClusterId} onChange={e => setParentClusterId(e.target.value)}><option value="">Root Cluster</option>{clusters.map(cluster => <option key={cluster.id} value={cluster.id}>{cluster.name}</option>)}</select></label>
+        <button className="primary-button" type="submit" disabled={saving || selectedSenseIds.length < 4}>Create Cluster ({selectedSenseIds.length}/4 minimum)</button>
+      </form>
+      {clusters.length === 0 ? <p className="helper-text">No Clusters created yet. Select at least four meanings in the graph to create one.</p> : <div className="cluster-list">{clusters.map(cluster => <button key={cluster.id} className={cluster.id === selectedClusterId ? "cluster-list-item active" : "cluster-list-item"} onClick={() => void openCluster(cluster.id)}><strong>{cluster.name}</strong><small>{cluster._count?.memberships ?? 0} meanings · {cluster._count?.children ?? 0} subclusters</small></button>)}</div>}
+      {selectedCluster && <div className="cluster-detail">
+        <div className="card-title-row"><div><p className="eyebrow">SELECTED CLUSTER</p><h3>{selectedCluster.name}</h3></div><button className="text-button danger-text" onClick={() => void deleteCluster(selectedCluster.id)} disabled={saving}>Delete Cluster</button></div>
+        {selectedCluster.description && <p className="helper-text">{selectedCluster.description}</p>}
+        <div className="cluster-members">
+          {selectedCluster.memberships.map(m => <div className="graph-record" key={m.id}><div><strong>{m.senseNode.wordProfile.headword}</strong><small>{m.senseNode.vietnameseMeaning}</small></div><button className="text-button danger-text" onClick={() => void removeFromCluster(m.id, selectedCluster.id)} disabled={saving}>Remove</button></div>)}
+        </div>
+        <label className="field cluster-add-member"><span>Add an existing meaning</span><select defaultValue="" onChange={e => { if (e.target.value) void addToCluster(selectedCluster.id, e.target.value); }}><option value="">Choose a meaning</option>{nodeList.filter(n => !selectedCluster.memberships.some(m => m.senseNodeId === n.sense.id)).map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
+      </div>}
+    </section>
+  </div>;
+}
+
+function WordformRecord({ bond, disabled, onSave, onDelete }: {
+  bond: WordformBondRecord; disabled: boolean;
+  onSave: (bond: WordformBondRecord, level: number, evidence: string) => void;
+  onDelete: (id: string) => void;
+}) {
+  const [level, setLevel] = useState(bond.level);
+  const [evidence, setEvidence] = useState(bond.evidence);
+  return <div className="graph-record graph-record-edit">
+    <div className="graph-record-main"><strong>{bond.wordProfileA.headword} ↔ {bond.wordProfileB.headword}</strong>
+      <div className="graph-record-fields"><label><span>Level</span><select value={level} onChange={e => setLevel(Number(e.target.value))}><option value={1}>1</option><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option></select></label><label><span>Evidence</span><input value={evidence} onChange={e => setEvidence(e.target.value)} /></label></div>
+    </div>
+    <div className="graph-record-actions"><button className="text-button" onClick={() => onSave(bond, level, evidence)} disabled={disabled || !evidence.trim()}>Save</button><button className="text-button danger-text" onClick={() => onDelete(bond.id)} disabled={disabled}>Delete</button></div>
+  </div>;
+}
