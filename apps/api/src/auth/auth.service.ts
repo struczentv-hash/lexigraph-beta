@@ -42,7 +42,7 @@ export class AuthService {
     const expiresAt = new Date(now.getTime() + REFRESH_SESSION_TTL_MS);
     const session = await this.prisma.$transaction(async (tx) => {
       // Serialize session creation per account so concurrent logins cannot exceed the cap.
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${user.id}, 0))`;
+      await tx.$queryRaw`SELECT 1::int AS lock_acquired FROM (SELECT pg_advisory_xact_lock(hashtextextended(${user.id}, 0))) AS advisory_lock`;
 
       const activeSessions = await tx.authSession.findMany({
         where: { userId: user.id, revokedAt: null, expiresAt: { gt: now } },
