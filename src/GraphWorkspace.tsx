@@ -39,9 +39,7 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
   const [showWordforms, setShowWordforms] = useState(true);
   const [meaningA, setMeaningA] = useState("");
   const [meaningB, setMeaningB] = useState("");
-  const [meaningType, setMeaningType] = useState<"SIMILARITY" | "ANTONYM">("SIMILARITY");
   const [strength, setStrength] = useState(75);
-  const [antonymMode, setAntonymMode] = useState<"GRADABLE" | "COMPLEMENTARY" | "CONVERSE">("GRADABLE");
   const [wordformA, setWordformA] = useState("");
   const [wordformB, setWordformB] = useState("");
   const [wordformLevel, setWordformLevel] = useState(2);
@@ -99,20 +97,18 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
     setSaving(true); setError(""); setNotice("");
     try {
       await apiRequest("/meaning-bonds", { method: "POST", body: JSON.stringify({
-        senseNodeAId: meaningA, senseNodeBId: meaningB, type: meaningType,
-        strength: meaningType === "ANTONYM" ? 0 : strength,
-        antonymMode: meaningType === "ANTONYM" ? antonymMode : null,
+        senseNodeAId: meaningA, senseNodeBId: meaningB, type: "SIMILARITY",
+        strength, antonymMode: null,
       }) });
       setNotice("Meaning relationship created."); await refresh();
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to create the relationship."); }
     finally { setSaving(false); }
   }
 
-  async function updateMeaningBond(bond: MeaningBondRecord, value: number | string) {
+  async function updateMeaningBond(bond: MeaningBondRecord, value: number) {
     setSaving(true); setError("");
     try {
-      const body = bond.type === "SIMILARITY" ? { strength: Number(value) } : { antonymMode: value };
-      await apiRequest(`/meaning-bonds/${bond.id}`, { method: "PATCH", body: JSON.stringify(body) });
+      await apiRequest(`/meaning-bonds/${bond.id}`, { method: "PATCH", body: JSON.stringify({ strength: value }) });
       setNotice("Meaning relationship updated."); await refresh();
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to update the relationship."); }
     finally { setSaving(false); }
@@ -263,9 +259,9 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
         <form className="stack-form" onSubmit={createMeaningBond}>
           <label className="field"><span>First meaning</span><select value={meaningA} onChange={e => setMeaningA(e.target.value)} required><option value="">Select a meaning</option>{nodeList.map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
           <label className="field"><span>Second meaning</span><select value={meaningB} onChange={e => setMeaningB(e.target.value)} required><option value="">Select a meaning</option>{nodeList.map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
-          <label className="field"><span>Relationship type</span><select value={meaningType} onChange={e => setMeaningType(e.target.value as "SIMILARITY" | "ANTONYM")}><option value="SIMILARITY">Similarity</option><option value="ANTONYM">Antonym</option></select></label>
-          {meaningType === "SIMILARITY" ? <label className="field"><span>Similarity Strength: {strength}</span><input type="range" min="0" max="100" value={strength} onChange={e => setStrength(Number(e.target.value))} /></label> : <label className="field"><span>Antonym Filter subtype</span><select value={antonymMode} onChange={e => setAntonymMode(e.target.value as typeof antonymMode)}><option value="GRADABLE">Gradable</option><option value="COMPLEMENTARY">Complementary</option><option value="CONVERSE">Converse</option></select></label>}
-          <button className="primary-button" type="submit" disabled={saving || nodeList.length < 2}>Create Meaning Bond</button>
+          <label className="field"><span>Similarity Strength: {strength}</span><input type="range" min="0" max="100" value={strength} onChange={e => setStrength(Number(e.target.value))} /></label>
+          <p className="helper-text">This form creates Similarity Bonds. Antonym subtypes are determined by validated analysis and are not manually assigned here.</p>
+          <button className="primary-button" type="submit" disabled={saving || nodeList.length < 2}>Create Similarity Bond</button>
         </form>
         <div className="graph-record-list">
           {meaningBonds.map(bond => <MeaningRecord key={bond.id} bond={bond} disabled={saving} onSave={updateMeaningBond} onDelete={deleteMeaningBond} />)}
@@ -310,18 +306,17 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
 
 function MeaningRecord({ bond, disabled, onSave, onDelete }: {
   bond: MeaningBondRecord; disabled: boolean;
-  onSave: (bond: MeaningBondRecord, value: number | string) => void;
+  onSave: (bond: MeaningBondRecord, value: number) => void;
   onDelete: (id: string) => void;
 }) {
   const [strength, setStrength] = useState(bond.strength);
-  const [mode, setMode] = useState(bond.antonymMode ?? "GRADABLE");
   return <div className="graph-record graph-record-edit">
     <div className="graph-record-main"><strong>{bond.senseNodeA.wordProfile.headword} ↔ {bond.senseNodeB.wordProfile.headword}</strong>
       {bond.type === "SIMILARITY"
         ? <label className="graph-inline-range"><span>Similarity Strength: {strength}</span><input type="range" min="0" max="100" value={strength} onChange={e => setStrength(Number(e.target.value))} /></label>
-        : <label className="graph-record-fields"><span>Antonym Filter subtype</span><select value={mode} onChange={e => setMode(e.target.value as typeof mode)}><option value="GRADABLE">Gradable</option><option value="COMPLEMENTARY">Complementary</option><option value="CONVERSE">Converse</option></select></label>}
+        : <small>Antonym · subtype retained internally</small>}
     </div>
-    <div className="graph-record-actions"><button className="text-button" onClick={() => onSave(bond, bond.type === "SIMILARITY" ? strength : mode)} disabled={disabled}>Save</button><button className="text-button danger-text" onClick={() => onDelete(bond.id)} disabled={disabled}>Delete</button></div>
+    <div className="graph-record-actions">{bond.type === "SIMILARITY" && <button className="text-button" onClick={() => onSave(bond, strength)} disabled={disabled}>Save</button>}<button className="text-button danger-text" onClick={() => onDelete(bond.id)} disabled={disabled}>Delete</button></div>
   </div>;
 }
 
