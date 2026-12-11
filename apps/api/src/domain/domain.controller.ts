@@ -44,6 +44,8 @@ function optionalText(value: unknown, field: string, max = 10_000): string | nul
   return value.trim();
 }
 
+const cefrBands = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
+
 function optionalCefrBand(value: unknown): typeof cefrBands[number] | null | undefined {
   if (value === undefined) return undefined;
   if (value === null || value === "") return null;
@@ -61,7 +63,6 @@ function uuid(value: string, field: string): string {
 }
 
 const lexicalTypes = ["WORD", "PHRASE", "IDIOM"] as const;
-const cefrBands = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 const partsOfSpeech = [
   "NOUN", "VERB", "ADJECTIVE", "ADVERB", "PRONOUN",
   "DETERMINER", "PREPOSITION", "CONJUNCTION", "INTERJECTION",
