@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import type { LexicalType, PartOfSpeech, SenseExample, SenseNode, WordProfile } from "./domain/types";
 
-type ProfileDetail = WordProfile & { senses: Array<SenseNode & { examples: SenseExample[] }> };
+type ProfileSummary = WordProfile & { senses: SenseNode[] };\ntype ProfileDetail = WordProfile & { senses: Array<SenseNode & { examples: SenseExample[] }> };
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 
 const POS_OPTIONS: PartOfSpeech[] = ["NOUN", "VERB", "ADJECTIVE", "ADVERB", "PRONOUN", "DETERMINER", "PREPOSITION", "CONJUNCTION", "INTERJECTION"];
@@ -11,7 +11,7 @@ const POS_LABEL: Record<PartOfSpeech, string> = {
 };
 
 export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiRequest }) {
-  const [profiles, setProfiles] = useState<WordProfile[]>([]);
+  const [profiles, setProfiles] = useState<ProfileSummary[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [detail, setDetail] = useState<ProfileDetail | null>(null);
   const [search, setSearch] = useState("");
@@ -40,7 +40,7 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
     setLoading(true);
     setError("");
     try {
-      const data = await apiRequest<WordProfile[]>("/word-profiles");
+      const data = await apiRequest<ProfileSummary[]>("/word-profiles");
       setProfiles(data);
       const nextId = preferredId && data.some(item => item.id === preferredId)
         ? preferredId
@@ -53,7 +53,7 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to load your vocabulary.");
     } finally { setLoading(false); }
-  }, [apiRequest, selectedId]);
+  }, [apiRequest]);
 
   useEffect(() => { void refreshProfiles(); }, [refreshProfiles]);
 
