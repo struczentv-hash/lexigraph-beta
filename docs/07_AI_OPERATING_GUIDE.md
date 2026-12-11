@@ -89,6 +89,10 @@ When Gemini quota is exhausted or temporarily unavailable, keep affected jobs qu
 
 AI output is untrusted input. The backend, not the AI model, enforces invariants. The implementation must not retain an obsolete manual-approval gate that conflicts with automatic activation.
 
+### Shared CalibrationExamples
+
+**DECIDED:** The 60 scored calibration examples from Rounds 1–4 are global system-wide reference data. Every authenticated USER and ADMIN uses the same collection when AI estimates Similarity Strength. The examples are not copied per account and are not treated as universal linguistic truths, fixed weights, or a scoring formula. ADMIN alone may create, update, or delete shared examples; authenticated users may read them. The collection may be extended over time.
+
 ## 7. Import and duplicate-sense handling
 
 **DECIDED — Conservative Deduplication:** During import or extension of an existing Word Profile, compare proposed Sense Nodes with existing senses in that same profile. Automatically deduplicate only when the system is sufficiently confident that the meanings are genuinely equivalent. If the distinction is uncertain, retain the proposed Sense Node rather than risk losing a distinct meaning. When a duplicate is confirmed, retain the existing Sense Node as the canonical record so its identifiers, Meaning Bonds, and Cluster Memberships remain intact. Different wording alone does not establish a new meaning, and similar Vietnamese translations alone do not establish duplication.
