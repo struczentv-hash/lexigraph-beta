@@ -3,9 +3,25 @@ import type { CEFRBand, PartOfSpeech, SenseNode, WordProfile } from "./domain/ty
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Profile = WordProfile & { senses: SenseNode[] };
+type DirectionalDimension = "INTENSITY" | "FORMALITY" | "SPECIFICITY";
+type DirectionalRelation = "A_LESS_THAN_B" | "A_GREATER_THAN_B" | "A_EQUAL_TO_B";
+type DirectionalAttribute = { dimension: DirectionalDimension; relation: DirectionalRelation };
+const DIRECTIONAL_DIMENSIONS: DirectionalDimension[] = ["INTENSITY", "FORMALITY", "SPECIFICITY"];
+const DIRECTIONAL_RELATIONS: DirectionalRelation[] = ["A_LESS_THAN_B", "A_GREATER_THAN_B", "A_EQUAL_TO_B"];
+const RELATION_LABEL: Record<DirectionalRelation, string> = {
+  A_LESS_THAN_B: "A is less than B", A_GREATER_THAN_B: "A is greater than B", A_EQUAL_TO_B: "A equals B",
+};
+function reverseAttributes(attributes: DirectionalAttribute[]): DirectionalAttribute[] {
+  return attributes.map(attribute => ({
+    ...attribute,
+    relation: attribute.relation === "A_LESS_THAN_B" ? "A_GREATER_THAN_B"
+      : attribute.relation === "A_GREATER_THAN_B" ? "A_LESS_THAN_B" : "A_EQUAL_TO_B",
+  }));
+}
 type MeaningBondRecord = {
   id: string; senseNodeAId: string; senseNodeBId: string; type: "SIMILARITY" | "ANTONYM";
   strength: number; antonymMode: "GRADABLE" | "COMPLEMENTARY" | "CONVERSE" | null;
+  directionalAttributes?: DirectionalAttribute[] | null;
   senseNodeA: SenseNode & { wordProfile: WordProfile };
   senseNodeB: SenseNode & { wordProfile: WordProfile };
 };
@@ -156,6 +172,27 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
     finally { setSaving(false); }
   }
 
+  async function updateDirectionalAttributes(bond: MeaningBondRecord, attributes: DirectionalAttribute[]) {
+    setSaving(true); setError("");
+    try {
+      await apiRequest(`/meaning-bonds/${bond.id}`, { method: "PATCH", body: JSON.stringify({ directionalAttributes: attributes }) });
+      setNotice("Directional Attributes updated."); await refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to update Directional Attributes."); }
+    finally { setSaving(false); }
+  }
+
+  async function reverseMeaningBond(bond: MeaningBondRecord, attributes: DirectionalAttribute[]) {
+    setSaving(true); setError("");
+    try {
+      await apiRequest(`/meaning-bonds/${bond.id}`, { method: "PATCH", body: JSON.stringify({
+        senseNodeAId: bond.senseNodeBId, senseNodeBId: bond.senseNodeAId,
+        directionalAttributes: reverseAttributes(attributes),
+      }) });
+      setNotice("Bond endpoints reversed; directional comparisons were inverted."); await refresh();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to reverse this Bond."); }
+    finally { setSaving(false); }
+  }
+
   async function deleteMeaningBond(id: string) {
     if (!window.confirm("Delete this meaning relationship?")) return;
     setSaving(true); setError("");
@@ -300,7 +337,11 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
         </div>
       </>}
       {selectedNode && <div className="graph-selected">
-        <div><p className="eyebrow">SELECTED MEANING</p><h3>{selectedNode.profile.headword} <span>· {POS_LABEL[selectedNode.sense.partOfSpeech]} · {selectedNode.profile.cefrBand ?? "No CEFR band"}</span></h3><p>{selectedNode.sense.vietnameseMeaning}</p>{selectedNode.sense.definition && <small>{selectedNode.sense.definition}</small>}</div>
+        <div><p className="eyebrow">SELECTED MEANING</p><h3>{selectedNode.profile.headword} <span>· {POS_LABEL[selectedNode.sense.partOfSpeech]} · {selectedNode.profile.cefrBand ?? "No CEFR band"}</span></h3><p>{selectedNode.sense.vietnameseMeaning}</p>{selectedNode.sense.definition && <small>{selectedNode.sense.definition}</small>}
+          <div className="same-word-connection"><p className="eyebrow">SAME WORD CONNECTION</p><strong>{selectedNode.profile.headword}</strong><p className="helper-text">These meanings belong to the same WordProfile. This is a structural connection, not a semantic Bond.</p>
+            {selectedNode.profile.senses.length > 1 ? selectedNode.profile.senses.map(sense => <button key={sense.id} type="button" className={sense.id === selectedNode.sense.id ? "text-button active" : "text-button"} onClick={() => setSelectedNodeId(sense.id)} aria-current={sense.id === selectedNode.sense.id ? "true" : undefined}>{POS_LABEL[sense.partOfSpeech]} · {sense.vietnameseMeaning}</button>) : <small>This WordProfile currently has one meaning.</small>}
+          </div>
+        </div>
         <label className="graph-select-check"><input type="checkbox" checked={selectedSenseIds.includes(selectedNode.sense.id)} onChange={() => toggleSenseSelection(selectedNode.sense.id)} /> Include in new Cluster</label>
       </div>}
     </section>
@@ -315,7 +356,7 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
           <button className="primary-button" type="submit" disabled={saving || allNodeList.length < 2}>Create Similarity Bond</button>
         </form>
         <div className="graph-record-list">
-          {meaningBonds.map(bond => <MeaningRecord key={bond.id} bond={bond} disabled={saving} onSave={updateMeaningBond} onDelete={deleteMeaningBond} />)}
+          {meaningBonds.map(bond => <MeaningRecord key={bond.id} bond={bond} disabled={saving} onSave={updateMeaningBond} onSaveAttributes={updateDirectionalAttributes} onReverse={reverseMeaningBond} onDelete={deleteMeaningBond} />)}
           {meaningBonds.length === 0 && <p className="helper-text">No Meaning Bonds yet.</p>}
         </div>
       </section>
@@ -355,22 +396,45 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
   </div>;
 }
 
-function MeaningRecord({ bond, disabled, onSave, onDelete }: {
+function MeaningRecord({ bond, disabled, onSave, onSaveAttributes, onReverse, onDelete }: {
   bond: MeaningBondRecord; disabled: boolean;
   onSave: (bond: MeaningBondRecord, value: number) => void;
+  onSaveAttributes: (bond: MeaningBondRecord, attributes: DirectionalAttribute[]) => void;
+  onReverse: (bond: MeaningBondRecord, attributes: DirectionalAttribute[]) => void;
   onDelete: (id: string) => void;
 }) {
   const [strength, setStrength] = useState(bond.strength);
+  const [attributes, setAttributes] = useState<DirectionalAttribute[]>(bond.directionalAttributes ?? []);
+  useEffect(() => {
+    setStrength(bond.strength);
+    setAttributes(bond.directionalAttributes ?? []);
+  }, [bond.id, bond.strength, JSON.stringify(bond.directionalAttributes ?? [])]);
+  function setDimension(dimension: DirectionalDimension, relation: DirectionalRelation | "") {
+    setAttributes(current => relation
+      ? [...current.filter(item => item.dimension !== dimension), { dimension, relation }]
+      : current.filter(item => item.dimension !== dimension));
+  }
   return <div className="graph-record graph-record-edit">
     <div className="graph-record-main"><strong>{bond.senseNodeA.wordProfile.headword} ↔ {bond.senseNodeB.wordProfile.headword}</strong>
       {bond.type === "SIMILARITY"
         ? <label className="graph-inline-range"><span>Similarity Strength: {strength}</span><input type="range" min="0" max="100" value={strength} onChange={e => setStrength(Number(e.target.value))} /></label>
         : <small>Antonym · subtype retained internally</small>}
+      <div className="directional-attribute-editor"><strong>Directional Attributes</strong>
+        {DIRECTIONAL_DIMENSIONS.map(dimension => <label key={dimension} className="field"><span>{dimension}</span>
+          <select value={attributes.find(item => item.dimension === dimension)?.relation ?? ""} onChange={e => setDimension(dimension, e.target.value as DirectionalRelation | "")}>
+            <option value="">Not specified</option>{DIRECTIONAL_RELATIONS.map(relation => <option key={relation} value={relation}>{RELATION_LABEL[relation]}</option>)}
+          </select>
+        </label>)}
+        <div className="graph-record-actions">
+          <button type="button" className="text-button" onClick={() => onSaveAttributes(bond, attributes)} disabled={disabled}>Save attributes</button>
+          <button type="button" className="text-button" onClick={() => { setAttributes([]); onSaveAttributes(bond, []); }} disabled={disabled || attributes.length === 0}>Clear attributes</button>
+          <button type="button" className="text-button" onClick={() => onReverse(bond, attributes)} disabled={disabled}>Reverse A/B</button>
+        </div>
+      </div>
     </div>
-    <div className="graph-record-actions">{bond.type === "SIMILARITY" && <button className="text-button" onClick={() => onSave(bond, strength)} disabled={disabled}>Save</button>}<button className="text-button danger-text" onClick={() => onDelete(bond.id)} disabled={disabled}>Delete</button></div>
+    <div className="graph-record-actions">{bond.type === "SIMILARITY" && <button className="text-button" onClick={() => onSave(bond, strength)} disabled={disabled}>Save Strength</button>}<button className="text-button danger-text" onClick={() => onDelete(bond.id)} disabled={disabled}>Delete</button></div>
   </div>;
 }
-
 function WordformRecord({ bond, disabled, onSave, onDelete }: {
   bond: WordformBondRecord; disabled: boolean;
   onSave: (bond: WordformBondRecord, level: number, evidence: string) => void;
