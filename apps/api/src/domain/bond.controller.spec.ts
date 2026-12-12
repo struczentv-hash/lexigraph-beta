@@ -12,18 +12,18 @@ function harness() {
 }
 
 describe("BondController — Directional Attributes", () => {
-  it("accepts SPECIFICITY as the only approved directional dimension", async () => {
+  it.each(["INTENSITY", "FORMALITY", "SPECIFICITY"])("accepts approved dimension %s", async (dimension) => {
     const { controller, bonds } = harness();
     await controller.createMeaningBond({ user } as never, {
       senseNodeAId: senseA, senseNodeBId: senseB, type: "SIMILARITY", strength: 70,
-      directionalAttributes: [{ dimension: "SPECIFICITY", relation: "A_LESS_THAN_B" }],
+      directionalAttributes: [{ dimension, relation: "A_LESS_THAN_B" }],
     });
     expect(bonds.createMeaningBond).toHaveBeenCalledWith(expect.objectContaining({
-      directionalAttributes: [{ dimension: "SPECIFICITY", relation: "A_LESS_THAN_B" }],
+      directionalAttributes: [{ dimension, relation: "A_LESS_THAN_B" }],
     }));
   });
 
-  it.each(["INTENSITY", "FORMALITY", "CONNOTATION", "CONTEXTUAL_SCOPE", "GENERALITY"])(
+  it.each(["CONNOTATION", "CONTEXTUAL_SCOPE", "GENERALITY"])(
     "rejects the unapproved dimension %s on create and update",
     (dimension) => {
       const { controller, bonds } = harness();
