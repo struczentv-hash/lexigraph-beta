@@ -1,8 +1,9 @@
 # Lexigraph — Development Roadmap
 
 **Updated:** 12 December 2026  
-**Current main milestone:** PR #73 — Phase 2.6.5 AI Cluster Engine (merged)  
-**Main merge commit:** `22bf8a860a91f927e3c6c87e597db26cbda6d808`  
+**Current main milestone:** PR #74 — consolidated development roadmap and documentation synchronization (merged)
+**Main merge commit:** `972f5330b34b39252cf1de883e09e872a0edb4b7`
+**Latest completed implementation milestone:** PR #73 — Phase 2.6.5 AI Cluster Engine (merged)
 **Next planned increment:** Phase 2.6.6 — Batch Import and Proposal Review UX
 
 > This roadmap separates merged implementation, planned product work, and production acceptance. A green CI run is evidence of automated checks, not proof of production deployment or owner acceptance.
