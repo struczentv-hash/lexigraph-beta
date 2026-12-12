@@ -57,6 +57,7 @@ describe("GeminiProvider", () => {
     }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
+    delete process.env.GEMINI_MODEL;
     const provider = new GeminiProvider();
     await expect(provider.generateJson<{ ok: boolean }>("analyze", {
       type: "OBJECT",
@@ -64,7 +65,7 @@ describe("GeminiProvider", () => {
     })).resolves.toEqual({ ok: true });
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toContain("/models/gemini-2.5-flash-lite:generateContent");
+    expect(url).toContain("/models/gemini-3.5-flash-lite:generateContent");
     expect(url).not.toContain("server-secret");
     expect(new Headers(init.headers).get("x-goog-api-key")).toBe("server-secret");
     expect(JSON.parse(String(init.body)).generationConfig.responseMimeType).toBe("application/json");
