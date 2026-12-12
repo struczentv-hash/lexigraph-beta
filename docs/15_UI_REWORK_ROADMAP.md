@@ -20,6 +20,13 @@ This track does not replace the Phase 2.6 engineering closeout. It does not auth
 - Provide Dark and Light appearance modes, an Accent Color, and custom HEX color controls.
 - Provide live preview and a reset-to-default action.
 - Theme preferences are personal to the authenticated account.
+- **Background image customization is approved at Scope C:** users can set a background for the entire application, customize backgrounds independently for each workspace (Vocabulary, Graph, and Import), and customize individual panels/cards within those workspaces. A more specific background overrides its broader parent scope; resetting it returns to the inherited background.
+- USER and ADMIN accounts can manage their own personal background images within the same ownership boundary. This approval does not grant ADMIN a system-wide default/background override; that is a separate product decision requiring explicit approval.
+- Background image controls should include image positioning, sizing (Cover/Contain), opacity, blur, and a readable overlay, with live preview and reset/inherit behavior.
+- Background images must not reduce text/control contrast or obscure graph relationship colors, focus indicators, or status meaning.
+- Storage provider selection (including whether Cloudflare R2 is suitable) is an implementation decision gate, not yet approved. Compare free-tier limits, request/egress/storage costs, access control, operational complexity, and deletion behavior before selecting a provider. Do not incur costs or upgrade services without explicit approval.
+- Do not store image binaries as Base64 in Neon/PostgreSQL. Store image objects in an approved object-storage service and persist only owner-scoped metadata/object keys in the database, if server-side persistence is selected.
+- Upload security requirements: allow only validated raster formats (JPEG, PNG, WebP); reject SVG and executable/ambiguous content; verify actual file content as well as declared MIME type; enforce file-size, dimension, and per-account count limits; generate safe object keys; authorize every read/replace/delete; prevent cross-account access; and support deletion of both metadata and stored objects.
 - Keep graph relationship colors semantically distinct from the general accent palette.
 - Maintain readable contrast and visible focus states. Warn about low-contrast custom combinations rather than silently changing the user's chosen colors.
 - The existing dark navy appearance is the initial visual baseline until the owner approves a new default palette.
@@ -74,7 +81,7 @@ Graph remains the visual exploration surface. Bond Management is the structured 
 
 | Phase | Name | Main deliverable |
 |---|---|---|
-| UI-1.0 | Design System & Theme Foundation | Semantic tokens, theme architecture, Appearance editor and personal preference persistence contract |
+| UI-1.0 | Design System & Theme Foundation | Semantic tokens, theme architecture, Appearance editor, personal preference persistence, and background image customization foundation |
 | UI-1.1 | Navigation Cleanup | Remove Import Prototype; simplify navigation |
 | UI-1.2 | Vocabulary Redesign | Compact headword/meaning-count library and complete Word Profile split view |
 | UI-1.3 | Unified Import | One Add Vocabulary area with Manual Entry and AI Batch Import modes |
@@ -87,6 +94,23 @@ Each phase is delivered in its own branch and PR. CI must finish and be reviewed
 
 ## 4. UI-1.0 — Design System & Theme Foundation
 
+### Approved background-image scope — Option C
+The owner selected **Option C**. Background customization is available at three nested levels:
+1. **Application-wide:** one personal background applied across the full application.
+2. **Workspace-specific:** independent backgrounds for Vocabulary, Graph, and Import; each can override the application-wide background.
+3. **Panel/card-specific:** individual panels or cards can override their workspace background.
+
+Resolution order is panel/card → workspace → application-wide → default theme. A reset at any level removes that override and inherits from the next broader level. The Appearance UI must make the active inheritance source understandable.
+
+Both USER and ADMIN may customize backgrounds for their own account. ADMIN does not receive a system-wide default/background override under this approval; any shared default policy requires a separate explicit decision. The selected image must be rendered as decorative presentation only and must not replace or cover functional content.
+
+#### Background upload and storage workstream
+- **UI-1.0A — Upload and Storage Foundation:** inspect supported storage options and their actual costs/limits; select a provider only after documenting the decision; define upload/API contracts, owner-scoped metadata, object lifecycle, quotas, and deletion behavior.
+- **UI-1.0B — Background Editor and Preview:** upload/replace/remove images; configure scope, position, Cover/Contain, opacity, blur, and overlay; preview changes before saving; reset a scope to inherit.
+- **UI-1.0C — Persistence, Authorization, and Safety:** persist each account's application/workspace/panel overrides; enforce owner isolation for metadata and objects; test USER/ADMIN parity, invalid files, limits, deletion, and inheritance/fallback behavior.
+
+No storage vendor, paid plan, quota value, or production migration is approved by the scope selection alone. Decide whether database changes are necessary only after inspecting the existing schema and persistence patterns.
+
 ### Goal
 Create the shared visual foundation on which later UI phases can be implemented without repeating or hardcoding palette values.
 
@@ -97,10 +121,12 @@ Create the shared visual foundation on which later UI phases can be implemented 
 4. Preserve the current dark navy appearance as the initial default while migrating components to tokens.
 5. Add a theme application mechanism (e.g. root `data-theme` plus CSS custom-property overrides) with a clear typed theme model.
 6. Add the Appearance editor with Dark/Light mode, accent presets, custom HEX entry, preview, reset, and validation/contrast warnings.
-7. Define per-account persistence and ownership. If a new User preference field/table or API endpoint is required, inspect the current Prisma schema and API patterns first; use a minimal additive design and a new migration only if justified.
-8. Do not store secrets or place user theme values in shared/global configuration.
-9. Add unit/component tests for theme parsing, validation, default fallback, per-user isolation, and persistence behavior as applicable.
-10. Verify that all current pages remain legible and that no existing interaction or graph relationship color semantics regress.
+7. Define per-account persistence and ownership for theme values and background-image references. If a new User preference field/table or API endpoint is required, inspect the current Prisma schema and API patterns first; use a minimal additive design and a new migration only if justified.
+8. Implement the approved three-level background inheritance model (application → workspace → panel/card) with explicit reset/inherit behavior.
+9. Complete UI-1.0A–UI-1.0C storage, upload, editor, persistence, authorization, and safety work only after the storage decision gate; do not assume R2 or any paid service is approved.
+10. Do not store secrets or place user theme values in shared/global configuration; do not store image binaries as Base64 in the database.
+11. Add unit/component/API tests for theme parsing, validation, default fallback, background inheritance, upload validation/limits, per-user isolation, deletion, and persistence behavior as applicable.
+12. Verify that all current pages remain legible and that no existing interaction or graph relationship color semantics regress.
 
 ### Acceptance criteria
 - Existing pages render using semantic tokens rather than page-specific hardcoded palette literals for shared UI surfaces.
@@ -108,14 +134,18 @@ Create the shared visual foundation on which later UI phases can be implemented 
 - Light and Dark modes apply consistently to auth, navigation, cards, forms, tables, Vocabulary, Graph, Import, and admin views.
 - Custom HEX values are validated; invalid values cannot corrupt the theme.
 - Low-contrast combinations are surfaced to the user with a warning.
-- Theme changes preview without mutating domain data.
+- Theme and background changes preview without mutating vocabulary/graph domain data.
+- Application, workspace, and panel/card backgrounds follow the approved inheritance order and can be reset independently.
+- Background upload accepts only validated supported raster images, enforces documented limits, and rejects SVG/executable/ambiguous content.
+- Background object reads, replacement, and deletion are owner-authorized; tests demonstrate that one account cannot access another account's image or metadata.
+- Storage provider and quotas are selected only after a documented cost/limit review; no paid service or upgrade is assumed.
 - Saved theme is scoped to the authenticated account. If server persistence is implemented, API access is owner-scoped and cross-user reads/writes are tested.
 - Theme fallback is safe if preferences are missing or malformed.
 - No AI calls, provider setting changes, paid dependencies, or production data changes.
 - Build, tests, and CI pass on the exact PR head SHA.
 
 ### Out of scope
-- Redesigning individual workspace layouts (covered by UI-1.2 onward).
+- Redesigning individual workspace layouts (covered by UI-1.2 onward); background overrides for those workspaces/panels are included in the approved UI-1.0 background workstream.
 - Graph Focus Mode and Bond Management (UI-1.4/UI-1.5).
 - Changing authentication/session semantics.
 - Introducing a paid UI framework, design platform, icon subscription, or external runtime dependency.
@@ -139,4 +169,4 @@ Create the shared visual foundation on which later UI phases can be implemented 
 
 ## 7. Change history
 
-- **12 December 2026:** Roadmap approved. Owner confirmed Bond Management Option B (separate sub-tabs by relationship category) and Graph Focus Mode Option A (collapse sidebar/nonessential panels while expanding the graph canvas).
+- **12 December 2026:** Roadmap approved. Owner confirmed Bond Management Option B (separate sub-tabs by relationship category), Graph Focus Mode Option A (collapse sidebar/nonessential panels while expanding the graph canvas), and Background Image Scope C (application-wide, per-workspace, and individual panel/card backgrounds). Added UI-1.0A–UI-1.0C upload, editor, storage, persistence, authorization, and safety workstream; no storage provider or paid service selected.
