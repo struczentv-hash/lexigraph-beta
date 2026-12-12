@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.4.0  
+**Vers:** 1.4.1  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `a6e504462c69c870d4dcdb33945a38124bc064dd` (PR #70 merged)  
-**Current phase:** Phase 2.6.4 — Antonym quality and review (next implementation increment)
+**Baseline:** `main` at `8bf246784842cb2dd582620ea49e6f50c1e30343` (PR #71 merged)  
+**Current phase:** Phase 2.6.4 — Antonym quality and review (in implementation)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -90,7 +90,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - **2.5.4 Account isolation and role authorization E2E — COMPLETED** (PR #63): CI validates owner scoping, role restrictions, cross-user access attempts, password operations, session revocation, logout, and graph/AI resource ownership. Production UI acceptance remains separate.
 
 ### Phase 2.6 — Linguistic Engines and workflow completeness
-**CURRENT PHASE — 2.6.1, 2.6.2, and 2.6.3 are merged; next implementation increment is 2.6.4.**
+**CURRENT PHASE — 2.6.1, 2.6.2, and 2.6.3 are merged; Phase 2.6.4 is in implementation.**
 - **2.6.0 — Documentation baseline and implementation-gap roadmap — COMPLETED (PR #64):** synchronize PR #63 status, distinguish CI from production acceptance, record remaining engine/UI gaps, and define acceptance criteria. Documentation-only; no code or production changes.
 - **2.6.1 — Relationship authoring completeness: COMPLETED (PR #67).** Same Word Connection navigation; Directional Attribute create/edit/clear/reverse; endpoint inversion semantics; backend ownership enforcement and tests.
 - **2.6.2 — Wordform Engine verification: COMPLETED (PR #68).** Dedicated verifier, Level 4→3→2→1→0 precedence, evidence/uncertainty handling, non-persistence of unsupported cases, activation-time re-verification, and analysis schema v1.1. The verifier checks internal consistency of supplied assessments; it does not independently authenticate external dictionary sources or prove etymological claims.
@@ -105,7 +105,7 @@ See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION
 
 ## 4. Next implementation order
 1. PR #70 completed Phase 2.6.3 and is recorded in the Development History and roadmap.
-2. Phase 2.6.4 — Antonym quality and review — is the next implementation increment. Inspect the existing Antonym subtype contract, API validation, graph UI, and tests before proposing changes; preserve Strength 0, pair uniqueness, ownership, and the existing Antonym Filter behavior.
+2. Phase 2.6.4 is in implementation on `feature/phase-2.6.4-antonym-quality-review`. Scope: strengthen all-three-subtype validation and activation tests, make Antonym proposal review readable without changing the approved Antonym Filter label or exposing subtype as the relationship label, and show the AI's internal classification as secondary detail. Preserve Strength 0, pair uniqueness, ownership, and provider-free operation.
 3. The Evaluator is available as an offline CLI, but no benchmark has yet been run against all 60 Calibration Examples. Defer the real benchmark until a laptop is available; no model/provider call is required to test the evaluator with sample JSON.
 4. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
 5. Treat production Neon migration verification/application and manual production acceptance as separate owner-authorized operations.
@@ -121,6 +121,7 @@ Automated CI passing does not establish production migration status or productio
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
 
+- **1.4.1 — 12 Dec 2026:** Recorded PR #71 documentation closeout as merged; advanced baseline to `8bf246784842cb2dd582620ea49e6f50c1e30343` and started Phase 2.6.4 Antonym quality/review.
 - **1.4.0 — 12 Dec 2026:** Recorded PR #70 as merged; closed Phase 2.6.3, advanced the baseline to merge commit `a6e504462c69c870d4dcdb33945a38124bc064dd`, and set Phase 2.6.4 Antonym quality/review as the next increment.
 - **1.3.9 — 12 Dec 2026:** Recorded PR #69 as the current main baseline; documented the Phase 2.6.3 evaluation contract and offline, provider-free evaluation workflow.
 - **1.3.6 — 12 Dec 2026:** Added the consolidated Development History covering merged repository work from PR #1 through PR #64; updated the main baseline to PR #64 and marked Phase 2.6.0 complete.
