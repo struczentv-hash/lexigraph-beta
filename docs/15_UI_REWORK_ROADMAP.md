@@ -146,10 +146,16 @@ The core design-system/theme work and the approved background-image upload works
 - Background upload implementation is gated on a documented provider/cost decision. The core semantic-token work can proceed without choosing a storage provider.
 - Per-account theme persistence must be designed separately from image-object storage. Browser-only persistence is not cross-device synchronization; server persistence requires owner-scoped API/schema design and a justified additive migration if needed.
 
-### Next UI-1.0 execution slice
-PR #85 is merged. Its 149 root-level semantic tokens complete the current `src/styles.css` literal-color migration. A post-merge scan of `src/App.tsx`, `src/GraphWorkspace.tsx`, `src/VocabularyWorkspace.tsx`, `src/ImportWorkspace.tsx`, and `src/PrototypeWorkspace.tsx` found no direct HEX/RGB/HSL literals; Graph SVG elements use CSS classes. `index.html` still has the fixed initial Dark Navy `theme-color` meta value, to be synchronized when runtime theme switching is introduced. The next gate is a contrast/focus, keyboard, responsive, and rendered visual regression audit. Do not begin Light Mode or account-level preference persistence until that audit is recorded.
+### Current UI-1.0 execution status — after PR #92 (12 December 2026)
+- **Core Theme Engine: IMPLEMENTED AND MERGED.** PR #92 merged at `f7287dd9b81d53d41bd9d5e94bf181519aee7398`.
+- Implemented: typed Dark/Light appearance preferences; accent presets and validated custom HEX; runtime CSS theme application; Appearance settings page; live preview/reset; authenticated per-account `GET/PATCH /api/users/me/appearance`; nullable JSONB persistence on `User`.
+- Exact main-push Lexigraph CI run #1012 (run ID `48980985706`) completed successfully. Prisma migration checks and application ran against the CI test database only.
+- **Not verified by that CI run:** application of the appearance migration to Neon production, production deployment, or browser-rendered behavior.
+- **Remaining UI-1.0 exit gates:** execute `docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md`; record screenshots and results for 320/390/430px, 768px, 1024px, and 1440px; test USER/ADMIN, Dark/Light, accent/custom HEX, keyboard/focus, assistive technology, all relevant contrast pairs and translucent compositing; verify Cloudflare production deployment for the merged main commit.
+- **Background upload is separate and still gated.** UI-1.0A–UI-1.0C require an explicit provider/cost decision. No storage provider is approved, and no service with possible overage charges may be enabled without owner approval.
+- Do not describe Light Mode or account preference persistence as pending implementation; they are merged. Do not close UI-1.0 until the remaining QA evidence is recorded.
 
-### Source audit and implementation status — 12 December 2026
+### Historical source audit at PR #85 — 12 December 2026 (superseded by PR #92)
 The following findings were verified against `main` after PR #85 merged:
 - PR #80 added 27 semantic tokens; PR #81 added 8 shared-shell aliases; PR #82 added 11 form/feedback tokens; PR #83 added Graph/Vocabulary roles; PR #84 added 8 Import roles; PR #85 added 51 shared/authentication/navigation/account/admin/Cluster roles. `src/styles.css` now contains 149 root-level color tokens.
 - The post-merge stylesheet scan found no non-token HEX/RGB/HSL literals in `src/styles.css`. Scans of the five main React app/workspace components found no direct HEX/RGB/HSL literals. Graph SVG elements use CSS classes; no inline color literals were found in the inspected SVG markup.
@@ -213,10 +219,11 @@ The following findings were verified against `main` after PR #85 merged:
 
 ## 6. Recommended execution
 
-1. Complete and document the UI-1.0 contrast/focus, keyboard, responsive, rendered visual-regression, and Cloudflare deployment verification before starting Light Mode or account preference persistence.
-2. Proceed sequentially through UI-1.1 to UI-1.7, one PR per phase.
-3. Run role-based and responsive regression checks throughout, not only at final closeout.
-4. Keep Phase 2.6.7/2.6.8 engineering closeout tracked separately; coordinate shared files to avoid conflicting PRs.
+1. Complete and document the remaining UI-1.0 contrast/focus, keyboard, assistive-technology, responsive, rendered visual-regression, and Cloudflare production deployment verification. Light Mode and per-account Appearance persistence are already implemented in PR #92; QA is the remaining core-theme gate.
+2. Keep background upload/storage under UI-1.0A–UI-1.0C; do not select or enable a provider until cost, quotas, overage behavior, authorization, and deletion are documented and explicitly approved.
+3. Proceed sequentially through UI-1.1 to UI-1.7 after the UI-1.0 exit criteria are evidenced.
+4. Run role-based and responsive regression checks throughout, not only at final closeout.
+5. Keep Phase 2.6.7/2.6.8 engineering closeout tracked separately; coordinate shared files to avoid conflicting PRs.
 
 ## 6.0 Responsive & Visual QA protocol
 
@@ -245,6 +252,9 @@ Limitations and remaining verification:
 Do not mark UI-1.0 complete or begin Light Mode/Appearance persistence based only on these source-level changes. Record rendered verification separately.
 
 ## 7. Change history
+
+- **12 December 2026:** PR #92 merged at `f7287dd9b81d53d41bd9d5e94bf181519aee7398`. The per-account Dark/Light Theme Engine and Appearance preferences are implemented. Main-push Lexigraph CI run #1012 passed, including migration checks against the CI test database. Neon production migration and Cloudflare production deployment are not asserted. Updated this roadmap to distinguish merged core functionality from outstanding rendered/accessibility/responsive QA and the separately gated background-storage workstream.
+
 
 - **12 December 2026:** Roadmap approved. Owner confirmed Bond Management Option B (separate sub-tabs by relationship category), Graph Focus Mode Option A (collapse sidebar/nonessential panels while expanding the graph canvas), and Background Image Scope C (application-wide, per-workspace, and individual panel/card backgrounds). Added UI-1.0A–UI-1.0C upload, editor, storage, persistence, authorization, and safety workstream; no storage provider or paid service selected.
 
