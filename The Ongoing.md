@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.5.11  
+**Vers:** 1.5.12  
 **Documented by:** The Grand Prophet  
 **Baseline:** `main` at `6cd068300044ab808f1ff159f0ff7b022ef35341` (PR #90 merged; Wrangler Worker name and Cloudflare preview configuration aligned)  
-**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic tokens now cover shared shell, forms/feedback, Graph, Vocabulary, Import, authentication, account/admin, and Cluster/global styling; theme engine and preferences remain)
+**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic tokens established; Dark/Light Theme Engine and per-account Appearance Editor implementation proposed in PR; background upload remains gated on storage cost/security decision)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -217,3 +217,12 @@ Automated CI passing does not establish production migration status or productio
 - Source inspection confirms responsive breakpoints and workspace stacking rules; this is not browser-rendered verification.
 - Added `docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md` with viewport matrix (320/390/430/768/1024/1440px), USER/ADMIN checks, workspace-specific tests, keyboard/assistive-technology checks, contrast requirements, visual regression checks, and Cloudflare deployment verification.
 - UI-1.0 remains open until the checklist is executed and evidence is recorded. Do not begin Light Mode or Appearance persistence before the exit criteria pass.
+
+
+### UI-1.0 Theme Engine implementation — PR in progress
+- Adds authenticated, owner-scoped appearance preferences through `GET/PATCH /api/users/me/appearance`. Ownership is derived from the authenticated session; the client cannot select another user ID.
+- Adds a nullable JSONB preference field to User with a safe Dark Navy default, Dark/Light runtime theme switching, accent presets/custom HEX entry, live preview, reset, and an Appearance page.
+- Existing Graph Similarity, Antonym, Wordform, and selected-node colors remain distinct from the user accent.
+- A preliminary accent-to-canvas contrast indicator is included. It is not a complete WCAG audit; text-on-accent, focus states, translucent compositing, every token pair, and rendered states still require verification.
+- This implementation is pending CI and browser-rendered review. Do not apply the additive migration to production until the PR is reviewed, merged, and the production migration workflow is explicitly approved.
+- Background image upload/editor is not included in this core slice. No storage provider or paid service has been selected; UI-1.0A–UI-1.0C remain gated on a documented $0-cost and security decision.
