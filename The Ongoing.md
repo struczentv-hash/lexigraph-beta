@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.5.6  
+**Vers:** 1.5.7  
 **Documented by:** The Grand Prophet  
 **Baseline:** `main` at `77ea46bc00dae2fe53687656b89dd8edc48c3713` (PR #85 merged; shared/authentication/navigation/account/admin/Cluster tokenization complete)  
 **Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic tokens now cover shared shell, forms/feedback, Graph, Vocabulary, Import, authentication, account/admin, and Cluster/global styling; theme engine and preferences remain)
@@ -200,3 +200,5 @@ Automated CI passing does not establish production migration status or productio
 - Preliminary contrast calculations for selected primary, secondary, muted, supporting, form-label, input, status, and Graph relationship tokens met 4.5:1 against the tested solid base surfaces. This is not a full contrast certification: translucent surfaces, all token pairings, disabled states, small Graph labels, and rendered UI still require review.
 - Responsive CSS breakpoints exist across auth/admin, Vocabulary, Graph, and Import workspaces (including 980/900/850/680/600/560px thresholds). Source inspection is not a substitute for rendered mobile/desktop testing.
 - Browser-based visual regression, keyboard traversal with assistive technology, Cloudflare production deployment, and end-to-end viewport testing remain unverified.
+
+- **1.5.7 — 12 Dec 2026:** Recorded the preliminary UI-1.0 contrast/accessibility audit and PR #87's focus-visible, Graph keyboard semantics, and placeholder-contrast fixes. Rendered responsive, assistive-technology, and deployment verification remain open.
