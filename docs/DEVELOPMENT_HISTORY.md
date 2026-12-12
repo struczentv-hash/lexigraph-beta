@@ -1,6 +1,12 @@
-# Development History
+## Development History
 
-# Development History
+**Project:** Lexigraph  
+**Document status:** Historical implementation record  
+**Last updated:** 12 December 2026  
+**Current main baseline:** `346187092db3a572a9755ec50c88e39cf73adc7a` (PR #75; includes Phase 2.6.6 delivery from PR #76)  
+**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #76, including the Phase 2.6.6 batch import and proposal review implementation.
+
+> This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
 
 ### PR #77 — Gemini model compatibility default
 - Updated the backend default model from the retired `gemini-2.5-flash-lite` identifier to `gemini-3.5-flash-lite`, the replacement identified in Google's model lifecycle documentation.
@@ -9,13 +15,6 @@
 - Kept `GEMINI_ENABLED` default-off; no API key, provider activation, Gemini request, paid fallback, deployment, or production environment change was made.
 - CI and PR review status must be recorded only after checks finish on the exact PR head.
 
-**Project:** Lexigraph  
-**Document status:** Historical implementation record  
-**Last updated:** 12 December 2026  
-**Current main baseline:** `972f5330b34b39252cf1de883e09e872a0edb4b7` (PR #74)  
-**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #74, including the consolidated Phase 2.6 roadmap documentation.
-
-> This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
 
 ### PR #74 — Consolidated Development Roadmap
 - Added `docs/14_DEVELOPMENT_ROADMAP.md` with completed Phase 2.6.0–2.6.5 milestones, remaining 2.6.6–2.6.8 work, production acceptance, evaluator benchmark, and cost/provider boundaries.
