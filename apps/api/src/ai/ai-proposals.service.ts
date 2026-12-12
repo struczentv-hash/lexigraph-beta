@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from "@nestjs/common";
+import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma } from "../generated/prisma/client.js";
 import {
   parseBatchAnalysisResult,
@@ -7,6 +7,7 @@ import {
   type ProfileReference,
   type SenseReference,
 } from "./analysis.contracts.js";
+import { AuthenticatedUser } from "../auth/auth.guard.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 
 class ProposalValidationError extends Error {
@@ -23,6 +24,21 @@ type Tx = Prisma.TransactionClient;
 @Injectable()
 export class AIProposalsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async list(actor: AuthenticatedUser) {
+    return this.prisma.aIProposal.findMany({
+      where: actor.role === "ADMIN" ? {} : { userId: actor.id },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    });
+  }
+
+  async get(actor: AuthenticatedUser, id: string) {
+    const proposal = await this.prisma.aIProposal.findFirst({
+      where: actor.role === "ADMIN" ? { id } : { id, userId: actor.id },
+    });
+    if (!proposal) throw new NotFoundException("AIProposal not found.");
+    return proposal;
+  }
 
   /**
    * Persists one complete analysis batch as one proposal. The authenticated job owner
