@@ -8,6 +8,7 @@ import {
   type ImportValidationIssue,
 } from "./domain/import-batch.js";
 import { extractProposalReview } from "./domain/proposal-review.js";
+import { describeAIJobStatus, describeAIProposalStatus, formatValidationErrors } from "./domain/import-status.js";
 
 type AIJob = {
   id: string;
@@ -39,38 +40,6 @@ function dateLabel(value: string | null | undefined): string | null {
   if (!value) return null;
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? null : date.toLocaleString();
-}
-
-function jobStatusDescription(job: AIJob): string {
-  switch (job.status) {
-    case "PENDING":
-      return job.attemptCount > 0
-        ? "Automatic retry is scheduled. No manual retry action is available."
-        : "Queued and waiting for an eligible backend worker.";
-    case "PROCESSING":
-      return "The backend worker is processing this job.";
-    case "COMPLETED":
-      return "Processing finished. Check the linked AIProposal for the graph outcome.";
-    case "FAILED":
-      return "The job reached its retry limit and failed. The graph was not activated by this job.";
-    default:
-      return "The backend returned an unrecognized job state.";
-  }
-}
-
-function proposalStatusDescription(status: string): string {
-  switch (status) {
-    case "ACTIVATED": return "The backend validated and committed the proposed graph changes.";
-    case "REJECTED": return "The proposal was rejected. Its graph changes were not applied.";
-    case "VALIDATED": return "Backend validation succeeded; the activation transaction is in progress.";
-    case "PENDING": return "The proposal is stored and awaiting backend validation.";
-    default: return "The proposal has an unrecognized status.";
-  }
-}
-
-function validationErrorMessages(value: unknown): string[] {
-  if (!Array.isArray(value)) return value == null ? [] : [String(value)];
-  return value.map((item) => typeof item === "string" ? item : JSON.stringify(item));
 }
 
 function FieldErrors({ issues }: { issues: ImportValidationIssue[] }) {
@@ -137,7 +106,7 @@ export default function ImportWorkspace({ apiRequest }: { apiRequest: ApiRequest
   function addSense(itemKey: string) {
     setItems((current) => current.map((item) => item.itemKey === itemKey && item.senses.length < 50
       ? { ...item, senses: [...item.senses, {
-        id: `sense-${crypto.randomUUID()}`, partOfSpeech: "NOUN", definition: "",
+        id: `sense-${crypto.randomUUID()}`, partOfSpeech: "NOUN" as DraftSense["partOfSpeech"], definition: "",
         vietnameseMeaning: "", context: "", register: "", connotation: "", intensity: "", examplesText: "",
       }] }
       : item));
@@ -280,7 +249,7 @@ export default function ImportWorkspace({ apiRequest }: { apiRequest: ApiRequest
           {jobs.map((job) => (
             <article className="entry-card" key={job.id}>
               <div className="entry-heading"><strong>{job.jobType}</strong><span className="type-pill">{job.status}</span></div>
-              <p className="muted-copy">{jobStatusDescription(job)}</p>
+              <p className="muted-copy">{describeAIJobStatus(job.status, job.attemptCount)}</p>
               <small>Created {dateLabel(job.createdAt) ?? "—"} · attempts {job.attemptCount}/5</small>
               {job.startedAt && <small>Last started {dateLabel(job.startedAt)}</small>}
               {job.availableAt && <small>{job.attemptCount > 0 ? "Next eligible retry" : "Available from"}: {dateLabel(job.availableAt) ?? "—"}</small>}
@@ -299,12 +268,12 @@ export default function ImportWorkspace({ apiRequest }: { apiRequest: ApiRequest
           {proposals.map((proposal) => (
             <article className="entry-card" key={proposal.id}>
               <div className="entry-heading"><strong>{proposal.type}</strong><span className="type-pill">{proposal.status}</span></div>
-              <p className="muted-copy">{proposalStatusDescription(proposal.status)}</p>
+              <p className="muted-copy">{describeAIProposalStatus(proposal.status)}</p>
               <small>{dateLabel(proposal.createdAt) ?? "—"} · {proposal.id}</small>
               {proposal.sourceJobId && <small>Source job {proposal.sourceJobId}</small>}
-              {validationErrorMessages(proposal.validationErrors).length > 0 && (
+              {formatValidationErrors(proposal.validationErrors).length > 0 && (
                 <ul className="form-error field-error-list">
-                  {validationErrorMessages(proposal.validationErrors).map((message, index) => <li key={index}>{message}</li>)}
+                  {formatValidationErrors(proposal.validationErrors).map((message, index) => <li key={index}>{message}</li>)}
                 </ul>
               )}
               <ProposalReview payload={proposal.payload} />
