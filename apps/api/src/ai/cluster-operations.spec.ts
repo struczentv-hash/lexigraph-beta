@@ -67,7 +67,7 @@ describe("validateClusterOperations", () => {
 
   it("validates MERGE target/source identity and reparents source children", () => {
     expect(validateClusterOperations([{
-      kind: "MERGE", targetClusterId: "target", sourceClusterIds: ["child", "root"], rationale: "Consolidate overlapping groups.",
+      kind: "MERGE", targetClusterId: "target", sourceClusterIds: ["root", "child"], rationale: "Consolidate overlapping groups.",
     }], input)).toHaveLength(1);
     expect(() => validateClusterOperations([{
       kind: "MERGE", targetClusterId: "root", sourceClusterIds: ["root"], rationale: "Self merge.",
