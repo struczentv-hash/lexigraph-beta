@@ -216,12 +216,28 @@ try {
        VALUES ($1, $2, $3, 'SIMILARITY', 20, $4::jsonb, $5, $5)`,
       [id(), senseA, senseC, JSON.stringify([{ dimension: "GENERALITY", relation: "A_LESS_THAN_B" }]), now],
     ), "unsupported directional dimension");
-  await expectSqlState("23514", () =>
-    client.query(
-      `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "directionalAttributes", "createdAt", "updatedAt")
-       VALUES ($1, $2, $3, 'SIMILARITY', 20, $4::jsonb, $5, $5)`,
-      [id(), senseA, senseC, JSON.stringify([{ dimension: "INTENSITY", relation: "A_LESS_THAN_B" }]), now],
-    ), "unapproved INTENSITY directional dimension");
+  await client.query(
+    `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "directionalAttributes", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, 'SIMILARITY', 20, $4::jsonb, $5, $5)`,
+    [
+      id(),
+      senseB,
+      senseC,
+      JSON.stringify([
+        { dimension: "FORMALITY", relation: "A_EQUAL_TO_B" },
+        { dimension: "SPECIFICITY", relation: "A_LESS_THAN_B" },
+      ]),
+      now,
+    ],
+  );
+  for (const dimension of ["CONNOTATION", "CONTEXTUAL_SCOPE"]) {
+    await expectSqlState("23514", () =>
+      client.query(
+        `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "directionalAttributes", "createdAt", "updatedAt")
+         VALUES ($1, $2, $3, 'SIMILARITY', 20, $4::jsonb, $5, $5)`,
+        [id(), senseA, senseC, JSON.stringify([{ dimension, relation: "A_LESS_THAN_B" }]), now],
+      ), `unapproved ${dimension} directional dimension`);
+  }
   await expectSqlState("23514", () =>
     client.query(
       `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "directionalAttributes", "createdAt", "updatedAt")
