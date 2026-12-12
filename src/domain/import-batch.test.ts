@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildIncomingItems,
   createDraftItem,
+  getPendingImportSubmission,
   splitExampleLines,
   validateDraftItems,
 } from "./import-batch.js";
@@ -95,5 +96,17 @@ describe("import batch helpers", () => {
       expect.objectContaining({ field: "senses" }),
       expect.objectContaining({ field: "examplesText" }),
     ]));
+  });
+});
+
+
+describe("getPendingImportSubmission", () => {
+  it("reuses the key for an identical retry and creates a new key when the batch changes", () => {
+    const first = getPendingImportSubmission(null, '{"incomingItems":[]}', () => "key-1");
+    const retry = getPendingImportSubmission(first, '{"incomingItems":[]}', () => "key-2");
+    const changed = getPendingImportSubmission(retry, '{"incomingItems":[{"itemKey":"new"}]}', () => "key-3");
+
+    expect(retry).toBe(first);
+    expect(changed).toEqual({ key: "key-3", payload: '{"incomingItems":[{"itemKey":"new"}]}' });
   });
 });
