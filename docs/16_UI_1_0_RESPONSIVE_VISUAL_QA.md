@@ -1,7 +1,7 @@
 # UI-1.0 Responsive & Visual QA Checklist
 
 **Status:** Prepared; manual browser verification not yet performed.  
-**Baseline:** PR #90 merge commit `6cd068300044ab808f1ff159f0ff7b022ef35341`.  
+**Baseline:** PR #92 merge commit `f7287dd9b81d53d41bd9d5e94bf181519aee7398`. PR #92 implements the Theme Engine and per-account Appearance API; production migration/deployment still require independent verification.  
 **Scope:** UI-1.0 Design System & Theme Foundation closeout gate.  
 **Rule:** A source-code breakpoint or successful build is not evidence that a rendered layout passes.
 
@@ -20,7 +20,22 @@ Run each workspace at these CSS viewport sizes (width × height):
 
 Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and screenshot for every failure.
 
-## 2. Workspace checks
+## 2. Appearance and Theme Engine checks
+
+- [ ] Appearance page is reachable for both USER and ADMIN accounts.
+- [ ] Dark and Light modes render consistently across authentication, shared navigation, Vocabulary, Graph, Import, and admin surfaces.
+- [ ] Switching modes updates the rendered page without requiring a full reload.
+- [ ] All accent presets render correctly; Graph Similarity, Antonym, Wordform, and selected-node colors remain semantically distinct.
+- [ ] Valid custom HEX values are accepted; malformed values are rejected without breaking the current theme.
+- [ ] Live Preview and Reset behave correctly; resetting returns to the approved Dark Navy default.
+- [ ] Save succeeds and the selected mode/accent survive a page reload.
+- [ ] Saved preferences survive sign-out and subsequent sign-in to the same account.
+- [ ] USER and ADMIN preferences are isolated; changing one account's theme does not affect another account.
+- [ ] Missing or malformed preference data falls back safely to the default theme.
+- [ ] API/network failures are visible and do not falsely report that preferences were saved.
+- [ ] Verify the browser tab theme-color follows the active theme if dynamic synchronization has been implemented; otherwise record it as a remaining issue.
+
+## 3. Workspace checks
 
 ### Shared shell and navigation
 - [ ] No page-level horizontal overflow at any viewport.
@@ -55,7 +70,7 @@ Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and
 - [ ] Account tables, reset forms, and detail grids do not force page-level horizontal overflow.
 - [ ] Destructive actions remain visually distinct and reachable.
 
-## 3. Keyboard and assistive-technology checks
+## 4. Keyboard and assistive-technology checks
 
 - [ ] Tab order follows the visible reading and interaction order.
 - [ ] Every interactive control has a visible focus indicator.
@@ -65,7 +80,7 @@ Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and
 - [ ] Disabled controls are distinguishable from enabled controls and are not accidentally focusable.
 - [ ] Check with at least one screen reader/browser combination before declaring accessibility review complete.
 
-## 4. Visual regression checks
+## 5. Visual regression checks
 
 For each workspace and viewport:
 - [ ] No overlapping text, controls, cards, or panels.
@@ -75,7 +90,7 @@ For each workspace and viewport:
 - [ ] Screenshots are compared against the approved Dark Navy baseline.
 - [ ] USER and ADMIN views are both covered where their content differs.
 
-## 5. Contrast audit completion
+## 6. Contrast audit completion
 
 - [ ] Test all normal text against the actual composited background; target WCAG AA 4.5:1.
 - [ ] Test large text; target 3:1.
@@ -85,7 +100,13 @@ For each workspace and viewport:
 - [ ] Document any applicable WCAG exception rather than treating disabled-state contrast as a blanket exemption.
 - [ ] Verify Graph relation colors remain distinguishable without relying on color alone (legend/pattern/line style).
 
-## 6. Deployment verification
+## 7. Deployment and persistence verification
+
+- [ ] Confirm the appearance migration is present in Neon production before interpreting API persistence failures as frontend defects. Do not apply a production migration as part of this QA checklist without explicit owner approval.
+- [ ] Confirm Render is running the backend version that includes the Appearance endpoints.
+- [ ] Verify authenticated GET/PATCH /api/users/me/appearance requests use the current user's session and cannot read or modify another account's preferences.
+
+### Cloudflare deployment verification
 
 PR #90's Cloudflare preview was reported `Deployed` for exact PR head `a16caa25d272b7c8560e2d61159be1b84f75e859` at `https://86cacbe6-lexigraph-beta.struczentv.workers.dev`. This is preview evidence only; the production Worker must still be checked against the merged main commit.
 
@@ -95,7 +116,7 @@ PR #90's Cloudflare preview was reported `Deployed` for exact PR head `a16caa25d
 - [ ] Check browser console/network errors and API connectivity.
 - [ ] Record deployment ID, commit/build identifier, date, and result.
 
-## 7. Exit criteria
+## 8. Exit criteria
 
 UI-1.0 is not complete until:
 1. The viewport matrix has been run and failures are fixed or explicitly accepted.
@@ -104,4 +125,4 @@ UI-1.0 is not complete until:
 4. Visual regression evidence is recorded for USER and ADMIN.
 5. Cloudflare production deployment is verified.
 
-Only after these gates pass may the project proceed to Light Mode, dynamic browser `theme-color`, and per-account Appearance preferences.
+Light Mode and per-account Appearance preferences were implemented in PR #92; these checks verify their rendered behavior and persistence. UI-1.0 remains open until all applicable gates above pass and evidence is recorded. Dynamic browser `theme-color` synchronization must be verified or recorded as a remaining issue.
