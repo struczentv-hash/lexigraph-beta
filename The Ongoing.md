@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.4.6  
+**Vers:** 1.4.7  
 **Documented by:** The Grand Prophet  
 **Baseline:** `main` at `ff02851d0424b3aa430767816b51004a84735490` (PR #77 merged; includes Phase 2.6.6 and Gemini model compatibility update)  
 **Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (roadmap approved; implementation preparation)
@@ -109,7 +109,7 @@ See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION
 ## 4. Next implementation order
 1. PR #77 is merged; current main baseline is `ff02851d0424b3aa430767816b51004a84735490`.
 2. Phase 2.6.6 is complete. Phase 2.6.7 (ChangeHistory/graph synchronization) and 2.6.8 (regression/integration closeout) remain on the engineering roadmap.
-3. The approved UI Rework roadmap is documented in `docs/15_UI_REWORK_ROADMAP.md`; prepare UI-1.0 Design System & Theme Foundation as the next UI implementation increment.
+3. The approved UI Rework roadmap is documented in `docs/15_UI_REWORK_ROADMAP.md`; prepare UI-1.0 Design System & Theme Foundation, including the approved application/workspace/panel background-image customization scope, as the next UI implementation increment.
 4. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
 5. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
 6. Production Neon migrations #1–#11 were confirmed applied by Render migration logs; separate manual production acceptance checks remain.
@@ -147,4 +147,4 @@ Automated CI passing does not establish production migration status or productio
 - **1.3.7 — 12 Dec 2026:** Recorded PR #65 as the current main baseline and prepared the detailed implementation scope for Phases 2.6.1 and 2.6.2 before code changes.
 - **1.2.7 — 11 Dec 2026:** Recorded successful production ADMIN/USER bootstrap and login verification; updated Cloudflare/Render/Neon deployment state; corrected Phase 2.4.1/2.4.2 completion and remaining Phase 2.4.3/2.5 roadmap.
 
-- **1.4.6 — 12 Dec 2026:** Recorded PR #77 as merged at `ff02851d0424b3aa430767816b51004a84735490`; corrected Neon migration status (#1–#11 applied); approved the UI Rework roadmap; recorded Bond Management as separate tabs per bond type and Graph Focus Mode A; prepared UI-1.0 Design System & Theme Foundation.
+- **1.4.7 — 12 Dec 2026:** Expanded the UI Rework roadmap with the owner's approved Background Image Scope C: application-wide, per-workspace (Vocabulary, Graph, Import), and individual panel/card backgrounds. Added UI-1.0A–UI-1.0C upload/storage, editor/preview, persistence, authorization, inheritance, and security requirements. No storage provider, quota, paid service, or system-wide ADMIN override was approved.
