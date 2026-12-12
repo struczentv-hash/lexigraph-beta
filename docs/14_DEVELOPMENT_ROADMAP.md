@@ -1,10 +1,10 @@
 # Lexigraph — Development Roadmap
 
 **Updated:** 12 December 2026  
-**Current main milestone:** PR #74 — consolidated development roadmap and documentation synchronization (merged)
-**Main merge commit:** `972f5330b34b39252cf1de883e09e872a0edb4b7`
-**Latest completed implementation milestone:** PR #73 — Phase 2.6.5 AI Cluster Engine (merged)
-**Next planned increment:** Phase 2.6.6 — Batch Import and Proposal Review UX
+**Current main milestone:** PR #77 — Gemini default model compatibility update (merged)
+**Main merge commit:** `ff02851d0424b3aa430767816b51004a84735490`
+**Latest completed implementation milestone:** PR #76 — Phase 2.6.6 Batch Import and Proposal Review UX (delivered to main through PR #75)
+**Next planned UI increment:** UI-1.0 — Design System & Theme Foundation
 
 > This roadmap separates merged implementation, planned product work, and production acceptance. A green CI run is evidence of automated checks, not proof of production deployment or owner acceptance.
 
@@ -12,9 +12,9 @@
 
 Lexigraph has moved beyond its initial prototype. The project now has a persistent multi-user vocabulary application, authenticated backend APIs, a graph workspace, import/AI job and proposal infrastructure, and the first set of deterministic linguistic/relationship engines.
 
-**Phase 2.6 progress:** the documentation baseline (2.6.0) and implementation increments 2.6.1–2.6.5 are complete and merged. Three planned increments remain: 2.6.6, 2.6.7, and 2.6.8.
+**Phase 2.6 progress:** Phases 2.6.0–2.6.6 are complete and merged. Phases 2.6.7 and 2.6.8 remain planned. A separate, owner-approved UI Rework track is now defined in `docs/15_UI_REWORK_ROADMAP.md`; UI-1.0 is the next UI implementation increment.
 
-This does **not** mean the entire product is finished. The largest remaining product-facing gaps are the full batch-import/review experience and user-facing ChangeHistory/graph synchronization. Production acceptance and the offline 60-example Similarity benchmark are separate outstanding tasks.
+This does **not** mean the entire product is finished. The remaining engineering closeout includes user-facing ChangeHistory/graph synchronization and cross-engine regression. The separate UI Rework track covers theme customization, navigation cleanup, Vocabulary redesign, unified import presentation, Graph focus mode, and dedicated Bond management tabs. Production acceptance and the offline 60-example Similarity benchmark are separate outstanding tasks.
 
 ## 2. Completed milestones
 
@@ -130,14 +130,34 @@ Still to verify through the deployed production app/API:
 
 ## 6. Recommended execution order
 
-1. **Phase 2.6.6** — finish batch import and proposal review UX.
-2. **Phase 2.6.7** — implement ChangeHistory UI and reliable graph synchronization.
-3. **Phase 2.6.8** — cross-engine regression, integration closeout and documentation audit.
-4. **Production acceptance** — complete the account/session checks and migration inventory with owner authorization.
-5. **Similarity benchmark** — run the offline 60-example evaluation when a laptop is available.
+1. **UI-1.0** — establish the semantic design-token and theme foundation.
+2. **UI-1.1–UI-1.7** — proceed through the approved UI Rework roadmap in phase-sized PRs.
+3. **Phase 2.6.7** — implement ChangeHistory UI and reliable graph synchronization.
+4. **Phase 2.6.8** — cross-engine regression, integration closeout and documentation audit.
+5. **Production acceptance** — complete outstanding account/session checks.
+6. **Similarity benchmark** — run the offline 60-example evaluation when a laptop is available.
 
 The production/benchmark tracks may proceed when their prerequisites are available; they do not need to block safe, provider-free code work in Phase 2.6.6.
 
-## 7. Scope after Phase 2.6
+## 7. UI Rework track
+
+The owner approved a separate frontend redesign roadmap in `docs/15_UI_REWORK_ROADMAP.md`.
+
+Confirmed decisions:
+- Bond Management uses **separate sub-tabs for each bond type/category**, not one combined management tab.
+- Graph Focus Mode uses **Option A**: collapse the main sidebar and nonessential panels while allowing the graph canvas to occupy most of the available screen; retain a visible exit control.
+- Vocabulary Library rows show only the English headword and the number of meanings. Full details remain in the selected Word Profile.
+- Manual Entry and AI Batch Import are presented under one larger Add Vocabulary area while preserving separate workflows and existing AIJobs/AIProposals behavior.
+- Remove the retired Import Prototype; do not remove Import & AI Review.
+- UI-1.0 establishes semantic design tokens and a customizable theme foundation. Existing domain behavior, AI worker, and production data remain out of scope.
+
+The detailed phase sequence and acceptance criteria are maintained in `docs/15_UI_REWORK_ROADMAP.md`.
+
+## 8. Scope after Phase 2.6
 
 No Phase 2.7 scope is approved in the current project record. Do not invent a new feature phase yet. After 2.6.8, use the closeout evidence, production acceptance results, and remaining open linguistic questions to propose the next roadmap for explicit owner review.
+
+
+## 9. UI Rework reference
+
+See [15 — UI Rework Roadmap](15_UI_REWORK_ROADMAP.md) for the approved design-system, Vocabulary, Import, Graph Focus Mode, Bond Management, account/admin, and QA phases. This is a separate product-facing track and does not supersede the Phase 2.6 engineering closeout.
