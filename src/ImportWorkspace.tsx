@@ -185,7 +185,7 @@ export default function ImportWorkspace({ apiRequest }: { apiRequest: ApiRequest
               </div>
               <label className="field">
                 <span>Word / phrase / idiom *</span>
-                <input value={item.headword} onChange={(event) => updateItem(item.itemKey, { headword: event.target.value })} required maxLength={200} />
+                <input value={item.headword} onChange={(event) => updateItem(item.itemKey, { headword: event.target.value })} aria-required="true" maxLength={200} />
                 <FieldErrors issues={issuesFor(item.itemKey, null, "headword")} />
               </label>
               <div className="field-row">
@@ -212,7 +212,7 @@ export default function ImportWorkspace({ apiRequest }: { apiRequest: ApiRequest
                     <FieldErrors issues={issuesFor(item.itemKey, sense.id, "partOfSpeech")} />
                   </label>
                   <label className="field"><span>Vietnamese meaning *</span>
-                    <input value={sense.vietnameseMeaning} onChange={(event) => updateSense(item.itemKey, sense.id, { vietnameseMeaning: event.target.value })} required maxLength={2000} />
+                    <input value={sense.vietnameseMeaning} onChange={(event) => updateSense(item.itemKey, sense.id, { vietnameseMeaning: event.target.value })} aria-required="true" maxLength={2000} />
                     <FieldErrors issues={issuesFor(item.itemKey, sense.id, "vietnameseMeaning")} />
                   </label>
                   <label className="field"><span>English definition <small>optional</small></span>
