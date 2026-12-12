@@ -106,9 +106,9 @@ Still to verify through the deployed production app/API:
 
 ### C. Neon migration inventory
 - Verify which repository migrations have actually been applied to Neon.
-- The initial six migrations were previously reported by the owner as applied; later migrations, including CEFR and Directional Attribute constraints, remain unconfirmed.
-- Readiness/DB connectivity is not proof that every migration is applied.
-- Do not reset the database, rerun migrations blindly, or apply production SQL without explicit owner authorization and a reviewed migration plan.
+- Render build logs on 12 December 2026 confirmed all 11 repository migrations successfully applied to Neon, including CEFR and Directional Attribute constraints.
+- Readiness/DB connectivity alone is not proof of migration completion; use the migration deploy log as the evidence recorded for this deployment.
+- Do not reset the database or rerun migrations blindly. Any future production migration still requires an explicit owner-authorized and reviewed deployment plan.
 
 ### D. AI cost and provider safety
 - Gemini remains disabled in production.
