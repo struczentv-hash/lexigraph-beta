@@ -2,7 +2,7 @@ import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { AIJobsService } from "./ai-jobs.service.js";
 import { AIProposalsService } from "./ai-proposals.service.js";
-import { buildBatchAnalysisPrompt, BATCH_ANALYSIS_RESPONSE_SCHEMA, type BatchAnalysisInput, type IncomingSenseInput, type IncomingWordInput } from "./analysis.contracts.js";
+import { ANALYSIS_SCHEMA_VERSION, buildBatchAnalysisPrompt, BATCH_ANALYSIS_RESPONSE_SCHEMA, type BatchAnalysisInput, type IncomingSenseInput, type IncomingWordInput } from "./analysis.contracts.js";
 import { GeminiProvider } from "./gemini.provider.js";
 
 @Injectable()
@@ -60,7 +60,7 @@ export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
       this.prisma.calibrationExample.findMany({ orderBy: [{ round: "asc" }, { createdAt: "asc" }] }),
     ]);
     return {
-      schemaVersion: "1.0", incomingItems: items,
+      schemaVersion: ANALYSIS_SCHEMA_VERSION, incomingItems: items,
       existingGraph: {
         profiles: profiles.map((p) => ({ id: p.id, headword: p.headword, lexicalType: p.lexicalType, senses: p.senses.map((s) => ({
           id: s.id, partOfSpeech: s.partOfSpeech, definition: s.definition, vietnameseMeaning: s.vietnameseMeaning, context: s.context,
