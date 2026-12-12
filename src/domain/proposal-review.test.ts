@@ -17,7 +17,7 @@ describe("extractProposalReview", () => {
           }],
           meaningBonds: [{ id: "bond-1" }],
           wordformBonds: [],
-          clusters: [{ id: "cluster-1" }],
+          clusters: [{ id: "cluster-1", name: "Light" }, { id: "cluster-2", name: "Energy" }],
         },
       },
       result: {
@@ -48,7 +48,7 @@ describe("extractProposalReview", () => {
         }],
         clusterOperations: [
           { kind: "CREATE", name: "Light", parentClusterId: null, senseRefs: [{}, {}, {}, {}], rationale: "Shared theme." },
-          { kind: "REPARENT", clusterId: "cluster-1", parentClusterId: null, rationale: "Clarify hierarchy." },
+          { kind: "REPARENT", clusterId: "cluster-1", parentClusterId: "cluster-2", rationale: "Clarify hierarchy." },
           { kind: "MOVE", sourceClusterId: "cluster-1", targetClusterId: "cluster-2", senseRefs: [{}], rationale: "Move a sense." },
           { kind: "MERGE", targetClusterId: "cluster-1", sourceClusterIds: ["cluster-2"], rationale: "Combine duplicates." },
           { kind: "SPLIT", sourceClusterId: "cluster-1", newName: "Brightness", senseRefs: [{}, {}, {}, {}], rationale: "Separate topic." },
@@ -80,6 +80,8 @@ describe("extractProposalReview", () => {
     });
     expect(review?.clusterOperations.map((operation) => operation.kind))
       .toEqual(["CREATE", "REPARENT", "MOVE", "MERGE", "SPLIT"]);
+    expect(review?.clusterOperations[1].detail).toContain("Light → parent Energy");
+    expect(review?.clusterOperations[3].detail).toContain("Merge cluster-2");
   });
 
   it("handles malformed and older proposal payloads without throwing", () => {
