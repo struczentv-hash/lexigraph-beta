@@ -7,6 +7,7 @@ import {
   type ProfileReference,
   type SenseReference,
 } from "./analysis.contracts.js";
+import { verifyWordformCandidate } from "./wordform-verifier.js";
 import { AuthenticatedUser } from "../auth/auth.guard.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 
@@ -275,15 +276,26 @@ export class AIProposalsService {
       const wordProfileBId = this.resolveProfile(candidate.right, profiles);
       const endpoints = await tx.wordProfile.findMany({
         where: { id: { in: [wordProfileAId, wordProfileBId] }, userId },
-        select: { id: true, lexicalType: true },
+        select: { id: true, headword: true, lexicalType: true },
       });
-      if (endpoints.length !== 2 || endpoints.some((profile) => profile.lexicalType !== "WORD")) {
-        throw new ProposalValidationError("WordformBond endpoints must be existing WORD profiles owned by this user.");
+      if (endpoints.length !== 2) {
+        throw new ProposalValidationError("WordformBond endpoints must be existing profiles owned by this user.");
       }
-      const bond = await tx.wordformBond.create({
-        data: { wordProfileAId, wordProfileBId, level: candidate.level, evidence: candidate.evidence },
+      const left = endpoints.find((profile) => profile.id === wordProfileAId);
+      const right = endpoints.find((profile) => profile.id === wordProfileBId);
+      if (!left || !right) throw new ProposalValidationError("A WordformBond endpoint could not be resolved.");
+      const verification = verifyWordformCandidate({
+        leftLexicalType: left.lexicalType,
+        rightLexicalType: right.lexicalType,
+        leftHeadword: left.headword,
+        rightHeadword: right.headword,
+        assessments: candidate.assessments,
       });
-      await this.history(tx, userId, "WORDFORM_BOND", bond.id, "CREATED", bond, candidate.evidence, proposalId);
+      if (verification.decision !== "PERSIST") continue;
+      const bond = await tx.wordformBond.create({
+        data: { wordProfileAId, wordProfileBId, level: verification.level, evidence: verification.evidence },
+      });
+      await this.history(tx, userId, "WORDFORM_BOND", bond.id, "CREATED", bond, verification.evidence, proposalId);
     }
   }
 
