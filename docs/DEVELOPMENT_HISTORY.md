@@ -3,8 +3,8 @@
 **Project:** Lexigraph  
 **Document status:** Historical implementation record  
 **Last updated:** 12 December 2026  
-**Current main baseline:** `667dfaa59703b0ca81aff3364c283315bc8a29a2` (PR #68)  
-**Coverage:** Merged repository work from the initial application foundation (PR #1) through Phase 2.6.2 (PR #68).
+**Current main baseline:** `752fe910d016b4835fc12e76b327b801b89af74a` (PR #69)  
+**Coverage:** Merged repository work from the initial application foundation (PR #1) through the Phase 2.6.2 documentation closeout (PR #69).
 
 > This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
 
@@ -346,6 +346,11 @@
 - **Important limitation:** the verifier checks internal consistency of the supplied assessment. It does not independently authenticate external dictionary sources or prove model-supplied etymological claims; `SUPPORTED` is an assessment status, not external proof.
 
 **Next planned increment:** Phase 2.6.3 — Similarity calibration evaluation. See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the updated status and acceptance criteria.
+
+### 2.6.0 documentation closeout — PR #69
+- Recorded the merged Phase 2.6.1 and 2.6.2 implementations and synchronized the current roadmap and version tracker.
+- Advanced the authoritative main baseline to merge commit `752fe910d016b4835fc12e76b327b801b89af74a`.
+- Documentation-only: no application code, database schema/migration, production data, provider setting, or deployment configuration changed.
 
 ## 13. Production outcomes confirmed by the owner
 
