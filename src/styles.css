@@ -144,6 +144,9 @@
   --color-nav-active-border: rgba(165,180,252,.16);
   --color-admin-pill-border: rgba(165,180,252,.25);
   --color-text-on-strong: #ffffff;
+  --import-color-muted-copy-fallback: #737b86;
+  --import-color-proposal-json-fallback: #f4f5f7;
+  --import-color-secondary-button-border-fallback: #d8dce2;
   font-family: "DM Sans", sans-serif;
   color: var(--color-text-primary);
   background: var(--color-canvas);
@@ -376,11 +379,11 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 
 /* Phase 2.5.3 import and AI proposal review */
 .import-workspace .workspace-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.25rem;align-items:start}
-.import-workspace .muted-copy{color:var(--color-text-muted);line-height:1.55}
+.import-workspace .muted-copy{color:var(--muted,var(--import-color-muted-copy-fallback));line-height:1.55}
 .import-workspace .section-spacer{margin-top:2rem}
-.import-workspace .proposal-json{max-height:22rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;background:var(--color-surface-strong);border-radius:.6rem;font-size:.78rem}
+.import-workspace .proposal-json{max-height:22rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;background:var(--surface-muted,var(--import-color-proposal-json-fallback));border-radius:.6rem;font-size:.78rem}
 .import-workspace details summary{cursor:pointer;margin:.75rem 0;font-weight:600}
-.import-workspace .secondary-button{border:1px solid var(--color-border);background:transparent;border-radius:.55rem;padding:.65rem .9rem;cursor:pointer}
+.import-workspace .secondary-button{border:1px solid var(--border,var(--import-color-secondary-button-border-fallback));background:transparent;border-radius:.55rem;padding:.65rem .9rem;cursor:pointer}
 @media(max-width:900px){.import-workspace .workspace-grid{grid-template-columns:minmax(0,1fr)}}
 
 
