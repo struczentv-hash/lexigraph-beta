@@ -167,7 +167,7 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 
 
 
-### 7.4 Phase 2.6.3 — Similarity calibration evaluation
+### 7.3 Phase 2.6.3 — Similarity calibration evaluation
 
 - Add a pure, deterministic evaluation module and an offline CLI. The CLI consumes the complete shared calibration reference export and one or more separately produced prediction runs; it must not call Gemini or any external provider.
 - Report reference coverage and data-quality issues (missing, unknown, duplicate, and invalid prediction IDs/values) rather than silently dropping them.
@@ -179,7 +179,7 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 - Do not change Similarity/Antonym domain semantics, Strength range, Confidence storage, schema, or production database. No migration is expected.
 - Document that the 60 examples are the current shared calibration evidence, not universal linguistic ground truth; future examples may be added.
 
-### 7.3 Delivery sequence and status
+### 7.4 Delivery sequence and status
 1. Phases 2.6.1 and 2.6.2 are merged in PRs #67 and #68; their implementation boundaries and limitations are recorded above.
 2. Phase 2.6.3 — Similarity calibration evaluation — is in implementation. The scope is limited to descriptive offline evaluation, repeat-run consistency, and canonical-dedup regression coverage.
 3. Build a repeatable, deterministic evaluation harness without introducing fixed weights/formulas, changing Strength/Confidence semantics, or automatically tuning against user data.
