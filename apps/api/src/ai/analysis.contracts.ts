@@ -225,10 +225,10 @@ export const BATCH_ANALYSIS_RESPONSE_SCHEMA: GeminiJsonSchema = {
         type: "OBJECT",
         properties: {
           kind: { type: "STRING", enum: ["CREATE", "REPARENT", "MOVE", "MERGE", "SPLIT"] },
-          name: stringSchema, description: nullableStringSchema, parentClusterId: stringSchema,
+          name: stringSchema, description: nullableStringSchema, parentClusterId: nullableStringSchema,
           clusterId: stringSchema, sourceClusterId: stringSchema, targetClusterId: stringSchema,
           sourceClusterIds: { type: "ARRAY", items: stringSchema },
-          newName: stringSchema, newDescription: nullableStringSchema, newParentClusterId: stringSchema,
+          newName: stringSchema, newDescription: nullableStringSchema, newParentClusterId: nullableStringSchema,
           senseRefs: { type: "ARRAY", items: senseReferenceSchema }, rationale: stringSchema,
         },
         required: ["kind", "rationale"],
