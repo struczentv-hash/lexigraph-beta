@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Date:** 12 December 2026  
-**Status:** APPROVED ROADMAP; UI-1.0 semantic-token foundation in implementation  
-**Baseline:** `main` at `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59` (PR #78 merged)
+**Status:** APPROVED ROADMAP; UI-1.0 semantic-token foundation merged; shared-shell token migration in progress  
+**Baseline:** `main` at `18d8bc254df02a103d1f41e80b2eb1a4e1e823e7` (PR #80 merged)
 
 ## 1. Purpose and scope
 
@@ -123,19 +123,20 @@ The core design-system/theme work and the approved background-image upload works
 
 ### Source audit and implementation status — 12 December 2026
 The following findings were verified against `main` at PR #78 merge commit `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`:
-- `src/styles.css` contains 146 HEX color literals, 38 `rgb()/rgba()` calls, and only 4 CSS custom-property declarations. A full token migration is required; adding a root theme attribute alone would not provide a coherent Light Mode.
+- At the PR #80 baseline, `src/styles.css` contained 120 HEX color literals and 38 `rgb()/rgba()` calls. PR #80 added 27 semantic tokens; the follow-up shell-token slice adds 8 more aliases for repeated text/accent/input roles. Remaining literal colors still need context-aware migration before Light Mode can be considered complete.
 - `src/App.tsx` imports and renders `PrototypeWorkspace`, exposes a `prototype` page and navigation item, and has no Appearance/theme editor or theme preference state.
 - `apps/api/prisma/schema.prisma` has no appearance preference field/relation on `User`; the inspected app shell has no preference API route. Server persistence therefore needs API/schema design, not just a frontend toggle.
 - Workspace components are separate files (`GraphWorkspace.tsx`, `VocabularyWorkspace.tsx`, `ImportWorkspace.tsx`) and use the shared global stylesheet. Graph relationship colors must be inventoried and preserved as semantic categories during migration.
 - `wrangler.jsonc` already targets Cloudflare Workers Static Assets from `./dist` with SPA fallback. No platform migration is needed for UI-1.0.
-- `index.html` still declares the title `Lexigraph · Basic Import Prototype` and a fixed dark theme-color. Treat these as stale shell metadata to update as part of UI work.
+- PR #80 corrected the document title to `Lexigraph · English Vocabulary Map`. The HTML `theme-color` meta value remains fixed to the initial Dark Navy color; update it alongside runtime theme switching, not before.
 - PR #79 documentation synchronization merged as `6ba76de7fbba587af0a8753cddec9903dd3685f5`; Lexigraph CI passed on exact head SHA `0a5de7fb16f2213edef845be1300b7ed8a6378dc`. Netlify preview succeeded; Cloudflare preview failed/not deployed on that documentation commit.
-- Implementation has begun on `feat/ui-1-0-core-design-tokens`: 27 semantic CSS tokens now cover primary canvas/surfaces/text/borders/accent/focus/status colors and Graph Similarity/Antonym/Wordform/selected-node colors. The original Dark Navy values are preserved.
+- PR #80 merged as `18d8bc254df02a103d1f41e80b2eb1a4e1e823e7`; Lexigraph CI passed on exact head SHA `439bc46c7b590ab7a325b78575cfb8fe1a799b67`, and the Netlify deploy preview passed. It established 27 semantic tokens while preserving the original Dark Navy values.
+- Follow-up branch `feat/ui-1-0-shared-shell-tokens` extends the token layer with 8 exact-value aliases and migrates repeated shared-shell color uses. This work is pending CI and is not merged.
 - The token foundation is only the first incremental slice. Light Mode, complete hardcoded-color migration, Appearance editor, and persistence are not yet implemented. Build/test/accessibility/responsive visual checks are pending.
 
 
 ### Implementation preparation
-1. Inventory hardcoded color literals and existing CSS custom properties in `src/styles.css`, React components, and Graph SVG styling.
+1. Inventory hardcoded color literals and existing CSS custom properties in `src/styles.css`, React components, and Graph SVG styling; migrate repeated shared-shell roles incrementally while preserving exact rendered values.
 2. Define semantic tokens for page background, primary/secondary surfaces, elevated surfaces, primary/muted text, borders, accent, focus ring, and status colors.
 3. Define separate semantic tokens for Graph Similarity, Antonym, Wordform, and selected-node visualization. These must remain distinguishable regardless of the chosen general accent.
 4. Preserve the current dark navy appearance as the initial default while migrating components to tokens.
