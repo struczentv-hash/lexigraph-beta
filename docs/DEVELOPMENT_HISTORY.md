@@ -3,8 +3,8 @@
 **Project:** Lexigraph  
 **Document status:** Historical implementation record  
 **Last updated:** 12 December 2026  
-**Current main baseline:** `a8a0e8ec8ac1e1948ab6344e3fd917f7b3c6f963` (PR #64)  
-**Coverage:** Merged repository work from the initial application foundation (PR #1) through Phase 2.6.0 (PR #64).
+**Current main baseline:** `667dfaa59703b0ca81aff3364c283315bc8a29a2` (PR #68)  
+**Coverage:** Merged repository work from the initial application foundation (PR #1) through Phase 2.6.2 (PR #68).
 
 > This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
 
@@ -327,7 +327,25 @@
 - Published the proposed Phase 2.6.1–2.6.8 delivery sequence with dependencies and acceptance criteria.
 - Documentation-only: no application source code, Prisma schema/migration, production database, secret, or deployment configuration changed.
 
-**Phase 2.6.1 onward is planned work, not completed work as of this document's baseline.** The authoritative scope and acceptance criteria are in [13 — Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md).
+### 2.6.1 — Relationship authoring completeness (PR #67)
+- Added Same Word Connection navigation in the graph/workspace: selecting a sense exposes sibling senses in the same WordProfile, and selecting a sibling focuses that sense.
+- Added Directional Attribute authoring for exactly the approved dimensions: `INTENSITY`, `FORMALITY`, and `SPECIFICITY`.
+- Added create/edit/clear behavior and endpoint reversal. Reversal swaps endpoint IDs and inverts `A_LESS_THAN_B` / `A_GREATER_THAN_B`, while preserving `A_EQUAL_TO_B`.
+- Extended the backend update path to accept both endpoint IDs together, validate same-user ownership, and persist endpoint swaps.
+- Added UI/API regression tests for reversal, inversion, and ownership. No database schema or migration changes.
+
+### 2.6.2 — Wordform Engine verification (PR #68)
+- Added a pure deterministic verifier for Wordform assessments, independent of network services and Gemini.
+- Added structured per-level assessments for levels 0–4, with evidence basis/status, explanatory evidence, and optional differing-affix count. The approved precedence is Level 4 → 3 → 2 → 1 → 0.
+- Level 3 requires exactly one differing affix; Level 2 requires at least two. Only supported Levels 1–4 with non-empty evidence may persist; Level 0 and unsupported outcomes do not create a WordformBond.
+- Missing, conflicting, malformed, or uncertain higher-level evidence remains uncertain; a lower supported level cannot override higher-level uncertainty. `SUBSTRING_RESEMBLANCE` cannot support a WordformBond.
+- Restricts candidates to eligible single-token `WORD` profiles; phrases, idioms, and self-pairs are excluded.
+- AIProposal activation re-runs verification against the actual owned WordProfile records and persists only a `PERSIST` decision.
+- Updated analysis response contracts and prompts; bumped `ANALYSIS_SCHEMA_VERSION` from `1.0` to `1.1`. Added verifier, contract, and activation regression tests.
+- Updated [Wordform Engine Guide](03_WORDFORM_ENGINE.md). No database schema/migration changes and no Gemini or paid-provider execution.
+- **Important limitation:** the verifier checks internal consistency of the supplied assessment. It does not independently authenticate external dictionary sources or prove model-supplied etymological claims; `SUPPORTED` is an assessment status, not external proof.
+
+**Next planned increment:** Phase 2.6.3 — Similarity calibration evaluation. See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the updated status and acceptance criteria.
 
 ## 13. Production outcomes confirmed by the owner
 
