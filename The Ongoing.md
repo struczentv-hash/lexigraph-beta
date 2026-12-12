@@ -52,7 +52,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - WordProfile pronunciation stores AmE IPA only. SenseNode requires POS and Vietnamese meaning; English definition is optional.
 - CEFR band is an optional WordProfile attribute with values `A1`, `A2`, `B1`, `B2`, `C1`, `C2`; users assign it manually. AI assignment is deferred.
 - Domain records must enforce user ownership in backend services and database constraints, not only in the UI.
-- Preserve approved WordformBond, MeaningBond, Cluster, similarity calibration, conservative deduplication, ChangeHistory, and AI lifecycle semantics in the numbered guides. Directional Attributes are limited to `SPECIFICITY` only; the matching database constraint migration is proposed in the current consistency-fix PR.
+- Preserve approved WordformBond, MeaningBond, Cluster, similarity calibration, conservative deduplication, ChangeHistory, and AI lifecycle semantics in the numbered guides. Directional Attributes support `INTENSITY`, `FORMALITY`, and `SPECIFICITY`; `CONNOTATION` and `CONTEXTUAL_SCOPE` are not approved. The matching database constraint migration is proposed in the current consistency-fix PR.
 - AI proposes changes; backend validation enforces invariants; valid proposals auto-activate; invalid proposals are rejected.
 - AIJobs and AIProposals are separate concepts. Quota exhaustion or temporary provider unavailability must leave work pending for later retry.
 
@@ -109,7 +109,7 @@ Automated API/database ownership invariants remain required. With the vocabulary
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
 
-- **1.3.3 — 12 Dec 2026:** Corrected Directional Attribute scope to `SPECIFICITY` only; clarified migration-by-migration Neon status; synchronized the baseline after PR #59; and recorded outstanding implementation and acceptance work.
+- **1.3.3 — 12 Dec 2026:** Corrected Directional Attribute scope to `INTENSITY`, `FORMALITY`, and `SPECIFICITY`; clarified migration-by-migration Neon status; synchronized the baseline after PR #59; and recorded outstanding implementation and acceptance work.
 - **1.3.2 — 11 Dec 2026:** Recorded PR #58 merge; synchronized the roadmap and product status with CEFR assignment/filtering, noted that production migration application remains unverified, and corrected the next implementation sequence.
 - **1.3.1 — 11 Dec 2026:** Recorded PR #57 merge and Phase 2.5.2 graph workspace completion; documented approved CEFR band assignment and Standard/Custom graph-filter behavior.
 
