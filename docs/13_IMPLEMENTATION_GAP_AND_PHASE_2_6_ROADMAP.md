@@ -93,16 +93,7 @@ The sequence below is a proposed engineering decomposition of the already approv
 | **2.6.7 — ChangeHistory and graph synchronization** | Add user-facing history and ensure mutations remain visible and traceable. | History is scoped to owner (ADMIN cross-user access follows policy); entries identify action/entity/time and available proposal linkage; deletion history retention rules are preserved; graph refreshes consistently after mutations. | Existing ChangeHistory persistence and workspace APIs. |
 | **2.6.8 — Regression and integration closeout** | Cross-engine regression, end-to-end acceptance, docs and production-readiness closeout. | CI covers approved engine invariants and workflows; two USER accounts remain isolated; ADMIN permissions and session flows pass; production migrations are verified separately and only applied with explicit authorization; no paid service use. | Completion of relevant preceding phases. |
 
-### 7.5 Phase 2.6.4 — Antonym quality and review
 
-- Keep Antonym as a distinct MeaningBond type; never encode it as negative Similarity.
-- The only internal subtype values are `GRADABLE`, `COMPLEMENTARY`, and `CONVERSE`. Require exactly one valid subtype for every Antonym candidate before activation; reject missing/unknown values before creating any graph records.
-- The AI selects the subtype from the exact SenseNode pair. If no subtype is supportable, it must not guess or propose an Antonym relationship. Do not add a manual subtype selector.
-- Keep Antonym Strength exactly `0`; Similarity Strength remains an integer from 0 to 100; Confidence remains separate.
-- Keep the user-facing relationship label **Antonym** and filter control **Antonym Filter**. Internal subtype may be displayed only as secondary review/record metadata.
-- Preserve one active MeaningBond per unordered SenseNode pair, same-user ownership, self-link rejection, and all existing authorization boundaries.
-- Add tests for each subtype through contract parsing, API validation, and proposal activation; test missing/unknown subtype rejection and invalid type/Strength transitions.
-- No schema/migration or production database change is expected. No Gemini/provider call or paid service is permitted by this phase.
 
 ## 6. Non-negotiable constraints for Phase 2.6
 
@@ -196,3 +187,14 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 3. Phase 2.6.4 — Antonym quality and review — is in implementation on `feature/phase-2.6.4-antonym-quality-review`. The implementation strengthens the three internal subtype validations, activation invariants, and readable proposal/graph review without changing the approved relationship labels or exposing subtype as the UI label. Preserve Strength 0, pair uniqueness, ownership, and Antonym Filter behavior.
 4. Keep the Evaluator provider-free. Creating prediction runs is a separate activity and must respect the approved no-paid-provider boundary.
 5. Run frontend, backend, database, and relevant E2E CI checks on the exact PR head; inspect failures rather than patching blindly. Do not merge automatically. Production data, Neon migrations, provider settings, and deployments remain outside these code PRs unless separately authorized.
+
+### 7.5 Phase 2.6.4 — Antonym quality and review
+
+- Keep Antonym as a distinct MeaningBond type; never encode it as negative Similarity.
+- The only internal subtype values are `GRADABLE`, `COMPLEMENTARY`, and `CONVERSE`. Require exactly one valid subtype for every Antonym candidate before activation; reject missing/unknown values before creating any graph records.
+- The AI selects the subtype from the exact SenseNode pair. If no subtype is supportable, it must not guess or propose an Antonym relationship. Do not add a manual subtype selector.
+- Keep Antonym Strength exactly `0`; Similarity Strength remains an integer from 0 to 100; Confidence remains separate.
+- Keep the user-facing relationship label **Antonym** and filter control **Antonym Filter**. Internal subtype may be displayed only as secondary review/record metadata.
+- Preserve one active MeaningBond per unordered SenseNode pair, same-user ownership, self-link rejection, and all existing authorization boundaries.
+- Add tests for each subtype through contract parsing, API validation, and proposal activation; test missing/unknown subtype rejection and invalid type/Strength transitions.
+- No schema/migration or production database change is expected. No Gemini/provider call or paid service is permitted by this phase.
