@@ -74,6 +74,8 @@ describe("batch analysis contracts", () => {
     ]) expect(prompt).toContain(criterion);
     expect(prompt).toContain("do not average");
     expect(prompt).toContain("Shared calibration examples");
+    expect(prompt).toContain("SUBSTRING_RESEMBLANCE");
+    expect(prompt).toContain("Level 4=INFLECTIONAL_FORM");
     expect(prompt).toContain("bright");
     expect(prompt).toContain("Angry");
   });
@@ -155,11 +157,13 @@ describe("batch analysis contracts", () => {
     invalid.wordformRelationships.push({
       left: { kind: "INCOMING_PROFILE", itemKey: "batch-1" },
       right: { kind: "EXISTING_PROFILE", wordProfileId: "profile-1" },
-      level: 2,
+      assessments: [{
+        level: 1, basis: "SHARED_ROOT", status: "SUPPORTED", evidence: "A documented shared etymological root.",
+      }],
       confidence: 0.9,
-      evidence: "shared root",
     });
-    expect(() => parseBatchAnalysisResult(invalid, phraseInput)).toThrow("require WORD profiles");
+    const parsed = parseBatchAnalysisResult(invalid, phraseInput);
+    expect(parsed.wordformRelationships[0].verification).toMatchObject({ decision: "NO_BOND" });
   });
 
   it("rejects missing schema versions and malformed sense content", () => {
