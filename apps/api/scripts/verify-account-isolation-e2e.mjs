@@ -104,7 +104,7 @@ try {
   const tokenA = userA.accessToken;
   const tokenB = userB.accessToken;
 
-  await request("/auth/me");
+  await request("/auth/me", { expected: 401 });
   await request("/users", { token: tokenA, expected: 403 });
   await request("/users", {
     method: "POST", token: tokenA,
@@ -239,11 +239,9 @@ try {
   "ADMIN cannot inspect AIProposals across users.");
   await request(`/ai-proposals/${proposalA.id}`, { token: adminToken });
 
-  await request(`/users/${ids.admin ?? adminToken.id}/password`, {
+  await request(`/users/${ids.admin}/password`, {
     method: "PATCH", token: adminToken,
-    body: { newPassword: "cannot-reset-admin" }, expected: 404,
-  }).catch((error) => {
-    if (!String(error.message).includes("expected HTTP 404")) throw error;
+    body: { newPassword: "cannot-reset-admin" }, expected: 403,
   });
 
   await request(`/users/${ids.userB}/password`, {
