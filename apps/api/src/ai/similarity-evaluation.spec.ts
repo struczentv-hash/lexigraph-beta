@@ -108,6 +108,26 @@ describe("Similarity calibration evaluation", () => {
     expect(withConfidence.runs[0].errors).toEqual(withoutConfidence.runs[0].errors);
   });
 
+  it("reports invalid confidence separately without excluding a valid Strength prediction", () => {
+    const report = evaluateSimilarityRuns(examples, [{
+      runId: "run-a",
+      predictions: [
+        { exampleId: "ex-1", strength: 91, confidence: 1.2 },
+        { exampleId: "ex-2", strength: 0, confidence: 0.6 },
+        { exampleId: "ex-3", strength: 87 },
+      ],
+    }]);
+
+    expect(report.runs[0].validPredictionCount).toBe(3);
+    expect(report.runs[0].invalidConfidenceExampleIds).toEqual(["ex-1"]);
+    expect(report.runs[0].confidence).toEqual({
+      count: 1,
+      mean: 0.6,
+      minimum: 0.6,
+      maximum: 0.6,
+    });
+  });
+
   it("rejects invalid or duplicate reference data and duplicate run identifiers", () => {
     expect(() => evaluateSimilarityRuns([], [{ runId: "run", predictions: [] }])).toThrow("At least one calibration");
     expect(() => evaluateSimilarityRuns([examples[0], examples[0]], [{ runId: "run", predictions: [] }])).toThrow("Duplicate calibration example id");
