@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.4.3  
+**Vers:** 1.4.4  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `22bf8a860a91f927e3c6c87e597db26cbda6d808` (PR #73 merged)  
-**Current phase:** Phase 2.6.6 — Batch Import and Proposal Review UX (next)
+**Baseline:** `main` at `972f5330b34b39252cf1de883e09e872a0edb4b7` (PR #74 merged)  
+**Current phase:** Phase 2.6.6 — Batch Import and Proposal Review UX (in progress; documentation audit first)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -99,18 +99,18 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - **2.6.2 — Wordform Engine verification: COMPLETED (PR #68).** Dedicated verifier, Level 4→3→2→1→0 precedence, evidence/uncertainty handling, non-persistence of unsupported cases, activation-time re-verification, and analysis schema v1.1. The verifier checks internal consistency of supplied assessments; it does not independently authenticate external dictionary sources or prove etymological claims.
 - **2.6.3 — Similarity calibration evaluation — COMPLETED (PR #70):** deterministic offline evaluator, coverage/data-quality diagnostics, descriptive score-error metrics, repeat-run consistency, separate Confidence reporting, and canonical-dedup preservation regression coverage. No provider calls, thresholds, fixed weights, automatic tuning, schema changes, or production database changes.
 - **2.6.4 — Antonym quality and review — COMPLETED (PR #72):** validates all three internal subtype values through analysis parsing, API writes, and proposal activation; keeps Antonym label, Antonym Filter, and Strength 0; adds readable proposal/graph metadata.
-- **2.6.5 — AI Cluster Engine — IN PROGRESS:** add Cluster operation proposals and validate/activate CREATE, REPARENT, MOVE, MERGE, and SPLIT atomically while preserving ownership, hierarchy, canonical SenseNodes, Bonds, and ChangeHistory.
-- **2.6.5 — AI Cluster Engine:** AI candidate generation and safe cluster restructuring.
+- **2.6.5 — AI Cluster Engine — COMPLETED (PR #73):** batch analysis carries user-owned Cluster context; CREATE, REPARENT, MOVE, MERGE, and SPLIT are validated and revalidated before atomic activation, preserving ownership, hierarchy, canonical SenseNodes, Bonds, and ChangeHistory.
 - **2.6.6 — Batch Import and Proposal Review UX:** full batch/sense capacity and visual proposal diffs.
 - **2.6.7 — ChangeHistory and graph synchronization:** user-facing history and consistent graph refresh.
 - **2.6.8 — Regression and integration closeout:** cross-engine tests and acceptance evidence.
 
-See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work from PR #1 through PR #73. See [Development Roadmap](docs/14_DEVELOPMENT_ROADMAP.md) for the consolidated next steps, production acceptance track, and project boundaries.
+See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work from PR #1 through PR #74. See [Development Roadmap](docs/14_DEVELOPMENT_ROADMAP.md) for the consolidated next steps, production acceptance track, and project boundaries.
 
 ## 4. Next implementation order
-1. PR #70 completed Phase 2.6.3 and is recorded in the Development History and roadmap.
-2. Phase 2.6.4 is in implementation on `feature/phase-2.6.4-antonym-quality-review`. Scope: strengthen all-three-subtype validation and activation tests, make Antonym proposal review readable without changing the approved Antonym Filter label or exposing subtype as the relationship label, and show the AI's internal classification as secondary detail. Preserve Strength 0, pair uniqueness, ownership, and provider-free operation.
-3. The Evaluator is available as an offline CLI, but no benchmark has yet been run against all 60 Calibration Examples. Defer the real benchmark until a laptop is available; no model/provider call is required to test the evaluator with sample JSON.
+1. PR #74 is merged and publishes the consolidated roadmap; the current main baseline is `972f5330b34b39252cf1de883e09e872a0edb4b7`.
+2. Phase 2.6.5 AI Cluster Engine is completed in PR #73; no reimplementation is planned.
+3. Phase 2.6.6 begins with a documentation/code audit of Import & AI Review, then expands batch/sense entry, per-item validation feedback, job-state visibility, and readable proposal outcome summaries. No manual-approval gate is introduced; backend validation and automatic activation semantics remain authoritative.
+4. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
 4. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
 5. Treat production Neon migration verification/application and manual production acceptance as separate owner-authorized operations.
 
@@ -125,6 +125,7 @@ Automated CI passing does not establish production migration status or productio
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
 
+- **1.4.4 — 12 Dec 2026:** Recorded PR #74 as merged at `972f5330b34b39252cf1de883e09e872a0edb4b7`; corrected stale Phase 2.6.5/2.6.4 status text, synchronized the main baseline, and began the Phase 2.6.6 documentation-first audit.
 - **1.4.3 — 12 Dec 2026:** Recorded PR #73 as merged at `22bf8a860a91f927e3c6c87e597db26cbda6d808`; closed Phase 2.6.5, advanced the next increment to Phase 2.6.6, and added the consolidated Development Roadmap (`docs/14_DEVELOPMENT_ROADMAP.md`).
 - **1.4.2 — 12 Dec 2026:** Recorded PR #72 as merged; advanced the main baseline to `2ecda54d911ddba6c0fb63b74cf5089691deb06f`, closed Phase 2.6.4, and started Phase 2.6.5 AI Cluster Engine.
 - **1.4.1 — 12 Dec 2026:** Recorded PR #71 documentation closeout as merged; advanced baseline to `8bf246784842cb2dd582620ea49e6f50c1e30343` and started Phase 2.6.4 Antonym quality/review.
