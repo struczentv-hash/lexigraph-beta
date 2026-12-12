@@ -126,7 +126,7 @@ try {
     body: { headword: "isolation-alpha", lexicalType: "WORD", cefrBand: "B1" },
     expected: 201,
   })).data;
-  const profileB = (await request("/word-profiles", {
+  await request("/word-profiles", {\n    method: "POST", token: tokenA,\n    body: { userId: ids.userB, headword: "spoofed-owner", lexicalType: "WORD" },\n    expected: 400,\n  });\n  const profileB = (await request("/word-profiles", {
     method: "POST", token: tokenB,
     body: { headword: "isolation-beta", lexicalType: "WORD" },
     expected: 201,
@@ -149,14 +149,14 @@ try {
     adminProfiles.data.some((item) => item.id === profileB.id),
   "ADMIN cannot inspect both users' WordProfiles.");
 
-  const sensesA = [];
+  const sensesA = [];\n  const profilesA = [profileA];
   for (let index = 0; index < 4; index += 1) {
     const profile = index === 0 ? profileA : (await request("/word-profiles", {
       method: "POST", token: tokenA,
       body: { headword: `isolation-alpha-${index}`, lexicalType: "WORD" },
       expected: 201,
     })).data;
-    const sense = (await request("/sense-nodes", {
+    profilesA.push(profile);\n    const sense = (await request("/sense-nodes", {
       method: "POST", token: tokenA,
       body: { wordProfileId: profile.id, partOfSpeech: "NOUN", vietnameseMeaning: `nghĩa ${index}` },
       expected: 201,
@@ -184,7 +184,7 @@ try {
     expected: 403,
   });
 
-  const cluster = (await request("/clusters", {
+  const wordformBond = (await request("/wordform-bonds", {\n    method: "POST", token: tokenA,\n    body: { wordProfileAId: profilesA[0].id, wordProfileBId: profilesA[1].id, level: 2, evidence: "CI ownership check" },\n    expected: 201,\n  })).data;\n  await request(`/wordform-bonds/${wordformBond.id}`, { token: tokenB, expected: 403 });\n  await request(`/wordform-bonds/${wordformBond.id}`, { method: "PATCH", token: tokenB, body: { level: 3 }, expected: 403 });\n  await request(`/wordform-bonds/${wordformBond.id}`, { method: "DELETE", token: tokenB, expected: 403 });\n  await request("/wordform-bonds", {\n    method: "POST", token: tokenA,\n    body: { wordProfileAId: profileA.id, wordProfileBId: profileB.id, level: 2, evidence: "cross-owner" },\n    expected: 403,\n  });\n  const meaningBond = (await request("/meaning-bonds", {\n    method: "POST", token: tokenA,\n    body: { senseNodeAId: sensesA[0].id, senseNodeBId: sensesA[1].id, type: "SIMILARITY", strength: 65, antonymMode: null },\n    expected: 201,\n  })).data;\n  await request(`/meaning-bonds/${meaningBond.id}`, { token: tokenB, expected: 403 });\n  await request(`/meaning-bonds/${meaningBond.id}`, { method: "PATCH", token: tokenB, body: { strength: 70 }, expected: 403 });\n  await request(`/meaning-bonds/${meaningBond.id}`, { method: "DELETE", token: tokenB, expected: 403 });\n  const adminWordforms = await request("/wordform-bonds", { token: adminToken });\n  assert(adminWordforms.data.some((item) => item.id === wordformBond.id), "ADMIN cannot inspect WordformBonds.");\n  const adminMeanings = await request("/meaning-bonds", { token: adminToken });\n  assert(adminMeanings.data.some((item) => item.id === meaningBond.id), "ADMIN cannot inspect MeaningBonds.");\n\n  const cluster = (await request("/clusters", {
     method: "POST", token: tokenA,
     body: { name: "A private cluster", senseNodeIds: sensesA.map((sense) => sense.id) },
     expected: 201,
