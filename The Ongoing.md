@@ -21,7 +21,7 @@ This is the concise source of truth for verified project status, approved constr
 - PR #82 merged at `b2c9dbc31bd350059de6de98a0d9ed0797ec973d`; Lexigraph CI passed on exact head SHA `dbaec59bb28d93aacfa1e82e1f62db1eddc674ad`; added 11 form/feedback tokens.
 - PR #83 merged at `52209521af250c7cd2b8df2b471078607bbc0bb5`; Lexigraph CI passed on exact head SHA `5c0f1f1da13197455b23c964beff797049596e2b`, and Netlify Deploy Preview passed; added Graph/Vocabulary-specific semantic roles.
 - PR #84 merged at `87674da1ea89a4efc3d71214bc43c1a11ff47d4f`; Lexigraph CI passed on exact head SHA `63819b946d9f17c34b6fb2e1f62db1eddc674ad`, and Netlify Deploy Preview passed; added Import workspace semantic roles.
-- PR #85 is the current open slice: 48 semantic tokens for remaining shared/authentication/account/admin/Cluster styles, with exact existing color values preserved. Its CI and preview checks must be reviewed on the latest PR head before merge.
+- PR #85 is the current open slice: 51 semantic tokens for remaining shared/authentication/account/admin/Cluster styles, with exact existing color values preserved. Its CI and preview checks must be reviewed on the latest PR head before merge.
 
 ## 1. Current verified status
 
