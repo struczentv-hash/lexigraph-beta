@@ -1,15 +1,15 @@
 # The Ongoing
 
-**Updated at:** 12 December 2026  
-**Vers:** 1.5.18  
+**Updated at:** 13 December 2026  
+**Vers:** 1.5.19  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `3f23b75ac484389360b8994d4479c80a099e6592` (PR #96 merged; main-push Lexigraph CI run #1049 passed)  
-**Current phase:** UI Rework — UI-1.0 Theme Engine merged; manual QA is in progress (Light Mode save/reload verified by owner); responsive, accessibility, account-isolation and production-deployment checks remain open; background upload remains separately gated
+**Baseline:** `main` at `41718d8f534fd2d00621f010c56768d787edc3e9` (PR #97 merged; subsequent production Appearance migration and manual persistence checks confirmed by owner)  
+**Current phase:** UI Rework — Theme Engine and per-account Appearance persistence verified in production for Dark/Light, Save, Reload, and Logout → Login. UI-1.0 remains open for broader responsive, accessibility, contrast, visual QA, account-isolation, and Cloudflare production evidence; background upload remains separately gated.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
-### Latest UI-1.0 QA progress — Appearance sign-in persistence issue (12 December 2026)
-- Owner-reported regression: Appearance appears correct after Save, but returns to the default color after sign-out and sign-in. This sign-in persistence path is not verified and must not be marked complete.
+### Historical UI-1.0 QA record — Appearance sign-in persistence issue (12 December 2026; resolved 13 December 2026)
+- Historical finding: Appearance appeared correct after Save but returned to the default after sign-out/sign-in. This issue was resolved after the production migration was applied on 13 December 2026; the owner then confirmed that Appearance persisted after Logout → Login.
 - Source review found that `src/App.tsx` silently replaced any failed `GET /users/me/appearance` request with `DEFAULT_APPEARANCE`, masking the underlying API/load error. A targeted fix now surfaces a visible warning instead of silently hiding the failure. This warning does not itself prove that the database lost or retained the saved value.
 - Added a service round-trip regression test: a saved preference must be returned by the subsequent read for the same account. Live Render/Neon behavior still requires verification.
 
@@ -20,7 +20,7 @@ This is the concise source of truth for verified project status, approved constr
 - Runtime code updates the browser `theme-color` meta element for Dark/Light. Actual browser chrome behavior remains unverified.
 - PR #94 merged to `main` at `eaa74cbc53d4870437ad20d5722915d9668360bf`; main-push Lexigraph CI run #1032 completed successfully, including frontend/backend builds, Prisma migration checks against the CI database, and Phase 2.5.4 HTTP E2E.
 - Follow-up source audit found and corrected a custom HEX live-preview defect: valid six-digit values now invoke the preview callback immediately; invalid/incomplete values remain draft-only. Added pure-function regression coverage for valid normalization and invalid/incomplete rejection. This is source/test evidence only; rendered browser verification remains open.
-- **Next QA focus:** verify sign-out/sign-in persistence, account isolation, reset behavior, responsive layouts, keyboard/focus, composited contrast, and production deployment/migration state. Do not apply a Neon production migration without explicit approval.
+- Historical next-QA note (superseded): sign-out/sign-in persistence and production migration were then open. Current remaining QA: account isolation, reset behavior, responsive layouts, keyboard/focus, assistive technology, composited contrast, visual regression, and Cloudflare production deployment evidence.
 
 ### Latest verified UI-1.0 status — PR #92 (12 December 2026)
 - PR #92 merged to `main` at `f7287dd9b81d53d41bd9d5e94bf181519aee7398`.
@@ -51,6 +51,12 @@ This is the concise source of truth for verified project status, approved constr
 - PR #84 merged at `87674da1ea89a4efc3d71214bc43c1a11ff47d4f`; Lexigraph CI passed on exact head SHA `63819b946d9f17c34b6fb2e1f62db1eddc674ad`, and Netlify Deploy Preview passed; added Import workspace semantic roles.
 - PR #85 merged at `afd2379d13324ad6ab6e8aed61fc9ed810c36785` from head SHA `8938dd5105353fe7c65fb0d688231473801765c0`. Lexigraph CI passed on the exact PR head and again on the main push. Netlify Deploy Preview passed. Cloudflare's PR preview reported Failed / Not deployed on the PR head; a successful production Cloudflare deployment after merge has not yet been independently verified.
 
+### Latest production Appearance verification — 13 December 2026
+- Owner-provided Render build/deploy log for main commit `41718d8f534fd2d00621f010c56768d787edc3e9` shows `npm ci`, `npm run api:build`, and `npm run api:prisma:migrate:deploy` completed successfully.
+- Prisma found 12 migrations and successfully applied `20261212010000_user_appearance_preferences` to the Neon database identified in the Render log. The API then started successfully; Nest mapped both authenticated Appearance GET and PATCH routes, and Prisma reported PostgreSQL connection ready.
+- Owner manually confirmed Appearance now persists after Save, Reload, and Logout → Login. Owner also confirmed Light Mode works successfully. Record these as owner-confirmed production checks, not as independent cross-account security or complete accessibility/responsive acceptance.
+- Render Build Command is now `npm ci && npm run api:build && npm run api:prisma:migrate:deploy`; Start Command remains `npm run start --workspace @lexigraph/api`. Keep the migration command in the build pipeline so future pending migrations are applied before API startup. Never use `migrate reset` or `db push` for this workflow.
+
 ## 1. Current verified status
 
 ### Application and infrastructure
@@ -58,7 +64,7 @@ This is the concise source of truth for verified project status, approved constr
 - Production frontend is deployed as Cloudflare Workers Static Assets at [lexigraph-beta.struczentv.workers.dev](https://lexigraph-beta.struczentv.workers.dev/).
 - Backend is hosted on Render at `https://lexigraph-beta.onrender.com`; readiness endpoint: `/api/health/ready`.
 - Production frontend-to-API connection was confirmed by the owner after correcting the Render CORS allowlist.
-- Neon production: the owner confirmed the backup branch was created before migration deployment. Render build logs on 12 December 2026 confirmed all 11 repository migrations successfully applied, including migrations #7–#11. Do not rerun or reset the migration sequence.
+- Neon production: the owner confirmed the backup branch was created before migration deployment. Render build logs on 12 December 2026 confirmed the 12 migrations present at that deployment successfully applied, including migrations #7–#11. Do not rerun or reset the migration sequence.
 - No paid service, credit purchase, or upgrade is authorized.
 
 ### Authentication and account management — production acceptance
@@ -89,7 +95,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - Phase 2.6.4: Antonym quality and review (PR #72): strict GRADABLE / COMPLEMENTARY / CONVERSE validation, fixed Antonym Strength 0, and readable AI classification metadata in proposal and graph review.
 - Phase 2.6.5: AI Cluster Engine (PR #73): user-scoped Cluster context; validated CREATE, REPARENT, MOVE, MERGE and SPLIT operations; atomic AIProposal activation; ownership/hierarchy/membership revalidation; ChangeHistory linkage. CI passed on the exact final PR head. No schema/migration or provider activation.
 
-**Current product distinction:** Phase 2.5 implementation is complete and merged. Automated CI coverage from PR #63 is not equivalent to production acceptance. Production checks still outstanding include cross-account isolation through the deployed app, password/session lifecycle, refresh reuse detection, and last-ADMIN protections. Production Neon migrations #1–#11 were confirmed applied through the Render build migration log on 12 December 2026.
+**Current product distinction:** Phase 2.5 implementation is complete and merged. Automated CI coverage from PR #63 is not equivalent to production acceptance. Production checks still outstanding include cross-account isolation through the deployed app, password/session lifecycle, refresh reuse detection, and last-ADMIN protections. Production Neon migrations present at the 12 December/13 December deployment (12 migrations total) were confirmed applied through the Render build migration log.
 
 ## 2. Approved product and architecture constraints
 - Frontend: React/TypeScript/Vite; backend: NestJS/TypeScript; Prisma 7; PostgreSQL.
@@ -150,9 +156,9 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work. See [Development Roadmap](docs/14_DEVELOPMENT_ROADMAP.md) for engineering next steps and [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md) for the approved frontend redesign.
 
 ## 4. Next implementation order
-1. PR #95 is merged at `9878af645f162c01a1a03cddbe6563110a5548d9`; main-push Lexigraph CI run #1044 passed.
-2. UI-1.0 manual QA is underway. Owner confirmed Light Mode survives Save + page reload; source review confirms authenticated owner-scoped Appearance endpoints and corresponding service tests.
-3. **Next: continue UI-1.0 manual QA** — verify custom HEX live preview in a rendered browser, then sign-out/sign-in persistence, USER/ADMIN account isolation, reset, keyboard/focus, assistive technology, composited contrast, responsive viewport evidence, and Cloudflare/Render/Neon production verification. Do not close UI-1.0 until evidence is recorded.
+1. PR #97 is merged at `41718d8f534fd2d00621f010c56768d787edc3e9`; the owner-provided Render log confirms the Appearance migration was applied and the API started successfully.
+2. Owner-confirmed production manual QA: Dark/Light appearance works; Save, Reload, and Logout → Login all preserve the selected Appearance.
+3. **Next: continue UI-1.0 manual QA** — verify USER/ADMIN account isolation, reset/inherit behavior, keyboard/focus, assistive technology, full composited contrast, responsive viewport evidence, visual regression, and Cloudflare production deployment. Do not close UI-1.0 until the remaining evidence is recorded.
 4. Background image customization remains a separate gated workstream (UI-1.0A–UI-1.0C). No provider has been selected. Do not enable R2 or accept potential overage costs without explicit approval.
 5. Phase 2.6.7 (ChangeHistory/graph synchronization) and 2.6.8 (regression/integration closeout) remain separately tracked engineering work.
 6. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
