@@ -63,6 +63,10 @@ The backend domain APIs, shared calibration collection, AIJobs queue, Gemini pro
 
 See [The Ongoing](The%20Ongoing.md) for the live implementation roadmap and [Production Progress & Handover](docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md) for production acceptance evidence and outstanding checks.
 
+## Gemini provider configuration
+
+The backend Gemini adapter defaults to `gemini-3.5-flash-lite`. `GEMINI_MODEL` can override the model server-side. The provider remains disabled unless `GEMINI_ENABLED=true`, a server-side `GEMINI_API_KEY` is present, and `GEMINI_FREE_TIER_ONLY=true`. These application flags do not verify Google project eligibility, quotas, or billing status. Keep Gemini disabled until free-tier access and billing safety are independently confirmed; never add a paid fallback or place the API key in frontend configuration.
+
 ## Frontend and API configuration
 
 Production frontend API requests default to the Render API origin and use the `/api` path. Local Vite development uses the `/api` proxy. If `VITE_API_BASE_URL` is explicitly set, it takes precedence and should contain the API origin only (for example, `https://lexigraph-beta.onrender.com`), without a trailing `/api`.
