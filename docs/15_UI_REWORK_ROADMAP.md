@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Date:** 12 December 2026  
-**Status:** APPROVED ROADMAP; UI-1.0 implementation preparation  
-**Baseline:** `main` at `ff02851d0424b3aa430767816b51004a84735490` (PR #77 merged)
+**Status:** APPROVED ROADMAP; UI-1.0 source audit and implementation preparation  
+**Baseline:** `main` at `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59` (PR #78 merged)
 
 ## 1. Purpose and scope
 
