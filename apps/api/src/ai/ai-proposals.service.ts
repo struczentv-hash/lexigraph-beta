@@ -24,6 +24,21 @@ type Tx = Prisma.TransactionClient;
 export class AIProposalsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async list(actor: AuthenticatedUser) {
+    return this.prisma.aIProposal.findMany({
+      where: actor.role === "ADMIN" ? {} : { userId: actor.id },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    });
+  }
+
+  async get(actor: AuthenticatedUser, id: string) {
+    const proposal = await this.prisma.aIProposal.findFirst({
+      where: actor.role === "ADMIN" ? { id } : { id, userId: actor.id },
+    });
+    if (!proposal) throw new (await import("@nestjs/common")).NotFoundException("AIProposal not found.");
+    return proposal;
+  }
+
   /**
    * Persists one complete analysis batch as one proposal. The authenticated job owner
    * is supplied by the trusted worker; ownership is never accepted from model output.
