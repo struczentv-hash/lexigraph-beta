@@ -157,7 +157,7 @@ try {
   "ADMIN cannot inspect both users' WordProfiles.");
 
   const sensesA = [];
-  const profilesA = [profileA];
+  const profilesA = [];
   for (let index = 0; index < 4; index += 1) {
     const profile = index === 0 ? profileA : (await request("/word-profiles", {
       method: "POST", token: tokenA,
@@ -311,7 +311,7 @@ try {
   child.kill("SIGTERM");
   await delay(300);
   if (ids.admin || ids.userA || ids.userB) {
-    await prisma.user.deleteMany({ where: { id: { in: [ids.admin, ids.userA, ids.userB].filter(Boolean) } } });
+    await prisma.user.deleteMany({ where: { id: { in: [ids.userA, ids.userB].filter(Boolean) } } });
   }
   await prisma.$disconnect();
 }
