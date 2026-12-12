@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Date:** 12 December 2026  
-**Status:** APPROVED ROADMAP; UI-1.0 semantic-token foundation merged; shared-shell token migration in progress  
-**Baseline:** `main` at `18d8bc254df02a103d1f41e80b2eb1a4e1e823e7` (PR #80 merged)
+**Status:** APPROVED ROADMAP; UI-1.0 semantic-token foundation merged; shared-shell and form-feedback token migration in progress  
+**Baseline:** `main` includes PR #81 merge commit `6bd02ca73034ac3fda0d806623cab1850deb270e`
 
 ## 1. Purpose and scope
 
@@ -123,7 +123,7 @@ The core design-system/theme work and the approved background-image upload works
 
 ### Source audit and implementation status — 12 December 2026
 The following findings were verified against `main` at PR #78 merge commit `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`:
-- At the PR #80 baseline, `src/styles.css` contained 120 HEX color literals and 38 `rgb()/rgba()` calls. PR #80 added 27 semantic tokens; the follow-up shell-token slice adds 8 more aliases for repeated text/accent/input roles. Remaining literal colors still need context-aware migration before Light Mode can be considered complete.
+- At the PR #80 baseline, `src/styles.css` contained 120 HEX color literals and 38 `rgb()/rgba()` calls. PR #80 added 27 semantic tokens; PR #81 added 8 shared-shell aliases; the current form/feedback slice adds 11 more tokens for field, input, validation, action, focus, accent-outline, and muted-card roles. Remaining literal colors still need context-aware migration before Light Mode can be considered complete.
 - `src/App.tsx` imports and renders `PrototypeWorkspace`, exposes a `prototype` page and navigation item, and has no Appearance/theme editor or theme preference state.
 - `apps/api/prisma/schema.prisma` has no appearance preference field/relation on `User`; the inspected app shell has no preference API route. Server persistence therefore needs API/schema design, not just a frontend toggle.
 - Workspace components are separate files (`GraphWorkspace.tsx`, `VocabularyWorkspace.tsx`, `ImportWorkspace.tsx`) and use the shared global stylesheet. Graph relationship colors must be inventoried and preserved as semantic categories during migration.
@@ -131,7 +131,8 @@ The following findings were verified against `main` at PR #78 merge commit `11b7
 - PR #80 corrected the document title to `Lexigraph · English Vocabulary Map`. The HTML `theme-color` meta value remains fixed to the initial Dark Navy color; update it alongside runtime theme switching, not before.
 - PR #79 documentation synchronization merged as `6ba76de7fbba587af0a8753cddec9903dd3685f5`; Lexigraph CI passed on exact head SHA `0a5de7fb16f2213edef845be1300b7ed8a6378dc`. Netlify preview succeeded; Cloudflare preview failed/not deployed on that documentation commit.
 - PR #80 merged as `18d8bc254df02a103d1f41e80b2eb1a4e1e823e7`; Lexigraph CI passed on exact head SHA `439bc46c7b590ab7a325b78575cfb8fe1a799b67`, and the Netlify deploy preview passed. It established 27 semantic tokens while preserving the original Dark Navy values.
-- Follow-up branch `feat/ui-1-0-shared-shell-tokens` extends the token layer with 8 exact-value aliases and migrates repeated shared-shell color uses. This work is pending CI and is not merged.
+- PR #81 merged as `6bd02ca73034ac3fda0d806623cab1850deb270e`; Lexigraph CI passed on exact head SHA `4d0d4e137b747a7a00bef9813f5c318f6565544c`, and Netlify Deploy Preview passed.
+- Follow-up branch `feat/ui-1-0-form-feedback-tokens` adds 11 exact-value semantic tokens for form/feedback roles and migrates matching CSS literals. This work is pending CI and is not merged.
 - The token foundation is only the first incremental slice. Light Mode, complete hardcoded-color migration, Appearance editor, and persistence are not yet implemented. Build/test/accessibility/responsive visual checks are pending.
 
 
