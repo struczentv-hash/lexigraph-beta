@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.5.13  
+**Vers:** 1.5.14  
 **Documented by:** The Grand Prophet  
 **Baseline:** `main` at `f7287dd9b81d53d41bd9d5e94bf181519aee7398` (PR #92 merged; main-push Lexigraph CI run #1012 passed)  
 **Current phase:** UI Rework — UI-1.0 core Theme Engine merged; responsive, rendered, accessibility and deployment QA remains open; background upload is separately gated on a no-surprise-cost storage decision
@@ -137,8 +137,8 @@ See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION
 
 ## 4. Next implementation order
 1. PR #92 is merged. Current verified `main` baseline is `f7287dd9b81d53d41bd9d5e94bf181519aee7398`; exact main-push Lexigraph CI run #1012 passed.
-2. **Next: PR #93 documentation synchronization** records the PR #92 implementation, preserves PR #85 source audits as historical snapshots, and corrects stale execution guidance.
-3. **Then: UI-1.0 QA** — execute `docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md`, record actual browser-rendered evidence at the documented viewport sizes, verify USER/ADMIN views, keyboard/focus behavior, assistive technology, contrast (including composited surfaces), and Cloudflare production deployment. Do not close UI-1.0 until evidence is recorded.
+2. PR #93 documentation synchronization now brings the roadmap and QA checklist into alignment with PR #92; its CI has passed and it is awaiting owner merge.
+3. **Next: UI-1.0 QA** — execute `docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md`, record actual browser-rendered evidence at the documented viewport sizes, verify USER/ADMIN views, keyboard/focus behavior, assistive technology, contrast (including composited surfaces), and Cloudflare production deployment. Do not close UI-1.0 until evidence is recorded.
 4. Background image customization remains a separate gated workstream (UI-1.0A–UI-1.0C). No provider has been selected. Do not enable R2 or accept potential overage costs without explicit approval.
 5. Phase 2.6.7 (ChangeHistory/graph synchronization) and 2.6.8 (regression/integration closeout) remain separately tracked engineering work.
 6. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
@@ -170,6 +170,7 @@ Automated CI passing does not establish production migration status, rendered UI
 
 ## 6. Changed history
 
+- **1.5.14 — 12 Dec 2026:** Updated the UI-1.0 QA checklist to test the merged Appearance/Theme Engine, corrected stale Light Mode sequencing instructions, and aligned the roadmap status and next-step order. PR #93 CI passed; awaiting owner merge.
 - **1.5.13 — 12 Dec 2026:** Recorded PR #92 merge at `f7287dd9b81d53d41bd9d5e94bf181519aee7398`, the merged per-account Theme Engine, and successful main-push Lexigraph CI run #1012. Clarified that CI used its test database and does not confirm the new migration on Neon production. Updated the next order to documentation sync, rendered UI QA, and the separately gated background-storage workstream.
 
 - **2.6.4 implementation — 12 Dec 2026:** Merged PR #72: strict Antonym subtype validation, fixed Strength 0, proposal review metadata, and graph classification detail.
