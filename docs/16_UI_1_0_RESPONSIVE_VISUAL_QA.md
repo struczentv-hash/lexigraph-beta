@@ -1,7 +1,7 @@
 # UI-1.0 Responsive & Visual QA Checklist
 
 **Status:** In progress; one owner-reported browser check passed (Light Mode Save + page Reload). Remaining manual checks are open.  
-**Baseline:** PR #93 merge commit `a742b9b7f58a660f785edf7fe86714410a1d8fe9`; Theme Engine implementation is in PR #92. Production migration/deployment still require independent verification.  
+**Baseline:** PR #95 merge commit `9878af645f162c01a1a03cddbe6563110a5548d9`; main-push Lexigraph CI run #1044 passed. Theme Engine implementation is in PR #92. Production migration/deployment still require independent verification.  
 **Scope:** UI-1.0 Design System & Theme Foundation closeout gate.  
 **Rule:** A source-code breakpoint or successful build is not evidence that a rendered layout passes.
 
@@ -35,6 +35,13 @@ Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and
 - [ ] Missing or malformed preference data falls back safely to the default theme.
 - [ ] API/network failures are visible and do not falsely report that preferences were saved.
 - [ ] Verify the browser tab theme-color follows the active theme if dynamic synchronization has been implemented; otherwise record it as a remaining issue.
+
+### Latest implementation update — PR #95
+
+- PR #95 merged at `9878af645f162c01a1a03cddbe6563110a5548d9`; PR-head CI run #1043 and main-push CI run #1044 completed successfully.
+- Valid custom six-digit HEX input now triggers the preview callback immediately. Invalid/incomplete input remains draft-only. Pure-function regression tests cover both behaviors.
+- Netlify Deploy Preview and Cloudflare Worker preview reported successful deployment for the PR head. These are preview deployments, not proof that the merged main commit is deployed to production.
+- The checklist item for rendered custom HEX behavior remains open until manually verified in the browser.
 
 ## 3. Source-level verification (not a substitute for manual/browser QA)
 
