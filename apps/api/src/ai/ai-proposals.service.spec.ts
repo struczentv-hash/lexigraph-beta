@@ -137,7 +137,7 @@ describe("AIProposalsService", () => {
       userId: "user-1", name: "Emotional states", description: null, parentClusterId: null,
     } });
     expect(tx.clusterMembership.create).toHaveBeenCalledTimes(4);
-    expect(tx.changeHistory.create).toHaveBeenCalledTimes(9);
+    expect(tx.changeHistory.create).toHaveBeenCalledTimes(10);
   });
   it.each(["GRADABLE", "COMPLEMENTARY", "CONVERSE"] as const)(
     "activates an Antonym with internal classification %s and fixed Strength zero",
