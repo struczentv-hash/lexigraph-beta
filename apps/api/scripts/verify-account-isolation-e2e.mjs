@@ -288,7 +288,7 @@ try {
   await request("/auth/me", { token: resetLogin.accessToken, expected: 200 });
 
   await request("/auth/me", { token: tokenA, expected: 200 });
-  await request("/auth/me", {
+  await request("/auth/me/password", {
     method: "PATCH", token: tokenA,
     body: { currentPassword: "user-a-password", newPassword: "user-a-changed-password" },
     expected: 200,
