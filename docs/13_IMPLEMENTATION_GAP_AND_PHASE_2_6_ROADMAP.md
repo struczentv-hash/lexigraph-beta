@@ -1,8 +1,8 @@
 # 13 — Implementation Gap Audit & Phase 2.6 Roadmap
 
-**Status:** Phase 2.6.1–2.6.2 implementation scope prepared; code work not yet merged  
-**Audit baseline:** `main` at merge commit `6358cb03e1584b55f0ef3fc77c8901614b986bf4` (PR #65)  
-**Prepared:** 12 December 2026  
+**Status:** Phases 2.6.1–2.6.2 merged; Phase 2.6.3 is next  
+**Audit baseline:** `main` at merge commit `667dfaa59703b0ca81aff3364c283315bc8a29a2` (PR #68)  
+**Updated:** 12 December 2026  
 **Scope:** Compare approved Guides with the current repository implementation and define the next implementation sequence.
 
 > This is a source-inspection audit and planning document, not a claim that every workflow has been runtime-tested. Automated CI evidence, owner-confirmed production behavior, and source-level observations are kept distinct. Where the previous inspection did not establish a complete implementation, the status is deliberately conservative.
@@ -31,9 +31,9 @@ The following are already merged and must not be scheduled for reimplementation:
 | Shared 60-example calibration data | IMPLEMENTED & CI-TESTED | PR #41 and related calibration API/tests. |
 | AIJobs queue, lease fencing, retries, and worker lifecycle | IMPLEMENTED & CI-TESTED | PRs #42–#43 and #54–#55; provider execution remains gated. |
 | Analysis contracts, Gemini adapter, AIProposal lifecycle | IMPLEMENTED & CI-TESTED | PRs #50–#55. Gemini remains disabled; no paid provider or fallback is authorized. |
-| Directional Attribute data constraints | IMPLEMENTED & CI-TESTED | PR #60 restricts dimensions to INTENSITY, FORMALITY, and SPECIFICITY. This does not establish a complete UI authoring workflow. |
+| Directional Attribute data constraints and graph authoring | IMPLEMENTED & CI-TESTED | PR #60 restricts dimensions to INTENSITY, FORMALITY, and SPECIFICITY; PR #67 adds create/edit/clear/reverse UI, endpoint inversion, ownership enforcement, and regression tests. |
 | Import/review APIs and initial UI integration | IMPLEMENTED — PARTIALLY TESTED | PR #62 supports import/job/proposal APIs and a user-facing import/review surface. The UI currently does not expose the full batch/sense capacity of the API or a complete visual proposal-diff workflow. |
-| Account-isolation automated E2E | IMPLEMENTED & CI-TESTED | PR #63, exact head `c3b8f40cf1de344a28260b40fb526fc991f86cd9`; CI passed for push and pull_request. Production acceptance is not implied. |
+| Same Word Connection navigation | IMPLEMENTED & CI-TESTED | PR #67 derives sibling navigation from the shared WordProfile; no semantic Bond or new relationship table is introduced. |\n| Account-isolation automated E2E | IMPLEMENTED & CI-TESTED | PR #63, exact head `c3b8f40cf1de344a28260b40fb526fc991f86cd9`; CI passed for push and pull_request. Production acceptance is not implied. |\n| Wordform Engine verification | IMPLEMENTED & CI-TESTED | PR #68 adds deterministic Level 4→3→2→1→0 verification, evidence/uncertainty handling, substring-resemblance rejection, and activation-time re-verification. It does not independently authenticate external sources or establish unresolved etymological policy. |
 
 ## 3. Remaining implementation gaps
 
@@ -43,15 +43,15 @@ These findings summarize the inspected Guide and source surfaces. They are start
 
 | Requirement | Status | Gap |
 |---|---|---|
-| Same Word Connection | PARTIALLY IMPLEMENTED | The concept is described in the core model, but the inspected graph representation did not establish a distinct persisted/displayed connection with its own complete user workflow. Confirm the canonical data semantics before implementation. |
-| Directional Attributes | PARTIALLY IMPLEMENTED | Backend/schema constraints and approved dimensions exist. A complete graph UI for creating, editing, reversing, and displaying the direction labels was not established. |
+| Same Word Connection | IMPLEMENTED & CI-TESTED | PR #67 adds navigation between sibling senses within the same WordProfile. It remains derived navigation, not a persisted semantic Bond. |
+| Directional Attributes | IMPLEMENTED & CI-TESTED | PR #67 adds create/edit/clear/reverse controls and endpoint inversion; backend validates ownership and endpoint updates. |
 | Antonym subtype | PARTIALLY IMPLEMENTED | Antonym filtering and the internal subtype contract exist. A complete user-facing authoring/review path and subtype-focused regression coverage were not established. |
 
 ### 3.2 Linguistic engines
 
 | Engine | Status | Gap |
 |---|---|---|
-| Wordform Engine | PARTIALLY IMPLEMENTED | The Guide defines Level 4→3→2→1→0 precedence and evidence requirements; analysis contracts can represent levels and evidence. A dedicated, tested verification path for precedence, etymological evidence quality, irregular inflection, and unresolved edge cases was not established. |
+| Wordform Engine | IMPLEMENTED — PARTIALLY TESTED | PR #68 adds a deterministic verifier and regression suite for precedence, evidence, uncertainty, eligible lexical types, and activation-time validation. It validates consistency of supplied assessments, not external source authenticity or unresolved etymological policy. |
 | Similarity / Meaning Engine | PARTIALLY IMPLEMENTED | The seven criteria, independent confidence, 0–100 strength, and shared calibration examples are represented. A repeatable benchmark/evaluation suite for calibration quality, consistency, and conservative deduplication was not established. |
 | Antonym Engine | PARTIALLY IMPLEMENTED | The GRADABLE / COMPLEMENTARY / CONVERSE subtype contract exists. Dedicated subtype evaluation and a complete graph authoring/review workflow remain to be verified or implemented. |
 | AI Cluster Engine | PARTIALLY IMPLEMENTED | Manual Cluster CRUD, membership, hierarchy, ownership, and constraints exist. AI candidate generation and AI-managed create/merge/split/reparent/move operations were not established in the current analysis result/worker flow. |
@@ -84,8 +84,8 @@ The sequence below is a proposed engineering decomposition of the already approv
 | Phase | Scope | Main acceptance criteria | Dependencies |
 |---|---|---|---|
 | **2.6.0 — Documentation baseline** | Synchronize project status, record implementation gaps, and publish this roadmap. | Docs accurately record PR #63 and Phase 2.5 completion; gaps have explicit status; no source code or production data changed. | PR #63 merged. |
-| **2.6.1 — Relationship authoring completeness** | Same Word Connection navigation/representation and Directional Attribute graph controls using the existing MeaningBond JSON field and APIs. | Same Word Connection remains derived from senses sharing one WordProfile (no new semantic Bond/table/strength/confidence); selecting a sense opens its WordProfile and highlights it; selecting another sense navigates to that sense. Directional Attributes can be created, edited, reversed, and cleared for the supported dimensions and relations; endpoint inversion swaps LESS/GREATER and preserves EQUAL; backend ownership and existing pair constraints remain enforced; UI/API tests cover authorization and round trips. No database migration unless inspection proves it is necessary. | Existing SenseNode/WordProfile and MeaningBond APIs; preserve the approved core model and Bond semantics. |
-| **2.6.2 — Wordform Engine verification** | Add a dedicated, deterministic verification layer and regression suite around the approved Wordform levels, precedence, eligible lexical types, and evidence/uncertainty handling. | Apply Level 4→3→2→1→0 precedence when multiple supported classifications are evidenced; Level 0 is analysis-only and never persists; only levels 1–4 persist; only single-word WORD profiles qualify; substring resemblance alone is insufficient; missing or conflicting evidence remains uncertain and creates no Bond; confidence remains distinct from level; regression fixtures cover inflection, derivation, shared-root, unrelated lookalikes, and unresolved edge cases. Tests must not pretend to resolve open linguistic policy. | Existing WordformBond API and analysis contracts; 2.6.1 UI is not a technical dependency. |
+| **2.6.1 — Relationship authoring completeness (COMPLETED, PR #67)** | Same Word Connection sibling navigation and Directional Attribute graph controls. | Same Word Connection remains derived from senses sharing one WordProfile; no semantic Bond/table. Directional Attributes support create/edit/clear/reverse with correct inversion, ownership enforcement, and regression coverage. No schema/migration change. | Existing SenseNode/WordProfile and MeaningBond APIs. |
+| **2.6.2 — Wordform Engine verification (COMPLETED, PR #68)** | Deterministic verifier, evidence/uncertainty handling, and activation-time re-verification. | Enforces Level 4→3→2→1→0 precedence; only supported levels 1–4 with evidence persist; uncertain higher-level evidence blocks lower-level fallback; substring resemblance cannot support a Bond; only eligible single-word WORD pairs qualify; AIProposal activation re-verifies against owned WordProfiles. The verifier does not authenticate external sources or resolve open etymological policy. No schema/migration change. | Existing WordformBond API and analysis contracts. |
 | **2.6.3 — Similarity calibration evaluation** | Build a repeatable benchmark around the shared 60 examples and approved seven criteria. | Evaluation reports score deviation/consistency without introducing fixed weights; confidence remains separate from Strength; conservative dedup preserves canonical IDs, Bonds, and memberships; no automatic tuning against user data. | Existing contracts and calibration dataset. |
 | **2.6.4 — Antonym quality and review** | Complete subtype validation and user-facing Antonym authoring/review. | Gradable, Complementary, and Converse remain internal subtype values; Strength remains 0; Antonym Filter label/behavior remains unchanged; pair uniqueness and ownership are tested. | Relationship authoring foundation from 2.6.1. |
 | **2.6.5 — AI Cluster Engine** | Generate and validate Cluster proposals and supported AI-managed operations. | Creation requires at least four suitable Sense Nodes; hierarchy remains acyclic and same-user; merge/split/move/reparent preserves canonical nodes, Bonds, and history; invalid proposals are rejected. | Existing AIProposal lifecycle and Cluster invariants. |
@@ -119,14 +119,14 @@ Still requiring owner-confirmed production checks:
 
 Readiness `ok` confirms database connectivity, not that every repository migration has been applied.
 
-## 8. Phase 2.6.0 completion checklist
+## 8. Phase 2.6 completion checklist
 
 - [x] Record PR #63 merge and CI status.
 - [x] Correct stale Phase 2.5.3 / 2.5.4 status in project documentation.
 - [x] Separate automated CI evidence from production acceptance.
 - [x] Record source-inspection gaps and unresolved linguistic decisions.
 - [x] Publish Phase 2.6 sequence, dependencies, and acceptance criteria.
-- [x] Keep this phase documentation-only; no code, migration, or production changes.
+- [x] Keep Phase 2.6.0 documentation-only; no code, migration, or production changes.\n- [x] Merge Phase 2.6.1 relationship-authoring implementation (PR #67).\n- [x] Merge Phase 2.6.2 Wordform verifier implementation (PR #68).
 
 
 ## 7. Detailed implementation contract — Phases 2.6.1 and 2.6.2
@@ -166,8 +166,8 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 **Implementation boundary:** This phase verifies the approved engine contract; it does not establish new etymological policy or claim that free-form text alone proves a source authoritative.
 
 ### 7.3 Delivery sequence and status
-1. Merge this documentation/scope update before code implementation.
-2. Implement Phase 2.6.1 in its own code PR.
-3. Implement Phase 2.6.2 in a separate code PR after reviewing the 2.6.1 result; it may proceed independently if no shared files or dependencies are introduced.
+1. Phases 2.6.1 and 2.6.2 are merged in PRs #67 and #68; their implementation boundaries and limitations are recorded above.
+2. Phase 2.6.3 — Similarity calibration evaluation — is next. Inspect the seven approved M1 criteria, shared 60-example calibration dataset, current analysis contracts, and existing Meaning Engine implementation before changing code.
+3. Build a repeatable, deterministic evaluation harness without introducing fixed weights/formulas, changing Strength/Confidence semantics, or automatically tuning against user data.
 4. Run frontend, backend, database, and relevant E2E CI checks on the exact PR head; inspect failures rather than patching blindly.
 5. Do not merge automatically. Production data, Neon migrations, provider settings, and deployments remain outside these code PRs unless separately authorized.
