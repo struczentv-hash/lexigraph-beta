@@ -1,7 +1,7 @@
 # UI-1.0 Responsive & Visual QA Checklist
 
-**Status:** In progress; one owner-reported browser check passed (Light Mode Save + page Reload). Remaining manual checks are open.  
-**Baseline:** PR #95 merge commit `9878af645f162c01a1a03cddbe6563110a5548d9`; main-push Lexigraph CI run #1044 passed. Theme Engine implementation is in PR #92. Production migration/deployment still require independent verification.  
+**Status:** In progress; owner-confirmed production checks passed for Dark/Light, Save, Reload, and Logout → Login after the Appearance migration. Remaining manual checks are open.  
+**Baseline:** PR #97 merge commit `41718d8f534fd2d00621f010c56768d787edc3e9`. Theme Engine implementation is in PR #92. Owner-provided Render logs confirm the Appearance migration was applied and the API started successfully; Cloudflare production deployment verification remains open.  
 **Scope:** UI-1.0 Design System & Theme Foundation closeout gate.  
 **Rule:** A source-code breakpoint or successful build is not evidence that a rendered layout passes.
 
@@ -29,9 +29,8 @@ Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and
 - [ ] Valid custom HEX values are accepted; malformed values are rejected without breaking the current theme.
 - [ ] While typing a valid custom HEX value, the live theme preview updates immediately; incomplete/invalid values must not apply to the active preview.
 - [ ] Live Preview and Reset behave correctly; resetting returns to the approved Dark Navy default.
-- [x] Save succeeds and the selected mode/accent survive a page reload. Owner manually confirmed Light Mode → Save → Reload → Light Mode remained active (12 December 2026).
-- [ ] Saved preferences survive sign-out and subsequent sign-in to the same account.
-  - Owner reported that the selected color returns to the default after sign-out/sign-in even though it appears correct immediately after Save. Treat this as a failed manual check. The sign-in loader previously swallowed every Appearance GET error and substituted the default; a fix now surfaces a warning. Re-test after that fix merges, then inspect the authenticated GET response if the saved color is still missing.
+- [x] Save succeeds and selected mode/accent survive a page reload. Owner confirmed Dark/Light Appearance persistence after Save + Reload (13 December 2026).
+- [x] Saved preferences survive sign-out and subsequent sign-in to the same account. Owner confirmed Logout → Login retains the selected Appearance after the production migration was applied (13 December 2026).
 - [ ] USER and ADMIN preferences are isolated; changing one account's theme does not affect another account.
 - [ ] Missing or malformed preference data falls back safely to the default theme.
 - [ ] API/network failures are visible and do not falsely report that preferences were saved.
@@ -123,8 +122,8 @@ For each workspace and viewport:
 
 ## 8. Deployment and persistence verification
 
-- [ ] Confirm the appearance migration is present in Neon production before interpreting API persistence failures as frontend defects. Do not apply a production migration as part of this QA checklist without explicit owner approval.
-- [ ] Confirm Render is running the backend version that includes the Appearance endpoints.
+- [x] Confirm the Appearance migration is present in Neon production. Owner-provided Render logs show `20261212010000_user_appearance_preferences` applied successfully (13 December 2026).
+- [x] Confirm Render is running the backend version that includes the Appearance endpoints. Render logs show both GET/PATCH routes mapped and NestJS startup successful.
 - [ ] Verify authenticated GET/PATCH /api/users/me/appearance requests use the current user's session and cannot read or modify another account's preferences.
 
 ### Cloudflare deployment verification
@@ -147,3 +146,9 @@ UI-1.0 is not complete until:
 5. Cloudflare production deployment is verified.
 
 Light Mode and per-account Appearance preferences were implemented in PR #92; these checks verify their rendered behavior and persistence. UI-1.0 remains open until all applicable gates above pass and evidence is recorded. Dynamic browser `theme-color` synchronization must be verified or recorded as a remaining issue.
+
+
+### Production persistence evidence — 13 December 2026
+- Owner-provided Render log for main commit `41718d8f534fd2d00621f010c56768d787edc3e9` confirms `prisma migrate deploy` applied `20261212010000_user_appearance_preferences`; all 12 migrations then present were applied successfully.
+- NestJS started successfully, mapped Appearance GET/PATCH routes, and Prisma reported the PostgreSQL connection ready.
+- Owner manually confirmed Dark/Light Appearance works and persists across Save, Reload, and Logout → Login. Mark only those checks complete; this does not establish cross-account isolation or full viewport/accessibility acceptance.

@@ -1,9 +1,9 @@
 # Lexigraph — UI Rework Roadmap
 
 **Version:** 1.0  
-**Date:** 12 December 2026  
-**Status:** APPROVED ROADMAP; UI-1.0 core Theme Engine and per-account Appearance preferences are implemented and merged in PR #92; rendered, accessibility, responsive, and production-deployment QA remains open. Background image customization is a separate gated workstream.  
-**Baseline:** `main` includes PR #92 merge commit `f7287dd9b81d53d41bd9d5e94bf181519aee7398`
+**Date:** 13 December 2026  
+**Status:** APPROVED ROADMAP; UI-1.0 core Theme Engine is merged (PR #92), and production Appearance migration/persistence is owner-verified on 13 December 2026 for Dark/Light, Save, Reload, and Logout → Login. Remaining UI-1.0 rendered, accessibility, responsive, contrast, account-isolation, and production-frontend QA remains open. Background image customization is a separate gated workstream.  
+**Baseline:** `main` at PR #97 merge commit `41718d8f534fd2d00621f010c56768d787edc3e9`
 
 ## 1. Purpose and scope
 
@@ -287,3 +287,10 @@ This preliminary audit predates PR #92. Its source-level findings remain useful 
 - The initial contrast indicator reports accent-to-canvas contrast against the 3:1 non-text UI indicator reference. It is not a complete WCAG audit: text-on-accent, focus, translucent compositing, all token pairs, and rendered component states still require measured verification.
 - Light mode defines semantic overrides for shared shell, Vocabulary, Graph, Import, authentication, account/admin, and Cluster roles. Graph relationship colors remain distinct.
 - Background upload/storage is not included. UI-1.0A–UI-1.0C remain gated until storage cost, limits, authorization, and deletion behavior are documented without authorizing paid spend.
+
+
+### Production Appearance persistence update — 13 December 2026
+- Render Build Command now runs `npm ci && npm run api:build && npm run api:prisma:migrate:deploy`; Start Command remains `npm run start --workspace @lexigraph/api`.
+- Render logs confirm successful application of `20261212010000_user_appearance_preferences` to the Neon database and successful NestJS startup with Appearance GET/PATCH routes mapped.
+- Owner confirmed Dark Mode and Light Mode work, and selected Appearance persists after Save, page Reload, and Logout → Login.
+- This closes the production migration/persistence issue. It does not close the remaining UI-1.0 responsive viewport, assistive-technology, full contrast/compositing, visual regression, account-isolation, or Cloudflare production-deployment gates.

@@ -1,7 +1,7 @@
 # Production Progress & Handover
 
 **Project:** Lexigraph  
-**Last updated:** 12 December 2026  
+**Last updated:** 13 December 2026  
 **Environment:** Cloudflare Workers Static Assets + Render API + Neon PostgreSQL  
 **Purpose:** Record production outcomes confirmed by the owner, distinguish completed acceptance checks from outstanding checks, and identify safe next actions.
 
@@ -13,13 +13,14 @@
 |---|---|---|
 | Frontend hosting | DEPLOYED | Owner confirmed the production Worker is live at `https://lexigraph-beta.struczentv.workers.dev/`. |
 | Backend hosting | DEPLOYED | Render API is `https://lexigraph-beta.onrender.com`; readiness endpoint is `/api/health/ready`. |
-| Database | CONNECTED — MIGRATION STATUS PARTIAL | Owner-reported: initial six migrations applied. Migrations #7–#11 are not confirmed; readiness `ok` proves connectivity, not schema completeness. |
+| Database | CONNECTED — 12 MIGRATIONS APPLIED | Render build/deploy log confirms Prisma found and successfully applied all 12 migrations present at deployment, including `20261212010000_user_appearance_preferences`. API startup and PostgreSQL connection also succeeded. |
 | Frontend-to-API connection | VERIFIED BY OWNER | Owner confirmed successful connection after correcting Render CORS. |
 | First ADMIN bootstrap | VERIFIED BY OWNER | ADMIN account creation succeeded after PR #47 deployment. |
 | ADMIN login | VERIFIED BY OWNER | Login succeeded after PR #48 deployment. |
 | ADMIN creates USER | VERIFIED BY OWNER | USER account creation succeeded. |
 | USER login | VERIFIED BY OWNER | Newly created USER account login succeeded. |
 | USER denied ADMIN privileges | VERIFIED BY OWNER | Owner explicitly confirmed USER cannot access ADMIN privileges. |
+| Appearance persistence | VERIFIED BY OWNER | Dark/Light Appearance saves successfully and survives page reload and Logout → Login after the production Appearance migration was applied. |
 | Account isolation / role authorization E2E | CI PASS — PR #63 | Automated E2E script verifies cross-user access/mutation boundaries, role restrictions, password/session operations, logout, and graph/AI ownership. This is CI evidence, not production UI acceptance. |
 | Vocabulary workspace | IMPLEMENTED | PR #56 delivered persistent WordProfile/SenseNode CRUD and SenseExample creation/display for authenticated ADMIN and USER accounts. |
 | Graph visualization and Bond/Cluster controls | IMPLEMENTED IN PR #57 | Persisted graph explorer, Antonym Filter, relationship management, and Cluster controls are merged. |
@@ -58,7 +59,7 @@ PR #47 and #48 were followed by successful owner-reported ADMIN creation and log
 - Render `CORS_ALLOWED_ORIGINS` must include the exact Worker origin `https://lexigraph-beta.struczentv.workers.dev`. Append it while preserving existing trusted origins; never replace the list blindly and never use wildcard CORS.
 - Database URLs, JWT secrets, and Gemini credentials remain backend-only.
 
-The owner confirmed the frontend could reach the API after the Render CORS correction. The exact current dashboard environment-variable values were not independently inspected. Neon migration status beyond the initial six owner-reported migrations remains unverified; do not infer it from CI.
+The owner confirmed the frontend could reach the API after the Render CORS correction. The exact current dashboard environment-variable values were not independently inspected. Render build/deploy logs now provide production evidence for all 12 migrations then present, including Appearance; do not infer future migration status from this historical log.
 
 ## 4. Authentication acceptance record
 
@@ -106,10 +107,10 @@ Vocabulary CRUD is available through PR #56, graph/relationship UI through PR #5
 
 ## 6. Next safe actions
 
-1. Verify production Neon migration history read-only. The owner previously reported the initial six migrations applied; later migrations remain unconfirmed. Apply only missing migrations after SQL review and explicit authorization.
-2. Complete owner-confirmed production acceptance with two separate USER accounts, including session/password and last-ADMIN protections.
-3. Proceed with Phase 2.6 implementation according to [13 — Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md).
-4. Keep Gemini disabled unless free-tier-only safety is independently confirmed.
+1. Complete production acceptance with two separate USER accounts, including cross-account data isolation, session/password lifecycle, and last-ADMIN protections.
+2. Continue the UI-1.0 responsive, accessibility, composited-contrast, visual-regression, and Cloudflare production-deployment checks.
+3. Run the offline 60-example Similarity benchmark when a laptop is available; it does not require provider activation.
+4. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed.
 
 ## 7. Operational safety rules
 
