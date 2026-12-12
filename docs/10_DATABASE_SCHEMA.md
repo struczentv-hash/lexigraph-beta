@@ -2,7 +2,7 @@
 
 **Status:** Product-level database decisions APPROVED  
 **Last updated:** 12 December 2026  
-**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents the 12 approved domain models plus the authentication `AuthSession` and `RefreshTokenUse` models, for 14 models total, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. The owner previously reported that the initial six migrations were applied to Neon. Application of migrations #7–#11 has not been confirmed. Migration #11 is proposed in the current consistency-fix PR. CI migration success uses an ephemeral PostgreSQL database and is not evidence of production application. Runtime readiness work adds a non-blocking API startup retry policy, keeps liveness independent of PostgreSQL, and exposes `/api/health/ready` for database-aware readiness; see the deployment rules in `docs/09_TECHNICAL_ARCHITECTURE.md`.
+**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents the 12 approved domain models plus the authentication `AuthSession` and `RefreshTokenUse` models, for 14 models total, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. The owner previously reported that the initial six migrations were applied to Neon. Application of migrations #7–#11 has not been confirmed. Migration #11 (`20261212000000_restrict_directional_dimensions`) was merged in PR #60. CI migration success uses an ephemeral PostgreSQL database and is not evidence of production application. Runtime readiness work adds a non-blocking API startup retry policy, keeps liveness independent of PostgreSQL, and exposes `/api/health/ready` for database-aware readiness; see the deployment rules in `docs/09_TECHNICAL_ARCHITECTURE.md`.
 
 This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
 
@@ -299,7 +299,7 @@ The unordered-pair rules must be enforced safely in the database/application so 
 
 The current codebase includes authenticated Domain APIs, shared CalibrationExamples (60 records), the AIJobs queue, Gemini adapter/contracts, AIProposal lifecycle and worker integration, the persistent vocabulary/graph workspace, and manual CEFR assignment/filtering. The import/review UI and full end-to-end multi-user acceptance remain outstanding. Database-level ownership and integrity guards do not replace application authorization.
 
-All ten checked-in migrations are merged into `main` and the complete migration chain is exercised by CI against an ephemeral PostgreSQL database. That CI result does not establish whether a migration was applied to production Neon.
+All eleven checked-in migrations are merged into `main` and the complete migration chain is exercised by CI against an ephemeral PostgreSQL database. That CI result does not establish whether a migration was applied to production Neon.
 
 | Migration | Main | Ephemeral CI | Neon production |
 |---|---|---|---|
@@ -313,7 +313,7 @@ All ten checked-in migrations are merged into `main` and the complete migration 
 | `20261211010000_ai_jobs_queue_leases` | Merged | Verified | Not confirmed |
 | `20261211020000_ai_proposal_job_link` | Merged | Verified | Not confirmed |
 | `20261211030000_word_profile_cefr_band` | Merged | Verified | Not confirmed |
-| `20261212000000_restrict_directional_dimensions` | Proposed in this PR | Pending CI | Not applied |
+| `20261212000000_restrict_directional_dimensions` | Merged (PR #60) | Verified | Not confirmed |
 
 Do not infer production status from a merge, CI run, successful build, or ephemeral migration test. Before any production migration operation, inspect the actual Neon migration state using the approved production connection, review the SQL, and obtain explicit authorization. Never reset production or manually mark a migration applied to bypass an error.
 
