@@ -1,15 +1,15 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.5.1  
+**Vers:** 1.5.2  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `18d8bc254df02a103d1f41e80b2eb1a4e1e823e7` (PR #80 merged; semantic-token foundation)  
-**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic-token foundation merged; shared-shell and form-feedback token migration in progress)
+**Baseline:** `main` at `b2c9dbc31bd350059de6de98a0d9ed0797ec973d` (PR #82 merged; form/feedback semantic tokens)  
+**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic foundation, shared-shell, and form/feedback tokens merged; Graph/Vocabulary token migration in progress)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
 ### UI-1.0 source audit and implementation (12 December 2026)
-- `src/styles.css`: at the PR #80 baseline, 29,943 characters with 120 HEX color literals and 38 `rgb()/rgba()` calls. The semantic theme layer now contains 46 root-level color tokens (27 from PR #80, 8 from PR #81, and 11 in the current form/feedback slice); remaining literal colors still require role-by-role migration.
+- `src/styles.css`: at the PR #80 baseline, 29,943 characters with 120 HEX color literals and 38 `rgb()/rgba()` calls. The semantic theme layer contains 90 root-level color tokens after the Graph/Vocabulary migration (27 from PR #80, 8 from PR #81, 11 from PR #82, plus Graph/Vocabulary roles). The current stylesheet contains 108 HEX literals and 38 `rgb()/rgba()` calls, including token definitions; remaining literals still require role-by-role migration.
 - `src/App.tsx`: `PrototypeWorkspace` is still imported, routed, and rendered; Appearance/theme state and preference persistence are absent from the app shell.
 - `apps/api/prisma/schema.prisma`: `User` has no theme/appearance preference field or relation. Existing account API routes do not expose appearance preferences.
 - `src/GraphWorkspace.tsx`, `src/VocabularyWorkspace.tsx`, and `src/ImportWorkspace.tsx` are separate workspace components; their current styling is coupled to the global stylesheet. Graph relationship colors need a dedicated semantic audit during token migration.
@@ -162,3 +162,8 @@ Automated CI passing does not establish production migration status or productio
 - **1.5.1 — 12 Dec 2026:** Verified PR #81 merge and exact-head CI success; began form/feedback semantic tokenization with 11 exact-value tokens while preserving rendered colors.
 - **1.4.8 — 12 Dec 2026:** Synchronized the live baseline to PR #78 merge commit `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`; corrected the current phase and recorded the source audit findings before UI-1.0 implementation.
 - **1.4.7 — 12 Dec 2026:** Expanded the UI Rework roadmap with the owner's approved Background Image Scope C: application-wide, per-workspace (Vocabulary, Graph, Import), and individual panel/card backgrounds. Added UI-1.0A–UI-1.0C upload/storage, editor/preview, persistence, authorization, inheritance, and security requirements. No storage provider, quota, paid service, or system-wide ADMIN override was approved.
+
+### UI-1.0 implementation update — 12 December 2026
+- PR #82 merged at `b2c9dbc31bd350059de6de98a0d9ed0797ec973d`; Lexigraph CI passed on exact PR head SHA `dbaec59bb28d93aacfa1e82e1f62db1eddc674ad`.
+- Prepared PR #83 to migrate Graph/Vocabulary-specific CSS colors to semantic tokens. Graph Similarity, Antonym, Wordform, and selected-node relationship colors remain separate and unchanged.
+- PR #83 does not introduce Light Mode, theme controls, persistence, API/schema/migration changes, background storage, AI/provider changes, or production deployment.
