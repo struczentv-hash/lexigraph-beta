@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.5.3  
+**Vers:** 1.5.4  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `52209521af250c7cd2b8df2b471078607bbc0bb5` (PR #83 merged; Graph/Vocabulary semantic tokens)  
-**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic foundation, shared-shell, form/feedback, and Graph/Vocabulary tokens merged; Import workspace token migration in progress)
+**Baseline:** `main` at `52209521af250c7cd2b8df2b471078607bbc0bb5` (PR #83 merged; PR #84 Import tokenization is under review)  
+**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic foundation, shared-shell, form/feedback, and Graph/Vocabulary tokens merged; Import tokenization and remaining global-role audit in progress)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -170,7 +170,17 @@ Automated CI passing does not establish production migration status or productio
 - PR #84 migrates Import batch/review surfaces to dedicated semantic tokens while preserving current values; CI and preview checks are pending.
 - These slices do not introduce Light Mode, theme controls, persistence, API/schema/migration changes, background storage, AI/provider changes, or production deployment.
 
-### User Guide — proposal discussion
-- The owner plans to add an in-app guide. Keep end-user instructions separate from developer documentation and repository change history.
-- Proposed design: a Help/Guide entry accessible to both USER and ADMIN, with role-aware sections and searchable/structured topics; guide content should explain existing shipped behavior only and be updated alongside UI changes.
-- Detailed scope and presentation are pending product discussion; no Guide UI or content has been implemented yet.
+### User Guide — technical direction recorded (12 December 2026)
+- The owner will write and maintain the end-user Guide; the Guide should teach users through clear, step-by-step instructions. The assistant must not take over authorship of the actual user-facing guide articles.
+- Keep three concerns separate: **Guide Content** (owner-authored source), **Guide Renderer** (turns the source into consistent step-by-step UI), and **Guide UI** (navigation, search, progress, and responsive reading experience).
+- Content should be version-controlled in the repository and kept separate from developer documentation and the development history. Markdown files are a candidate source format, but the authoring format/editor has not yet been selected.
+- A step may eventually support a title, instruction text, optional image, and optional Tip/Warning/Example callout. The exact schema and component syntax remain undecided.
+- The Guide must describe shipped behavior only and be updated alongside relevant product/UI changes. USER and ADMIN access, including any role-specific sections, remains to be specified in the detailed scope.
+- Search, table of contents, Previous/Next navigation, progress indication, contextual help, and article-versus-wizard presentation are candidates for the Guide UI; none is approved as a final interaction design yet.
+- No Guide UI, renderer, article content, authoring editor, database/API work, or new dependency has been implemented or authorized.
+
+
+### UI-1.0 next implementation focus
+- After the Import tokenization PR is merged, continue the semantic-color audit across remaining shared/auth/navigation/admin/cluster/global styles. Migrate only after identifying each color's semantic role; preserve current Dark Navy values and graph relationship distinctions.
+- Re-count remaining non-token color literals after each slice. Do not treat token declarations themselves as migration targets.
+- Complete the token-coverage audit before implementing Light Mode, the Appearance editor, or account-level theme persistence.
