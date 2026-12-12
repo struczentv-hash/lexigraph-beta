@@ -121,9 +121,7 @@ describe("AIProposalsService", () => {
   });
 });
 
-import { ForbiddenException, NotFoundException } from "@nestjs/common";
-import { describe, expect, it, vi } from "vitest";
-import { AIProposalsService } from "./ai-proposals.service.js";
+
 
 const userA = { id: "user-a", username: "A", role: "USER" as const, sessionId: "s-a" };
 const userB = { id: "user-b", username: "B", role: "USER" as const, sessionId: "s-b" };
