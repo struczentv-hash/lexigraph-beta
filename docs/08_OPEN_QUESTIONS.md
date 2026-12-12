@@ -20,7 +20,7 @@ The approved database integrity rules below have been implemented and verified i
 - Cluster hierarchy cycle prevention and recursive deletion behavior.
 - ChangeHistory retention behavior covered by database integration tests.
 
-Implementation status snapshot, synchronized with `main` at merge commit `25f3feb536c42bb2da3eb896c12201fce7a4630c` (PR #63 merged):
+Implementation status snapshot, synchronized with `main` at merge commit `6358cb03e1584b55f0ef3fc77c8901614b986bf4` (PR #65 merged):
 
 1. Authentication, account management, role authorization, and user-scoped domain APIs are implemented. PR #63 adds automated E2E coverage for account isolation and role restrictions; this does not establish production UI acceptance.
 2. Shared CalibrationExamples (60 approved examples), AIJobs queue, Gemini adapter/contracts, AIProposal lifecycle, and worker integration are implemented. Production Gemini remains disabled until free-tier-only and billing safety are independently confirmed.
