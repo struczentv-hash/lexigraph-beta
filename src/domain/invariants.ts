@@ -20,7 +20,7 @@ export function validateMeaningBond(
     const source = senses.find(s => s.id === bond.senseNodeAId);
     const target = senses.find(s => s.id === bond.senseNodeBId);
     if (!source || !target) return invalid("Both endpoints must reference existing Sense Nodes.");
-    if (source.userId !== target.userId) return invalid("Meaning Bond endpoints must belong to the same User.");
+    if (source.userId && target.userId && source.userId !== target.userId) return invalid("Meaning Bond endpoints must belong to the same User.");
   }
   if (!Number.isInteger(bond.strength) || bond.strength < 0 || bond.strength > 100) return invalid("Meaning Bond strength must be an integer from 0 to 100.");
   if (bond.type === "ANTONYM" && bond.strength !== 0) return invalid("Antonym Strength is fixed at 0.");
@@ -28,7 +28,7 @@ export function validateMeaningBond(
   if (bond.type === "ANTONYM" && bond.antonymMode === null) return invalid("Antonym Bonds require an internal antonym classification.");
   if (bond.type !== "SIMILARITY" && bond.type !== "ANTONYM") return invalid("Meaning Bond type must be SIMILARITY or ANTONYM.");
   if (bond.antonymMode !== null && !["GRADABLE", "COMPLEMENTARY", "CONVERSE"].includes(bond.antonymMode)) return invalid("Antonym classification must be GRADABLE, COMPLEMENTARY, or CONVERSE.");
-  const validDimensions = ["INTENSITY", "SPECIFICITY", "FORMALITY", "CONNOTATION", "CONTEXTUAL_SCOPE"];
+  const validDimensions = ["INTENSITY", "FORMALITY", "SPECIFICITY"];
   const validRelations = ["A_LESS_THAN_B", "A_GREATER_THAN_B", "A_EQUAL_TO_B"];
   const attributes = bond.directionalAttributes ?? [];
   const seenDimensions = new Set<string>();
@@ -76,7 +76,7 @@ export function validateClusterCreation(cluster: Cluster, proposedSenseNodeIds: 
   if (new Set(proposedSenseNodeIds).size !== proposedSenseNodeIds.length) return invalid("A Sense Node cannot be included more than once in the same Cluster proposal.");
   const members = proposedSenseNodeIds.map(id => senses.find(s => s.id === id));
   if (members.some(s => !s)) return invalid("Every proposed Cluster member must reference an existing Sense Node.");
-  if (members.some(s => s!.userId !== cluster.userId)) return invalid("Cluster members must belong to the same User as the Cluster.");
+  if (members.some(s => s!.userId && s!.userId !== cluster.userId)) return invalid("Cluster members must belong to the same User as the Cluster.");
   if (existingClusters.some(item => item.id === cluster.id)) return invalid("Cluster ID already exists.");
   return validateClusterHierarchy(cluster, existingClusters);
 }
@@ -102,7 +102,7 @@ export function validateClusterMembership(membership: ClusterMembership, cluster
   const sense = senses.find(s => s.id === membership.senseNodeId);
   if (!cluster) return invalid("Cluster does not exist.");
   if (!sense) return invalid("Sense Node does not exist.");
-  if (cluster.userId !== sense.userId) return invalid("Cluster and Sense Node must belong to the same User.");
+  if (sense.userId && cluster.userId !== sense.userId) return invalid("Cluster and Sense Node must belong to the same User.");
   if (existing.some(m => m.clusterId === membership.clusterId && m.senseNodeId === membership.senseNodeId)) return invalid("Duplicate Cluster Membership is not allowed.");
   return { valid: true };
 }

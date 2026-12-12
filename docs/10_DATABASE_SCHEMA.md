@@ -1,8 +1,8 @@
 # 10 — Database Schema
 
 **Status:** Product-level database decisions APPROVED  
-**Last updated:** 11 December 2026  
-**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents the 12 approved domain models plus the authentication `AuthSession` and `RefreshTokenUse` models, for 14 models total, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. Production Neon migrations were applied by the owner and a subsequent Prisma status check reported `Database schema is up to date!` (user-reported; not independently inspected by the assistant). Production database state is not exercised by CI. Runtime readiness work adds a non-blocking API startup retry policy, keeps liveness independent of PostgreSQL, and exposes `/api/health/ready` for database-aware readiness; see the deployment rules in `docs/09_TECHNICAL_ARCHITECTURE.md`.
+**Last updated:** 12 December 2026  
+**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents the 12 approved domain models plus the authentication `AuthSession` and `RefreshTokenUse` models, for 14 models total, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. The owner previously reported that the initial six migrations were applied to Neon. Application of migrations #7–#11 has not been confirmed. Migration #11 is proposed in the current consistency-fix PR. CI migration success uses an ephemeral PostgreSQL database and is not evidence of production application. Runtime readiness work adds a non-blocking API startup retry policy, keeps liveness independent of PostgreSQL, and exposes `/api/health/ready` for database-aware readiness; see the deployment rules in `docs/09_TECHNICAL_ARCHITECTURE.md`.
 
 This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
 
@@ -70,7 +70,7 @@ Account rules:
 | `lexicalType` | `WORD`, `PHRASE`, or `IDIOM` |
 | `pronunciation` | AmE IPA only; no BrE field |
 | `cefrBand` | Nullable enum: `A1`, `A2`, `B1`, `B2`, `C1`, or `C2`; user-assigned; AI assignment deferred |
-| `createdAt | Creation timestamp |
+| `createdAt` | Creation timestamp |
 | `updatedAt` | Update timestamp |
 
 Unique constraint: `(userId, headword, lexicalType)`. CEFR band is optional and does not participate in this uniqueness key.
@@ -143,7 +143,7 @@ Approved constraints:
 - Antonym Strength is fixed at 0.
 - `antonymMode` is nullable at the column level. It is **required** (`GRADABLE`, `COMPLEMENTARY`, or `CONVERSE`) when `type=ANTONYM`, and must be `NULL` when `type=SIMILARITY`. The UI control is labelled **Antonym Filter**; the database property remains `antonymMode`.
 - `senseNodeAId` and `senseNodeBId` are neutral endpoints; the pair is unordered for uniqueness. PostgreSQL triggers reject a MeaningBond whose SenseNodes resolve to different User owners.
-- `directionalAttributes` is a nullable JSON array of objects: each object has `dimension` (`INTENSITY`, `SPECIFICITY`, `FORMALITY`, `CONNOTATION`, `CONTEXTUAL_SCOPE`) and `relation` (`A_LESS_THAN_B`, `A_GREATER_THAN_B`, `A_EQUAL_TO_B`). Reverse endpoint ordering requires inverting the relation. Each dimension may appear at most once per MeaningBond; duplicate dimensions are rejected even if their relations are identical, and contradictory duplicate entries are invalid.
+- `directionalAttributes` is a nullable JSON array of objects: each object has `dimension` (`INTENSITY`, `FORMALITY`, or `SPECIFICITY`) and `relation` (`A_LESS_THAN_B`, `A_GREATER_THAN_B`, `A_EQUAL_TO_B`). Reverse endpoint ordering requires inverting the relation. Each dimension may appear at most once per MeaningBond; duplicate dimensions are rejected even if their relations are identical, and contradictory duplicate entries are invalid.
 - Similarity Strength is not Confidence; no `confidence` field is part of MeaningBonds.
 
 **Approved field names:** `senseNodeAId`, `senseNodeBId`, `type`, `strength`, `antonymMode`, `directionalAttributes`, `createdAt`, `updatedAt` (plus `id`).
@@ -211,7 +211,8 @@ AIJobs stores queued AI work and is separate from AIProposals. Each job belongs 
 | `startedAt` | Nullable time the current processing attempt began |
 | `completedAt` | Nullable completion time |
 | `lastError` | Nullable details of the most recent failure |
-| `leaseToken` | Nullable UUID fencing token for the current processing lease; replaced on reclaim and cleared on release |\n| `idempotencyKey` | Per-user key used to prevent duplicate job creation/processing |
+| `leaseToken` | Nullable UUID fencing token for the current processing lease; replaced on reclaim and cleared on release |
+| `idempotencyKey` | Per-user key used to prevent duplicate job creation/processing |
 | `createdAt` | Creation timestamp |
 | `updatedAt` | Update timestamp |
 
@@ -294,16 +295,34 @@ ChangeHistory must be retained when a referenced entity is deleted. Deleting the
 
 The unordered-pair rules must be enforced safely in the database/application so concurrent requests cannot create reversed duplicates.
 
-## 6. Remaining implementation checks
+## 6. Implementation status and production migration inventory
 
-These are engineering tasks, not unresolved product decisions. Database-level unordered-pair uniqueness, same-user relationship guards, immutable ownership, ChangeHistory retention behavior, Cluster cycle prevention, and recursive deletion have been implemented and verified in PRs #15 and #16.
+The current codebase includes authenticated Domain APIs, shared CalibrationExamples (60 records), the AIJobs queue, Gemini adapter/contracts, AIProposal lifecycle and worker integration, the persistent vocabulary/graph workspace, and manual CEFR assignment/filtering. The import/review UI and full end-to-end multi-user acceptance remain outstanding. Database-level ownership and integrity guards do not replace application authorization.
 
-1. Complete application-service authorization and same-user validation for every future CRUD/workflow path. Database triggers provide a final integrity boundary for the relationships covered by migrations; they do not replace application authorization.
-2. Future production schema migrations require a verified target, reviewed migration SQL, and explicit authorization. The initial six migrations have already been applied according to the owner's terminal output; do not rerun them as a fresh initialization.
-3. Implement application workflows for the approved domain model, including AIJobs and shared CalibrationExamples; seed the 60 global calibration examples through the global-data migration.
-4. Continue auditing domain scaffold types/invariants against approved rules as application workflows are implemented, with tests for uncovered behavior.
+All ten checked-in migrations are merged into `main` and the complete migration chain is exercised by CI against an ephemeral PostgreSQL database. That CI result does not establish whether a migration was applied to production Neon.
 
-The complete SenseNodes field list is already approved in [01 — Core Data Model](01_CORE_DATA_MODEL.md); it is not an open implementation check. The concrete CalibrationExamples and AIJobs model fields are defined above. Production migration deployment and application-level persistence/processing remain separate follow-up work.
+| Migration | Main | Ephemeral CI | Neon production |
+|---|---|---|---|
+| `20261210000000_initial` | Merged | Verified | Owner-reported applied |
+| `20261210010000_ownership_integrity` | Merged | Verified | Owner-reported applied |
+| `20261210020000_auth_sessions` | Merged | Verified | Owner-reported applied |
+| `20261210030000_refresh_token_reuse_detection` | Merged | Verified | Owner-reported applied |
+| `20261210040000_single_admin_invariant` | Merged | Verified | Owner-reported applied |
+| `20261210050000_preserve_single_admin` | Merged | Verified | Owner-reported applied |
+| `20261211000000_global_calibration_examples` | Merged | Verified | Not confirmed |
+| `20261211010000_ai_jobs_queue_leases` | Merged | Verified | Not confirmed |
+| `20261211020000_ai_proposal_job_link` | Merged | Verified | Not confirmed |
+| `20261211030000_word_profile_cefr_band` | Merged | Verified | Not confirmed |
+| `20261212000000_restrict_directional_dimensions` | Proposed in this PR | Pending CI | Not applied |
+
+Do not infer production status from a merge, CI run, successful build, or ephemeral migration test. Before any production migration operation, inspect the actual Neon migration state using the approved production connection, review the SQL, and obtain explicit authorization. Never reset production or manually mark a migration applied to bypass an error.
+
+Routine remaining work:
+1. Complete end-to-end multi-user ownership and role acceptance.
+2. Complete import/review UI integration with AIJobs and AIProposals; keep Gemini disabled until free-tier-only and billing safety are independently confirmed.
+3. Complete remaining production session/password acceptance checks.
+
+The complete SenseNode fields and concrete CalibrationExamples/AIJobs schema are defined above and in [01 — Core Data Model](01_CORE_DATA_MODEL.md).
 
 
 ### 2.13 AuthSessions

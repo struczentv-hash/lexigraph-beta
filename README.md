@@ -1,7 +1,9 @@
 # LEXIGRAPH — Project Guide
 
-**Version:** 1.4  
-**Date:** 11 December 2026
+**Project Guide version:** 1.4  
+**Date:** 12 December 2026
+
+The Project Guide version tracks this guide's documentation revision; `The Ongoing.md` uses a separate version for the live status and change history.
 
 Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical items, individual senses, semantic relationships, and semantic clusters. Each regular user owns an isolated personal dataset.
 

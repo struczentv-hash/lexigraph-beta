@@ -19,12 +19,7 @@ Connects two Sense Nodes whose meanings are antonymous.
 
 Meaning Bonds may have directional subattributes. Direction must be explicit.
 
-Examples include:
-- more specific / less specific (`SPECIFICITY`);
-- stronger / weaker (`INTENSITY`);
-- more formal / less formal (`FORMALITY`).
-
-The approved directional dimensions are `INTENSITY`, `SPECIFICITY`, `FORMALITY`, `CONNOTATION`, and `CONTEXTUAL_SCOPE`. `GENERALITY` is not an approved dimension.
+The approved Directional Attribute dimensions are `INTENSITY`, `FORMALITY`, and `SPECIFICITY`. They describe, respectively, relative intensity, formality/register, and semantic specificity between the two meanings. `CONNOTATION` and `CONTEXTUAL_SCOPE` are not approved dimensions and must not be accepted or persisted.
 
 When direction is reversed, use the corresponding inverse label. Do not treat a directional relationship as symmetric when it is not.
 

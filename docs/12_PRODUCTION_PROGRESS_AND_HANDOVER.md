@@ -1,7 +1,7 @@
 # Production Progress & Handover
 
 **Project:** Lexigraph  
-**Last updated:** 11 December 2026  
+**Last updated:** 12 December 2026  
 **Environment:** Cloudflare Workers Static Assets + Render API + Neon PostgreSQL  
 **Purpose:** Record production outcomes confirmed by the owner, distinguish completed acceptance checks from outstanding checks, and identify safe next actions.
 
@@ -13,7 +13,7 @@
 |---|---|---|
 | Frontend hosting | DEPLOYED | Owner confirmed the production Worker is live at `https://lexigraph-beta.struczentv.workers.dev/`. |
 | Backend hosting | DEPLOYED | Render API is `https://lexigraph-beta.onrender.com`; readiness endpoint is `/api/health/ready`. |
-| Database | CONNECTED | Owner previously confirmed migrations applied; readiness endpoint has returned database `ok`. |
+| Database | CONNECTED — MIGRATION STATUS PARTIAL | Owner-reported: initial six migrations applied. Migrations #7–#11 are not confirmed; readiness `ok` proves connectivity, not schema completeness. |
 | Frontend-to-API connection | VERIFIED BY OWNER | Owner confirmed successful connection after correcting Render CORS. |
 | First ADMIN bootstrap | VERIFIED BY OWNER | ADMIN account creation succeeded after PR #47 deployment. |
 | ADMIN login | VERIFIED BY OWNER | Login succeeded after PR #48 deployment. |
@@ -22,7 +22,7 @@
 | USER denied ADMIN privileges | VERIFIED BY OWNER | Owner explicitly confirmed USER cannot access ADMIN privileges. |
 | Vocabulary workspace | IMPLEMENTED | PR #56 delivered persistent WordProfile/SenseNode CRUD and SenseExample creation/display for authenticated ADMIN and USER accounts. |
 | Graph visualization and Bond/Cluster controls | IMPLEMENTED IN PR #57 | Persisted graph explorer, Antonym Filter, relationship management, and Cluster controls are merged. |
-| CEFR band assignment/filtering | MERGED — PR #58 | Optional manual WordProfile band (`A1`–`C2`), Standard multi-band filter, and Custom exactly-one-hop expansion are merged to `main`. The additive migration is included in the repository; production application is not confirmed. |
+| CEFR band assignment/filtering | MERGED — PR #58 | Optional manual WordProfile band (`A1`–`C2`), Standard multi-band filter, and Custom exactly-one-hop expansion are merged to `main`. The migration is included in the repository; production application is not confirmed. CI validates all migrations on ephemeral PostgreSQL only. |
 
 The owner-confirmed browser and account tests are production acceptance evidence. The assistant did not access the owner's private credentials or independently operate the production dashboard.
 
@@ -54,7 +54,7 @@ PR #47 and #48 were followed by successful owner-reported ADMIN creation and log
 - Render `CORS_ALLOWED_ORIGINS` must include the exact Worker origin `https://lexigraph-beta.struczentv.workers.dev`. Append it while preserving existing trusted origins; never replace the list blindly and never use wildcard CORS.
 - Database URLs, JWT secrets, and Gemini credentials remain backend-only.
 
-The owner confirmed the frontend could reach the API after the Render CORS correction. The exact current dashboard environment-variable values were not independently inspected.
+The owner confirmed the frontend could reach the API after the Render CORS correction. The exact current dashboard environment-variable values were not independently inspected. Neon migration status beyond the initial six owner-reported migrations remains unverified; do not infer it from CI.
 
 ## 4. Authentication acceptance record
 
@@ -93,13 +93,13 @@ Vocabulary CRUD is available through PR #56 and the graph/relationship UI is mer
   - **Standard:** multi-select bands; show only matching WordProfiles and Bonds whose two endpoints are both visible. MeaningBond visibility follows the active Similarity/Antonym mode; WordformBond visibility follows its display toggle.
   - **Custom:** choose one primary band and allowed neighboring bands. Show all primary-band profiles, then only directly connected profiles in allowed bands (exactly one hop; no recursion). MeaningBond/WordformBond expansion respects their respective active display filters.
   - Antonym Filter remains independently combinable. Relationship-management controls use the complete node list rather than the filtered display list, so filtering does not block relationship creation. Empty results have an explanatory state.
-  - Migration `20261211030000_word_profile_cefr_band` creates the enum and nullable WordProfile column. It is additive and has **not** been confirmed applied in production; apply/verify after merge only with explicit production-migration authorization.
+  - Migration `20261211030000_word_profile_cefr_band` creates the enum and nullable WordProfile column. It is additive and has **not** been confirmed applied in production. Migration `20261212000000_restrict_directional_dimensions` is proposed in the current consistency-fix PR; it revalidates existing Bond rows and intentionally fails if dimensions outside INTENSITY, FORMALITY, and SPECIFICITY are already stored. Apply/verify only after SQL review and explicit production-migration authorization.
 - **2.5.3 Import/review UI — NOT STARTED:** connect import UI to AIJobs and AIProposals; do not enable Gemini without independently verified free-tier-only safety.
 - **2.5.4 End-to-end acceptance — NOT STARTED:** ownership isolation, role permissions, session/password operations, usability, and production closeout.
 
 ## 6. Next safe actions
 
-1. Review and, with explicit authorization, apply and verify the additive CEFR migration on production Neon; CI success alone does not prove production migration status.
+1. Inspect Neon migration history against all eleven migrations. The initial six are owner-reported applied; migrations #7–#11 are unconfirmed. Apply only missing migrations after SQL review and explicit authorization; CI success alone does not prove production status.
 2. Implement Phase 2.5.3 import and AIProposal review UI, keeping Gemini disabled unless free-tier-only safety is independently confirmed.
 3. Complete Phase 2.5.4 end-to-end ownership/isolation tests at service, database, and user-facing boundaries.
 4. Test with separate USER accounts and verify neither can read or mutate the other's records.

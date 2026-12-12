@@ -64,13 +64,7 @@ BEGIN
       OR NOT (item ? 'relation')
       OR jsonb_typeof(item->'dimension') <> 'string'
       OR jsonb_typeof(item->'relation') <> 'string'
-      OR item->>'dimension' NOT IN (
-        'INTENSITY',
-        'SPECIFICITY',
-        'FORMALITY',
-        'CONNOTATION',
-        'CONTEXTUAL_SCOPE'
-      )
+      OR item->>'dimension' NOT IN ('INTENSITY', 'FORMALITY', 'SPECIFICITY')
       OR item->>'relation' NOT IN (
         'A_LESS_THAN_B',
         'A_GREATER_THAN_B',

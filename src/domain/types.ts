@@ -4,7 +4,6 @@ export type UserRole = "ADMIN" | "USER";
 export interface User {
   id: EntityId;
   username: string;
-  passwordHash: string;
   role: UserRole;
   createdAt: string;
   updatedAt: string;
@@ -22,7 +21,7 @@ export interface WordProfile {
   headword: string;
   lexicalType: LexicalType;
   /** American English IPA only. */
-  pronunciation?: string;
+  pronunciation?: string | null;
   cefrBand?: CEFRBand | null;
   createdAt: string;
   updatedAt: string;
@@ -32,14 +31,14 @@ export interface SenseNode {
   id: EntityId;
   wordProfileId: EntityId;
   /** Derived ownership context from the parent WordProfile; not a separate DB column. */
-  userId: EntityId;
+  userId?: EntityId;
   partOfSpeech: PartOfSpeech;
-  definition?: string;
+  definition?: string | null;
   vietnameseMeaning: string;
-  context?: string;
-  register?: string;
-  connotation?: string;
-  intensity?: string;
+  context?: string | null;
+  register?: string | null;
+  connotation?: string | null;
+  intensity?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -48,7 +47,7 @@ export interface SenseExample {
   id: EntityId;
   senseNodeId: EntityId;
   sentence: string;
-  translation?: string;
+  translation?: string | null;
   createdAt: string;
 }
 
@@ -61,9 +60,7 @@ export interface SameWordConnection {
 
 export type MeaningBondType = "SIMILARITY" | "ANTONYM";
 export type AntonymMode = "GRADABLE" | "COMPLEMENTARY" | "CONVERSE";
-export type DirectionalDimension =
-  | "INTENSITY" | "SPECIFICITY" | "FORMALITY"
-  | "CONNOTATION" | "CONTEXTUAL_SCOPE";
+export type DirectionalDimension = "INTENSITY" | "FORMALITY" | "SPECIFICITY";
 export type DirectionalRelation = "A_LESS_THAN_B" | "A_GREATER_THAN_B" | "A_EQUAL_TO_B";
 
 export interface DirectionalAttribute {
@@ -79,7 +76,7 @@ export interface MeaningBond {
   strength: number;
   /** Required for ANTONYM; NULL for SIMILARITY. The UI control is labelled "Antonym Filter". */
   antonymMode: AntonymMode | null;
-  directionalAttributes?: DirectionalAttribute[];
+  directionalAttributes?: DirectionalAttribute[] | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -98,7 +95,7 @@ export interface Cluster {
   id: EntityId;
   userId: EntityId;
   name: string;
-  description?: string;
+  description?: string | null;
   /** null denotes a root Cluster. */
   parentClusterId: EntityId | null;
   createdAt: string;
