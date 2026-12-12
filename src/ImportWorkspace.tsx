@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import {
   buildIncomingItems,
   createDraftItem,
+  getPendingImportSubmission,
   validateDraftItems,
   type DraftItem,
   type DraftSense,
@@ -135,9 +136,9 @@ export default function ImportWorkspace({ apiRequest }: { apiRequest: ApiRequest
     try {
       const incomingItems = buildIncomingItems(items);
       const payload = JSON.stringify({ incomingItems });
-      if (!pendingSubmission.current || pendingSubmission.current.payload !== payload) {
-        pendingSubmission.current = { key: crypto.randomUUID(), payload };
-      }
+      pendingSubmission.current = getPendingImportSubmission(
+        pendingSubmission.current, payload, () => crypto.randomUUID(),
+      );
       const job = await apiRequest<AIJob>("/ai-jobs", {
         method: "POST",
         body: JSON.stringify({
