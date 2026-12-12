@@ -3,7 +3,7 @@
 **Version:** 1.0  
 **Date:** 12 December 2026  
 **Status:** APPROVED ROADMAP; UI-1.0 semantic-token foundation, shared-shell, form-feedback, Graph/Vocabulary, and Import workspace token migrations merged  
-**Baseline:** `main` includes PR #83 merge commit `52209521af250c7cd2b8df2b471078607bbc0bb5`
+**Baseline:** `main` includes PR #83 merge commit `52209521af250c7cd2b8df2b471078607bbc0bb5`; PR #84 is based on this commit and remains open
 
 ## 1. Purpose and scope
 
@@ -77,6 +77,31 @@ Antonym subtype controls belong with Meaning Bonds. Preserve existing domain con
 
 Graph remains the visual exploration surface. Bond Management is the structured record-management surface. Clusters remain a separate graph capability; this roadmap does not authorize moving or changing Cluster semantics.
 
+## 2.7 User Guide — technical organization (discussion record)
+
+The owner will author the Guide personally in a step-by-step teaching style. The implementation should make that content easy to navigate and read without taking authorship away from the owner.
+
+### Architecture boundaries
+1. **Guide Content:** owner-authored, version-controlled source files, kept separate from developer docs and development history.
+2. **Guide Renderer:** reads the structured source and renders consistent steps, media, and callouts. It should not contain the guide's instructional prose as hardcoded application UI.
+3. **Guide UI:** provides the user-facing navigation and reading experience, independently of the content source.
+
+### Content model — candidate, not yet approved
+- Markdown files in a dedicated user-guide directory are a candidate because they are easy to edit, review, diff, and version through Git.
+- A step may contain a heading, concise instruction text, optional image, and optional Tip/Warning/Example callout.
+- The exact Markdown extension, metadata/frontmatter, image conventions, and authoring workflow remain undecided.
+- A future renderer may support both a complete scrollable article and one-step-at-a-time presentation. This hybrid is a design candidate only; the owner has not selected the final presentation mode.
+
+### Guide experience — requirements and open decisions
+- The Guide should be approachable, responsive, and step-by-step.
+- It must document shipped behavior only and be updated alongside the UI/features it explains.
+- USER/ADMIN visibility and any role-specific content must respect existing authorization boundaries; the exact section structure remains open.
+- Search, topic navigation/TOC, Previous/Next, progress indication, contextual help, and an in-app visual editor are possible capabilities, not approved scope.
+- No Guide UI, renderer, article prose, database/API work, or new dependency is authorized by this discussion record.
+
+### Explicitly deferred
+Before implementation, decide the source format and authoring workflow, step schema, image handling, navigation/presentation model, role-based visibility, and whether any interactive walkthrough is required.
+
 ## 3. Phase sequence
 
 | Phase | Name | Main deliverable |
@@ -120,6 +145,9 @@ The core design-system/theme work and the approved background-image upload works
 - **Background workstream UI-1.0A–UI-1.0C:** retain the meanings defined above (storage/provider decision; editor/preview; persistence/authorization/safety). These labels must not be repurposed to mean Design Tokens, Theme Engine, or Account Persistence.
 - Background upload implementation is gated on a documented provider/cost decision. The core semantic-token work can proceed without choosing a storage provider.
 - Per-account theme persistence must be designed separately from image-object storage. Browser-only persistence is not cross-device synchronization; server persistence requires owner-scoped API/schema design and a justified additive migration if needed.
+
+### Next UI-1.0 execution slice
+After PR #84 is merged, continue the semantic-token migration across remaining shared, authentication, navigation, admin, and Cluster/global styling. Audit each selector's meaning before choosing a token; preserve the existing Dark Navy values and distinct Graph relationship colors. Re-count non-token literals after each slice. Do not begin Light Mode, the Appearance editor, or account-level persistence until the remaining color-role coverage has been reviewed.
 
 ### Source audit and implementation status — 12 December 2026
 The following findings were verified against the current `main` after PR #82 and the Graph/Vocabulary token migration:
@@ -198,3 +226,6 @@ The following findings were verified against the current `main` after PR #82 and
 - **12 December 2026:** PR #82 merged with exact-head Lexigraph CI success. Prepared PR #83 to tokenize Graph and Vocabulary workspace colors without changing rendered values or graph relationship semantics.
 
 - **12 December 2026:** Verified PR #83 merged at `52209521af250c7cd2b8df2b471078607bbc0bb5`; Lexigraph CI passed on exact head SHA `5c0f1f1da13197455b23c964beff797049596e2b` and Netlify Deploy Preview passed. Prepared PR #84 for Import workspace semantic color roles.
+
+
+- **12 December 2026:** Recorded the User Guide's technical direction: owner-authored step-by-step content, separated into content source, renderer, and UI layers. Markdown and hybrid article/step presentation remain candidates, not final decisions; implementation is deferred.
