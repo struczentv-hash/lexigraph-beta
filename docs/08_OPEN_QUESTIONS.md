@@ -20,13 +20,15 @@ The approved database integrity rules below have been implemented and verified i
 - Cluster hierarchy cycle prevention and recursive deletion behavior.
 - ChangeHistory retention behavior covered by database integration tests.
 
-Implementation status snapshot, synchronized with `main` at `d6ec3fc100f3356a28d126d2ef3dd95a03ed138a` (PR #59 merged):
+Implementation status snapshot, synchronized with `main` at merge commit `25f3feb536c42bb2da3eb896c12201fce7a4630c` (PR #63 merged):
 
-1. Authentication, UI-first first-ADMIN bootstrap, account management, role authorization, and user-scoped Domain APIs are implemented and merged.
+1. Authentication, account management, role authorization, and user-scoped domain APIs are implemented. PR #63 adds automated E2E coverage for account isolation and role restrictions; this does not establish production UI acceptance.
 2. Shared CalibrationExamples (60 approved examples), AIJobs queue, Gemini adapter/contracts, AIProposal lifecycle, and worker integration are implemented. Production Gemini remains disabled until free-tier-only and billing safety are independently confirmed.
-3. Persistent vocabulary workspace and interactive graph/Bond/Cluster management are implemented (PRs #56–#57).
-4. Optional manual CEFR assignment and Standard/Custom graph filters are implemented (PR #58). Import/review UI and full end-to-end multi-user acceptance remain outstanding.
-5. Production migrations are not verified by CI. The CEFR migration is additive, but its application to Neon has not been confirmed; future production schema changes require reviewed SQL and explicit authorization.
+3. Persistent vocabulary workspace, graph/Bond/Cluster management, and manual CEFR assignment/filtering are implemented (PRs #56–#58).
+4. Import & AI Review integration is merged (PR #62). The UI remains narrower than the API's full batch/sense capacity and does not yet provide a complete visual proposal diff.
+5. Phase 2.5.4 account-isolation and role-authorization E2E is merged (PR #63). Production checks for cross-account UI isolation, session/password behavior, refresh reuse detection, and last-ADMIN protections remain separate.
+6. Production migrations are not verified by CI. CEFR and Directional Attribute migration application on Neon remains unconfirmed; future production schema changes require reviewed SQL and explicit authorization.
+7. The remaining implementation gaps and proposed Phase 2.6 sequence are documented in [13 — Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md).
 
 Database triggers provide a final integrity boundary for covered relationships; they do not replace application authorization. Automated tests cover selected service and database invariants, but full user-facing cross-account acceptance remains outstanding.
 
