@@ -112,6 +112,20 @@ function labelSenseReference(value: unknown, input: RecordValue, inputItems: Rec
   return "Unresolved sense";
 }
 
+function labelCluster(id: string, graph: RecordValue): string {
+  const cluster = records(graph.clusters).find((candidate) => candidate.id === id);
+  return cluster ? stringValue(cluster.name) || `Cluster ${id.slice(0, 8)}`
+    : id ? `Cluster ${id.slice(0, 8)}` : "root";
+}
+
+function summarizeSenseRefs(value: unknown, input: RecordValue, inputItems: RecordValue[]): string {
+  if (!Array.isArray(value)) return "No SenseNode references";
+  const labels = value.map((reference) => labelSenseReference(reference, input, inputItems));
+  const shown = labels.slice(0, 4).join("; ");
+  const remaining = labels.length > 4 ? `; +${labels.length - 4} more` : "";
+  return `${labels.length} sense(s): ${shown}${remaining}`;
+}
+
 function labelProfileReference(value: unknown, input: RecordValue, inputItems: RecordValue[]): string {
   if (!isRecord(value)) return "Unresolved profile";
   if (value.kind === "INCOMING_PROFILE") {
@@ -200,16 +214,17 @@ export function extractProposalReview(payload: unknown): ProposalReview | null {
     let detail = "";
     if (kind === "CREATE") {
       title = `Create Cluster: ${stringValue(operation.name) || "Unnamed"}`;
-      detail = `${records(operation.senseRefs).length} SenseNode reference(s)`;
+      detail = `Parent: ${operation.parentClusterId ? labelCluster(stringValue(operation.parentClusterId), graph) : "root"} · ${summarizeSenseRefs(operation.senseRefs, input, rawItems)}`;
     } else if (kind === "REPARENT") {
-      detail = `Cluster ${stringValue(operation.clusterId).slice(0, 8)} → parent ${stringValue(operation.parentClusterId) || "root"}`;
+      detail = `${labelCluster(stringValue(operation.clusterId), graph)} → parent ${operation.parentClusterId ? labelCluster(stringValue(operation.parentClusterId), graph) : "root"}`;
     } else if (kind === "MOVE") {
-      detail = `${records(operation.senseRefs).length} sense(s): ${stringValue(operation.sourceClusterId).slice(0, 8)} → ${stringValue(operation.targetClusterId).slice(0, 8)}`;
+      detail = `${labelCluster(stringValue(operation.sourceClusterId), graph)} → ${labelCluster(stringValue(operation.targetClusterId), graph)} · ${summarizeSenseRefs(operation.senseRefs, input, rawItems)}`;
     } else if (kind === "MERGE") {
-      detail = `Merge ${Array.isArray(operation.sourceClusterIds) ? operation.sourceClusterIds.length : 0} source Cluster(s) into ${stringValue(operation.targetClusterId).slice(0, 8)}`;
+      const sources = Array.isArray(operation.sourceClusterIds) ? operation.sourceClusterIds.map((id) => labelCluster(stringValue(id), graph)) : [];
+      detail = `Merge ${sources.join(", ")} into ${labelCluster(stringValue(operation.targetClusterId), graph)}`;
     } else {
       title = `Split Cluster: ${stringValue(operation.newName) || "Unnamed"}`;
-      detail = `${records(operation.senseRefs).length} selected sense(s) from ${stringValue(operation.sourceClusterId).slice(0, 8)}`;
+      detail = `${labelCluster(stringValue(operation.sourceClusterId), graph)} · ${summarizeSenseRefs(operation.senseRefs, input, rawItems)}`;
     }
     return [{ index, kind, title, detail, rationale: stringValue(operation.rationale) }];
   });
