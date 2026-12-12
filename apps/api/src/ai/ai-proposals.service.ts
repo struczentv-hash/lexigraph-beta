@@ -505,6 +505,8 @@ export class AIProposalsService {
         if (!source) throw new ProposalValidationError("SPLIT source Cluster is no longer owned by this user.");
 
         const senseNodeIds = resolve(operation.senseRefs);
+        if (senseNodeIds.length < 4) throw new ProposalValidationError("SPLIT requires at least four distinct canonical SenseNodes.");
+        await assertOwnedSenseIds(senseNodeIds);
 
         const sourceRows = await tx.clusterMembership.findMany({ where: { clusterId: source.id, senseNodeId: { in: senseNodeIds } } });
 
