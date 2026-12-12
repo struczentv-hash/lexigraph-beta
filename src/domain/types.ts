@@ -60,7 +60,7 @@ export interface SameWordConnection {
 
 export type MeaningBondType = "SIMILARITY" | "ANTONYM";
 export type AntonymMode = "GRADABLE" | "COMPLEMENTARY" | "CONVERSE";
-export type DirectionalDimension = "SPECIFICITY";
+export type DirectionalDimension = "INTENSITY" | "FORMALITY" | "SPECIFICITY";
 export type DirectionalRelation = "A_LESS_THAN_B" | "A_GREATER_THAN_B" | "A_EQUAL_TO_B";
 
 export interface DirectionalAttribute {
