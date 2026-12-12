@@ -135,6 +135,32 @@ describe("batch analysis contracts", () => {
     expect(() => parseBatchAnalysisResult(badStrength, input)).toThrow("Similarity Strength");
   });
 
+  it.each(["GRADABLE", "COMPLEMENTARY", "CONVERSE"] as const)("accepts the approved %s Antonym classification", (antonymMode) => {
+    const validAntonym = structuredClone(validResult);
+    validAntonym.meaningRelationships[0] = {
+      left: { kind: "INCOMING_SENSE", itemKey: "batch-1", senseIndex: 0 },
+      right: { kind: "EXISTING_SENSE", senseNodeId: "sense-1" },
+      relationship: "ANTONYM", antonymMode, confidence: 0.9,
+      rationale: "The exact senses express opposite meanings.",
+    };
+    expect(parseBatchAnalysisResult(validAntonym, input).meaningRelationships[0]).toMatchObject({
+      relationship: "ANTONYM", antonymMode,
+    });
+  });
+
+  it("rejects an Antonym candidate when its internal subtype is missing or invalid", () => {
+    const missing = structuredClone(validResult);
+    missing.meaningRelationships[0] = {
+      left: { kind: "INCOMING_SENSE", itemKey: "batch-1", senseIndex: 0 },
+      right: { kind: "EXISTING_SENSE", senseNodeId: "sense-1" },
+      relationship: "ANTONYM", confidence: 0.9, rationale: "Opposite meanings.",
+    };
+    expect(() => parseBatchAnalysisResult(missing, input)).toThrow("must specify an internal antonym subtype");
+    const invalid = structuredClone(missing);
+    (invalid.meaningRelationships[0] as unknown as Record<string, unknown>).antonymMode = "UNKNOWN";
+    expect(() => parseBatchAnalysisResult(invalid, input)).toThrow("Invalid antonymMode");
+  });
+
   it("rejects antonym candidates carrying a similarity strength", () => {
     const invalid = structuredClone(validResult);
     invalid.meaningRelationships[0] = {
