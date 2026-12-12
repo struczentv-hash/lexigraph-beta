@@ -1,12 +1,21 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.4.7  
+**Vers:** 1.4.8  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `ff02851d0424b3aa430767816b51004a84735490` (PR #77 merged; includes Phase 2.6.6 and Gemini model compatibility update)  
-**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (roadmap approved; implementation preparation)
+**Baseline:** `main` at `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59` (PR #78 merged; includes the approved UI Rework roadmap and Background Image Scope C)  
+**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (roadmap approved; source audit and documentation synchronization; implementation not started)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
+
+### UI-1.0 source audit (12 December 2026)
+- `src/styles.css`: 28,184 characters; 146 HEX color literals, 38 `rgb()/rgba()` calls, and 4 CSS custom-property declarations. Shared UI colors are therefore not yet represented by a sufficiently complete semantic token system.
+- `src/App.tsx`: `PrototypeWorkspace` is still imported, routed, and rendered; Appearance/theme state and preference persistence are absent from the app shell.
+- `apps/api/prisma/schema.prisma`: `User` has no theme/appearance preference field or relation. Existing account API routes do not expose appearance preferences.
+- `src/GraphWorkspace.tsx`, `src/VocabularyWorkspace.tsx`, and `src/ImportWorkspace.tsx` are separate workspace components; their current styling is coupled to the global stylesheet. Graph relationship colors need a dedicated semantic audit during token migration.
+- `wrangler.jsonc` uses Workers Static Assets with `./dist` and SPA fallback; UI-1.0 does not require a hosting-platform change.
+- `index.html` still uses the title `Lexigraph · Basic Import Prototype` and a fixed dark `theme-color`; this is a stale shell-level presentation detail to correct during UI work, not evidence that the retired prototype is the production import flow.
+- This is a source inspection, not a completed build/test/visual regression audit. No code, schema, migration, deployment, or production data has been changed.
 
 ## 1. Current verified status
 
@@ -58,7 +67,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - WordProfile pronunciation stores AmE IPA only. SenseNode requires POS and Vietnamese meaning; English definition is optional.
 - CEFR band is an optional WordProfile attribute with values `A1`, `A2`, `B1`, `B2`, `C1`, `C2`; users assign it manually. AI assignment is deferred.
 - Domain records must enforce user ownership in backend services and database constraints, not only in the UI.
-- Preserve approved WordformBond, MeaningBond, Cluster, similarity calibration, conservative deduplication, ChangeHistory, and AI lifecycle semantics in the numbered guides. Directional Attributes support `INTENSITY`, `FORMALITY`, and `SPECIFICITY`; `CONNOTATION` and `CONTEXTUAL_SCOPE` are not approved. The matching database constraint migration `20261212000000_restrict_directional_dimensions` is merged in PR #60; production application remains unconfirmed.
+- Preserve approved WordformBond, MeaningBond, Cluster, similarity calibration, conservative deduplication, ChangeHistory, and AI lifecycle semantics in the numbered guides. Directional Attributes support `INTENSITY`, `FORMALITY`, and `SPECIFICITY`; `CONNOTATION` and `CONTEXTUAL_SCOPE` are not approved. The matching database constraint migration `20261212000000_restrict_directional_dimensions` is merged in PR #60 and was included in the 11 migrations confirmed applied on Neon by Render build logs on 12 December 2026.
 - AI proposes changes; backend validation enforces invariants; valid proposals auto-activate; invalid proposals are rejected.
 - AIJobs and AIProposals are separate concepts. Quota exhaustion or temporary provider unavailability must leave work pending for later retry.
 
@@ -107,7 +116,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work. See [Development Roadmap](docs/14_DEVELOPMENT_ROADMAP.md) for engineering next steps and [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md) for the approved frontend redesign.
 
 ## 4. Next implementation order
-1. PR #77 is merged; current main baseline is `ff02851d0424b3aa430767816b51004a84735490`.
+1. PR #78 is merged; current verified main baseline is `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`.
 2. Phase 2.6.6 is complete. Phase 2.6.7 (ChangeHistory/graph synchronization) and 2.6.8 (regression/integration closeout) remain on the engineering roadmap.
 3. The approved UI Rework roadmap is documented in `docs/15_UI_REWORK_ROADMAP.md`; prepare UI-1.0 Design System & Theme Foundation, including the approved application/workspace/panel background-image customization scope, as the next UI implementation increment.
 4. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
@@ -147,4 +156,5 @@ Automated CI passing does not establish production migration status or productio
 - **1.3.7 — 12 Dec 2026:** Recorded PR #65 as the current main baseline and prepared the detailed implementation scope for Phases 2.6.1 and 2.6.2 before code changes.
 - **1.2.7 — 11 Dec 2026:** Recorded successful production ADMIN/USER bootstrap and login verification; updated Cloudflare/Render/Neon deployment state; corrected Phase 2.4.1/2.4.2 completion and remaining Phase 2.4.3/2.5 roadmap.
 
+- **1.4.8 — 12 Dec 2026:** Synchronized the live baseline to PR #78 merge commit `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`; corrected the current phase and recorded the source audit findings before UI-1.0 implementation.
 - **1.4.7 — 12 Dec 2026:** Expanded the UI Rework roadmap with the owner's approved Background Image Scope C: application-wide, per-workspace (Vocabulary, Graph, Import), and individual panel/card backgrounds. Added UI-1.0A–UI-1.0C upload/storage, editor/preview, persistence, authorization, inheritance, and security requirements. No storage provider, quota, paid service, or system-wide ADMIN override was approved.

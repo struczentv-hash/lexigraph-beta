@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Date:** 12 December 2026  
-**Status:** APPROVED ROADMAP; UI-1.0 implementation preparation  
-**Baseline:** `main` at `ff02851d0424b3aa430767816b51004a84735490` (PR #77 merged)
+**Status:** APPROVED ROADMAP; UI-1.0 source audit documented; implementation not started  
+**Baseline:** `main` at `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59` (PR #78 merged)
 
 ## 1. Purpose and scope
 
@@ -113,6 +113,24 @@ No storage vendor, paid plan, quota value, or production migration is approved b
 
 ### Goal
 Create the shared visual foundation on which later UI phases can be implemented without repeating or hardcoding palette values.
+
+### UI-1.0 sequencing clarification
+The core design-system/theme work and the approved background-image upload workstream are related but distinct deliverables. Do not use the same phase labels for both:
+- **UI-1.0 core foundation:** semantic tokens, Dark/Light theme engine, accent/custom HEX controls, preview/reset, contrast warnings, and a documented persistence contract.
+- **Background workstream UI-1.0A–UI-1.0C:** retain the meanings defined above (storage/provider decision; editor/preview; persistence/authorization/safety). These labels must not be repurposed to mean Design Tokens, Theme Engine, or Account Persistence.
+- Background upload implementation is gated on a documented provider/cost decision. The core semantic-token work can proceed without choosing a storage provider.
+- Per-account theme persistence must be designed separately from image-object storage. Browser-only persistence is not cross-device synchronization; server persistence requires owner-scoped API/schema design and a justified additive migration if needed.
+
+### Source audit — 12 December 2026
+The following findings were verified against `main` at PR #78 merge commit `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`:
+- `src/styles.css` contains 146 HEX color literals, 38 `rgb()/rgba()` calls, and only 4 CSS custom-property declarations. A full token migration is required; adding a root theme attribute alone would not provide a coherent Light Mode.
+- `src/App.tsx` imports and renders `PrototypeWorkspace`, exposes a `prototype` page and navigation item, and has no Appearance/theme editor or theme preference state.
+- `apps/api/prisma/schema.prisma` has no appearance preference field/relation on `User`; the inspected app shell has no preference API route. Server persistence therefore needs API/schema design, not just a frontend toggle.
+- Workspace components are separate files (`GraphWorkspace.tsx`, `VocabularyWorkspace.tsx`, `ImportWorkspace.tsx`) and use the shared global stylesheet. Graph relationship colors must be inventoried and preserved as semantic categories during migration.
+- `wrangler.jsonc` already targets Cloudflare Workers Static Assets from `./dist` with SPA fallback. No platform migration is needed for UI-1.0.
+- `index.html` still declares the title `Lexigraph · Basic Import Prototype` and a fixed dark theme-color. Treat these as stale shell metadata to update as part of UI work.
+- Audit scope was source inspection only. A full build, automated test run, accessibility review, responsive visual review, and computed-color inventory have not yet been performed; do not claim them complete.
+
 
 ### Implementation preparation
 1. Inventory hardcoded color literals and existing CSS custom properties in `src/styles.css`, React components, and Graph SVG styling.
