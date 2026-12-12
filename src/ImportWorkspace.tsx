@@ -253,7 +253,7 @@ export default function ImportWorkspace({ apiRequest }: { apiRequest: ApiRequest
               <p className="muted-copy">{describeAIJobStatus(job.status, job.attemptCount)}</p>
               <small>Created {dateLabel(job.createdAt) ?? "—"} · attempts {job.attemptCount}/5</small>
               {job.startedAt && <small>Last started {dateLabel(job.startedAt)}</small>}
-              {job.availableAt && <small>{job.attemptCount > 0 ? "Next eligible retry" : "Available from"}: {dateLabel(job.availableAt) ?? "—"}</small>}
+              {job.availableAt && job.status === "PENDING" && <small>{job.attemptCount > 0 ? "Next eligible retry" : "Available from"}: {dateLabel(job.availableAt) ?? "—"}</small>}
               {job.completedAt && <small>Completed {dateLabel(job.completedAt)}</small>}
               <small>Job {job.id}</small>
               {job.lastError && <p className="form-error">{job.lastError}</p>}
