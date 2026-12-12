@@ -81,7 +81,7 @@ describe("extractProposalReview", () => {
     expect(review?.clusterOperations.map((operation) => operation.kind))
       .toEqual(["CREATE", "REPARENT", "MOVE", "MERGE", "SPLIT"]);
     expect(review?.clusterOperations[1].detail).toContain("Light → parent Energy");
-    expect(review?.clusterOperations[3].detail).toContain("Merge cluster-2");
+    expect(review?.clusterOperations[3].detail).toContain("Merge Energy into Light");
   });
 
   it("handles malformed and older proposal payloads without throwing", () => {
