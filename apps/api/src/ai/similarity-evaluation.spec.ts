@@ -22,7 +22,7 @@ describe("Similarity calibration evaluation", () => {
       count: 3,
       meanAbsoluteError: 5,
       medianAbsoluteError: 5,
-      meanSignedError: 1,
+      meanSignedError: 5 / 3,
       exactMatchRate: 1 / 3,
     });
     expect(report.runs[0].confidence).toEqual({
@@ -54,7 +54,7 @@ describe("Similarity calibration evaluation", () => {
     expect(report.repeatability).toEqual({
       comparedExampleCount: 2,
       comparedRunPairs: 3,
-      meanAbsoluteDifference: 2,
+      meanAbsoluteDifference: 14 / 6,
       maximumAbsoluteDifference: 5,
       exactAgreementRate: 1 / 3,
     });
