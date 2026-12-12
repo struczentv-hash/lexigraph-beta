@@ -418,6 +418,7 @@ export class AIProposalsService {
         if (clusters.length !== 2) throw new ProposalValidationError("MOVE source or target Cluster is no longer owned by this user.");
 
         const senseNodeIds = resolve(operation.senseRefs);
+        await assertOwnedSenseIds(senseNodeIds);
 
         const sourceRows = await tx.clusterMembership.findMany({ where: { clusterId: operation.sourceClusterId, senseNodeId: { in: senseNodeIds } } });
 
