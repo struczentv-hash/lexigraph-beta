@@ -113,7 +113,7 @@ The English `definition` field is optional. Its absence must not block creation 
 - Preserve completed work and avoid duplicate processing on retry.
 - Any paid usage requires clear, explicit approval first.
 
-The initial AI provider is Gemini. A backup provider has not been selected. Ollama was explicitly rejected and must not be reintroduced unless the user revisits that decision.
+The initial AI provider is Gemini. The backend default model is `gemini-3.5-flash-lite`; `GEMINI_MODEL` may explicitly override it. Keep this setting server-side. The model identifier is a compatibility default, not proof that a particular Google project has free-tier access or zero-cost billing. A backup provider has not been selected. Ollama was explicitly rejected and must not be reintroduced unless the user revisits that decision.
 
 ## 9. Approval boundary
 

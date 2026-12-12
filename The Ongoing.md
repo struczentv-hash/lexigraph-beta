@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.4.4  
+**Vers:** 1.4.5  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `972f5330b34b39252cf1de883e09e872a0edb4b7` (PR #74 merged)  
-**Current phase:** Phase 2.6.6 — Batch Import and Proposal Review UX (in progress; documentation audit first)
+**Baseline:** `main` at `346187092db3a572a9755ec50c88e39cf73adc7a` (PR #75 merged; includes Phase 2.6.6 delivery)  
+**Current phase:** Phase 2.6.7 — ChangeHistory and Graph Synchronization
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -34,7 +34,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - Phase 2.1–2.3: authenticated domain APIs for WordProfile, SenseNode, SenseExample, WordformBond, MeaningBond, Cluster, and ClusterMembership.
 - Phase 2.4.1: shared global CalibrationExamples, including the 60 approved scored examples from Rounds 1–4.
 - Phase 2.4.2: AIJobs queue with idempotency, safe concurrent claiming, leases, stale-claim recovery, retry/backoff, and user-scoped visibility.
-- Phase 2.4.3: Gemini analysis provider, typed contracts, source-sense mapping, AIProposal persistence/lifecycle, worker integration, and lease-fencing/runtime-validation hotfixes (PRs #50–#55). Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed.
+- Phase 2.4.3: Gemini analysis provider, typed contracts, source-sense mapping, AIProposal persistence/lifecycle, worker integration, and lease-fencing/runtime-validation hotfixes (PRs #50–#55). The provider default model is `gemini-3.5-flash-lite` after the compatibility update; Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed.
 - Phase 2.5.1: persistent vocabulary workspace (PR #56): user-facing WordProfile and SenseNode CRUD, sense examples, and authenticated ADMIN/USER workspace access.
 - Phase 2.5.2: graph visualization and interactive MeaningBond, WordformBond, and Cluster management (PR #57).
 - CEFR assignment/filtering: optional manual CEFR (A1–C2) and Standard/Custom graph filters (PR #58); Custom mode expands exactly one hop.
@@ -100,7 +100,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - **2.6.3 — Similarity calibration evaluation — COMPLETED (PR #70):** deterministic offline evaluator, coverage/data-quality diagnostics, descriptive score-error metrics, repeat-run consistency, separate Confidence reporting, and canonical-dedup preservation regression coverage. No provider calls, thresholds, fixed weights, automatic tuning, schema changes, or production database changes.
 - **2.6.4 — Antonym quality and review — COMPLETED (PR #72):** validates all three internal subtype values through analysis parsing, API writes, and proposal activation; keeps Antonym label, Antonym Filter, and Strength 0; adds readable proposal/graph metadata.
 - **2.6.5 — AI Cluster Engine — COMPLETED (PR #73):** batch analysis carries user-owned Cluster context; CREATE, REPARENT, MOVE, MERGE, and SPLIT are validated and revalidated before atomic activation, preserving ownership, hierarchy, canonical SenseNodes, Bonds, and ChangeHistory.
-- **2.6.6 — Batch Import and Proposal Review UX:** full batch/sense capacity and visual proposal diffs.
+- **2.6.6 — Batch Import and Proposal Review UX — COMPLETED (PR #76, delivered to main through PR #75):** multi-item/multi-sense batch editor, local validation, idempotent retry behavior, AIJob lifecycle visibility, and structured AIProposal review.
 - **2.6.7 — ChangeHistory and graph synchronization:** user-facing history and consistent graph refresh.
 - **2.6.8 — Regression and integration closeout:** cross-engine tests and acceptance evidence.
 
@@ -125,7 +125,7 @@ Automated CI passing does not establish production migration status or productio
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
 
-- **1.4.4 — 12 Dec 2026:** Recorded PR #74 as merged at `972f5330b34b39252cf1de883e09e872a0edb4b7`; corrected stale Phase 2.6.5/2.6.4 status text, synchronized the main baseline, and began the Phase 2.6.6 documentation-first audit.
+- **1.4.5 — 12 Dec 2026:** Recorded PR #75 main merge at `346187092db3a572a9755ec50c88e39cf73adc7a`, including Phase 2.6.6 delivery from PR #76; advanced the next phase to 2.6.7 and recorded the Gemini default model compatibility update.
 - **1.4.3 — 12 Dec 2026:** Recorded PR #73 as merged at `22bf8a860a91f927e3c6c87e597db26cbda6d808`; closed Phase 2.6.5, advanced the next increment to Phase 2.6.6, and added the consolidated Development Roadmap (`docs/14_DEVELOPMENT_ROADMAP.md`).
 - **1.4.2 — 12 Dec 2026:** Recorded PR #72 as merged; advanced the main baseline to `2ecda54d911ddba6c0fb63b74cf5089691deb06f`, closed Phase 2.6.4, and started Phase 2.6.5 AI Cluster Engine.
 - **1.4.1 — 12 Dec 2026:** Recorded PR #71 documentation closeout as merged; advanced baseline to `8bf246784842cb2dd582620ea49e6f50c1e30343` and started Phase 2.6.4 Antonym quality/review.
