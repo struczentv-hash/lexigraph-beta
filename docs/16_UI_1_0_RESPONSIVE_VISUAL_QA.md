@@ -31,6 +31,7 @@ Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and
 - [ ] Live Preview and Reset behave correctly; resetting returns to the approved Dark Navy default.
 - [x] Save succeeds and the selected mode/accent survive a page reload. Owner manually confirmed Light Mode → Save → Reload → Light Mode remained active (12 December 2026).
 - [ ] Saved preferences survive sign-out and subsequent sign-in to the same account.
+  - Owner reported that the selected color returns to the default after sign-out/sign-in even though it appears correct immediately after Save. Treat this as a failed manual check. The sign-in loader previously swallowed every Appearance GET error and substituted the default; a fix now surfaces a warning. Re-test after that fix merges, then inspect the authenticated GET response if the saved color is still missing.
 - [ ] USER and ADMIN preferences are isolated; changing one account's theme does not affect another account.
 - [ ] Missing or malformed preference data falls back safely to the default theme.
 - [ ] API/network failures are visible and do not falsely report that preferences were saved.
@@ -44,6 +45,9 @@ Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and
 - The checklist item for rendered custom HEX behavior remains open until manually verified in the browser.
 
 ## 3. Source-level verification (not a substitute for manual/browser QA)
+
+- [x] Sign-in no longer silently converts a failed Appearance GET request into the default without explanation; it displays a warning while keeping the account session usable. This is diagnostic behavior, not proof of production persistence.
+- [x] Appearance service round-trip regression test verifies that a saved preference is returned by the next read for the same user ID.
 
 - [x] `AppearanceController` is protected by `AuthGuard`; GET/PATCH derive the user ID from the authenticated request rather than accepting a client-supplied user ID.
 - [x] `AppearanceService` reads and updates the `User` row by the authenticated user ID. Service tests cover safe defaults, normalization, and owner-ID persistence.
