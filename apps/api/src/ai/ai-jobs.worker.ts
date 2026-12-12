@@ -54,10 +54,15 @@ export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
     const profiles = await this.prisma.wordProfile.findMany({ where: { userId }, include: { senses: { include: { examples: true } } }, orderBy: [{ createdAt: "asc" }, { id: "asc" }] });
     const profileIds = profiles.map((p) => p.id);
     const senseIds = profiles.flatMap((p) => p.senses.map((s) => s.id));
-    const [meaning, wordform, calibration] = await Promise.all([
+    const [meaning, wordform, calibration, clusters] = await Promise.all([
       this.prisma.meaningBond.findMany({ where: { AND: [{ senseNodeAId: { in: senseIds } }, { senseNodeBId: { in: senseIds } }] } }),
       this.prisma.wordformBond.findMany({ where: { AND: [{ wordProfileAId: { in: profileIds } }, { wordProfileBId: { in: profileIds } }] } }),
       this.prisma.calibrationExample.findMany({ orderBy: [{ round: "asc" }, { createdAt: "asc" }] }),
+      this.prisma.cluster.findMany({
+        where: { userId },
+        include: { memberships: { select: { senseNodeId: true } } },
+        orderBy: [{ name: "asc" }, { id: "asc" }],
+      }),
     ]);
     return {
       schemaVersion: ANALYSIS_SCHEMA_VERSION, incomingItems: items,
@@ -68,6 +73,11 @@ export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
         })) })),
         meaningBonds: meaning.map((b) => ({ id: b.id, senseNodeAId: b.senseNodeAId, senseNodeBId: b.senseNodeBId, type: b.type, strength: b.strength, antonymMode: b.antonymMode })),
         wordformBonds: wordform.map((b) => ({ id: b.id, wordProfileAId: b.wordProfileAId, wordProfileBId: b.wordProfileBId, level: b.level, evidence: b.evidence })),
+        clusters: clusters.map((cluster) => ({
+          id: cluster.id, name: cluster.name, description: cluster.description,
+          parentClusterId: cluster.parentClusterId,
+          senseNodeIds: cluster.memberships.map((membership) => membership.senseNodeId),
+        })),
       },
       calibrationExamples: calibration.map((e) => ({ leftItem: e.leftItem, rightItem: e.rightItem, score: e.score, notes: e.notes })),
     };
