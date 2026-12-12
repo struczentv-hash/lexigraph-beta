@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.3.6  
+**Vers:** 1.3.7  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `a8a0e8ec8ac1e1948ab6344e3fd917f7b3c6f963` (PR #64 merged)  
-**Current phase:** Phase 2.6 — Linguistic Engines and workflow completeness
+**Baseline:** `main` at `6358cb03e1584b55f0ef3fc77c8901614b986bf4` (PR #65 merged)  
+**Current phase:** Phase 2.6 — Relationship authoring and Wordform Engine verification (2.6.1–2.6.2)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -102,9 +102,9 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work from PR #1 through PR #64.
 
 ## 4. Next implementation order
-1. Complete Phase 2.6.0 documentation review and merge; no code is part of this phase.
-2. Before each subsequent code phase, update the relevant Guide and this roadmap with the approved scope, invariants, and acceptance criteria.
-3. Implement one reviewable Phase 2.6 unit per branch/PR, starting with relationship authoring completeness (2.6.1).
+1. PR #65 is merged; the consolidated Development History is available at `docs/DEVELOPMENT_HISTORY.md`.
+2. Document and review the detailed scope and acceptance criteria for 2.6.1 and 2.6.2 before implementation.
+3. Implement 2.6.1 relationship authoring and 2.6.2 Wordform Engine verification in separate reviewable code PRs; do not combine them into one large change.
 4. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
 5. Treat production Neon migration verification/application and manual production acceptance as separate owner-authorized operations.
 
@@ -127,4 +127,5 @@ Automated CI passing does not establish production migration status or productio
 - **1.3.1 — 11 Dec 2026:** Recorded PR #57 merge and Phase 2.5.2 graph workspace completion; documented approved CEFR band assignment and Standard/Custom graph-filter behavior.
 
 ## 6. Changed history
+- **1.3.7 — 12 Dec 2026:** Recorded PR #65 as the current main baseline and prepared the detailed implementation scope for Phases 2.6.1 and 2.6.2 before code changes.
 - **1.2.7 — 11 Dec 2026:** Recorded successful production ADMIN/USER bootstrap and login verification; updated Cloudflare/Render/Neon deployment state; corrected Phase 2.4.1/2.4.2 completion and remaining Phase 2.4.3/2.5 roadmap.

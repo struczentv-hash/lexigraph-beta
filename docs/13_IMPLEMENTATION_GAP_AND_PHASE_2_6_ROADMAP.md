@@ -1,7 +1,7 @@
 # 13 — Implementation Gap Audit & Phase 2.6 Roadmap
 
-**Status:** Documentation baseline — Phase 2.6.0  
-**Audit baseline:** `main` at merge commit `25f3feb536c42bb2da3eb896c12201fce7a4630c` (PR #63)  
+**Status:** Phase 2.6.1–2.6.2 implementation scope prepared; code work not yet merged  
+**Audit baseline:** `main` at merge commit `6358cb03e1584b55f0ef3fc77c8901614b986bf4` (PR #65)  
 **Prepared:** 12 December 2026  
 **Scope:** Compare approved Guides with the current repository implementation and define the next implementation sequence.
 
@@ -84,8 +84,8 @@ The sequence below is a proposed engineering decomposition of the already approv
 | Phase | Scope | Main acceptance criteria | Dependencies |
 |---|---|---|---|
 | **2.6.0 — Documentation baseline** | Synchronize project status, record implementation gaps, and publish this roadmap. | Docs accurately record PR #63 and Phase 2.5 completion; gaps have explicit status; no source code or production data changed. | PR #63 merged. |
-| **2.6.1 — Relationship authoring completeness** | Same Word Connection representation and Directional Attribute graph controls. | User can create, edit, reverse, and remove approved relationships; backend validates ownership and allowed dimensions; graph display is consistent; tests cover pair uniqueness, direction inversion, and authorization. | Confirm exact existing model/API representation before coding; no new semantics without approval. |
-| **2.6.2 — Wordform Engine verification** | Enforce and test Level 4→3→2→1→0 precedence and evidence handling. | Level 0 never persists; only levels 1–4 persist; phrases/idioms are excluded; substring-only matches are rejected; missing/conflicting evidence remains uncertain; regression tests cover approved cases. | 2.6.1 relationship UI is not a hard dependency; open linguistic edge cases remain explicitly unresolved. |
+| **2.6.1 — Relationship authoring completeness** | Same Word Connection navigation/representation and Directional Attribute graph controls using the existing MeaningBond JSON field and APIs. | Same Word Connection remains derived from senses sharing one WordProfile (no new semantic Bond/table/strength/confidence); selecting a sense opens its WordProfile and highlights it; selecting another sense navigates to that sense. Directional Attributes can be created, edited, reversed, and cleared for the supported dimensions and relations; endpoint inversion swaps LESS/GREATER and preserves EQUAL; backend ownership and existing pair constraints remain enforced; UI/API tests cover authorization and round trips. No database migration unless inspection proves it is necessary. | Existing SenseNode/WordProfile and MeaningBond APIs; preserve the approved core model and Bond semantics. |
+| **2.6.2 — Wordform Engine verification** | Add a dedicated, deterministic verification layer and regression suite around the approved Wordform levels, precedence, eligible lexical types, and evidence/uncertainty handling. | Apply Level 4→3→2→1→0 precedence when multiple supported classifications are evidenced; Level 0 is analysis-only and never persists; only levels 1–4 persist; only single-word WORD profiles qualify; substring resemblance alone is insufficient; missing or conflicting evidence remains uncertain and creates no Bond; confidence remains distinct from level; regression fixtures cover inflection, derivation, shared-root, unrelated lookalikes, and unresolved edge cases. Tests must not pretend to resolve open linguistic policy. | Existing WordformBond API and analysis contracts; 2.6.1 UI is not a technical dependency. |
 | **2.6.3 — Similarity calibration evaluation** | Build a repeatable benchmark around the shared 60 examples and approved seven criteria. | Evaluation reports score deviation/consistency without introducing fixed weights; confidence remains separate from Strength; conservative dedup preserves canonical IDs, Bonds, and memberships; no automatic tuning against user data. | Existing contracts and calibration dataset. |
 | **2.6.4 — Antonym quality and review** | Complete subtype validation and user-facing Antonym authoring/review. | Gradable, Complementary, and Converse remain internal subtype values; Strength remains 0; Antonym Filter label/behavior remains unchanged; pair uniqueness and ownership are tested. | Relationship authoring foundation from 2.6.1. |
 | **2.6.5 — AI Cluster Engine** | Generate and validate Cluster proposals and supported AI-managed operations. | Creation requires at least four suitable Sense Nodes; hierarchy remains acyclic and same-user; merge/split/move/reparent preserves canonical nodes, Bonds, and history; invalid proposals are rejected. | Existing AIProposal lifecycle and Cluster invariants. |
@@ -127,3 +127,47 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 - [x] Record source-inspection gaps and unresolved linguistic decisions.
 - [x] Publish Phase 2.6 sequence, dependencies, and acceptance criteria.
 - [x] Keep this phase documentation-only; no code, migration, or production changes.
+
+
+## 7. Detailed implementation contract — Phases 2.6.1 and 2.6.2
+
+### 7.1 Phase 2.6.1 — Relationship authoring completeness
+
+**Same Word Connection**
+- Derive the connection from two or more Sense Nodes belonging to the same WordProfile; do not persist a MeaningBond, WordformBond, Cluster, or new relationship table for it.
+- It has no Strength, Confidence, Similarity score, or Antonym subtype.
+- The graph/workspace must make the shared WordProfile relationship discoverable. Selecting a sense opens or focuses its parent WordProfile and highlights that exact sense; choosing a sibling sense navigates to the sibling.
+- It must not create a semantic edge or participate in Similarity, Antonym, CEFR one-hop expansion, or Bond counts.
+
+**Directional Attributes**
+- Reuse the existing MeaningBond `directionalAttributes` JSON field and authenticated POST/PATCH API. Do not add dimensions or relation values.
+- Allowed dimensions are exactly `INTENSITY`, `FORMALITY`, and `SPECIFICITY`.
+- Allowed relations are exactly `A_LESS_THAN_B`, `A_GREATER_THAN_B`, and `A_EQUAL_TO_B`.
+- Each dimension may occur at most once per MeaningBond. Unknown keys, dimensions, or relations must be rejected by the API.
+- The UI must display the meaning of the relation relative to endpoint A and endpoint B, support create/edit/clear, and preserve the stored endpoint order.
+- If a user explicitly reverses endpoints in a presentation or edit flow, invert LESS/GREATER and retain EQUAL; do not silently reverse only the labels.
+- Preserve user ownership, same-user endpoint checks, one active MeaningBond per unordered sense pair, Antonym Strength 0, and all existing MeaningBond lifecycle rules.
+- Add UI/component and API regression tests, including round-trip persistence, dimension uniqueness, invalid enum rejection, inversion, and cross-user denial.
+
+**Out of scope:** new relationship types, new database tables, new Directional Attribute dimensions, AI-generated attributes, automatic inference, production migration execution, and any change to the approved domain model.
+
+### 7.2 Phase 2.6.2 — Wordform Engine verification
+
+- Add a dedicated pure verification module so the level precedence and persistence decision can be tested independently of Gemini or network services.
+- Apply the approved precedence order: Level 4, then 3, then 2, then 1, then 0. The first level whose full approved conditions and evidence are satisfied wins; a lower-precedence result must not override a valid higher-precedence result.
+- Level 0 means no WordformBond. Levels 1–4 are the only persistable values.
+- Only single-word `WORD` profiles are eligible. `PHRASE`, `IDIOM`, multiword expressions, and self-pairs are rejected.
+- A non-empty evidence string is necessary but not sufficient: evidence must explain the morphological/etymological basis. Mere substring or spelling resemblance must never count as proof.
+- If evidence is absent, incomplete, or conflicting, return an uncertain/non-persistable outcome rather than guessing or manufacturing a source.
+- Add table-driven fixtures for regular and irregular inflection, one-affix derivation, multiple-affix/root relationships, unrelated lookalikes, substring-only cases, and Level 0. Cases involving compounds/multiple roots, root variants, difficult Level 2 comparisons, and conflicting sources remain explicitly unresolved; tests should assert uncertainty where no approved rule exists.
+- Validate AI proposal candidates against the same verification contract before activation. The verification module and tests must not call Gemini or any paid provider.
+- Preserve the existing API invariant that stored WordformBond levels are integers 1–4 and evidence is required; do not store confidence as the level or introduce Wordform Clusters.
+
+**Implementation boundary:** This phase verifies the approved engine contract; it does not establish new etymological policy or claim that free-form text alone proves a source authoritative.
+
+### 7.3 Delivery sequence and status
+1. Merge this documentation/scope update before code implementation.
+2. Implement Phase 2.6.1 in its own code PR.
+3. Implement Phase 2.6.2 in a separate code PR after reviewing the 2.6.1 result; it may proceed independently if no shared files or dependencies are introduced.
+4. Run frontend, backend, database, and relevant E2E CI checks on the exact PR head; inspect failures rather than patching blindly.
+5. Do not merge automatically. Production data, Neon migrations, provider settings, and deployments remain outside these code PRs unless separately authorized.

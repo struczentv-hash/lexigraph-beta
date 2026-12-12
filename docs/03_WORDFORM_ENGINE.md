@@ -52,3 +52,19 @@ The following remain unresolved and must not be silently converted into fixed ru
 - difficult Level 2 affix comparisons;
 - evidence standards for irregular inflection;
 - the preferred set of authoritative etymological sources.
+
+
+## 8. Verification contract — Phase 2.6.2
+
+The following items restate existing approved rules as implementation and test requirements; they do not resolve the open edge cases in Section 7.
+
+- Classification precedence is Level 4 → Level 3 → Level 2 → Level 1 → Level 0. When more than one level is independently supported, select the highest-precedence valid level.
+- Level 0 is analysis-only. Never persist it as a WordformBond.
+- Persist only Levels 1–4, with non-empty supporting evidence.
+- Wordform Bonds apply only to single-word `WORD` profiles. Exclude phrases, idioms, collocations, and other multiword expressions.
+- Spelling/substring resemblance alone is not etymological or morphological evidence.
+- Missing or conflicting evidence must remain uncertain; do not invent roots, affixes, source references, or certainty.
+- A non-empty evidence field is a storage invariant, not proof that the evidence is authoritative.
+- Compound/multiple-root items, root variants, difficult Level 2 comparisons, and conflicting source policy remain open questions in [08 — Open Questions](08_OPEN_QUESTIONS.md).
+
+Phase 2.6.2 must add deterministic tests for precedence, persistence eligibility, and uncertainty handling. AI prompt wording or a successful provider response alone is not sufficient verification. Tests must run without invoking Gemini or any paid service.
