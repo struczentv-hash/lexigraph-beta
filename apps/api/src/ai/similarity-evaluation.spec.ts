@@ -25,12 +25,12 @@ describe("Similarity calibration evaluation", () => {
       meanSignedError: 5 / 3,
       exactMatchRate: 1 / 3,
     });
-    expect(report.runs[0].confidence).toEqual({
+    expect(report.runs[0].confidence).toMatchObject({
       count: 3,
-      mean: 0.7,
       minimum: 0.4,
       maximum: 0.9,
     });
+    expect(report.runs[0].confidence.mean).toBeCloseTo(0.7);
     expect(report.repeatability).toBeNull();
   });
 
