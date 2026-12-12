@@ -1,10 +1,9 @@
 # Lexigraph — Development Roadmap
 
-**Updated:** 12 December 2026  
-**Current main milestone:** PR #78 — approved UI Rework roadmap and UI-1.0 preparation (merged)
-**Main merge commit:** `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`
-**Latest completed implementation milestone:** PR #76 — Phase 2.6.6 Batch Import and Proposal Review UX (delivered to main through PR #75)
-**Next planned UI increment:** UI-1.0 — Design System & Theme Foundation (source audit and documentation synchronization in progress; implementation not started)
+**Updated:** 13 December 2026  
+**Current main baseline:** PR #97 — Appearance sign-in diagnostic fix (merged); main commit `41718d8f534fd2d00621f010c56768d787edc3e9`
+**Latest completed implementation milestone:** PR #97; UI-1.0 Theme Engine and production Appearance persistence are implemented and manually verified for Dark/Light, Save, Reload, and Logout → Login.
+**Next UI increment:** complete the remaining UI-1.0 QA gates before starting UI-1.1 Navigation Cleanup.
 
 > This roadmap separates merged implementation, planned product work, and production acceptance. A green CI run is evidence of automated checks, not proof of production deployment or owner acceptance.
 
@@ -12,9 +11,9 @@
 
 Lexigraph has moved beyond its initial prototype. The project now has a persistent multi-user vocabulary application, authenticated backend APIs, a graph workspace, import/AI job and proposal infrastructure, and the first set of deterministic linguistic/relationship engines.
 
-**Phase 2.6 progress:** Phases 2.6.0–2.6.6 are complete and merged. Phases 2.6.7 and 2.6.8 remain planned. A separate, owner-approved UI Rework track is now defined in `docs/15_UI_REWORK_ROADMAP.md`; UI-1.0 is the next UI implementation increment.
+**Phase 2.6 progress:** Phases 2.6.0–2.6.6 are complete and merged. Phases 2.6.7 and 2.6.8 remain planned. A separate, owner-approved UI Rework track is defined in `docs/15_UI_REWORK_ROADMAP.md`; UI-1.0 core theme implementation is merged and production Appearance persistence is owner-verified, while broader QA remains open.
 
-This does **not** mean the entire product is finished. The remaining engineering closeout includes user-facing ChangeHistory/graph synchronization and cross-engine regression. The separate UI Rework track covers theme customization (including application-wide, per-workspace, and panel/card background images), navigation cleanup, Vocabulary redesign, unified import presentation, Graph focus mode, and dedicated Bond management tabs. Production acceptance and the offline 60-example Similarity benchmark are separate outstanding tasks.
+This does **not** mean the entire product is finished. The remaining engineering closeout includes user-facing ChangeHistory/graph synchronization and cross-engine regression. The separate UI Rework track covers the completed theme foundation and the remaining gated background customization, navigation cleanup, Vocabulary redesign, unified import presentation, Graph focus mode, and dedicated Bond management tabs. Production acceptance and the offline 60-example Similarity benchmark are separate outstanding tasks.
 
 ## 2. Completed milestones
 
@@ -34,9 +33,9 @@ This does **not** mean the entire product is finished. The remaining engineering
 
 ## 3. Remaining product roadmap
 
-### Phase 2.6.6 — Batch Import and Proposal Review UX
+### Phase 2.6.6 — Batch Import and Proposal Review UX (COMPLETED — PR #76 delivered to main through PR #75)
 
-**Goal:** make the existing import and AIProposal capabilities practical for real multi-item use.
+**Historical goal:** make the existing import and AIProposal capabilities practical for real multi-item use. The implementation is merged; this section records its accepted scope.
 
 Deliverables:
 - Support the API's approved multiple-item and multiple-sense capacity in the UI.
@@ -137,7 +136,7 @@ Still to verify through the deployed production app/API:
 5. **Production acceptance** — complete outstanding account/session checks.
 6. **Similarity benchmark** — run the offline 60-example evaluation when a laptop is available.
 
-The production/benchmark tracks may proceed when their prerequisites are available; they do not block safe, provider-free UI-1.0 work. Phase 2.6.6 is complete; do not describe it as ongoing.
+The production/benchmark tracks may proceed when their prerequisites are available; they do not block safe, provider-free UI-1.0 QA. Phase 2.6.6 is complete; do not describe it as ongoing. UI-1.0 core theme and production Appearance persistence are complete, but its responsive/accessibility/contrast/visual/deployment exit gates remain open.
 
 ## 7. UI Rework track
 
