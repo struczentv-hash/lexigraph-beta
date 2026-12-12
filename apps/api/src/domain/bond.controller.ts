@@ -194,7 +194,13 @@ export class BondController {
     const data: {
       type?: typeof meaningTypes[number]; strength?: number; antonymMode?: typeof antonymModes[number] | null;
       directionalAttributes?: Array<{ dimension: typeof dimensions[number]; relation: typeof relations[number] }> | null;
+      senseNodeAId?: string; senseNodeBId?: string;
     } = {};
+    if ("senseNodeAId" in body) data.senseNodeAId = uuid(body.senseNodeAId, "senseNodeAId");
+    if ("senseNodeBId" in body) data.senseNodeBId = uuid(body.senseNodeBId, "senseNodeBId");
+    if ((data.senseNodeAId === undefined) !== (data.senseNodeBId === undefined)) {
+      throw new BadRequestException("Both replacement SenseNode endpoints must be supplied together.");
+    }
     if ("type" in body) data.type = meaningType(body.type);
     if ("strength" in body) data.strength = integer(body.strength, "strength");
     if ("antonymMode" in body) data.antonymMode = body.antonymMode === null ? null : antonymMode(body.antonymMode);
