@@ -46,7 +46,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - Phase 2.6.4: Antonym quality and review (PR #72): strict GRADABLE / COMPLEMENTARY / CONVERSE validation, fixed Antonym Strength 0, and readable AI classification metadata in proposal and graph review.
 - Phase 2.6.5: AI Cluster Engine (PR #73): user-scoped Cluster context; validated CREATE, REPARENT, MOVE, MERGE and SPLIT operations; atomic AIProposal activation; ownership/hierarchy/membership revalidation; ChangeHistory linkage. CI passed on the exact final PR head. No schema/migration or provider activation.
 
-**Current product distinction:** Phase 2.5 implementation is complete and merged. Automated CI coverage from PR #63 is not equivalent to production acceptance. Production checks still outstanding include cross-account isolation through the deployed app, password/session lifecycle, refresh reuse detection, last-ADMIN protections, and production migration status. The owner confirmed migrations #1–#11 were successfully applied on Neon through the Render build migration log on 12 December 2026.
+**Current product distinction:** Phase 2.5 implementation is complete and merged. Automated CI coverage from PR #63 is not equivalent to production acceptance. Production checks still outstanding include cross-account isolation through the deployed app, password/session lifecycle, refresh reuse detection, and last-ADMIN protections. Production Neon migrations #1–#11 were confirmed applied through the Render build migration log on 12 December 2026.
 
 ## 2. Approved product and architecture constraints
 - Frontend: React/TypeScript/Vite; backend: NestJS/TypeScript; Prisma 7; PostgreSQL.
