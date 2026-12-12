@@ -14,7 +14,7 @@ Lexigraph has moved beyond its initial prototype. The project now has a persiste
 
 **Phase 2.6 progress:** Phases 2.6.0–2.6.6 are complete and merged. Phases 2.6.7 and 2.6.8 remain planned. A separate, owner-approved UI Rework track is now defined in `docs/15_UI_REWORK_ROADMAP.md`; UI-1.0 is the next UI implementation increment.
 
-This does **not** mean the entire product is finished. The remaining engineering closeout includes user-facing ChangeHistory/graph synchronization and cross-engine regression. The separate UI Rework track covers theme customization, navigation cleanup, Vocabulary redesign, unified import presentation, Graph focus mode, and dedicated Bond management tabs. Production acceptance and the offline 60-example Similarity benchmark are separate outstanding tasks.
+This does **not** mean the entire product is finished. The remaining engineering closeout includes user-facing ChangeHistory/graph synchronization and cross-engine regression. The separate UI Rework track covers theme customization (including application-wide, per-workspace, and panel/card background images), navigation cleanup, Vocabulary redesign, unified import presentation, Graph focus mode, and dedicated Bond management tabs. Production acceptance and the offline 60-example Similarity benchmark are separate outstanding tasks.
 
 ## 2. Completed milestones
 
@@ -149,7 +149,7 @@ Confirmed decisions:
 - Vocabulary Library rows show only the English headword and the number of meanings. Full details remain in the selected Word Profile.
 - Manual Entry and AI Batch Import are presented under one larger Add Vocabulary area while preserving separate workflows and existing AIJobs/AIProposals behavior.
 - Remove the retired Import Prototype; do not remove Import & AI Review.
-- UI-1.0 establishes semantic design tokens and a customizable theme foundation. Existing domain behavior, AI worker, and production data remain out of scope.
+- UI-1.0 establishes semantic design tokens, a customizable theme foundation, and approved three-level background-image customization (application, workspace, and panel/card). Upload/storage must pass a cost/provider decision gate and enforce strict owner-scoped access. Existing domain behavior, AI worker, and production data remain out of scope.
 
 The detailed phase sequence and acceptance criteria are maintained in `docs/15_UI_REWORK_ROADMAP.md`.
 
@@ -160,4 +160,4 @@ No Phase 2.7 scope is approved in the current project record. Do not invent a ne
 
 ## 9. UI Rework reference
 
-See [15 — UI Rework Roadmap](15_UI_REWORK_ROADMAP.md) for the approved design-system, Vocabulary, Import, Graph Focus Mode, Bond Management, account/admin, and QA phases. This is a separate product-facing track and does not supersede the Phase 2.6 engineering closeout.
+See [15 — UI Rework Roadmap](15_UI_REWORK_ROADMAP.md) for the approved design-system and three-level background-image customization, Vocabulary, Import, Graph Focus Mode, Bond Management, account/admin, and QA phases. This is a separate product-facing track and does not supersede the Phase 2.6 engineering closeout.
