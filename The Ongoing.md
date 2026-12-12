@@ -1,15 +1,15 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.5.2  
+**Vers:** 1.5.3  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `b2c9dbc31bd350059de6de98a0d9ed0797ec973d` (PR #82 merged; form/feedback semantic tokens)  
-**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic foundation, shared-shell, and form/feedback tokens merged; Graph/Vocabulary token migration in progress)
+**Baseline:** `main` at `52209521af250c7cd2b8df2b471078607bbc0bb5` (PR #83 merged; Graph/Vocabulary semantic tokens)  
+**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic foundation, shared-shell, form/feedback, and Graph/Vocabulary tokens merged; Import workspace token migration in progress)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
 ### UI-1.0 source audit and implementation (12 December 2026)
-- `src/styles.css`: at the PR #80 baseline, 29,943 characters with 120 HEX color literals and 38 `rgb()/rgba()` calls. The semantic theme layer contains 90 root-level color tokens after the Graph/Vocabulary migration (27 from PR #80, 8 from PR #81, 11 from PR #82, plus Graph/Vocabulary roles). The current stylesheet contains 108 HEX literals and 38 `rgb()/rgba()` calls, including token definitions; remaining literals still require role-by-role migration.
+- `src/styles.css`: at the PR #80 baseline, 29,943 characters with 120 HEX color literals and 38 `rgb()/rgba()` calls. The semantic theme layer contains 98 root-level color tokens after the Import workspace migration (27 from PR #80, 8 from PR #81, 11 from PR #82, plus Graph/Vocabulary and Import roles). The current stylesheet contains 108 HEX literals and 38 `rgb()/rgba()` calls, including token definitions; remaining literals still require role-by-role migration.
 - `src/App.tsx`: `PrototypeWorkspace` is still imported, routed, and rendered; Appearance/theme state and preference persistence are absent from the app shell.
 - `apps/api/prisma/schema.prisma`: `User` has no theme/appearance preference field or relation. Existing account API routes do not expose appearance preferences.
 - `src/GraphWorkspace.tsx`, `src/VocabularyWorkspace.tsx`, and `src/ImportWorkspace.tsx` are separate workspace components; their current styling is coupled to the global stylesheet. Graph relationship colors need a dedicated semantic audit during token migration.
@@ -17,8 +17,9 @@ This is the concise source of truth for verified project status, approved constr
 - PR #80 corrected the stale document title to `Lexigraph · English Vocabulary Map`. The HTML `theme-color` meta value remains fixed to the initial Dark Navy color and will need a runtime update only when theme switching is implemented.
 - PR #79 merged successfully (merge commit `6ba76de7fbba587af0a8753cddec9903dd3685f5`); Lexigraph CI passed on exact head SHA `0a5de7fb16f2213edef845be1300b7ed8a6378dc`. Netlify deploy preview succeeded. Cloudflare preview build reported failed/not deployed; the PR was documentation-only and did not change production.
 - PR #80 merged as `18d8bc254df02a103d1f41e80b2eb1a4e1e823e7`; Lexigraph CI completed successfully on exact head SHA `439bc46c7b590ab7a325b78575cfb8fe1a799b67`, and the Netlify deploy preview passed. The PR introduced 27 semantic CSS tokens while preserving the Dark Navy baseline.
-- PR #81 merged as `6bd02ca73034ac3fda0d806623cab1850deb270e`; Lexigraph CI passed on exact head SHA `4d0d4e137b747a7a00bef9813f5c318f6565544c`, and the Netlify deploy preview passed. It added 8 shared-shell tokens and migrated repeated uses without changing rendered color values.
-- Follow-up branch `feat/ui-1-0-form-feedback-tokens` adds 11 semantic tokens for field labels, input text/placeholders, validation/error states, action-button colors, focus, accent outlines, and muted card surfaces. Matching CSS literals are migrated without changing their values. This follow-up is not yet merged; exact-head CI is pending. No API, schema, migration, production data, storage provider, or AI/provider setting has been changed.
+- PR #81 merged as `6bd02ca73034ac3fda0d806623cab1850deb270e`; Lexigraph CI passed on exact head SHA `4d0d4e137b747a7a00bef9813f5c318f6565544c`, and the Netlify deploy preview passed. It added 8 shared-shell tokens.
+- PR #82 merged at `b2c9dbc31bd350059de6de98a0d9ed0797ec973d`; Lexigraph CI passed on exact head SHA `dbaec59bb28d93aacfa1e82e1f62db1eddc674ad`; added 11 form/feedback tokens.
+- PR #83 merged at `52209521af250c7cd2b8df2b471078607bbc0bb5`; Lexigraph CI passed on exact head SHA `5c0f1f1da13197455b23c964beff797049596e2b`, and Netlify Deploy Preview passed; added Graph/Vocabulary-specific semantic roles.
 
 ## 1. Current verified status
 
@@ -165,5 +166,11 @@ Automated CI passing does not establish production migration status or productio
 
 ### UI-1.0 implementation update — 12 December 2026
 - PR #82 merged at `b2c9dbc31bd350059de6de98a0d9ed0797ec973d`; Lexigraph CI passed on exact PR head SHA `dbaec59bb28d93aacfa1e82e1f62db1eddc674ad`.
-- Prepared PR #83 to migrate Graph/Vocabulary-specific CSS colors to semantic tokens. Graph Similarity, Antonym, Wordform, and selected-node relationship colors remain separate and unchanged.
-- PR #83 does not introduce Light Mode, theme controls, persistence, API/schema/migration changes, background storage, AI/provider changes, or production deployment.
+- PR #83 merged at `52209521af250c7cd2b8df2b471078607bbc0bb5`; Lexigraph CI passed on exact PR head SHA `5c0f1f1da13197455b23c964beff797049596e2b`, and Netlify Deploy Preview passed. Graph Similarity, Antonym, Wordform, and selected-node relationship colors remain distinct.
+- PR #84 migrates Import batch/review surfaces to dedicated semantic tokens while preserving current values; CI and preview checks are pending.
+- These slices do not introduce Light Mode, theme controls, persistence, API/schema/migration changes, background storage, AI/provider changes, or production deployment.
+
+### User Guide — proposal discussion
+- The owner plans to add an in-app guide. Keep end-user instructions separate from developer documentation and repository change history.
+- Proposed design: a Help/Guide entry accessible to both USER and ADMIN, with role-aware sections and searchable/structured topics; guide content should explain existing shipped behavior only and be updated alongside UI changes.
+- Detailed scope and presentation are pending product discussion; no Guide UI or content has been implemented yet.
