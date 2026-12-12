@@ -7,6 +7,7 @@ import {
   type ProfileReference,
   type SenseReference,
 } from "./analysis.contracts.js";
+import { resolveClusterSenseReference, validateClusterOperations, type ClusterOperation } from "./cluster-operations.js";
 import { verifyWordformCandidate } from "./wordform-verifier.js";
 import { AuthenticatedUser } from "../auth/auth.guard.js";
 import { PrismaService } from "../prisma/prisma.service.js";
@@ -94,6 +95,7 @@ export class AIProposalsService {
         const senseIds = await this.activateSenses(tx, userId, proposal.id, result, profiles);
         await this.activateMeaningBonds(tx, userId, proposal.id, result, senseIds);
         await this.activateWordformBonds(tx, userId, proposal.id, result, profiles);
+        await this.activateClusterOperations(tx, userId, proposal.id, result.clusterOperations ?? [], senseIds, input);
         return tx.aIProposal.update({
           where: { id: proposal.id },
           data: { status: "ACTIVATED", validationErrors: Prisma.DbNull },
@@ -297,6 +299,230 @@ export class AIProposalsService {
       });
       await this.history(tx, userId, "WORDFORM_BOND", bond.id, "CREATED", bond, verification.evidence, proposalId);
     }
+  }
+
+  private async activateClusterOperations(
+
+    tx: Tx, userId: string, proposalId: string, operations: ClusterOperation[], senseIds: Map<string, string>, input: BatchAnalysisInput,
+
+  ): Promise<void> {
+
+    if (operations.length === 0) return;
+
+    const current = await tx.cluster.findMany({
+
+      where: { userId }, include: { memberships: { select: { senseNodeId: true } } },
+
+    });
+
+    const currentInput: BatchAnalysisInput = {
+
+      ...input,
+
+      existingGraph: {
+
+        ...input.existingGraph,
+
+        clusters: current.map(cluster => ({
+
+          id: cluster.id, name: cluster.name, description: cluster.description,
+
+          parentClusterId: cluster.parentClusterId,
+
+          senseNodeIds: cluster.memberships.map(membership => membership.senseNodeId),
+
+        })),
+
+      },
+
+    };
+
+    try { validateClusterOperations(operations, currentInput); }
+
+    catch (error) { throw new ProposalValidationError(error instanceof Error ? error.message : "Invalid Cluster operation plan."); }
+
+
+    const resolve = (refs: SenseReference[]) => refs.map(ref => resolveClusterSenseReference(ref, senseIds));
+
+    const writeHistory = async (
+
+      entityType: "CLUSTER" | "CLUSTER_MEMBERSHIP", entityId: string,
+
+      action: "CREATED" | "UPDATED" | "DELETED" | "MERGED" | "SPLIT" | "MOVED",
+
+      beforeData: unknown, afterData: unknown, reason: string,
+
+    ) => tx.changeHistory.create({ data: {
+
+      userId, entityType, entityId, action,
+
+      beforeData: beforeData === null ? Prisma.DbNull : json(beforeData),
+
+      afterData: afterData === null ? Prisma.DbNull : json(afterData),
+
+      reason, aiProposalId: proposalId,
+
+    } });
+
+
+    for (const operation of operations) {
+
+      if (operation.kind === "CREATE") {
+
+        const cluster = await tx.cluster.create({ data: {
+
+          userId, name: operation.name, description: operation.description ?? null,
+
+          parentClusterId: operation.parentClusterId,
+
+        } });
+
+        await writeHistory("CLUSTER", cluster.id, "CREATED", null, cluster, operation.rationale);
+
+        for (const senseNodeId of resolve(operation.senseRefs)) {
+
+          const membership = await tx.clusterMembership.create({ data: { clusterId: cluster.id, senseNodeId } });
+
+          await writeHistory("CLUSTER_MEMBERSHIP", membership.id, "CREATED", null, membership, operation.rationale);
+
+        }
+
+      } else if (operation.kind === "REPARENT") {
+
+        const before = await tx.cluster.findFirst({ where: { id: operation.clusterId, userId } });
+
+        if (!before) throw new ProposalValidationError("REPARENT Cluster is no longer owned by this user.");
+
+        const after = await tx.cluster.update({ where: { id: before.id }, data: { parentClusterId: operation.parentClusterId } });
+
+        await writeHistory("CLUSTER", after.id, "UPDATED", before, after, operation.rationale);
+
+      } else if (operation.kind === "MOVE") {
+
+        const ids = [operation.sourceClusterId, operation.targetClusterId];
+
+        const clusters = await tx.cluster.findMany({ where: { id: { in: ids }, userId } });
+
+        if (clusters.length !== 2) throw new ProposalValidationError("MOVE source or target Cluster is no longer owned by this user.");
+
+        const senseNodeIds = resolve(operation.senseRefs);
+
+        const sourceRows = await tx.clusterMembership.findMany({ where: { clusterId: operation.sourceClusterId, senseNodeId: { in: senseNodeIds } } });
+
+        if (sourceRows.length !== senseNodeIds.length) throw new ProposalValidationError("MOVE source memberships changed after analysis.");
+
+        const targetRows = await tx.clusterMembership.findMany({ where: { clusterId: operation.targetClusterId, senseNodeId: { in: senseNodeIds } } });
+
+        const targetSet = new Set(targetRows.map(row => row.senseNodeId));
+
+        for (const row of sourceRows) {
+
+          await tx.clusterMembership.delete({ where: { id: row.id } });
+
+          await writeHistory("CLUSTER_MEMBERSHIP", row.id, "MOVED", row, null, operation.rationale);
+
+          if (!targetSet.has(row.senseNodeId)) {
+
+            const created = await tx.clusterMembership.create({ data: { clusterId: operation.targetClusterId, senseNodeId: row.senseNodeId } });
+
+            await writeHistory("CLUSTER_MEMBERSHIP", created.id, "MOVED", null, created, operation.rationale);
+
+          }
+
+        }
+
+      } else if (operation.kind === "MERGE") {
+
+        const allIds = [operation.targetClusterId, ...operation.sourceClusterIds];
+
+        const clusters = await tx.cluster.findMany({ where: { id: { in: allIds }, userId } });
+
+        if (clusters.length !== allIds.length) throw new ProposalValidationError("MERGE references a Cluster that is no longer owned by this user.");
+
+        const target = clusters.find(cluster => cluster.id === operation.targetClusterId)!;
+
+        const targetRows = await tx.clusterMembership.findMany({ where: { clusterId: target.id } });
+
+        const targetSenseIds = new Set(targetRows.map(row => row.senseNodeId));
+
+        for (const sourceId of operation.sourceClusterIds) {
+
+          const source = clusters.find(cluster => cluster.id === sourceId)!;
+
+          const sourceRows = await tx.clusterMembership.findMany({ where: { clusterId: source.id } });
+
+          for (const row of sourceRows) {
+
+            if (!targetSenseIds.has(row.senseNodeId)) {
+
+              const created = await tx.clusterMembership.create({ data: { clusterId: target.id, senseNodeId: row.senseNodeId } });
+
+              targetSenseIds.add(row.senseNodeId);
+
+              await writeHistory("CLUSTER_MEMBERSHIP", created.id, "MOVED", null, created, operation.rationale);
+
+            }
+
+            await tx.clusterMembership.delete({ where: { id: row.id } });
+
+            await writeHistory("CLUSTER_MEMBERSHIP", row.id, "MOVED", row, null, operation.rationale);
+
+          }
+
+          const children = await tx.cluster.findMany({ where: { userId, parentClusterId: source.id } });
+
+          for (const child of children) {
+
+            const updated = await tx.cluster.update({ where: { id: child.id }, data: { parentClusterId: target.id } });
+
+            await writeHistory("CLUSTER", child.id, "UPDATED", child, updated, operation.rationale);
+
+          }
+
+          await tx.cluster.delete({ where: { id: source.id } });
+
+          await writeHistory("CLUSTER", source.id, "MERGED", source, null, operation.rationale);
+
+        }
+
+      } else if (operation.kind === "SPLIT") {
+
+        const source = await tx.cluster.findFirst({ where: { id: operation.sourceClusterId, userId } });
+
+        if (!source) throw new ProposalValidationError("SPLIT source Cluster is no longer owned by this user.");
+
+        const senseNodeIds = resolve(operation.senseRefs);
+
+        const sourceRows = await tx.clusterMembership.findMany({ where: { clusterId: source.id, senseNodeId: { in: senseNodeIds } } });
+
+        if (sourceRows.length !== senseNodeIds.length) throw new ProposalValidationError("SPLIT memberships changed after analysis.");
+
+        const createdCluster = await tx.cluster.create({ data: {
+
+          userId, name: operation.newName, description: operation.newDescription ?? null,
+
+          parentClusterId: operation.newParentClusterId,
+
+        } });
+
+        await writeHistory("CLUSTER", createdCluster.id, "SPLIT", null, createdCluster, operation.rationale);
+
+        for (const row of sourceRows) {
+
+          await tx.clusterMembership.delete({ where: { id: row.id } });
+
+          await writeHistory("CLUSTER_MEMBERSHIP", row.id, "MOVED", row, null, operation.rationale);
+
+          const membership = await tx.clusterMembership.create({ data: { clusterId: createdCluster.id, senseNodeId: row.senseNodeId } });
+
+          await writeHistory("CLUSTER_MEMBERSHIP", membership.id, "MOVED", null, membership, operation.rationale);
+
+        }
+
+      }
+
+    }
+
   }
 
   private async history(
