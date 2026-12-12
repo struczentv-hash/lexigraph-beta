@@ -158,9 +158,16 @@ export default function App() {
       const next = await response.json() as Tokens;
       setTokens(next);
       const me = await apiRequest<Account>("/auth/me", {}, next, false);
-      const savedAppearance = await apiRequest<AppearancePreferences>("/users/me/appearance", {}, next, false).catch(() => DEFAULT_APPEARANCE);
+      let savedAppearance = DEFAULT_APPEARANCE;
+      let appearanceLoadWarning = "";
+      try {
+        savedAppearance = await apiRequest<AppearancePreferences>("/users/me/appearance", {}, next, false);
+      } catch {
+        appearanceLoadWarning = "We couldn't load your saved appearance preferences. Your saved settings have not been changed. Please refresh and try signing in again.";
+      }
       setAppearance(savedAppearance);
       setAccount(me); setPage(me.role === "ADMIN" ? "overview" : "workspace"); setPassword("");
+      setNotice(appearanceLoadWarning);
     } catch (error) {
       setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE);
       setLoginError(getApiErrorMessage(error, "Unable to sign in."));
