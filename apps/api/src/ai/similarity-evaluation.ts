@@ -143,12 +143,6 @@ export function evaluateSimilarityRuns(
     for (const prediction of run.predictions) {
       const id = prediction.exampleId;
       if (duplicateSet.has(id) || unknownSet.has(id)) continue;
-      if (typeof prediction.strength !== "number" || !Number.isInteger(prediction.strength) ||
-          prediction.strength < 0 || prediction.strength > 100) {
-        invalidStrengthExampleIds.push(id);
-        continue;
-      }
-      valid.set(id, prediction);
       if (prediction.confidence !== undefined) {
         if (typeof prediction.confidence === "number" && Number.isFinite(prediction.confidence) &&
             prediction.confidence >= 0 && prediction.confidence <= 1) {
@@ -157,6 +151,12 @@ export function evaluateSimilarityRuns(
           invalidConfidenceExampleIds.push(id);
         }
       }
+      if (typeof prediction.strength !== "number" || !Number.isInteger(prediction.strength) ||
+          prediction.strength < 0 || prediction.strength > 100) {
+        invalidStrengthExampleIds.push(id);
+        continue;
+      }
+      valid.set(id, prediction);
     }
 
     const missingExampleIds = [...referenceById.keys()].filter((id) => !valid.has(id)).sort();
