@@ -347,7 +347,7 @@
 
 **Next planned increment:** Phase 2.6.3 — Similarity calibration evaluation. See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the updated status and acceptance criteria.
 
-### 2.6.0 documentation closeout — PR #69
+### Phase 2.6 documentation closeout — PR #69
 - Recorded the merged Phase 2.6.1 and 2.6.2 implementations and synchronized the current roadmap and version tracker.
 - Advanced the authoritative main baseline to merge commit `752fe910d016b4835fc12e76b327b801b89af74a`.
 - Documentation-only: no application code, database schema/migration, production data, provider setting, or deployment configuration changed.
