@@ -1,9 +1,9 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.5.5  
+**Vers:** 1.5.7  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `afd2379d13324ad6ab6e8aed61fc9ed810c36785` (PR #85 merged; shared/authentication/navigation/account/admin/Cluster tokenization complete)  
+**Baseline:** `main` at `77ea46bc00dae2fe53687656b89dd8edc48c3713` (PR #85 merged; shared/authentication/navigation/account/admin/Cluster tokenization complete)  
 **Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic tokens now cover shared shell, forms/feedback, Graph, Vocabulary, Import, authentication, account/admin, and Cluster/global styling; theme engine and preferences remain)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
@@ -189,3 +189,16 @@ Automated CI passing does not establish production migration status or productio
 - Do not begin Light Mode, the Appearance editor, or account-level preference persistence until the contrast/focus and visual audit is recorded. Cloudflare PR preview for #85 failed/not deployed; verify the post-merge production deployment before relying on the new main build.
 
 - **1.5.6 — 12 Dec 2026:** Recorded PR #85 merge at `afd2379d13324ad6ab6e8aed61fc9ed810c36785`; confirmed exact-head Lexigraph CI and main-push CI success, recorded the failed Cloudflare PR preview, and updated the post-merge source/theme audit. The next UI-1.0 gate is contrast, focus, responsive, visual-regression, and deployment verification.
+
+
+### UI-1.0 accessibility and contrast audit — preliminary source-level fixes (12 December 2026)
+- PR #86 merged at `77ea46bc00dae2fe53687656b89dd8edc48c3713`; this is the baseline for the next UI-1.0 slice.
+- Source inspection found that `:focus-visible` styling was absent globally and graph nodes explicitly suppressed outlines despite being keyboard-operable. Added a consistent visible focus outline and a distinct focus stroke for SVG graph nodes.
+- The graph canvas container previously used `role="img"` around interactive SVG descendants, which could flatten/hide the child button semantics from assistive technology. Moved the accessible group label to the SVG and retained the keyboard-operable node buttons.
+- Keyboard Space/Enter activation now prevents the default Space scroll behavior while selecting a graph node.
+- The `--color-text-placeholder` token measured 3.63:1 against the input surface, below the WCAG AA 4.5:1 target for normal text. Adjusted it to `#8a97ad`, measured at 5.88:1 against `#111a2d`.
+- Preliminary contrast calculations for selected primary, secondary, muted, supporting, form-label, input, status, and Graph relationship tokens met 4.5:1 against the tested solid base surfaces. This is not a full contrast certification: translucent surfaces, all token pairings, disabled states, small Graph labels, and rendered UI still require review.
+- Responsive CSS breakpoints exist across auth/admin, Vocabulary, Graph, and Import workspaces (including 980/900/850/680/600/560px thresholds). Source inspection is not a substitute for rendered mobile/desktop testing.
+- Browser-based visual regression, keyboard traversal with assistive technology, Cloudflare production deployment, and end-to-end viewport testing remain unverified.
+
+- **1.5.7 — 12 Dec 2026:** Recorded the preliminary UI-1.0 contrast/accessibility audit and PR #87's focus-visible, Graph keyboard semantics, and placeholder-contrast fixes. Rendered responsive, assistive-technology, and deployment verification remain open.

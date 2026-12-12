@@ -216,6 +216,26 @@ The following findings were verified against `main` after PR #85 merged:
 3. Run role-based and responsive regression checks throughout, not only at final closeout.
 4. Keep Phase 2.6.7/2.6.8 engineering closeout tracked separately; coordinate shared files to avoid conflicting PRs.
 
+## 6.1 Preliminary accessibility and contrast audit — 12 December 2026
+
+Baseline: PR #86 merge commit `77ea46bc00dae2fe53687656b89dd8edc48c3713`.
+
+Verified source-level findings and fixes prepared in PR #87:
+- Global keyboard focus indication was missing. Add a consistent `:focus-visible` outline using the semantic accent-focus token.
+- Graph nodes are SVG `role="button"` controls with keyboard activation, but the old `.graph-node{outline:none}` suppressed visible focus. Add a dedicated focus stroke to each focused node.
+- The Graph canvas wrapper used `role="img"` around interactive descendants. Move the accessible group label to the SVG so its interactive node controls are not nested under an image role.
+- Space/Enter keyboard activation now prevents the browser's default Space scrolling behavior.
+- `--color-text-placeholder` measured 3.63:1 against `--color-surface-input` (`#111a2d`), below the 4.5:1 WCAG AA target for normal text. Proposed replacement `#8a97ad` measures 5.88:1 against that same solid input surface.
+
+Limitations and remaining verification:
+- Other sampled semantic text tokens and Graph relationship colors passed 4.5:1 against the tested solid canvas/input surfaces. This sample is not a full token-pair audit.
+- Alpha/translucent surfaces must be composited against their actual rendered backgrounds before contrast can be certified.
+- Small Graph labels, disabled states, status text, borders, icons, and all interactive control states need complete review.
+- CSS includes responsive breakpoints across the auth/admin shell, Vocabulary, Graph, and Import workspaces. Code inspection alone does not prove layouts work at target viewport sizes.
+- Browser-rendered mobile/desktop checks, keyboard traversal, assistive-technology testing, screenshot-based visual regression, and Cloudflare post-merge deployment verification remain outstanding.
+
+Do not mark UI-1.0 complete or begin Light Mode/Appearance persistence based only on these source-level changes. Record rendered verification separately.
+
 ## 7. Change history
 
 - **12 December 2026:** Roadmap approved. Owner confirmed Bond Management Option B (separate sub-tabs by relationship category), Graph Focus Mode Option A (collapse sidebar/nonessential panels while expanding the graph canvas), and Background Image Scope C (application-wide, per-workspace, and individual panel/card backgrounds). Added UI-1.0A–UI-1.0C upload, editor, storage, persistence, authorization, and safety workstream; no storage provider or paid service selected.
@@ -232,3 +252,5 @@ The following findings were verified against `main` after PR #85 merged:
 - **12 December 2026:** Prepared PR #85 to migrate the remaining shared/authentication/account/admin/Cluster color declarations into semantic tokens, preserving the existing Dark Navy values.
 
 - **12 December 2026:** PR #85 merged at `afd2379d13324ad6ab6e8aed61fc9ed810c36785`; exact-head and main-push Lexigraph CI passed. The stylesheet now has 149 semantic color tokens with no non-token HEX/RGB/HSL literals; the main React components and Graph SVG markup were scanned. Recorded the fixed `index.html` theme-color value and outstanding visual/accessibility/deployment verification. Cloudflare's PR preview failed/not deployed; post-merge production deployment remains unverified.
+
+- **12 December 2026:** PR #86 merged at `77ea46bc00dae2fe53687656b89dd8edc48c3713`. Began the contrast/focus audit; recorded missing global focus-visible styling, Graph SVG accessibility semantics, and a low-contrast placeholder token. PR #87 prepares targeted source-level fixes; full rendered/responsive/Cloudflare verification remains outstanding.

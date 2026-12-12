@@ -38,7 +38,7 @@
   --color-text-code: #dce2ff;
   --color-text-label: #d9deea;
   --color-text-input: #e9edf6;
-  --color-text-placeholder: #66738b;
+  --color-text-placeholder: #8a97ad;
   --color-danger-soft: #f0a6a6;
   --color-danger-hover-border: rgba(255, 160, 160, .45);
   --color-danger-hover-text: #ffc0c0;
@@ -159,6 +159,7 @@
   --accent: var(--color-accent);
 }
 * { box-sizing: border-box; }
+:focus-visible { outline: 2px solid var(--color-accent-focus); outline-offset: 3px; }
 body { margin: 0; min-width: 320px; min-height: 100vh; }
 button, input, select, textarea { font: inherit; }
 .app-shell { width: min(1240px, calc(100% - 48px)); margin: 0 auto; }
@@ -321,7 +322,9 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 .graph-canvas svg{display:block;width:100%;min-width:680px;height:auto;min-height:420px}
 .graph-edge{stroke-width:2.2;opacity:.72}
 .similarity-edge{stroke:var(--graph-color-similarity)}.antonym-edge{stroke:var(--graph-color-antonym);stroke-dasharray:6 5}.wordform-edge{stroke:var(--graph-color-wordform);stroke-dasharray:3 6;stroke-width:2;opacity:.6}
-.graph-node{cursor:pointer;outline:none}
+.graph-node{cursor:pointer}
+.graph-node:focus-visible{outline:none}
+.graph-node:focus-visible .graph-node-box{stroke:var(--color-accent-focus);stroke-width:3}
 .graph-node-box{fill:var(--graph-color-node-fill);stroke:var(--graph-color-node-stroke);stroke-width:1.2;transition:fill .15s,stroke .15s}
 .graph-node:hover .graph-node-box{fill:var(--graph-color-node-hover-fill);stroke:var(--color-accent)}
 .graph-node-box.active{fill:var(--graph-color-node-active-fill);stroke:var(--graph-color-selected);stroke-width:2.4}
