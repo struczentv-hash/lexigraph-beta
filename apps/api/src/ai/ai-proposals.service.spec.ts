@@ -100,6 +100,7 @@ describe("AIProposalsService", () => {
     };
     tx.wordProfile.create.mockResolvedValue({ id: "profile-1" });
     tx.senseNode.create.mockImplementation(({ data }: { data: { vietnameseMeaning: string } }) => Promise.resolve({ id: `sense-${data.vietnameseMeaning}` }));
+    tx.senseNode.findMany.mockImplementation(({ where }: { where: { id: { in: string[] } } }) => Promise.resolve(where.id.in.map(id => ({ id }))));
     tx.cluster.create.mockResolvedValue({ id: "cluster-new", userId: "user-1", name: "Emotional states", parentClusterId: null });
     tx.clusterMembership.create.mockImplementation(({ data }: { data: { senseNodeId: string } }) => Promise.resolve({ id: `membership-${data.senseNodeId}`, ...data }));
 
