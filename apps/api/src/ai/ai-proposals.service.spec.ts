@@ -72,6 +72,33 @@ describe("AIProposalsService", () => {
   });
 
 
+  it("rejects an under-sized AI Cluster proposal before any graph writes", async () => {
+    const { service, tx } = harness();
+    const threeSenses: BatchAnalysisInput = {
+      ...input,
+      incomingItems: [{ itemKey: "item-1", headword: "emotion", lexicalType: "WORD", senses: [
+        { partOfSpeech: "NOUN", vietnameseMeaning: "one" },
+        { partOfSpeech: "NOUN", vietnameseMeaning: "two" },
+        { partOfSpeech: "NOUN", vietnameseMeaning: "three" },
+      ] }],
+    };
+    const threeResult: BatchAnalysisResult = {
+      ...result,
+      senseCandidates: threeSenses.incomingItems[0].senses.map((sense, sourceSenseIndex) => ({
+        sourceItemKey: "item-1", sourceSenseIndex, sense, resolution: "CREATE" as const, confidence: 0.9, rationale: "A distinct sense.",
+      })),
+      clusterOperations: [{
+        kind: "CREATE", name: "Too small", parentClusterId: null,
+        senseRefs: [0, 1, 2].map(senseIndex => ({ kind: "INCOMING_SENSE" as const, itemKey: "item-1", senseIndex })),
+        rationale: "Three senses are not enough.",
+      }],
+    };
+    await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", threeSenses, threeResult))
+      .resolves.toMatchObject({ status: "REJECTED" });
+    expect(tx.wordProfile.create).not.toHaveBeenCalled();
+    expect(tx.senseNode.create).not.toHaveBeenCalled();
+    expect(tx.cluster.create).not.toHaveBeenCalled();
+  });
   it("activates an AI-created Cluster atomically after resolving four incoming SenseNodes", async () => {
     const { service, tx } = harness();
     const fourSenses: BatchAnalysisInput = {
