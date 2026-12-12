@@ -1,12 +1,19 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.5.14  
+**Vers:** 1.5.15  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `f7287dd9b81d53d41bd9d5e94bf181519aee7398` (PR #92 merged; main-push Lexigraph CI run #1012 passed)  
-**Current phase:** UI Rework — UI-1.0 core Theme Engine merged; responsive, rendered, accessibility and deployment QA remains open; background upload is separately gated on a no-surprise-cost storage decision
+**Baseline:** `main` at `a742b9b7f58a660f785edf7fe86714410a1d8fe9` (PR #93 merged; main-push Lexigraph CI run #1027 passed)  
+**Current phase:** UI Rework — UI-1.0 Theme Engine merged; manual QA is in progress (Light Mode save/reload verified by owner); responsive, accessibility, account-isolation and production-deployment checks remain open; background upload remains separately gated
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
+
+### Latest UI-1.0 QA progress — PR #93 (12 December 2026)
+- PR #93 merged to `main` at `a742b9b7f58a660f785edf7fe86714410a1d8fe9`; main-push Lexigraph CI run #1027 (run ID `48988215495`) completed successfully. All frontend, backend, Prisma, migration-on-CI-database, domain, and HTTP E2E steps passed.
+- Owner-reported manual check: selected Light Mode, saved preferences, reloaded the page, and confirmed Light Mode remained active. This verifies one real browser persistence path; it is not evidence for sign-out/sign-in persistence, cross-account isolation, all viewports, or accessibility.
+- Source review confirms `AppearanceController` applies `AuthGuard` and derives the target user ID from the authenticated request for both GET and PATCH. `AppearanceService` reads/writes by that ID; unit tests cover safe defaults, normalization, and persistence against the supplied owner ID. This is source/test evidence, not a production cross-account penetration test.
+- Runtime code updates the browser `theme-color` meta element for Dark/Light. Actual browser chrome behavior remains unverified.
+- **Next QA focus:** sign-out/sign-in persistence, account isolation, custom HEX validation, reset/live preview, responsive layouts, keyboard/focus, composited contrast, and production deployment/migration verification. Do not apply a Neon production migration without explicit approval.
 
 ### Latest verified UI-1.0 status — PR #92 (12 December 2026)
 - PR #92 merged to `main` at `f7287dd9b81d53d41bd9d5e94bf181519aee7398`.
@@ -136,9 +143,9 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work. See [Development Roadmap](docs/14_DEVELOPMENT_ROADMAP.md) for engineering next steps and [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md) for the approved frontend redesign.
 
 ## 4. Next implementation order
-1. PR #92 is merged. Current verified `main` baseline is `f7287dd9b81d53d41bd9d5e94bf181519aee7398`; exact main-push Lexigraph CI run #1012 passed.
-2. PR #93 documentation synchronization now brings the roadmap and QA checklist into alignment with PR #92; its CI has passed and it is awaiting owner merge.
-3. **Next: UI-1.0 QA** — execute `docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md`, record actual browser-rendered evidence at the documented viewport sizes, verify USER/ADMIN views, keyboard/focus behavior, assistive technology, contrast (including composited surfaces), and Cloudflare production deployment. Do not close UI-1.0 until evidence is recorded.
+1. PR #93 is merged at `a742b9b7f58a660f785edf7fe86714410a1d8fe9`; main-push Lexigraph CI run #1027 passed.
+2. UI-1.0 manual QA is underway. Owner confirmed Light Mode survives Save + page reload; source review confirms authenticated owner-scoped Appearance endpoints and corresponding service tests.
+3. **Next: continue UI-1.0 QA** — verify sign-out/sign-in persistence and USER/ADMIN account isolation, then custom HEX/reset/live preview, keyboard/focus, assistive technology, composited contrast, responsive viewport evidence, and Cloudflare/Render/Neon production state. Do not close UI-1.0 until evidence is recorded.
 4. Background image customization remains a separate gated workstream (UI-1.0A–UI-1.0C). No provider has been selected. Do not enable R2 or accept potential overage costs without explicit approval.
 5. Phase 2.6.7 (ChangeHistory/graph synchronization) and 2.6.8 (regression/integration closeout) remain separately tracked engineering work.
 6. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
@@ -170,6 +177,7 @@ Automated CI passing does not establish production migration status, rendered UI
 
 ## 6. Changed history
 
+- **1.5.15 — 12 Dec 2026:** Recorded PR #93 merge at `a742b9b7f58a660f785edf7fe86714410a1d8fe9`, main-push CI #1027 success, owner-reported Light Mode Save + Reload success, and source-level review of authenticated owner-scoped Appearance API behavior. Updated the QA checklist to distinguish verified evidence from remaining manual and production checks.
 - **1.5.14 — 12 Dec 2026:** Updated the UI-1.0 QA checklist to test the merged Appearance/Theme Engine, corrected stale Light Mode sequencing instructions, and aligned the roadmap status and next-step order. PR #93 CI passed; awaiting owner merge.
 - **1.5.13 — 12 Dec 2026:** Recorded PR #92 merge at `f7287dd9b81d53d41bd9d5e94bf181519aee7398`, the merged per-account Theme Engine, and successful main-push Lexigraph CI run #1012. Clarified that CI used its test database and does not confirm the new migration on Neon production. Updated the next order to documentation sync, rendered UI QA, and the separately gated background-storage workstream.
 
