@@ -1,0 +1,382 @@
+# Development History
+
+**Project:** Lexigraph  
+**Document status:** Historical implementation record  
+**Last updated:** 12 December 2026  
+**Current main baseline:** `a8a0e8ec8ac1e1948ab6344e3fd917f7b3c6f963` (PR #64)  
+**Coverage:** Merged repository work from the initial application foundation (PR #1) through Phase 2.6.0 (PR #64).
+
+> This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
+
+## 1. How to read this history
+
+- **Implemented** means the relevant code/configuration was merged into `main`.
+- **Documentation / planning** means the PR recorded or clarified decisions and status; it should not be read as implementation of the planned feature.
+- **Prototype** means an early implementation existed, but its limitations are stated.
+- **CI verified** means the repository's automated checks covered the work. It does not imply production deployment, production migration, or manual acceptance.
+- PR numbers are the canonical links to the merged implementation record. Some PRs were stacked on a feature branch and a later PR carried the reviewed work into `main`; both are identified to avoid counting a branch-only merge as a separate feature.
+
+## 2. Initial repository and product foundation — before version 1.2.5
+
+### PR #1 — Initial Lexigraph application foundation
+- Created the initial application/repository foundation.
+- Established the starting point from which the later domain model, frontend, backend, and deployment architecture were developed.
+
+### PRs #2–#4 — Architecture documentation and development environment
+- **PRs #2–#3:** Synchronized the Project Guide with the approved Modular Monolith direction and clarified which technical choices were approved versus still undecided.
+- **PR #4:** Added a reproducible npm lockfile and GitHub Actions CI using Node.js 22. CI installed exact dependencies, ran TypeScript checks, and produced a frontend build.
+
+### PRs #5–#7 — Domain model and approved data rules
+- **PR #5:** Established the first domain foundation: Same Word Connection, Directional Attributes, ChangeHistory, AI proposal validation state, and validation rules for MeaningBonds, WordformBonds, Same Word Connections, and Cluster membership/hierarchy. Added focused domain tests.
+- **PR #6:** Aligned domain types and documentation with the approved multi-user model. Added/clarified `userId`, lexical type, AmE-only pronunciation, per-SenseNode POS, separate SenseExamples, proposal lifecycle, same-user ownership, unordered-pair uniqueness, and Cluster invariants.
+- **PR #7:** Synchronized domain types and schema documentation: approved POS values, neutral A/B relationship endpoints, MeaningBond and Antonym metadata, Directional Attribute structure, ClusterMembership fields, nullable validation/history fields, and Grammar Structure rejection rules.
+
+### PRs #8–#9 — Basic vocabulary import prototype
+- Added a frontend-only vocabulary import screen for `WORD`, `PHRASE`, and `IDIOM`, with POS, optional AmE IPA, context/register/connotation/intensity, and example capture.
+- Re-importing an item in the same session extended its profile.
+- **Important limitation:** this was an in-memory React prototype. It had no backend, database persistence, authentication, or AI integration; refreshing the page cleared its data.
+- PR #8 first merged into a feature/schema branch; PR #9 promoted the prototype into `main`.
+
+### PR #10 — Initial backend and Prisma schema scaffold
+- Added the NestJS API workspace and `GET /api/health`.
+- Added the initial Prisma schema for the approved domain tables and enums.
+- Added backend scripts and CI for TypeScript compilation and Prisma schema validation.
+- This was a scaffold only: no connected production database, persisted vocabulary CRUD, authentication, AI provider, or Bond/Cluster APIs yet.
+
+## 3. Version 1.2.5 — Documentation consolidation and domain/schema consistency
+
+**Version outcome:** Closed after its documentation work and the explicitly approved 1.2.5.6 consistency hotfix.
+
+### 1.2.5.1–1.2.5.4 — Project record and guide synchronization (PR #11)
+- Established `The Ongoing.md` as the persistent version, roadmap, deferred-work, and Changed History record.
+- Consolidated the core domain, AI/calibration, account/deletion, and architecture documentation.
+- Recorded the documentation-only boundary for the parent version and preserved earlier repository milestones without inventing version numbers for them.
+
+### 1.2.5.5 — Post-merge closeout (PR #12)
+- Verified the merge of PR #11 and corrected stale pending/merged status references.
+- Recorded the closeout in the version history.
+
+### 1.2.5.6 — Domain/schema consistency hotfix (PR #13)
+- Removed the unapproved `GENERALITY` Directional Attribute dimension and corrected stale Antonym Filter documentation.
+- Added Prisma models for `CalibrationExample` and `AIJob`, bringing the documented schema to 12 approved domain models at that point.
+- Defined the calibration-record and AI-job/idempotency data shapes.
+- Synchronized ownership, domain, calibration, and implementation documentation.
+- This was a targeted, explicitly recorded exception to the documentation-only parent-version scope; it did not yet implement migrations, Prisma Client integration, or a connected database.
+
+### Formal transition (PR #14)
+- Closed version 1.2.5 and set version 1.2.6 as the Backend Foundation.
+- Preserved the prior Changed History rather than replacing it.
+
+## 4. Version 1.2.6 — Backend Foundation
+
+**Version outcome:** The Prisma/PostgreSQL foundation, ownership integrity, database verification, and resilient readiness behavior were merged.
+
+### 1.2.6.1–1.2.6.3 — Prisma and database foundation (PR #15)
+- Integrated Prisma 7 with the PostgreSQL driver adapter and NestJS PrismaService/PrismaModule.
+- Generated Prisma Client as part of backend validation/build and moved the API workspace to Node ESM as required by Prisma 7.
+- Configured runtime database access and generated the initial Prisma migration.
+- Added database-level integrity constraints for unordered Bond-pair uniqueness, self-link rejection, WordformBond level/evidence checks, MeaningBond type/strength/Antonym consistency, Directional Attribute JSON validation, Cluster constraints, CalibrationExample scores, and AIJob attempt counts.
+- CI applies migrations against ephemeral PostgreSQL; this does not apply them to production Neon.
+
+### 1.2.6.4–1.2.6.5 — Ownership, data integrity, and database verification (PR #16)
+- Enforced same-user ownership for WordformBonds, MeaningBonds, ClusterMemberships, and ChangeHistory-to-AIProposal references.
+- Prevented ownership transfers on user-scoped root records and cross-user SenseNode moves.
+- Prevented multi-level Cluster hierarchy cycles while preserving same-user parent links.
+- Preserved recursive Cluster deletion behavior and ChangeHistory retention.
+- Expanded PostgreSQL integration verification for ownership, hierarchy, cascades, and history behavior.
+
+### 1.2.6.6 — Runtime readiness and resilience (PR #17)
+- Made API startup non-blocking when the database is missing or temporarily unavailable.
+- Added bounded retry/backoff and continued readiness probing after the initial retry window.
+- Kept `/api/health` as database-independent liveness.
+- Added `/api/health/ready`, which checks database connectivity and reports not-ready when PostgreSQL is unavailable.
+- Documented the Render readiness path.
+
+### 1.2.6.7 — Neon pooled/direct connection separation (PR #18)
+- Reserved `DATABASE_URL` for the pooled runtime API connection.
+- Added `DATABASE_URL_UNPOOLED` for direct Prisma CLI/migration connections.
+- Updated environment examples, CI, and deployment documentation without committing credentials or running production migrations.
+
+### 1.2.6.8 — Consistency cleanup (PR #19)
+- Added runtime validation for Directional Attribute dimensions and relation values, including duplicate-dimension rejection.
+- Added tests for supported and rejected values.
+- Reconciled API, database, open-question, and ongoing-version documentation with the implemented readiness and Neon connection behavior.
+
+## 5. Version 1.2.7 — Authentication, authorization, and account UI
+
+**Version outcome:** Authentication and account-management foundations, one-time ADMIN bootstrap, role-aware UI, and initial production setup support were merged.
+
+### 1.2.7.1 — Persisted sessions and password hashing (PR #20)
+- Added persistent `AuthSession` records and a migration.
+- Stored refresh-token hashes rather than raw refresh tokens.
+- Added expiry, revocation, multiple-session tracking, and last-used metadata.
+- Added Argon2id password hashing and verification with tests.
+
+### 1.2.7.2 — Login and refresh-session API (PR #21)
+- Added username/password login and short-lived HS256 JWT access tokens.
+- Added opaque refresh-token issuance and rotation backed by persisted token hashes.
+- Added logout/revocation and authenticated `/api/auth/me`.
+- Enforced active session state in guarded requests and required a sufficiently strong server-side JWT secret.
+
+### 1.2.7.2 security hardening — Refresh replay and session lifecycle (PRs #22–#23)
+- Added consumed-refresh-token tracking and replay detection; reuse revokes the affected session.
+- Enforced a maximum of 10 active sessions per user and serialized concurrent login/refresh operations.
+- Added scheduled cleanup of old expired/revoked sessions.
+- Validated JWT configuration at startup and limited AuthGuard user selection to required fields.
+- PR #22 first merged into the authentication feature branch; PR #23 brought the security hardening into `main`.
+
+### 1.2.7.3 — One-time single-ADMIN bootstrap (PRs #24–#25)
+- Added a one-time bootstrap for the first and only ADMIN.
+- Enforced the single-ADMIN rule in PostgreSQL, including concurrent creation attempts.
+- Normalized usernames by trimming surrounding whitespace while preserving case.
+- Added bootstrap validation and integration tests.
+- PR #24 introduced the feature on the authentication branch; PR #25 carried it into `main`.
+
+### 1.2.7.4 — Preserve the sole ADMIN (PR #26)
+- Prevented deletion or demotion of the sole ADMIN after bootstrap.
+- Added database regression checks for those prohibited operations.
+- Updated schema documentation and the ongoing version record.
+
+### 1.2.7.5 — Account management and authorization (PR #27)
+- Allowed ADMIN to create USER accounts only, list accounts, inspect safe account details, and reset USER passwords.
+- Allowed authenticated users to change their own passwords after verifying the current password.
+- Revoked active sessions on password change/reset.
+- Added role metadata/guard and reusable owner-authorization checks.
+- Preserved the single-ADMIN invariant and prevented client-supplied role escalation.
+
+### 1.2.7.6 — Login and ADMIN account console (PR #28)
+- Added frontend login and in-memory access/refresh token handling.
+- Added refresh-on-401 behavior and sign-out.
+- Added role-aware application navigation and ADMIN account-management UI.
+- Added create/list/view USER account controls, password reset, and self-service password settings.
+- Tokens were intentionally not persisted in localStorage/sessionStorage; a page reload requires signing in again.
+
+### 1.2.7.7 — First-run ADMIN setup UI (PR #29)
+- Added public setup-status and one-time bootstrap-admin endpoints.
+- Added a first-run frontend screen to create the initial ADMIN and transition to login.
+- Reused database locking and the single-ADMIN invariant.
+- Added exact-origin CORS allowlisting and clearer frontend API-configuration errors.
+- At the time, the deployment guidance targeted Netlify + Render; that hosting arrangement was later superseded by Cloudflare Workers Static Assets.
+
+### 1.2.7 build and production rollout stabilization (PRs #30–#34)
+- **PR #30:** Excluded test files from the production API TypeScript build while keeping them available to Vitest/CI.
+- **PR #31:** Documented staged production rollout, migration preflight, bootstrap gates, frontend configuration, and acceptance checks.
+- **PR #32:** Added the production progress/handover record with evidence levels, blockers, and safe next steps.
+- **PR #33:** Hardened exact-origin CORS parsing/validation, improved API connection diagnostics, and tested trusted versus untrusted preflight behavior.
+- **PR #34:** Reconciled rollout/bootstrap/migration documentation and recorded the then-current production state. The six-migration status was based on owner-reported terminal output, not independent database inspection.
+
+## 6. Phase 2.0 — Documentation closeout and persistent domain roadmap
+
+### PR #35
+- Replaced obsolete implementation-plan narratives in `The Ongoing.md` with a current-state tracker.
+- Preserved GitHub history as the implementation audit trail.
+- Reconciled the then-current implementation/deployment state and established Phase 2.1 completion gates.
+
+## 7. Phase 2.1 — Core Domain APIs
+
+### PRs #36–#37
+- Added authenticated CRUD APIs for WordProfiles, SenseNodes, and SenseExamples.
+- Validated lexical type, POS, UUIDs, and request fields at API boundaries.
+- Enforced ownership through the authenticated identity, immutable ownership relationships, USER isolation, and ADMIN cross-user access.
+- PR #36 first merged against the Phase 2.0 branch; PR #37 promoted the implementation to `main`.
+
+### PR #38 — Phase 2.1 closeout verification
+- Added PostgreSQL-backed integration verification for persistence, ownership, ADMIN listing, duplicate handling, updates, deletes, and cascades.
+- Added the verification to CI.
+
+## 8. Phase 2.2 — WordformBond and MeaningBond APIs
+
+### PR #38
+- Added authenticated CRUD APIs for WordformBond and MeaningBond.
+- Enforced same-user ownership, no self-links, and unordered-pair uniqueness.
+- Restricted WordformBond to WORD profiles, levels 1–4, and non-empty evidence.
+- Validated Similarity Strength (0–100), Antonym Strength (0), Antonym metadata, and Directional Attributes.
+- Added unit and PostgreSQL-backed integration verification.
+- Duplicate unordered pairs return conflict rather than silently creating duplicate relationships.
+
+## 9. Phase 2.3 — Cluster and ClusterMembership APIs
+
+### PR #39
+- Added authenticated Cluster create/list/retrieve/update/delete APIs and ClusterMembership operations.
+- Enforced same-user ownership for Cluster parents, children, and members.
+- Prevented self-parenting and hierarchy cycles.
+- Required at least four distinct SenseNodes when creating a new Cluster; existing Clusters may later have fewer members.
+- Added atomic initial membership creation, duplicate handling, unit tests, and PostgreSQL integration verification.
+- AI-based semantic suitability scoring and AI Cluster generation were not part of this API increment.
+
+## 10. Phase 2.4 — Calibration, AIJobs, and AI proposal processing
+
+### Initial CalibrationExamples API foundation (PR #40)
+- Added authenticated CRUD for calibration records, with USER ownership and ADMIN cross-user access.
+- Validated Similarity scores and optional source-round metadata.
+- This initial per-user design was subsequently replaced by the shared reference-data design in PR #41.
+
+### 2.4.1 — Shared global CalibrationExamples (PR #41)
+- Converted CalibrationExamples into shared system-wide reference data without `userId`.
+- Seeded the 60 approved scored judgments from Rounds 1–4 (excluding two unrated pairs).
+- Allowed authenticated accounts to read the shared set and restricted management to ADMIN.
+- Added migration and PostgreSQL verification.
+
+### 2.4.2 — AIJobs queue (PRs #42–#43)
+- Added authenticated enqueue/list/detail APIs with per-user ownership and ADMIN visibility.
+- Added idempotency and payload-conflict detection.
+- Added atomic concurrent queue claiming using PostgreSQL `FOR UPDATE SKIP LOCKED`.
+- Added processing leases, lease-token fencing, stale-worker recovery, bounded retries/backoff, and terminal failure handling.
+- PR #42 was merged into the Phase 2.4.1 branch; PR #43 brought the queue implementation into `main`.
+
+### Infrastructure transition to Cloudflare Workers (PRs #44–#46)
+- **PR #44:** Added `wrangler.jsonc` for the existing React/Vite frontend using Cloudflare Workers Static Assets and SPA fallback.
+- **PR #45:** Added a pinned Wrangler deployment command (Wrangler CLI 4.173.0).
+- **PR #46:** Set a safe production default for the Render API origin while preserving local Vite proxy behavior and explicit `VITE_API_BASE_URL` overrides.
+- The approved deployment architecture became Cloudflare Workers Static Assets (frontend) + Render (NestJS API) + Neon PostgreSQL. The earlier Netlify rollout guidance became historical/superseded.
+
+### Production bootstrap/login fixes and acceptance closeout (PRs #47–#49)
+- **PR #47:** Fixed Prisma 7 handling of PostgreSQL advisory-lock queries during first-ADMIN bootstrap.
+- **PR #48:** Fixed the analogous advisory-lock query during login/session creation and added a regression test.
+- **PR #49:** Recorded owner-confirmed production success for first ADMIN creation, ADMIN login, ADMIN-created USER account, USER login, and USER denial of ADMIN privileges. Updated production architecture and remaining acceptance checks.
+
+### 2.4.3A — Fail-closed Gemini provider (PR #50)
+- Added a backend-only Gemini REST adapter using native fetch and structured JSON output.
+- Added response-envelope validation, retryable quota/network failure classification, and secret-safe error handling.
+- Kept the provider disabled by default behind explicit configuration gates.
+- No paid fallback was added. Production activation remains disallowed until free-tier-only eligibility and billing safety are independently confirmed.
+
+### 2.4.3B — Typed batch-analysis contracts (PR #51)
+- Added typed batch-analysis inputs/outputs and structured-output schema for sense candidates and relationships.
+- Used the seven approved analytical dimensions holistically, without fixed weights or per-dimension scores.
+- Kept AI confidence (0–1) separate from Similarity Strength (0–100).
+- Validated candidate references and relationships against the incoming batch and existing graph.
+- Enforced conservative duplicate handling using canonical SenseNode references.
+
+### 2.4.3B.1 — Source-sense mapping correction (PR #52)
+- Added required zero-based `sourceSenseIndex` so each incoming source sense maps unambiguously to its analysis candidate.
+- Added validation and regression tests for missing, duplicate, and out-of-range mappings.
+
+### 2.4.3C — AIProposal persistence and activation lifecycle (PR #53)
+- Persisted each analysis batch as one user-owned AIProposal.
+- Validated complete batches before writing graph data.
+- Resolved incoming profiles/senses against the authenticated user's graph and preserved canonical SenseNode IDs for duplicates.
+- Atomically created valid WordProfiles, SenseNodes, examples, MeaningBonds, and WordformBonds.
+- Rechecked ownership at activation, linked ChangeHistory entries, and used PENDING → VALIDATED → ACTIVATED / REJECTED lifecycle states.
+- Rejected invalid batches without partial graph writes.
+
+### 2.4.3D — AIJobs worker integration (PR #54)
+- Connected queued `ANALYZE_IMPORT` jobs to the guarded Gemini provider and AIProposal lifecycle.
+- Assembled incoming batch, user-owned graph context, and shared calibration examples on the backend.
+- Added source-job linkage for retry idempotency and lease-token fencing for graph activation.
+- Kept worker polling disabled unless all explicit provider gates are satisfied.
+
+### 2.4.3D hotfix — Lease-fenced rejection (PR #55)
+- Prevented stale workers from rejecting proposals after their AIJob lease expired.
+- Added transactional lease validation and regression coverage.
+- Closed Phase 2.4 and set Phase 2.5 as the next implementation phase.
+
+## 11. Phase 2.5 — Persistent vocabulary, graph workspace, import review, and isolation
+
+### 2.5.1 — Persistent Vocabulary Workspace (PR #56)
+- Replaced the USER placeholder with an authenticated, database-backed workspace.
+- Added list/search and create/edit/delete for WORD, PHRASE, and IDIOM WordProfiles.
+- Added SenseNode CRUD and optional SenseExample creation/display.
+- Displayed English definition, Vietnamese meaning, POS, context, register, connotation, intensity, and examples.
+- Used owner-scoped APIs for both ADMIN and USER sessions.
+
+### 2.5.2 — Graph Visualization and Relationship Management (PR #57)
+- Added an authenticated interactive graph over persisted WordProfiles, SenseNodes, MeaningBonds, WordformBonds, and Clusters.
+- Added Similarity/Antonym display modes through the Antonym Filter and independent WordformBond visibility.
+- Added Similarity MeaningBond create/edit/delete and WordformBond create/edit/delete controls.
+- Added Cluster display, creation from at least four meanings, optional parent selection, membership add/remove, and Cluster deletion without deleting meanings.
+- Internal Antonym subtype metadata remained unexposed for manual assignment in the UI.
+
+### CEFR assignment and graph filters (PR #58)
+- Added optional, manually assigned CEFR bands A1–C2 to WordProfiles.
+- Added Standard multi-band filtering.
+- Added Custom filtering with one primary band and explicitly allowed adjacent bands, expanding exactly one graph hop (no recursive traversal).
+- Kept Antonym Filter independently combinable with CEFR filtering.
+- Added the nullable CEFR enum/column, API validation, migration, and CI checks.
+- AI-based CEFR assignment was not enabled.
+
+### Mainline consistency and Directional Attribute integrity (PRs #59–#61)
+- **PR #59:** Synchronized docs and CI after the CEFR merge; updated CORS checks to the Cloudflare Worker origin and kept production migration status separate from CI.
+- **PR #60:** Corrected the approved Directional Attribute dimensions to exactly `INTENSITY`, `FORMALITY`, and `SPECIFICITY`; rejected `CONNOTATION`, `CONTEXTUAL_SCOPE`, and unknown dimensions; aligned backend/frontend types, API checks, PostgreSQL constraints, and migration.
+- **PR #61:** Closed out PR #60 documentation, recorded the 11th migration, and explicitly left Neon production application unconfirmed.
+
+### 2.5.3 — Persistent Import & AI Review (PR #62)
+- Added an authenticated import/review workspace for WORD, PHRASE, and IDIOM.
+- Connected import requests to the user-scoped AIJobs queue with request idempotency.
+- Displayed job status, attempts, errors, and AIProposal outcomes.
+- Added authenticated AIProposal list/detail APIs, with USER owner scoping and ADMIN cross-user visibility.
+- Kept Gemini disabled and added no paid fallback.
+- The initial UI exposes a narrower workflow than the API's full batch/sense capacity; a complete visual proposal diff remains future work.
+
+### 2.5.4 — Account Isolation and Role Authorization E2E (PR #63)
+- Added PostgreSQL-backed HTTP E2E coverage through real NestJS routes, Bearer authentication, guards, and Prisma persistence.
+- Tested the sole-ADMIN invariant and ADMIN-only user management.
+- Tested cross-user access and mutation boundaries for WordProfiles, SenseNodes, SenseExamples, WordformBonds, MeaningBonds, Clusters, AIJobs, and AIProposals.
+- Tested ADMIN cross-user visibility, password reset/change, session revocation, and logout.
+- Added the E2E script to CI. Both push and pull_request workflows passed on the exact PR head.
+- These are automated CI results, not proof that every production UI/session workflow has been manually accepted.
+
+## 12. Phase 2.6 — Linguistic engines and workflow completeness
+
+### 2.6.0 — Documentation baseline and implementation-gap roadmap (PR #64)
+- Updated project documentation to record Phase 2.5.3 and 2.5.4 as merged.
+- Distinguished repository implementation and CI evidence from production acceptance and Neon migration application.
+- Added an implementation-gap status matrix covering relationship authoring, Wordform/Similarity/Antonym/Cluster engines, batch import, AIProposal review UX, ChangeHistory UI, and graph synchronization.
+- Published the proposed Phase 2.6.1–2.6.8 delivery sequence with dependencies and acceptance criteria.
+- Documentation-only: no application source code, Prisma schema/migration, production database, secret, or deployment configuration changed.
+
+**Phase 2.6.1 onward is planned work, not completed work as of this document's baseline.** The authoritative scope and acceptance criteria are in [13 — Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md).
+
+## 13. Production outcomes confirmed by the owner
+
+The following production behaviors were explicitly confirmed by the project owner:
+- The Cloudflare Workers frontend was deployed and accessible.
+- The frontend successfully reached the Render API after the CORS correction.
+- The first ADMIN account was created successfully.
+- ADMIN login succeeded.
+- ADMIN created a USER account.
+- USER login succeeded.
+- USER was denied ADMIN privileges.
+
+These confirmations should not be expanded into claims that all production acceptance is complete.
+
+## 14. Work not yet confirmed or not yet implemented
+
+### Production acceptance / operations still outstanding
+- Deployed cross-account isolation using two real USER accounts through the production UI/API.
+- Production verification of password change/reset, session revocation, refresh rotation/reuse detection, logout, and last-ADMIN protections.
+- Exact application status of all repository Prisma migrations on Neon. The owner previously reported the initial six migrations applied; later migrations, including CEFR and Directional Attribute migrations, were not confirmed as applied.
+- A successful readiness response proves database connectivity, not that every migration is present.
+
+### Product implementation gaps recorded at the Phase 2.6.0 baseline
+- Complete Same Word Connection representation and user-facing authoring.
+- Complete Directional Attribute graph UI.
+- Dedicated Wordform Engine verification and unresolved linguistic edge cases.
+- Repeatable Similarity calibration/evaluation suite.
+- Antonym subtype evaluation and complete authoring/review controls.
+- AI Cluster candidate generation and AI-managed restructuring.
+- Full batch import/sense UI and visual AIProposal diff/review experience.
+- User-facing ChangeHistory and stronger graph synchronization regression coverage.
+
+### AI and cost boundary
+- Gemini adapter/contracts/worker integration exist in the repository, but production Gemini remains disabled.
+- Never infer that a provider is free merely because a free tier exists. No paid fallback, paid model, paid service, or automatic upgrade is permitted without explicit prior approval.
+
+## 15. Related project records
+
+- [The Ongoing](../The%20Ongoing.md) — current version and implementation tracker.
+- [Project Guide](../README.md) — current approved product and technical direction.
+- [Project Overview](00_PROJECT_OVERVIEW.md)
+- [Core Data Model](01_CORE_DATA_MODEL.md)
+- [Bond System](02_BOND_SYSTEM.md)
+- [Wordform Engine](03_WORDFORM_ENGINE.md)
+- [Meaning Engine](04_MEANING_ENGINE.md)
+- [Similarity Calibration](05_SIMILARITY_CALIBRATION.md)
+- [Cluster Engine](06_CLUSTER_ENGINE.md)
+- [AI Operating Guide](07_AI_OPERATING_GUIDE.md)
+- [Open Questions](08_OPEN_QUESTIONS.md)
+- [Technical Architecture](09_TECHNICAL_ARCHITECTURE.md)
+- [Database Schema](10_DATABASE_SCHEMA.md)
+- [Production Rollout Plan](11_PRODUCTION_ROLLOUT_PLAN.md)
+- [Production Progress & Handover](12_PRODUCTION_PROGRESS_AND_HANDOVER.md)
+- [Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md)
