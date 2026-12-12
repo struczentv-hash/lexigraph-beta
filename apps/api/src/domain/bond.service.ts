@@ -9,7 +9,7 @@ import { Prisma } from "../generated/prisma/client.js";
 import { AuthenticatedUser } from "../auth/auth.guard.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 
-type DirectionDimension = "SPECIFICITY";
+type DirectionDimension = "INTENSITY" | "FORMALITY" | "SPECIFICITY";
 type DirectionRelation = "A_LESS_THAN_B" | "A_GREATER_THAN_B" | "A_EQUAL_TO_B";
 type DirectionalAttribute = { dimension: DirectionDimension; relation: DirectionRelation };
 type MeaningBondType = "SIMILARITY" | "ANTONYM";
