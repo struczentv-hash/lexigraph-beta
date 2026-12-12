@@ -343,6 +343,15 @@ export class AIProposalsService {
 
 
     const resolve = (refs: SenseReference[]) => refs.map(ref => resolveClusterSenseReference(ref, senseIds));
+    const assertOwnedSenseIds = async (ids: string[]) => {
+      const uniqueIds = [...new Set(ids)];
+      if (uniqueIds.length !== ids.length) throw new ProposalValidationError("Cluster operation resolves multiple references to the same canonical SenseNode.");
+      const owned = await tx.senseNode.findMany({
+        where: { id: { in: uniqueIds }, wordProfile: { is: { userId } } },
+        select: { id: true },
+      });
+      if (owned.length !== uniqueIds.length) throw new ProposalValidationError("Cluster operation references a SenseNode that is no longer owned by this user.");
+    };
 
     const writeHistory = async (
 
@@ -369,6 +378,9 @@ export class AIProposalsService {
 
       if (operation.kind === "CREATE") {
 
+        const senseNodeIds = resolve(operation.senseRefs);
+        if (senseNodeIds.length < 4) throw new ProposalValidationError("CREATE requires at least four distinct canonical SenseNodes.");
+        await assertOwnedSenseIds(senseNodeIds);
         const cluster = await tx.cluster.create({ data: {
 
           userId, name: operation.name, description: operation.description ?? null,
@@ -379,7 +391,7 @@ export class AIProposalsService {
 
         await writeHistory("CLUSTER", cluster.id, "CREATED", null, cluster, operation.rationale);
 
-        for (const senseNodeId of resolve(operation.senseRefs)) {
+        for (const senseNodeId of senseNodeIds) {
 
           const membership = await tx.clusterMembership.create({ data: { clusterId: cluster.id, senseNodeId } });
 
