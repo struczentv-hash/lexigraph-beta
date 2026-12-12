@@ -5,7 +5,7 @@ import GraphWorkspace from "./GraphWorkspace";
 import ImportWorkspace from "./ImportWorkspace";
 import { getApiErrorMessage } from "./api-errors";
 import AppearanceSettings from "./AppearanceSettings";
-import { contrastingTextColor, DEFAULT_APPEARANCE, type AppearancePreferences } from "./appearance";
+import { DEFAULT_APPEARANCE, type AppearancePreferences } from "./appearance";
 
 type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string };
@@ -86,7 +86,6 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = appearance.mode;
     document.documentElement.style.setProperty("--user-accent", appearance.accentColor);
-    document.documentElement.style.setProperty("--user-accent-foreground", contrastingTextColor(appearance.accentColor));
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (meta) meta.content = appearance.mode === "light" ? "#f4f6fb" : "#0b1020";
   }, [appearance]);
@@ -101,7 +100,7 @@ export default function App() {
       try {
         next = await rotateRefreshToken(auth.refreshToken);
       } catch (error) {
-        setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE);
+        setTokens(null); setAccount(null);
         throw error;
       }
       setTokens(next);
@@ -162,7 +161,7 @@ export default function App() {
       setAppearance(savedAppearance);
       setAccount(me); setPage(me.role === "ADMIN" ? "overview" : "workspace"); setPassword("");
     } catch (error) {
-      setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE);
+      setTokens(null); setAccount(null);
       setLoginError(getApiErrorMessage(error, "Unable to sign in."));
     } finally { setBusy(false); }
   }

@@ -3,7 +3,7 @@
 **Updated at:** 12 December 2026  
 **Vers:** 1.5.12  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `9ed0526040f5a3715252cd27bbbcc6035a3badbc` (PR #91 merged; Cloudflare preview verification documented)  
+**Baseline:** `main` at `6cd068300044ab808f1ff159f0ff7b022ef35341` (PR #90 merged; Wrangler Worker name and Cloudflare preview configuration aligned)  
 **Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic tokens established; Dark/Light Theme Engine and per-account Appearance Editor implementation proposed in PR; background upload remains gated on storage cost/security decision)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
