@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from "@nestjs/common";
+import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma } from "../generated/prisma/client.js";
 import {
   parseBatchAnalysisResult,
@@ -35,7 +35,7 @@ export class AIProposalsService {
     const proposal = await this.prisma.aIProposal.findFirst({
       where: actor.role === "ADMIN" ? { id } : { id, userId: actor.id },
     });
-    if (!proposal) throw new (await import("@nestjs/common")).NotFoundException("AIProposal not found.");
+    if (!proposal) throw new NotFoundException("AIProposal not found.");
     return proposal;
   }
 
