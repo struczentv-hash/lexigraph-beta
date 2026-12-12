@@ -149,3 +149,18 @@ export function buildIncomingItems(items: DraftItem[]): IncomingItemPayload[] {
     })),
   }));
 }
+
+
+export interface PendingImportSubmission {
+  key: string;
+  payload: string;
+}
+
+/** Reuse an idempotency key only when retrying the exact same serialized batch. */
+export function getPendingImportSubmission(
+  previous: PendingImportSubmission | null,
+  payload: string,
+  createKey: () => string,
+): PendingImportSubmission {
+  return previous?.payload === payload ? previous : { key: createKey(), payload };
+}
