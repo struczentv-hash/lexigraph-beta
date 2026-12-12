@@ -15,7 +15,7 @@ This is the concise source of truth for verified project status, approved constr
 - Runtime code updates the browser `theme-color` meta element for Dark/Light. Actual browser chrome behavior remains unverified.
 - PR #94 merged to `main` at `eaa74cbc53d4870437ad20d5722915d9668360bf`; main-push Lexigraph CI run #1032 completed successfully, including frontend/backend builds, Prisma migration checks against the CI database, and Phase 2.5.4 HTTP E2E.
 - Follow-up source audit found and corrected a custom HEX live-preview defect: valid six-digit values now invoke the preview callback immediately; invalid/incomplete values remain draft-only. Added pure-function regression coverage for valid normalization and invalid/incomplete rejection. This is source/test evidence only; rendered browser verification remains open.
-- **Next QA focus:** correct custom HEX live preview, then verify sign-out/sign-in persistence, account isolation, reset behavior, responsive layouts, keyboard/focus, composited contrast, and production deployment/migration verification. Do not apply a Neon production migration without explicit approval.
+- **Next QA focus:** verify sign-out/sign-in persistence, account isolation, reset behavior, responsive layouts, keyboard/focus, composited contrast, and production deployment/migration state. Do not apply a Neon production migration without explicit approval.
 
 ### Latest verified UI-1.0 status — PR #92 (12 December 2026)
 - PR #92 merged to `main` at `f7287dd9b81d53d41bd9d5e94bf181519aee7398`.
@@ -179,7 +179,7 @@ Automated CI passing does not establish production migration status, rendered UI
 
 ## 6. Changed history
 
-- **1.5.16 — 12 Dec 2026:** Recorded PR #94 merge at `eaa74cbc53d4870437ad20d5722915d9668360bf` and successful main-push CI #1032. Follow-up source audit identified that custom HEX text entry does not trigger live preview until blur; documented the defect and added it as the next targeted QA fix.
+- **1.5.16 — 12 Dec 2026:** Recorded PR #94 merge at `eaa74cbc53d4870437ad20d5722915d9668360bf` and successful main-push CI #1032. Follow-up source audit identified and corrected the custom HEX live-preview defect; valid values now preview immediately, invalid/incomplete values remain unapplied, and regression tests cover both paths.
 
 - **1.5.15 — 12 Dec 2026:** Recorded PR #93 merge at `a742b9b7f58a660f785edf7fe86714410a1d8fe9`, main-push CI #1027 success, owner-reported Light Mode Save + Reload success, and source-level review of authenticated owner-scoped Appearance API behavior. Updated the QA checklist to distinguish verified evidence from remaining manual and production checks.
 - **1.5.14 — 12 Dec 2026:** Updated the UI-1.0 QA checklist to test the merged Appearance/Theme Engine, corrected stale Light Mode sequencing instructions, and aligned the roadmap status and next-step order. PR #93 CI passed; awaiting owner merge.
