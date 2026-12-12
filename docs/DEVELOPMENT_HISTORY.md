@@ -3,10 +3,16 @@
 **Project:** Lexigraph  
 **Document status:** Historical implementation record  
 **Last updated:** 12 December 2026  
-**Current main baseline:** `22bf8a860a91f927e3c6c87e597db26cbda6d808` (PR #73)  
-**Coverage:** Merged repository work from the initial application foundation (PR #1) through the Phase 2.6.5 AI Cluster Engine implementation (PR #73).
+**Current main baseline:** `972f5330b34b39252cf1de883e09e872a0edb4b7` (PR #74)  
+**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #74, including the consolidated Phase 2.6 roadmap documentation.
 
 > This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
+
+### PR #74 — Consolidated Development Roadmap
+- Added `docs/14_DEVELOPMENT_ROADMAP.md` with completed Phase 2.6.0–2.6.5 milestones, remaining 2.6.6–2.6.8 work, production acceptance, evaluator benchmark, and cost/provider boundaries.
+- Synchronized `The Ongoing.md`, `docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md`, and `docs/08_OPEN_QUESTIONS.md`.
+- Corrected stale Phase 2.6.5 status references and malformed newline escapes in the documentation set.
+- Documentation-only: no application code, schema/migrations, production data, deployment, or provider settings changed.
 
 ### PR #73 — Phase 2.6.5 AI Cluster Engine
 - Extended batch-analysis context with the authenticated user's existing Clusters, parent relationships and exact memberships.
@@ -356,7 +362,7 @@
 - Updated [Wordform Engine Guide](03_WORDFORM_ENGINE.md). No database schema/migration changes and no Gemini or paid-provider execution.
 - **Important limitation:** the verifier checks internal consistency of the supplied assessment. It does not independently authenticate external dictionary sources or prove model-supplied etymological claims; `SUPPORTED` is an assessment status, not external proof.
 
-**Next planned increment:** Phase 2.6.3 — Similarity calibration evaluation. See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the updated status and acceptance criteria.
+**Next planned increment:** Phase 2.6.6 — Batch Import and Proposal Review UX. The documentation-first audit records the current UI/API gap and implementation acceptance criteria in [13 — Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) and [14 — Development Roadmap](14_DEVELOPMENT_ROADMAP.md).
 
 ### Phase 2.6.3 — Similarity calibration evaluation — PR #70
 - Added the pure deterministic evaluator `apps/api/src/ai/similarity-evaluation.ts`, its unit tests, and the offline CLI `apps/api/scripts/evaluate-similarity.mjs`, exposed as `npm run api:evaluate:similarity`.
