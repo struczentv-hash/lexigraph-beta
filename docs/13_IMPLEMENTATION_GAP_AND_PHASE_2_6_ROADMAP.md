@@ -1,7 +1,7 @@
 # 13 — Implementation Gap Audit & Phase 2.6 Roadmap
 
-**Status:** Phases 2.6.1–2.6.3 merged; Phase 2.6.4 is next  
-**Audit baseline:** `main` at merge commit `a6e504462c69c870d4dcdb33945a38124bc064dd` (PR #70)  
+**Status:** Phases 2.6.1–2.6.3 merged; Phase 2.6.4 in implementation  
+**Audit baseline:** `main` at merge commit `8bf246784842cb2dd582620ea49e6f50c1e30343` (PR #71)  
 **Updated:** 12 December 2026  
 **Scope:** Compare approved Guides with the current repository implementation and define the next implementation sequence.
 
@@ -182,6 +182,6 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 ### 7.4 Delivery sequence and status
 1. Phases 2.6.1 and 2.6.2 are merged in PRs #67 and #68; their implementation boundaries and limitations are recorded above.
 2. Phase 2.6.3 — Similarity calibration evaluation — is completed in PR #70. The offline evaluator is implemented and CI-tested; a real benchmark against the full 60-example reference set has not yet been run.
-3. Phase 2.6.4 — Antonym quality and review — is the next implementation increment. Inspect the existing subtype contract, API, graph UI, and regression coverage before changing code; preserve Strength 0, pair uniqueness, ownership, and Antonym Filter behavior.
+3. Phase 2.6.4 — Antonym quality and review — is in implementation on `feature/phase-2.6.4-antonym-quality-review`. The implementation strengthens the three internal subtype validations, activation invariants, and readable proposal/graph review without changing the approved relationship labels or exposing subtype as the UI label. Preserve Strength 0, pair uniqueness, ownership, and Antonym Filter behavior.
 4. Keep the Evaluator provider-free. Creating prediction runs is a separate activity and must respect the approved no-paid-provider boundary.
 5. Run frontend, backend, database, and relevant E2E CI checks on the exact PR head; inspect failures rather than patching blindly. Do not merge automatically. Production data, Neon migrations, provider settings, and deployments remain outside these code PRs unless separately authorized.
