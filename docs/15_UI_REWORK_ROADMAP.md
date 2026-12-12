@@ -2,7 +2,7 @@
 
 **Version:** 1.0  
 **Date:** 12 December 2026  
-**Status:** APPROVED ROADMAP; UI-1.0 semantic-token migration across the stylesheet and main React components is complete; contrast/focus, responsive, visual-regression, and deployment verification remain  
+**Status:** APPROVED ROADMAP; UI-1.0 semantic-token migration is complete; PR #90 Cloudflare preview configuration is verified; contrast/focus, responsive, visual-regression, and main-production deployment verification remain  
 **Baseline:** `main` includes PR #85 merge commit `afd2379d13324ad6ab6e8aed61fc9ed810c36785`
 
 ## 1. Purpose and scope
@@ -159,7 +159,7 @@ The following findings were verified against `main` after PR #85 merged:
 - Workspace components remain separate files (GraphWorkspace.tsx, VocabularyWorkspace.tsx, ImportWorkspace.tsx) using the shared stylesheet. Preserve Graph Similarity, Antonym, Wordform, and selected-node distinctions when adding theme variants.
 - wrangler.jsonc already targets Cloudflare Workers Static Assets from ./dist with SPA fallback. No hosting-platform migration is needed for UI-1.0.
 - Owner-provided Cloudflare build log (12 December 2026) confirms successful Vite build, asset upload, Worker deployment, and trigger deployment for `lexigraph-beta`; deployed Version ID `8a6e7090-3f7b-434e-a14b-261557e98df3`. The log showed a Worker-name mismatch (`lexigraph-beta-frontend` in Wrangler vs `lexigraph-beta` expected by CI), so the Wrangler config is being aligned without changing the existing Worker identity. This confirms the reported deployment, but does not substitute for viewport, screen-reader, contrast, or visual-regression QA.
-- The subsequent Cloudflare preview build for PR #90 succeeded at the TypeScript/Vite build stage but failed at `npx wrangler preview` because the Wrangler config lacked the required top-level `previews` block. PR #90 adds `"previews": {}`; a fresh Cloudflare preview run on the updated head is required to verify the correction.
+- The subsequent Cloudflare preview build for PR #90 initially failed at `npx wrangler preview` because the Wrangler config lacked the required top-level `previews` block. PR #90 adds `"previews": {}` and aligns the Worker name. After the fix, Cloudflare reported the preview `Deployed` on exact head `a16caa25d272b7c8560e2d61159be1b84f75e859` at `https://86cacbe6-lexigraph-beta.struczentv.workers.dev`. This verifies the PR preview only; production deployment of the merged main commit remains to be checked.
 - `index.html` retains a fixed `theme-color` meta value of `#0b1020`; synchronize it when runtime theme switching is implemented.
 - PR #84 merged as 87674da1ea89a4efc3d71214bc43c1a11ff47d4f; Lexigraph CI passed on exact head SHA 63819b946d9f17c34b6fb2e1f62db1eddc674ad and Netlify Deploy Preview passed.
 - PR #85 merged at `afd2379d13324ad6ab6e8aed61fc9ed810c36785` from head SHA `8938dd5105353fe7c65fb0d688231473801765c0`. Exact-head Lexigraph CI and main-push Lexigraph CI passed; Netlify Deploy Preview passed. Cloudflare's PR preview reported Failed / Not deployed on the PR head; successful post-merge production deployment remains unverified.
@@ -264,4 +264,4 @@ Do not mark UI-1.0 complete or begin Light Mode/Appearance persistence based onl
 - **12 December 2026:** PR #86 merged at `77ea46bc00dae2fe53687656b89dd8edc48c3713`. Began the contrast/focus audit; recorded missing global focus-visible styling, Graph SVG accessibility semantics, and a low-contrast placeholder token. PR #87 prepares targeted source-level fixes; full rendered/responsive/Cloudflare verification remains outstanding.
 
 - **12 December 2026:** PR #87 merged at `0a158f744772dcc5ba1f1da3419229c5de32c393`; exact-head Lexigraph CI and Netlify Deploy Preview passed. Added keyboard focus indication, Graph SVG accessibility semantics, Space-key handling, and a higher-contrast placeholder token. Prepared a repeatable responsive/visual QA matrix; rendered browser and Cloudflare production checks remain outstanding.
-- **12 December 2026:** PR #90's Cloudflare preview log identified a missing top-level Wrangler `previews` block; added `"previews": {}` while preserving the production Static Assets configuration. Awaiting a new preview result on the updated PR head.
+- **12 December 2026:** PR #90 merged at `6cd068300044ab808f1ff159f0ff7b022ef35341`; exact-head Lexigraph CI and Netlify Deploy Preview passed, and Cloudflare reported the updated PR preview deployed. The production deployment of the merged main commit and manual UI QA remain outstanding.
