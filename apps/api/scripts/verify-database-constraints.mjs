@@ -175,7 +175,7 @@ try {
       meaningBondId,
       senseA,
       senseB,
-      JSON.stringify([{ dimension: "SPECIFICITY", relation: "A_LESS_THAN_B" }]),
+      JSON.stringify([{ dimension: "INTENSITY", relation: "A_LESS_THAN_B" }]),
       now,
     ],
   );
