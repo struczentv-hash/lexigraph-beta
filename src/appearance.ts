@@ -9,6 +9,14 @@ export const ACCENT_PRESETS = [
   { name: "Amber", value: "#fbbf24" },
 ] as const;
 export function isHexColor(value: string): boolean { return /^#[0-9a-fA-F]{6}$/.test(value); }
+
+export function getAppearancePreviewForAccent(
+  current: AppearancePreferences,
+  accentColor: string,
+): AppearancePreferences | null {
+  if (!isHexColor(accentColor)) return null;
+  return { ...current, accentColor: accentColor.toLowerCase() };
+}
 export function normalizeAppearance(value: unknown): AppearancePreferences {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return DEFAULT_APPEARANCE;
   const candidate = value as Record<string, unknown>;
