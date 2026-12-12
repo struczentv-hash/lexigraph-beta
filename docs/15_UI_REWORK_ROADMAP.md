@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Date:** 12 December 2026  
-**Status:** APPROVED ROADMAP; UI-1.0 semantic-token foundation merged; shared-shell and form-feedback token migration in progress  
-**Baseline:** `main` includes PR #81 merge commit `6bd02ca73034ac3fda0d806623cab1850deb270e`
+**Status:** APPROVED ROADMAP; UI-1.0 semantic-token foundation, shared-shell, form-feedback, and Graph/Vocabulary token migrations merged  
+**Baseline:** `main` includes PR #82 merge commit `b2c9dbc31bd350059de6de98a0d9ed0797ec973d`
 
 ## 1. Purpose and scope
 
@@ -122,8 +122,8 @@ The core design-system/theme work and the approved background-image upload works
 - Per-account theme persistence must be designed separately from image-object storage. Browser-only persistence is not cross-device synchronization; server persistence requires owner-scoped API/schema design and a justified additive migration if needed.
 
 ### Source audit and implementation status — 12 December 2026
-The following findings were verified against `main` at PR #78 merge commit `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`:
-- At the PR #80 baseline, `src/styles.css` contained 120 HEX color literals and 38 `rgb()/rgba()` calls. PR #80 added 27 semantic tokens; PR #81 added 8 shared-shell aliases; the current form/feedback slice adds 11 more tokens for field, input, validation, action, focus, accent-outline, and muted-card roles. Remaining literal colors still need context-aware migration before Light Mode can be considered complete.
+The following findings were verified against the current `main` after PR #82 and the Graph/Vocabulary token migration:
+- PR #80 added 27 semantic tokens; PR #81 added 8 shared-shell aliases; PR #82 added 11 form/feedback tokens; PR #83 adds dedicated Graph/Vocabulary roles while preserving their exact original values. The current stylesheet contains 108 HEX literals and 38 `rgb()/rgba()` calls (including token definitions); remaining literals still require context-aware migration before Light Mode can be considered complete.
 - `src/App.tsx` imports and renders `PrototypeWorkspace`, exposes a `prototype` page and navigation item, and has no Appearance/theme editor or theme preference state.
 - `apps/api/prisma/schema.prisma` has no appearance preference field/relation on `User`; the inspected app shell has no preference API route. Server persistence therefore needs API/schema design, not just a frontend toggle.
 - Workspace components are separate files (`GraphWorkspace.tsx`, `VocabularyWorkspace.tsx`, `ImportWorkspace.tsx`) and use the shared global stylesheet. Graph relationship colors must be inventoried and preserved as semantic categories during migration.
@@ -132,8 +132,9 @@ The following findings were verified against `main` at PR #78 merge commit `11b7
 - PR #79 documentation synchronization merged as `6ba76de7fbba587af0a8753cddec9903dd3685f5`; Lexigraph CI passed on exact head SHA `0a5de7fb16f2213edef845be1300b7ed8a6378dc`. Netlify preview succeeded; Cloudflare preview failed/not deployed on that documentation commit.
 - PR #80 merged as `18d8bc254df02a103d1f41e80b2eb1a4e1e823e7`; Lexigraph CI passed on exact head SHA `439bc46c7b590ab7a325b78575cfb8fe1a799b67`, and the Netlify deploy preview passed. It established 27 semantic tokens while preserving the original Dark Navy values.
 - PR #81 merged as `6bd02ca73034ac3fda0d806623cab1850deb270e`; Lexigraph CI passed on exact head SHA `4d0d4e137b747a7a00bef9813f5c318f6565544c`, and Netlify Deploy Preview passed.
-- Follow-up branch `feat/ui-1-0-form-feedback-tokens` adds 11 exact-value semantic tokens for form/feedback roles and migrates matching CSS literals. This work is pending CI and is not merged.
-- The token foundation is only the first incremental slice. Light Mode, complete hardcoded-color migration, Appearance editor, and persistence are not yet implemented. Build/test/accessibility/responsive visual checks are pending.
+- PR #82 (`refactor/ui-1-0-form-feedback-tokens`) merged as `b2c9dbc31bd350059de6de98a0d9ed0797ec973d`; Lexigraph CI passed on its exact PR head SHA `dbaec59bb28d93aacfa1e82e1f62db1eddc674ad`.
+- PR #83 (`refactor/ui-1-0-graph-vocabulary-tokens`) migrates Graph and Vocabulary-specific colors to dedicated semantic roles, preserving exact original color values. CI and preview checks are pending.
+- The token foundation remains incremental. Light Mode, complete hardcoded-color migration, Appearance editor, and persistence are not yet implemented. Build/test/accessibility/responsive visual checks remain required.
 
 
 ### Implementation preparation
@@ -184,7 +185,7 @@ The following findings were verified against `main` at PR #78 merge commit `11b7
 
 ## 6. Recommended execution
 
-1. Complete UI-1.0 design-token/theme architecture and implementation in incremental, testable PRs; the first semantic-token slice is in progress.
+1. Continue UI-1.0 design-token/theme architecture in incremental, testable PRs; semantic tokens now cover the foundation, shared shell, forms/feedback, and Graph/Vocabulary-specific roles.
 2. Proceed sequentially through UI-1.1 to UI-1.7, one PR per phase.
 3. Run role-based and responsive regression checks throughout, not only at final closeout.
 4. Keep Phase 2.6.7/2.6.8 engineering closeout tracked separately; coordinate shared files to avoid conflicting PRs.
@@ -192,3 +193,5 @@ The following findings were verified against `main` at PR #78 merge commit `11b7
 ## 7. Change history
 
 - **12 December 2026:** Roadmap approved. Owner confirmed Bond Management Option B (separate sub-tabs by relationship category), Graph Focus Mode Option A (collapse sidebar/nonessential panels while expanding the graph canvas), and Background Image Scope C (application-wide, per-workspace, and individual panel/card backgrounds). Added UI-1.0A–UI-1.0C upload, editor, storage, persistence, authorization, and safety workstream; no storage provider or paid service selected.
+
+- **12 December 2026:** PR #82 merged with exact-head Lexigraph CI success. Prepared PR #83 to tokenize Graph and Vocabulary workspace colors without changing rendered values or graph relationship semantics.
