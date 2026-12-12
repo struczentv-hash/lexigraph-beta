@@ -1,9 +1,9 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.4.7  
+**Vers:** 1.4.8  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `ff02851d0424b3aa430767816b51004a84735490` (PR #77 merged; includes Phase 2.6.6 and Gemini model compatibility update)  
+**Baseline:** `main` at `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59` (PR #78 merged; includes the approved UI Rework roadmap and Background Image Scope C)  
 **Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (roadmap approved; implementation preparation)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
@@ -107,7 +107,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work. See [Development Roadmap](docs/14_DEVELOPMENT_ROADMAP.md) for engineering next steps and [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md) for the approved frontend redesign.
 
 ## 4. Next implementation order
-1. PR #77 is merged; current main baseline is `ff02851d0424b3aa430767816b51004a84735490`.
+1. PR #78 is merged; current verified main baseline is `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`.
 2. Phase 2.6.6 is complete. Phase 2.6.7 (ChangeHistory/graph synchronization) and 2.6.8 (regression/integration closeout) remain on the engineering roadmap.
 3. The approved UI Rework roadmap is documented in `docs/15_UI_REWORK_ROADMAP.md`; prepare UI-1.0 Design System & Theme Foundation, including the approved application/workspace/panel background-image customization scope, as the next UI implementation increment.
 4. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
@@ -147,4 +147,4 @@ Automated CI passing does not establish production migration status or productio
 - **1.3.7 — 12 Dec 2026:** Recorded PR #65 as the current main baseline and prepared the detailed implementation scope for Phases 2.6.1 and 2.6.2 before code changes.
 - **1.2.7 — 11 Dec 2026:** Recorded successful production ADMIN/USER bootstrap and login verification; updated Cloudflare/Render/Neon deployment state; corrected Phase 2.4.1/2.4.2 completion and remaining Phase 2.4.3/2.5 roadmap.
 
-- **1.4.7 — 12 Dec 2026:** Expanded the UI Rework roadmap with the owner's approved Background Image Scope C: application-wide, per-workspace (Vocabulary, Graph, Import), and individual panel/card backgrounds. Added UI-1.0A–UI-1.0C upload/storage, editor/preview, persistence, authorization, inheritance, and security requirements. No storage provider, quota, paid service, or system-wide ADMIN override was approved.
+- **1.4.8 — 12 Dec 2026:** Synchronized the live baseline to PR #78 merge commit `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`; corrected the current phase and recorded the source audit findings before UI-1.0 implementation.\n- **1.4.7 — 12 Dec 2026:** Expanded the UI Rework roadmap with the owner's approved Background Image Scope C: application-wide, per-workspace (Vocabulary, Graph, Import), and individual panel/card backgrounds. Added UI-1.0A–UI-1.0C upload/storage, editor/preview, persistence, authorization, inheritance, and security requirements. No storage provider, quota, paid service, or system-wide ADMIN override was approved.
