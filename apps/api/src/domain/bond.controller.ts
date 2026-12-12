@@ -18,7 +18,7 @@ import { BondService } from "./bond.service.js";
 interface AuthenticatedRequest { user: AuthenticatedUser }
 type BodyRecord = Record<string, unknown>;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const dimensions = ["SPECIFICITY"] as const;
+const dimensions = ["INTENSITY", "FORMALITY", "SPECIFICITY"] as const;
 const relations = ["A_LESS_THAN_B", "A_GREATER_THAN_B", "A_EQUAL_TO_B"] as const;
 const antonymModes = ["GRADABLE", "COMPLEMENTARY", "CONVERSE"] as const;
 const meaningTypes = ["SIMILARITY", "ANTONYM"] as const;
