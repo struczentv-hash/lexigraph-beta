@@ -1,7 +1,7 @@
 # 13 — Implementation Gap Audit & Phase 2.6 Roadmap
 
-**Status:** Phases 2.6.0–2.6.5 completed and merged; Phase 2.6.6 next  
-**Audit baseline:** PR #73 merge commit `22bf8a860a91f927e3c6c87e597db26cbda6d808`  
+**Status:** Phases 2.6.0–2.6.5 completed and merged; Phase 2.6.6 in progress (documentation-first audit)  
+**Audit baseline:** PR #74 merge commit `972f5330b34b39252cf1de883e09e872a0edb4b7`  
 **Updated:** 12 December 2026  
 **Scope:** Compare approved Guides with the current repository implementation and define the next implementation sequence.
 
@@ -54,16 +54,16 @@ These findings summarize the inspected Guide and source surfaces. They are start
 | Engine | Status | Gap |
 |---|---|---|
 | Wordform Engine | IMPLEMENTED — PARTIALLY TESTED | PR #68 adds a deterministic verifier and regression suite for precedence, evidence, uncertainty, eligible lexical types, and activation-time validation. It validates consistency of supplied assessments, not external source authenticity or unresolved etymological policy. |
-| Similarity / Meaning Engine | PARTIALLY IMPLEMENTED | The seven criteria, independent confidence, 0–100 strength, and shared calibration examples are represented. A repeatable benchmark/evaluation suite for calibration quality, consistency, and conservative deduplication was not established. |
-| Antonym Engine | IMPLEMENTED — CI-TESTED (PR #72; pending merge) | PR #72 validates GRADABLE / COMPLEMENTARY / CONVERSE through contract parsing, API validation, and proposal activation, and adds readable proposal/graph review metadata. This is automated contract coverage, not an independent linguistic-quality benchmark. |
-| AI Cluster Engine | PARTIALLY IMPLEMENTED | Manual Cluster CRUD and integrity rules exist. Phase 2.6.5 adds AI candidate contracts, validation, and atomic activation for CREATE / REPARENT / MOVE / MERGE / SPLIT; provider execution remains disabled and is not part of CI. |
+| Similarity / Meaning Engine | IMPLEMENTED — benchmark pending | PR #70 adds a deterministic offline evaluator and regression coverage. The complete 60-example benchmark has not yet been run; no provider is required by the evaluator. |
+| Antonym Engine | IMPLEMENTED — CI-TESTED (PR #72 merged) | PR #72 validates GRADABLE / COMPLEMENTARY / CONVERSE through contract parsing, API validation, and proposal activation, and adds readable proposal/graph review metadata. This is automated contract coverage, not an independent linguistic-quality benchmark. |
+| AI Cluster Engine | IMPLEMENTED & CI-TESTED (PR #73) | AI candidate contracts, user-owned graph context, validation and atomic activation for CREATE / REPARENT / MOVE / MERGE / SPLIT; provider execution remains disabled and is not part of CI. |
 
 ### 3.3 Import, proposal review, history, and integration
 
 | Area | Status | Gap |
 |---|---|---|
-| Batch import | PARTIALLY IMPLEMENTED | API contracts support multiple lexical items and multiple senses; the inspected UI submits a narrower single-item/single-sense workflow. Expose the supported batch capability with validation and clear partial-error handling. |
-| AIProposal review UX | PARTIALLY IMPLEMENTED | Proposal data/statuses can be viewed, but the inspected UI primarily exposes structured data rather than a clear before/after graph diff with affected entities and relationships. |
+| Batch import | PARTIALLY IMPLEMENTED | API accepts 1–100 items and 1–50 senses per item (plus per-sense example limits); current UI submits one item with one sense. Expand the editor while preserving item keys, lexical-type/POS validation, and per-item error visibility. The current WORD whitespace check and example-line splitting also contain escaping defects that must be fixed and regression-tested. |
+| AIProposal review UX | PARTIALLY IMPLEMENTED | The UI shows proposal status, validation errors, a limited relationship summary, and raw JSON. It does not yet summarize created versus canonical/reused senses, affected relationships/Clusters, activation outcome, and rationale in a coherent readable review. Do not add a manual approval gate: valid proposals auto-activate under existing backend rules. |
 | ChangeHistory UI | NOT IMPLEMENTED | Persistence/traceability exists in backend flows; a complete user-facing history and entity-level audit view was not identified. |
 | Graph synchronization | PARTIALLY IMPLEMENTED | Graph and CRUD surfaces exist, but the full update/review/history flow needs explicit regression coverage so that edits, AI activation, and relationship changes stay consistent. |
 
@@ -217,3 +217,40 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 - Preserve WordProfiles, SenseNodes, canonical IDs, MeaningBonds, and WordformBonds. Record Cluster and membership mutations in ChangeHistory with the AIProposal ID.
 - Apply the entire proposal atomically under the active AIJob lease. If any operation fails validation, reject the proposal and commit no graph mutations.
 - Do not add schema/migrations, provider execution, Gemini activation, paid fallback, or new user-editable AI policy. CI uses synthetic fixtures only.
+
+
+### 7.7 Phase 2.6.6 — Batch Import and Proposal Review UX (documentation-first audit)
+
+**Inspected baseline:** `main` at PR #74 merge commit `972f5330b34b39252cf1de883e09e872a0edb4b7`.
+
+#### Existing API contract and boundaries
+- `ANALYZE_IMPORT` accepts an `incomingItems` array of 1–100 lexical items. Each item has a unique `itemKey`, a supported lexical type (`WORD`, `PHRASE`, or `IDIOM`), and 1–50 senses; each sense supports POS, required Vietnamese meaning, optional definition/context/register/connotation/intensity, and up to 30 examples.
+- The worker constructs the authenticated user's existing graph context and shared CalibrationExamples on the backend. Ownership is never accepted from the client or model.
+- The existing AIProposal payload stores the analysis input and result. Proposal processing validates the complete batch and atomically activates valid graph changes; invalid proposals are rejected. AIProposal is not a manual approval queue.
+- AIJobs expose queue/list/detail APIs with `PENDING`, `PROCESSING`, `COMPLETED`, and `FAILED` lifecycle states, attempt count, last error, and timestamps. Retry/backoff is worker-managed; no user-triggered retry endpoint exists. The UI must not imply that a manual retry action exists.
+- Worker execution remains gated by Gemini enabled configuration, `GEMINI_FREE_TIER_ONLY=true`, and a configured API key. Keep all provider gates unchanged and do not trigger provider execution as part of UI tests.
+
+#### Confirmed frontend gaps and defects
+- `src/ImportWorkspace.tsx` submits exactly one item and one sense despite the API's larger batch capacity.
+- The WORD whitespace validation uses an incorrectly escaped regular expression, so ordinary whitespace is not reliably rejected.
+- Example sentences are split using an incorrectly escaped newline delimiter, so normal line-separated examples are not reliably separated.
+- The job list omits useful completion/availability timestamps and presents retry state without explaining automatic retry/backoff or terminal failure.
+- Proposal review primarily shows a limited MeaningBond summary and raw JSON. It does not provide a readable summary of source items/senses, CREATE versus DUPLICATE_EXISTING resolution, created/reused canonical records, MeaningBond/WordformBond/Cluster operations, rationale, and final ACTIVATED/REJECTED outcome.
+
+#### Phase 2.6.6 implementation scope
+1. Add a multi-item editor that can add/remove lexical items and add/remove senses per item, with stable unique item keys and controlled POS/lexical-type fields. Keep WORD single-token validation correct; PHRASE and IDIOM may contain spaces.
+2. Validate locally before enqueueing, but preserve backend validation as the final authority. Show which item/sense/example is invalid and do not silently drop valid neighboring rows from the user's draft.
+3. Submit the complete batch as one idempotent `ANALYZE_IMPORT` job. Avoid duplicate submission while the request is in flight; preserve the generated idempotency key for that submission attempt.
+4. Improve job visibility for status, attempts, last error, created/completed/next-available timing where returned by the API. Explain that retry/backoff is automatic; do not add a manual retry action or endpoint in this increment.
+5. Replace the raw-first proposal display with a structured review summary sourced from the stored proposal payload: input items/senses, analysis summary, sense resolution (new versus canonical duplicate), proposed relationships and Cluster operations, confidence/rationale where available, validation errors, and terminal status. Keep raw JSON as an optional diagnostic disclosure.
+6. Make it explicit that `ACTIVATED` means records have already been committed, while `REJECTED` means graph activation was not applied. Do not describe `PENDING`/queued AIJobs as proposals awaiting user approval.
+7. Add frontend tests for multi-item/multi-sense payload construction, WORD/PHRASE/IDIOM validation, whitespace and newline parsing, partial local validation, idempotent submission UX, job status rendering, proposal parsing/rendering for all available operation types, malformed/legacy payload safety, and user-facing errors.
+8. Preserve owner-scoped APIs, existing backend lifecycle, atomic activation, canonical SenseNode IDs, existing Bonds and Cluster memberships, and all approved linguistic constraints.
+
+#### Explicit exclusions
+- No schema or Prisma migration; no production database or data mutation.
+- No changes to automatic AIProposal validation/activation semantics and no manual approval gate.
+- No user-triggered retry API unless separately approved.
+- No Gemini invocation, paid provider, fallback, credits, hosting upgrade, or provider-setting change.
+- No new linguistic rules, fixed weights, confidence thresholds, or dedup cutoffs.
+- No change to the approved stack, authentication, ownership, or deployment architecture.
