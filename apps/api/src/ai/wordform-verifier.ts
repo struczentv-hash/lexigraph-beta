@@ -69,9 +69,18 @@ export function verifyWordformCandidate(input: WordformVerificationInput): Wordf
   }
 
   const byLevel = new Map<WordformLevel, WordformLevelAssessment>();
-  for (const assessment of input.assessments) {
-    if (![0, 1, 2, 3, 4].includes(assessment.level) || byLevel.has(assessment.level)) {
+  for (const rawAssessment of input.assessments) {
+    if (typeof rawAssessment !== "object" || rawAssessment === null || Array.isArray(rawAssessment)) {
+      return { decision: "UNCERTAIN", reason: "A level assessment is malformed." };
+    }
+    const assessment = rawAssessment as WordformLevelAssessment;
+    if (!Number.isInteger(assessment.level) || ![0, 1, 2, 3, 4].includes(assessment.level) || byLevel.has(assessment.level)) {
       return { decision: "UNCERTAIN", reason: "The assessment contains an invalid or duplicated level." };
+    }
+    if (typeof assessment.evidence !== "string" ||
+        !["INFLECTIONAL_FORM", "ONE_DERIVATIONAL_AFFIX", "MULTIPLE_AFFIXES_SAME_ROOT", "SHARED_ROOT", "UNRELATED", "SUBSTRING_RESEMBLANCE"].includes(assessment.basis) ||
+        !["SUPPORTED", "UNCERTAIN", "CONFLICTING", "UNSUPPORTED"].includes(assessment.status)) {
+      return { decision: "UNCERTAIN", reason: "The assessment contains invalid evidence fields." };
     }
     if (assessment.basis === "SUBSTRING_RESEMBLANCE") {
       if (assessment.status === "SUPPORTED") {
