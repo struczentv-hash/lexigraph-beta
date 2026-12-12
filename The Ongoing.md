@@ -104,7 +104,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work from PR #1 through PR #69.
 
 ## 4. Next implementation order
-1. PR #65 established the consolidated Development History; this closeout extends it through PR #68.
+1. PR #65 established the consolidated Development History; PR #69 synchronized the record and roadmap through the Phase 2.6.2 closeout.
 2. Phases 2.6.1 (PR #67) and 2.6.2 (PR #68) are merged; their code and CI outcomes are recorded in the Development History and roadmap.
 3. Phase 2.6.3 is in implementation: an offline evaluator reports reference coverage, score error, and repeat-run consistency; Confidence remains separate; no weights, thresholds, tuning, or provider calls are introduced.
 4. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
