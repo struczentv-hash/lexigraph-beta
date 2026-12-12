@@ -3,8 +3,8 @@
 **Project:** Lexigraph  
 **Document status:** Historical implementation record  
 **Last updated:** 12 December 2026  
-**Current main baseline:** `a6e504462c69c870d4dcdb33945a38124bc064dd` (PR #70)  
-**Coverage:** Merged repository work from the initial application foundation (PR #1) through the Phase 2.6.3 Similarity evaluation implementation (PR #70).
+**Current main baseline:** `2ecda54d911ddba6c0fb63b74cf5089691deb06f` (PR #72)  
+**Coverage:** Merged repository work from the initial application foundation (PR #1) through the Phase 2.6.4 Antonym quality and review implementation (PR #72).
 
 > This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
 
@@ -414,3 +414,12 @@ These confirmations should not be expanded into claims that all production accep
 - [Production Rollout Plan](11_PRODUCTION_ROLLOUT_PLAN.md)
 - [Production Progress & Handover](12_PRODUCTION_PROGRESS_AND_HANDOVER.md)
 - [Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md)
+
+## Phase 2.6 — Linguistic engines and workflow completeness
+
+### PR #72 — Phase 2.6.4 Antonym quality and review
+- Required exactly one supported internal subtype (`GRADABLE`, `COMPLEMENTARY`, or `CONVERSE`) for every Antonym analysis candidate.
+- Enforced subtype validity during analysis parsing, API writes, and AIProposal activation; kept Antonym Strength fixed at 0 and Similarity Strength/Confidence separate.
+- Added readable proposal review summaries with endpoints, classification, confidence, and rationale; exposed the internal classification as secondary graph metadata while retaining the user-facing Antonym label and Antonym Filter.
+- Added regression tests for all supported subtypes, missing/unknown subtype rejection, invalid transitions, and malformed review payloads.
+- No schema/migration, production data, deployment, or provider-setting changes. CI coverage does not establish an independent linguistic benchmark or production acceptance.
