@@ -27,6 +27,7 @@ Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and
 - [ ] Switching modes updates the rendered page without requiring a full reload.
 - [ ] All accent presets render correctly; Graph Similarity, Antonym, Wordform, and selected-node colors remain semantically distinct.
 - [ ] Valid custom HEX values are accepted; malformed values are rejected without breaking the current theme.
+- [ ] While typing a valid custom HEX value, the live theme preview updates immediately; incomplete/invalid values must not apply to the active preview.
 - [ ] Live Preview and Reset behave correctly; resetting returns to the approved Dark Navy default.
 - [x] Save succeeds and the selected mode/accent survive a page reload. Owner manually confirmed Light Mode → Save → Reload → Light Mode remained active (12 December 2026).
 - [ ] Saved preferences survive sign-out and subsequent sign-in to the same account.
@@ -42,6 +43,7 @@ Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and
 - [x] `src/App.tsx` resets local appearance to the default on sign-out/session expiration and loads the signed-in account's saved appearance after login.
 - [x] Runtime theme application updates the document `theme-color` meta value for Dark/Light mode; browser chrome behavior still requires manual verification.
 - [ ] Production cross-account isolation and live Render/Neon persistence are not established by source review or CI alone.
+- [ ] Source audit after PR #94 found that the custom HEX text input updates the local draft but does not call `onPreview`; the active theme therefore updates only after the field loses focus with a valid value. Track the correction and add regression coverage before marking custom HEX/live preview complete.
 
 ## 4. Workspace checks
 
