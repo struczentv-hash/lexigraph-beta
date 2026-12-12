@@ -20,6 +20,7 @@
 | ADMIN creates USER | VERIFIED BY OWNER | USER account creation succeeded. |
 | USER login | VERIFIED BY OWNER | Newly created USER account login succeeded. |
 | USER denied ADMIN privileges | VERIFIED BY OWNER | Owner explicitly confirmed USER cannot access ADMIN privileges. |
+| Account isolation / role authorization E2E | CI PASS — PR #63 | Automated E2E script verifies cross-user access/mutation boundaries, role restrictions, password/session operations, logout, and graph/AI ownership. This is CI evidence, not production UI acceptance. |
 | Vocabulary workspace | IMPLEMENTED | PR #56 delivered persistent WordProfile/SenseNode CRUD and SenseExample creation/display for authenticated ADMIN and USER accounts. |
 | Graph visualization and Bond/Cluster controls | IMPLEMENTED IN PR #57 | Persisted graph explorer, Antonym Filter, relationship management, and Cluster controls are merged. |
 | CEFR band assignment/filtering | MERGED — PR #58 | Optional manual WordProfile band (`A1`–`C2`), Standard multi-band filter, and Custom exactly-one-hop expansion are merged to `main`. The migration is included in the repository; production application is not confirmed. CI validates all migrations on ephemeral PostgreSQL only. |
@@ -40,6 +41,9 @@ The owner-confirmed browser and account tests are production acceptance evidence
 - **PR #56 — Phase 2.5.1 Vocabulary Workspace:** authenticated persistent CRUD for WordProfiles and SenseNodes, plus SenseExample creation/display.
 - **PR #57 — Phase 2.5.2 Graph Workspace:** interactive graph, Similarity/Antonym filter, MeaningBond/WordformBond controls, and Cluster management.
 - **PR #58 — CEFR assignment and graph filters:** optional manual CEFR band on WordProfiles; Standard multi-band filtering; Custom one-hop expansion within allowed bands; Antonym Filter remains independently combinable. CI verifies the migration against ephemeral PostgreSQL, not production Neon.
+- **PR #60 — Directional Attribute integrity:** restricts dimensions to INTENSITY, FORMALITY, and SPECIFICITY; production migration application is unconfirmed.
+- **PR #62 — Phase 2.5.3 Import & AI Review:** authenticated import workflow, AIJobs status, and AIProposal APIs/UI; full batch/sense UI and visual proposal diff remain Phase 2.6 gaps.
+- **PR #63 — Phase 2.5.4 account isolation and role authorization E2E:** automated CI verification of cross-user access/mutation, ADMIN/USER authorization, password operations, session revocation, logout, Bonds, Clusters, AIJobs, and AIProposals. Exact head SHA: `c3b8f40cf1de344a28260b40fb526fc991f86cd9`; push and pull_request CI both passed.
 
 PR #47 and #48 were followed by successful owner-reported ADMIN creation and login. The owner also confirmed successful USER creation and USER login.
 
@@ -65,14 +69,17 @@ The owner confirmed the frontend could reach the API after the Render CORS corre
 4. USER login.
 5. USER cannot access ADMIN privileges.
 
-### Not yet tested / not claimed as PASS
-- USER password change.
-- ADMIN password reset for a USER.
-- Refresh-token rotation, logout, and session revocation.
-- Production behavior of the last-ADMIN deletion/demotion protections.
-- Full per-user isolation of vocabulary records through user-facing workflows.
+### Automated CI coverage — PR #63
+The PR #63 E2E suite exercises USER password change, ADMIN reset of a USER password, session revocation, logout, refresh-token reuse handling, last-ADMIN protections, and cross-user resource access/mutation. CI passed on the exact PR head SHA. These results verify the automated test environment, not the deployed production environment.
 
-Vocabulary CRUD is available through PR #56 and the graph/relationship UI is merged through PR #57. Automated backend/database ownership tests remain required; validate isolation with separate USER accounts.
+### Not yet confirmed in production / not claimed as PASS
+- Two real USER accounts remain isolated through the deployed UI/API.
+- USER password change and ADMIN password reset work against production sessions as expected.
+- Refresh-token rotation/reuse detection, logout, and session revocation behave as expected in production.
+- Production behavior of last-ADMIN deletion/demotion protections.
+- Application status of all repository migrations on Neon.
+
+Vocabulary CRUD is available through PR #56, graph/relationship UI through PR #57, Import & AI Review integration through PR #62, and automated account-isolation E2E through PR #63. Phase 2.5 is complete in the repository. Validate deployed cross-account isolation with separate USER accounts before treating production acceptance as complete.
 
 ## 5. Remaining product implementation
 
@@ -86,7 +93,7 @@ Vocabulary CRUD is available through PR #56 and the graph/relationship UI is mer
 - Batch-import analysis against both the incoming batch and the user's existing graph.
 - Similarity estimation using the seven approved criteria and shared calibration examples, without unapproved fixed weights or formulas.
 
-### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
+### Phase 2.5 — Persistent Graph Workspace and end-to-end integration (COMPLETED in repository; PRs #56–#63)
 - **2.5.1 Vocabulary workspace — COMPLETED (PR #56):** persistent WordProfile/SenseNode CRUD and SenseExample creation/display.
 - **2.5.2 Graph visualization and relationships — COMPLETED (PR #57):** persisted graph explorer, Similarity/Antonym filtering, MeaningBond and WordformBond controls, and Cluster creation/membership management.
 - **CEFR band feature — COMPLETED (PR #58 merged):** optional nullable `WordProfile.cefrBand` (`A1`–`C2`); users can assign, edit, or clear it manually. AI assignment is deferred.
@@ -94,16 +101,15 @@ Vocabulary CRUD is available through PR #56 and the graph/relationship UI is mer
   - **Custom:** choose one primary band and allowed neighboring bands. Show all primary-band profiles, then only directly connected profiles in allowed bands (exactly one hop; no recursion). MeaningBond/WordformBond expansion respects their respective active display filters.
   - Antonym Filter remains independently combinable. Relationship-management controls use the complete node list rather than the filtered display list, so filtering does not block relationship creation. Empty results have an explanatory state.
   - Migration `20261211030000_word_profile_cefr_band` creates the enum and nullable WordProfile column. It is additive and has **not** been confirmed applied in production. Migration `20261212000000_restrict_directional_dimensions` was merged in PR #60. It revalidates existing Bond rows and intentionally fails if dimensions outside INTENSITY, FORMALITY, and SPECIFICITY are already stored. Its production application is not confirmed. Apply/verify only after SQL review and explicit production-migration authorization.
-- **2.5.3 Import/review UI — NOT STARTED:** connect import UI to AIJobs and AIProposals; do not enable Gemini without independently verified free-tier-only safety.
-- **2.5.4 End-to-end acceptance — NOT STARTED:** ownership isolation, role permissions, session/password operations, usability, and production closeout.
+- **2.5.3 Import & AI Review — COMPLETED (PR #62):** import/review UI and AIJobs/AIProposal integration are merged. Full batch/sense UI and visual proposal diff remain open.
+- **2.5.4 Account isolation and role authorization E2E — COMPLETED (PR #63):** automated CI tests are merged and passed; deployed production acceptance remains outstanding.
 
 ## 6. Next safe actions
 
-1. Inspect Neon migration history against all eleven migrations. The initial six are owner-reported applied; migrations #7–#11 are unconfirmed. Apply only missing migrations after SQL review and explicit authorization; CI success alone does not prove production status.
-2. Implement Phase 2.5.3 import and AIProposal review UI, keeping Gemini disabled unless free-tier-only safety is independently confirmed.
-3. Complete Phase 2.5.4 end-to-end ownership/isolation tests at service, database, and user-facing boundaries.
-4. Test with separate USER accounts and verify neither can read or mutate the other's records.
-5. Complete remaining session and password-management acceptance tests.
+1. Verify production Neon migration history read-only. The owner previously reported the initial six migrations applied; later migrations remain unconfirmed. Apply only missing migrations after SQL review and explicit authorization.
+2. Complete owner-confirmed production acceptance with two separate USER accounts, including session/password and last-ADMIN protections.
+3. Proceed with Phase 2.6 implementation according to [13 — Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md).
+4. Keep Gemini disabled unless free-tier-only safety is independently confirmed.
 
 ## 7. Operational safety rules
 

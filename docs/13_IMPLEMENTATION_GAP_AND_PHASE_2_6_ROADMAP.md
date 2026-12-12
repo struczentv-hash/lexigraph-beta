@@ -1,0 +1,129 @@
+# 13 — Implementation Gap Audit & Phase 2.6 Roadmap
+
+**Status:** Documentation baseline — Phase 2.6.0  
+**Audit baseline:** `main` at merge commit `25f3feb536c42bb2da3eb896c12201fce7a4630c` (PR #63)  
+**Prepared:** 12 December 2026  
+**Scope:** Compare approved Guides with the current repository implementation and define the next implementation sequence.
+
+> This is a source-inspection audit and planning document, not a claim that every workflow has been runtime-tested. Automated CI evidence, owner-confirmed production behavior, and source-level observations are kept distinct. Where the previous inspection did not establish a complete implementation, the status is deliberately conservative.
+
+## 1. Status definitions
+
+| Status | Meaning |
+|---|---|
+| IMPLEMENTED & CI-TESTED | Relevant code and automated tests are present; this does not imply production acceptance. |
+| IMPLEMENTED — PARTIALLY TESTED | A working implementation is present, but coverage or end-to-end behavior is incomplete. |
+| PARTIALLY IMPLEMENTED | Some required layers exist, but the approved user workflow or engine behavior is incomplete. |
+| NOT IMPLEMENTED | No corresponding complete implementation was identified in the inspected source. |
+| OPEN / NEEDS DECISION | The Guide deliberately leaves the behavior unresolved; implementation must not invent a rule. |
+
+## 2. Current baseline — completed foundations
+
+The following are already merged and must not be scheduled for reimplementation:
+
+| Area | Current status | Evidence / boundary |
+|---|---|---|
+| Authentication, account roles, session lifecycle APIs | IMPLEMENTED & CI-TESTED | PRs #47–#48 and #63; production confirmation exists for bootstrap, login, account creation, and USER role restriction only. |
+| User ownership and role authorization | IMPLEMENTED & CI-TESTED | PR #63 adds account-isolation and authorization E2E verification across domain, graph, Cluster, AIJobs, and AIProposal routes. Production UI isolation remains a separate acceptance check. |
+| WordProfile, SenseNode, SenseExample persistence UI | IMPLEMENTED — PARTIALLY TESTED | PR #56. |
+| Graph visualization and manual MeaningBond / WordformBond / Cluster management | IMPLEMENTED — PARTIALLY TESTED | PR #57. Do not interpret graph visualization as proof that every approved relationship subtype has authoring controls. |
+| Manual CEFR assignment and Standard / Custom filters | IMPLEMENTED — PARTIALLY TESTED | PR #58; Custom expansion is exactly one hop. Production migration application is unconfirmed. |
+| Shared 60-example calibration data | IMPLEMENTED & CI-TESTED | PR #41 and related calibration API/tests. |
+| AIJobs queue, lease fencing, retries, and worker lifecycle | IMPLEMENTED & CI-TESTED | PRs #42–#43 and #54–#55; provider execution remains gated. |
+| Analysis contracts, Gemini adapter, AIProposal lifecycle | IMPLEMENTED & CI-TESTED | PRs #50–#55. Gemini remains disabled; no paid provider or fallback is authorized. |
+| Directional Attribute data constraints | IMPLEMENTED & CI-TESTED | PR #60 restricts dimensions to INTENSITY, FORMALITY, and SPECIFICITY. This does not establish a complete UI authoring workflow. |
+| Import/review APIs and initial UI integration | IMPLEMENTED — PARTIALLY TESTED | PR #62 supports import/job/proposal APIs and a user-facing import/review surface. The UI currently does not expose the full batch/sense capacity of the API or a complete visual proposal-diff workflow. |
+| Account-isolation automated E2E | IMPLEMENTED & CI-TESTED | PR #63, exact head `c3b8f40cf1de344a28260b40fb526fc991f86cd9`; CI passed for push and pull_request. Production acceptance is not implied. |
+
+## 3. Remaining implementation gaps
+
+These findings summarize the inspected Guide and source surfaces. They are starting points for the next phase, not substitutes for inspecting the exact affected code and tests before each implementation PR.
+
+### 3.1 Relationship authoring and graph representation
+
+| Requirement | Status | Gap |
+|---|---|---|
+| Same Word Connection | PARTIALLY IMPLEMENTED | The concept is described in the core model, but the inspected graph representation did not establish a distinct persisted/displayed connection with its own complete user workflow. Confirm the canonical data semantics before implementation. |
+| Directional Attributes | PARTIALLY IMPLEMENTED | Backend/schema constraints and approved dimensions exist. A complete graph UI for creating, editing, reversing, and displaying the direction labels was not established. |
+| Antonym subtype | PARTIALLY IMPLEMENTED | Antonym filtering and the internal subtype contract exist. A complete user-facing authoring/review path and subtype-focused regression coverage were not established. |
+
+### 3.2 Linguistic engines
+
+| Engine | Status | Gap |
+|---|---|---|
+| Wordform Engine | PARTIALLY IMPLEMENTED | The Guide defines Level 4→3→2→1→0 precedence and evidence requirements; analysis contracts can represent levels and evidence. A dedicated, tested verification path for precedence, etymological evidence quality, irregular inflection, and unresolved edge cases was not established. |
+| Similarity / Meaning Engine | PARTIALLY IMPLEMENTED | The seven criteria, independent confidence, 0–100 strength, and shared calibration examples are represented. A repeatable benchmark/evaluation suite for calibration quality, consistency, and conservative deduplication was not established. |
+| Antonym Engine | PARTIALLY IMPLEMENTED | The GRADABLE / COMPLEMENTARY / CONVERSE subtype contract exists. Dedicated subtype evaluation and a complete graph authoring/review workflow remain to be verified or implemented. |
+| AI Cluster Engine | PARTIALLY IMPLEMENTED | Manual Cluster CRUD, membership, hierarchy, ownership, and constraints exist. AI candidate generation and AI-managed create/merge/split/reparent/move operations were not established in the current analysis result/worker flow. |
+
+### 3.3 Import, proposal review, history, and integration
+
+| Area | Status | Gap |
+|---|---|---|
+| Batch import | PARTIALLY IMPLEMENTED | API contracts support multiple lexical items and multiple senses; the inspected UI submits a narrower single-item/single-sense workflow. Expose the supported batch capability with validation and clear partial-error handling. |
+| AIProposal review UX | PARTIALLY IMPLEMENTED | Proposal data/statuses can be viewed, but the inspected UI primarily exposes structured data rather than a clear before/after graph diff with affected entities and relationships. |
+| ChangeHistory UI | NOT IMPLEMENTED | Persistence/traceability exists in backend flows; a complete user-facing history and entity-level audit view was not identified. |
+| Graph synchronization | PARTIALLY IMPLEMENTED | Graph and CRUD surfaces exist, but the full update/review/history flow needs explicit regression coverage so that edits, AI activation, and relationship changes stay consistent. |
+
+## 4. Open design questions — do not silently decide
+
+The following remain governed by `docs/03_WORDFORM_ENGINE.md` and `docs/08_OPEN_QUESTIONS.md`:
+
+- Compound words and words with multiple roots.
+- Root variants and how they should be compared.
+- Difficult Level 2 affix comparisons.
+- Authoritative sources for irregular inflection and etymology.
+- Conflicting etymological sources.
+
+Phase implementation may build evidence capture and uncertainty handling, but must not invent final linguistic rules for these cases. Any material change to approved semantics, data invariants, privacy, cost, or long-term architecture requires user approval first.
+
+## 5. Phase 2.6 delivery plan
+
+The sequence below is a proposed engineering decomposition of the already approved Guides. It does not authorize changes to unresolved product semantics.
+
+| Phase | Scope | Main acceptance criteria | Dependencies |
+|---|---|---|---|
+| **2.6.0 — Documentation baseline** | Synchronize project status, record implementation gaps, and publish this roadmap. | Docs accurately record PR #63 and Phase 2.5 completion; gaps have explicit status; no source code or production data changed. | PR #63 merged. |
+| **2.6.1 — Relationship authoring completeness** | Same Word Connection representation and Directional Attribute graph controls. | User can create, edit, reverse, and remove approved relationships; backend validates ownership and allowed dimensions; graph display is consistent; tests cover pair uniqueness, direction inversion, and authorization. | Confirm exact existing model/API representation before coding; no new semantics without approval. |
+| **2.6.2 — Wordform Engine verification** | Enforce and test Level 4→3→2→1→0 precedence and evidence handling. | Level 0 never persists; only levels 1–4 persist; phrases/idioms are excluded; substring-only matches are rejected; missing/conflicting evidence remains uncertain; regression tests cover approved cases. | 2.6.1 relationship UI is not a hard dependency; open linguistic edge cases remain explicitly unresolved. |
+| **2.6.3 — Similarity calibration evaluation** | Build a repeatable benchmark around the shared 60 examples and approved seven criteria. | Evaluation reports score deviation/consistency without introducing fixed weights; confidence remains separate from Strength; conservative dedup preserves canonical IDs, Bonds, and memberships; no automatic tuning against user data. | Existing contracts and calibration dataset. |
+| **2.6.4 — Antonym quality and review** | Complete subtype validation and user-facing Antonym authoring/review. | Gradable, Complementary, and Converse remain internal subtype values; Strength remains 0; Antonym Filter label/behavior remains unchanged; pair uniqueness and ownership are tested. | Relationship authoring foundation from 2.6.1. |
+| **2.6.5 — AI Cluster Engine** | Generate and validate Cluster proposals and supported AI-managed operations. | Creation requires at least four suitable Sense Nodes; hierarchy remains acyclic and same-user; merge/split/move/reparent preserves canonical nodes, Bonds, and history; invalid proposals are rejected. | Existing AIProposal lifecycle and Cluster invariants. |
+| **2.6.6 — Batch Import and Proposal Review UX** | Expand import UI to supported batch/sense capacity and replace raw proposal inspection with understandable review. | Batch validation identifies item-level errors; job state is clear; proposal diff identifies affected nodes/Bonds/Clusters; AI activation still follows approved backend validation; no manual-approval gate is added. Gemini remains disabled unless free-tier-only safety is independently confirmed. | Existing import/job/proposal APIs; 2.6.3/2.6.5 proposal content where applicable. |
+| **2.6.7 — ChangeHistory and graph synchronization** | Add user-facing history and ensure mutations remain visible and traceable. | History is scoped to owner (ADMIN cross-user access follows policy); entries identify action/entity/time and available proposal linkage; deletion history retention rules are preserved; graph refreshes consistently after mutations. | Existing ChangeHistory persistence and workspace APIs. |
+| **2.6.8 — Regression and integration closeout** | Cross-engine regression, end-to-end acceptance, docs and production-readiness closeout. | CI covers approved engine invariants and workflows; two USER accounts remain isolated; ADMIN permissions and session flows pass; production migrations are verified separately and only applied with explicit authorization; no paid service use. | Completion of relevant preceding phases. |
+
+## 6. Non-negotiable constraints for Phase 2.6
+
+- Preserve the current Modular Monolith and approved stack: Cloudflare Workers Static Assets, Render, Neon, NestJS, Prisma, React/Vite.
+- Do not add a Workspace table or weaken per-user ownership.
+- Do not create Wordform Clusters or Topic Bonds.
+- Do not infer Similarity transitively or confuse topic grouping with Similarity.
+- Preserve Similarity Strength (0–100) separately from AI confidence; Antonym Strength remains 0.
+- Preserve the seven criteria as holistic analytical dimensions; do not introduce fixed weights or formulas.
+- Preserve Cluster creation threshold (four suitable Sense Nodes) and existing Clusters below that threshold.
+- Preserve canonical SenseNode IDs and existing Bonds/Cluster memberships during deduplication or restructuring.
+- Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed. Never activate paid fallback or paid infrastructure.
+- Never apply production Neon migrations, reset production data, or change production settings without explicit authorization.
+- Each implementation unit gets its own branch and PR. Review all CI checks on the exact PR head SHA; do not merge without the user's explicit authorization.
+
+## 7. Production verification remains separate
+
+PR #63 provides automated CI evidence for account isolation and role authorization. It does not prove that all production UI workflows have been manually accepted.
+
+Still requiring owner-confirmed production checks:
+- Two real USER accounts cannot view or mutate each other's records through the deployed app.
+- Password change/reset and session revocation behavior.
+- Refresh rotation, reuse detection, logout, and last-ADMIN protection.
+- Production application status of migrations after the initial six reported migrations, including the CEFR and Directional Attribute migrations.
+
+Readiness `ok` confirms database connectivity, not that every repository migration has been applied.
+
+## 8. Phase 2.6.0 completion checklist
+
+- [x] Record PR #63 merge and CI status.
+- [x] Correct stale Phase 2.5.3 / 2.5.4 status in project documentation.
+- [x] Separate automated CI evidence from production acceptance.
+- [x] Record source-inspection gaps and unresolved linguistic decisions.
+- [x] Publish Phase 2.6 sequence, dependencies, and acceptance criteria.
+- [x] Keep this phase documentation-only; no code, migration, or production changes.

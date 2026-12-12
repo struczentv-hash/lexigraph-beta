@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.3.4  
+**Vers:** 1.3.5  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `d3d294483c3c195aecc40b478cc09da9da022ee2` (PR #60 merged)  
-**Current phase:** Phase 2.5 — Persistent Graph Workspace and end-to-end integration
+**Baseline:** `main` at `25f3feb536c42bb2da3eb896c12201fce7a4630c` (PR #63 merged)  
+**Current phase:** Phase 2.6 — Linguistic Engines and workflow completeness
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -30,17 +30,18 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 
 **Not yet verified:** password change, refresh/logout behavior, ADMIN password reset, last-ADMIN protections through production UI/API, and complete cross-account data isolation.
 
-### Domain and AI foundations already merged
-- Phase 2.1: authenticated CRUD APIs for WordProfile, SenseNode, and SenseExample.
-- Phase 2.2: authenticated CRUD APIs for WordformBond and MeaningBond.
-- Phase 2.3: authenticated Cluster and ClusterMembership APIs, including ownership and hierarchy constraints.
+### Domain, AI, and workspace foundations already merged
+- Phase 2.1–2.3: authenticated domain APIs for WordProfile, SenseNode, SenseExample, WordformBond, MeaningBond, Cluster, and ClusterMembership.
 - Phase 2.4.1: shared global CalibrationExamples, including the 60 approved scored examples from Rounds 1–4.
 - Phase 2.4.2: AIJobs queue with idempotency, safe concurrent claiming, leases, stale-claim recovery, retry/backoff, and user-scoped visibility.
 - Phase 2.4.3: Gemini analysis provider, typed contracts, source-sense mapping, AIProposal persistence/lifecycle, worker integration, and lease-fencing/runtime-validation hotfixes (PRs #50–#55). Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed.
 - Phase 2.5.1: persistent vocabulary workspace (PR #56): user-facing WordProfile and SenseNode CRUD, sense examples, and authenticated ADMIN/USER workspace access.
-- Phase 2.5.2: graph visualization and interactive MeaningBond, WordformBond, and Cluster management (PR #57 merged).
+- Phase 2.5.2: graph visualization and interactive MeaningBond, WordformBond, and Cluster management (PR #57).
+- CEFR assignment/filtering: optional manual CEFR (A1–C2) and Standard/Custom graph filters (PR #58); Custom mode expands exactly one hop.
+- Phase 2.5.3: Import & AI Review workflow (PR #62): authenticated import, AIJobs status, and AIProposal APIs/UI for supported lexical types. UI coverage is narrower than the full batch/sense capacity of the API; see the Phase 2.6 roadmap.
+- Phase 2.5.4: account isolation and role authorization E2E (PR #63). The script covers cross-user access/mutation, ADMIN/USER permissions, password operations, session revocation, logout, AIJobs/AIProposals, Bonds, and Clusters. CI passed on the exact PR head SHA for both push and pull_request events.
 
-**Current product distinction:** vocabulary CRUD and the graph/Bond/Cluster workspace are available in the codebase. PR #58 has merged optional manual CEFR assignment (`A1`–`C2`) on each WordProfile and two graph-filter modes. In Standard mode, users can select multiple bands; only profiles in those bands and Bonds whose two endpoints are both visible are shown. In Custom mode, users choose one primary band plus explicitly allowed neighboring bands; the graph includes all primary-band profiles and only directly bonded profiles in the allowed bands (exactly one hop, no recursive expansion). Antonym Filter remains independently combinable. Band assignment is manual; AI assignment is deferred. The production migration is not yet confirmed applied. Import/review and full end-to-end acceptance remain outstanding.
+**Current product distinction:** Phase 2.5 implementation is complete and merged. Automated CI coverage from PR #63 is not equivalent to production acceptance. Production checks still outstanding include cross-account isolation through the deployed app, password/session lifecycle, refresh reuse detection, last-ADMIN protections, and production migration status. The CEFR and Directional Attribute migrations are merged but their application on Neon remains unconfirmed.
 
 ## 2. Approved product and architecture constraints
 - Frontend: React/TypeScript/Vite; backend: NestJS/TypeScript; Prisma 7; PostgreSQL.
@@ -79,26 +80,35 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
   - Keep production Gemini disabled until free-tier-only eligibility and billing safety are independently confirmed.
 
 ### Phase 2.5 — Persistent Graph Workspace and end-to-end integration
-**IN PROGRESS.**
-- **2.5.1 Vocabulary workspace — COMPLETED** (PR #56): persistent WordProfile and SenseNode CRUD, SenseExample creation/display, and authenticated ADMIN/USER workspace access.
-- **2.5.2 Graph visualization and relationships — COMPLETED** (PR #57): interactive graph from persisted SenseNodes, Similarity/Antonym filtering, MeaningBond and WordformBond controls, Cluster creation, and membership management.
-- **CEFR band assignment and filtering — COMPLETED (PR #58 merged):** optional nullable `WordProfile.cefrBand` with `A1`, `A2`, `B1`, `B2`, `C1`, or `C2`; user can assign, edit, or clear the band manually. AI assignment is deferred.
-  - **Standard mode:** multi-select bands; display only profiles in the selected-band union. Display MeaningBonds and WordformBonds only when both endpoint profiles/senses are in the visible set; WordformBonds also require the existing display toggle. The active Similarity/Antonym mode continues to control MeaningBond visibility.
-  - **Custom mode:** select one primary band and an allowed set of neighboring bands. Display every profile in the primary band, then add only directly bonded profiles whose bands are in the allowed set. Expansion is exactly one hop and is not recursive. WordformBond expansion respects its display toggle; MeaningBond expansion respects the active Similarity/Antonym mode.
-  - Antonym Filter remains independently combinable with CEFR filtering. Relationship-management selectors use the full node set, so graph filters do not prevent creating relationships. Empty results show an explanatory state.
-  - Migration `20261211030000_word_profile_cefr_band` adds the enum and nullable column; it is additive and has **not** been confirmed applied in production. Apply/verify only with explicit production-migration authorization.
-- **2.5.3 Import/review workflow — NOT STARTED:** connect import UI to AIJobs and AIProposals without enabling paid AI usage.
-- **2.5.4 End-to-end acceptance — NOT STARTED:** multi-user ownership isolation, role permissions, auth/session/password acceptance, usability, and production closeout.
+**COMPLETED** (PRs #56–#63).
+- **2.5.1 Vocabulary workspace — COMPLETED** (PR #56).
+- **2.5.2 Graph visualization and relationships — COMPLETED** (PR #57).
+- **CEFR band assignment and filtering — COMPLETED** (PR #58); production migration application remains unconfirmed.
+- **2.5.3 Import & AI Review — COMPLETED** (PR #62): authenticated import/review surface and AIJobs/AIProposal integration. Gemini remains disabled; UI does not yet expose the full batch capacity or a complete visual proposal diff.
+- **2.5.4 Account isolation and role authorization E2E — COMPLETED** (PR #63): CI validates owner scoping, role restrictions, cross-user access attempts, password operations, session revocation, logout, and graph/AI resource ownership. Production UI acceptance remains separate.
 
-Production account setup is no longer the current blocker. Continue product implementation without repeating already completed bootstrap work.
+### Phase 2.6 — Linguistic Engines and workflow completeness
+**CURRENT PHASE — 2.6.0 documentation baseline prepared in this PR.**
+- **2.6.0 — Documentation baseline and implementation-gap roadmap:** synchronize PR #63 status, distinguish CI from production acceptance, record remaining engine/UI gaps, and define acceptance criteria. Documentation-only; no code or production changes.
+- **2.6.1 — Relationship authoring completeness:** Same Word Connection and Directional Attribute UI.
+- **2.6.2 — Wordform Engine verification:** precedence, evidence handling, and regression cases.
+- **2.6.3 — Similarity calibration evaluation:** repeatable benchmark and conservative-dedup validation without fixed weights.
+- **2.6.4 — Antonym quality and review:** subtype validation and complete authoring/review workflow.
+- **2.6.5 — AI Cluster Engine:** AI candidate generation and safe cluster restructuring.
+- **2.6.6 — Batch Import and Proposal Review UX:** full batch/sense capacity and visual proposal diffs.
+- **2.6.7 — ChangeHistory and graph synchronization:** user-facing history and consistent graph refresh.
+- **2.6.8 — Regression and integration closeout:** cross-engine tests and acceptance evidence.
+
+See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria.
 
 ## 4. Next implementation order
-1. Review and, with explicit authorization, apply/verify the additive CEFR migration on production Neon; CI checks use ephemeral PostgreSQL only.
-2. Implement Phase 2.5.3 import and AIProposal review UI; keep Gemini disabled unless free-tier-only safety is independently confirmed.
-3. Implement Phase 2.5.4 end-to-end tests for USER/ADMIN permissions and strict per-user data isolation.
-4. Complete production acceptance checks for session lifecycle, password operations, and account-management protections.
+1. Complete Phase 2.6.0 documentation review and merge; no code is part of this phase.
+2. Before each subsequent code phase, update the relevant Guide and this roadmap with the approved scope, invariants, and acceptance criteria.
+3. Implement one reviewable Phase 2.6 unit per branch/PR, starting with relationship authoring completeness (2.6.1).
+4. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
+5. Treat production Neon migration verification/application and manual production acceptance as separate owner-authorized operations.
 
-Automated API/database ownership invariants remain required. With the vocabulary and graph workspace now merged, validate cross-account isolation through separate USER accounts.
+Automated CI passing does not establish production migration status or production UI acceptance.
 
 ## 5. Operating rules
 - Each implementation/documentation unit uses its own branch and PR.
@@ -109,6 +119,7 @@ Automated API/database ownership invariants remain required. With the vocabulary
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
 
+- **1.3.5 — 12 Dec 2026:** Recorded PR #63 and completion of Phase 2.5.3/2.5.4; corrected the baseline to merge commit 25f3feb; separated automated CI from production acceptance; and published the Phase 2.6.0 implementation-gap audit and roadmap.
 - **1.3.4 — 12 Dec 2026:** Recorded PR #60 merge, synchronized the main baseline, and updated the Directional Attribute migration status to merged but not confirmed applied on Neon.
 - **1.3.3 — 12 Dec 2026:** Corrected Directional Attribute scope to `INTENSITY`, `FORMALITY`, and `SPECIFICITY`; clarified migration-by-migration Neon status; synchronized the baseline after PR #59; and recorded outstanding implementation and acceptance work.
 - **1.3.2 — 11 Dec 2026:** Recorded PR #58 merge; synchronized the roadmap and product status with CEFR assignment/filtering, noted that production migration application remains unverified, and corrected the next implementation sequence.
