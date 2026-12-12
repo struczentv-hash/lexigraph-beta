@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.4.5  
+**Vers:** 1.4.7  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `346187092db3a572a9755ec50c88e39cf73adc7a` (PR #75 merged; includes Phase 2.6.6 delivery)  
-**Current phase:** Phase 2.6.7 — ChangeHistory and Graph Synchronization
+**Baseline:** `main` at `ff02851d0424b3aa430767816b51004a84735490` (PR #77 merged; includes Phase 2.6.6 and Gemini model compatibility update)  
+**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (roadmap approved; implementation preparation)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -15,7 +15,7 @@ This is the concise source of truth for verified project status, approved constr
 - Production frontend is deployed as Cloudflare Workers Static Assets at [lexigraph-beta.struczentv.workers.dev](https://lexigraph-beta.struczentv.workers.dev/).
 - Backend is hosted on Render at `https://lexigraph-beta.onrender.com`; readiness endpoint: `/api/health/ready`.
 - Production frontend-to-API connection was confirmed by the owner after correcting the Render CORS allowlist.
-- Neon production: the owner previously reported the initial six migrations applied. Application of migrations #7–#11 is not confirmed; see the migration inventory in `docs/10_DATABASE_SCHEMA.md`. Do not rerun or reset the migration sequence.
+- Neon production: the owner confirmed the backup branch was created before migration deployment. Render build logs on 12 December 2026 confirmed all 11 repository migrations successfully applied, including migrations #7–#11. Do not rerun or reset the migration sequence.
 - No paid service, credit purchase, or upgrade is authorized.
 
 ### Authentication and account management — production acceptance
@@ -46,7 +46,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - Phase 2.6.4: Antonym quality and review (PR #72): strict GRADABLE / COMPLEMENTARY / CONVERSE validation, fixed Antonym Strength 0, and readable AI classification metadata in proposal and graph review.
 - Phase 2.6.5: AI Cluster Engine (PR #73): user-scoped Cluster context; validated CREATE, REPARENT, MOVE, MERGE and SPLIT operations; atomic AIProposal activation; ownership/hierarchy/membership revalidation; ChangeHistory linkage. CI passed on the exact final PR head. No schema/migration or provider activation.
 
-**Current product distinction:** Phase 2.5 implementation is complete and merged. Automated CI coverage from PR #63 is not equivalent to production acceptance. Production checks still outstanding include cross-account isolation through the deployed app, password/session lifecycle, refresh reuse detection, last-ADMIN protections, and production migration status. The CEFR and Directional Attribute migrations are merged but their application on Neon remains unconfirmed.
+**Current product distinction:** Phase 2.5 implementation is complete and merged. Automated CI coverage from PR #63 is not equivalent to production acceptance. Production checks still outstanding include cross-account isolation through the deployed app, password/session lifecycle, refresh reuse detection, and last-ADMIN protections. Production Neon migrations #1–#11 were confirmed applied through the Render build migration log on 12 December 2026.
 
 ## 2. Approved product and architecture constraints
 - Frontend: React/TypeScript/Vite; backend: NestJS/TypeScript; Prisma 7; PostgreSQL.
@@ -88,12 +88,12 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 **COMPLETED** (PRs #56–#63).
 - **2.5.1 Vocabulary workspace — COMPLETED** (PR #56).
 - **2.5.2 Graph visualization and relationships — COMPLETED** (PR #57).
-- **CEFR band assignment and filtering — COMPLETED** (PR #58); production migration application remains unconfirmed.
+- **CEFR band assignment and filtering — COMPLETED** (PR #58); its production migration was successfully applied on Neon as migration #10 on 12 December 2026.
 - **2.5.3 Import & AI Review — COMPLETED** (PR #62): authenticated import/review surface and AIJobs/AIProposal integration. Gemini remains disabled; UI does not yet expose the full batch capacity or a complete visual proposal diff.
 - **2.5.4 Account isolation and role authorization E2E — COMPLETED** (PR #63): CI validates owner scoping, role restrictions, cross-user access attempts, password operations, session revocation, logout, and graph/AI resource ownership. Production UI acceptance remains separate.
 
 ### Phase 2.6 — Linguistic Engines and workflow completeness
-**CURRENT PHASE — Phases 2.6.0–2.6.5 are complete and merged; Phase 2.6.6 is next.**
+**Phase 2.6.0–2.6.6 are complete and merged. Phase 2.6.7 and 2.6.8 remain planned; the newly approved UI Rework roadmap is the current product-design track.**
 - **2.6.0 — Documentation baseline and implementation-gap roadmap — COMPLETED (PR #64):** synchronize PR #63 status, distinguish CI from production acceptance, record remaining engine/UI gaps, and define acceptance criteria. Documentation-only; no code or production changes.
 - **2.6.1 — Relationship authoring completeness: COMPLETED (PR #67).** Same Word Connection navigation; Directional Attribute create/edit/clear/reverse; endpoint inversion semantics; backend ownership enforcement and tests.
 - **2.6.2 — Wordform Engine verification: COMPLETED (PR #68).** Dedicated verifier, Level 4→3→2→1→0 precedence, evidence/uncertainty handling, non-persistence of unsupported cases, activation-time re-verification, and analysis schema v1.1. The verifier checks internal consistency of supplied assessments; it does not independently authenticate external dictionary sources or prove etymological claims.
@@ -104,15 +104,15 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - **2.6.7 — ChangeHistory and graph synchronization:** user-facing history and consistent graph refresh.
 - **2.6.8 — Regression and integration closeout:** cross-engine tests and acceptance evidence.
 
-See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work from PR #1 through PR #74. See [Development Roadmap](docs/14_DEVELOPMENT_ROADMAP.md) for the consolidated next steps, production acceptance track, and project boundaries.
+See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work. See [Development Roadmap](docs/14_DEVELOPMENT_ROADMAP.md) for engineering next steps and [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md) for the approved frontend redesign.
 
 ## 4. Next implementation order
-1. PR #74 is merged and publishes the consolidated roadmap; the current main baseline is `972f5330b34b39252cf1de883e09e872a0edb4b7`.
-2. Phase 2.6.5 AI Cluster Engine is completed in PR #73; no reimplementation is planned.
-3. Phase 2.6.6 begins with a documentation/code audit of Import & AI Review, then expands batch/sense entry, per-item validation feedback, job-state visibility, and readable proposal outcome summaries. No manual-approval gate is introduced; backend validation and automatic activation semantics remain authoritative.
+1. PR #77 is merged; current main baseline is `ff02851d0424b3aa430767816b51004a84735490`.
+2. Phase 2.6.6 is complete. Phase 2.6.7 (ChangeHistory/graph synchronization) and 2.6.8 (regression/integration closeout) remain on the engineering roadmap.
+3. The approved UI Rework roadmap is documented in `docs/15_UI_REWORK_ROADMAP.md`; prepare UI-1.0 Design System & Theme Foundation, including the approved application/workspace/panel background-image customization scope, as the next UI implementation increment.
 4. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
-4. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
-5. Treat production Neon migration verification/application and manual production acceptance as separate owner-authorized operations.
+5. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
+6. Production Neon migrations #1–#11 were confirmed applied by Render migration logs; separate manual production acceptance checks remain.
 
 Automated CI passing does not establish production migration status or production UI acceptance.
 
@@ -146,3 +146,5 @@ Automated CI passing does not establish production migration status or productio
 - **1.3.8 — 12 Dec 2026:** Recorded merged PRs #67–#68 and advanced the next phase to Similarity calibration evaluation.
 - **1.3.7 — 12 Dec 2026:** Recorded PR #65 as the current main baseline and prepared the detailed implementation scope for Phases 2.6.1 and 2.6.2 before code changes.
 - **1.2.7 — 11 Dec 2026:** Recorded successful production ADMIN/USER bootstrap and login verification; updated Cloudflare/Render/Neon deployment state; corrected Phase 2.4.1/2.4.2 completion and remaining Phase 2.4.3/2.5 roadmap.
+
+- **1.4.7 — 12 Dec 2026:** Expanded the UI Rework roadmap with the owner's approved Background Image Scope C: application-wide, per-workspace (Vocabulary, Graph, Import), and individual panel/card backgrounds. Added UI-1.0A–UI-1.0C upload/storage, editor/preview, persistence, authorization, inheritance, and security requirements. No storage provider, quota, paid service, or system-wide ADMIN override was approved.

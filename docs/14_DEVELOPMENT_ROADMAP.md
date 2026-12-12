@@ -1,10 +1,10 @@
 # Lexigraph — Development Roadmap
 
 **Updated:** 12 December 2026  
-**Current main milestone:** PR #74 — consolidated development roadmap and documentation synchronization (merged)
-**Main merge commit:** `972f5330b34b39252cf1de883e09e872a0edb4b7`
-**Latest completed implementation milestone:** PR #73 — Phase 2.6.5 AI Cluster Engine (merged)
-**Next planned increment:** Phase 2.6.6 — Batch Import and Proposal Review UX
+**Current main milestone:** PR #77 — Gemini default model compatibility update (merged)
+**Main merge commit:** `ff02851d0424b3aa430767816b51004a84735490`
+**Latest completed implementation milestone:** PR #76 — Phase 2.6.6 Batch Import and Proposal Review UX (delivered to main through PR #75)
+**Next planned UI increment:** UI-1.0 — Design System & Theme Foundation
 
 > This roadmap separates merged implementation, planned product work, and production acceptance. A green CI run is evidence of automated checks, not proof of production deployment or owner acceptance.
 
@@ -12,9 +12,9 @@
 
 Lexigraph has moved beyond its initial prototype. The project now has a persistent multi-user vocabulary application, authenticated backend APIs, a graph workspace, import/AI job and proposal infrastructure, and the first set of deterministic linguistic/relationship engines.
 
-**Phase 2.6 progress:** the documentation baseline (2.6.0) and implementation increments 2.6.1–2.6.5 are complete and merged. Three planned increments remain: 2.6.6, 2.6.7, and 2.6.8.
+**Phase 2.6 progress:** Phases 2.6.0–2.6.6 are complete and merged. Phases 2.6.7 and 2.6.8 remain planned. A separate, owner-approved UI Rework track is now defined in `docs/15_UI_REWORK_ROADMAP.md`; UI-1.0 is the next UI implementation increment.
 
-This does **not** mean the entire product is finished. The largest remaining product-facing gaps are the full batch-import/review experience and user-facing ChangeHistory/graph synchronization. Production acceptance and the offline 60-example Similarity benchmark are separate outstanding tasks.
+This does **not** mean the entire product is finished. The remaining engineering closeout includes user-facing ChangeHistory/graph synchronization and cross-engine regression. The separate UI Rework track covers theme customization (including application-wide, per-workspace, and panel/card background images), navigation cleanup, Vocabulary redesign, unified import presentation, Graph focus mode, and dedicated Bond management tabs. Production acceptance and the offline 60-example Similarity benchmark are separate outstanding tasks.
 
 ## 2. Completed milestones
 
@@ -25,7 +25,7 @@ This does **not** mean the entire product is finished. The largest remaining pro
 | Authentication and accounts | Implemented; production acceptance partial | ADMIN bootstrap, login, USER creation, role restrictions, sessions and account APIs. Owner confirmed initial ADMIN/USER flows. |
 | Persistent workspace and graph | Complete in code | Vocabulary workspace, graph, manual relationship/Cluster management and manual CEFR assignment/filtering. |
 | AI infrastructure | Implemented; provider gated | AIJobs, leases/retries, analysis contracts, AIProposal lifecycle and worker integration. Production Gemini remains disabled. |
-| Import & AI Review foundation | Implemented; UX incomplete | Import/job/proposal APIs and initial UI. Full batch/sense capacity and visual proposal diffs remain to be completed. |
+| Import & AI Review | Implemented | Batch/sense editor, AIJobs lifecycle visibility, and structured AIProposal review (PR #76 delivered to main through PR #75). |
 | Phase 2.6.1 | Complete — PR #67 | Same Word Connection navigation; Directional Attribute editing, clearing and endpoint reversal. |
 | Phase 2.6.2 | Complete — PR #68 | Deterministic Wordform verifier, evidence and uncertainty handling, activation-time re-verification. |
 | Phase 2.6.3 | Complete — PR #70 | Offline Similarity evaluator, coverage/data-quality diagnostics, error metrics and repeatability reporting. Full 60-example benchmark not yet run. |
@@ -106,9 +106,9 @@ Still to verify through the deployed production app/API:
 
 ### C. Neon migration inventory
 - Verify which repository migrations have actually been applied to Neon.
-- The initial six migrations were previously reported by the owner as applied; later migrations, including CEFR and Directional Attribute constraints, remain unconfirmed.
-- Readiness/DB connectivity is not proof that every migration is applied.
-- Do not reset the database, rerun migrations blindly, or apply production SQL without explicit owner authorization and a reviewed migration plan.
+- Render build logs on 12 December 2026 confirmed all 11 repository migrations successfully applied to Neon, including CEFR and Directional Attribute constraints.
+- Readiness/DB connectivity alone is not proof of migration completion; use the migration deploy log as the evidence recorded for this deployment.
+- Do not reset the database or rerun migrations blindly. Any future production migration still requires an explicit owner-authorized and reviewed deployment plan.
 
 ### D. AI cost and provider safety
 - Gemini remains disabled in production.
@@ -130,14 +130,34 @@ Still to verify through the deployed production app/API:
 
 ## 6. Recommended execution order
 
-1. **Phase 2.6.6** — finish batch import and proposal review UX.
-2. **Phase 2.6.7** — implement ChangeHistory UI and reliable graph synchronization.
-3. **Phase 2.6.8** — cross-engine regression, integration closeout and documentation audit.
-4. **Production acceptance** — complete the account/session checks and migration inventory with owner authorization.
-5. **Similarity benchmark** — run the offline 60-example evaluation when a laptop is available.
+1. **UI-1.0** — establish the semantic design-token and theme foundation.
+2. **UI-1.1–UI-1.7** — proceed through the approved UI Rework roadmap in phase-sized PRs.
+3. **Phase 2.6.7** — implement ChangeHistory UI and reliable graph synchronization.
+4. **Phase 2.6.8** — cross-engine regression, integration closeout and documentation audit.
+5. **Production acceptance** — complete outstanding account/session checks.
+6. **Similarity benchmark** — run the offline 60-example evaluation when a laptop is available.
 
 The production/benchmark tracks may proceed when their prerequisites are available; they do not need to block safe, provider-free code work in Phase 2.6.6.
 
-## 7. Scope after Phase 2.6
+## 7. UI Rework track
+
+The owner approved a separate frontend redesign roadmap in `docs/15_UI_REWORK_ROADMAP.md`.
+
+Confirmed decisions:
+- Bond Management uses **separate sub-tabs for each bond type/category**, not one combined management tab.
+- Graph Focus Mode uses **Option A**: collapse the main sidebar and nonessential panels while allowing the graph canvas to occupy most of the available screen; retain a visible exit control.
+- Vocabulary Library rows show only the English headword and the number of meanings. Full details remain in the selected Word Profile.
+- Manual Entry and AI Batch Import are presented under one larger Add Vocabulary area while preserving separate workflows and existing AIJobs/AIProposals behavior.
+- Remove the retired Import Prototype; do not remove Import & AI Review.
+- UI-1.0 establishes semantic design tokens, a customizable theme foundation, and approved three-level background-image customization (application, workspace, and panel/card). Upload/storage must pass a cost/provider decision gate and enforce strict owner-scoped access. Existing domain behavior, AI worker, and production data remain out of scope.
+
+The detailed phase sequence and acceptance criteria are maintained in `docs/15_UI_REWORK_ROADMAP.md`.
+
+## 8. Scope after Phase 2.6
 
 No Phase 2.7 scope is approved in the current project record. Do not invent a new feature phase yet. After 2.6.8, use the closeout evidence, production acceptance results, and remaining open linguistic questions to propose the next roadmap for explicit owner review.
+
+
+## 9. UI Rework reference
+
+See [15 — UI Rework Roadmap](15_UI_REWORK_ROADMAP.md) for the approved design-system and three-level background-image customization, Vocabulary, Import, Graph Focus Mode, Bond Management, account/admin, and QA phases. This is a separate product-facing track and does not supersede the Phase 2.6 engineering closeout.
