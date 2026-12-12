@@ -45,7 +45,7 @@ function dateLabel(value: string | null | undefined): string | null {
 
 function FieldErrors({ issues }: { issues: ImportValidationIssue[] }) {
   if (issues.length === 0) return null;
-  return <ul className="form-error field-error-list">{issues.map((issue, index) => <li key={`${issue.field}-${index}`}>{issue.message}</li>)}</ul>;
+  return <span className="form-error field-error-list" role="alert">{issues.map((issue, index) => <span key={`${issue.field}-${index}`}>{issue.message}</span>)}</span>;
 }
 
 export default function ImportWorkspace({ apiRequest }: { apiRequest: ApiRequest }) {
