@@ -1,9 +1,9 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.3.5  
+**Vers:** 1.3.6  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `25f3feb536c42bb2da3eb896c12201fce7a4630c` (PR #63 merged)  
+**Baseline:** `main` at `a8a0e8ec8ac1e1948ab6344e3fd917f7b3c6f963` (PR #64 merged)  
 **Current phase:** Phase 2.6 — Linguistic Engines and workflow completeness
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
@@ -88,8 +88,8 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - **2.5.4 Account isolation and role authorization E2E — COMPLETED** (PR #63): CI validates owner scoping, role restrictions, cross-user access attempts, password operations, session revocation, logout, and graph/AI resource ownership. Production UI acceptance remains separate.
 
 ### Phase 2.6 — Linguistic Engines and workflow completeness
-**CURRENT PHASE — 2.6.0 documentation baseline prepared in this PR.**
-- **2.6.0 — Documentation baseline and implementation-gap roadmap:** synchronize PR #63 status, distinguish CI from production acceptance, record remaining engine/UI gaps, and define acceptance criteria. Documentation-only; no code or production changes.
+**CURRENT PHASE — 2.6.0 documentation baseline completed (PR #64); next implementation increment is 2.6.1.**
+- **2.6.0 — Documentation baseline and implementation-gap roadmap — COMPLETED (PR #64):** synchronize PR #63 status, distinguish CI from production acceptance, record remaining engine/UI gaps, and define acceptance criteria. Documentation-only; no code or production changes.
 - **2.6.1 — Relationship authoring completeness:** Same Word Connection and Directional Attribute UI.
 - **2.6.2 — Wordform Engine verification:** precedence, evidence handling, and regression cases.
 - **2.6.3 — Similarity calibration evaluation:** repeatable benchmark and conservative-dedup validation without fixed weights.
@@ -99,7 +99,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - **2.6.7 — ChangeHistory and graph synchronization:** user-facing history and consistent graph refresh.
 - **2.6.8 — Regression and integration closeout:** cross-engine tests and acceptance evidence.
 
-See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria.
+See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work from PR #1 through PR #64.
 
 ## 4. Next implementation order
 1. Complete Phase 2.6.0 documentation review and merge; no code is part of this phase.
@@ -119,6 +119,7 @@ Automated CI passing does not establish production migration status or productio
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
 
+- **1.3.6 — 12 Dec 2026:** Added the consolidated Development History covering merged repository work from PR #1 through PR #64; updated the main baseline to PR #64 and marked Phase 2.6.0 complete.
 - **1.3.5 — 12 Dec 2026:** Recorded PR #63 and completion of Phase 2.5.3/2.5.4; corrected the baseline to merge commit 25f3feb; separated automated CI from production acceptance; and published the Phase 2.6.0 implementation-gap audit and roadmap.
 - **1.3.4 — 12 Dec 2026:** Recorded PR #60 merge, synchronized the main baseline, and updated the Directional Attribute migration status to merged but not confirmed applied on Neon.
 - **1.3.3 — 12 Dec 2026:** Corrected Directional Attribute scope to `INTENSITY`, `FORMALITY`, and `SPECIFICITY`; clarified migration-by-migration Neon status; synchronized the baseline after PR #59; and recorded outstanding implementation and acceptance work.
