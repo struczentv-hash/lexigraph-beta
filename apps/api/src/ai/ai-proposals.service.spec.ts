@@ -35,9 +35,11 @@ function harness() {
     senseNode: {
       create: vi.fn().mockResolvedValue({ id: "sense-1" }),
       findMany: vi.fn().mockResolvedValue([]),
+      findFirst: vi.fn().mockImplementation(({ where }) => Promise.resolve({ id: where.id })),
     },
     senseExample: { create: vi.fn() },
-    meaningBond: { create: vi.fn() },
+    meaningBond: { create: vi.fn(), update: vi.fn(), delete: vi.fn() },
+    clusterMembership: { findMany: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     wordformBond: { create: vi.fn() },
     changeHistory: { create: vi.fn().mockResolvedValue({ id: "history-1" }) },
     aIProposal: { update: vi.fn().mockImplementation(({ data }) => Promise.resolve({ ...proposal, ...data })) },
@@ -140,6 +142,78 @@ describe("AIProposalsService", () => {
     await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", twoItems, twoResult))
       .resolves.toMatchObject({ status: "ACTIVATED" });
     expect(tx.wordformBond.create).not.toHaveBeenCalled();
+  });
+
+  it("reuses a canonical duplicate SenseNode without replacing its identity or touching existing Bonds and memberships", async () => {
+    const { service, tx } = harness();
+    const twoItems: BatchAnalysisInput = {
+      ...input,
+      incomingItems: [
+        { itemKey: "new-item", headword: "newword", lexicalType: "WORD", senses: [{ partOfSpeech: "NOUN", vietnameseMeaning: "từ mới" }] },
+        { itemKey: "existing-item", headword: "existing", lexicalType: "WORD", senses: [{ partOfSpeech: "NOUN", vietnameseMeaning: "nghĩa đã có" }] },
+      ],
+      existingGraph: {
+        profiles: [{
+          id: "profile-existing", headword: "existing", lexicalType: "WORD",
+          senses: [
+            { id: "canonical-sense", partOfSpeech: "NOUN", vietnameseMeaning: "nghĩa đã có" },
+            { id: "other-sense", partOfSpeech: "NOUN", vietnameseMeaning: "nghĩa khác" },
+          ],
+        }],
+        meaningBonds: [{
+          id: "preserved-bond", senseNodeAId: "canonical-sense", senseNodeBId: "other-sense",
+          type: "SIMILARITY", strength: 88,
+        }],
+        wordformBonds: [],
+      },
+    };
+    const twoResult: BatchAnalysisResult = {
+      ...result,
+      senseCandidates: [
+        {
+          sourceItemKey: "new-item", sourceSenseIndex: 0,
+          sense: { partOfSpeech: "NOUN", vietnameseMeaning: "từ mới" },
+          resolution: "CREATE", confidence: 0.95, rationale: "A new sense.",
+        },
+        {
+          sourceItemKey: "existing-item", sourceSenseIndex: 0,
+          sense: { partOfSpeech: "NOUN", vietnameseMeaning: "nghĩa đã có" },
+          resolution: "DUPLICATE_EXISTING", canonicalSenseId: "canonical-sense",
+          confidence: 0.99, rationale: "Same meaning as the canonical sense.",
+        },
+      ],
+      meaningRelationships: [{
+        left: { kind: "INCOMING_SENSE", itemKey: "new-item", senseIndex: 0 },
+        right: { kind: "EXISTING_SENSE", senseNodeId: "canonical-sense" },
+        relationship: "SIMILARITY", strength: 70, confidence: 0.88,
+        rationale: "Direct semantic overlap.",
+      }],
+    };
+
+    tx.wordProfile.findUnique.mockImplementation(({ where }) => Promise.resolve(
+      where.userId_headword_lexicalType.headword === "existing" ? { id: "profile-existing" } : null,
+    ));
+    tx.wordProfile.create.mockResolvedValue({ id: "profile-new" });
+    tx.wordProfile.findMany.mockResolvedValue([{
+      id: "profile-existing",
+      senses: [{ id: "canonical-sense" }, { id: "other-sense" }],
+    }]);
+    tx.senseNode.findMany.mockResolvedValue([{ id: "canonical-sense" }]);
+    tx.senseNode.create.mockResolvedValue({ id: "new-sense" });
+    tx.meaningBond.create.mockResolvedValue({ id: "new-bond" });
+
+    await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", twoItems, twoResult))
+      .resolves.toMatchObject({ status: "ACTIVATED" });
+
+    expect(tx.senseNode.create).toHaveBeenCalledOnce();
+    expect(tx.meaningBond.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ senseNodeAId: "new-sense", senseNodeBId: "canonical-sense" }),
+    }));
+    expect(tx.meaningBond.update).not.toHaveBeenCalled();
+    expect(tx.meaningBond.delete).not.toHaveBeenCalled();
+    expect(tx.clusterMembership.findMany).not.toHaveBeenCalled();
+    expect(tx.clusterMembership.update).not.toHaveBeenCalled();
+    expect(tx.clusterMembership.delete).not.toHaveBeenCalled();
   });
 
   it("does not reject an invalid analysis when the worker lease is stale", async () => {
