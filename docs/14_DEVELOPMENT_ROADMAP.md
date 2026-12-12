@@ -1,10 +1,10 @@
 # Lexigraph — Development Roadmap
 
 **Updated:** 12 December 2026  
-**Current main milestone:** PR #77 — Gemini default model compatibility update (merged)
-**Main merge commit:** `ff02851d0424b3aa430767816b51004a84735490`
+**Current main milestone:** PR #78 — approved UI Rework roadmap and UI-1.0 preparation (merged)
+**Main merge commit:** `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`
 **Latest completed implementation milestone:** PR #76 — Phase 2.6.6 Batch Import and Proposal Review UX (delivered to main through PR #75)
-**Next planned UI increment:** UI-1.0 — Design System & Theme Foundation
+**Next planned UI increment:** UI-1.0 — Design System & Theme Foundation (source audit and documentation synchronization in progress; implementation not started)
 
 > This roadmap separates merged implementation, planned product work, and production acceptance. A green CI run is evidence of automated checks, not proof of production deployment or owner acceptance.
 
@@ -137,7 +137,7 @@ Still to verify through the deployed production app/API:
 5. **Production acceptance** — complete outstanding account/session checks.
 6. **Similarity benchmark** — run the offline 60-example evaluation when a laptop is available.
 
-The production/benchmark tracks may proceed when their prerequisites are available; they do not need to block safe, provider-free code work in Phase 2.6.6.
+The production/benchmark tracks may proceed when their prerequisites are available; they do not block safe, provider-free UI-1.0 work. Phase 2.6.6 is complete; do not describe it as ongoing.
 
 ## 7. UI Rework track
 
