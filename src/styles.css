@@ -356,14 +356,14 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 .cluster-list-item:hover,.cluster-list-item.active{border-color:var(--color-cluster-hover-border);background:var(--color-cluster-hover-surface)}
 .cluster-list-item strong{font-size:11px} .cluster-list-item small{color:var(--color-cluster-meta);font-size:9px}
 .cluster-detail{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
- .cluster-detail h3{margin:0;color:var(--color-cluster-title);font-size:16px}
+.cluster-detail h3{margin:0;color:var(--color-cluster-title);font-size:16px}
 .cluster-members{display:grid;gap:4px}
 .cluster-add-member{max-width:420px;margin-top:12px}
 @media(max-width:1000px){.cluster-create-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:850px){.graph-management-grid{grid-template-columns:1fr}.graph-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.graph-toolbar{align-items:flex-start;flex-direction:column}.graph-selected{align-items:flex-start;flex-direction:column}.cluster-create-form{grid-template-columns:1fr}.cluster-create-form .primary-button{width:100%}.graph-record{align-items:flex-start}.graph-record-fields{grid-template-columns:65px minmax(0,1fr)}.graph-record-edit{flex-direction:column}.graph-record-actions{padding-top:0}.graph-canvas svg{min-width:620px}}
 
- .graph-inline-range{display:grid;gap:6px;margin-top:10px;color:var(--color-graph-range-label);font-size:9px}
+.graph-inline-range{display:grid;gap:6px;margin-top:10px;color:var(--color-graph-range-label);font-size:9px}
 .graph-inline-range input{width:100%;accent-color:var(--color-accent)}
 
 
