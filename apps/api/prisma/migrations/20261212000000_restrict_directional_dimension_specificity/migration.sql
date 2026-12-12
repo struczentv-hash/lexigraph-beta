@@ -1,4 +1,4 @@
--- Restrict active MeaningBond Directional Attributes to the approved SPECIFICITY dimension.
+-- Restrict active MeaningBond Directional Attributes to the approved INTENSITY, FORMALITY, and SPECIFICITY dimensions.
 -- Re-adding the CHECK constraint validates existing rows; the migration intentionally
 -- fails rather than silently deleting or rewriting previously stored attributes.
 
@@ -27,7 +27,7 @@ BEGIN
       OR NOT (item ? 'relation')
       OR jsonb_typeof(item->'dimension') <> 'string'
       OR jsonb_typeof(item->'relation') <> 'string'
-      OR item->>'dimension' <> 'SPECIFICITY'
+      OR item->>'dimension' NOT IN ('INTENSITY', 'FORMALITY', 'SPECIFICITY')
       OR item->>'relation' NOT IN (
         'A_LESS_THAN_B',
         'A_GREATER_THAN_B',
