@@ -249,7 +249,7 @@ Limitations and remaining verification:
 - CSS includes responsive breakpoints across the auth/admin shell, Vocabulary, Graph, and Import workspaces. Code inspection alone does not prove layouts work at target viewport sizes.
 - Browser-rendered mobile/desktop checks, keyboard traversal, assistive-technology testing, screenshot-based visual regression, and Cloudflare post-merge deployment verification remain outstanding.
 
-Do not mark UI-1.0 complete or begin Light Mode/Appearance persistence based only on these source-level changes. Record rendered verification separately.
+This preliminary audit predates PR #92. Its source-level findings remain useful historical evidence, but its sequencing restriction is superseded: Light Mode and per-account Appearance persistence are now merged. Do not mark UI-1.0 complete until the remaining rendered verification is recorded.
 
 ## 7. Change history
 
