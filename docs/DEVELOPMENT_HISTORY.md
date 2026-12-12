@@ -19,8 +19,10 @@
 ## 2. Initial repository and product foundation — before version 1.2.5
 
 ### PR #1 — Initial Lexigraph application foundation
-- Created the initial application/repository foundation.
-- Established the starting point from which the later domain model, frontend, backend, and deployment architecture were developed.
+- Created the initial React 19 + TypeScript + Vite frontend scaffold and npm scripts for development, type checking, and production build.
+- Added the initial Lexigraph landing/system-overview screen, describing Word Profiles, Sense Nodes, Bonds, Clusters, and the future AI workflow.
+- Added the first client-side MeaningBond and WordformBond domain types/validation, plus the initial HTML entry point and environment-file ignore rules.
+- This was a development foundation, not yet a persistent vocabulary workspace or connected backend.
 
 ### PRs #2–#4 — Architecture documentation and development environment
 - **PRs #2–#3:** Synchronized the Project Guide with the approved Modular Monolith direction and clarified which technical choices were approved versus still undecided.
