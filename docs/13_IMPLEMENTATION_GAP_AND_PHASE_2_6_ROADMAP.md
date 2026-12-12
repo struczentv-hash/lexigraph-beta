@@ -33,7 +33,9 @@ The following are already merged and must not be scheduled for reimplementation:
 | Analysis contracts, Gemini adapter, AIProposal lifecycle | IMPLEMENTED & CI-TESTED | PRs #50–#55. Gemini remains disabled; no paid provider or fallback is authorized. |
 | Directional Attribute data constraints and graph authoring | IMPLEMENTED & CI-TESTED | PR #60 restricts dimensions to INTENSITY, FORMALITY, and SPECIFICITY; PR #67 adds create/edit/clear/reverse UI, endpoint inversion, ownership enforcement, and regression tests. |
 | Import/review APIs and initial UI integration | IMPLEMENTED — PARTIALLY TESTED | PR #62 supports import/job/proposal APIs and a user-facing import/review surface. The UI currently does not expose the full batch/sense capacity of the API or a complete visual proposal-diff workflow. |
-| Same Word Connection navigation | IMPLEMENTED & CI-TESTED | PR #67 derives sibling navigation from the shared WordProfile; no semantic Bond or new relationship table is introduced. |\n| Account-isolation automated E2E | IMPLEMENTED & CI-TESTED | PR #63, exact head `c3b8f40cf1de344a28260b40fb526fc991f86cd9`; CI passed for push and pull_request. Production acceptance is not implied. |\n| Wordform Engine verification | IMPLEMENTED & CI-TESTED | PR #68 adds deterministic Level 4→3→2→1→0 verification, evidence/uncertainty handling, substring-resemblance rejection, and activation-time re-verification. It does not independently authenticate external sources or establish unresolved etymological policy. |
+| Same Word Connection navigation | IMPLEMENTED & CI-TESTED | PR #67 derives sibling navigation from the shared WordProfile; no semantic Bond or new relationship table is introduced. |
+| Account-isolation automated E2E | IMPLEMENTED & CI-TESTED | PR #63, exact head `c3b8f40cf1de344a28260b40fb526fc991f86cd9`; CI passed for push and pull_request. Production acceptance is not implied. |
+| Wordform Engine verification | IMPLEMENTED & CI-TESTED | PR #68 adds deterministic Level 4→3→2→1→0 verification, evidence/uncertainty handling, substring-resemblance rejection, and activation-time re-verification. It does not independently authenticate external sources or establish unresolved etymological policy. |
 
 ## 3. Remaining implementation gaps
 
@@ -128,7 +130,9 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 - [x] Separate automated CI evidence from production acceptance.
 - [x] Record source-inspection gaps and unresolved linguistic decisions.
 - [x] Publish Phase 2.6 sequence, dependencies, and acceptance criteria.
-- [x] Keep Phase 2.6.0 documentation-only; no code, migration, or production changes.\n- [x] Merge Phase 2.6.1 relationship-authoring implementation (PR #67).\n- [x] Merge Phase 2.6.2 Wordform verifier implementation (PR #68).
+- [x] Keep Phase 2.6.0 documentation-only; no code, migration, or production changes.
+- [x] Merge Phase 2.6.1 relationship-authoring implementation (PR #67).
+- [x] Merge Phase 2.6.2 Wordform verifier implementation (PR #68).
 
 
 ## 7. Detailed implementation contract — Phases 2.6.1 and 2.6.2
