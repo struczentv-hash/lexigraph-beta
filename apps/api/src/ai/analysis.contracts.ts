@@ -1,7 +1,7 @@
 import type { GeminiJsonSchema } from "./gemini.provider.js";
 import { verifyWordformCandidate, type WordformLevelAssessment, type WordformVerificationResult } from "./wordform-verifier.js";
 
-export const ANALYSIS_SCHEMA_VERSION = "1.0" as const;
+export const ANALYSIS_SCHEMA_VERSION = "1.1" as const;
 
 export type AnalysisLexicalType = "WORD" | "PHRASE" | "IDIOM";
 export type AnalysisPartOfSpeech =
