@@ -1,12 +1,17 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.5.17  
+**Vers:** 1.5.18  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `9878af645f162c01a1a03cddbe6563110a5548d9` (PR #95 merged; main-push Lexigraph CI run #1044 passed)  
+**Baseline:** `main` at `3f23b75ac484389360b8994d4479c80a099e6592` (PR #96 merged; main-push Lexigraph CI run #1049 passed)  
 **Current phase:** UI Rework — UI-1.0 Theme Engine merged; manual QA is in progress (Light Mode save/reload verified by owner); responsive, accessibility, account-isolation and production-deployment checks remain open; background upload remains separately gated
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
+
+### Latest UI-1.0 QA progress — Appearance sign-in persistence issue (12 December 2026)
+- Owner-reported regression: Appearance appears correct after Save, but returns to the default color after sign-out and sign-in. This sign-in persistence path is not verified and must not be marked complete.
+- Source review found that `src/App.tsx` silently replaced any failed `GET /users/me/appearance` request with `DEFAULT_APPEARANCE`, masking the underlying API/load error. A targeted fix now surfaces a visible warning instead of silently hiding the failure. This warning does not itself prove that the database lost or retained the saved value.
+- Added a service round-trip regression test: a saved preference must be returned by the subsequent read for the same account. Live Render/Neon behavior still requires verification.
 
 ### Latest UI-1.0 QA progress — PR #95 (12 December 2026)
 - PR #93 merged to `main` at `a742b9b7f58a660f785edf7fe86714410a1d8fe9`; main-push Lexigraph CI run #1027 (run ID `48988215495`) completed successfully. All frontend, backend, Prisma, migration-on-CI-database, domain, and HTTP E2E steps passed.
