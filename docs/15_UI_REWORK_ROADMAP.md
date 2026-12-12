@@ -2,7 +2,7 @@
 
 **Version:** 1.0  
 **Date:** 12 December 2026  
-**Status:** APPROVED ROADMAP; UI-1.0 source audit documented; implementation not started  
+**Status:** APPROVED ROADMAP; UI-1.0 semantic-token foundation in implementation  
 **Baseline:** `main` at `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59` (PR #78 merged)
 
 ## 1. Purpose and scope
@@ -121,7 +121,7 @@ The core design-system/theme work and the approved background-image upload works
 - Background upload implementation is gated on a documented provider/cost decision. The core semantic-token work can proceed without choosing a storage provider.
 - Per-account theme persistence must be designed separately from image-object storage. Browser-only persistence is not cross-device synchronization; server persistence requires owner-scoped API/schema design and a justified additive migration if needed.
 
-### Source audit — 12 December 2026
+### Source audit and implementation status — 12 December 2026
 The following findings were verified against `main` at PR #78 merge commit `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`:
 - `src/styles.css` contains 146 HEX color literals, 38 `rgb()/rgba()` calls, and only 4 CSS custom-property declarations. A full token migration is required; adding a root theme attribute alone would not provide a coherent Light Mode.
 - `src/App.tsx` imports and renders `PrototypeWorkspace`, exposes a `prototype` page and navigation item, and has no Appearance/theme editor or theme preference state.
@@ -129,7 +129,9 @@ The following findings were verified against `main` at PR #78 merge commit `11b7
 - Workspace components are separate files (`GraphWorkspace.tsx`, `VocabularyWorkspace.tsx`, `ImportWorkspace.tsx`) and use the shared global stylesheet. Graph relationship colors must be inventoried and preserved as semantic categories during migration.
 - `wrangler.jsonc` already targets Cloudflare Workers Static Assets from `./dist` with SPA fallback. No platform migration is needed for UI-1.0.
 - `index.html` still declares the title `Lexigraph · Basic Import Prototype` and a fixed dark theme-color. Treat these as stale shell metadata to update as part of UI work.
-- Audit scope was source inspection only. A full build, automated test run, accessibility review, responsive visual review, and computed-color inventory have not yet been performed; do not claim them complete.
+- PR #79 documentation synchronization merged as `6ba76de7fbba587af0a8753cddec9903dd3685f5`; Lexigraph CI passed on exact head SHA `0a5de7fb16f2213edef845be1300b7ed8a6378dc`. Netlify preview succeeded; Cloudflare preview failed/not deployed on that documentation commit.
+- Implementation has begun on `feat/ui-1-0-core-design-tokens`: 27 semantic CSS tokens now cover primary canvas/surfaces/text/borders/accent/focus/status colors and Graph Similarity/Antonym/Wordform/selected-node colors. The original Dark Navy values are preserved.
+- The token foundation is only the first incremental slice. Light Mode, complete hardcoded-color migration, Appearance editor, and persistence are not yet implemented. Build/test/accessibility/responsive visual checks are pending.
 
 
 ### Implementation preparation
@@ -180,7 +182,7 @@ The following findings were verified against `main` at PR #78 merge commit `11b7
 
 ## 6. Recommended execution
 
-1. Complete UI-1.0 design-token/theme architecture and implementation.
+1. Complete UI-1.0 design-token/theme architecture and implementation in incremental, testable PRs; the first semantic-token slice is in progress.
 2. Proceed sequentially through UI-1.1 to UI-1.7, one PR per phase.
 3. Run role-based and responsive regression checks throughout, not only at final closeout.
 4. Keep Phase 2.6.7/2.6.8 engineering closeout tracked separately; coordinate shared files to avoid conflicting PRs.
