@@ -101,7 +101,6 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - **2.6.4 — Antonym quality and review — COMPLETED (PR #72):** validates all three internal subtype values through analysis parsing, API writes, and proposal activation; keeps Antonym label, Antonym Filter, and Strength 0; adds readable proposal/graph metadata.
 - **2.6.5 — AI Cluster Engine — COMPLETED (PR #73):** batch analysis carries user-owned Cluster context; CREATE, REPARENT, MOVE, MERGE, and SPLIT are validated and revalidated before atomic activation, preserving ownership, hierarchy, canonical SenseNodes, Bonds, and ChangeHistory.
 - **2.6.6 — Batch Import and Proposal Review UX — COMPLETED (PR #76, delivered to main through PR #75):** multi-item/multi-sense batch editor, local validation, idempotent retry behavior, AIJob lifecycle visibility, and structured AIProposal review.
-- **2.6.6 — Batch Import and Proposal Review UX:** full batch/sense capacity and visual proposal diffs.
 - **2.6.7 — ChangeHistory and graph synchronization:** user-facing history and consistent graph refresh.
 - **2.6.8 — Regression and integration closeout:** cross-engine tests and acceptance evidence.
 
