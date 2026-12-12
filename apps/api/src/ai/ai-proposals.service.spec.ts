@@ -120,3 +120,41 @@ describe("AIProposalsService", () => {
     }));
   });
 });
+
+import { ForbiddenException, NotFoundException } from "@nestjs/common";
+import { describe, expect, it, vi } from "vitest";
+import { AIProposalsService } from "./ai-proposals.service.js";
+
+const userA = { id: "user-a", username: "A", role: "USER" as const, sessionId: "s-a" };
+const userB = { id: "user-b", username: "B", role: "USER" as const, sessionId: "s-b" };
+const admin = { id: "admin", username: "Admin", role: "ADMIN" as const, sessionId: "s-admin" };
+function readHarness() {
+  const prisma = { aIProposal: { findMany: vi.fn(), findFirst: vi.fn() } };
+  return { service: new AIProposalsService(prisma as never), prisma };
+}
+describe("AIProposalsService read access", () => {
+  it("lists only the authenticated USER's proposals", async () => {
+    const { service, prisma } = readHarness();
+    prisma.aIProposal.findMany.mockResolvedValue([{ id: "proposal-a", userId: userA.id }]);
+    await expect(service.list(userA)).resolves.toHaveLength(1);
+    expect(prisma.aIProposal.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: userA.id } }));
+  });
+  it("allows ADMIN to list proposals across users", async () => {
+    const { service, prisma } = readHarness();
+    prisma.aIProposal.findMany.mockResolvedValue([]);
+    await service.list(admin);
+    expect(prisma.aIProposal.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: {} }));
+  });
+  it("prevents a USER from reading another user's proposal", async () => {
+    const { service, prisma } = readHarness();
+    prisma.aIProposal.findFirst.mockResolvedValue(null);
+    await expect(service.get(userB, "proposal-a")).rejects.toBeInstanceOf(NotFoundException);
+  });
+  it("returns an owned proposal and permits ADMIN access", async () => {
+    const { service, prisma } = readHarness();
+    prisma.aIProposal.findFirst.mockResolvedValue({ id: "proposal-a", userId: userA.id });
+    await expect(service.get(userA, "proposal-a")).resolves.toMatchObject({ id: "proposal-a" });
+    prisma.aIProposal.findFirst.mockResolvedValue({ id: "proposal-a", userId: userA.id });
+    await expect(service.get(admin, "proposal-a")).resolves.toMatchObject({ id: "proposal-a" });
+  });
+});
