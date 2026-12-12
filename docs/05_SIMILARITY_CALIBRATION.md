@@ -112,3 +112,48 @@ The concrete field layout is specified in [10 — Database Schema](10_DATABASE_S
 - Do not assume a fixed numerical penalty for formality, intensity, or specificity.
 - The AI autonomously estimates Strength using the agreed seven criteria and the calibration evidence.
 - Do not introduce fixed weights, formulas, or mandatory intermediate output fields without user approval.
+
+
+## 8. Repeatable evaluation harness
+
+The API's shared calibration endpoint exposes the reference collection to authenticated accounts. The current baseline contains 60 scored examples. The offline evaluator accepts the full reference response and one or more independently produced prediction runs; it does not call Gemini, another model provider, or any network service.
+
+Input JSON shape:
+
+```json
+{
+  "examples": [
+    { "id": "calibration-example-uuid", "leftItem": "Angry", "rightItem": "Furious", "score": 91 }
+  ],
+  "runs": [
+    {
+      "runId": "model-config-a-run-1",
+      "predictions": [
+        { "exampleId": "calibration-example-uuid", "strength": 88, "confidence": 0.82 }
+      ]
+    },
+    {
+      "runId": "model-config-a-run-2",
+      "predictions": [
+        { "exampleId": "calibration-example-uuid", "strength": 90, "confidence": 0.79 }
+      ]
+    }
+  ]
+}
+```
+
+Run it from the repository root:
+
+```bash
+npm run api:evaluate:similarity -- --input ./similarity-evaluation.json
+```
+
+The command builds the API module and prints a JSON report. Obtain `examples` from the authenticated `GET /api/calibration-examples` endpoint; include every current reference row. Add prediction outputs to `runs` using the exact reference IDs.
+
+The report is descriptive and includes:
+- Coverage, missing/unknown/duplicate reference IDs, and invalid strength values for each run.
+- Mean absolute error, median absolute error, mean signed error, and exact-match rate against the reference scores.
+- Confidence summary in a separate section; confidence is never used to weight, adjust, or replace Strength.
+- Repeat-run mean and maximum absolute difference, plus exact agreement rate, computed only over reference examples with valid predictions in every run.
+
+These metrics have no pass/fail thresholds. They do not define new score bands, fixed weights, formulas, automatic tuning, or an approval threshold. Interpret the report alongside exact sense alignment and all seven holistic criteria. The 60 examples are user-specific calibration evidence, not a universal linguistic gold standard.
