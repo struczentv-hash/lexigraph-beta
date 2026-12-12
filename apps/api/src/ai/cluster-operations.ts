@@ -85,7 +85,7 @@ export function validateClusterOperations(value: unknown, input: BatchAnalysisIn
     if (kind === "CREATE") {
       const name = text(raw.name, `clusterOperations[${index}].name`);
       const description = nullableText(raw.description, "Cluster description");
-      const parentClusterId = raw.parentClusterId === null ? null : clusterId(raw.parentClusterId, "parentClusterId");
+      const parentClusterId = raw.parentClusterId === undefined || raw.parentClusterId === null ? null : clusterId(raw.parentClusterId, "parentClusterId");
       if (parentClusterId) requireCluster(map, parentClusterId, "parentClusterId");
       const selected = refs(raw.senseRefs, input);
       if (selected.keys.length < 4) throw new TypeError("CREATE requires at least four distinct SenseNodes.");
