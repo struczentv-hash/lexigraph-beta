@@ -4,9 +4,18 @@
 **Vers:** 1.4.8  
 **Documented by:** The Grand Prophet  
 **Baseline:** `main` at `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59` (PR #78 merged; includes the approved UI Rework roadmap and Background Image Scope C)  
-**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (roadmap approved; implementation preparation)
+**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (roadmap approved; source audit and documentation synchronization; implementation not started)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
+
+### UI-1.0 source audit (12 December 2026)
+- `src/styles.css`: 28,184 characters; 146 HEX color literals, 38 `rgb()/rgba()` calls, and 4 CSS custom-property declarations. Shared UI colors are therefore not yet represented by a sufficiently complete semantic token system.
+- `src/App.tsx`: `PrototypeWorkspace` is still imported, routed, and rendered; Appearance/theme state and preference persistence are absent from the app shell.
+- `apps/api/prisma/schema.prisma`: `User` has no theme/appearance preference field or relation. Existing account API routes do not expose appearance preferences.
+- `src/GraphWorkspace.tsx`, `src/VocabularyWorkspace.tsx`, and `src/ImportWorkspace.tsx` are separate workspace components; their current styling is coupled to the global stylesheet. Graph relationship colors need a dedicated semantic audit during token migration.
+- `wrangler.jsonc` uses Workers Static Assets with `./dist` and SPA fallback; UI-1.0 does not require a hosting-platform change.
+- `index.html` still uses the title `Lexigraph · Basic Import Prototype` and a fixed dark `theme-color`; this is a stale shell-level presentation detail to correct during UI work, not evidence that the retired prototype is the production import flow.
+- This is a source inspection, not a completed build/test/visual regression audit. No code, schema, migration, deployment, or production data has been changed.
 
 ## 1. Current verified status
 
@@ -147,4 +156,5 @@ Automated CI passing does not establish production migration status or productio
 - **1.3.7 — 12 Dec 2026:** Recorded PR #65 as the current main baseline and prepared the detailed implementation scope for Phases 2.6.1 and 2.6.2 before code changes.
 - **1.2.7 — 11 Dec 2026:** Recorded successful production ADMIN/USER bootstrap and login verification; updated Cloudflare/Render/Neon deployment state; corrected Phase 2.4.1/2.4.2 completion and remaining Phase 2.4.3/2.5 roadmap.
 
-- **1.4.8 — 12 Dec 2026:** Synchronized the live baseline to PR #78 merge commit `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`; corrected the current phase and recorded the source audit findings before UI-1.0 implementation.\n- **1.4.7 — 12 Dec 2026:** Expanded the UI Rework roadmap with the owner's approved Background Image Scope C: application-wide, per-workspace (Vocabulary, Graph, Import), and individual panel/card backgrounds. Added UI-1.0A–UI-1.0C upload/storage, editor/preview, persistence, authorization, inheritance, and security requirements. No storage provider, quota, paid service, or system-wide ADMIN override was approved.
+- **1.4.8 — 12 Dec 2026:** Synchronized the live baseline to PR #78 merge commit `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`; corrected the current phase and recorded the source audit findings before UI-1.0 implementation.
+- **1.4.7 — 12 Dec 2026:** Expanded the UI Rework roadmap with the owner's approved Background Image Scope C: application-wide, per-workspace (Vocabulary, Graph, Import), and individual panel/card backgrounds. Added UI-1.0A–UI-1.0C upload/storage, editor/preview, persistence, authorization, inheritance, and security requirements. No storage provider, quota, paid service, or system-wide ADMIN override was approved.
