@@ -25,7 +25,7 @@ This does **not** mean the entire product is finished. The remaining engineering
 | Authentication and accounts | Implemented; production acceptance partial | ADMIN bootstrap, login, USER creation, role restrictions, sessions and account APIs. Owner confirmed initial ADMIN/USER flows. |
 | Persistent workspace and graph | Complete in code | Vocabulary workspace, graph, manual relationship/Cluster management and manual CEFR assignment/filtering. |
 | AI infrastructure | Implemented; provider gated | AIJobs, leases/retries, analysis contracts, AIProposal lifecycle and worker integration. Production Gemini remains disabled. |
-| Import & AI Review foundation | Implemented; UX incomplete | Import/job/proposal APIs and initial UI. Full batch/sense capacity and visual proposal diffs remain to be completed. |
+| Import & AI Review | Implemented | Batch/sense editor, AIJobs lifecycle visibility, and structured AIProposal review (PR #76 delivered to main through PR #75). |
 | Phase 2.6.1 | Complete — PR #67 | Same Word Connection navigation; Directional Attribute editing, clearing and endpoint reversal. |
 | Phase 2.6.2 | Complete — PR #68 | Deterministic Wordform verifier, evidence and uncertainty handling, activation-time re-verification. |
 | Phase 2.6.3 | Complete — PR #70 | Offline Similarity evaluator, coverage/data-quality diagnostics, error metrics and repeatability reporting. Full 60-example benchmark not yet run. |
