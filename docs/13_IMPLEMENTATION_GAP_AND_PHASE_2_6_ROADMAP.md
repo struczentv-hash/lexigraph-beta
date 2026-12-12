@@ -1,7 +1,7 @@
 # 13 — Implementation Gap Audit & Phase 2.6 Roadmap
 
-**Status:** Phases 2.6.1–2.6.2 merged; Phase 2.6.3 evaluation harness in implementation  
-**Audit baseline:** `main` at merge commit `752fe910d016b4835fc12e76b327b801b89af74a` (PR #69)  
+**Status:** Phases 2.6.1–2.6.3 merged; Phase 2.6.4 is next  
+**Audit baseline:** `main` at merge commit `a6e504462c69c870d4dcdb33945a38124bc064dd` (PR #70)  
 **Updated:** 12 December 2026  
 **Scope:** Compare approved Guides with the current repository implementation and define the next implementation sequence.
 
@@ -86,7 +86,7 @@ The sequence below is a proposed engineering decomposition of the already approv
 | **2.6.0 — Documentation baseline** | Synchronize project status, record implementation gaps, and publish this roadmap. | Docs accurately record PR #63 and Phase 2.5 completion; gaps have explicit status; no source code or production data changed. | PR #63 merged. |
 | **2.6.1 — Relationship authoring completeness (COMPLETED, PR #67)** | Same Word Connection sibling navigation and Directional Attribute graph controls. | Same Word Connection remains derived from senses sharing one WordProfile; no semantic Bond/table. Directional Attributes support create/edit/clear/reverse with correct inversion, ownership enforcement, and regression coverage. No schema/migration change. | Existing SenseNode/WordProfile and MeaningBond APIs. |
 | **2.6.2 — Wordform Engine verification (COMPLETED, PR #68)** | Deterministic verifier, evidence/uncertainty handling, and activation-time re-verification. | Enforces Level 4→3→2→1→0 precedence; only supported levels 1–4 with evidence persist; uncertain higher-level evidence blocks lower-level fallback; substring resemblance cannot support a Bond; only eligible single-word WORD pairs qualify; AIProposal activation re-verifies against owned WordProfiles. The verifier does not authenticate external sources or resolve open etymological policy. No schema/migration change. | Existing WordformBond API and analysis contracts. |
-| **2.6.3 — Similarity calibration evaluation (IN PROGRESS)** | Add an offline, repeatable evaluator for the shared calibration examples and independent prediction runs; strengthen canonical-dedup regression coverage. | Evaluator reports coverage, missing/duplicate/invalid predictions, score error, and repeat-run consistency; confidence is reported separately and never affects Strength; no fixed weights, formulas, pass/fail thresholds, automatic tuning, or paid provider calls; canonical SenseNode IDs and existing Bonds/Cluster memberships remain unchanged by duplicate resolution. | Existing analysis contracts and shared CalibrationExample endpoint/data. |
+| **2.6.3 — Similarity calibration evaluation (COMPLETED, PR #70)** | Offline evaluator, descriptive metrics, repeat-run consistency, separate Confidence reporting, and canonical-dedup preservation regression coverage. | Deterministic CLI and tests are merged; no provider calls, thresholds, fixed weights, automatic tuning, schema/migration changes, or production DB changes. Actual benchmark on all 60 examples remains pending. | Existing analysis contracts and shared CalibrationExample endpoint/data. |
 | **2.6.4 — Antonym quality and review** | Complete subtype validation and user-facing Antonym authoring/review. | Gradable, Complementary, and Converse remain internal subtype values; Strength remains 0; Antonym Filter label/behavior remains unchanged; pair uniqueness and ownership are tested. | Relationship authoring foundation from 2.6.1. |
 | **2.6.5 — AI Cluster Engine** | Generate and validate Cluster proposals and supported AI-managed operations. | Creation requires at least four suitable Sense Nodes; hierarchy remains acyclic and same-user; merge/split/move/reparent preserves canonical nodes, Bonds, and history; invalid proposals are rejected. | Existing AIProposal lifecycle and Cluster invariants. |
 | **2.6.6 — Batch Import and Proposal Review UX** | Expand import UI to supported batch/sense capacity and replace raw proposal inspection with understandable review. | Batch validation identifies item-level errors; job state is clear; proposal diff identifies affected nodes/Bonds/Clusters; AI activation still follows approved backend validation; no manual-approval gate is added. Gemini remains disabled unless free-tier-only safety is independently confirmed. | Existing import/job/proposal APIs; 2.6.3/2.6.5 proposal content where applicable. |
@@ -167,7 +167,7 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 
 
 
-### 7.3 Phase 2.6.3 — Similarity calibration evaluation
+### 7.3 Phase 2.6.3 — Similarity calibration evaluation (COMPLETED, PR #70)
 
 - Add a pure, deterministic evaluation module and an offline CLI. The CLI consumes the complete shared calibration reference export and one or more separately produced prediction runs; it must not call Gemini or any external provider.
 - Report reference coverage and data-quality issues (missing, unknown, duplicate, and invalid prediction IDs/values) rather than silently dropping them.
@@ -181,7 +181,7 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 
 ### 7.4 Delivery sequence and status
 1. Phases 2.6.1 and 2.6.2 are merged in PRs #67 and #68; their implementation boundaries and limitations are recorded above.
-2. Phase 2.6.3 — Similarity calibration evaluation — is in implementation. The scope is limited to descriptive offline evaluation, repeat-run consistency, and canonical-dedup regression coverage.
-3. Build a repeatable, deterministic evaluation harness without introducing fixed weights/formulas, changing Strength/Confidence semantics, or automatically tuning against user data.
-4. Run frontend, backend, database, and relevant E2E CI checks on the exact PR head; inspect failures rather than patching blindly.
-5. Do not merge automatically. Production data, Neon migrations, provider settings, and deployments remain outside these code PRs unless separately authorized.
+2. Phase 2.6.3 — Similarity calibration evaluation — is completed in PR #70. The offline evaluator is implemented and CI-tested; a real benchmark against the full 60-example reference set has not yet been run.
+3. Phase 2.6.4 — Antonym quality and review — is the next implementation increment. Inspect the existing subtype contract, API, graph UI, and regression coverage before changing code; preserve Strength 0, pair uniqueness, ownership, and Antonym Filter behavior.
+4. Keep the Evaluator provider-free. Creating prediction runs is a separate activity and must respect the approved no-paid-provider boundary.
+5. Run frontend, backend, database, and relevant E2E CI checks on the exact PR head; inspect failures rather than patching blindly. Do not merge automatically. Production data, Neon migrations, provider settings, and deployments remain outside these code PRs unless separately authorized.
