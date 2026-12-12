@@ -40,9 +40,9 @@ Resolution must not erase historical evidence, user corrections, or decision his
 
 ## 6. Antonym presentation and type
 
-The AI internally determines whether an antonym relationship is Gradable, Complementary, or Converse.
+The AI internally determines whether an antonym relationship is `GRADABLE`, `COMPLEMENTARY`, or `CONVERSE` from the exact pair of Sense Nodes. The selected subtype must be one of these three values. If the evidence does not support a subtype, the AI must not guess or emit an Antonym relationship; backend validation rejects a missing or unsupported subtype.
 
-**UI decision (APPROVED):** the UI control is labelled **Antonym Filter**. Keep the database property name `antonymMode`. The AI internally determines whether an antonym relationship is Gradable, Complementary, or Converse; do not expose that subtype as the UI label.
+**UI decision (APPROVED):** the relationship label remains **Antonym**, and the filter control remains **Antonym Filter**. Keep the database property name `antonymMode`. The subtype is internal AI classification metadata: it may be shown as secondary explanatory detail in review/record views, but it must not replace the Antonym label or become a user-editable subtype selector.
 
 ## 7. Antonym Strength
 
