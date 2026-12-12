@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.5.7  
+**Vers:** 1.5.8  
 **Documented by:** The Grand Prophet  
 **Baseline:** `main` at `77ea46bc00dae2fe53687656b89dd8edc48c3713` (PR #85 merged; shared/authentication/navigation/account/admin/Cluster tokenization complete)  
 **Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic tokens now cover shared shell, forms/feedback, Graph, Vocabulary, Import, authentication, account/admin, and Cluster/global styling; theme engine and preferences remain)
@@ -202,3 +202,11 @@ Automated CI passing does not establish production migration status or productio
 - Browser-based visual regression, keyboard traversal with assistive technology, Cloudflare production deployment, and end-to-end viewport testing remain unverified.
 
 - **1.5.7 — 12 Dec 2026:** Recorded the preliminary UI-1.0 contrast/accessibility audit and PR #87's focus-visible, Graph keyboard semantics, and placeholder-contrast fixes. Rendered responsive, assistive-technology, and deployment verification remain open.
+
+
+### UI-1.0 — PR #87 merged and responsive QA protocol prepared (12 December 2026)
+- PR #87 merged at `0a158f744772dcc5ba1f1da3419229c5de32c393`; exact-head Lexigraph CI and Netlify Deploy Preview passed.
+- Added global `:focus-visible` indication, Graph SVG node focus styling, corrected interactive Graph ARIA grouping, Space-key default prevention, and placeholder contrast adjustment.
+- Source inspection confirms responsive breakpoints and workspace stacking rules; this is not browser-rendered verification.
+- Added `docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md` with viewport matrix (320/390/430/768/1024/1440px), USER/ADMIN checks, workspace-specific tests, keyboard/assistive-technology checks, contrast requirements, visual regression checks, and Cloudflare deployment verification.
+- UI-1.0 remains open until the checklist is executed and evidence is recorded. Do not begin Light Mode or Appearance persistence before the exit criteria pass.

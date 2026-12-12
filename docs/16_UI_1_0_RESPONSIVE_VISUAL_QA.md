@@ -1,0 +1,105 @@
+# UI-1.0 Responsive & Visual QA Checklist
+
+**Status:** Prepared; manual browser verification not yet performed.  
+**Baseline:** PR #87 merge commit `0a158f744772dcc5ba1f1da3419229c5de32c393`.  
+**Scope:** UI-1.0 Design System & Theme Foundation closeout gate.  
+**Rule:** A source-code breakpoint or successful build is not evidence that a rendered layout passes.
+
+## 1. Viewport matrix
+
+Run each workspace at these CSS viewport sizes (width × height):
+
+| Class | Viewport | Main purpose |
+|---|---:|---|
+| Small phone | 320 × 740 | Minimum supported width; detect clipped controls and page-level horizontal overflow |
+| Typical phone | 390 × 844 | Primary mobile layout |
+| Large phone | 430 × 932 | Wider mobile layout and spacing |
+| Tablet portrait | 768 × 1024 | Transition between mobile and desktop structures |
+| Small laptop | 1024 × 768 | Dense workspace and sidebar behavior |
+| Desktop | 1440 × 900 | Full workspace and panel alignment |
+
+Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and screenshot for every failure.
+
+## 2. Workspace checks
+
+### Shared shell and navigation
+- [ ] No page-level horizontal overflow at any viewport.
+- [ ] Header, account controls, navigation, and content remain visible and operable.
+- [ ] Navigation wraps/collapses without overlap or clipped labels.
+- [ ] USER and ADMIN navigation states are both checked.
+- [ ] Long usernames and long navigation labels do not break layout.
+
+### Vocabulary
+- [ ] Library and detail panels stack correctly at narrow widths.
+- [ ] Search, word list, profile actions, and sense cards remain usable.
+- [ ] Long headwords, definitions, Vietnamese meanings, and examples wrap safely.
+- [ ] Forms have no clipped labels, inputs, or action buttons.
+- [ ] Sticky library behavior does not trap or obscure content on mobile.
+
+### Graph
+- [ ] Stats, toolbar, filters, management panels, and cluster forms fit their layout.
+- [ ] Graph canvas horizontal scrolling is contained within the canvas; it must not create page-level horizontal overflow.
+- [ ] Nodes and labels remain readable at mobile scale.
+- [ ] Selected-node panel and relation controls remain accessible.
+- [ ] Graph node focus indicator is visible while tabbing.
+- [ ] Similarity, Antonym, Wordform, and selected-node visual distinctions remain clear.
+
+### Import & AI Review
+- [ ] Batch cards and proposal review sections stack without overflow.
+- [ ] Nested sense cards and JSON details wrap or scroll within their own region.
+- [ ] Long words, validation errors, and AI job statuses do not push controls off-screen.
+- [ ] Form actions remain reachable without horizontal scrolling.
+
+### Admin
+- [ ] Sidebar navigation becomes usable at mobile widths.
+- [ ] Account tables, reset forms, and detail grids do not force page-level horizontal overflow.
+- [ ] Destructive actions remain visually distinct and reachable.
+
+## 3. Keyboard and assistive-technology checks
+
+- [ ] Tab order follows the visible reading and interaction order.
+- [ ] Every interactive control has a visible focus indicator.
+- [ ] Enter and Space activate the expected controls without accidental page scrolling.
+- [ ] Graph nodes expose button semantics and an accessible name.
+- [ ] Focus is not hidden behind sticky headers, overlays, or scroll containers.
+- [ ] Disabled controls are distinguishable from enabled controls and are not accidentally focusable.
+- [ ] Check with at least one screen reader/browser combination before declaring accessibility review complete.
+
+## 4. Visual regression checks
+
+For each workspace and viewport:
+- [ ] No overlapping text, controls, cards, or panels.
+- [ ] No unexpected clipping, truncation, or unintended nested scrollbars.
+- [ ] Spacing, borders, shadows, and semantic colors are consistent.
+- [ ] Error, success, warning, selected, hover, focus, and disabled states are inspected.
+- [ ] Screenshots are compared against the approved Dark Navy baseline.
+- [ ] USER and ADMIN views are both covered where their content differs.
+
+## 5. Contrast audit completion
+
+- [ ] Test all normal text against the actual composited background; target WCAG AA 4.5:1.
+- [ ] Test large text; target 3:1.
+- [ ] Test meaningful UI boundaries, icons, and graphical objects; target 3:1 where WCAG non-text contrast applies.
+- [ ] Composite translucent surfaces over their real parent/background before calculating.
+- [ ] Include placeholder, muted, status, selected, hover, focus, and disabled states.
+- [ ] Document any applicable WCAG exception rather than treating disabled-state contrast as a blanket exemption.
+- [ ] Verify Graph relation colors remain distinguishable without relying on color alone (legend/pattern/line style).
+
+## 6. Deployment verification
+
+- [ ] Confirm the Cloudflare Worker deployment for the current main commit.
+- [ ] Open the production URL and verify the deployed asset build/version corresponds to the expected main commit.
+- [ ] Check SPA fallback and direct navigation/reload on each workspace route.
+- [ ] Check browser console/network errors and API connectivity.
+- [ ] Record deployment ID, commit/build identifier, date, and result.
+
+## 7. Exit criteria
+
+UI-1.0 is not complete until:
+1. The viewport matrix has been run and failures are fixed or explicitly accepted.
+2. Keyboard and assistive-technology checks are recorded.
+3. Contrast checks include actual composited surfaces and interactive states.
+4. Visual regression evidence is recorded for USER and ADMIN.
+5. Cloudflare production deployment is verified.
+
+Only after these gates pass may the project proceed to Light Mode, dynamic browser `theme-color`, and per-account Appearance preferences.

@@ -216,6 +216,12 @@ The following findings were verified against `main` after PR #85 merged:
 3. Run role-based and responsive regression checks throughout, not only at final closeout.
 4. Keep Phase 2.6.7/2.6.8 engineering closeout tracked separately; coordinate shared files to avoid conflicting PRs.
 
+## 6.0 Responsive & Visual QA protocol
+
+A repeatable manual viewport, keyboard, contrast, visual-regression, and deployment checklist is maintained in `docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md`. It defines 320/390/430px phone, 768px tablet, 1024px small-laptop, and 1440px desktop checks; USER/ADMIN coverage; workspace-specific checks; and explicit UI-1.0 exit criteria.
+
+The checklist is a test plan, not evidence that those tests have passed. Browser-rendered screenshots, assistive-technology results, composited contrast measurements, and Cloudflare production deployment evidence must be recorded before UI-1.0 closes.
+
 ## 6.1 Preliminary accessibility and contrast audit — 12 December 2026
 
 Baseline: PR #86 merge commit `77ea46bc00dae2fe53687656b89dd8edc48c3713`.
@@ -254,3 +260,5 @@ Do not mark UI-1.0 complete or begin Light Mode/Appearance persistence based onl
 - **12 December 2026:** PR #85 merged at `afd2379d13324ad6ab6e8aed61fc9ed810c36785`; exact-head and main-push Lexigraph CI passed. The stylesheet now has 149 semantic color tokens with no non-token HEX/RGB/HSL literals; the main React components and Graph SVG markup were scanned. Recorded the fixed `index.html` theme-color value and outstanding visual/accessibility/deployment verification. Cloudflare's PR preview failed/not deployed; post-merge production deployment remains unverified.
 
 - **12 December 2026:** PR #86 merged at `77ea46bc00dae2fe53687656b89dd8edc48c3713`. Began the contrast/focus audit; recorded missing global focus-visible styling, Graph SVG accessibility semantics, and a low-contrast placeholder token. PR #87 prepares targeted source-level fixes; full rendered/responsive/Cloudflare verification remains outstanding.
+
+- **12 December 2026:** PR #87 merged at `0a158f744772dcc5ba1f1da3419229c5de32c393`; exact-head Lexigraph CI and Netlify Deploy Preview passed. Added keyboard focus indication, Graph SVG accessibility semantics, Space-key handling, and a higher-contrast placeholder token. Prepared a repeatable responsive/visual QA matrix; rendered browser and Cloudflare production checks remain outstanding.
