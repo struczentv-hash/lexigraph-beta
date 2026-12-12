@@ -124,7 +124,7 @@ export function validateClusterOperations(value: unknown, input: BatchAnalysisIn
           if (parentId === source.id) throw new TypeError("MERGE target cannot be a descendant of a source Cluster.");
           parentId = map.get(parentId)?.parentClusterId ?? null;
         }
-        for (const [id, child] of map) if (child.parentClusterId === source.id && !sourceClusterIds.includes(id)) child.parentClusterId = target.id;
+        for (const child of map.values()) if (child.parentClusterId === source.id) child.parentClusterId = target.id;
         source.members.forEach(key => target.members.add(key));
         map.delete(source.id);
       }
