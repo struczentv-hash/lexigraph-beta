@@ -1,5 +1,6 @@
 import type { GeminiJsonSchema } from "./gemini.provider.js";
 import { verifyWordformCandidate, type WordformLevelAssessment, type WordformVerificationResult } from "./wordform-verifier.js";
+import { validateClusterOperations, type ClusterOperation } from "./cluster-operations.js";
 
 export const ANALYSIS_SCHEMA_VERSION = "1.1" as const;
 
@@ -56,10 +57,19 @@ export interface ExistingWordformBondContext {
   evidence: string;
 }
 
+export interface ExistingClusterContext {
+  id: string;
+  name: string;
+  description?: string | null;
+  parentClusterId: string | null;
+  senseNodeIds: string[];
+}
+
 export interface ExistingGraphContext {
   profiles: ExistingProfileContext[];
   meaningBonds: ExistingMeaningBondContext[];
   wordformBonds: ExistingWordformBondContext[];
+  clusters?: ExistingClusterContext[];
 }
 
 export interface SharedCalibrationExample {
@@ -119,6 +129,7 @@ export interface BatchAnalysisResult {
   senseCandidates: SenseCandidate[];
   meaningRelationships: MeaningRelationshipCandidate[];
   wordformRelationships: WordformRelationshipCandidate[];
+  clusterOperations?: ClusterOperation[];
 }
 
 const stringSchema = { type: "STRING" };
@@ -208,6 +219,21 @@ export const BATCH_ANALYSIS_RESPONSE_SCHEMA: GeminiJsonSchema = {
         required: ["left", "right", "relationship", "confidence", "rationale"],
       },
     },
+    clusterOperations: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          kind: { type: "STRING", enum: ["CREATE", "REPARENT", "MOVE", "MERGE", "SPLIT"] },
+          name: stringSchema, description: nullableStringSchema, parentClusterId: nullableStringSchema,
+          clusterId: stringSchema, sourceClusterId: stringSchema, targetClusterId: stringSchema,
+          sourceClusterIds: { type: "ARRAY", items: stringSchema },
+          newName: stringSchema, newDescription: nullableStringSchema, newParentClusterId: nullableStringSchema,
+          senseRefs: { type: "ARRAY", items: senseReferenceSchema }, rationale: stringSchema,
+        },
+        required: ["kind", "rationale"],
+      },
+    },
     wordformRelationships: {
       type: "ARRAY",
       items: {
@@ -257,7 +283,11 @@ export function buildBatchAnalysisPrompt(input: BatchAnalysisInput): string {
     "For each proposed pair, return assessments in the assessments array for every level you can evaluate, including uncertain or unsupported higher-precedence levels. Use Level 4=INFLECTIONAL_FORM, Level 3=ONE_DERIVATIONAL_AFFIX with exactly one differing affix, Level 2=MULTIPLE_AFFIXES_SAME_ROOT with at least two differing affixes, Level 1=SHARED_ROOT, Level 0=UNRELATED. Apply precedence 4,3,2,1,0.",
     "Mark an assessment UNCERTAIN or CONFLICTING whenever evidence is incomplete or conflicting. Mark SUBSTRING_RESEMBLANCE as UNSUPPORTED; spelling resemblance alone must never support a Bond. Leave evidence empty when it is missing rather than inventing it.",
     "The server applies a deterministic consistency verifier. A SUPPORTED model assessment is not independent authentication of an external source; do not claim a source was verified unless the input actually supplies such evidence.",
-    "Do not modify or remove existing graph records. Return candidate additions/relationships only; the backend will validate every candidate.",
+    "Cluster grouping is distinct from Similarity: consider direct existing Similarity Bonds first, then other shared semantic properties and topics; shared topic membership does not assert pairwise semantic similarity, and no transitive membership may be inferred.",
+    "You may return optional clusterOperations using only CREATE, REPARENT, MOVE, MERGE, or SPLIT. Use exact existing Cluster IDs and exact Sense references supplied in this user graph or incoming items; never invent IDs or userId.",
+    "CREATE requires at least four distinct suitable Sense references. REPARENT changes only the parent. MOVE removes selected existing memberships from sourceClusterId and adds them to targetClusterId. MERGE names one targetClusterId and one or more sourceClusterIds; target retains its identity and direct children of each source are reparented to the target. SPLIT keeps sourceClusterId and moves at least four selected memberships to a new Cluster; provide newParentClusterId explicitly, using null for a root.",
+    "Every operation needs a concise rationale. Do not propose an operation unless its referenced clusters and memberships exist and the resulting hierarchy remains acyclic. Backend validation is authoritative.",
+    "Do not modify or remove WordProfiles, SenseNodes, MeaningBonds, or WordformBonds. The backend will validate and atomically apply valid Cluster operations.",
     "Shared calibration examples are holistic reference evidence, not universal truths, fixed weights, or a scoring formula.",
     "",
     "BATCH INPUT:",
@@ -348,6 +378,7 @@ export function parseBatchAnalysisResult(
     });
   }
 
+  result.clusterOperations = validateClusterOperations(result.clusterOperations, input);
   return result;
 }
 

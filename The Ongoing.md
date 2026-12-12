@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.4.1  
+**Vers:** 1.4.2  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `8bf246784842cb2dd582620ea49e6f50c1e30343` (PR #71 merged)  
-**Current phase:** Phase 2.6.4 — Antonym quality and review (in implementation)
+**Baseline:** `main` at `2ecda54d911ddba6c0fb63b74cf5089691deb06f` (PR #72 merged)  
+**Current phase:** Phase 2.6.5 — AI Cluster Engine (in implementation)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -41,7 +41,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - Phase 2.5.3: Import & AI Review workflow (PR #62): authenticated import, AIJobs status, and AIProposal APIs/UI for supported lexical types. UI coverage is narrower than the full batch/sense capacity of the API; see the Phase 2.6 roadmap.
 - Phase 2.5.4: account isolation and role authorization E2E (PR #63). The script covers cross-user access/mutation, ADMIN/USER permissions, password operations, session revocation, logout, AIJobs/AIProposals, Bonds, and Clusters. CI passed on the exact PR head SHA for both push and pull_request events.
 - Phase 2.6.1: Same Word Connection navigation and Directional Attribute authoring (PR #67): graph navigation between senses in one WordProfile; create/edit/clear/reverse controls for the three approved dimensions; endpoint reversal swaps LESS/GREATER semantics and preserves EQUAL; backend ownership checks and regression tests.
-- Phase 2.6.2: Wordform Engine verification (PR #68): pure deterministic verifier with Level 4→3→2→1→0 precedence, evidence/status assessments, uncertainty handling, rejection of substring-only resemblance, and re-verification of candidates before AIProposal activation. Analysis schema is version 1.1.
+- Phase 2.6.2: Wordform Engine verification (PR #68): pure deterministic verifier with Level 4→3→2→1→0 precedence, evidence/status assessments, uncertainty handling, rejection of substring-only resemblance, and re-verification of candidates before AIProposal activation. Analysis schema is version 1.1.\n- Phase 2.6.3: Similarity calibration evaluation (PR #70): deterministic offline evaluator and repeat-run metrics; full 60-example benchmark remains pending until a laptop is available.\n- Phase 2.6.4: Antonym quality and review (PR #72): strict GRADABLE / COMPLEMENTARY / CONVERSE validation, fixed Antonym Strength 0, and readable AI classification metadata in proposal and graph review.
 
 **Current product distinction:** Phase 2.5 implementation is complete and merged. Automated CI coverage from PR #63 is not equivalent to production acceptance. Production checks still outstanding include cross-account isolation through the deployed app, password/session lifecycle, refresh reuse detection, last-ADMIN protections, and production migration status. The CEFR and Directional Attribute migrations are merged but their application on Neon remains unconfirmed.
 
@@ -90,12 +90,12 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - **2.5.4 Account isolation and role authorization E2E — COMPLETED** (PR #63): CI validates owner scoping, role restrictions, cross-user access attempts, password operations, session revocation, logout, and graph/AI resource ownership. Production UI acceptance remains separate.
 
 ### Phase 2.6 — Linguistic Engines and workflow completeness
-**CURRENT PHASE — 2.6.1, 2.6.2, and 2.6.3 are merged; Phase 2.6.4 is in implementation.**
+**CURRENT PHASE — Phases 2.6.1–2.6.4 are merged; Phase 2.6.5 is in implementation.**
 - **2.6.0 — Documentation baseline and implementation-gap roadmap — COMPLETED (PR #64):** synchronize PR #63 status, distinguish CI from production acceptance, record remaining engine/UI gaps, and define acceptance criteria. Documentation-only; no code or production changes.
 - **2.6.1 — Relationship authoring completeness: COMPLETED (PR #67).** Same Word Connection navigation; Directional Attribute create/edit/clear/reverse; endpoint inversion semantics; backend ownership enforcement and tests.
 - **2.6.2 — Wordform Engine verification: COMPLETED (PR #68).** Dedicated verifier, Level 4→3→2→1→0 precedence, evidence/uncertainty handling, non-persistence of unsupported cases, activation-time re-verification, and analysis schema v1.1. The verifier checks internal consistency of supplied assessments; it does not independently authenticate external dictionary sources or prove etymological claims.
 - **2.6.3 — Similarity calibration evaluation — COMPLETED (PR #70):** deterministic offline evaluator, coverage/data-quality diagnostics, descriptive score-error metrics, repeat-run consistency, separate Confidence reporting, and canonical-dedup preservation regression coverage. No provider calls, thresholds, fixed weights, automatic tuning, schema changes, or production database changes.
-- **2.6.4 — Antonym quality and review:** subtype validation and complete authoring/review workflow.
+- **2.6.4 — Antonym quality and review — COMPLETED (PR #72):** validates all three internal subtype values through analysis parsing, API writes, and proposal activation; keeps Antonym label, Antonym Filter, and Strength 0; adds readable proposal/graph metadata.\n- **2.6.5 — AI Cluster Engine — IN PROGRESS:** add Cluster operation proposals and validate/activate CREATE, REPARENT, MOVE, MERGE, and SPLIT atomically while preserving ownership, hierarchy, canonical SenseNodes, Bonds, and ChangeHistory.
 - **2.6.5 — AI Cluster Engine:** AI candidate generation and safe cluster restructuring.
 - **2.6.6 — Batch Import and Proposal Review UX:** full batch/sense capacity and visual proposal diffs.
 - **2.6.7 — ChangeHistory and graph synchronization:** user-facing history and consistent graph refresh.
@@ -121,7 +121,7 @@ Automated CI passing does not establish production migration status or productio
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
 
-- **1.4.1 — 12 Dec 2026:** Recorded PR #71 documentation closeout as merged; advanced baseline to `8bf246784842cb2dd582620ea49e6f50c1e30343` and started Phase 2.6.4 Antonym quality/review.
+- **1.4.2 — 12 Dec 2026:** Recorded PR #72 as merged; advanced the main baseline to `2ecda54d911ddba6c0fb63b74cf5089691deb06f`, closed Phase 2.6.4, and started Phase 2.6.5 AI Cluster Engine.\n- **1.4.1 — 12 Dec 2026:** Recorded PR #71 documentation closeout as merged; advanced baseline to `8bf246784842cb2dd582620ea49e6f50c1e30343` and started Phase 2.6.4 Antonym quality/review.
 - **1.4.0 — 12 Dec 2026:** Recorded PR #70 as merged; closed Phase 2.6.3, advanced the baseline to merge commit `a6e504462c69c870d4dcdb33945a38124bc064dd`, and set Phase 2.6.4 Antonym quality/review as the next increment.
 - **1.3.9 — 12 Dec 2026:** Recorded PR #69 as the current main baseline; documented the Phase 2.6.3 evaluation contract and offline, provider-free evaluation workflow.
 - **1.3.6 — 12 Dec 2026:** Added the consolidated Development History covering merged repository work from PR #1 through PR #64; updated the main baseline to PR #64 and marked Phase 2.6.0 complete.
@@ -132,7 +132,7 @@ Automated CI passing does not establish production migration status or productio
 - **1.3.1 — 11 Dec 2026:** Recorded PR #57 merge and Phase 2.5.2 graph workspace completion; documented approved CEFR band assignment and Standard/Custom graph-filter behavior.
 
 ## 6. Changed history
-- **2.6.3 implementation — 12 Dec 2026:** Merged PR #70: deterministic calibration evaluator and offline CLI, coverage/data-quality diagnostics, error metrics, repeat-run consistency, separate Confidence reporting, and canonical-dedup regression coverage. CI passed on the merged PR; no actual 60-example benchmark has been run yet.
+- **2.6.4 implementation — 12 Dec 2026:** Merged PR #72: strict Antonym subtype validation, fixed Strength 0, proposal review metadata, and graph classification detail.\n- **2.6.3 implementation — 12 Dec 2026:** Merged PR #70: deterministic calibration evaluator and offline CLI, coverage/data-quality diagnostics, error metrics, repeat-run consistency, separate Confidence reporting, and canonical-dedup regression coverage. CI passed on the merged PR; no actual 60-example benchmark has been run yet.
 - **2.6.2 implementation — 12 Dec 2026:** Added deterministic Wordform verification, precedence/evidence/uncertainty checks, activation-time re-verification, and analysis schema v1.1 (PR #68).
 - **2.6.1 implementation — 12 Dec 2026:** Added graph-level Same Word Connection navigation, Directional Attribute authoring, clearing, and endpoint reversal with direction inversion (PR #67); merged after CI passed.
 - **1.3.8 — 12 Dec 2026:** Recorded merged PRs #67–#68 and advanced the next phase to Similarity calibration evaluation.

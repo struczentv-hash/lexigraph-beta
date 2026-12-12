@@ -33,13 +33,14 @@ function harness() {
       findMany: vi.fn().mockResolvedValue([]),
     },
     senseNode: {
-      create: vi.fn().mockResolvedValue({ id: "sense-1" }),
+      create: vi.fn().mockImplementation(({ data }: { data: { vietnameseMeaning?: string } }) => Promise.resolve({ id: `sense-${data.vietnameseMeaning ?? "created"}` })),
       findMany: vi.fn().mockResolvedValue([]),
       findFirst: vi.fn().mockImplementation(({ where }) => Promise.resolve({ id: where.id })),
     },
     senseExample: { create: vi.fn() },
     meaningBond: { create: vi.fn(), update: vi.fn(), delete: vi.fn() },
-    clusterMembership: { findMany: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
+    cluster: { findMany: vi.fn().mockResolvedValue([]), findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
+    clusterMembership: { findMany: vi.fn().mockResolvedValue([]), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     wordformBond: { create: vi.fn() },
     changeHistory: { create: vi.fn().mockResolvedValue({ id: "history-1" }) },
     aIProposal: { update: vi.fn().mockImplementation(({ data }) => Promise.resolve({ ...proposal, ...data })) },
@@ -71,6 +72,73 @@ describe("AIProposalsService", () => {
   });
 
 
+  it("rejects an under-sized AI Cluster proposal before any graph writes", async () => {
+    const { service, tx } = harness();
+    const threeSenses: BatchAnalysisInput = {
+      ...input,
+      incomingItems: [{ itemKey: "item-1", headword: "emotion", lexicalType: "WORD", senses: [
+        { partOfSpeech: "NOUN", vietnameseMeaning: "one" },
+        { partOfSpeech: "NOUN", vietnameseMeaning: "two" },
+        { partOfSpeech: "NOUN", vietnameseMeaning: "three" },
+      ] }],
+    };
+    const threeResult: BatchAnalysisResult = {
+      ...result,
+      senseCandidates: threeSenses.incomingItems[0].senses.map((sense, sourceSenseIndex) => ({
+        sourceItemKey: "item-1", sourceSenseIndex, sense, resolution: "CREATE" as const, confidence: 0.9, rationale: "A distinct sense.",
+      })),
+      clusterOperations: [{
+        kind: "CREATE", name: "Too small", parentClusterId: null,
+        senseRefs: [0, 1, 2].map(senseIndex => ({ kind: "INCOMING_SENSE" as const, itemKey: "item-1", senseIndex })),
+        rationale: "Three senses are not enough.",
+      }],
+    };
+    await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", threeSenses, threeResult))
+      .resolves.toMatchObject({ status: "REJECTED" });
+    expect(tx.wordProfile.create).not.toHaveBeenCalled();
+    expect(tx.senseNode.create).not.toHaveBeenCalled();
+    expect(tx.cluster.create).not.toHaveBeenCalled();
+  });
+  it("activates an AI-created Cluster atomically after resolving four incoming SenseNodes", async () => {
+    const { service, tx } = harness();
+    const fourSenses: BatchAnalysisInput = {
+      ...input,
+      incomingItems: [{
+        itemKey: "item-1", headword: "emotion", lexicalType: "WORD",
+        senses: [
+          { partOfSpeech: "NOUN", vietnameseMeaning: "meaning one" },
+          { partOfSpeech: "NOUN", vietnameseMeaning: "meaning two" },
+          { partOfSpeech: "NOUN", vietnameseMeaning: "meaning three" },
+          { partOfSpeech: "NOUN", vietnameseMeaning: "meaning four" },
+        ],
+      }],
+    };
+    const fourResult: BatchAnalysisResult = {
+      ...result,
+      senseCandidates: fourSenses.incomingItems[0].senses.map((sense, sourceSenseIndex) => ({
+        sourceItemKey: "item-1", sourceSenseIndex, sense, resolution: "CREATE" as const,
+        confidence: 0.9, rationale: "A distinct sense.",
+      })),
+      clusterOperations: [{
+        kind: "CREATE", name: "Emotional states", parentClusterId: null,
+        senseRefs: [0, 1, 2, 3].map(senseIndex => ({ kind: "INCOMING_SENSE" as const, itemKey: "item-1", senseIndex })),
+        rationale: "These four senses form a coherent conceptual group.",
+      }],
+    };
+    tx.wordProfile.create.mockResolvedValue({ id: "profile-1" });
+    tx.senseNode.create.mockImplementation(({ data }: { data: { vietnameseMeaning: string } }) => Promise.resolve({ id: `sense-${data.vietnameseMeaning}` }));
+    tx.senseNode.findMany.mockImplementation(({ where }: { where: { id: { in: string[] } } }) => Promise.resolve(where.id.in.map(id => ({ id }))));
+    tx.cluster.create.mockResolvedValue({ id: "cluster-new", userId: "user-1", name: "Emotional states", parentClusterId: null });
+    tx.clusterMembership.create.mockImplementation(({ data }: { data: { senseNodeId: string } }) => Promise.resolve({ id: `membership-${data.senseNodeId}`, ...data }));
+
+    await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", fourSenses, fourResult))
+      .resolves.toMatchObject({ status: "ACTIVATED" });
+    expect(tx.cluster.create).toHaveBeenCalledWith({ data: {
+      userId: "user-1", name: "Emotional states", description: null, parentClusterId: null,
+    } });
+    expect(tx.clusterMembership.create).toHaveBeenCalledTimes(4);
+    expect(tx.changeHistory.create).toHaveBeenCalledTimes(10);
+  });
   it.each(["GRADABLE", "COMPLEMENTARY", "CONVERSE"] as const)(
     "activates an Antonym with internal classification %s and fixed Strength zero",
     async (antonymMode) => {
