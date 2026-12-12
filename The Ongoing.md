@@ -1,19 +1,28 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.5.12  
+**Vers:** 1.5.13  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `9ed0526040f5a3715252cd27bbbcc6035a3badbc` (PR #91 merged; Cloudflare preview verification documented)  
-**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic tokens established; Dark/Light Theme Engine and per-account Appearance Editor implementation proposed in PR; background upload remains gated on storage cost/security decision)
+**Baseline:** `main` at `f7287dd9b81d53d41bd9d5e94bf181519aee7398` (PR #92 merged; main-push Lexigraph CI run #1012 passed)  
+**Current phase:** UI Rework — UI-1.0 core Theme Engine merged; responsive, rendered, accessibility and deployment QA remains open; background upload is separately gated on a no-surprise-cost storage decision)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
+
+### Latest verified UI-1.0 status — PR #92 (12 December 2026)
+- PR #92 merged to `main` at `f7287dd9b81d53d41bd9d5e94bf181519aee7398`.
+- The Theme Engine now includes typed Dark/Light preferences, accent presets and validated custom HEX, runtime theme application, Appearance settings, live preview/reset, and authenticated per-account persistence through `GET/PATCH /api/users/me/appearance`.
+- Backend persistence uses an additive nullable JSONB field on `User`; API ownership is derived from the authenticated session.
+- The exact main-push Lexigraph CI run #1012 (run ID `48980985706`) completed successfully, including frontend/backend checks, tests, Prisma schema/migration checks, and migration application against the CI test database.
+- **Production caveat:** CI migration application is not evidence that the new appearance migration has been applied to Neon production. No production migration or deployment is claimed by this document update.
+- **Still open:** browser-rendered QA, complete WCAG contrast/compositing review, keyboard and assistive-technology checks, responsive viewport evidence, and verification of the merged main commit's Cloudflare production deployment.
+- Background image upload is not part of PR #92. No storage provider is approved; do not enable R2 or any service with possible overage charges without explicit approval.
 
 ### Cloudflare Worker deployment and configuration alignment (12 December 2026)
 - Owner-provided Wrangler build log confirms `tsc -b && vite build`, static asset upload, Worker upload, trigger deployment, and overall Cloudflare build completed successfully. Deployed Worker: `lexigraph-beta`; URL: `https://lexigraph-beta.struczentv.workers.dev`; Version ID: `8a6e7090-3f7b-434e-a14b-261557e98df3`.
 - The log exposed a configuration warning: `wrangler.jsonc` named the Worker `lexigraph-beta-frontend`, while Cloudflare Workers Builds expected `lexigraph-beta` and overrode the configured name. PR aligns the Wrangler `name` with the existing production Worker. This removes the mismatch; it does not change the Worker identity or hosting architecture.
 - PR #90 merged at `6cd068300044ab808f1ff159f0ff7b022ef35341` from exact head `a16caa25d272b7c8560e2d61159be1b84f75e859`. Its Cloudflare bot reported the preview as `Deployed` for that exact head (`https://86cacbe6-lexigraph-beta.struczentv.workers.dev`); Netlify Deploy Preview and exact-head Lexigraph CI also succeeded. The fix adds the top-level `"previews": {}` block and aligns the Worker name. This confirms the PR preview, not a new production deployment of the merged main commit.
 
-### UI-1.0 source audit and implementation (12 December 2026)
+### Historical UI-1.0 source audit at PR #85 (12 December 2026; superseded by PR #92)
 - `src/styles.css`: 149 root-level semantic color tokens are present. PR #85 added 51 roles and migrated the remaining non-token HEX/RGB/RGBA declarations while preserving their values and the three legacy Import fallback behaviors. The post-merge source scan found no HEX/RGB/HSL literals outside token declarations in this stylesheet. A scan of `src/App.tsx`, `src/GraphWorkspace.tsx`, `src/VocabularyWorkspace.tsx`, `src/ImportWorkspace.tsx`, and `src/PrototypeWorkspace.tsx` found no direct HEX/RGB/HSL literals; Graph SVG elements use CSS classes rather than inline color literals. `index.html` still has a fixed `theme-color` meta value (`#0b1020`), which must be synchronized when runtime theme switching is implemented. Contrast, focus, keyboard, responsive, and rendered visual regression audits remain outstanding.
 - `src/App.tsx`: `PrototypeWorkspace` is still imported, routed, and rendered; Appearance/theme state and preference persistence are absent from the app shell.
 - `apps/api/prisma/schema.prisma`: `User` has no theme/appearance preference field or relation. Existing account API routes do not expose appearance preferences.
@@ -127,14 +136,17 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work. See [Development Roadmap](docs/14_DEVELOPMENT_ROADMAP.md) for engineering next steps and [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md) for the approved frontend redesign.
 
 ## 4. Next implementation order
-1. PR #78 is merged; current verified main baseline is `11b7b76d3f8eafe0fa7536b89e417bfc1a345b59`.
-2. Phase 2.6.6 is complete. Phase 2.6.7 (ChangeHistory/graph synchronization) and 2.6.8 (regression/integration closeout) remain on the engineering roadmap.
-3. The approved UI Rework roadmap is documented in `docs/15_UI_REWORK_ROADMAP.md`; prepare UI-1.0 Design System & Theme Foundation, including the approved application/workspace/panel background-image customization scope, as the next UI implementation increment.
-4. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
-5. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
-6. Production Neon migrations #1–#11 were confirmed applied by Render migration logs; separate manual production acceptance checks remain.
+1. PR #92 is merged. Current verified `main` baseline is `f7287dd9b81d53d41bd9d5e94bf181519aee7398`; exact main-push Lexigraph CI run #1012 passed.
+2. **Next: PR #93 documentation synchronization** records the PR #92 implementation, preserves PR #85 source audits as historical snapshots, and corrects stale execution guidance.
+3. **Then: UI-1.0 QA** — execute `docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md`, record actual browser-rendered evidence at the documented viewport sizes, verify USER/ADMIN views, keyboard/focus behavior, assistive technology, contrast (including composited surfaces), and Cloudflare production deployment. Do not close UI-1.0 until evidence is recorded.
+4. Background image customization remains a separate gated workstream (UI-1.0A–UI-1.0C). No provider has been selected. Do not enable R2 or accept potential overage costs without explicit approval.
+5. Phase 2.6.7 (ChangeHistory/graph synchronization) and 2.6.8 (regression/integration closeout) remain separately tracked engineering work.
+6. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
+7. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
 
-Automated CI passing does not establish production migration status or production UI acceptance.
+Automated CI passing does not establish production migration status, rendered UI acceptance, or Cloudflare production deployment.
+
+- **1.5.13 — 12 Dec 2026:** Recorded PR #92 merge at `f7287dd9b81d53d41bd9d5e94bf181519aee7398`, the merged per-account Theme Engine, and successful main-push Lexigraph CI run #1012. Clarified that CI used its test database and does not confirm the new migration on Neon production. Updated the next order to documentation sync, rendered UI QA, and the separately gated background-storage workstream.
 
 ## 5. Operating rules
 - Each implementation/documentation unit uses its own branch and PR.
