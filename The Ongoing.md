@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.3.9  
+**Vers:** 1.4.0  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `752fe910d016b4835fc12e76b327b801b89af74a` (PR #69 merged)  
-**Current phase:** Phase 2.6.3 — Similarity calibration evaluation (in implementation)
+**Baseline:** `main` at `a6e504462c69c870d4dcdb33945a38124bc064dd` (PR #70 merged)  
+**Current phase:** Phase 2.6.4 — Antonym quality and review (next implementation increment)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -90,23 +90,23 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - **2.5.4 Account isolation and role authorization E2E — COMPLETED** (PR #63): CI validates owner scoping, role restrictions, cross-user access attempts, password operations, session revocation, logout, and graph/AI resource ownership. Production UI acceptance remains separate.
 
 ### Phase 2.6 — Linguistic Engines and workflow completeness
-**CURRENT PHASE — 2.6.1 and 2.6.2 are merged; next implementation increment is 2.6.3.**
+**CURRENT PHASE — 2.6.1, 2.6.2, and 2.6.3 are merged; next implementation increment is 2.6.4.**
 - **2.6.0 — Documentation baseline and implementation-gap roadmap — COMPLETED (PR #64):** synchronize PR #63 status, distinguish CI from production acceptance, record remaining engine/UI gaps, and define acceptance criteria. Documentation-only; no code or production changes.
 - **2.6.1 — Relationship authoring completeness: COMPLETED (PR #67).** Same Word Connection navigation; Directional Attribute create/edit/clear/reverse; endpoint inversion semantics; backend ownership enforcement and tests.
 - **2.6.2 — Wordform Engine verification: COMPLETED (PR #68).** Dedicated verifier, Level 4→3→2→1→0 precedence, evidence/uncertainty handling, non-persistence of unsupported cases, activation-time re-verification, and analysis schema v1.1. The verifier checks internal consistency of supplied assessments; it does not independently authenticate external dictionary sources or prove etymological claims.
-- **2.6.3 — Similarity calibration evaluation:** repeatable benchmark and conservative-dedup validation without fixed weights.
+- **2.6.3 — Similarity calibration evaluation — COMPLETED (PR #70):** deterministic offline evaluator, coverage/data-quality diagnostics, descriptive score-error metrics, repeat-run consistency, separate Confidence reporting, and canonical-dedup preservation regression coverage. No provider calls, thresholds, fixed weights, automatic tuning, schema changes, or production database changes.
 - **2.6.4 — Antonym quality and review:** subtype validation and complete authoring/review workflow.
 - **2.6.5 — AI Cluster Engine:** AI candidate generation and safe cluster restructuring.
 - **2.6.6 — Batch Import and Proposal Review UX:** full batch/sense capacity and visual proposal diffs.
 - **2.6.7 — ChangeHistory and graph synchronization:** user-facing history and consistent graph refresh.
 - **2.6.8 — Regression and integration closeout:** cross-engine tests and acceptance evidence.
 
-See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work from PR #1 through PR #69.
+See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work from PR #1 through PR #70.
 
 ## 4. Next implementation order
-1. PR #65 established the consolidated Development History; PR #69 synchronized the record and roadmap through the Phase 2.6.2 closeout.
-2. Phases 2.6.1 (PR #67) and 2.6.2 (PR #68) are merged; their code and CI outcomes are recorded in the Development History and roadmap.
-3. Phase 2.6.3 is in implementation: an offline evaluator reports reference coverage, score error, and repeat-run consistency; Confidence remains separate; no weights, thresholds, tuning, or provider calls are introduced.
+1. PR #70 completed Phase 2.6.3 and is recorded in the Development History and roadmap.
+2. Phase 2.6.4 — Antonym quality and review — is the next implementation increment. Inspect the existing Antonym subtype contract, API validation, graph UI, and tests before proposing changes; preserve Strength 0, pair uniqueness, ownership, and the existing Antonym Filter behavior.
+3. The Evaluator is available as an offline CLI, but no benchmark has yet been run against all 60 Calibration Examples. Defer the real benchmark until a laptop is available; no model/provider call is required to test the evaluator with sample JSON.
 4. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
 5. Treat production Neon migration verification/application and manual production acceptance as separate owner-authorized operations.
 
@@ -121,6 +121,7 @@ Automated CI passing does not establish production migration status or productio
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
 
+- **1.4.0 — 12 Dec 2026:** Recorded PR #70 as merged; closed Phase 2.6.3, advanced the baseline to merge commit `a6e504462c69c870d4dcdb33945a38124bc064dd`, and set Phase 2.6.4 Antonym quality/review as the next increment.
 - **1.3.9 — 12 Dec 2026:** Recorded PR #69 as the current main baseline; documented the Phase 2.6.3 evaluation contract and offline, provider-free evaluation workflow.
 - **1.3.6 — 12 Dec 2026:** Added the consolidated Development History covering merged repository work from PR #1 through PR #64; updated the main baseline to PR #64 and marked Phase 2.6.0 complete.
 - **1.3.5 — 12 Dec 2026:** Recorded PR #63 and completion of Phase 2.5.3/2.5.4; corrected the baseline to merge commit 25f3feb; separated automated CI from production acceptance; and published the Phase 2.6.0 implementation-gap audit and roadmap.
@@ -130,7 +131,7 @@ Automated CI passing does not establish production migration status or productio
 - **1.3.1 — 11 Dec 2026:** Recorded PR #57 merge and Phase 2.5.2 graph workspace completion; documented approved CEFR band assignment and Standard/Custom graph-filter behavior.
 
 ## 6. Changed history
-- **2.6.3 implementation — 12 Dec 2026:** Added deterministic calibration evaluation metrics, repeat-run consistency reporting, and offline CLI; implementation is under review.
+- **2.6.3 implementation — 12 Dec 2026:** Merged PR #70: deterministic calibration evaluator and offline CLI, coverage/data-quality diagnostics, error metrics, repeat-run consistency, separate Confidence reporting, and canonical-dedup regression coverage. CI passed on the merged PR; no actual 60-example benchmark has been run yet.
 - **2.6.2 implementation — 12 Dec 2026:** Added deterministic Wordform verification, precedence/evidence/uncertainty checks, activation-time re-verification, and analysis schema v1.1 (PR #68).
 - **2.6.1 implementation — 12 Dec 2026:** Added graph-level Same Word Connection navigation, Directional Attribute authoring, clearing, and endpoint reversal with direction inversion (PR #67); merged after CI passed.
 - **1.3.8 — 12 Dec 2026:** Recorded merged PRs #67–#68 and advanced the next phase to Similarity calibration evaluation.

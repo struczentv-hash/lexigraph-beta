@@ -20,7 +20,7 @@ The approved database integrity rules below have been implemented and verified i
 - Cluster hierarchy cycle prevention and recursive deletion behavior.
 - ChangeHistory retention behavior covered by database integration tests.
 
-Implementation status snapshot, synchronized with `main` at merge commit `752fe910d016b4835fc12e76b327b801b89af74a` (PR #69 merged):
+Implementation status snapshot, synchronized with `main` at merge commit `a6e504462c69c870d4dcdb33945a38124bc064dd` (PR #70 merged):
 
 1. Authentication, account management, role authorization, and user-scoped domain APIs are implemented. PR #63 adds automated E2E coverage for account isolation and role restrictions; this does not establish production UI acceptance.
 2. Shared CalibrationExamples (60 approved examples), AIJobs queue, Gemini adapter/contracts, AIProposal lifecycle, and worker integration are implemented. Production Gemini remains disabled until free-tier-only and billing safety are independently confirmed.
@@ -28,7 +28,8 @@ Implementation status snapshot, synchronized with `main` at merge commit `752fe9
 4. Import & AI Review integration is merged (PR #62). The UI remains narrower than the API's full batch/sense capacity and does not yet provide a complete visual proposal diff.
 5. Phase 2.5.4 account-isolation and role-authorization E2E is merged (PR #63). Production checks for cross-account UI isolation, session/password behavior, refresh reuse detection, and last-ADMIN protections remain separate.
 6. Production migrations are not verified by CI. CEFR and Directional Attribute migration application on Neon remains unconfirmed; future production schema changes require reviewed SQL and explicit authorization.
-7. The remaining implementation gaps and proposed Phase 2.6 sequence are documented in [13 — Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md).
+7. Phase 2.6.3 Similarity calibration evaluation is implemented in PR #70: an offline CLI reports coverage/data-quality issues, descriptive score errors, repeat-run consistency, and Confidence separately. The evaluator has not yet been run on the complete 60-example benchmark; it does not call an AI provider.
+8. The next planned increment is Phase 2.6.4 Antonym quality and review. The remaining implementation gaps and sequence are documented in [13 — Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md).
 
 Database triggers provide a final integrity boundary for covered relationships; they do not replace application authorization. Automated tests cover selected service and database invariants, but full user-facing cross-account acceptance remains outstanding.
 

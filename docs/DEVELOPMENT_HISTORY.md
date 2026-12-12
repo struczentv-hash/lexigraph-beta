@@ -3,8 +3,8 @@
 **Project:** Lexigraph  
 **Document status:** Historical implementation record  
 **Last updated:** 12 December 2026  
-**Current main baseline:** `752fe910d016b4835fc12e76b327b801b89af74a` (PR #69)  
-**Coverage:** Merged repository work from the initial application foundation (PR #1) through the Phase 2.6.2 documentation closeout (PR #69).
+**Current main baseline:** `a6e504462c69c870d4dcdb33945a38124bc064dd` (PR #70)  
+**Coverage:** Merged repository work from the initial application foundation (PR #1) through the Phase 2.6.3 Similarity evaluation implementation (PR #70).
 
 > This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
 
@@ -346,6 +346,15 @@
 - **Important limitation:** the verifier checks internal consistency of the supplied assessment. It does not independently authenticate external dictionary sources or prove model-supplied etymological claims; `SUPPORTED` is an assessment status, not external proof.
 
 **Next planned increment:** Phase 2.6.3 — Similarity calibration evaluation. See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the updated status and acceptance criteria.
+
+### Phase 2.6.3 — Similarity calibration evaluation — PR #70
+- Added the pure deterministic evaluator `apps/api/src/ai/similarity-evaluation.ts`, its unit tests, and the offline CLI `apps/api/scripts/evaluate-similarity.mjs`, exposed as `npm run api:evaluate:similarity`.
+- The input accepts the shared reference examples plus one or more independently produced prediction runs. Reports include coverage and data-quality diagnostics, MAE, median absolute error, mean signed error, exact-match rate, repeat-run mean/maximum absolute difference, exact agreement rate, and separate Confidence diagnostics.
+- Repeatability is calculated only over examples with valid predictions in every run. Invalid Confidence does not invalidate an otherwise valid Strength prediction; Confidence never weights or modifies Strength.
+- Added regression coverage ensuring duplicate resolution reuses the canonical SenseNode ID and preserves its existing MeaningBonds and Cluster memberships.
+- Explicitly excludes provider calls, automatic tuning, pass/fail thresholds, fixed weights/formulas, new dedup cutoffs, schema/migration changes, and production database changes.
+- GitHub Actions CI passed on the exact PR head; merged in commit `a6e504462c69c870d4dcdb33945a38124bc064dd`.
+- **Current limitation:** the evaluator is implemented but no real benchmark has yet been run against the complete 60-example reference set. It is an offline CLI, not a Cloudflare UI feature.
 
 ### Phase 2.6 documentation closeout — PR #69
 - Recorded the merged Phase 2.6.1 and 2.6.2 implementations and synchronized the current roadmap and version tracker.
