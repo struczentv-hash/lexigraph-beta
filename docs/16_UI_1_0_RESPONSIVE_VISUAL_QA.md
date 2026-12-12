@@ -35,7 +35,7 @@ Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and
 - [ ] API/network failures are visible and do not falsely report that preferences were saved.
 - [ ] Verify the browser tab theme-color follows the active theme if dynamic synchronization has been implemented; otherwise record it as a remaining issue.
 
-## 2. Workspace checks
+## 3. Workspace checks
 
 ### Shared shell and navigation
 - [ ] No page-level horizontal overflow at any viewport.
@@ -70,7 +70,7 @@ Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and
 - [ ] Account tables, reset forms, and detail grids do not force page-level horizontal overflow.
 - [ ] Destructive actions remain visually distinct and reachable.
 
-## 3. Keyboard and assistive-technology checks
+## 4. Keyboard and assistive-technology checks
 
 - [ ] Tab order follows the visible reading and interaction order.
 - [ ] Every interactive control has a visible focus indicator.
@@ -80,7 +80,7 @@ Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and
 - [ ] Disabled controls are distinguishable from enabled controls and are not accidentally focusable.
 - [ ] Check with at least one screen reader/browser combination before declaring accessibility review complete.
 
-## 4. Visual regression checks
+## 5. Visual regression checks
 
 For each workspace and viewport:
 - [ ] No overlapping text, controls, cards, or panels.
@@ -90,7 +90,7 @@ For each workspace and viewport:
 - [ ] Screenshots are compared against the approved Dark Navy baseline.
 - [ ] USER and ADMIN views are both covered where their content differs.
 
-## 5. Contrast audit completion
+## 6. Contrast audit completion
 
 - [ ] Test all normal text against the actual composited background; target WCAG AA 4.5:1.
 - [ ] Test large text; target 3:1.
@@ -100,7 +100,7 @@ For each workspace and viewport:
 - [ ] Document any applicable WCAG exception rather than treating disabled-state contrast as a blanket exemption.
 - [ ] Verify Graph relation colors remain distinguishable without relying on color alone (legend/pattern/line style).
 
-## 6. Deployment and persistence verification
+## 7. Deployment and persistence verification
 
 - [ ] Confirm the appearance migration is present in Neon production before interpreting API persistence failures as frontend defects. Do not apply a production migration as part of this QA checklist without explicit owner approval.
 - [ ] Confirm Render is running the backend version that includes the Appearance endpoints.
@@ -116,7 +116,7 @@ PR #90's Cloudflare preview was reported `Deployed` for exact PR head `a16caa25d
 - [ ] Check browser console/network errors and API connectivity.
 - [ ] Record deployment ID, commit/build identifier, date, and result.
 
-## 7. Exit criteria
+## 8. Exit criteria
 
 UI-1.0 is not complete until:
 1. The viewport matrix has been run and failures are fixed or explicitly accepted.
