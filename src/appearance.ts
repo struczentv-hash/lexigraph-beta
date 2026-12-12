@@ -28,3 +28,7 @@ export function contrastRatio(first: string, second: string): number {
   const values = [relativeLuminance(first), relativeLuminance(second)].sort((a, b) => b - a);
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
+
+export function contrastingTextColor(hex: string): string {
+  return contrastRatio(hex, "#ffffff") >= contrastRatio(hex, "#11172b") ? "#ffffff" : "#11172b";
+}
