@@ -46,7 +46,8 @@ function validAffixCount(assessment: WordformLevelAssessment): boolean {
   if (assessment.level === 2) return Number.isInteger(assessment.differingAffixCount) && (assessment.differingAffixCount ?? 0) >= 2;
   if (assessment.level === 3) return assessment.differingAffixCount === 1;
   if (assessment.level === 4) return assessment.differingAffixCount === undefined || assessment.differingAffixCount === 0;
-  return assessment.differingAffixCount === undefined || assessment.differingAffixCount >= 0;
+  return assessment.differingAffixCount === undefined ||
+    (Number.isInteger(assessment.differingAffixCount) && assessment.differingAffixCount >= 0);
 }
 
 /**
