@@ -64,7 +64,7 @@ describe("extractProposalReview", () => {
       existingProfileCount: 1,
       existingSenseCount: 1,
       existingMeaningBondCount: 1,
-      existingClusterCount: 1,
+      existingClusterCount: 2,
       hasStructuredResult: true,
     });
     expect(review?.senseCandidates.map((candidate) => candidate.resolution))
