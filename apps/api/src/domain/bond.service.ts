@@ -152,7 +152,9 @@ export class BondService {
       return;
     }
     if (input.strength !== 0) throw new BadRequestException("Antonym Strength is fixed at 0.");
-    if (!input.antonymMode) throw new BadRequestException("antonymMode is required for an ANTONYM Bond.");
+    if (!input.antonymMode || !["GRADABLE", "COMPLEMENTARY", "CONVERSE"].includes(input.antonymMode)) {
+      throw new BadRequestException("antonymMode must be GRADABLE, COMPLEMENTARY, or CONVERSE for an ANTONYM Bond.");
+    }
   }
 
   async createMeaningBond(actor: AuthenticatedUser, input: {
