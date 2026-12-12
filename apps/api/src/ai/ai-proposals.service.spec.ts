@@ -1,3 +1,4 @@
+import { NotFoundException } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
 import { AIProposalsService } from "./ai-proposals.service.js";
 import { ANALYSIS_SCHEMA_VERSION, type BatchAnalysisInput, type BatchAnalysisResult } from "./analysis.contracts.js";
