@@ -203,15 +203,29 @@ export class BondService {
   async updateMeaningBond(actor: AuthenticatedUser, id: string, data: {
     type?: MeaningBondType; strength?: number; antonymMode?: AntonymMode | null;
     directionalAttributes?: DirectionalAttribute[] | null;
+    senseNodeAId?: string; senseNodeBId?: string;
   }) {
     const current = await this.getMeaningBond(actor, id);
+    if ((data.senseNodeAId === undefined) !== (data.senseNodeBId === undefined)) {
+      throw new BadRequestException("Both replacement SenseNode endpoints must be supplied together.");
+    }
+    if (data.senseNodeAId !== undefined && data.senseNodeBId !== undefined) {
+      if (data.senseNodeAId === data.senseNodeBId) throw new BadRequestException("A MeaningBond cannot link a SenseNode to itself.");
+      const [nextA, nextB] = await Promise.all([
+        this.getSense(actor, data.senseNodeAId),
+        this.getSense(actor, data.senseNodeBId),
+      ]);
+      this.assertSameOwner(nextA.wordProfile.userId, nextB.wordProfile.userId);
+    }
     const next = {
       type: data.type ?? current.type,
       strength: data.strength ?? current.strength,
       antonymMode: data.antonymMode === undefined ? current.antonymMode : data.antonymMode,
     };
     this.validateMeaningState(next);
-    const updateData: Prisma.MeaningBondUpdateInput = {
+    const updateData: Prisma.MeaningBondUncheckedUpdateInput = {
+      ...(data.senseNodeAId !== undefined ? { senseNodeAId: data.senseNodeAId } : {}),
+      ...(data.senseNodeBId !== undefined ? { senseNodeBId: data.senseNodeBId } : {}),
       ...(data.type !== undefined ? { type: data.type } : {}),
       ...(data.strength !== undefined ? { strength: data.strength } : {}),
       ...(data.antonymMode !== undefined ? { antonymMode: data.antonymMode } : {}),

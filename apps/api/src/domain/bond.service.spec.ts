@@ -130,6 +130,35 @@ describe("BondService — MeaningBond", () => {
     await expect(service.updateMeaningBond(user, "mb1", { type: "ANTONYM" })).rejects.toBeInstanceOf(BadRequestException);
   });
 
+  it("reverses endpoints only after checking both replacement senses belong to the same owner", async () => {
+    const { service, prisma } = harness();
+    prisma.meaningBond.findUnique.mockResolvedValue({
+      id: "mb1", type: "SIMILARITY", strength: 80, antonymMode: null,
+      senseNodeA: sense("a"), senseNodeB: sense("b"),
+    });
+    prisma.senseNode.findUnique.mockResolvedValueOnce(sense("b")).mockResolvedValueOnce(sense("a"));
+    prisma.meaningBond.update.mockResolvedValue({ id: "mb1", senseNodeAId: "b", senseNodeBId: "a" });
+    await expect(service.updateMeaningBond(user, "mb1", {
+      senseNodeAId: "b", senseNodeBId: "a",
+      directionalAttributes: [{ dimension: "SPECIFICITY", relation: "A_GREATER_THAN_B" }],
+    })).resolves.toMatchObject({ senseNodeAId: "b", senseNodeBId: "a" });
+    expect(prisma.meaningBond.update).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ senseNodeAId: "b", senseNodeBId: "a" }),
+    }));
+  });
+
+  it("rejects endpoint reversal to another user's SenseNode", async () => {
+    const { service, prisma } = harness();
+    prisma.meaningBond.findUnique.mockResolvedValue({
+      id: "mb1", type: "SIMILARITY", strength: 80, antonymMode: null,
+      senseNodeA: sense("a"), senseNodeB: sense("b"),
+    });
+    prisma.senseNode.findUnique.mockResolvedValueOnce(sense("a")).mockResolvedValueOnce(sense("foreign", other.id));
+    await expect(service.updateMeaningBond(user, "mb1", {
+      senseNodeAId: "a", senseNodeBId: "foreign",
+    })).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
   it("maps reversed-pair conflicts to HTTP 409", async () => {
     const { service, prisma } = harness();
     prisma.senseNode.findUnique.mockResolvedValueOnce(sense("a")).mockResolvedValueOnce(sense("b"));

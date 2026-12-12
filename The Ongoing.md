@@ -4,7 +4,7 @@
 **Vers:** 1.3.7  
 **Documented by:** The Grand Prophet  
 **Baseline:** `main` at `6358cb03e1584b55f0ef3fc77c8901614b986bf4` (PR #65 merged)  
-**Current phase:** Phase 2.6 — Relationship authoring and Wordform Engine verification (2.6.1–2.6.2)
+**Current phase:** Phase 2.6.1 — Relationship authoring implementation in review
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -104,7 +104,7 @@ See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION
 ## 4. Next implementation order
 1. PR #65 is merged; the consolidated Development History is available at `docs/DEVELOPMENT_HISTORY.md`.
 2. Document and review the detailed scope and acceptance criteria for 2.6.1 and 2.6.2 before implementation.
-3. Implement 2.6.1 relationship authoring and 2.6.2 Wordform Engine verification in separate reviewable code PRs; do not combine them into one large change.
+3. Phase 2.6.1 implementation is in PR review; after its CI and review closeout, implement 2.6.2 in a separate code PR.
 4. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
 5. Treat production Neon migration verification/application and manual production acceptance as separate owner-authorized operations.
 
@@ -127,5 +127,6 @@ Automated CI passing does not establish production migration status or productio
 - **1.3.1 — 11 Dec 2026:** Recorded PR #57 merge and Phase 2.5.2 graph workspace completion; documented approved CEFR band assignment and Standard/Custom graph-filter behavior.
 
 ## 6. Changed history
+- **2.6.1 implementation — 12 Dec 2026:** Added graph-level Same Word Connection navigation, Directional Attribute authoring, clearing, and endpoint reversal with direction inversion; awaiting CI and review.
 - **1.3.7 — 12 Dec 2026:** Recorded PR #65 as the current main baseline and prepared the detailed implementation scope for Phases 2.6.1 and 2.6.2 before code changes.
 - **1.2.7 — 11 Dec 2026:** Recorded successful production ADMIN/USER bootstrap and login verification; updated Cloudflare/Render/Neon deployment state; corrected Phase 2.4.1/2.4.2 completion and remaining Phase 2.4.3/2.5 roadmap.
