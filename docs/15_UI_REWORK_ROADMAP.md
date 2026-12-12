@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Date:** 12 December 2026  
-**Status:** APPROVED ROADMAP; UI-1.0 semantic-token migration is complete; PR #90 Cloudflare preview configuration is verified; contrast/focus, responsive, visual-regression, and main-production deployment verification remain  
-**Baseline:** `main` includes PR #85 merge commit `afd2379d13324ad6ab6e8aed61fc9ed810c36785`
+**Status:** APPROVED ROADMAP; UI-1.0 core Theme Engine and per-account Appearance preferences are implemented and merged in PR #92; rendered, accessibility, responsive, and production-deployment QA remains open. Background image customization is a separate gated workstream.  
+**Baseline:** `main` includes PR #92 merge commit `f7287dd9b81d53d41bd9d5e94bf181519aee7398`
 
 ## 1. Purpose and scope
 
@@ -156,6 +156,8 @@ The core design-system/theme work and the approved background-image upload works
 - Do not describe Light Mode or account preference persistence as pending implementation; they are merged. Do not close UI-1.0 until the remaining QA evidence is recorded.
 
 ### Historical source audit at PR #85 — 12 December 2026 (superseded by PR #92)
+> All findings in this subsection describe the repository at the PR #85 snapshot. Statements that Appearance/theme state, preference persistence, or runtime theme support are absent are historical and were superseded by PR #92.
+
 The following findings were verified against `main` after PR #85 merged:
 - PR #80 added 27 semantic tokens; PR #81 added 8 shared-shell aliases; PR #82 added 11 form/feedback tokens; PR #83 added Graph/Vocabulary roles; PR #84 added 8 Import roles; PR #85 added 51 shared/authentication/navigation/account/admin/Cluster roles. `src/styles.css` now contains 149 root-level color tokens.
 - The post-merge stylesheet scan found no non-token HEX/RGB/HSL literals in `src/styles.css`. Scans of the five main React app/workspace components found no direct HEX/RGB/HSL literals. Graph SVG elements use CSS classes; no inline color literals were found in the inspected SVG markup.
@@ -171,7 +173,9 @@ The following findings were verified against `main` after PR #85 merged:
 - PR #85 merged at `afd2379d13324ad6ab6e8aed61fc9ed810c36785` from head SHA `8938dd5105353fe7c65fb0d688231473801765c0`. Exact-head Lexigraph CI and main-push Lexigraph CI passed; Netlify Deploy Preview passed. Cloudflare's PR preview reported Failed / Not deployed on the PR head; successful post-merge production deployment remains unverified.
 - Light Mode, the Appearance editor, account-level theme preference persistence, and background image upload/storage are not implemented by these token-only PRs. Accessibility contrast, keyboard, responsive, and rendered visual regression checks remain required before UI-1.0 can be considered complete.
 
-### Implementation preparation
+### Historical implementation preparation checklist (pre-PR #92)
+> This checklist records the original implementation plan. Items concerning the Theme Engine, Appearance editor, and per-account theme persistence were implemented in PR #92; do not treat them as outstanding work. Background upload items remain gated as separately defined above.
+
 1. The initial source-literal inventory is complete for `src/styles.css` and the five main React app/workspace components. The remaining UI-1.0 gate is rendered contrast/focus/keyboard/responsive and visual regression verification; record results before beginning theme switching.
 2. Define semantic tokens for page background, primary/secondary surfaces, elevated surfaces, primary/muted text, borders, accent, focus ring, and status colors.
 3. Define separate semantic tokens for Graph Similarity, Antonym, Wordform, and selected-node visualization. These must remain distinguishable regardless of the chosen general accent.
