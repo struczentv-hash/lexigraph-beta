@@ -40,6 +40,7 @@ export interface SimilarityRunEvaluation {
   unknownExampleIds: string[];
   duplicateExampleIds: string[];
   invalidStrengthExampleIds: string[];
+  invalidConfidenceExampleIds: string[];
   errors: ErrorMetrics;
   confidence: ConfidenceMetrics;
 }
@@ -57,6 +58,10 @@ export interface SimilarityEvaluationReport {
   runCount: number;
   runs: SimilarityRunEvaluation[];
   repeatability: SimilarityRepeatabilityEvaluation | null;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function assertText(value: unknown, label: string): asserts value is string {
@@ -97,6 +102,7 @@ export function evaluateSimilarityRuns(
 
   const referenceById = new Map<string, SimilarityCalibrationExample>();
   for (const example of examples) {
+    if (!isRecord(example)) throw new TypeError("Calibration examples must be objects.");
     assertText(example.id, "Calibration example id");
     assertText(example.leftItem, "Calibration leftItem");
     assertText(example.rightItem, "Calibration rightItem");
@@ -110,6 +116,7 @@ export function evaluateSimilarityRuns(
   const evaluatedRuns: SimilarityRunEvaluation[] = [];
 
   for (const run of runs) {
+    if (!isRecord(run)) throw new TypeError("Evaluation runs must be objects.");
     assertText(run.runId, "Run id");
     if (seenRunIds.has(run.runId)) throw new TypeError(`Duplicate run id: ${run.runId}`);
     seenRunIds.add(run.runId);
@@ -117,6 +124,7 @@ export function evaluateSimilarityRuns(
 
     const occurrences = new Map<string, number>();
     for (const prediction of run.predictions) {
+      if (!isRecord(prediction)) throw new TypeError(`Predictions in run ${run.runId} must be objects.`);
       assertText(prediction.exampleId, `Prediction exampleId in run ${run.runId}`);
       occurrences.set(prediction.exampleId, (occurrences.get(prediction.exampleId) ?? 0) + 1);
     }
@@ -130,6 +138,7 @@ export function evaluateSimilarityRuns(
     const invalidStrengthExampleIds: string[] = [];
     const valid = new Map<string, SimilarityPrediction>();
     const confidenceValues: number[] = [];
+    const invalidConfidenceExampleIds: string[] = [];
 
     for (const prediction of run.predictions) {
       const id = prediction.exampleId;
@@ -140,11 +149,13 @@ export function evaluateSimilarityRuns(
         continue;
       }
       valid.set(id, prediction);
-      if (prediction.confidence !== undefined &&
-          typeof prediction.confidence === "number" &&
-          Number.isFinite(prediction.confidence) &&
-          prediction.confidence >= 0 && prediction.confidence <= 1) {
-        confidenceValues.push(prediction.confidence);
+      if (prediction.confidence !== undefined) {
+        if (typeof prediction.confidence === "number" && Number.isFinite(prediction.confidence) &&
+            prediction.confidence >= 0 && prediction.confidence <= 1) {
+          confidenceValues.push(prediction.confidence);
+        } else {
+          invalidConfidenceExampleIds.push(id);
+        }
       }
     }
 
@@ -168,6 +179,7 @@ export function evaluateSimilarityRuns(
       unknownExampleIds,
       duplicateExampleIds,
       invalidStrengthExampleIds: sortedInvalid,
+      invalidConfidenceExampleIds: [...new Set(invalidConfidenceExampleIds)].sort(),
       errors: {
         count: absoluteErrors.length,
         meanAbsoluteError: mean(absoluteErrors),
