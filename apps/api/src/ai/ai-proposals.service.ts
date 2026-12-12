@@ -7,6 +7,7 @@ import {
   type ProfileReference,
   type SenseReference,
 } from "./analysis.contracts.js";
+import { AuthenticatedUser } from "../auth/auth.guard.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 
 class ProposalValidationError extends Error {
