@@ -26,6 +26,20 @@ describe("BondController — Directional Attributes", () => {
     );
   });
 
+  it("accepts endpoint replacement only when both endpoints are supplied", () => {
+    const { controller, bonds } = harness();
+    expect(() => controller.updateMeaningBond({ user } as never, "11111111-1111-4111-8111-111111111114", {
+      senseNodeAId: senseB,
+    })).toThrow(BadRequestException);
+    controller.updateMeaningBond({ user } as never, "11111111-1111-4111-8111-111111111114", {
+      senseNodeAId: senseB, senseNodeBId: senseA,
+      directionalAttributes: [{ dimension: "SPECIFICITY", relation: "A_GREATER_THAN_B" }],
+    });
+    expect(bonds.updateMeaningBond).toHaveBeenCalledWith(user, "11111111-1111-4111-8111-111111111114", expect.objectContaining({
+      senseNodeAId: senseB, senseNodeBId: senseA,
+    }));
+  });
+
   it.each(["CONNOTATION", "CONTEXTUAL_SCOPE", "GENERALITY"])(
     "rejects the unapproved dimension %s on create and update",
     (dimension) => {
