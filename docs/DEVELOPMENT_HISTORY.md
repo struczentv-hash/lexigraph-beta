@@ -1,5 +1,14 @@
 # Development History
 
+# Development History
+
+### PR #77 — Gemini model compatibility default
+- Updated the backend default model from the retired `gemini-2.5-flash-lite` identifier to `gemini-3.5-flash-lite`, the replacement identified in Google's model lifecycle documentation.
+- Updated the provider test to assert the new default while preserving explicit `GEMINI_MODEL` overrides.
+- Synchronized `.env.example`, README, the AI Operating Guide, and The Ongoing.
+- Kept `GEMINI_ENABLED` default-off; no API key, provider activation, Gemini request, paid fallback, deployment, or production environment change was made.
+- CI and PR review status must be recorded only after checks finish on the exact PR head.
+
 **Project:** Lexigraph  
 **Document status:** Historical implementation record  
 **Last updated:** 12 December 2026  
