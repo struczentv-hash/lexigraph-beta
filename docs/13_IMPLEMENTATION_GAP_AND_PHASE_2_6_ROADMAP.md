@@ -1,7 +1,7 @@
 # 13 — Implementation Gap Audit & Phase 2.6 Roadmap
 
-**Status:** Phases 2.6.1–2.6.3 merged; Phase 2.6.4 implementation prepared in PR #72, pending merge  
-**Audit baseline:** PR #71 merge commit `8bf246784842cb2dd582620ea49e6f50c1e30343`; PR #72 head `280d7816` reviewed for the pending Phase 2.6.4 implementation  
+**Status:** Phases 2.6.1–2.6.4 merged; Phase 2.6.5 implementation in progress  
+**Audit baseline:** PR #72 merge commit `2ecda54d911ddba6c0fb63b74cf5089691deb06f`; Phase 2.6.5 branch `feature/phase-2.6.5-ai-cluster-engine`  
 **Updated:** 12 December 2026  
 **Scope:** Compare approved Guides with the current repository implementation and define the next implementation sequence.
 
@@ -45,7 +45,7 @@ These findings summarize the inspected Guide and source surfaces. They are start
 |---|---|---|
 | Same Word Connection | IMPLEMENTED & CI-TESTED | PR #67 adds navigation between sibling senses within the same WordProfile. It remains derived navigation, not a persisted semantic Bond. |
 | Directional Attributes | IMPLEMENTED & CI-TESTED | PR #67 adds create/edit/clear/reverse controls and endpoint inversion; backend validates ownership and endpoint updates. |
-| Antonym subtype | IMPLEMENTED — CI-TESTED (PR #72; pending merge) | PR #72 adds validation for all three approved subtypes across analysis parsing, API writes, and proposal activation, plus readable proposal/graph review metadata. The subtype remains secondary metadata, not a user-editable selector. A separate human-reviewed linguistic benchmark has not been run. |
+| Antonym subtype | IMPLEMENTED & CI-TESTED (PR #72 merged) | PR #72 adds validation for all three approved subtypes across analysis parsing, API writes, and proposal activation, plus readable proposal/graph review metadata. The subtype remains secondary metadata, not a user-editable selector. A separate human-reviewed linguistic benchmark has not been run. |
 
 ### 3.2 Linguistic engines
 
@@ -54,7 +54,7 @@ These findings summarize the inspected Guide and source surfaces. They are start
 | Wordform Engine | IMPLEMENTED — PARTIALLY TESTED | PR #68 adds a deterministic verifier and regression suite for precedence, evidence, uncertainty, eligible lexical types, and activation-time validation. It validates consistency of supplied assessments, not external source authenticity or unresolved etymological policy. |
 | Similarity / Meaning Engine | PARTIALLY IMPLEMENTED | The seven criteria, independent confidence, 0–100 strength, and shared calibration examples are represented. A repeatable benchmark/evaluation suite for calibration quality, consistency, and conservative deduplication was not established. |
 | Antonym Engine | IMPLEMENTED — CI-TESTED (PR #72; pending merge) | PR #72 validates GRADABLE / COMPLEMENTARY / CONVERSE through contract parsing, API validation, and proposal activation, and adds readable proposal/graph review metadata. This is automated contract coverage, not an independent linguistic-quality benchmark. |
-| AI Cluster Engine | PARTIALLY IMPLEMENTED | Manual Cluster CRUD, membership, hierarchy, ownership, and constraints exist. AI candidate generation and AI-managed create/merge/split/reparent/move operations were not established in the current analysis result/worker flow. |
+| AI Cluster Engine | PARTIALLY IMPLEMENTED | Manual Cluster CRUD and integrity rules exist. Phase 2.6.5 adds AI candidate contracts, validation, and atomic activation for CREATE / REPARENT / MOVE / MERGE / SPLIT; provider execution remains disabled and is not part of CI. |
 
 ### 3.3 Import, proposal review, history, and integration
 
@@ -87,8 +87,8 @@ The sequence below is a proposed engineering decomposition of the already approv
 | **2.6.1 — Relationship authoring completeness (COMPLETED, PR #67)** | Same Word Connection sibling navigation and Directional Attribute graph controls. | Same Word Connection remains derived from senses sharing one WordProfile; no semantic Bond/table. Directional Attributes support create/edit/clear/reverse with correct inversion, ownership enforcement, and regression coverage. No schema/migration change. | Existing SenseNode/WordProfile and MeaningBond APIs. |
 | **2.6.2 — Wordform Engine verification (COMPLETED, PR #68)** | Deterministic verifier, evidence/uncertainty handling, and activation-time re-verification. | Enforces Level 4→3→2→1→0 precedence; only supported levels 1–4 with evidence persist; uncertain higher-level evidence blocks lower-level fallback; substring resemblance cannot support a Bond; only eligible single-word WORD pairs qualify; AIProposal activation re-verifies against owned WordProfiles. The verifier does not authenticate external sources or resolve open etymological policy. No schema/migration change. | Existing WordformBond API and analysis contracts. |
 | **2.6.3 — Similarity calibration evaluation (COMPLETED, PR #70)** | Offline evaluator, descriptive metrics, repeat-run consistency, separate Confidence reporting, and canonical-dedup preservation regression coverage. | Deterministic CLI and tests are merged; no provider calls, thresholds, fixed weights, automatic tuning, schema/migration changes, or production DB changes. Actual benchmark on all 60 examples remains pending. | Existing analysis contracts and shared CalibrationExample endpoint/data. |
-| **2.6.4 — Antonym quality and review (IN PROGRESS)** | Enforce the three internal subtype values across analysis parsing, activation, and API writes; provide readable Antonym proposal and graph-record review. | Missing/unknown subtype is rejected before graph writes; each approved subtype is covered by API and activation tests; Strength remains 0; UI relationship label stays Antonym and Antonym Filter behavior is unchanged; internal subtype is secondary metadata, not a user-editable selector; pair uniqueness and ownership remain enforced. | Relationship authoring foundation from 2.6.1 and existing AIProposal flow. |
-| **2.6.5 — AI Cluster Engine** | Generate and validate Cluster proposals and supported AI-managed operations. | Creation requires at least four suitable Sense Nodes; hierarchy remains acyclic and same-user; merge/split/move/reparent preserves canonical nodes, Bonds, and history; invalid proposals are rejected. | Existing AIProposal lifecycle and Cluster invariants. |
+| **2.6.4 — Antonym quality and review (COMPLETED, PR #72)** | Enforce the three internal subtype values across analysis parsing, activation, and API writes; provide readable Antonym proposal and graph-record review. | Missing/unknown subtype is rejected before graph writes; each approved subtype is covered by API and activation tests; Strength remains 0; UI relationship label stays Antonym and Antonym Filter behavior is unchanged; internal subtype is secondary metadata, not a user-editable selector; pair uniqueness and ownership remain enforced. | Relationship authoring foundation from 2.6.1 and existing AIProposal flow. |
+| **2.6.5 — AI Cluster Engine (IN PROGRESS)** | Add Cluster candidate contracts to batch analysis, validate proposals against the authenticated user's current Cluster graph, and atomically activate CREATE / REPARENT / MOVE / MERGE / SPLIT operations. | CREATE and SPLIT require at least four distinct owned SenseNodes; hierarchy remains acyclic and same-user; MERGE retains the explicit target ID and reparents source children; MOVE is source-removal plus target-addition; canonical SenseNodes and all Bonds remain unchanged; Cluster and membership mutations are recorded in ChangeHistory; invalid plans are rejected without partial writes. No provider calls or schema/migration changes. | Existing AIProposal lifecycle, Cluster CRUD/integrity rules, and ChangeHistory. |
 | **2.6.6 — Batch Import and Proposal Review UX** | Expand import UI to supported batch/sense capacity and replace raw proposal inspection with understandable review. | Batch validation identifies item-level errors; job state is clear; proposal diff identifies affected nodes/Bonds/Clusters; AI activation still follows approved backend validation; no manual-approval gate is added. Gemini remains disabled unless free-tier-only safety is independently confirmed. | Existing import/job/proposal APIs; 2.6.3/2.6.5 proposal content where applicable. |
 | **2.6.7 — ChangeHistory and graph synchronization** | Add user-facing history and ensure mutations remain visible and traceable. | History is scoped to owner (ADMIN cross-user access follows policy); entries identify action/entity/time and available proposal linkage; deletion history retention rules are preserved; graph refreshes consistently after mutations. | Existing ChangeHistory persistence and workspace APIs. |
 | **2.6.8 — Regression and integration closeout** | Cross-engine regression, end-to-end acceptance, docs and production-readiness closeout. | CI covers approved engine invariants and workflows; two USER accounts remain isolated; ADMIN permissions and session flows pass; production migrations are verified separately and only applied with explicit authorization; no paid service use. | Completion of relevant preceding phases. |
@@ -184,11 +184,11 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 ### 7.4 Delivery sequence and status
 1. Phases 2.6.1 and 2.6.2 are merged in PRs #67 and #68; their implementation boundaries and limitations are recorded above.
 2. Phase 2.6.3 — Similarity calibration evaluation — is completed in PR #70. The offline evaluator is implemented and CI-tested; a real benchmark against the full 60-example reference set has not yet been run.
-3. Phase 2.6.4 — Antonym quality and review — is in implementation on `feature/phase-2.6.4-antonym-quality-review`. The implementation strengthens the three internal subtype validations, activation invariants, and readable proposal/graph review without changing the approved relationship labels or exposing subtype as the UI label. Preserve Strength 0, pair uniqueness, ownership, and Antonym Filter behavior.
+3. Phase 2.6.4 — Antonym quality and review — is completed in merged PR #72. The three subtype validations and readable review metadata are CI-tested; an independent linguistic benchmark remains separate.
 4. Keep the Evaluator provider-free. Creating prediction runs is a separate activity and must respect the approved no-paid-provider boundary.
 5. Run frontend, backend, database, and relevant E2E CI checks on the exact PR head; inspect failures rather than patching blindly. Do not merge automatically. Production data, Neon migrations, provider settings, and deployments remain outside these code PRs unless separately authorized.
 
-### 7.5 Phase 2.6.4 — Antonym quality and review
+### 7.5 Phase 2.6.4 — Antonym quality and review (COMPLETED, PR #72)
 
 - Keep Antonym as a distinct MeaningBond type; never encode it as negative Similarity.
 - The only internal subtype values are `GRADABLE`, `COMPLEMENTARY`, and `CONVERSE`. Require exactly one valid subtype for every Antonym candidate before activation; reject missing/unknown values before creating any graph records.
@@ -198,3 +198,18 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 - Preserve one active MeaningBond per unordered SenseNode pair, same-user ownership, self-link rejection, and all existing authorization boundaries.
 - Add tests for each subtype through contract parsing, API validation, and proposal activation; test missing/unknown subtype rejection and invalid type/Strength transitions.
 - No schema/migration or production database change is expected. No Gemini/provider call or paid service is permitted by this phase.
+
+### 7.6 Phase 2.6.5 — AI Cluster Engine
+
+- Extend the batch-analysis context with the authenticated user's current Clusters, parent relationships, and exact memberships. Never accept owner identity from model output.
+- Add optional structured Cluster operations to the analysis response so older stored proposal payloads remain parseable. Support only CREATE, REPARENT, MOVE, MERGE, and SPLIT; reject unknown operation kinds, malformed references, duplicate IDs, and missing rationale.
+- Resolve incoming Sense references only after their SenseNodes have been activated; existing references must be present in the supplied user-owned graph context.
+- Validate the complete proposed operation sequence against a virtual copy of the Cluster graph before writes. Validate again against current database state inside the activation transaction.
+- CREATE and SPLIT create a new Cluster and require at least four distinct SenseNodes. The threshold applies only to newly created Clusters; existing Clusters may fall below four.
+- REPARENT must preserve same-owner hierarchy and reject self-parenting/cycles.
+- MOVE explicitly removes memberships from the source and adds them to the target; duplicate target memberships are not recreated.
+- MERGE requires an explicit target that retains its identity and metadata; source memberships transfer to it, duplicate memberships collapse, source direct children are reparented to the target, and source Clusters are deleted only after validation.
+- SPLIT retains the source Cluster, moves the selected memberships into a new Cluster, and requires an explicit new parent (nullable).
+- Preserve WordProfiles, SenseNodes, canonical IDs, MeaningBonds, and WordformBonds. Record Cluster and membership mutations in ChangeHistory with the AIProposal ID.
+- Apply the entire proposal atomically under the active AIJob lease. If any operation fails validation, reject the proposal and commit no graph mutations.
+- Do not add schema/migrations, provider execution, Gemini activation, paid fallback, or new user-editable AI policy. CI uses synthetic fixtures only.
