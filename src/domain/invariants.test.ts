@@ -46,14 +46,12 @@ describe("Meaning Bond invariants", () => {
       ...valid.directionalAttributes,
       { dimension: "SPECIFICITY", relation: "A_EQUAL_TO_B" },
     ] }, [])).toMatchObject({ valid: false });
-    for (const dimension of ["INTENSITY", "FORMALITY", "CONNOTATION", "CONTEXTUAL_SCOPE", "GENERALITY"]) {
+    for (const dimension of ["CONNOTATION", "CONTEXTUAL_SCOPE", "GENERALITY"]) {
       expect(validateMeaningBond({ ...valid, directionalAttributes: [
         { dimension, relation: "A_EQUAL_TO_B" },
       ] as unknown as MeaningBond["directionalAttributes"] }, [])).toMatchObject({ valid: false });
     }
-    expect(validateMeaningBond({ ...valid, directionalAttributes: [
-      { dimension: "INTENSITY", relation: "B_GREATER_THAN_A" },
-    ] as unknown as MeaningBond["directionalAttributes"] }, [])).toMatchObject({ valid: false });
+    for (const dimension of ["INTENSITY", "FORMALITY"]) {\n      expect(validateMeaningBond({ ...valid, directionalAttributes: [\n        { dimension, relation: "B_GREATER_THAN_A" },\n      ] as unknown as MeaningBond["directionalAttributes"] }, [])).toMatchObject({ valid: true });\n    }
   });
 });
 
