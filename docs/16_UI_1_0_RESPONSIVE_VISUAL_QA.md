@@ -43,7 +43,7 @@ Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and
 - [x] `src/App.tsx` resets local appearance to the default on sign-out/session expiration and loads the signed-in account's saved appearance after login.
 - [x] Runtime theme application updates the document `theme-color` meta value for Dark/Light mode; browser chrome behavior still requires manual verification.
 - [ ] Production cross-account isolation and live Render/Neon persistence are not established by source review or CI alone.
-- [ ] Source audit after PR #94 found that the custom HEX text input updates the local draft but does not call `onPreview`; the active theme therefore updates only after the field loses focus with a valid value. Track the correction and add regression coverage before marking custom HEX/live preview complete.
+- [x] Source correction: valid six-digit custom HEX text input now invokes the live preview callback immediately; incomplete/invalid values remain draft-only and do not alter the active theme. Pure-function regression tests cover valid normalization and invalid/incomplete rejection. Rendered browser verification remains open.
 
 ## 4. Workspace checks
 
