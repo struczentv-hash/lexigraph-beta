@@ -1,15 +1,15 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.5.4  
+**Vers:** 1.5.5  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `52209521af250c7cd2b8df2b471078607bbc0bb5` (PR #83 merged; PR #84 Import tokenization is under review)  
-**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic foundation, shared-shell, form/feedback, and Graph/Vocabulary tokens merged; Import tokenization and remaining global-role audit in progress)
+**Baseline:** `main` at `87674da1ea89a4efc3d71214bc43c1a11ff47d4f` (PR #84 merged; Import workspace tokenization complete)  
+**Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic tokens now cover shared shell, forms/feedback, Graph, Vocabulary, Import, authentication, account/admin, and Cluster/global styling; theme engine and preferences remain)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
 ### UI-1.0 source audit and implementation (12 December 2026)
-- `src/styles.css`: at the PR #80 baseline, 29,943 characters with 120 HEX color literals and 38 `rgb()/rgba()` calls. The semantic theme layer contains 98 root-level color tokens after the Import workspace migration (27 from PR #80, 8 from PR #81, 11 from PR #82, plus Graph/Vocabulary and Import roles). The current stylesheet contains 108 HEX literals and 38 `rgb()/rgba()` calls, including token definitions; remaining literals still require role-by-role migration.
+- `src/styles.css`: the semantic theme layer now contains 146 root-level color tokens. PR #85 adds 48 roles covering remaining shared, authentication, navigation, account/admin, and Cluster styling; the corresponding non-token HEX/RGB/RGBA declarations were migrated while preserving their original values. The three legacy Import fallback colors were replaced with existing semantic text/surface/border tokens. The latest audit found no HEX/RGB/RGBA literals outside token declarations in this stylesheet; named CSS colors and SVG/component-level styling still require a separate audit before claiming full application-wide coverage.
 - `src/App.tsx`: `PrototypeWorkspace` is still imported, routed, and rendered; Appearance/theme state and preference persistence are absent from the app shell.
 - `apps/api/prisma/schema.prisma`: `User` has no theme/appearance preference field or relation. Existing account API routes do not expose appearance preferences.
 - `src/GraphWorkspace.tsx`, `src/VocabularyWorkspace.tsx`, and `src/ImportWorkspace.tsx` are separate workspace components; their current styling is coupled to the global stylesheet. Graph relationship colors need a dedicated semantic audit during token migration.
@@ -20,6 +20,8 @@ This is the concise source of truth for verified project status, approved constr
 - PR #81 merged as `6bd02ca73034ac3fda0d806623cab1850deb270e`; Lexigraph CI passed on exact head SHA `4d0d4e137b747a7a00bef9813f5c318f6565544c`, and the Netlify deploy preview passed. It added 8 shared-shell tokens.
 - PR #82 merged at `b2c9dbc31bd350059de6de98a0d9ed0797ec973d`; Lexigraph CI passed on exact head SHA `dbaec59bb28d93aacfa1e82e1f62db1eddc674ad`; added 11 form/feedback tokens.
 - PR #83 merged at `52209521af250c7cd2b8df2b471078607bbc0bb5`; Lexigraph CI passed on exact head SHA `5c0f1f1da13197455b23c964beff797049596e2b`, and Netlify Deploy Preview passed; added Graph/Vocabulary-specific semantic roles.
+- PR #84 merged at `87674da1ea89a4efc3d71214bc43c1a11ff47d4f`; Lexigraph CI passed on exact head SHA `63819b946d9f17c34b6fb2e1f62db1eddc674ad`, and Netlify Deploy Preview passed; added Import workspace semantic roles.
+- PR #85 is the current open slice: 48 semantic tokens for remaining shared/authentication/account/admin/Cluster styles, with exact existing color values preserved. Its CI and preview checks must be reviewed on the latest PR head before merge.
 
 ## 1. Current verified status
 
