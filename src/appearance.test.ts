@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrastRatio, contrastingTextColor, DEFAULT_APPEARANCE, isHexColor, normalizeAppearance } from "./appearance";
+import { contrastRatio, contrastingTextColor, DEFAULT_APPEARANCE, getAppearancePreviewForAccent, isHexColor, normalizeAppearance } from "./appearance";
 
 describe("appearance preferences", () => {
   it("accepts only six-digit HEX colors", () => {
@@ -7,6 +7,17 @@ describe("appearance preferences", () => {
     expect(isHexColor("#ABCDEF")).toBe(true);
     expect(isHexColor("#abc")).toBe(false);
     expect(isHexColor("a5b4fc")).toBe(false);
+  });
+
+  it("returns an immediate normalized preview for valid custom HEX input", () => {
+    expect(getAppearancePreviewForAccent(DEFAULT_APPEARANCE, "#38BDF8")).toEqual({
+      mode: "dark", accentColor: "#38bdf8",
+    });
+  });
+
+  it("does not apply incomplete or invalid custom HEX input to the preview", () => {
+    expect(getAppearancePreviewForAccent(DEFAULT_APPEARANCE, "#38BD")).toBeNull();
+    expect(getAppearancePreviewForAccent(DEFAULT_APPEARANCE, "red")).toBeNull();
   });
 
   it("normalizes invalid or missing preferences to the Dark Navy default", () => {
