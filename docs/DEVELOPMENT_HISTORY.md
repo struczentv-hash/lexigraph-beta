@@ -1,4 +1,4 @@
-## Development History
+# Development History
 
 **Project:** Lexigraph  
 **Document status:** Historical implementation record  
