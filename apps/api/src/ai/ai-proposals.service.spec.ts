@@ -69,6 +69,79 @@ describe("AIProposalsService", () => {
   });
 
 
+  it("activates only the highest-precedence verified Wordform level", async () => {
+    const { service, tx } = harness();
+    const twoItems: BatchAnalysisInput = {
+      ...input,
+      incomingItems: [
+        input.incomingItems[0],
+        { itemKey: "item-2", headword: "creation", lexicalType: "WORD", senses: [{ partOfSpeech: "NOUN", vietnameseMeaning: "sự sáng tạo" }] },
+      ],
+    };
+    const twoResult: BatchAnalysisResult = {
+      ...result,
+      senseCandidates: [
+        result.senseCandidates[0],
+        { sourceItemKey: "item-2", sourceSenseIndex: 0, sense: { partOfSpeech: "NOUN", vietnameseMeaning: "sự sáng tạo" }, resolution: "CREATE", confidence: 0.9, rationale: "Noun sense." },
+      ],
+      wordformRelationships: [{
+        left: { kind: "INCOMING_PROFILE", itemKey: "item-1" },
+        right: { kind: "INCOMING_PROFILE", itemKey: "item-2" },
+        confidence: 0.91,
+        assessments: [
+          { level: 1, basis: "SHARED_ROOT", status: "SUPPORTED", evidence: "Both forms share a documented root." },
+          { level: 3, basis: "ONE_DERIVATIONAL_AFFIX", status: "SUPPORTED", differingAffixCount: 1, evidence: "The noun is formed with one derivational suffix." },
+        ],
+      }],
+    };
+    tx.wordProfile.create.mockResolvedValueOnce({ id: "profile-a" }).mockResolvedValueOnce({ id: "profile-b" });
+    tx.wordProfile.findMany.mockResolvedValue([
+      { id: "profile-a", headword: "create", lexicalType: "WORD" },
+      { id: "profile-b", headword: "creation", lexicalType: "WORD" },
+    ]);
+    tx.wordformBond.create.mockResolvedValue({ id: "wordform-1" });
+    await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", twoItems, twoResult))
+      .resolves.toMatchObject({ status: "ACTIVATED" });
+    expect(tx.wordformBond.create).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ level: 3, evidence: "The noun is formed with one derivational suffix." }),
+    }));
+  });
+
+  it("does not persist uncertain or unsupported Wordform assessments", async () => {
+    const { service, tx } = harness();
+    const twoItems: BatchAnalysisInput = {
+      ...input,
+      incomingItems: [
+        input.incomingItems[0],
+        { itemKey: "item-2", headword: "creative", lexicalType: "WORD", senses: [{ partOfSpeech: "ADJECTIVE", vietnameseMeaning: "sáng tạo" }] },
+      ],
+    };
+    const twoResult: BatchAnalysisResult = {
+      ...result,
+      senseCandidates: [
+        result.senseCandidates[0],
+        { sourceItemKey: "item-2", sourceSenseIndex: 0, sense: { partOfSpeech: "ADJECTIVE", vietnameseMeaning: "sáng tạo" }, resolution: "CREATE", confidence: 0.9, rationale: "Adjective sense." },
+      ],
+      wordformRelationships: [{
+        left: { kind: "INCOMING_PROFILE", itemKey: "item-1" },
+        right: { kind: "INCOMING_PROFILE", itemKey: "item-2" },
+        confidence: 0.7,
+        assessments: [
+          { level: 3, basis: "ONE_DERIVATIONAL_AFFIX", status: "UNCERTAIN", differingAffixCount: 1, evidence: "" },
+          { level: 1, basis: "SHARED_ROOT", status: "SUPPORTED", evidence: "They look similar." },
+        ],
+      }],
+    };
+    tx.wordProfile.create.mockResolvedValueOnce({ id: "profile-a" }).mockResolvedValueOnce({ id: "profile-b" });
+    tx.wordProfile.findMany.mockResolvedValue([
+      { id: "profile-a", headword: "create", lexicalType: "WORD" },
+      { id: "profile-b", headword: "creative", lexicalType: "WORD" },
+    ]);
+    await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", twoItems, twoResult))
+      .resolves.toMatchObject({ status: "ACTIVATED" });
+    expect(tx.wordformBond.create).not.toHaveBeenCalled();
+  });
+
   it("does not reject an invalid analysis when the worker lease is stale", async () => {
     const { service, prisma, tx } = harness();
     tx.$queryRawUnsafe.mockResolvedValue([]);

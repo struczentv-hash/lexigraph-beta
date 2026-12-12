@@ -1,6 +1,7 @@
 import type { GeminiJsonSchema } from "./gemini.provider.js";
+import { verifyWordformCandidate, type WordformLevelAssessment, type WordformVerificationResult } from "./wordform-verifier.js";
 
-export const ANALYSIS_SCHEMA_VERSION = "1.0" as const;
+export const ANALYSIS_SCHEMA_VERSION = "1.1" as const;
 
 export type AnalysisLexicalType = "WORD" | "PHRASE" | "IDIOM";
 export type AnalysisPartOfSpeech =
@@ -106,9 +107,10 @@ export interface MeaningRelationshipCandidate {
 export interface WordformRelationshipCandidate {
   left: ProfileReference;
   right: ProfileReference;
-  level: number;
   confidence: number;
-  evidence: string;
+  assessments: WordformLevelAssessment[];
+  /** Added by the server-side verifier; never supplied by the model. */
+  verification?: WordformVerificationResult;
 }
 
 export interface BatchAnalysisResult {
@@ -213,11 +215,23 @@ export const BATCH_ANALYSIS_RESPONSE_SCHEMA: GeminiJsonSchema = {
         properties: {
           left: profileReferenceSchema,
           right: profileReferenceSchema,
-          level: { type: "INTEGER", minimum: 1, maximum: 4 },
+          assessments: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                level: { type: "INTEGER", minimum: 0, maximum: 4 },
+                basis: { type: "STRING", enum: ["INFLECTIONAL_FORM", "ONE_DERIVATIONAL_AFFIX", "MULTIPLE_AFFIXES_SAME_ROOT", "SHARED_ROOT", "UNRELATED", "SUBSTRING_RESEMBLANCE"] },
+                status: { type: "STRING", enum: ["SUPPORTED", "UNCERTAIN", "CONFLICTING", "UNSUPPORTED"] },
+                evidence: stringSchema,
+                differingAffixCount: { type: "INTEGER", minimum: 0 },
+              },
+              required: ["level", "basis", "status", "evidence"],
+            },
+          },
           confidence: confidenceSchema,
-          evidence: stringSchema,
         },
-        required: ["left", "right", "level", "confidence", "evidence"],
+        required: ["left", "right", "assessments", "confidence"],
       },
     },
   },
@@ -240,6 +254,9 @@ export function buildBatchAnalysisPrompt(input: BatchAnalysisInput): string {
     "When uncertain about duplication, choose CREATE. When choosing DUPLICATE_EXISTING, canonicalSenseId must be an existing sense ID from this user's graph.",
     "Never invent IDs. Incoming references use itemKey and zero-based senseIndex; existing references must use IDs supplied in the existing graph.",
     "Only propose Wordform relationships between single-word WORD profiles. Do not propose them for PHRASE or IDIOM.",
+    "For each proposed pair, return assessments in the assessments array for every level you can evaluate, including uncertain or unsupported higher-precedence levels. Use Level 4=INFLECTIONAL_FORM, Level 3=ONE_DERIVATIONAL_AFFIX with exactly one differing affix, Level 2=MULTIPLE_AFFIXES_SAME_ROOT with at least two differing affixes, Level 1=SHARED_ROOT, Level 0=UNRELATED. Apply precedence 4,3,2,1,0.",
+    "Mark an assessment UNCERTAIN or CONFLICTING whenever evidence is incomplete or conflicting. Mark SUBSTRING_RESEMBLANCE as UNSUPPORTED; spelling resemblance alone must never support a Bond. Leave evidence empty when it is missing rather than inventing it.",
+    "The server applies a deterministic consistency verifier. A SUPPORTED model assessment is not independent authentication of an external source; do not claim a source was verified unless the input actually supplies such evidence.",
     "Do not modify or remove existing graph records. Return candidate additions/relationships only; the backend will validate every candidate.",
     "Shared calibration examples are holistic reference evidence, not universal truths, fixed weights, or a scoring formula.",
     "",
@@ -317,14 +334,17 @@ export function parseBatchAnalysisResult(
     validateProfileReference(candidate.left, incomingByKey, existingProfileIds);
     validateProfileReference(candidate.right, incomingByKey, existingProfileIds);
     if (sameReference(candidate.left, candidate.right)) throw new TypeError("A Wordform relationship cannot connect a profile to itself.");
-    if (!Number.isInteger(candidate.level) || (candidate.level as number) < 1 || (candidate.level as number) > 4) {
-      throw new TypeError("Wordform level must be an integer from 1 to 4.");
-    }
     validateConfidence(candidate.confidence);
-    if (typeof candidate.evidence !== "string" || !candidate.evidence.trim()) throw new TypeError("Wordform evidence is required.");
+    if (!Array.isArray(candidate.assessments)) throw new TypeError("Wordform level assessments are required.");
     const leftType = profileType(candidate.left, incomingByKey, input.existingGraph.profiles);
     const rightType = profileType(candidate.right, incomingByKey, input.existingGraph.profiles);
-    if (leftType !== "WORD" || rightType !== "WORD") throw new TypeError("Wordform relationships require WORD profiles.");
+    const leftHeadword = profileHeadword(candidate.left, incomingByKey, input.existingGraph.profiles);
+    const rightHeadword = profileHeadword(candidate.right, incomingByKey, input.existingGraph.profiles);
+    if (!leftType || !rightType || !leftHeadword || !rightHeadword) throw new TypeError("Wordform relationship references an unknown profile.");
+    candidate.verification = verifyWordformCandidate({
+      leftLexicalType: leftType, rightLexicalType: rightType,
+      leftHeadword, rightHeadword, assessments: candidate.assessments,
+    });
   }
 
   return result;
@@ -401,4 +421,14 @@ function profileType(
   return ref.kind === "INCOMING_PROFILE"
     ? incoming.get(ref.itemKey)?.lexicalType
     : existing.find((profile) => profile.id === ref.wordProfileId)?.lexicalType;
+}
+
+function profileHeadword(
+  ref: ProfileReference,
+  incoming: Map<string, IncomingWordInput>,
+  existing: ExistingProfileContext[],
+): string | undefined {
+  return ref.kind === "INCOMING_PROFILE"
+    ? incoming.get(ref.itemKey)?.headword
+    : existing.find((profile) => profile.id === ref.wordProfileId)?.headword;
 }

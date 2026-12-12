@@ -68,3 +68,23 @@ The following items restate existing approved rules as implementation and test r
 - Compound/multiple-root items, root variants, difficult Level 2 comparisons, and conflicting source policy remain open questions in [08 — Open Questions](08_OPEN_QUESTIONS.md).
 
 Phase 2.6.2 must add deterministic tests for precedence, persistence eligibility, and uncertainty handling. AI prompt wording or a successful provider response alone is not sufficient verification. Tests must run without invoking Gemini or any paid service.
+
+
+## 9. Deterministic verification implementation
+
+The batch-analysis contract represents a Wordform proposal as level-specific assessments. Each assessment contains:
+- `level`: 0–4;
+- `basis`: the corresponding category (`INFLECTIONAL_FORM`, `ONE_DERIVATIONAL_AFFIX`, `MULTIPLE_AFFIXES_SAME_ROOT`, `SHARED_ROOT`, or `UNRELATED`);
+- `status`: `SUPPORTED`, `UNCERTAIN`, `CONFLICTING`, or `UNSUPPORTED`;
+- `evidence`: explanatory text, which may be empty when evidence is missing;
+- `differingAffixCount`: required as 1 for Level 3 and at least 2 for Level 2; it counts only the differing affixes used in the transformation.
+
+The server-side pure verifier:
+1. Rejects eligibility for non-WORD or multiword profiles and self-pairs.
+2. Checks that level and evidence basis agree and that affix counts match the level definition.
+3. Applies precedence 4 → 3 → 2 → 1 → 0.
+4. Does not let an uncertain or conflicting higher-precedence assessment be bypassed by a lower supported level.
+5. Never treats `SUBSTRING_RESEMBLANCE` as support.
+6. Persists only a supported Level 1–4 result with non-empty evidence. Level 0 and unsupported results create no Bond.
+
+**Verification limitation:** this deterministic module checks the internal consistency of the supplied assessment. It cannot independently authenticate a dictionary/source or prove that a model-supplied etymological claim is true. A `SUPPORTED` status is therefore an assessment claim, not proof of authoritative external verification. Unresolved or conflicting evidence is not persisted. The preferred authoritative source policy remains an open question.
