@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Date:** 12 December 2026  
-**Status:** APPROVED ROADMAP; UI-1.0 semantic-token foundation, shared-shell, form-feedback, Graph/Vocabulary, and Import workspace token migrations merged  
-**Baseline:** `main` includes PR #83 merge commit `52209521af250c7cd2b8df2b471078607bbc0bb5`; PR #84 is based on this commit and remains open
+**Status:** APPROVED ROADMAP; UI-1.0 semantic-token foundation, shared-shell, form-feedback, Graph/Vocabulary, and Import workspace token migrations merged; remaining shared/auth/admin/Cluster token migration in PR #85  
+**Baseline:** `main` includes PR #84 merge commit `87674da1ea89a4efc3d71214bc43c1a11ff47d4f`; PR #85 is based on this baseline
 
 ## 1. Purpose and scope
 
@@ -147,24 +147,21 @@ The core design-system/theme work and the approved background-image upload works
 - Per-account theme persistence must be designed separately from image-object storage. Browser-only persistence is not cross-device synchronization; server persistence requires owner-scoped API/schema design and a justified additive migration if needed.
 
 ### Next UI-1.0 execution slice
-After PR #84 is merged, continue the semantic-token migration across remaining shared, authentication, navigation, admin, and Cluster/global styling. Audit each selector's meaning before choosing a token; preserve the existing Dark Navy values and distinct Graph relationship colors. Re-count non-token literals after each slice. Do not begin Light Mode, the Appearance editor, or account-level persistence until the remaining color-role coverage has been reviewed.
+PR #84 is merged. PR #85 completes the current shared/authentication/navigation/admin/Cluster stylesheet tokenization slice. After PR #85, audit color usage outside src/styles.css (including React components and SVG rendering), named CSS colors, and contrast/focus states before deciding whether the design-token foundation is complete. Do not begin Light Mode or account-level preference persistence until that audit and visual regression review are complete.
 
 ### Source audit and implementation status — 12 December 2026
-The following findings were verified against the current `main` after PR #82 and the Graph/Vocabulary token migration:
-- PR #80 added 27 semantic tokens; PR #81 added 8 shared-shell aliases; PR #82 added 11 form/feedback tokens; PR #83 added Graph/Vocabulary roles; PR #84 adds Import workspace roles. All migrated values preserve the existing Dark Navy appearance. The current stylesheet contains 108 HEX literals and 38 `rgb()/rgba()` calls (including token definitions); remaining literals still require context-aware migration before Light Mode can be considered complete.
-- `src/App.tsx` imports and renders `PrototypeWorkspace`, exposes a `prototype` page and navigation item, and has no Appearance/theme editor or theme preference state.
-- `apps/api/prisma/schema.prisma` has no appearance preference field/relation on `User`; the inspected app shell has no preference API route. Server persistence therefore needs API/schema design, not just a frontend toggle.
-- Workspace components are separate files (`GraphWorkspace.tsx`, `VocabularyWorkspace.tsx`, `ImportWorkspace.tsx`) and use the shared global stylesheet. Graph relationship colors must be inventoried and preserved as semantic categories during migration.
-- `wrangler.jsonc` already targets Cloudflare Workers Static Assets from `./dist` with SPA fallback. No platform migration is needed for UI-1.0.
-- PR #80 corrected the document title to `Lexigraph · English Vocabulary Map`. The HTML `theme-color` meta value remains fixed to the initial Dark Navy color; update it alongside runtime theme switching, not before.
-- PR #79 documentation synchronization merged as `6ba76de7fbba587af0a8753cddec9903dd3685f5`; Lexigraph CI passed on exact head SHA `0a5de7fb16f2213edef845be1300b7ed8a6378dc`. Netlify preview succeeded; Cloudflare preview failed/not deployed on that documentation commit.
-- PR #80 merged as `18d8bc254df02a103d1f41e80b2eb1a4e1e823e7`; Lexigraph CI passed on exact head SHA `439bc46c7b590ab7a325b78575cfb8fe1a799b67`, and the Netlify deploy preview passed. It established 27 semantic tokens while preserving the original Dark Navy values.
-- PR #81 merged as `6bd02ca73034ac3fda0d806623cab1850deb270e`; Lexigraph CI passed on exact head SHA `4d0d4e137b747a7a00bef9813f5c318f6565544c`, and Netlify Deploy Preview passed.
-- PR #82 (`refactor/ui-1-0-form-feedback-tokens`) merged as `b2c9dbc31bd350059de6de98a0d9ed0797ec973d`; Lexigraph CI passed on exact PR head SHA `dbaec59bb28d93aacfa1e82e1f62db1eddc674ad`.
-- PR #83 (`refactor/ui-1-0-graph-vocabulary-tokens`) merged as `52209521af250c7cd2b8df2b471078607bbc0bb5`; Lexigraph CI passed on exact PR head SHA `5c0f1f1da13197455b23c964beff797049596e2b`, and Netlify Deploy Preview passed.
-- PR #84 is the next incremental slice: dedicated Import workspace color roles, preserving current rendered values; CI and preview checks remain pending.
-- The token foundation remains incremental. Light Mode, complete hardcoded-color migration, Appearance editor, and persistence are not yet implemented. Build/test/accessibility/responsive visual checks remain required.
-
+The following findings were verified against main after PR #84 and the current PR #85 branch:
+- PR #80 added 27 semantic tokens; PR #81 added 8 shared-shell aliases; PR #82 added 11 form/feedback tokens; PR #83 added Graph/Vocabulary roles; PR #84 added Import workspace roles. PR #85 adds 51 roles for remaining shared, authentication, navigation, account/admin, and Cluster styling. The current stylesheet contains 149 root-level color tokens.
+- The PR #85 stylesheet audit found no HEX or RGB/RGBA color literals outside token declarations (149 root-level tokens). This is a stylesheet-level finding only; named CSS colors and any color values in React/SVG/component code still need a separate application-wide audit.
+- PR #85 moves three legacy Import workspace fallback literals into dedicated fallback tokens while preserving the original values and nested var() fallback behavior. Existing Dark Navy values are preserved for migrated styles; no intended visual redesign is part of this tokenization slice.
+- src/App.tsx still imports/renders PrototypeWorkspace and exposes its obsolete route/navigation entry; Appearance/theme state and preference persistence are absent. Track its removal under UI-1.1 Navigation Cleanup, not as part of tokenization.
+- apps/api/prisma/schema.prisma has no appearance preference field/relation on User; no preference API route has been implemented. Account-level theme persistence therefore requires separately designed API/schema work.
+- Workspace components remain separate files (GraphWorkspace.tsx, VocabularyWorkspace.tsx, ImportWorkspace.tsx) using the shared stylesheet. Preserve Graph Similarity, Antonym, Wordform, and selected-node distinctions when adding theme variants.
+- wrangler.jsonc already targets Cloudflare Workers Static Assets from ./dist with SPA fallback. No hosting-platform migration is needed for UI-1.0.
+- The HTML theme-color meta value remains fixed to the initial Dark Navy color; update it alongside runtime theme switching.
+- PR #84 merged as 87674da1ea89a4efc3d71214bc43c1a11ff47d4f; Lexigraph CI passed on exact head SHA 63819b946d9f17c34b6fb2e1f62db1eddc674ad and Netlify Deploy Preview passed.
+- PR #85 is the current incremental tokenization slice. CI and preview status must be checked against its latest head SHA before merge.
+- Light Mode, the Appearance editor, account-level theme preference persistence, and background image upload/storage are not implemented by these token-only PRs. Accessibility contrast, keyboard, responsive, and rendered visual regression checks remain required before UI-1.0 can be considered complete.
 
 ### Implementation preparation
 1. Inventory hardcoded color literals and existing CSS custom properties in `src/styles.css`, React components, and Graph SVG styling; migrate repeated shared-shell roles incrementally while preserving exact rendered values.
@@ -229,3 +226,7 @@ The following findings were verified against the current `main` after PR #82 and
 
 
 - **12 December 2026:** Recorded the User Guide's technical direction: owner-authored step-by-step content, separated into content source, renderer, and UI layers. Markdown and hybrid article/step presentation remain candidates, not final decisions; implementation is deferred.
+
+
+- **12 December 2026:** PR #84 merged at `87674da1ea89a4efc3d71214bc43c1a11ff47d4f`; exact-head Lexigraph CI and Netlify Deploy Preview passed. Import workspace color roles were tokenized.
+- **12 December 2026:** Prepared PR #85 to migrate the remaining shared/authentication/account/admin/Cluster color declarations into semantic tokens, preserving the existing Dark Navy values.
