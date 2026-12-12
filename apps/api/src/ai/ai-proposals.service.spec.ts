@@ -71,6 +71,67 @@ describe("AIProposalsService", () => {
   });
 
 
+  it.each(["GRADABLE", "COMPLEMENTARY", "CONVERSE"] as const)(
+    "activates an Antonym with internal classification %s and fixed Strength zero",
+    async (antonymMode) => {
+      const { service, tx } = harness();
+      const twoItems: BatchAnalysisInput = {
+        ...input,
+        incomingItems: [
+          input.incomingItems[0],
+          { itemKey: "item-2", headword: "dark", lexicalType: "WORD", senses: [{ partOfSpeech: "ADJECTIVE", vietnameseMeaning: "tối" }] },
+        ],
+      };
+      const twoResult: BatchAnalysisResult = {
+        ...result,
+        senseCandidates: [
+          result.senseCandidates[0],
+          { sourceItemKey: "item-2", sourceSenseIndex: 0, sense: { partOfSpeech: "ADJECTIVE", vietnameseMeaning: "tối" }, resolution: "CREATE", confidence: 0.9, rationale: "A distinct opposite sense." },
+        ],
+        meaningRelationships: [{
+          left: { kind: "INCOMING_SENSE", itemKey: "item-1", senseIndex: 0 },
+          right: { kind: "INCOMING_SENSE", itemKey: "item-2", senseIndex: 0 },
+          relationship: "ANTONYM", antonymMode, confidence: 0.93,
+          rationale: "The exact senses express opposing meanings.",
+        }],
+      };
+      tx.wordProfile.create.mockResolvedValueOnce({ id: "profile-a" }).mockResolvedValueOnce({ id: "profile-b" });
+      tx.senseNode.create.mockResolvedValueOnce({ id: "sense-a" }).mockResolvedValueOnce({ id: "sense-b" });
+      tx.meaningBond.create.mockResolvedValue({ id: "antonym-bond" });
+
+      await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", twoItems, twoResult))
+        .resolves.toMatchObject({ status: "ACTIVATED" });
+      expect(tx.meaningBond.create).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({
+          senseNodeAId: "sense-a", senseNodeBId: "sense-b",
+          type: "ANTONYM", strength: 0, antonymMode,
+        }),
+      }));
+    },
+  );
+
+  it("rejects an Antonym proposal without a valid internal subtype before graph writes", async () => {
+    const { service, tx } = harness();
+    const invalid = {
+      ...result,
+      meaningRelationships: [{
+        left: { kind: "INCOMING_SENSE", itemKey: "item-1", senseIndex: 0 },
+        right: { kind: "EXISTING_SENSE", senseNodeId: "sense-existing" },
+        relationship: "ANTONYM", confidence: 0.9, rationale: "Opposing meanings.",
+      }],
+    };
+    await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", {
+      ...input,
+      existingGraph: {
+        ...input.existingGraph,
+        profiles: [{ id: "profile-existing", headword: "dark", lexicalType: "WORD", senses: [{ id: "sense-existing", partOfSpeech: "ADJECTIVE", vietnameseMeaning: "tối" }] }],
+      },
+    }, invalid)).resolves.toMatchObject({ status: "REJECTED" });
+    expect(tx.wordProfile.create).not.toHaveBeenCalled();
+    expect(tx.senseNode.create).not.toHaveBeenCalled();
+    expect(tx.meaningBond.create).not.toHaveBeenCalled();
+  });
+
   it("activates only the highest-precedence verified Wordform level", async () => {
     const { service, tx } = harness();
     const twoItems: BatchAnalysisInput = {

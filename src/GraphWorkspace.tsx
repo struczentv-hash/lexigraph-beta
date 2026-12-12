@@ -8,6 +8,9 @@ type DirectionalRelation = "A_LESS_THAN_B" | "A_GREATER_THAN_B" | "A_EQUAL_TO_B"
 type DirectionalAttribute = { dimension: DirectionalDimension; relation: DirectionalRelation };
 const DIRECTIONAL_DIMENSIONS: DirectionalDimension[] = ["INTENSITY", "FORMALITY", "SPECIFICITY"];
 const DIRECTIONAL_RELATIONS: DirectionalRelation[] = ["A_LESS_THAN_B", "A_GREATER_THAN_B", "A_EQUAL_TO_B"];
+const ANTONYM_CLASSIFICATION_LABEL: Record<NonNullable<MeaningBondRecord["antonymMode"]>, string> = {
+  GRADABLE: "Gradable", COMPLEMENTARY: "Complementary", CONVERSE: "Converse",
+};
 const RELATION_LABEL: Record<DirectionalRelation, string> = {
   A_LESS_THAN_B: "A is less than B", A_GREATER_THAN_B: "A is greater than B", A_EQUAL_TO_B: "A equals B",
 };
@@ -418,7 +421,7 @@ function MeaningRecord({ bond, disabled, onSave, onSaveAttributes, onReverse, on
     <div className="graph-record-main"><strong>{bond.senseNodeA.wordProfile.headword} ↔ {bond.senseNodeB.wordProfile.headword}</strong>
       {bond.type === "SIMILARITY"
         ? <label className="graph-inline-range"><span>Similarity Strength: {strength}</span><input type="range" min="0" max="100" value={strength} onChange={e => setStrength(Number(e.target.value))} /></label>
-        : <small>Antonym · subtype retained internally</small>}
+        : <small>Antonym · internal AI classification: {bond.antonymMode ? ANTONYM_CLASSIFICATION_LABEL[bond.antonymMode] : "Unavailable"}</small>}
       <div className="directional-attribute-editor"><strong>Directional Attributes</strong>
         {DIRECTIONAL_DIMENSIONS.map(dimension => <label key={dimension} className="field"><span>{dimension}</span>
           <select value={attributes.find(item => item.dimension === dimension)?.relation ?? ""} onChange={e => setDimension(dimension, e.target.value as DirectionalRelation | "")}>

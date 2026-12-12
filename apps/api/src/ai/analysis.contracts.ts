@@ -247,7 +247,7 @@ export function buildBatchAnalysisPrompt(input: BatchAnalysisInput): string {
     "These are analytical dimensions, not independent numerical scores or fixed weights. Do not output criterion scores and do not average them.",
     "Estimate Similarity Strength from 0 to 100 only for SIMILARITY relationships. It measures semantic closeness, not confidence.",
     "Confidence is a separate self-assessment from 0 to 1. Never use confidence as Similarity Strength.",
-    "For ANTONYM, do not output strength. Select the antonym subtype only when supported by the exact senses.",
+    "For ANTONYM, do not output strength. Select exactly one internal subtype (GRADABLE, COMPLEMENTARY, or CONVERSE) only when supported by the exact senses. If no subtype is supportable, do not propose an ANTONYM relationship; do not guess.",
     "Do not infer transitive relationships. Every proposed relationship needs direct evidence from the supplied senses.",
     "Every sense candidate must identify its exact sourceSenseIndex (zero-based) within sourceItemKey. Return at most one candidate for each incoming source sense.",
     "For duplicate senses, choose DUPLICATE_EXISTING only when meanings are genuinely equivalent. Different wording or similar Vietnamese translations alone do not prove equivalence.",
@@ -323,7 +323,8 @@ export function parseBatchAnalysisResult(
       if (candidate.antonymMode !== undefined) throw new TypeError("Similarity must not include antonymMode.");
     } else {
       if (candidate.strength !== undefined) throw new TypeError("Antonym must not include Similarity Strength.");
-      if (candidate.antonymMode !== undefined && !["GRADABLE", "COMPLEMENTARY", "CONVERSE"].includes(candidate.antonymMode as string)) {
+      if (candidate.antonymMode === undefined) throw new TypeError("Antonym must specify an internal antonym subtype.");
+      if (!["GRADABLE", "COMPLEMENTARY", "CONVERSE"].includes(candidate.antonymMode as string)) {
         throw new TypeError("Invalid antonymMode.");
       }
     }

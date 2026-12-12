@@ -86,26 +86,29 @@ describe("BondService — MeaningBond", () => {
     }));
   });
 
-  it("requires Antonym Strength zero and a valid antonymMode", async () => {
+  it("requires Antonym Strength zero and accepts each approved internal subtype", async () => {
     const { service, prisma } = harness();
+    for (const antonymMode of ["GRADABLE", "COMPLEMENTARY", "CONVERSE"] as const) {
+      prisma.senseNode.findUnique.mockResolvedValueOnce(sense("a")).mockResolvedValueOnce(sense("b"));
+      prisma.meaningBond.create.mockResolvedValueOnce({ id: antonymMode });
+      await expect(service.createMeaningBond(user, {
+        senseNodeAId: "a", senseNodeBId: "b", type: "ANTONYM", strength: 0,
+        antonymMode, directionalAttributes: null,
+      })).resolves.toEqual({ id: antonymMode });
+      expect(prisma.meaningBond.create).toHaveBeenLastCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ type: "ANTONYM", strength: 0, antonymMode }),
+      }));
+    }
     prisma.senseNode.findUnique.mockResolvedValueOnce(sense("a")).mockResolvedValueOnce(sense("b"));
     await expect(service.createMeaningBond(user, {
-      senseNodeAId: "a", senseNodeBId: "b", type: "ANTONYM", strength: 12,
+      senseNodeAId: "a", senseNodeBId: "b", type: "ANTONYM", strength: 5,
       antonymMode: "GRADABLE", directionalAttributes: null,
     })).rejects.toBeInstanceOf(BadRequestException);
-
     prisma.senseNode.findUnique.mockResolvedValueOnce(sense("a")).mockResolvedValueOnce(sense("b"));
     await expect(service.createMeaningBond(user, {
       senseNodeAId: "a", senseNodeBId: "b", type: "ANTONYM", strength: 0,
-      antonymMode: null, directionalAttributes: null,
+      antonymMode: "UNKNOWN" as never, directionalAttributes: null,
     })).rejects.toBeInstanceOf(BadRequestException);
-
-    prisma.senseNode.findUnique.mockResolvedValueOnce(sense("a")).mockResolvedValueOnce(sense("b"));
-    prisma.meaningBond.create.mockResolvedValue({ id: "ant1" });
-    await expect(service.createMeaningBond(user, {
-      senseNodeAId: "a", senseNodeBId: "b", type: "ANTONYM", strength: 0,
-      antonymMode: "COMPLEMENTARY", directionalAttributes: null,
-    })).resolves.toEqual({ id: "ant1" });
   });
 
   it("rejects self-links and cross-user SenseNodes", async () => {
@@ -128,6 +131,20 @@ describe("BondService — MeaningBond", () => {
       senseNodeA: sense("a"), senseNodeB: sense("b"),
     });
     await expect(service.updateMeaningBond(user, "mb1", { type: "ANTONYM" })).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it("requires a complete valid state when converting between Similarity and Antonym", async () => {
+    const { service, prisma } = harness();
+    prisma.meaningBond.findUnique.mockResolvedValue({
+      id: "mb1", type: "SIMILARITY", strength: 80, antonymMode: null,
+      senseNodeA: sense("a"), senseNodeB: sense("b"),
+    });
+    await expect(service.updateMeaningBond(user, "mb1", { type: "ANTONYM" })).rejects.toBeInstanceOf(BadRequestException);
+    prisma.meaningBond.findUnique.mockResolvedValue({
+      id: "ant1", type: "ANTONYM", strength: 0, antonymMode: "GRADABLE",
+      senseNodeA: sense("a"), senseNodeB: sense("b"),
+    });
+    await expect(service.updateMeaningBond(user, "ant1", { antonymMode: null })).rejects.toBeInstanceOf(BadRequestException);
   });
 
   it("reverses endpoints only after checking both replacement senses belong to the same owner", async () => {

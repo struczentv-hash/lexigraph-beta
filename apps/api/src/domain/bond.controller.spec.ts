@@ -26,6 +26,26 @@ describe("BondController — Directional Attributes", () => {
     );
   });
 
+  it.each(["GRADABLE", "COMPLEMENTARY", "CONVERSE"])("accepts Antonym subtype %s with fixed Strength zero", (antonymMode) => {
+    const { controller, bonds } = harness();
+    controller.createMeaningBond({ user } as never, {
+      senseNodeAId: senseA, senseNodeBId: senseB, type: "ANTONYM", strength: 0, antonymMode,
+    });
+    expect(bonds.createMeaningBond).toHaveBeenCalledWith(user, expect.objectContaining({
+      type: "ANTONYM", strength: 0, antonymMode,
+    }));
+  });
+
+  it("rejects missing, unknown, and Similarity-incompatible Antonym classifications", () => {
+    const { controller, bonds } = harness();
+    for (const body of [
+      { senseNodeAId: senseA, senseNodeBId: senseB, type: "ANTONYM", strength: 0 },
+      { senseNodeAId: senseA, senseNodeBId: senseB, type: "ANTONYM", strength: 0, antonymMode: "UNKNOWN" },
+      { senseNodeAId: senseA, senseNodeBId: senseB, type: "SIMILARITY", strength: 60, antonymMode: "GRADABLE" },
+    ]) expect(() => controller.createMeaningBond({ user } as never, body)).toThrow(BadRequestException);
+    expect(bonds.createMeaningBond).not.toHaveBeenCalled();
+  });
+
   it("accepts endpoint replacement only when both endpoints are supplied", () => {
     const { controller, bonds } = harness();
     expect(() => controller.updateMeaningBond({ user } as never, "11111111-1111-4111-8111-111111111114", {

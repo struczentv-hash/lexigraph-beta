@@ -53,7 +53,9 @@ The AI is not required to produce a fixed intermediate assessment, evidence, or 
 
 ## 6. Antonym
 
-Antonym is a separate relationship type, not a negative Similarity value. The AI internally classifies antonymy as Gradable, Complementary, or Converse. The UI control is labelled **Antonym Filter**; the subtype is not used as the UI label.
+Antonym is a separate relationship type, not a negative Similarity value. The AI internally classifies an exact sense pair as `GRADABLE`, `COMPLEMENTARY`, or `CONVERSE`. A missing or unsupported classification is invalid; if the exact senses do not support one subtype, the AI must not guess or propose that Antonym relationship. Antonym Strength remains fixed at 0.
+
+The user-facing relationship label remains **Antonym**, and the filter control remains **Antonym Filter**. The internal subtype may appear as secondary explanatory metadata during proposal/record review, but it is not a replacement UI label or a user-editable choice.
 
 ## 7. No transitivity
 
