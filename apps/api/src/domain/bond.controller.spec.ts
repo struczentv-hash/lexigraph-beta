@@ -18,9 +18,12 @@ describe("BondController — Directional Attributes", () => {
       senseNodeAId: senseA, senseNodeBId: senseB, type: "SIMILARITY", strength: 70,
       directionalAttributes: [{ dimension, relation: "A_LESS_THAN_B" }],
     });
-    expect(bonds.createMeaningBond).toHaveBeenCalledWith(expect.objectContaining({
-      directionalAttributes: [{ dimension, relation: "A_LESS_THAN_B" }],
-    }));
+    expect(bonds.createMeaningBond).toHaveBeenCalledWith(
+      user,
+      expect.objectContaining({
+        directionalAttributes: [{ dimension, relation: "A_LESS_THAN_B" }],
+      }),
+    );
   });
 
   it.each(["CONNOTATION", "CONTEXTUAL_SCOPE", "GENERALITY"])(
