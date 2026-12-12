@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.3.7  
+**Vers:** 1.3.8  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `6358cb03e1584b55f0ef3fc77c8901614b986bf4` (PR #65 merged)  
-**Current phase:** Phase 2.6.1 — Relationship authoring implementation in review
+**Baseline:** `main` at `667dfaa59703b0ca81aff3364c283315bc8a29a2` (PR #68 merged)  
+**Current phase:** Phase 2.6.3 — Similarity calibration evaluation
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -40,6 +40,8 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - CEFR assignment/filtering: optional manual CEFR (A1–C2) and Standard/Custom graph filters (PR #58); Custom mode expands exactly one hop.
 - Phase 2.5.3: Import & AI Review workflow (PR #62): authenticated import, AIJobs status, and AIProposal APIs/UI for supported lexical types. UI coverage is narrower than the full batch/sense capacity of the API; see the Phase 2.6 roadmap.
 - Phase 2.5.4: account isolation and role authorization E2E (PR #63). The script covers cross-user access/mutation, ADMIN/USER permissions, password operations, session revocation, logout, AIJobs/AIProposals, Bonds, and Clusters. CI passed on the exact PR head SHA for both push and pull_request events.
+- Phase 2.6.1: Same Word Connection navigation and Directional Attribute authoring (PR #67): graph navigation between senses in one WordProfile; create/edit/clear/reverse controls for the three approved dimensions; endpoint reversal swaps LESS/GREATER semantics and preserves EQUAL; backend ownership checks and regression tests.
+- Phase 2.6.2: Wordform Engine verification (PR #68): pure deterministic verifier with Level 4→3→2→1→0 precedence, evidence/status assessments, uncertainty handling, rejection of substring-only resemblance, and re-verification of candidates before AIProposal activation. Analysis schema is version 1.1.
 
 **Current product distinction:** Phase 2.5 implementation is complete and merged. Automated CI coverage from PR #63 is not equivalent to production acceptance. Production checks still outstanding include cross-account isolation through the deployed app, password/session lifecycle, refresh reuse detection, last-ADMIN protections, and production migration status. The CEFR and Directional Attribute migrations are merged but their application on Neon remains unconfirmed.
 
@@ -88,10 +90,10 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - **2.5.4 Account isolation and role authorization E2E — COMPLETED** (PR #63): CI validates owner scoping, role restrictions, cross-user access attempts, password operations, session revocation, logout, and graph/AI resource ownership. Production UI acceptance remains separate.
 
 ### Phase 2.6 — Linguistic Engines and workflow completeness
-**CURRENT PHASE — 2.6.0 documentation baseline completed (PR #64); next implementation increment is 2.6.1.**
+**CURRENT PHASE — 2.6.1 and 2.6.2 are merged; next implementation increment is 2.6.3.**
 - **2.6.0 — Documentation baseline and implementation-gap roadmap — COMPLETED (PR #64):** synchronize PR #63 status, distinguish CI from production acceptance, record remaining engine/UI gaps, and define acceptance criteria. Documentation-only; no code or production changes.
-- **2.6.1 — Relationship authoring completeness:** Same Word Connection and Directional Attribute UI.
-- **2.6.2 — Wordform Engine verification:** precedence, evidence handling, and regression cases.
+- **2.6.1 — Relationship authoring completeness: COMPLETED (PR #67).** Same Word Connection navigation; Directional Attribute create/edit/clear/reverse; endpoint inversion semantics; backend ownership enforcement and tests.
+- **2.6.2 — Wordform Engine verification: COMPLETED (PR #68).** Dedicated verifier, Level 4→3→2→1→0 precedence, evidence/uncertainty handling, non-persistence of unsupported cases, activation-time re-verification, and analysis schema v1.1. The verifier checks internal consistency of supplied assessments; it does not independently authenticate external dictionary sources or prove etymological claims.
 - **2.6.3 — Similarity calibration evaluation:** repeatable benchmark and conservative-dedup validation without fixed weights.
 - **2.6.4 — Antonym quality and review:** subtype validation and complete authoring/review workflow.
 - **2.6.5 — AI Cluster Engine:** AI candidate generation and safe cluster restructuring.
@@ -99,12 +101,12 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - **2.6.7 — ChangeHistory and graph synchronization:** user-facing history and consistent graph refresh.
 - **2.6.8 — Regression and integration closeout:** cross-engine tests and acceptance evidence.
 
-See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work from PR #1 through PR #64.
+See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work from PR #1 through PR #68.
 
 ## 4. Next implementation order
-1. PR #65 is merged; the consolidated Development History is available at `docs/DEVELOPMENT_HISTORY.md`.
-2. Document and review the detailed scope and acceptance criteria for 2.6.1 and 2.6.2 before implementation.
-3. Phase 2.6.1 implementation is in PR review; after its CI and review closeout, implement 2.6.2 in a separate code PR.
+1. PR #65 established the consolidated Development History; this closeout extends it through PR #68.
+2. Phases 2.6.1 (PR #67) and 2.6.2 (PR #68) are merged; their code and CI outcomes are recorded in the Development History and roadmap.
+3. Next: inspect the Similarity Engine, seven approved M1 criteria, shared 60-example calibration set, and existing contracts/tests before defining Phase 2.6.3 evaluation implementation.
 4. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
 5. Treat production Neon migration verification/application and manual production acceptance as separate owner-authorized operations.
 
@@ -119,6 +121,7 @@ Automated CI passing does not establish production migration status or productio
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
 
+- **1.3.8 — 12 Dec 2026:** Recorded the merge of Phases 2.6.1 and 2.6.2 (PRs #67–#68), updated the main baseline to `667dfaa`, and advanced the next implementation increment to Phase 2.6.3.
 - **1.3.6 — 12 Dec 2026:** Added the consolidated Development History covering merged repository work from PR #1 through PR #64; updated the main baseline to PR #64 and marked Phase 2.6.0 complete.
 - **1.3.5 — 12 Dec 2026:** Recorded PR #63 and completion of Phase 2.5.3/2.5.4; corrected the baseline to merge commit 25f3feb; separated automated CI from production acceptance; and published the Phase 2.6.0 implementation-gap audit and roadmap.
 - **1.3.4 — 12 Dec 2026:** Recorded PR #60 merge, synchronized the main baseline, and updated the Directional Attribute migration status to merged but not confirmed applied on Neon.
@@ -127,6 +130,8 @@ Automated CI passing does not establish production migration status or productio
 - **1.3.1 — 11 Dec 2026:** Recorded PR #57 merge and Phase 2.5.2 graph workspace completion; documented approved CEFR band assignment and Standard/Custom graph-filter behavior.
 
 ## 6. Changed history
-- **2.6.1 implementation — 12 Dec 2026:** Added graph-level Same Word Connection navigation, Directional Attribute authoring, clearing, and endpoint reversal with direction inversion; awaiting CI and review.
+- **2.6.2 implementation — 12 Dec 2026:** Added deterministic Wordform verification, precedence/evidence/uncertainty checks, activation-time re-verification, and analysis schema v1.1 (PR #68).
+- **2.6.1 implementation — 12 Dec 2026:** Added graph-level Same Word Connection navigation, Directional Attribute authoring, clearing, and endpoint reversal with direction inversion (PR #67); merged after CI passed.
+- **1.3.8 — 12 Dec 2026:** Recorded merged PRs #67–#68 and advanced the next phase to Similarity calibration evaluation.
 - **1.3.7 — 12 Dec 2026:** Recorded PR #65 as the current main baseline and prepared the detailed implementation scope for Phases 2.6.1 and 2.6.2 before code changes.
 - **1.2.7 — 11 Dec 2026:** Recorded successful production ADMIN/USER bootstrap and login verification; updated Cloudflare/Render/Neon deployment state; corrected Phase 2.4.1/2.4.2 completion and remaining Phase 2.4.3/2.5 roadmap.
