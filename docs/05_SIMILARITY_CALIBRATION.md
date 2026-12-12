@@ -151,7 +151,7 @@ npm run api:evaluate:similarity -- --input ./similarity-evaluation.json
 The command builds the API module and prints a JSON report. Obtain `examples` from the authenticated `GET /api/calibration-examples` endpoint; include every current reference row. Add prediction outputs to `runs` using the exact reference IDs.
 
 The report is descriptive and includes:
-- Coverage, missing/unknown/duplicate reference IDs, and invalid strength values for each run.
+- Coverage, missing/unknown/duplicate reference IDs, invalid Strength values, and invalid Confidence values for each run. Invalid Confidence diagnostics do not remove an otherwise valid Strength prediction.
 - Mean absolute error, median absolute error, mean signed error, and exact-match rate against the reference scores.
 - Confidence summary in a separate section; confidence is never used to weight, adjust, or replace Strength.
 - Repeat-run mean and maximum absolute difference, plus exact agreement rate, computed only over reference examples with valid predictions in every run.
