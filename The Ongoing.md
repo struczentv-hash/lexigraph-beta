@@ -67,7 +67,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - WordProfile pronunciation stores AmE IPA only. SenseNode requires POS and Vietnamese meaning; English definition is optional.
 - CEFR band is an optional WordProfile attribute with values `A1`, `A2`, `B1`, `B2`, `C1`, `C2`; users assign it manually. AI assignment is deferred.
 - Domain records must enforce user ownership in backend services and database constraints, not only in the UI.
-- Preserve approved WordformBond, MeaningBond, Cluster, similarity calibration, conservative deduplication, ChangeHistory, and AI lifecycle semantics in the numbered guides. Directional Attributes support `INTENSITY`, `FORMALITY`, and `SPECIFICITY`; `CONNOTATION` and `CONTEXTUAL_SCOPE` are not approved. The matching database constraint migration `20261212000000_restrict_directional_dimensions` is merged in PR #60; production application remains unconfirmed.
+- Preserve approved WordformBond, MeaningBond, Cluster, similarity calibration, conservative deduplication, ChangeHistory, and AI lifecycle semantics in the numbered guides. Directional Attributes support `INTENSITY`, `FORMALITY`, and `SPECIFICITY`; `CONNOTATION` and `CONTEXTUAL_SCOPE` are not approved. The matching database constraint migration `20261212000000_restrict_directional_dimensions` is merged in PR #60 and was included in the 11 migrations confirmed applied on Neon by Render build logs on 12 December 2026.
 - AI proposes changes; backend validation enforces invariants; valid proposals auto-activate; invalid proposals are rejected.
 - AIJobs and AIProposals are separate concepts. Quota exhaustion or temporary provider unavailability must leave work pending for later retry.
 
