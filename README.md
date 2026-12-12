@@ -1,6 +1,6 @@
 # LEXIGRAPH — Project Guide
 
-**Project Guide version:** 1.4  
+**Project Guide version:** 1.5  
 **Date:** 12 December 2026
 
 The Project Guide version tracks this guide's documentation revision; `The Ongoing.md` uses a separate version for the live status and change history.
@@ -27,6 +27,7 @@ Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical 
 11. [Database schema — DECISIONS APPROVED](docs/10_DATABASE_SCHEMA.md)
 12. [Production rollout plan](docs/11_PRODUCTION_ROLLOUT_PLAN.md)
 13. [Production progress & handover](docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md)
+14. [Implementation gap audit & Phase 2.6 roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md)
 
 ## Status conventions
 
@@ -57,7 +58,7 @@ The production stack is:
 
 The owner has confirmed successful production creation of the first ADMIN, ADMIN login, ADMIN creation of a USER account, USER login, and denial of ADMIN privileges to the USER account. PR #47 fixed the first-ADMIN bootstrap advisory-lock query; PR #48 fixed the corresponding login session advisory-lock query. The frontend-to-API connection was also confirmed after correcting Render CORS.
 
-The backend domain APIs, shared calibration collection, AIJobs queue, Gemini provider, analysis contracts, AIProposal lifecycle, and worker integration are implemented. Phase 2.5.1 has delivered persistent vocabulary CRUD for WordProfiles, SenseNodes, and SenseExamples. Phase 2.5.2 has delivered the interactive graph explorer, Bond controls, and Cluster management. PR #58 adds optional manual CEFR assignment (`A1`–`C2`) to WordProfiles and Standard/Custom graph filters. Standard mode supports multiple selected bands and shows only Bonds with both endpoints visible. Custom mode shows all profiles in one primary band plus directly bonded profiles in explicitly allowed bands, with exactly one-hop expansion and no recursion. Antonym Filter can be combined with CEFR filtering. AI band assignment is deferred. The CEFR and Directional Attribute migrations are merged into `main`; their production application is not yet confirmed. Import/review UI and end-to-end multi-user acceptance remain outstanding. Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed.
+The backend domain APIs, shared calibration collection, AIJobs queue, Gemini provider/contracts, AIProposal lifecycle, and worker integration are implemented. Phase 2.5 is complete in the repository: persistent vocabulary workspace (PR #56), graph and relationship workspace (PR #57), manual CEFR assignment and graph filters (PR #58), Import & AI Review integration (PR #62), and account-isolation/role-authorization E2E tests (PR #63). PR #63 CI passed for push and pull_request on the exact PR head. This automated evidence is separate from production acceptance, which still requires deployed two-user isolation and session/password checks. Remaining product gaps include full Same Word and Directional Attribute authoring, dedicated engine verification, AI Cluster operations, complete batch/proposal-review UX, and user-facing ChangeHistory. The CEFR and Directional Attribute migrations are merged into `main`; their production application is not confirmed. Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed. See the Phase 2.6 roadmap for scope and acceptance criteria.
 
 See [The Ongoing](The%20Ongoing.md) for the live implementation roadmap and [Production Progress & Handover](docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md) for production acceptance evidence and outstanding checks.
 
