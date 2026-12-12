@@ -143,7 +143,7 @@ Approved constraints:
 - Antonym Strength is fixed at 0.
 - `antonymMode` is nullable at the column level. It is **required** (`GRADABLE`, `COMPLEMENTARY`, or `CONVERSE`) when `type=ANTONYM`, and must be `NULL` when `type=SIMILARITY`. The UI control is labelled **Antonym Filter**; the database property remains `antonymMode`.
 - `senseNodeAId` and `senseNodeBId` are neutral endpoints; the pair is unordered for uniqueness. PostgreSQL triggers reject a MeaningBond whose SenseNodes resolve to different User owners.
-- `directionalAttributes` is a nullable JSON array of objects: each object has `dimension` (`SPECIFICITY` only) and `relation` (`A_LESS_THAN_B`, `A_GREATER_THAN_B`, `A_EQUAL_TO_B`). Reverse endpoint ordering requires inverting the relation. Each dimension may appear at most once per MeaningBond; duplicate dimensions are rejected even if their relations are identical, and contradictory duplicate entries are invalid.
+- `directionalAttributes` is a nullable JSON array of objects: each object has `dimension` (`INTENSITY`, `FORMALITY`, or `SPECIFICITY`) and `relation` (`A_LESS_THAN_B`, `A_GREATER_THAN_B`, `A_EQUAL_TO_B`). Reverse endpoint ordering requires inverting the relation. Each dimension may appear at most once per MeaningBond; duplicate dimensions are rejected even if their relations are identical, and contradictory duplicate entries are invalid.
 - Similarity Strength is not Confidence; no `confidence` field is part of MeaningBonds.
 
 **Approved field names:** `senseNodeAId`, `senseNodeBId`, `type`, `strength`, `antonymMode`, `directionalAttributes`, `createdAt`, `updatedAt` (plus `id`).
