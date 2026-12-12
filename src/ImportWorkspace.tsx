@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { extractMeaningRelationshipReviews } from "./domain/antonym-review";
 
 type LexicalType = "WORD" | "PHRASE" | "IDIOM";
 type PartOfSpeech = "NOUN" | "VERB" | "ADJECTIVE" | "ADVERB" | "PRONOUN" | "DETERMINER" | "PREPOSITION" | "CONJUNCTION" | "INTERJECTION";
@@ -97,10 +98,34 @@ export default function ImportWorkspace({ apiRequest }: { apiRequest: ApiRequest
           <div className="entry-heading"><strong>{proposal.type}</strong><span className="type-pill">{proposal.status}</span></div>
           <small>{new Date(proposal.createdAt).toLocaleString()} · {proposal.id}</small>
           {Array.isArray(proposal.validationErrors)&&proposal.validationErrors.length>0&&<p className="form-error">{proposal.validationErrors.map(String).join("; ")}</p>}
+          <MeaningRelationshipReview payload={proposal.payload}/>
           <details><summary>View proposal payload</summary><pre className="proposal-json">{JSON.stringify(proposal.payload,null,2)}</pre></details>
         </article>)}</div>}
       </section>
     </div>
     <p className="muted-copy">AI processing remains gated by backend Gemini/free-tier configuration. Jobs may stay PENDING while the worker is disabled; no paid provider fallback is used.</p>
   </div>;
+}
+
+function MeaningRelationshipReview({ payload }: { payload: unknown }) {
+  const relationships = extractMeaningRelationshipReviews(payload);
+  if (relationships.length === 0) return null;
+
+  return <section className="proposal-relationship-review" aria-label="Meaning relationship review">
+    <h3>Meaning relationships</h3>
+    <div className="entry-list">
+      {relationships.map(item => <article className="entry-card" key={item.index}>
+        <div className="entry-heading">
+          <strong>{item.relationship === "ANTONYM" ? "Antonym" : "Similarity"}</strong>
+          {item.relationship === "ANTONYM" && item.antonymMode && <span className="type-pill">AI classification: {item.antonymMode.toLowerCase()}</span>}
+        </div>
+        <p>{item.left} ↔ {item.right}</p>
+        {item.relationship === "SIMILARITY" && item.strength !== null && <small>Similarity Strength: {item.strength}/100</small>}
+        {item.relationship === "ANTONYM" && !item.antonymMode && <p className="form-error">Internal classification unavailable. This relationship should fail validation.</p>}
+        {item.confidence !== null && <small>AI confidence: {Math.round(item.confidence * 100)}%</small>}
+        {item.validationIssue && item.relationship !== "ANTONYM" && <p className="form-error">{item.validationIssue}</p>}
+        {item.rationale && <p className="muted-copy">{item.rationale}</p>}
+      </article>)}
+    </div>
+  </section>;
 }
