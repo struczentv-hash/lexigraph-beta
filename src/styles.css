@@ -417,3 +417,15 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 
 .import-workspace .field-error-list{display:grid;gap:3px;margin:0;padding:0;list-style:none}
 .import-workspace .field-error-list>span::before,.import-workspace ul.field-error-list>li::before{content:"• ";color:var(--color-danger)}
+
+
+/* UI-1.0 responsive safeguards — prevent flex/grid children from forcing overflow */
+.page-heading{flex-wrap:wrap}
+.page-heading> :first-child{min-width:0}
+.page-heading h1,.page-heading p{overflow-wrap:anywhere}
+.workspace-topbar{min-width:0}
+.topbar-user{min-width:0}
+.topbar-user strong{min-width:0;overflow-wrap:anywhere}
+.batch-item-header{min-width:0;flex-wrap:wrap}
+.batch-item-header h3,.batch-item-header h4{min-width:0;overflow-wrap:anywhere}
+.batch-item-header .quiet-button{flex:0 0 auto}
