@@ -3,10 +3,21 @@
 **Project:** Lexigraph  
 **Document status:** Historical implementation record  
 **Last updated:** 12 December 2026  
-**Current main baseline:** `2ecda54d911ddba6c0fb63b74cf5089691deb06f` (PR #72)  
-**Coverage:** Merged repository work from the initial application foundation (PR #1) through the Phase 2.6.4 Antonym quality and review implementation (PR #72).
+**Current main baseline:** `22bf8a860a91f927e3c6c87e597db26cbda6d808` (PR #73)  
+**Coverage:** Merged repository work from the initial application foundation (PR #1) through the Phase 2.6.5 AI Cluster Engine implementation (PR #73).
 
 > This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
+
+### PR #73 — Phase 2.6.5 AI Cluster Engine
+- Extended batch-analysis context with the authenticated user's existing Clusters, parent relationships and exact memberships.
+- Added optional structured Cluster operations: CREATE, REPARENT, MOVE, MERGE and SPLIT. The contract remains backward-compatible with older proposal payloads that omit Cluster operations.
+- Added deterministic validation of operation sequences against the supplied user-owned graph: exact references, ownership, membership preconditions, minimum four distinct SenseNodes for newly created Clusters, explicit split parent, and acyclic hierarchy.
+- Revalidated the operations against current database state inside the AIProposal activation transaction; activated the complete operation set atomically.
+- Defined stable operation semantics: MERGE preserves the explicit target identity/metadata, transfers memberships and reparents direct source children; SPLIT preserves the source and moves selected memberships to a new Cluster; MOVE removes source memberships and adds them to the target.
+- Recorded Cluster and membership changes in ChangeHistory with AIProposal linkage; preserved WordProfiles, canonical SenseNode IDs, MeaningBonds and WordformBonds.
+- Added validator coverage and AIProposal activation/rejection tests. GitHub Actions CI passed on the exact final PR head `257a7faf86e41a16fb3f88353c4b005710e82ddb`.
+- Merged to `main` at `22bf8a860a91f927e3c6c87e597db26cbda6d808` on 12 December 2026.
+- No schema/migration, production data, deployment, Gemini execution, or paid-provider activation.
 
 ## 1. How to read this history
 
