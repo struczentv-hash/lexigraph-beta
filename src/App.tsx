@@ -4,11 +4,13 @@ import VocabularyWorkspace from "./VocabularyWorkspace";
 import GraphWorkspace from "./GraphWorkspace";
 import ImportWorkspace from "./ImportWorkspace";
 import { getApiErrorMessage } from "./api-errors";
+import AppearanceSettings from "./AppearanceSettings";
+import { contrastingTextColor, DEFAULT_APPEARANCE, type AppearancePreferences } from "./appearance";
 
 type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string };
 type Tokens = { accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number };
-type Page = "overview" | "users" | "account" | "prototype" | "workspace" | "graph" | "import";
+type Page = "overview" | "users" | "account" | "appearance" | "prototype" | "workspace" | "graph" | "import";
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
 // Relative /api requests are used only in Vite development, where vite.config.ts
 // proxies them to the local NestJS server. Production defaults to the Render API,
@@ -52,6 +54,7 @@ export default function App() {
   const [account, setAccount] = useState<Account | null>(null);
   const [tokens, setTokens] = useState<Tokens | null>(null);
   const [page, setPage] = useState<Page>("overview");
+  const [appearance, setAppearance] = useState<AppearancePreferences>(DEFAULT_APPEARANCE);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
@@ -80,6 +83,14 @@ export default function App() {
 
   useEffect(() => { void checkSetupStatus(); }, [checkSetupStatus]);
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = appearance.mode;
+    document.documentElement.style.setProperty("--user-accent", appearance.accentColor);
+    document.documentElement.style.setProperty("--user-accent-foreground", contrastingTextColor(appearance.accentColor));
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = appearance.mode === "light" ? "#f4f6fb" : "#0b1020";
+  }, [appearance]);
+
   const apiRequest = useCallback(async <T,>(path: string, init: RequestInit = {}, auth = tokens, retry = true): Promise<T> => {
     const headers = new Headers(init.headers);
     if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
@@ -90,7 +101,7 @@ export default function App() {
       try {
         next = await rotateRefreshToken(auth.refreshToken);
       } catch (error) {
-        setTokens(null); setAccount(null);
+        setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE);
         throw error;
       }
       setTokens(next);
@@ -147,9 +158,11 @@ export default function App() {
       const next = await response.json() as Tokens;
       setTokens(next);
       const me = await apiRequest<Account>("/auth/me", {}, next, false);
+      const savedAppearance = await apiRequest<AppearancePreferences>("/users/me/appearance", {}, next, false).catch(() => DEFAULT_APPEARANCE);
+      setAppearance(savedAppearance);
       setAccount(me); setPage(me.role === "ADMIN" ? "overview" : "workspace"); setPassword("");
     } catch (error) {
-      setTokens(null); setAccount(null);
+      setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE);
       setLoginError(getApiErrorMessage(error, "Unable to sign in."));
     } finally { setBusy(false); }
   }
@@ -162,8 +175,13 @@ export default function App() {
         body: JSON.stringify({ refreshToken: current.refreshToken }),
       });
     } finally {
-      setTokens(null); setAccount(null); setPage("overview"); setNotice(""); setBusy(false);
+      setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE); setPage("overview"); setNotice(""); setBusy(false);
     }
+  }
+
+  async function saveAppearance(next: AppearancePreferences) {
+    const saved = await apiRequest<AppearancePreferences>("/users/me/appearance", { method: "PATCH", body: JSON.stringify(next) });
+    setAppearance(saved);
   }
 
   if (!account || !tokens) {
@@ -222,17 +240,19 @@ export default function App() {
       </nav>
       <div className="sidebar-bottom">
         <div className="profile-chip"><span className="avatar">{account.username.slice(0,1).toUpperCase()}</span><span className="profile-text"><strong>{account.username}</strong><small>{account.role}</small></span></div>
+        <button className={page === "appearance" ? "nav-item active" : "nav-item"} onClick={() => { setPage("appearance"); setNotice(""); }}><span>◐</span> Appearance</button>
         <button className={page === "account" ? "nav-item active" : "nav-item"} onClick={() => { setPage("account"); setNotice(""); }}><span>⚙</span> Account settings</button>
         <button className="nav-item signout" onClick={signOut} disabled={busy}><span>↪</span> Sign out</button>
       </div>
     </aside>
     <section className="workspace-main">
-      <header className="workspace-topbar"><div><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span>{page === "overview" ? "Overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "prototype" ? "Import prototype" : page === "graph" ? "Graph workspace" : page === "import" ? "Import & AI review" : "Workspace"}</div><div className="topbar-user"><span className="status-dot" /> Signed in as <strong>{account.username}</strong></div></header>
+      <header className="workspace-topbar"><div><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span>{page === "overview" ? "Overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "prototype" ? "Import prototype" : page === "graph" ? "Graph workspace" : page === "import" ? "Import & AI review" : "Workspace"}</div><div className="topbar-user"><span className="status-dot" /> Signed in as <strong>{account.username}</strong></div></header>
       <div className="page-content">
         {notice && <p className="notice-banner" role="status">{notice}</p>}
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
         {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}
         {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} />}
+        {page === "appearance" && <AppearanceSettings settings={appearance} onPreview={setAppearance} onSave={saveAppearance} />}
         {page === "prototype" && <PrototypeWorkspace />}
         {page === "workspace" && <VocabularyWorkspace apiRequest={apiRequest} />}
         {page === "graph" && <GraphWorkspace apiRequest={apiRequest} />}

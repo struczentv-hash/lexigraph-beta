@@ -265,3 +265,11 @@ Do not mark UI-1.0 complete or begin Light Mode/Appearance persistence based onl
 
 - **12 December 2026:** PR #87 merged at `0a158f744772dcc5ba1f1da3419229c5de32c393`; exact-head Lexigraph CI and Netlify Deploy Preview passed. Added keyboard focus indication, Graph SVG accessibility semantics, Space-key handling, and a higher-contrast placeholder token. Prepared a repeatable responsive/visual QA matrix; rendered browser and Cloudflare production checks remain outstanding.
 - **12 December 2026:** PR #90 merged at `6cd068300044ab808f1ff159f0ff7b022ef35341`; exact-head Lexigraph CI and Netlify Deploy Preview passed, and Cloudflare reported the updated PR preview deployed. The production deployment of the merged main commit and manual UI QA remain outstanding.
+
+
+### UI-1.0 core implementation update — 12 December 2026
+- The Theme Engine implementation adds a typed Dark/Light appearance model, custom accent HEX validation, runtime CSS theme application, live preview, reset, and an Appearance page.
+- Appearance preferences are stored per account through authenticated `GET/PATCH /api/users/me/appearance` endpoints. The API derives ownership from the authenticated session. The additive nullable JSONB field defaults safely to the original Dark Navy palette.
+- The initial contrast indicator reports accent-to-canvas contrast against the 3:1 non-text UI indicator reference. It is not a complete WCAG audit: text-on-accent, focus, translucent compositing, all token pairs, and rendered component states still require measured verification.
+- Light mode defines semantic overrides for shared shell, Vocabulary, Graph, Import, authentication, account/admin, and Cluster roles. Graph relationship colors remain distinct.
+- Background upload/storage is not included. UI-1.0A–UI-1.0C remain gated until storage cost, limits, authorization, and deletion behavior are documented without authorizing paid spend.
