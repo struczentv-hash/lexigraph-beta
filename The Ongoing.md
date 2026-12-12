@@ -1,9 +1,9 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.5.10  
+**Vers:** 1.5.11  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `77ea46bc00dae2fe53687656b89dd8edc48c3713` (PR #85 merged; shared/authentication/navigation/account/admin/Cluster tokenization complete)  
+**Baseline:** `main` at `6cd068300044ab808f1ff159f0ff7b022ef35341` (PR #90 merged; Wrangler Worker name and Cloudflare preview configuration aligned)  
 **Current phase:** UI Rework — UI-1.0 Design System & Theme Foundation (semantic tokens now cover shared shell, forms/feedback, Graph, Vocabulary, Import, authentication, account/admin, and Cluster/global styling; theme engine and preferences remain)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
@@ -11,7 +11,7 @@ This is the concise source of truth for verified project status, approved constr
 ### Cloudflare Worker deployment and configuration alignment (12 December 2026)
 - Owner-provided Wrangler build log confirms `tsc -b && vite build`, static asset upload, Worker upload, trigger deployment, and overall Cloudflare build completed successfully. Deployed Worker: `lexigraph-beta`; URL: `https://lexigraph-beta.struczentv.workers.dev`; Version ID: `8a6e7090-3f7b-434e-a14b-261557e98df3`.
 - The log exposed a configuration warning: `wrangler.jsonc` named the Worker `lexigraph-beta-frontend`, while Cloudflare Workers Builds expected `lexigraph-beta` and overrode the configured name. PR aligns the Wrangler `name` with the existing production Worker. This removes the mismatch; it does not change the Worker identity or hosting architecture.
-- The subsequent PR #90 Cloudflare preview log (12 December 2026) confirms `tsc -b && vite build` succeeds but `npx wrangler preview` fails because `wrangler.jsonc` lacks the required top-level `previews` block. The config now adds the documented empty block (`"previews": {}`); this enables preview configuration without changing the production `assets`, compatibility, or Worker identity settings. Await a fresh Cloudflare preview build on the updated PR head before considering the issue resolved.
+- PR #90 merged at `6cd068300044ab808f1ff159f0ff7b022ef35341` from exact head `a16caa25d272b7c8560e2d61159be1b84f75e859`. Its Cloudflare bot reported the preview as `Deployed` for that exact head (`https://86cacbe6-lexigraph-beta.struczentv.workers.dev`); Netlify Deploy Preview and exact-head Lexigraph CI also succeeded. The fix adds the top-level `"previews": {}` block and aligns the Worker name. This confirms the PR preview, not a new production deployment of the merged main commit.
 
 ### UI-1.0 source audit and implementation (12 December 2026)
 - `src/styles.css`: 149 root-level semantic color tokens are present. PR #85 added 51 roles and migrated the remaining non-token HEX/RGB/RGBA declarations while preserving their values and the three legacy Import fallback behaviors. The post-merge source scan found no HEX/RGB/HSL literals outside token declarations in this stylesheet. A scan of `src/App.tsx`, `src/GraphWorkspace.tsx`, `src/VocabularyWorkspace.tsx`, `src/ImportWorkspace.tsx`, and `src/PrototypeWorkspace.tsx` found no direct HEX/RGB/HSL literals; Graph SVG elements use CSS classes rather than inline color literals. `index.html` still has a fixed `theme-color` meta value (`#0b1020`), which must be synchronized when runtime theme switching is implemented. Contrast, focus, keyboard, responsive, and rendered visual regression audits remain outstanding.
@@ -204,10 +204,11 @@ Automated CI passing does not establish production migration status or productio
 - The `--color-text-placeholder` token measured 3.63:1 against the input surface, below the WCAG AA 4.5:1 target for normal text. Adjusted it to `#8a97ad`, measured at 5.88:1 against `#111a2d`.
 - Preliminary contrast calculations for selected primary, secondary, muted, supporting, form-label, input, status, and Graph relationship tokens met 4.5:1 against the tested solid base surfaces. This is not a full contrast certification: translucent surfaces, all token pairings, disabled states, small Graph labels, and rendered UI still require review.
 - Responsive CSS breakpoints exist across auth/admin, Vocabulary, Graph, and Import workspaces (including 980/900/850/680/600/560px thresholds). Source inspection is not a substitute for rendered mobile/desktop testing.
-- Browser-based visual regression, keyboard traversal with assistive technology, Cloudflare production deployment, and end-to-end viewport testing remain unverified.
+- Browser-based visual regression, keyboard traversal with assistive technology, Cloudflare production deployment of the merged main commit, and end-to-end viewport testing remain unverified.
 
 - **1.5.7 — 12 Dec 2026:** Recorded the preliminary UI-1.0 contrast/accessibility audit and PR #87's focus-visible, Graph keyboard semantics, and placeholder-contrast fixes. Rendered responsive and assistive-technology verification remain open.
-- **1.5.10 — 12 Dec 2026:** Recorded the PR #90 Cloudflare preview failure (`wrangler preview` requires a top-level `previews` block) and added `"previews": {}` to `wrangler.jsonc`; fresh preview verification is pending.
+- **12 Dec 2026:** PR #90 merged at `6cd068300044ab808f1ff159f0ff7b022ef35341`; exact-head Lexigraph CI, Netlify Deploy Preview, and Cloudflare preview deployment succeeded. Main-production deployment and manual UI-1.0 QA remain open.
+- **1.5.11 — 12 Dec 2026:** Recorded PR #90 merge, exact-head Lexigraph CI and Netlify success, and Cloudflare preview deployment success after aligning the Worker name and adding the required `previews` block. Production deployment of the resulting merged main commit remains a separate verification item.
 
 
 ### UI-1.0 — PR #87 merged and responsive QA protocol prepared (12 December 2026)

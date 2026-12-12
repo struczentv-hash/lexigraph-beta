@@ -1,7 +1,7 @@
 # UI-1.0 Responsive & Visual QA Checklist
 
 **Status:** Prepared; manual browser verification not yet performed.  
-**Baseline:** PR #87 merge commit `0a158f744772dcc5ba1f1da3419229c5de32c393`.  
+**Baseline:** PR #90 merge commit `6cd068300044ab808f1ff159f0ff7b022ef35341`.  
 **Scope:** UI-1.0 Design System & Theme Foundation closeout gate.  
 **Rule:** A source-code breakpoint or successful build is not evidence that a rendered layout passes.
 
@@ -86,6 +86,8 @@ For each workspace and viewport:
 - [ ] Verify Graph relation colors remain distinguishable without relying on color alone (legend/pattern/line style).
 
 ## 6. Deployment verification
+
+PR #90's Cloudflare preview was reported `Deployed` for exact PR head `a16caa25d272b7c8560e2d61159be1b84f75e859` at `https://86cacbe6-lexigraph-beta.struczentv.workers.dev`. This is preview evidence only; the production Worker must still be checked against the merged main commit.
 
 - [ ] Confirm the Cloudflare Worker deployment for the current main commit.
 - [ ] Open the production URL and verify the deployed asset build/version corresponds to the expected main commit.
