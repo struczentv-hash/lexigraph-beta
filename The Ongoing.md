@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 12 December 2026  
-**Vers:** 1.3.8  
+**Vers:** 1.3.9  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `667dfaa59703b0ca81aff3364c283315bc8a29a2` (PR #68 merged)  
-**Current phase:** Phase 2.6.3 — Similarity calibration evaluation
+**Baseline:** `main` at `752fe910d016b4835fc12e76b327b801b89af74a` (PR #69 merged)  
+**Current phase:** Phase 2.6.3 — Similarity calibration evaluation (in implementation)
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -101,12 +101,12 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - **2.6.7 — ChangeHistory and graph synchronization:** user-facing history and consistent graph refresh.
 - **2.6.8 — Regression and integration closeout:** cross-engine tests and acceptance evidence.
 
-See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work from PR #1 through PR #68.
+See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work from PR #1 through PR #69.
 
 ## 4. Next implementation order
 1. PR #65 established the consolidated Development History; this closeout extends it through PR #68.
 2. Phases 2.6.1 (PR #67) and 2.6.2 (PR #68) are merged; their code and CI outcomes are recorded in the Development History and roadmap.
-3. Next: inspect the Similarity Engine, seven approved M1 criteria, shared 60-example calibration set, and existing contracts/tests before defining Phase 2.6.3 evaluation implementation.
+3. Phase 2.6.3 is in implementation: an offline evaluator reports reference coverage, score error, and repeat-run consistency; Confidence remains separate; no weights, thresholds, tuning, or provider calls are introduced.
 4. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
 5. Treat production Neon migration verification/application and manual production acceptance as separate owner-authorized operations.
 
@@ -121,7 +121,7 @@ Automated CI passing does not establish production migration status or productio
 - Do not claim tests/builds ran unless they actually ran.
 - Do not alter approved product semantics, production data, or paid-service settings without explicit approval.
 
-- **1.3.8 — 12 Dec 2026:** Recorded the merge of Phases 2.6.1 and 2.6.2 (PRs #67–#68), updated the main baseline to `667dfaa`, and advanced the next implementation increment to Phase 2.6.3.
+- **1.3.9 — 12 Dec 2026:** Recorded PR #69 as the current main baseline; documented the Phase 2.6.3 evaluation contract and offline, provider-free evaluation workflow.
 - **1.3.6 — 12 Dec 2026:** Added the consolidated Development History covering merged repository work from PR #1 through PR #64; updated the main baseline to PR #64 and marked Phase 2.6.0 complete.
 - **1.3.5 — 12 Dec 2026:** Recorded PR #63 and completion of Phase 2.5.3/2.5.4; corrected the baseline to merge commit 25f3feb; separated automated CI from production acceptance; and published the Phase 2.6.0 implementation-gap audit and roadmap.
 - **1.3.4 — 12 Dec 2026:** Recorded PR #60 merge, synchronized the main baseline, and updated the Directional Attribute migration status to merged but not confirmed applied on Neon.
@@ -130,6 +130,7 @@ Automated CI passing does not establish production migration status or productio
 - **1.3.1 — 11 Dec 2026:** Recorded PR #57 merge and Phase 2.5.2 graph workspace completion; documented approved CEFR band assignment and Standard/Custom graph-filter behavior.
 
 ## 6. Changed history
+- **2.6.3 implementation — 12 Dec 2026:** Added deterministic calibration evaluation metrics, repeat-run consistency reporting, and offline CLI; implementation is under review.
 - **2.6.2 implementation — 12 Dec 2026:** Added deterministic Wordform verification, precedence/evidence/uncertainty checks, activation-time re-verification, and analysis schema v1.1 (PR #68).
 - **2.6.1 implementation — 12 Dec 2026:** Added graph-level Same Word Connection navigation, Directional Attribute authoring, clearing, and endpoint reversal with direction inversion (PR #67); merged after CI passed.
 - **1.3.8 — 12 Dec 2026:** Recorded merged PRs #67–#68 and advanced the next phase to Similarity calibration evaluation.
