@@ -126,7 +126,6 @@ Create the shared visual foundation on which later UI phases can be implemented 
 - Never use frontend filtering as a substitute for backend authorization.
 - Do not remove or rename stored domain fields to simplify presentation.
 - Do not alter canonical SenseNode IDs, Bond uniqueness, Cluster hierarchy, or AIProposal activation rules.
-- Preserve the user's approved 24.79 L/mol chemistry preference only in relevant learning content; it has no bearing on UI implementation.
 - Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed.
 - Do not introduce paid hosting, paid APIs, or incidental AI usage.
 - Do not deploy production or apply a production migration without explicit owner authorization.
