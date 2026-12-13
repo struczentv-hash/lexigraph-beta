@@ -314,3 +314,14 @@ This preliminary audit predates PR #92. Its source-level findings remain useful 
 - Preserve the responsive split view: library and profile side by side on wider screens, stacked on smaller screens. Use a single-column library list on narrow mobile widths.
 - No API, database, migration, or dependency changes.
 - Completion requires exact-head CI and source review of the library row and responsive split-view behavior.
+
+
+## UI-1.3 Unified Import — implementation in PR
+- Replace the separate Vocabulary workspace and Import & AI Review navigation entries with one **Add vocabulary** entry.
+- Present **Manual entry** and **AI batch import** as two sibling tabs within the Add Vocabulary area. Make the active mode clear and ensure keyboard focus is visible.
+- Manual entry retains the existing WordProfile, SenseNode, and SenseExample CRUD APIs and behavior.
+- AI Batch Import retains the existing batch payload, local validation, idempotency key reuse on retry, AIJobs queue/status visibility, AIProposal detail/review, retry/backoff visibility, and backend-authoritative validation/activation.
+- Keep the processing pipelines separate. This is a navigation/presentation consolidation, not a shared submission pipeline.
+- Do not add a manual approval gate, trigger any additional AI/provider call, alter worker/provider configuration, or change persistence semantics.
+- No API, database/schema, migration, or dependency changes.
+- Completion requires exact-head CI and source review confirming both workflows still call their original APIs and preserve their lifecycle behavior.

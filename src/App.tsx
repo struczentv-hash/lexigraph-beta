@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import VocabularyWorkspace from "./VocabularyWorkspace";
 import GraphWorkspace from "./GraphWorkspace";
-import ImportWorkspace from "./ImportWorkspace";
 import HistoryWorkspace from "./HistoryWorkspace";
+import AddVocabularyWorkspace from "./AddVocabularyWorkspace";
 import { getApiErrorMessage } from "./api-errors";
 import AppearanceSettings from "./AppearanceSettings";
 import { contrastingTextColor, DEFAULT_APPEARANCE, type AppearancePreferences } from "./appearance";
@@ -10,7 +9,7 @@ import { contrastingTextColor, DEFAULT_APPEARANCE, type AppearancePreferences } 
 type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string };
 type Tokens = { accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number };
-type Page = "overview" | "users" | "account" | "appearance" | "workspace" | "graph" | "import" | "history";
+type Page = "overview" | "users" | "account" | "appearance" | "add" | "graph" | "history";
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
 // Relative /api requests are used only in Vite development, where vite.config.ts
 // proxies them to the local NestJS server. Production defaults to the Render API,
@@ -166,7 +165,7 @@ export default function App() {
         appearanceLoadWarning = "We couldn't load your saved appearance preferences. Your saved settings have not been changed. Please refresh and try signing in again.";
       }
       setAppearance(savedAppearance);
-      setAccount(me); setPage(me.role === "ADMIN" ? "overview" : "workspace"); setPassword("");
+      setAccount(me); setPage(me.role === "ADMIN" ? "overview" : "add"); setPassword("");
       setNotice(appearanceLoadWarning);
     } catch (error) {
       setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE);
@@ -240,9 +239,8 @@ export default function App() {
           <button className={page === "overview" ? "nav-item active" : "nav-item"} onClick={() => { setPage("overview"); setNotice(""); }}><span>◫</span> Overview</button>
           <button className={page === "users" ? "nav-item active" : "nav-item"} onClick={() => { setPage("users"); setNotice(""); }}><span>♙</span> User management</button>
         </> : null}
-        <button className={page === "workspace" ? "nav-item active" : "nav-item"} onClick={() => { setPage("workspace"); setNotice(""); }}><span>⌘</span> Vocabulary workspace</button>
+        <button className={page === "add" ? "nav-item active" : "nav-item"} onClick={() => { setPage("add"); setNotice(""); }}><span>＋</span> Add vocabulary</button>
         <button className={page === "graph" ? "nav-item active" : "nav-item"} onClick={() => { setPage("graph"); setNotice(""); }}><span>⌘</span> Graph workspace</button>
-        <button className={page === "import" ? "nav-item active" : "nav-item"} onClick={() => { setPage("import"); setNotice(""); }}><span>⇧</span> Import & AI review</button>
         <button className={page === "history" ? "nav-item active" : "nav-item"} onClick={() => { setPage("history"); setNotice(""); }}><span>◷</span> Change history</button>
       </nav>
       <div className="sidebar-bottom">
@@ -253,16 +251,15 @@ export default function App() {
       </div>
     </aside>
     <section className="workspace-main">
-      <header className="workspace-topbar"><div><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span>{page === "overview" ? "Overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "graph" ? "Graph workspace" : page === "import" ? "Import & AI review" : page === "history" ? "Change history" : "Workspace"}</div><div className="topbar-user"><span className="status-dot" /> Signed in as <strong>{account.username}</strong></div></header>
+      <header className="workspace-topbar"><div><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span>{page === "overview" ? "Overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "graph" ? "Graph workspace" : page === "add" ? "Add vocabulary" : page === "history" ? "Change history" : "Workspace"}</div><div className="topbar-user"><span className="status-dot" /> Signed in as <strong>{account.username}</strong></div></header>
       <div className="page-content">
         {notice && <p className="notice-banner" role="status">{notice}</p>}
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
         {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}
         {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} />}
         {page === "appearance" && <AppearanceSettings settings={appearance} onPreview={setAppearance} onSave={saveAppearance} />}
-        {page === "workspace" && <VocabularyWorkspace apiRequest={apiRequest} />}
+        {page === "add" && <AddVocabularyWorkspace apiRequest={apiRequest} />}
         {page === "graph" && <GraphWorkspace apiRequest={apiRequest} />}
-        {page === "import" && <ImportWorkspace apiRequest={apiRequest} />}
         {page === "history" && <HistoryWorkspace apiRequest={apiRequest} isAdmin={account.role === "ADMIN"} />}
       </div>
     </section>

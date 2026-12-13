@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 13 December 2026  
-**Vers:** 1.5.22  
+**Vers:** 1.5.23  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at PR #100 merge commit `e640da91149988cb19dd27a853d3195c11b20955`.  
-**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 Navigation Cleanup are merged. Main-push CI for PR #100 merge is still running (run #49048386123). UI-1.2 Vocabulary Redesign is in progress in a focused PR. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
+**Baseline:** `main` at PR #101 merge commit `7485b48da7c1e2f7ddd88baab52eb97fb8c75f5f`.  
+**Current phase:** Phase 2.6.7/2.6.8, UI-1.1 Navigation Cleanup, and UI-1.2 Vocabulary Redesign are merged. UI-1.3 Unified Import is in progress in a focused PR. Main-push CI for PR #101 merge is running (run #49048946725). UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -290,3 +290,15 @@ Automated CI passing does not establish production migration status, rendered UI
 - The selected Word Profile remains in the adjacent detail pane with existing fields and CRUD operations preserved.
 - Mobile list layout switches to one column at narrow widths; the existing split view stacks responsively below 900px.
 - No API, database/schema, migration, AI provider, or production data changes.
+
+
+### UI-1.2 Vocabulary Redesign — PR #101 merged (13 December 2026)
+- PR #101 merged to `main` at `7485b48da7c1e2f7ddd88baab52eb97fb8c75f5f`; exact-head CI run #49048560362 passed.
+- Vocabulary library rows now show only the English headword and meaning count. The complete Word Profile detail pane and existing CRUD/API behavior remain available.
+- Narrow mobile library rows use a single column. No API, database/schema, migration, AI provider, or dependency changes.
+- Main-push CI for the merge commit is run #49048946725 and was still in progress when UI-1.3 work began.
+
+### UI-1.3 Unified Import — implementation in progress
+- One Add Vocabulary navigation entry groups Manual Entry and AI Batch Import as sibling modes.
+- Manual Entry continues to use the existing WordProfile/SenseNode/SenseExample APIs; AI Batch Import continues to use the existing AIJobs/AIProposals pipeline.
+- The two workflows remain separate in validation, persistence, processing, and backend lifecycle. No extra AI/provider call, approval gate, schema, migration, or dependency is introduced.
