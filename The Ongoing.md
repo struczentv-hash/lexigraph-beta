@@ -1,12 +1,21 @@
 # The Ongoing
 
 **Updated at:** 13 December 2026  
-**Vers:** 1.5.19  
+**Vers:** 1.5.20  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `41718d8f534fd2d00621f010c56768d787edc3e9` (PR #97 merged; subsequent production Appearance migration and manual persistence checks confirmed by owner)  
-**Current phase:** UI Rework — Theme Engine and per-account Appearance persistence verified in production for Dark/Light, Save, Reload, and Logout → Login. UI-1.0 remains open for broader responsive, accessibility, contrast, visual QA, account-isolation, and Cloudflare production evidence; background upload remains separately gated.
+**Baseline:** `main` at PR #98 merge commit `f2b61ef0ecd5a6a8a875c8c8eb5e3eb919460122`; Phase 2.6.7/2.6.8 implementation is under review in PR #99.  
+**Current phase:** Phase 2.6.7 ChangeHistory and 2.6.8 regression/integration closeout are implemented in PR #99; exact-head CI is pending. UI-1.0 Theme Engine and Appearance persistence remain production-verified, with responsive/accessibility/contrast/visual/deployment QA still open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
+
+### Phase 2.6.7 + 2.6.8 — PR #99 implementation (13 December 2026)
+- PR #99 adds authenticated `GET /api/change-history` with cursor pagination. USER requests are restricted to their own owner ID; ADMIN can inspect all recorded account activity or filter by a specific user.
+- Manual create/update/delete mutations now write ChangeHistory in the same Prisma transaction for WordProfiles, SenseNodes, SenseExamples, MeaningBonds, WordformBonds, Clusters, and Cluster memberships. Deletion snapshots are retained without changing existing cascade behavior or adding a migration.
+- AIProposal activation continues to attach its proposal ID to AI-created graph history. The new History workspace displays action, entity, timestamp, rationale, owner for ADMIN, and before/after snapshots.
+- GraphWorkspace refreshes when the browser tab regains focus or becomes visible.
+- The PostgreSQL-backed HTTP E2E now covers history ownership, ADMIN visibility, created/updated/deleted events, deletion snapshot retention, and cursor pagination. Existing engine/atomicity tests and database/API E2E checks remain in the CI pipeline.
+- **Status:** implementation is in PR #99; do not mark either phase complete until CI passes on the latest exact PR head. No schema/migration, production database, production deployment, Gemini/provider, or paid-service change is included.
+
 
 ### Historical UI-1.0 QA record — Appearance sign-in persistence issue (12 December 2026; resolved 13 December 2026)
 - Historical finding: Appearance appeared correct after Save but returned to the default after sign-out/sign-in. This issue was resolved after the production migration was applied on 13 December 2026; the owner then confirmed that Appearance persisted after Logout → Login.
