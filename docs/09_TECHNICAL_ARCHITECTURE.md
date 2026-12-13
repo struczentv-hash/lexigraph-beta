@@ -1,7 +1,7 @@
 # 09 — Technical Architecture
 
 **Status:** APPROVED  
-**Last updated:** 11 December 2026
+**Last updated:** 13 December 2026
 
 This document records the approved technical direction. It is authoritative for implementation unless the user explicitly approves a revision.
 
@@ -211,3 +211,26 @@ The frontend first calls `GET /api/auth/setup-status`. If no ADMIN exists, it pr
 ADMIN account management UI supports creating USER accounts, listing and inspecting accounts, and resetting USER passwords. Both roles can change their own password; session revocation is handled by the API. The persistent vocabulary workspace supports WordProfile/SenseNode and SenseExample workflows; the graph workspace supports MeaningBond, WordformBond, Cluster management, and CEFR filtering (PRs #56–#58). The import/review workflow remains outstanding; do not describe the old local-only import prototype as a completed persistent workflow.
 
 Access and Refresh Tokens are held in React memory only, not localStorage or sessionStorage. A page reload requires sign-in again. Refresh-token rotation is used after an API 401 response. For local development Vite proxies `/api` to `http://localhost:3000` by default. For separate frontend/backend origins, set `VITE_API_BASE_URL` to the Render API origin (without `/api`) in the Cloudflare Workers build environment, then redeploy. Set `CORS_ALLOWED_ORIGINS` on Render to a comma-separated allowlist of exact trusted frontend origins, including `https://lexigraph-beta.struczentv.workers.dev`; wildcard origins are not allowed. The NestJS bootstrap disables cross-origin browser access when this allowlist is empty. Production hosting is Cloudflare Workers Static Assets; backend hosting is Render.
+
+
+## 13. Media storage and access architecture
+
+The product-level media visibility decisions and implementation boundaries are specified in [17 — Media System Technical Specification](17_MEDIA_SYSTEM_TECHNICAL_SPEC.md).
+
+Approved product policies:
+- System-provided default avatars and default backgrounds are public-read, non-sensitive assets. Users may select them but cannot modify or delete the system originals through ordinary account features.
+- User-uploaded avatars are **authenticated-shared**: any active authenticated Lexigraph account (ADMIN or USER) may view them inside Lexigraph. They are not public Internet assets and must not be served from an unauthenticated public URL. Only the owner may replace or remove their avatar.
+- User-uploaded backgrounds are **owner-private**: only the owning account may read, select, replace, or delete them. ADMIN does not receive an implicit bypass for this private media.
+- Store image binaries outside Neon/PostgreSQL. Persist asset metadata and stable references only; never Base64 image blobs in the database.
+
+Architecture direction:
+- Separate public system-media storage from private user-upload storage. The user-upload storage remains private at the object-storage layer even for shared avatars; authenticated sharing is enforced by the NestJS API.
+- Cloudflare R2 is the preferred candidate, not a provisioned or finally approved provider. Verify current pricing/free limits and billing protections before creating buckets or enabling storage. No paid upgrade or overage is authorized.
+- Render/NestJS is the proposed authorization boundary for user-uploaded media. An API-proxy delivery path is the initial recommendation; presigned URLs remain a later optimization requiring a separate security review.
+- No schema, migration, bucket, API endpoint, or production resource is created by this documentation decision.
+
+Open implementation gates:
+- Confirm the object-storage provider and billing controls before provisioning.
+- Determine a safe technical upload ceiling and bounded-memory streaming/image-decoding limits. The owner rejects an arbitrary small user-facing size cap, but unbounded request bodies are not an acceptable implementation.
+- Inspect the current Prisma schema before finalizing MediaAsset, avatar reference, or BackgroundPreference persistence.
+- Define system-library curation/update ownership, cache policy, orphan cleanup, account-deletion cleanup, and authenticated media-read tests.
