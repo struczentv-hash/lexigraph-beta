@@ -301,9 +301,9 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 .vocab-search{margin-bottom:14px}
 .vocab-list{display:grid;gap:5px}
 .vocab-list-item{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid transparent;border-radius:9px;padding:12px;color:var(--color-text-secondary);background:transparent;text-align:left;cursor:pointer}
-.vocab-list-item>span:first-child{display:grid;gap:5px;min-width:0}
-.vocab-list-item strong{overflow:hidden;color:var(--vocab-color-headword);font-size:12px;text-overflow:ellipsis}
-.vocab-list-item small{color:var(--vocab-color-count);font-size:9px;letter-spacing:.05em}
+.vocab-list-item>span:first-child{display:grid;gap:3px;min-width:0}
+.vocab-list-item strong{overflow:hidden;color:var(--vocab-color-headword);font-size:13px;font-weight:650;text-overflow:ellipsis}
+.vocab-list-item small{color:var(--vocab-color-count);font-size:10px;letter-spacing:0}
 .vocab-list-item:hover,.vocab-list-item.selected{border-color:var(--vocab-color-selection-border);background:var(--vocab-color-selection-surface)}
 .vocab-list-item.selected strong{color:var(--vocab-color-selected-headword)}
 .vocab-chevron{color:var(--vocab-color-chevron);font-size:20px}
@@ -517,3 +517,6 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
   .history-entry-heading { flex-direction: column; gap: 5px; }
   .history-entry-heading time { font-size: .76rem; }
 }
+
+
+@media(max-width:560px){.vocab-list{grid-template-columns:minmax(0,1fr)}}
