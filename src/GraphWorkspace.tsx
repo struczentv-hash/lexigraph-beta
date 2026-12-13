@@ -96,6 +96,18 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
 
   useEffect(() => { void refresh(); }, [refresh]);
 
+  useEffect(() => {
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [refresh]);
+
   const allNodeList = useMemo(() => {
     const senses = profiles.flatMap(profile => profile.senses.map(sense => ({ sense, profile })));
     const columns = Math.max(1, Math.min(4, Math.ceil(Math.sqrt(senses.length * 1.45))));
