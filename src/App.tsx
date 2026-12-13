@@ -243,7 +243,8 @@ export default function App() {
         </> : null}
         <button className={page === "workspace" ? "nav-item active" : "nav-item"} onClick={() => { setPage("workspace"); setNotice(""); }}><span>⌘</span> Vocabulary workspace</button>
         <button className={page === "graph" ? "nav-item active" : "nav-item"} onClick={() => { setPage("graph"); setNotice(""); }}><span>⌘</span> Graph workspace</button>
-        <button className={page === "import" ? "nav-item active" : "nav-item"} onClick={() => { setPage("import"); setNotice(""); }}><span>⇧</span> Import & AI review</button>\n        <button className={page === "history" ? "nav-item active" : "nav-item"} onClick={() => { setPage("history"); setNotice(""); }}><span>◷</span> Change history</button>
+        <button className={page === "import" ? "nav-item active" : "nav-item"} onClick={() => { setPage("import"); setNotice(""); }}><span>⇧</span> Import & AI review</button>
+        <button className={page === "history" ? "nav-item active" : "nav-item"} onClick={() => { setPage("history"); setNotice(""); }}><span>◷</span> Change history</button>
         <button className={page === "prototype" ? "nav-item active" : "nav-item"} onClick={() => setPage("prototype")}><span>✧</span> Import prototype</button>
       </nav>
       <div className="sidebar-bottom">
@@ -264,7 +265,8 @@ export default function App() {
         {page === "prototype" && <PrototypeWorkspace />}
         {page === "workspace" && <VocabularyWorkspace apiRequest={apiRequest} />}
         {page === "graph" && <GraphWorkspace apiRequest={apiRequest} />}
-        {page === "import" && <ImportWorkspace apiRequest={apiRequest} />}\n        {page === "history" && <HistoryWorkspace apiRequest={apiRequest} isAdmin={account.role === "ADMIN"} />}
+        {page === "import" && <ImportWorkspace apiRequest={apiRequest} />}
+        {page === "history" && <HistoryWorkspace apiRequest={apiRequest} isAdmin={account.role === "ADMIN"} />}
       </div>
     </section>
   </main>;
