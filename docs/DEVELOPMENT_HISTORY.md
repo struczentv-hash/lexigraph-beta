@@ -463,3 +463,6 @@ These confirmations should not be expanded into claims that all production accep
 
 
 - **13 December 2026:** PR #99 merged at `c9cd07559643cc0426aa2c370b35aeca335eb1d6`; main-push Lexigraph CI run #49044883809 passed. Phase 2.6.7 ChangeHistory and Phase 2.6.8 regression/integration closeout are complete. Started UI-1.1 Navigation Cleanup in a focused PR: removed the retired Import Prototype entry/component while preserving Import & AI Review. No API/schema/migration/provider/production-data changes.
+
+
+- **13 December 2026:** PR #100 merged at `e640da91149988cb19dd27a853d3195c11b20955`, removing the retired Import Prototype workspace while preserving Import & AI Review. Main-push CI run #49048386123 was still in progress when UI-1.2 work began. Started UI-1.2 in a focused PR: compact Vocabulary library rows show only headword and meaning count, with existing complete Word Profile details and CRUD retained. No API/schema/migration/provider/production-data changes.
