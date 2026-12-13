@@ -191,14 +191,33 @@ export default function App() {
   }
 
   if (!account || !tokens) {
-    if (setupStatus === null) return <main className="auth-screen"><section className="login-card">
+    if (setupStatus === null) return <main className="auth-screen auth-layout"><aside className="auth-story" aria-label="About Lexigraph">
+        <div className="auth-story-brand"><span className="brand-mark">L</span><span>LEXIGRAPH</span></div>
+        <div className="auth-story-content">
+          <p className="eyebrow">YOUR PERSONAL KNOWLEDGE SPACE</p>
+          <h2>Build connections between the words you know.</h2>
+          <p>Organize vocabulary, explore meanings, and see how ideas relate — in one private workspace.</p>
+          <div className="auth-story-points"><span><i>01</i> A structured vocabulary library</span><span><i>02</i> Meaning and wordform relationships</span><span><i>03</i> A knowledge graph that grows with you</span></div>
+        </div>
+        <span className="auth-story-foot">PRIVATE BETA · PERSONAL KNOWLEDGE GRAPH</span>
+      </aside><section className="login-card auth-card">
       <a className="brand login-brand" href="/"><span className="brand-mark">L</span><span>Lexigraph</span></a>
       <p className="eyebrow">SYSTEM INITIALIZATION</p><h1>Checking setup…</h1>
       {setupCheckError ? <><p className="form-error" role="alert">{setupCheckError}</p><button className="primary-button login-submit" onClick={() => void checkSetupStatus()}>Retry setup check</button></> : <p className="login-copy">Checking whether the first administrator account has been created.</p>}
     </section><span className="auth-version">LEXIGRAPH · PRIVATE BETA</span></main>;
 
-    if (!setupStatus) return <main className="auth-screen">
-      <section className="login-card">
+    if (!setupStatus) return <main className="auth-screen auth-layout">
+      <aside className="auth-story" aria-label="About Lexigraph">
+        <div className="auth-story-brand"><span className="brand-mark">L</span><span>LEXIGRAPH</span></div>
+        <div className="auth-story-content">
+          <p className="eyebrow">YOUR PERSONAL KNOWLEDGE SPACE</p>
+          <h2>Build connections between the words you know.</h2>
+          <p>Organize vocabulary, explore meanings, and see how ideas relate — in one private workspace.</p>
+          <div className="auth-story-points"><span><i>01</i> A structured vocabulary library</span><span><i>02</i> Meaning and wordform relationships</span><span><i>03</i> A knowledge graph that grows with you</span></div>
+        </div>
+        <span className="auth-story-foot">PRIVATE BETA · PERSONAL KNOWLEDGE GRAPH</span>
+      </aside>
+      <section className="login-card auth-card">
         <a className="brand login-brand" href="/"><span className="brand-mark">L</span><span>Lexigraph</span></a>
         <p className="eyebrow">FIRST-TIME SETUP</p><h1>Create your ADMIN.</h1>
         <p className="login-copy">This system has no administrator yet. Create the one and only ADMIN account to initialize Lexigraph.</p>
@@ -213,8 +232,18 @@ export default function App() {
       </section><span className="auth-version">LEXIGRAPH · PRIVATE BETA</span>
     </main>;
 
-    return <main className="auth-screen">
-      <section className="login-card">
+    return <main className="auth-screen auth-layout">
+      <aside className="auth-story" aria-label="About Lexigraph">
+        <div className="auth-story-brand"><span className="brand-mark">L</span><span>LEXIGRAPH</span></div>
+        <div className="auth-story-content">
+          <p className="eyebrow">YOUR PERSONAL KNOWLEDGE SPACE</p>
+          <h2>Build connections between the words you know.</h2>
+          <p>Organize vocabulary, explore meanings, and see how ideas relate — in one private workspace.</p>
+          <div className="auth-story-points"><span><i>01</i> A structured vocabulary library</span><span><i>02</i> Meaning and wordform relationships</span><span><i>03</i> A knowledge graph that grows with you</span></div>
+        </div>
+        <span className="auth-story-foot">PRIVATE BETA · PERSONAL KNOWLEDGE GRAPH</span>
+      </aside>
+      <section className="login-card auth-card">
         <a className="brand login-brand" href="/"><span className="brand-mark">L</span><span>Lexigraph</span></a>
         <p className="eyebrow">PERSONAL KNOWLEDGE GRAPH</p><h1>Welcome back.</h1>
         <p className="login-copy">Sign in to access your Lexigraph account.</p>
@@ -271,13 +300,21 @@ function AdminOverview({ onUsers, loadAccounts }: { onUsers: () => void; loadAcc
   const [error, setError] = useState("");
   useEffect(() => { let active = true; loadAccounts().then(data => { if (active) setCount(data.items.length); }).catch(e => { if (active) setError(e.message); }); return () => { active = false; }; }, [loadAccounts]);
   return <>
-    <div className="page-heading"><div><p className="eyebrow">ADMIN CONSOLE</p><h1>Overview</h1><p>Manage Lexigraph accounts and access.</p></div><span className="role-tag">ADMINISTRATOR</span></div>
-    <div className="stat-grid">
-      <article className="stat-card"><span className="stat-label">ACCOUNTS IN FIRST PAGE</span><strong>{count ?? "—"}</strong><small>Up to 50 accounts shown</small></article>
-      <article className="stat-card"><span className="stat-label">ADMIN ACCOUNTS</span><strong>1</strong><small>Single-ADMIN invariant enforced</small></article>
-      <article className="stat-card"><span className="stat-label">ACCOUNT CREATION</span><strong>USER</strong><small>Only regular accounts can be created</small></article>
+    <div className="page-heading admin-page-heading"><div><p className="eyebrow">ADMIN CONSOLE / CONTROL CENTER</p><h1>Overview</h1><p>A clear view of account access and administration.</p></div><span className="role-tag">SINGLE ADMIN</span></div>
+    <section className="admin-welcome content-card">
+      <div><p className="eyebrow">WELCOME BACK</p><h2>Keep your Lexigraph space organized.</h2><p>Manage regular accounts and help each user maintain their own vocabulary workspace.</p></div>
+      <button className="primary-button" onClick={onUsers}>Manage accounts <span>→</span></button>
+    </section>
+    <div className="admin-stat-grid">
+      <article className="admin-stat-card"><span className="admin-stat-icon">◉</span><div><span className="stat-label">ACCOUNTS IN CURRENT PAGE</span><strong>{count ?? "—"}</strong><small>{count === null ? "Loading account directory…" : "Up to 50 accounts loaded"}</small></div></article>
+      <article className="admin-stat-card"><span className="admin-stat-icon">◆</span><div><span className="stat-label">ADMINISTRATORS</span><strong>1</strong><small>Single-ADMIN rule is enforced</small></div></article>
+      <article className="admin-stat-card"><span className="admin-stat-icon">＋</span><div><span className="stat-label">NEW ACCOUNTS</span><strong>USER</strong><small>Admin can create regular accounts</small></div></article>
     </div>
-    <section className="content-card quick-card"><div><p className="eyebrow">ACCOUNT OPERATIONS</p><h2>User management</h2><p>Create accounts, review details, and reset USER passwords.</p>{error && <p className="form-error">{error}</p>}</div><button className="primary-button" onClick={onUsers}>Open user management <span>→</span></button></section>
+    {error && <p className="form-error" role="alert">{error}</p>}
+    <div className="admin-lower-grid">
+      <section className="content-card admin-action-card"><p className="eyebrow">ACCOUNT DIRECTORY</p><h2>User management</h2><p>Browse accounts, inspect account details, create USER accounts, and reset USER passwords.</p><button className="quiet-button" onClick={onUsers}>Open user management <span>→</span></button></section>
+      <section className="content-card admin-policy-card"><p className="eyebrow">ACCESS POLICY</p><h2>One administrator. Separate user spaces.</h2><ul><li>Only the initial setup creates the ADMIN account.</li><li>New accounts are always assigned the USER role.</li><li>Each account's vocabulary data remains user-owned.</li></ul></section>
+    </div>
   </>;
 }
 
@@ -295,7 +332,10 @@ function UserManagement({ apiRequest, loadAccounts, setNotice }: {
   const [creating, setCreating] = useState(false);
   const [resetId, setResetId] = useState("");
   const [resetPassword, setResetPassword] = useState("");
+  const [resetting, setResetting] = useState(false);
   const [detail, setDetail] = useState<Account | null>(null);
+  const [search, setSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState<"ALL" | Role>("ALL");
 
   const refresh = useCallback(async () => {
     setLoading(true); setError("");
@@ -319,34 +359,48 @@ function UserManagement({ apiRequest, loadAccounts, setNotice }: {
     catch (e) { setError(e instanceof Error ? e.message : "Unable to load more accounts."); }
   }
   async function showDetails(id: string) {
+    setError("");
     try { setDetail(await apiRequest<Account>(`/users/${id}`)); }
     catch (e) { setError(e instanceof Error ? e.message : "Unable to load account."); }
   }
   async function resetUser(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+    event.preventDefault(); setResetting(true); setError("");
     try {
       await apiRequest<{success: true}>(`/users/${resetId}/password`, { method: "PATCH", body: JSON.stringify({ newPassword: resetPassword }) });
       setResetId(""); setResetPassword(""); setNotice("Password reset. All active sessions for that USER have been revoked.");
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to reset password."); }
+    finally { setResetting(false); }
   }
+  const visibleUsers = users.filter(user => (roleFilter === "ALL" || user.role === roleFilter) && user.username.toLowerCase().includes(search.trim().toLowerCase()));
 
   return <>
-    <div className="page-heading"><div><p className="eyebrow">ADMIN CONSOLE</p><h1>User management</h1><p>Create and manage regular USER accounts. ADMIN privileges cannot be assigned here.</p></div><span className="role-tag">ADMIN ONLY</span></div>
-    <div className="management-grid">
-      <section className="content-card create-card"><p className="eyebrow">NEW ACCOUNT</p><h2>Create a USER</h2><form className="stack-form" onSubmit={createUser}>
-        <label className="field"><span>Username</span><input value={username} onChange={e => setUsername(e.target.value)} required maxLength={128} placeholder="Choose a username" /></label>
-        <label className="field"><span>Initial password</span><input type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} maxLength={128} placeholder="8–128 characters" /></label>
-        <p className="helper-text">Usernames are case-sensitive. Passwords may contain spaces.</p>
-        <button className="primary-button" type="submit" disabled={creating}>{creating ? "Creating…" : "Create USER account"} <span>→</span></button>
-      </form></section>
-      <section className="content-card account-list-card"><div className="card-title-row"><div><p className="eyebrow">DIRECTORY</p><h2>Accounts</h2></div><button className="quiet-button" onClick={() => void refresh()}>Refresh</button></div>
-        {error && <p className="form-error" role="alert">{error}</p>}
-        {loading ? <p className="helper-text">Loading accounts…</p> : users.length === 0 ? <p className="helper-text">No accounts found.</p> : <div className="table-wrap"><table className="account-table"><thead><tr><th>Username</th><th>Role</th><th>Created</th><th>Actions</th></tr></thead><tbody>{users.map(user => <tr key={user.id}><td><strong>{user.username}</strong></td><td><span className={user.role === "ADMIN" ? "role-pill admin-pill" : "role-pill"}>{user.role}</span></td><td>{new Date(user.createdAt).toLocaleDateString()}</td><td><div className="table-actions"><button onClick={() => void showDetails(user.id)}>Details</button>{user.role === "USER" && <button onClick={() => { setResetId(user.id); setResetPassword(""); }}>Reset password</button>}</div></td></tr>)}</tbody></table></div>}
-        {nextCursor && <button className="quiet-button load-more" onClick={() => void loadMore()}>Load more accounts</button>}
+    <div className="page-heading admin-page-heading"><div><p className="eyebrow">ADMIN CONSOLE / DIRECTORY</p><h1>User management</h1><p>Create and manage regular accounts. ADMIN privileges cannot be assigned here.</p></div><span className="role-tag">ADMIN ONLY</span></div>
+    {error && <p className="form-error admin-error" role="alert">{error}</p>}
+    <div className="user-management-layout">
+      <section className="content-card create-card user-create-card">
+        <div className="section-icon">＋</div><p className="eyebrow">CREATE ACCOUNT</p><h2>Add a USER</h2><p className="section-description">Create a separate Lexigraph account for another person.</p>
+        <form className="stack-form" onSubmit={createUser}>
+          <label className="field"><span>Username</span><input value={username} onChange={e => setUsername(e.target.value)} required maxLength={128} placeholder="Choose a username" autoComplete="off" /></label>
+          <label className="field"><span>Initial password</span><input type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} maxLength={128} placeholder="8–128 characters" autoComplete="new-password" /></label>
+          <div className="account-rule-note"><strong>USER role only</strong><span>Usernames are case-sensitive. Passwords may contain spaces.</span></div>
+          <button className="primary-button" type="submit" disabled={creating}>{creating ? "Creating account…" : "Create USER account"} <span>→</span></button>
+        </form>
+      </section>
+      <section className="content-card account-list-card user-directory-card">
+        <div className="directory-heading"><div><p className="eyebrow">ACCOUNT DIRECTORY</p><h2>Accounts <span className="directory-count">{users.length}</span></h2><p>Review roles and account details.</p></div><button className="quiet-button" onClick={() => void refresh()} disabled={loading}>↻ Refresh</button></div>
+        <div className="directory-tools">
+          <label className="field directory-search"><span>Search username</span><input type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Find an account…" /></label>
+          <label className="field directory-role"><span>Role</span><select value={roleFilter} onChange={e => setRoleFilter(e.target.value as "ALL" | Role)}><option value="ALL">All roles</option><option value="ADMIN">ADMIN</option><option value="USER">USER</option></select></label>
+        </div>
+        {loading ? <div className="directory-empty"><span className="loading-indicator" />Loading accounts…</div>
+          : users.length === 0 ? <div className="directory-empty"><strong>No accounts loaded</strong><span>Refresh the directory to try again.</span></div>
+          : visibleUsers.length === 0 ? <div className="directory-empty"><strong>No matching accounts</strong><span>Try a different username or role filter.</span></div>
+          : <div className="table-wrap"><table className="account-table"><thead><tr><th>ACCOUNT</th><th>ROLE</th><th>CREATED</th><th>ACTIONS</th></tr></thead><tbody>{visibleUsers.map(user => <tr key={user.id}><td><span className="directory-user"><span className="directory-avatar">{user.username.slice(0,1).toUpperCase()}</span><strong>{user.username}</strong></span></td><td><span className={user.role === "ADMIN" ? "role-pill admin-pill" : "role-pill"}>{user.role}</span></td><td>{new Date(user.createdAt).toLocaleDateString()}</td><td><div className="table-actions"><button onClick={() => void showDetails(user.id)}>Details</button>{user.role === "USER" && <button onClick={() => { setResetId(user.id); setResetPassword(""); }}>Reset password</button>}</div></td></tr>)}</tbody></table></div>}
+        <div className="directory-footer"><span>{visibleUsers.length} shown · {users.length} loaded</span>{nextCursor && <button className="quiet-button" onClick={() => void loadMore()}>Load more accounts ↓</button>}</div>
       </section>
     </div>
-    {detail && <section className="content-card detail-card"><div className="card-title-row"><div><p className="eyebrow">ACCOUNT DETAILS</p><h2>{detail.username}</h2></div><button className="quiet-button" onClick={() => setDetail(null)}>Close</button></div><div className="detail-grid"><span>Role<strong>{detail.role}</strong></span><span>Created<strong>{new Date(detail.createdAt).toLocaleString()}</strong></span><span>Last updated<strong>{new Date(detail.updatedAt).toLocaleString()}</strong></span><span>Account ID<strong className="mono">{detail.id}</strong></span></div></section>}
-    {resetId && <section className="content-card reset-card"><div className="card-title-row"><div><p className="eyebrow">SECURITY</p><h2>Reset USER password</h2></div><button className="quiet-button" onClick={() => setResetId("")}>Cancel</button></div><form className="reset-form" onSubmit={resetUser}><label className="field"><span>New password</span><input type="password" value={resetPassword} onChange={e => setResetPassword(e.target.value)} required minLength={8} maxLength={128} /></label><button className="primary-button" type="submit">Confirm reset</button></form><p className="helper-text">This immediately revokes all active sessions for the selected account.</p></section>}
+    {detail && <section className="content-card detail-card account-detail-card"><div className="card-title-row"><div><p className="eyebrow">ACCOUNT DETAILS</p><h2>{detail.username}</h2></div><button className="quiet-button" onClick={() => setDetail(null)}>Close</button></div><div className="detail-grid"><span>Role<strong>{detail.role}</strong></span><span>Created<strong>{new Date(detail.createdAt).toLocaleString()}</strong></span><span>Last updated<strong>{new Date(detail.updatedAt).toLocaleString()}</strong></span><span>Account ID<strong className="mono">{detail.id}</strong></span></div></section>}
+    {resetId && <section className="content-card reset-card account-reset-card"><div className="card-title-row"><div><p className="eyebrow">ACCOUNT SECURITY</p><h2>Reset USER password</h2></div><button className="quiet-button" onClick={() => setResetId("")}>Cancel</button></div><form className="reset-form" onSubmit={resetUser}><label className="field"><span>New password</span><input type="password" autoComplete="new-password" value={resetPassword} onChange={e => setResetPassword(e.target.value)} required minLength={8} maxLength={128} /></label><button className="primary-button" type="submit" disabled={resetting}>{resetting ? "Resetting…" : "Confirm reset"}</button></form><p className="helper-text">Resetting a password immediately revokes all active sessions for the selected account.</p></section>}
   </>;
 }
 
@@ -359,6 +413,7 @@ function AccountSettings({ apiRequest, onPasswordChanged }: { apiRequest: <T,>(p
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError("");
     if (newPassword !== confirmPassword) { setError("The new passwords do not match."); return; }
+    if (newPassword === currentPassword) { setError("Choose a new password that differs from your current password."); return; }
     setSaving(true);
     try {
       await apiRequest<{success: true}>("/auth/me/password", { method: "PATCH", body: JSON.stringify({ currentPassword, newPassword }) });
@@ -366,6 +421,22 @@ function AccountSettings({ apiRequest, onPasswordChanged }: { apiRequest: <T,>(p
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to change password."); }
     finally { setSaving(false); }
   }
-  return <><div className="page-heading"><div><p className="eyebrow">SECURITY</p><h1>Account settings</h1><p>Update your password and protect your account.</p></div></div><section className="content-card password-card"><p className="eyebrow">PASSWORD</p><h2>Change password</h2><form className="stack-form" onSubmit={submit}><label className="field"><span>Current password</span><input type="password" autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} required maxLength={128} /></label><label className="field"><span>New password</span><input type="password" autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} required minLength={8} maxLength={128} /></label><label className="field"><span>Confirm new password</span><input type="password" autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required minLength={8} maxLength={128} /></label>{error && <p className="form-error">{error}</p>}<button className="primary-button" type="submit" disabled={saving}>{saving ? "Updating…" : "Update password"}</button></form><p className="helper-text">Passwords must contain 8–128 characters. Spaces are allowed. Changing your password signs out all active sessions.</p></section></>;
+  return <>
+    <div className="page-heading account-page-heading"><div><p className="eyebrow">PERSONAL SETTINGS / SECURITY</p><h1>Account settings</h1><p>Keep your account secure and in your control.</p></div><span className="role-tag">PRIVATE ACCOUNT</span></div>
+    <div className="account-settings-layout">
+      <section className="content-card password-card account-password-card">
+        <div className="section-icon">⌑</div><p className="eyebrow">PASSWORD & SIGN-IN</p><h2>Change password</h2><p className="section-description">Choose a new password to protect access to your Lexigraph workspace.</p>
+        <form className="stack-form" onSubmit={submit}>
+          <label className="field"><span>Current password</span><input type="password" autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} required maxLength={128} /></label>
+          <div className="account-password-divider" />
+          <label className="field"><span>New password</span><input type="password" autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} required minLength={8} maxLength={128} /></label>
+          <label className="field"><span>Confirm new password</span><input type="password" autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required minLength={8} maxLength={128} /></label>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="primary-button" type="submit" disabled={saving}>{saving ? "Updating password…" : "Update password"} <span>→</span></button>
+        </form>
+        <p className="helper-text">Use 8–128 characters. Spaces are allowed. Changing your password signs out all active sessions.</p>
+      </section>
+      <aside className="content-card account-security-note"><p className="eyebrow">SECURITY NOTES</p><h2>What happens after an update?</h2><ul><li>Your current password is checked before the change is accepted.</li><li>All active sessions are revoked after a successful password change.</li><li>You will return to the sign-in screen and can sign in with the new password.</li></ul><div className="security-note-footer"><span className="security-dot" /> Passwords are never displayed in your account profile.</div></aside>
+    </div>
+  </>;
 }
-

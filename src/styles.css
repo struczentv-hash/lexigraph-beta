@@ -597,3 +597,89 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 
 /* Keep structured relationship controls out of Graph Focus Mode. */
 .graph-focus-mode .bond-management { display: none; }
+
+
+/* UI-1.6 — Account & Admin experience */
+.auth-layout { display: grid; grid-template-columns: minmax(280px, .9fr) minmax(360px, 440px); align-items: center; justify-content: center; gap: clamp(36px, 7vw, 100px); padding: 56px clamp(24px, 6vw, 88px) 72px; }
+.auth-story { width: min(100%, 520px); min-height: 540px; display: flex; flex-direction: column; justify-content: space-between; padding: 12px 0; }
+.auth-story-brand { display: flex; align-items: center; gap: 12px; color: var(--color-text-primary); font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+.auth-story-content { max-width: 480px; padding: 50px 0; }
+.auth-story-content h2 { max-width: 470px; margin: 15px 0; color: var(--color-text-primary); font-family: Manrope, sans-serif; font-size: clamp(36px, 4.4vw, 58px); line-height: 1.08; letter-spacing: -.055em; }
+.auth-story-content > p:not(.eyebrow) { max-width: 390px; color: var(--color-text-secondary); font-size: 14px; line-height: 1.8; }
+.auth-story-points { display: grid; gap: 15px; margin-top: 38px; }
+.auth-story-points span { display: flex; align-items: center; gap: 14px; color: var(--color-text-supporting); font-size: 12px; }
+.auth-story-points i { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--line); border-radius: 9px; color: var(--color-accent-text); background: var(--panel); font-size: 9px; font-style: normal; font-weight: 800; }
+.auth-story-foot { color: var(--color-text-subtle); font-size: 9px; letter-spacing: .15em; }
+.auth-card { width: min(440px, 100%); padding: clamp(25px, 4vw, 38px); }
+.auth-card .login-brand { margin-bottom: 30px; }
+.auth-card h1 { font-size: clamp(30px, 4vw, 38px); }
+.admin-page-heading { margin-bottom: 24px; }
+.admin-welcome { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 16px; padding: 26px; background: var(--color-auth-card); }
+.admin-welcome h2 { max-width: 540px; margin: 0; font-family: Manrope, sans-serif; font-size: clamp(20px, 2.5vw, 27px); letter-spacing: -.04em; }
+.admin-welcome p:not(.eyebrow) { max-width: 570px; margin: 9px 0 0; color: var(--color-text-secondary); font-size: 12px; line-height: 1.7; }
+.admin-stat-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-bottom: 16px; }
+.admin-stat-card { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 19px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.admin-stat-icon,.section-icon { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 1px solid var(--color-accent-border); border-radius: 12px; color: var(--color-accent-text); background: var(--color-accent-soft); font-size: 17px; }
+.admin-stat-card > div { display: grid; min-width: 0; gap: 5px; }
+.admin-stat-card strong { color: var(--color-stat-value); font-family: Manrope,sans-serif; font-size: 26px; letter-spacing: -.04em; }
+.admin-stat-card small { color: var(--color-stat-meta); font-size: 10px; }
+.admin-lower-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+.admin-action-card h2,.admin-policy-card h2 { margin: 0; font-size: 18px; }
+.admin-action-card > p:not(.eyebrow) { max-width: 470px; margin: 9px 0 18px; color: var(--color-text-secondary); font-size: 12px; line-height: 1.7; }
+.admin-policy-card ul,.account-security-note ul { display: grid; gap: 11px; margin: 15px 0 0; padding-left: 18px; color: var(--color-text-secondary); font-size: 11px; line-height: 1.65; }
+.user-management-layout { display: grid; grid-template-columns: minmax(245px,.72fr) minmax(0,1.6fr); align-items: start; gap: 15px; }
+.user-create-card { display: grid; gap: 12px; }
+.user-create-card h2,.account-password-card h2 { margin: 0; }
+.section-description { margin: -4px 0 6px; color: var(--color-text-secondary); font-size: 11px; line-height: 1.65; }
+.account-rule-note { display: grid; gap: 5px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--color-surface-card-muted); }
+.account-rule-note strong { color: var(--color-accent-text); font-size: 10px; }
+.account-rule-note span { color: var(--color-text-secondary); font-size: 10px; line-height: 1.5; }
+.directory-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.directory-heading h2 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 20px; }
+.directory-heading > div > p:last-child { margin: 6px 0 0; color: var(--color-text-secondary); font-size: 11px; }
+.directory-count { display: inline-grid; min-width: 23px; height: 23px; place-items: center; padding: 0 6px; border-radius: 99px; color: var(--color-accent-text); background: var(--color-accent-soft); font-size: 10px; }
+.directory-tools { display: flex; align-items: end; gap: 12px; margin-bottom: 15px; }
+.directory-search { flex: 1; min-width: 0; }
+.directory-role { width: 140px; }
+.directory-tools input,.directory-tools select { width: 100%; }
+.directory-user { display: inline-flex; align-items: center; gap: 9px; }
+.directory-avatar { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 8px; color: var(--color-accent-foreground); background: var(--color-accent); font-size: 10px; font-weight: 800; }
+.directory-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; color: var(--color-text-subtle); font-size: 10px; }
+.directory-empty { display: grid; min-height: 145px; place-content: center; justify-items: center; gap: 7px; color: var(--color-text-secondary); font-size: 11px; text-align: center; }
+.directory-empty strong { color: var(--color-text-primary); font-size: 13px; }
+.loading-indicator { width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--color-accent); border-radius: 50%; animation: account-spin .8s linear infinite; }
+@keyframes account-spin { to { transform: rotate(360deg); } }
+.admin-error { margin-bottom: 14px; }
+.account-settings-layout { display: grid; grid-template-columns: minmax(300px,1.15fr) minmax(240px,.85fr); align-items: start; gap: 15px; }
+.account-password-card { display: grid; gap: 13px; max-width: none; }
+.account-password-divider { height: 1px; margin: 2px 0; background: var(--line); }
+.account-password-card .helper-text { margin: 0; }
+.account-security-note { padding: 24px; }
+.account-security-note h2 { max-width: 290px; margin: 0; font-size: 19px; line-height: 1.35; }
+.security-note-footer { display: flex; align-items: center; gap: 8px; margin-top: 22px; padding-top: 15px; border-top: 1px solid var(--line); color: var(--color-text-subtle); font-size: 10px; }
+.security-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-success); }
+.account-detail-card,.account-reset-card { margin-top: 15px; }
+.account-reset-card .reset-form { align-items: end; }
+@media (max-width: 1000px) {
+  .auth-layout { grid-template-columns: minmax(220px,.7fr) minmax(340px,440px); gap: 32px; padding-inline: 30px; }
+  .user-management-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .auth-layout { grid-template-columns: 1fr; gap: 18px; padding: 28px 18px 64px; }
+  .auth-story { min-height: auto; gap: 24px; }
+  .auth-story-content { padding: 16px 0 4px; }
+  .auth-story-content h2 { max-width: 600px; font-size: clamp(30px,8vw,42px); }
+  .auth-story-points { display: none; }
+  .auth-story-foot { display: none; }
+  .auth-card { justify-self: center; }
+  .admin-stat-grid { grid-template-columns: 1fr; }
+  .admin-lower-grid,.account-settings-layout { grid-template-columns: 1fr; }
+  .admin-welcome { align-items: start; flex-direction: column; }
+}
+@media (max-width: 560px) {
+  .directory-tools { align-items: stretch; flex-direction: column; }
+  .directory-role { width: 100%; }
+  .directory-footer { align-items: start; flex-direction: column; }
+  .account-reset-card .reset-form { align-items: stretch; flex-direction: column; }
+  .account-reset-card .reset-form .primary-button { width: 100%; }
+}
