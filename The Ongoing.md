@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 13 December 2026  
-**Vers:** 1.5.26  
+**Vers:** 1.5.27  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at PR #105 merge commit `0ecd475b181c2e3bc22274c3ea62a8ca45d0abfa`.  
-**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA and the separately gated background-image workstream remain open.
+**Baseline:** `main` at PR #107 merge commit `7a415abb209724114b9795d4ff5ed9d3a4585f69`.  
+**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up is merged and both exact-head and merge-commit CI passed. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA and the separately gated background-image workstream remain open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -344,7 +344,9 @@ Automated CI passing does not establish production migration status, rendered UI
 
 ### UI-1.7 Final QA & Documentation — in progress
 - PR #106 merged at `9e817134521965cda096f7d1e33277b23ed41b48`; main-push CI run #49071405897 passed.
-- Source-level keyboard accessibility review identified and corrected Bond Management tab navigation and accessible names for interactive SVG meaning nodes in the follow-up UI-1.7 QA PR.
+- PR #107 merged at `7a415abb209724114b9795d4ff5ed9d3a4585f69`; exact-head CI run #49071943262 and main-push CI run #49075218867 passed.
+- Adds roving keyboard focus to Bond Management tabs (Arrow Left/Right, Home/End) and explicit accessible names to interactive SVG meaning nodes.
+- Source-level checks are recorded; manual screen-reader, responsive, contrast, USER/ADMIN browser, and production deployment checks remain open.
 - Reconcile roadmap, implementation history, README, and QA checklist with merged PRs #100–#105.
 - Perform source-level review and CI validation for the completed UI phases; do not represent unperformed browser, screen-reader, contrast, or production deployment checks as passed.
 - Keep UI-1.0 manual QA gates and UI-1.0A–C background-image workstream explicitly open until evidence and a separate storage/cost decision exist.

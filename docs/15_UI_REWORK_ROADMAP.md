@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Date:** 13 December 2026  
-**Status:** APPROVED ROADMAP; UI-1.0 core Theme Engine is merged (PR #92), and production Appearance migration/persistence is owner-verified on 13 December 2026 for Dark/Light, Save, Reload, and Logout → Login. Remaining UI-1.0 rendered, accessibility, responsive, contrast, account-isolation, and production-frontend QA remains open. UI-1.1 through UI-1.6 are merged; UI-1.7 Final QA & Documentation is in progress. Background image customization is a separate gated workstream.  
-**Baseline:** `main` at PR #105 merge commit `0ecd475b181c2e3bc22274c3ea62a8ca45d0abfa`
+**Status:** APPROVED ROADMAP; UI-1.0 core Theme Engine is merged (PR #92), and production Appearance migration/persistence is owner-verified on 13 December 2026 for Dark/Light, Save, Reload, and Logout → Login. Remaining UI-1.0 rendered, accessibility, responsive, contrast, account-isolation, and production-frontend QA remains open. UI-1.1 through UI-1.6 are merged; UI-1.7 Final QA & Documentation is in progress. PR #107's keyboard-accessibility fixes are merged and exact-head/main-push CI passed. Background image customization is a separate gated workstream.  
+**Baseline:** `main` at PR #107 merge commit `7a415abb209724114b9795d4ff5ed9d3a4585f69`
 
 ## 1. Purpose and scope
 
@@ -345,7 +345,7 @@ This preliminary audit predates PR #92. Its source-level findings remain useful 
 - **UI-1.4 Graph Focus Mode:** merged in PR #103 at `d5ccc26f2792377b3bda1be6a5a075b49d36aee4`; exact-head CI run #49049599261 passed.
 - **UI-1.5 Bond Management:** merged in PR #104 at `355ceca345fdc43939c7cedf50a95b105f0f49b8`; exact-head CI #49050262927 and main-push CI #49052802649 passed. Meaning Bonds, Wordform Bonds, and Directional Attributes now have independent tabs.
 - **UI-1.6 Account & Admin UI:** merged in PR #105 at `0ecd475b181c2e3bc22274c3ea62a8ca45d0abfa`; exact-head CI #49053578228 and main-push CI #49060160785 passed.
-- **UI-1.7 Final QA & Documentation:** in progress. Documentation reconciliation and source-level regression review are underway; manual rendered/accessibility/contrast/deployment evidence remains explicitly outstanding.
+- **UI-1.7 Final QA & Documentation:** in progress. PR #107 merged at `7a415abb209724114b9795d4ff5ed9d3a4585f69`; exact-head CI #49071943262 and main-push CI #49075218867 passed. Source-level keyboard fixes are merged; manual rendered/accessibility/contrast/deployment evidence remains explicitly outstanding.
 
 
 ## 10. UI-1.6 Account & Admin UI — merged in PR #105
@@ -371,7 +371,7 @@ This preliminary audit predates PR #92. Its source-level findings remain useful 
 ### UI-1.7 closeout scope
 1. Reconcile this roadmap, `The Ongoing.md`, README, Development History, and the UI-1.0 QA checklist with the merged implementation.
 2. Review changed UI surfaces for responsive safeguards, semantic control behavior, keyboard access, accessible names, loading/empty/error feedback, and preserved role/API boundaries.
-3. Run the repository's existing frontend/backend/database checks on the exact PR head and record the result.
+3. Run the repository's existing frontend/backend/database checks on the exact PR head and record the result. PR #107 exact-head CI #49071943262 and merge-commit CI #49075218867 passed.
 4. Fix only concrete, reproducible defects found during source review or automated checks; avoid redesigning approved product behavior in the closeout phase.
 5. Keep manual evidence separate from CI evidence. A passing build does not establish rendered viewport, screen-reader, contrast/compositing, or production deployment acceptance.
 

@@ -49,6 +49,7 @@ Record browser/device, viewport, role (USER/ADMIN), route/workspace, result, and
 - [x] Appearance service round-trip regression test verifies that a saved preference is returned by the next read for the same user ID.
 - [x] Bond Management tabs use roving keyboard focus with Arrow Left/Right and Home/End navigation; the selected tab exposes its active panel.
 - [x] Interactive SVG meaning nodes expose an accessible name containing the headword, part of speech, and Vietnamese meaning; their visible focus styling is defined in CSS.
+- [x] PR #107 exact-head CI run #49071943262 passed; merge-commit CI run #49075218867 passed.
 
 - [x] `AppearanceController` is protected by `AuthGuard`; GET/PATCH derive the user ID from the authenticated request rather than accepting a client-supplied user ID.
 - [x] `AppearanceService` reads and updates the `User` row by the authenticated user ID. Service tests cover safe defaults, normalization, and owner-ID persistence.
