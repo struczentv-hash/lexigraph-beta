@@ -171,7 +171,6 @@ export class DomainService {
   }
 
   async createSenseExample(user: AuthenticatedUser, senseNodeId: string, data: { sentence: string; translation?: string | null }) {
-    await this.getSense(user, senseNodeId);
     const sense = await this.getSense(user, senseNodeId);
     return this.prisma.$transaction(async (tx) => {
       const created = await tx.senseExample.create({ data: { senseNodeId, ...data } });
