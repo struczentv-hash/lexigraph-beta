@@ -8,6 +8,7 @@ import {
 import { Prisma } from "../generated/prisma/client.js";
 import { AuthenticatedUser } from "../auth/auth.guard.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { writeChangeHistory } from "./change-history.writer.js";
 
 type DirectionDimension = "INTENSITY" | "FORMALITY" | "SPECIFICITY";
 type DirectionRelation = "A_LESS_THAN_B" | "A_GREATER_THAN_B" | "A_EQUAL_TO_B";
@@ -98,9 +99,13 @@ export class BondService {
     if (!Number.isInteger(input.level) || input.level < 1 || input.level > 4) throw new BadRequestException("WordformBond level must be an integer from 1 to 4.");
     if (!input.evidence.trim()) throw new BadRequestException("WordformBond evidence is required.");
     try {
-      return await this.prisma.wordformBond.create({
-        data: { wordProfileAId: input.wordProfileAId, wordProfileBId: input.wordProfileBId, level: input.level, evidence: input.evidence.trim() },
-        include: { wordProfileA: true, wordProfileB: true },
+      return await this.prisma.$transaction(async (tx) => {
+        const created = await tx.wordformBond.create({
+          data: { wordProfileAId: input.wordProfileAId, wordProfileBId: input.wordProfileBId, level: input.level, evidence: input.evidence.trim() },
+          include: { wordProfileA: true, wordProfileB: true },
+        });
+        await writeChangeHistory(tx, { userId: a.userId, entityType: "WORDFORM_BOND", entityId: created.id, action: "CREATED", afterData: created, reason: "Manual Wordform Bond creation" });
+        return created;
       });
     } catch (error) { mapBondWriteError(error); }
   }
@@ -125,22 +130,33 @@ export class BondService {
   async getWordformBondById(actor: AuthenticatedUser, id: string) { return this.getWordformBond(actor, id); }
 
   async updateWordformBond(actor: AuthenticatedUser, id: string, data: { level?: number; evidence?: string }) {
-    await this.getWordformBond(actor, id);
+    const current = await this.getWordformBond(actor, id);
     if (data.level !== undefined && (!Number.isInteger(data.level) || data.level < 1 || data.level > 4)) throw new BadRequestException("WordformBond level must be an integer from 1 to 4.");
     if (data.evidence !== undefined && !data.evidence.trim()) throw new BadRequestException("WordformBond evidence is required.");
     try {
-      return await this.prisma.wordformBond.update({
-        where: { id },
-        data: { ...data, ...(data.evidence !== undefined ? { evidence: data.evidence.trim() } : {}) },
-        include: { wordProfileA: true, wordProfileB: true },
+      return await this.prisma.$transaction(async (tx) => {
+        const before = await tx.wordformBond.findUnique({ where: { id }, include: { wordProfileA: true, wordProfileB: true } });
+        if (!before) throw new NotFoundException("WordformBond not found.");
+        const after = await tx.wordformBond.update({
+          where: { id },
+          data: { ...data, ...(data.evidence !== undefined ? { evidence: data.evidence.trim() } : {}) },
+          include: { wordProfileA: true, wordProfileB: true },
+        });
+        await writeChangeHistory(tx, { userId: current.wordProfileA.userId, entityType: "WORDFORM_BOND", entityId: id, action: "UPDATED", beforeData: before, afterData: after, reason: "Manual Wordform Bond edit" });
+        return after;
       });
     } catch (error) { mapBondWriteError(error); }
   }
 
   async deleteWordformBond(actor: AuthenticatedUser, id: string) {
-    await this.getWordformBond(actor, id);
+    const current = await this.getWordformBond(actor, id);
     try {
-      await this.prisma.wordformBond.delete({ where: { id } });
+      await this.prisma.$transaction(async (tx) => {
+        const before = await tx.wordformBond.findUnique({ where: { id }, include: { wordProfileA: true, wordProfileB: true } });
+        if (!before) throw new NotFoundException("WordformBond not found.");
+        await tx.wordformBond.delete({ where: { id } });
+        await writeChangeHistory(tx, { userId: current.wordProfileA.userId, entityType: "WORDFORM_BOND", entityId: id, action: "DELETED", beforeData: before, reason: "Manual Wordform Bond deletion" });
+      });
       return { success: true };
     } catch (error) { mapBondWriteError(error); }
   }
@@ -166,16 +182,20 @@ export class BondService {
     this.assertSameOwner(a.wordProfile.userId, b.wordProfile.userId);
     this.validateMeaningState(input);
     try {
-      return await this.prisma.meaningBond.create({
-        data: {
-          senseNodeAId: input.senseNodeAId, senseNodeBId: input.senseNodeBId,
-          type: input.type, strength: input.strength, antonymMode: input.antonymMode,
-          ...(input.directionalAttributes === null ? {} : { directionalAttributes: input.directionalAttributes as Prisma.InputJsonValue }),
-        },
-        include: {
-          senseNodeA: { include: { wordProfile: true } },
-          senseNodeB: { include: { wordProfile: true } },
-        },
+      return await this.prisma.$transaction(async (tx) => {
+        const created = await tx.meaningBond.create({
+          data: {
+            senseNodeAId: input.senseNodeAId, senseNodeBId: input.senseNodeBId,
+            type: input.type, strength: input.strength, antonymMode: input.antonymMode,
+            ...(input.directionalAttributes === null ? {} : { directionalAttributes: input.directionalAttributes as Prisma.InputJsonValue }),
+          },
+          include: {
+            senseNodeA: { include: { wordProfile: true } },
+            senseNodeB: { include: { wordProfile: true } },
+          },
+        });
+        await writeChangeHistory(tx, { userId: a.wordProfile.userId, entityType: "MEANING_BOND", entityId: created.id, action: "CREATED", afterData: created, reason: "Manual Meaning Bond creation" });
+        return created;
       });
     } catch (error) { mapBondWriteError(error); }
   }
@@ -238,20 +258,37 @@ export class BondService {
         : data.directionalAttributes as Prisma.InputJsonValue;
     }
     try {
-      return await this.prisma.meaningBond.update({
-        where: { id }, data: updateData,
-        include: {
-          senseNodeA: { include: { wordProfile: true } },
-          senseNodeB: { include: { wordProfile: true } },
-        },
+      return await this.prisma.$transaction(async (tx) => {
+        const before = await tx.meaningBond.findUnique({
+          where: { id },
+          include: { senseNodeA: { include: { wordProfile: true } }, senseNodeB: { include: { wordProfile: true } } },
+        });
+        if (!before) throw new NotFoundException("MeaningBond not found.");
+        const after = await tx.meaningBond.update({
+          where: { id }, data: updateData,
+          include: {
+            senseNodeA: { include: { wordProfile: true } },
+            senseNodeB: { include: { wordProfile: true } },
+          },
+        });
+        await writeChangeHistory(tx, { userId: current.senseNodeA.wordProfile.userId, entityType: "MEANING_BOND", entityId: id, action: "UPDATED", beforeData: before, afterData: after, reason: "Manual Meaning Bond edit" });
+        return after;
       });
     } catch (error) { mapBondWriteError(error); }
   }
 
   async deleteMeaningBond(actor: AuthenticatedUser, id: string) {
-    await this.getMeaningBond(actor, id);
+    const current = await this.getMeaningBond(actor, id);
     try {
-      await this.prisma.meaningBond.delete({ where: { id } });
+      await this.prisma.$transaction(async (tx) => {
+        const before = await tx.meaningBond.findUnique({
+          where: { id },
+          include: { senseNodeA: { include: { wordProfile: true } }, senseNodeB: { include: { wordProfile: true } } },
+        });
+        if (!before) throw new NotFoundException("MeaningBond not found.");
+        await tx.meaningBond.delete({ where: { id } });
+        await writeChangeHistory(tx, { userId: current.senseNodeA.wordProfile.userId, entityType: "MEANING_BOND", entityId: id, action: "DELETED", beforeData: before, reason: "Manual Meaning Bond deletion" });
+      });
       return { success: true };
     } catch (error) { mapBondWriteError(error); }
   }

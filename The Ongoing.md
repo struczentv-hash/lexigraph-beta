@@ -1,12 +1,21 @@
 # The Ongoing
 
 **Updated at:** 13 December 2026  
-**Vers:** 1.5.19  
+**Vers:** 1.5.20  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at `41718d8f534fd2d00621f010c56768d787edc3e9` (PR #97 merged; subsequent production Appearance migration and manual persistence checks confirmed by owner)  
-**Current phase:** UI Rework — Theme Engine and per-account Appearance persistence verified in production for Dark/Light, Save, Reload, and Logout → Login. UI-1.0 remains open for broader responsive, accessibility, contrast, visual QA, account-isolation, and Cloudflare production evidence; background upload remains separately gated.
+**Baseline:** `main` at PR #98 merge commit `f2b61ef0ecd5a6a8a875c8c8eb5e3eb919460122`; Phase 2.6.7/2.6.8 implementation is under review in PR #99.  
+**Current phase:** Phase 2.6.7 ChangeHistory and 2.6.8 regression/integration closeout are implemented in PR #99; exact-head Lexigraph CI run #1109 passed; PR #99 remains open awaiting owner merge approval. UI-1.0 Theme Engine and Appearance persistence remain production-verified, with responsive/accessibility/contrast/visual/deployment QA still open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
+
+### Phase 2.6.7 + 2.6.8 — PR #99 implementation (13 December 2026)
+- PR #99 adds authenticated `GET /api/change-history` with cursor pagination. USER requests are restricted to their own owner ID; ADMIN can inspect all recorded account activity or filter by a specific user.
+- Manual create/update/delete mutations now write ChangeHistory in the same Prisma transaction for WordProfiles, SenseNodes, SenseExamples, MeaningBonds, WordformBonds, Clusters, and Cluster memberships. Deletion snapshots are retained without changing existing cascade behavior or adding a migration.
+- AIProposal activation continues to attach its proposal ID to AI-created graph history. The new History workspace displays action, entity, timestamp, rationale, owner for ADMIN, and before/after snapshots.
+- GraphWorkspace refreshes when the browser tab regains focus or becomes visible.
+- The PostgreSQL-backed HTTP E2E now covers history ownership, ADMIN visibility, created/updated/deleted events, deletion snapshot retention, and cursor pagination. Existing engine/atomicity tests and database/API E2E checks remain in the CI pipeline.
+- **Status:** implementation is in PR #99; do not mark either phase complete until CI passes on the latest exact PR head. No schema/migration, production database, production deployment, Gemini/provider, or paid-service change is included.
+
 
 ### Historical UI-1.0 QA record — Appearance sign-in persistence issue (12 December 2026; resolved 13 December 2026)
 - Historical finding: Appearance appeared correct after Save but returned to the default after sign-out/sign-in. This issue was resolved after the production migration was applied on 13 December 2026; the owner then confirmed that Appearance persisted after Logout → Login.
@@ -142,7 +151,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - **2.5.4 Account isolation and role authorization E2E — COMPLETED** (PR #63): CI validates owner scoping, role restrictions, cross-user access attempts, password operations, session revocation, logout, and graph/AI resource ownership. Production UI acceptance remains separate.
 
 ### Phase 2.6 — Linguistic Engines and workflow completeness
-**Phase 2.6.0–2.6.6 are complete and merged. Phase 2.6.7 and 2.6.8 remain planned; the newly approved UI Rework roadmap is the current product-design track.**
+**Historical status at the PR #75 baseline (12 December 2026):** Phase 2.6.0–2.6.6 were complete and merged; 2.6.7 and 2.6.8 were then planned. This statement is superseded by the PR #99 implementation update at the top of this document.
 - **2.6.0 — Documentation baseline and implementation-gap roadmap — COMPLETED (PR #64):** synchronize PR #63 status, distinguish CI from production acceptance, record remaining engine/UI gaps, and define acceptance criteria. Documentation-only; no code or production changes.
 - **2.6.1 — Relationship authoring completeness: COMPLETED (PR #67).** Same Word Connection navigation; Directional Attribute create/edit/clear/reverse; endpoint inversion semantics; backend ownership enforcement and tests.
 - **2.6.2 — Wordform Engine verification: COMPLETED (PR #68).** Dedicated verifier, Level 4→3→2→1→0 precedence, evidence/uncertainty handling, non-persistence of unsupported cases, activation-time re-verification, and analysis schema v1.1. The verifier checks internal consistency of supplied assessments; it does not independently authenticate external dictionary sources or prove etymological claims.
@@ -160,7 +169,7 @@ See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION
 2. Owner-confirmed production manual QA: Dark/Light appearance works; Save, Reload, and Logout → Login all preserve the selected Appearance.
 3. **Next: continue UI-1.0 manual QA** — verify USER/ADMIN account isolation, reset/inherit behavior, keyboard/focus, assistive technology, full composited contrast, responsive viewport evidence, visual regression, and Cloudflare production deployment. Do not close UI-1.0 until the remaining evidence is recorded.
 4. Background image customization remains a separate gated workstream (UI-1.0A–UI-1.0C). No provider has been selected. Do not enable R2 or accept potential overage costs without explicit approval.
-5. Phase 2.6.7 (ChangeHistory/graph synchronization) and 2.6.8 (regression/integration closeout) remain separately tracked engineering work.
+5. Historical next steps at the PR #75 baseline were Phase 2.6.7 and 2.6.8. Both are now implemented in PR #99; exact-head CI and review remain pending.
 6. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
 7. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
 

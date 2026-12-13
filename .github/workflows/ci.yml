@@ -109,7 +109,7 @@ jobs:
       - name: Verify Phase 2.4.2 AIJobs Queue against PostgreSQL
         run: node apps/api/scripts/verify-ai-jobs.mjs
 
-      - name: Verify Phase 2.5.4 account isolation and role authorization through HTTP E2E
+      - name: Verify Phase 2.6.7 ChangeHistory and 2.6.8 integration ownership through HTTP E2E
         run: node apps/api/scripts/verify-account-isolation-e2e.mjs
 
       - name: Verify Prisma connection, liveness, and database readiness

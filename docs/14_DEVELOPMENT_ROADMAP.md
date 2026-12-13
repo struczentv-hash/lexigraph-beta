@@ -1,8 +1,8 @@
 # Lexigraph — Development Roadmap
 
 **Updated:** 13 December 2026  
-**Current main baseline:** PR #97 — Appearance sign-in diagnostic fix (merged); main commit `41718d8f534fd2d00621f010c56768d787edc3e9`
-**Latest completed implementation milestone:** PR #97; UI-1.0 Theme Engine and production Appearance persistence are implemented and manually verified for Dark/Light, Save, Reload, and Logout → Login.
+**Current main baseline:** PR #98 — project status/documentation reconciliation (merged); main commit `f2b61ef0ecd5a6a8a875c8c8eb5e3eb919460122`
+**Latest completed main milestone:** PR #98. Active implementation: Phase 2.6.7 + 2.6.8 in PR #99 (ChangeHistory, graph refresh, and regression coverage; exact-head CI passed (run #1109); merge pending). UI-1.0 Theme Engine and production Appearance persistence remain owner-verified for Dark/Light, Save, Reload, and Logout → Login.
 **Next UI increment:** complete the remaining UI-1.0 QA gates before starting UI-1.1 Navigation Cleanup.
 
 > This roadmap separates merged implementation, planned product work, and production acceptance. A green CI run is evidence of automated checks, not proof of production deployment or owner acceptance.
@@ -11,9 +11,9 @@
 
 Lexigraph has moved beyond its initial prototype. The project now has a persistent multi-user vocabulary application, authenticated backend APIs, a graph workspace, import/AI job and proposal infrastructure, and the first set of deterministic linguistic/relationship engines.
 
-**Phase 2.6 progress:** Phases 2.6.0–2.6.6 are complete and merged. Phases 2.6.7 and 2.6.8 remain planned. A separate, owner-approved UI Rework track is defined in `docs/15_UI_REWORK_ROADMAP.md`; UI-1.0 core theme implementation is merged and production Appearance persistence is owner-verified, while broader QA remains open.
+**Phase 2.6 progress:** Phases 2.6.0–2.6.6 are complete and merged. Phases 2.6.7 and 2.6.8 are implemented in PR #99; CI passed on the exact latest PR head; owner merge approval remains pending. A separate, owner-approved UI Rework track is defined in `docs/15_UI_REWORK_ROADMAP.md`; UI-1.0 core theme implementation is merged and production Appearance persistence is owner-verified, while broader QA remains open.
 
-This does **not** mean the entire product is finished. The remaining engineering closeout includes user-facing ChangeHistory/graph synchronization and cross-engine regression. The separate UI Rework track covers the completed theme foundation and the remaining gated background customization, navigation cleanup, Vocabulary redesign, unified import presentation, Graph focus mode, and dedicated Bond management tabs. Production acceptance and the offline 60-example Similarity benchmark are separate outstanding tasks.
+This does **not** mean the entire product is finished. The active engineering closeout PR #99 adds user-facing ChangeHistory/graph synchronization and extends the PostgreSQL-backed integration suite; exact-head CI and review remain required. The separate UI Rework track covers the completed theme foundation and the remaining gated background customization, navigation cleanup, Vocabulary redesign, unified import presentation, Graph focus mode, and dedicated Bond management tabs. Production acceptance and the offline 60-example Similarity benchmark are separate outstanding tasks.
 
 ## 2. Completed milestones
 
@@ -131,8 +131,8 @@ Still to verify through the deployed production app/API:
 
 1. **UI-1.0** — establish the semantic design-token and theme foundation.
 2. **UI-1.1–UI-1.7** — proceed through the approved UI Rework roadmap in phase-sized PRs.
-3. **Phase 2.6.7** — implement ChangeHistory UI and reliable graph synchronization.
-4. **Phase 2.6.8** — cross-engine regression, integration closeout and documentation audit.
+3. **Phase 2.6.7 + 2.6.8** — review PR #99 after green exact-head CI and obtain owner-approved merge.
+4. **Return to UI Rework** — continue UI-1.0 QA gates, then UI-1.1 onward.
 5. **Production acceptance** — complete outstanding account/session checks.
 6. **Similarity benchmark** — run the offline 60-example evaluation when a laptop is available.
 
