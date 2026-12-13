@@ -7,10 +7,12 @@ import { ClusterController } from "./cluster.controller.js";
 import { ClusterService } from "./cluster.service.js";
 import { DomainController } from "./domain.controller.js";
 import { DomainService } from "./domain.service.js";
+import { ChangeHistoryController } from "./change-history.controller.js";
+import { ChangeHistoryService } from "./change-history.service.js";
 
 @Module({
   imports: [AuthModule, PrismaModule],
-  controllers: [DomainController, BondController, ClusterController],
-  providers: [DomainService, BondService, ClusterService],
+  controllers: [DomainController, BondController, ClusterController, ChangeHistoryController],
+  providers: [DomainService, BondService, ClusterService, ChangeHistoryService],
 })
 export class DomainModule {}
