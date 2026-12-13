@@ -1,6 +1,6 @@
 # LEXIGRAPH — Project Guide
 
-**Project Guide version:** 1.6  
+**Project Guide version:** 1.7  
 **Date:** 13 December 2026
 
 The Project Guide version tracks this guide's documentation revision; `The Ongoing.md` uses a separate version for the live status and change history.
@@ -29,7 +29,8 @@ Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical 
 13. [Production progress & handover](docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md)
 14. [Implementation gap audit & Phase 2.6 roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md)
 15. [Development History](docs/DEVELOPMENT_HISTORY.md)
-16. [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md)\n17. [UI-1.0 Responsive & Visual QA Checklist](docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md)
+16. [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md)
+17. [UI-1.0 Responsive & Visual QA Checklist](docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md)
 
 ## Status conventions
 
@@ -60,7 +61,7 @@ The production stack is:
 
 The owner has confirmed successful production creation of the first ADMIN, ADMIN login, ADMIN creation of a USER account, USER login, and denial of ADMIN privileges to the USER account. PR #47 fixed the first-ADMIN bootstrap advisory-lock query; PR #48 fixed the corresponding login session advisory-lock query. The frontend-to-API connection was also confirmed after correcting Render CORS.
 
-The backend domain APIs, shared calibration collection, AIJobs queue, Gemini provider/contracts, AIProposal lifecycle, and worker integration are implemented. Phase 2.5 is complete in the repository: persistent vocabulary workspace (PR #56), graph and relationship workspace (PR #57), manual CEFR assignment and graph filters (PR #58), Import & AI Review integration (PR #62), and account-isolation/role-authorization E2E tests (PR #63). Phase 2.6.1–2.6.6 are also complete in `main` (PRs #67–#76), including the Wordform verifier, Similarity evaluator, Antonym review, AI Cluster operations, and batch import/proposal review UX. PR #77 updated the default Gemini model to `gemini-3.5-flash-lite` without enabling the provider. The next product increments are user-facing ChangeHistory/graph synchronization (2.6.7) and cross-engine regression/integration closeout (2.6.8). Automated CI is separate from production acceptance, which still requires deployed two-user isolation and session/password checks. Render build/deploy logs spanning 12–13 December 2026 confirmed all 12 migrations then present in the repository, including CEFR, Directional Attribute constraints, and the Appearance preference migration, successfully applied to Neon. The owner also confirmed Dark/Light Appearance persists after Save, Reload, and Logout → Login. Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed. See the Phase 2.6 roadmap for scope and acceptance criteria.
+The backend domain APIs, shared calibration collection, AIJobs queue, Gemini provider/contracts, AIProposal lifecycle, and worker integration are implemented. Phase 2.5 is complete in the repository: persistent vocabulary workspace (PR #56), graph and relationship workspace (PR #57), manual CEFR assignment and graph filters (PR #58), Import & AI Review integration (PR #62), and account-isolation/role-authorization E2E tests (PR #63). Phase 2.6.1–2.6.6 are also complete in `main` (PRs #67–#76), including the Wordform verifier, Similarity evaluator, Antonym review, AI Cluster operations, and batch import/proposal review UX. PR #77 updated the default Gemini model to `gemini-3.5-flash-lite` without enabling the provider. Phase 2.6.7 ChangeHistory and Phase 2.6.8 regression/integration closeout are implemented and merged (PR #99). UI Rework phases UI-1.1 through UI-1.6 are merged (PRs #100–#105); UI-1.7 final QA and documentation closeout is in progress. Automated CI is separate from production acceptance, which still requires deployed two-user isolation and session/password checks. Render build/deploy logs spanning 12–13 December 2026 confirmed all 12 migrations then present in the repository, including CEFR, Directional Attribute constraints, and the Appearance preference migration, successfully applied to Neon. The owner also confirmed Dark/Light Appearance persists after Save, Reload, and Logout → Login. Gemini remains disabled until free-tier-only eligibility and billing safety are independently confirmed. See the Phase 2.6 roadmap for scope and acceptance criteria.
 
 See [The Ongoing](The%20Ongoing.md) for the live implementation roadmap, [Development Roadmap](docs/14_DEVELOPMENT_ROADMAP.md) for engineering sequencing, [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md) for the approved frontend redesign, and [Production Progress & Handover](docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md) for production acceptance evidence and outstanding checks.
 

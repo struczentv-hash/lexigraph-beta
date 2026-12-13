@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 13 December 2026  
-**Vers:** 1.5.24  
+**Vers:** 1.5.25  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at PR #102 merge commit `5e40b44c4bce0f770c238cc9f10816173d6e5c55`.  
-**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.3 are merged. UI-1.4 Graph Focus Mode is in progress in a focused PR. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
+**Baseline:** `main` at PR #105 merge commit `0ecd475b181c2e3bc22274c3ea62a8ca45d0abfa`.  
+**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA and the separately gated background-image workstream remain open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -327,17 +327,22 @@ Automated CI passing does not establish production migration status, rendered UI
 - Existing relationship APIs, validation, strength/level/evidence behavior, directional reversal, and Clusters remain unchanged.
 - No API, database/schema, migration, provider, production-data, or dependency changes.
 
-### UI-1.6 Account & Admin UI — implementation in progress
-- Separates structured relationship management into Meaning Bonds, Wordform Bonds, and Directional Attributes tabs, with independent filtering and record counts.
-- Keeps Graph as the visual exploration surface and Clusters as a separate capability.
-- Preserves existing MeaningBond/WordformBond APIs, Antonym classification, Similarity Strength, Wordform levels/evidence, and Directional Attribute reversal semantics.
-- No API, schema, migration, AI/provider, production-data, or dependency changes.
-
-
-### UI-1.6 Account & Admin UI — implementation in progress
+### UI-1.6 Account & Admin UI — PR #105 merged (13 December 2026)
 - Refreshes first-time ADMIN setup and sign-in with a responsive two-column introduction and focused form layout.
 - Reworks ADMIN Overview into an account-control dashboard with clear account directory, single-ADMIN, and USER-creation policy information.
 - Improves User Management with account search, role filtering, clearer account identity, loading/empty states, and more explicit create/details/password-reset sections.
 - Reorganizes Account Settings password changes and explains session revocation behavior.
 - Preserves existing authentication, refresh-token, setup, user-management, and password endpoints; no role or authorization changes.
 - No API, database/schema, migration, provider, production-data, or dependency changes.
+
+
+### UI-1.6 Account & Admin UI — PR #105 merged (13 December 2026)
+- PR #105 merged to `main` at `0ecd475b181c2e3bc22274c3ea62a8ca45d0abfa`; exact-head CI run #49053578228 passed and main-push CI run #49060160785 passed.
+- Refreshes first-time setup/sign-in, ADMIN Overview, User Management, and Account Settings.
+- Preserves setup/login/refresh-token flows, ADMIN/USER authorization, single-ADMIN policy, USER-only account creation, pagination, password verification, and session revocation.
+- No backend/API, database/schema, migration, provider, production-data, or dependency changes.
+
+### UI-1.7 Final QA & Documentation — in progress
+- Reconcile roadmap, implementation history, README, and QA checklist with merged PRs #100–#105.
+- Perform source-level review and CI validation for the completed UI phases; do not represent unperformed browser, screen-reader, contrast, or production deployment checks as passed.
+- Keep UI-1.0 manual QA gates and UI-1.0A–C background-image workstream explicitly open until evidence and a separate storage/cost decision exist.

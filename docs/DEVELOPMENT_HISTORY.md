@@ -3,8 +3,8 @@
 **Project:** Lexigraph  
 **Document status:** Historical implementation record  
 **Last updated:** 13 December 2026  
-**Current main baseline:** `f2b61ef0ecd5a6a8a875c8c8eb5e3eb919460122` (PR #98; project status and UI-1.0 QA documentation reconciliation)  
-**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #98. PR #99 Phase 2.6.7/2.6.8 implementation is still under review and is not recorded as merged.
+**Current main baseline:** `0ecd475b181c2e3bc22274c3ea62a8ca45d0abfa` (PR #105; UI-1.6 Account & Admin UI)  
+**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #105. The entries below reconcile the later Phase 2.6.7/2.6.8 and UI Rework merges.
 
 > This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
 
@@ -415,7 +415,7 @@ These confirmations should not be expanded into claims that all production accep
 - Antonym subtype evaluation and complete authoring/review controls.
 - AI Cluster candidate generation and AI-managed restructuring.
 - Phase 2.6.6 full batch import/sense UI and structured AIProposal review were delivered by PR #76 through PR #75.
-- User-facing ChangeHistory and stronger graph synchronization regression coverage are being implemented in open PR #99; do not mark Phase 2.6.7/2.6.8 merged until exact-head CI and owner-approved merge.
+- Historical note at the Phase 2.6.0 baseline: user-facing ChangeHistory and stronger graph synchronization regression coverage were still outstanding. Superseded by PR #99, merged 13 December 2026.
 
 ### AI and cost boundary
 - Gemini adapter/contracts/worker integration exist in the repository, but production Gemini remains disabled.
@@ -456,7 +456,7 @@ These confirmations should not be expanded into claims that all production accep
 - Documentation-only; no application code, schema/migrations, production data, deployment, or provider settings changed.
 - PR #98 merged to main at `f2b61ef0ecd5a6a8a875c8c8eb5e3eb919460122`.
 
-### PR #99 — Phase 2.6.7 + 2.6.8 (OPEN; not yet merged)
+### PR #99 — Phase 2.6.7 + 2.6.8 (merged 13 December 2026)
 - Adds authenticated owner-scoped/paginated ChangeHistory API and History workspace, transactional history records for manual domain mutations, and Graph refresh on focus/visibility.
 - Extends PostgreSQL-backed HTTP E2E for USER isolation, ADMIN visibility, deletion snapshots, and pagination; retains existing engine and proposal atomicity CI coverage.
 - Exact-head Lexigraph CI run #1109 passed; owner merge approval is pending. No production migration, data mutation, provider activation, or paid service change is included.
@@ -482,3 +482,15 @@ These confirmations should not be expanded into claims that all production accep
 ### UI-1.5 and UI-1.6 — 13 December 2026
 - **PR #104 merged:** Bond Management now has separate Meaning Bonds, Wordform Bonds, and Directional Attributes tabs. Exact-head CI run #49050262927 and main-push CI run #49052802649 passed. Existing API and relationship semantics remain unchanged.
 - **UI-1.6 started:** refresh first-time setup/login, ADMIN Overview, User Management, and Account Settings while preserving authentication, authorization, role constraints, pagination, and password/session behavior. No backend or schema changes planned.
+
+
+## 16. UI Rework implementation — PRs #100–#105 (13 December 2026)
+
+- **PR #100 — UI-1.1 Navigation Cleanup:** removed the retired Import Prototype entry/component while preserving production Import & AI Review.
+- **PR #101 — UI-1.2 Vocabulary Redesign:** compact library rows show only the English headword and meaning count; complete Word Profile and CRUD remain.
+- **PR #102 — UI-1.3 Unified Import:** one Add Vocabulary area groups Manual Entry and AI Batch Import as separate workflows.
+- **PR #103 — UI-1.4 Graph Focus Mode:** viewport-level graph focus with an explicit exit control; graph interactions remain available.
+- **PR #104 — UI-1.5 Bond Management:** separate Meaning Bonds, Wordform Bonds, and Directional Attributes tabs; relationship APIs and semantics remain unchanged.
+- **PR #105 — UI-1.6 Account & Admin UI:** refreshes setup/sign-in, ADMIN Overview, User Management, and Account Settings while preserving authentication and authorization contracts. Merged at `0ecd475b181c2e3bc22274c3ea62a8ca45d0abfa`; exact-head CI run #49053578228 and main-push CI run #49060160785 passed.
+- These UI PRs introduced no backend/API, database/schema, migration, AI-provider, production-data, or dependency changes.
+- UI-1.7 Final QA & Documentation is the current closeout phase. Manual rendered, accessibility, contrast, role-regression, and Cloudflare production-deployment checks remain separate evidence gates; do not infer their completion from CI.
