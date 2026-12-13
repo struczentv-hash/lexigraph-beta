@@ -123,10 +123,10 @@ export class DomainService {
     definition?: string | null; context?: string | null; register?: string | null;
     connotation?: string | null; intensity?: string | null;
   }) {
-    await this.getProfile(user, input.wordProfileId);
+    const profile = await this.getProfile(user, input.wordProfileId);
     return this.prisma.$transaction(async (tx) => {
       const created = await tx.senseNode.create({ data: input, include: { examples: true } });
-      await writeChangeHistory(tx, { userId: user.id, entityType: "SENSE_NODE", entityId: created.id, action: "CREATED", afterData: created, reason: "Manual meaning creation" });
+      await writeChangeHistory(tx, { userId: profile.userId, entityType: "SENSE_NODE", entityId: created.id, action: "CREATED", afterData: created, reason: "Manual meaning creation" });
       return created;
     });
   }
