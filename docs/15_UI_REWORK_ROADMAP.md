@@ -24,9 +24,10 @@ This track does not replace the Phase 2.6 engineering closeout. It does not auth
 - USER and ADMIN accounts can manage their own personal background images within the same ownership boundary. This approval does not grant ADMIN a system-wide default/background override; that is a separate product decision requiring explicit approval.
 - Background image controls should include image positioning, sizing (Cover/Contain), opacity, blur, and a readable overlay, with live preview and reset/inherit behavior.
 - Background images must not reduce text/control contrast or obscure graph relationship colors, focus indicators, or status meaning.
-- Storage provider selection (including whether Cloudflare R2 is suitable) is an implementation decision gate, not yet approved. Compare free-tier limits, request/egress/storage costs, access control, operational complexity, and deletion behavior before selecting a provider. Do not incur costs or upgrade services without explicit approval.
-- Do not store image binaries as Base64 in Neon/PostgreSQL. Store image objects in an approved object-storage service and persist only owner-scoped metadata/object keys in the database, if server-side persistence is selected.
-- Upload security requirements: allow only validated raster formats (JPEG, PNG, WebP); reject SVG and executable/ambiguous content; verify actual file content as well as declared MIME type; enforce file-size, dimension, and per-account count limits; generate safe object keys; authorize every read/replace/delete; prevent cross-account access; and support deletion of both metadata and stored objects.
+- **Media visibility policy is DECIDED:** system-provided default avatars/backgrounds are public-read; user-uploaded avatars are shared only with authenticated Lexigraph accounts; user-uploaded backgrounds remain owner-private. Shared avatars must not be exposed through an unauthenticated public URL.
+- **Storage architecture:** separate logical public system-media storage from private user-media storage. Keep all user uploads in private object storage; enforce `AUTHENTICATED_SHARED` for avatar reads and `OWNER_PRIVATE` for background reads in the API. Do not make the user-upload bucket public. Cloudflare R2 is the preferred candidate, not yet an approved/deployed provider; verify current free-tier limits, costs, access controls, and deletion behavior before provisioning. No paid usage or upgrade is authorized.
+- Do not store image binaries as Base64 in Neon/PostgreSQL. Persist metadata and stable asset IDs only; keep binary objects in object storage.
+- Upload security requirements: allow validated raster formats (JPEG, PNG, WebP); reject SVG and executable/ambiguous content; verify actual file content, not just extension/MIME; stream uploads with bounded memory; generate opaque object keys; authorize every read/replace/delete; prevent cross-account access; and support cleanup of orphaned objects. The owner does not want an arbitrary small user-facing file-size cap; a safe technical maximum and image-processing limits remain OPEN and must be determined before implementation.
 - Keep graph relationship colors semantically distinct from the general accent palette.
 - Maintain readable contrast and visible focus states. Warn about low-contrast custom combinations rather than silently changing the user's chosen colors.
 - The existing dark navy appearance is the initial visual baseline until the owner approves a new default palette.
@@ -130,11 +131,11 @@ Resolution order is panel/card → workspace → application-wide → default th
 Both USER and ADMIN may customize backgrounds for their own account. ADMIN does not receive a system-wide default/background override under this approval; any shared default policy requires a separate explicit decision. The selected image must be rendered as decorative presentation only and must not replace or cover functional content.
 
 #### Background upload and storage workstream
-- **UI-1.0A — Upload and Storage Foundation:** inspect supported storage options and their actual costs/limits; select a provider only after documenting the decision; define upload/API contracts, owner-scoped metadata, object lifecycle, quotas, and deletion behavior.
+- **UI-1.0A — Media Storage Foundation:** implement separate public system-media and private user-media storage boundaries; default avatars/backgrounds are public-read, uploaded avatars are authenticated-shared, and uploaded backgrounds are owner-private. Cloudflare R2 remains the preferred provider candidate pending cost/billing verification and explicit provisioning approval. Define metadata, streaming upload, access checks, object lifecycle, safe technical limits, and deletion behavior.
 - **UI-1.0B — Background Editor and Preview:** upload/replace/remove images; configure scope, position, Cover/Contain, opacity, blur, and overlay; preview changes before saving; reset a scope to inherit.
 - **UI-1.0C — Persistence, Authorization, and Safety:** persist each account's application/workspace/panel overrides; enforce owner isolation for metadata and objects; test USER/ADMIN parity, invalid files, limits, deletion, and inheritance/fallback behavior.
 
-No storage vendor, paid plan, quota value, or production migration is approved by the scope selection alone. Decide whether database changes are necessary only after inspecting the existing schema and persistence patterns.
+Logical storage and visibility policies are now documented in [Media System Technical Specification](17_MEDIA_SYSTEM_TECHNICAL_SPEC.md). Cloudflare R2 is not yet provisioned or finally approved; no paid plan, exact technical upload ceiling, schema migration, or production change is authorized. Inspect the existing schema and persistence patterns before proposing additive database changes.
 
 ### Goal
 Create the shared visual foundation on which later UI phases can be implemented without repeating or hardcoding palette values.
@@ -143,7 +144,7 @@ Create the shared visual foundation on which later UI phases can be implemented 
 The core design-system/theme work and the approved background-image upload workstream are related but distinct deliverables. Do not use the same phase labels for both:
 - **UI-1.0 core foundation:** semantic tokens, Dark/Light theme engine, accent/custom HEX controls, preview/reset, contrast warnings, and a documented persistence contract.
 - **Background workstream UI-1.0A–UI-1.0C:** retain the meanings defined above (storage/provider decision; editor/preview; persistence/authorization/safety). These labels must not be repurposed to mean Design Tokens, Theme Engine, or Account Persistence.
-- Background upload implementation is gated on a documented provider/cost decision. The core semantic-token work can proceed without choosing a storage provider.
+- Background/media implementation is gated on provider cost/billing verification and explicit provisioning approval. The core semantic-token work can proceed independently.
 - Per-account theme persistence must be designed separately from image-object storage. Browser-only persistence is not cross-device synchronization; server persistence requires owner-scoped API/schema design and a justified additive migration if needed.
 
 ### Current UI-1.0 execution status — after PR #92 (12 December 2026)
