@@ -152,3 +152,43 @@ Light Mode and per-account Appearance preferences were implemented in PR #92; th
 - Owner-provided Render log for main commit `41718d8f534fd2d00621f010c56768d787edc3e9` confirms `prisma migrate deploy` applied `20261212010000_user_appearance_preferences`; all 12 migrations then present were applied successfully.
 - NestJS started successfully, mapped Appearance GET/PATCH routes, and Prisma reported the PostgreSQL connection ready.
 - Owner manually confirmed Dark/Light Appearance works and persists across Save, Reload, and Logout → Login. Mark only those checks complete; this does not establish cross-account isolation or full viewport/accessibility acceptance.
+
+
+## 10. UI-1.6 Account & Admin UI regression checks
+
+These checks cover the merged UI-1.6 presentation while preserving the existing backend contracts. Mark a box only after the corresponding browser scenario has actually been exercised.
+
+### First-time setup and sign-in
+- [ ] Initial setup status is checked correctly when no ADMIN exists.
+- [ ] Initial ADMIN setup remains available only under the existing one-time setup condition.
+- [ ] Existing ADMIN and USER login flows still work.
+- [ ] Refresh-token/session behavior and post-login routing remain unchanged.
+- [ ] Form validation, server errors, loading states, and keyboard focus are usable at phone and desktop widths.
+
+### ADMIN Overview and User Management
+- [ ] ADMIN-only navigation and routes are hidden/blocked for USER sessions.
+- [ ] ADMIN can create USER accounts but cannot create a second ADMIN.
+- [ ] Search and role filters clearly apply to the currently loaded page(s); pagination/load-more remains available.
+- [ ] Loading, empty, API-error, and successful states are distinguishable.
+- [ ] Account details and password-reset controls target the selected account.
+- [ ] Narrow layouts do not cause page-level horizontal overflow or hide destructive-action context.
+
+### Account Settings
+- [ ] Current/new/confirmation password fields have clear labels and appropriate autocomplete behavior.
+- [ ] New password confirmation and current-password verification behave correctly.
+- [ ] Successful password change revokes active sessions and returns the user to sign-in.
+- [ ] Failure states do not clear or misrepresent the user's current session.
+
+## 11. UI-1.7 evidence record
+
+| Evidence category | Current status | Evidence rule |
+|---|---|---|
+| Repository CI | Passed for PR #105 exact head and merge commit | Record exact run IDs; CI is not browser QA |
+| Responsive rendered layouts | Open | Test every viewport in Section 1 and record screenshots/results |
+| Keyboard and screen reader | Open | Perform keyboard pass and at least one screen-reader/browser combination |
+| Contrast and compositing | Open | Measure actual rendered foreground/background pairs and interactive states |
+| USER/ADMIN browser regression | Open | Exercise the UI-1.6 scenarios above with both roles |
+| Cloudflare production deployment | Open | Verify production Worker corresponds to merged main commit |
+| Background image customization | Deferred/gated | Requires provider/cost/security decision before implementation |
+
+Do not mark UI-1.0 or UI-1.7 complete solely because source review or automated CI passes.
