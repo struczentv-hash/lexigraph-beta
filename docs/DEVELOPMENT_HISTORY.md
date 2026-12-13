@@ -500,3 +500,11 @@ These confirmations should not be expanded into claims that all production accep
 - PR #106 merged at `9e817134521965cda096f7d1e33277b23ed41b48`; main-push CI run #49071405897 passed.
 - Follow-up source review identified keyboard-navigation gaps in the Bond Management tablist and missing explicit accessible names on interactive SVG meaning nodes. A focused UI-1.7 QA fix is prepared to add roving tab focus with Arrow Left/Right and Home/End navigation, plus node names derived from headword, part of speech, and meaning.
 - These source-level corrections do not replace manual keyboard, screen-reader, responsive, contrast, or production-deployment checks.
+
+
+### UI-1.7 keyboard accessibility follow-up — PR #107 merged (13 December 2026)
+- PR #107 merged to `main` at `7a415abb209724114b9795d4ff5ed9d3a4585f69`.
+- Exact-head Lexigraph CI run #49071943262 passed; main-push CI run #49075218867 passed.
+- Bond Management tabs now support roving keyboard focus with Arrow Left/Right and Home/End. Interactive SVG meaning nodes expose accessible names derived from the headword, part of speech, and Vietnamese meaning.
+- Updated the UI-1.0 QA checklist with these source-level checks. Manual screen-reader, rendered responsive, contrast/compositing, USER/ADMIN browser regression, and Cloudflare production deployment checks remain open; CI does not substitute for those checks.
+- No API, database/schema, migration, AI-provider, production-data, dependency, or deployment changes.
