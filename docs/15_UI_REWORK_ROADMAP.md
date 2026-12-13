@@ -325,3 +325,14 @@ This preliminary audit predates PR #92. Its source-level findings remain useful 
 - Do not add a manual approval gate, trigger any additional AI/provider call, alter worker/provider configuration, or change persistence semantics.
 - No API, database/schema, migration, or dependency changes.
 - Completion requires exact-head CI and source review confirming both workflows still call their original APIs and preserve their lifecycle behavior.
+
+
+## UI-1.4 Graph Focus Mode — implementation in PR
+- Add an explicit **Focus graph** control in the Graph workspace and a persistent, clearly labelled **Exit focus mode** control while active.
+- Focus mode temporarily takes over the viewport so the sidebar and surrounding application chrome are out of the way; it is not browser fullscreen.
+- Expand the graph canvas to use the available viewport. Hide nonessential stats, relationship-management forms/lists, Clusters, and selected-meaning details while focused.
+- Retain graph nodes, edges, meaning-type toggles, CEFR filtering, legend, refresh, and scrolling when content exceeds the viewport.
+- Support narrow screens and keyboard operation; the exit control must remain visible and focusable.
+- Exiting focus mode restores the normal application shell and all graph management panels without losing in-memory graph selections or filters.
+- No API, database/schema, migration, dependency, provider, or production data changes.
+- Completion requires exact-head CI and source review of focus entry/exit, viewport behavior, and responsive safeguards.

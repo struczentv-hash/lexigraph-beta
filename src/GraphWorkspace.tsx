@@ -76,6 +76,7 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [focusMode, setFocusMode] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true); setError("");
@@ -299,10 +300,13 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
     setSelectedSenseIds(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
   }
 
-  return <div className="graph-workspace">
+  return <div className={focusMode ? "graph-workspace graph-focus-mode" : "graph-workspace"}>
     <div className="page-heading">
       <div><p className="eyebrow">PERSISTENT KNOWLEDGE GRAPH</p><h1>Graph workspace</h1><p>Explore your saved meanings and manage their semantic, wordform, and Cluster relationships.</p></div>
-      <button className="quiet-button" onClick={() => void refresh()} disabled={loading || saving}>↻ Refresh graph</button>
+      <div className="graph-heading-actions">
+        <button className="quiet-button" onClick={() => void refresh()} disabled={loading || saving}>↻ Refresh graph</button>
+        <button type="button" className="primary-button graph-focus-toggle" onClick={() => setFocusMode(value => !value)} aria-pressed={focusMode}>{focusMode ? "Exit focus mode" : "Focus graph"}</button>
+      </div>
     </div>
     {notice && <p className="notice-banner" role="status">{notice}</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
