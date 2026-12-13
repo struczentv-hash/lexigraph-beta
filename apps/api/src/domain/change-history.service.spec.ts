@@ -1,4 +1,5 @@
 import { ForbiddenException, BadRequestException } from "@nestjs/common";
+import { describe, expect, it, vi, beforeEach } from "vitest";
 import { ChangeHistoryService } from "./change-history.service.js";
 
 describe("ChangeHistoryService", () => {
