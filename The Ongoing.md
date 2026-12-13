@@ -314,3 +314,15 @@ Automated CI passing does not establish production migration status, rendered UI
 - Added a viewport-level focus state to the Graph workspace, with an explicit exit control.
 - Focus mode suppresses nonessential stats, relationship-management panels, clusters, and selected-meaning details while expanding the graph canvas.
 - The normal workspace remains unchanged when focus mode is off. No persistence or backend changes.
+
+
+### UI-1.4 Graph Focus Mode — PR #103 merged (13 December 2026)
+- PR #103 merged to `main` at `d5ccc26f2792377b3bda1be6a5a075b49d36aee4`; exact-head Lexigraph CI run #49049599261 passed.
+- Graph Focus Mode adds an explicit focus/exit control, expands the graph canvas to the viewport, and suppresses nonessential panels while preserving graph controls and selections.
+- No API, database/schema, migration, provider, production-data, or dependency changes.
+
+### UI-1.5 Bond Management — implementation in progress
+- Separates structured relationship management into Meaning Bonds, Wordform Bonds, and Directional Attributes tabs, with independent filtering and record counts.
+- Keeps Graph as the visual exploration surface and Clusters as a separate capability.
+- Preserves existing MeaningBond/WordformBond APIs, Antonym classification, Similarity Strength, Wordform levels/evidence, and Directional Attribute reversal semantics.
+- No API, schema, migration, AI/provider, production-data, or dependency changes.

@@ -77,6 +77,10 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [focusMode, setFocusMode] = useState(false);
+  const [activeBondTab, setActiveBondTab] = useState<"meaning" | "wordform" | "directional">("meaning");
+  const [meaningBondSearch, setMeaningBondSearch] = useState("");
+  const [wordformBondSearch, setWordformBondSearch] = useState("");
+  const [directionalSearch, setDirectionalSearch] = useState("");
 
   const refresh = useCallback(async () => {
     setLoading(true); setError("");
@@ -364,36 +368,57 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
         <label className="graph-select-check"><input type="checkbox" checked={selectedSenseIds.includes(selectedNode.sense.id)} onChange={() => toggleSenseSelection(selectedNode.sense.id)} /> Include in new Cluster</label>
       </div>}
     </section>
-    <div className="graph-management-grid">
-      <section className="content-card">
-        <p className="eyebrow">MEANING RELATIONSHIPS</p><h2>Create a Meaning Bond</h2>
-        <form className="stack-form" onSubmit={createMeaningBond}>
+    <section className="bond-management" aria-labelledby="bond-management-title">
+      <div className="bond-management-heading">
+        <div><p className="eyebrow">STRUCTURED RELATIONSHIP RECORDS</p><h2 id="bond-management-title">Bond Management</h2><p>Manage saved relationships separately from graph exploration.</p></div>
+      </div>
+      <div className="bond-tabs" role="tablist" aria-label="Bond management categories">
+        <button type="button" role="tab" id="bond-tab-meaning" aria-controls="bond-panel-meaning" aria-selected={activeBondTab === "meaning"} className={activeBondTab === "meaning" ? "bond-tab active" : "bond-tab"} onClick={() => setActiveBondTab("meaning")}>Meaning Bonds <span>{meaningBonds.length}</span></button>
+        <button type="button" role="tab" id="bond-tab-wordform" aria-controls="bond-panel-wordform" aria-selected={activeBondTab === "wordform"} className={activeBondTab === "wordform" ? "bond-tab active" : "bond-tab"} onClick={() => setActiveBondTab("wordform")}>Wordform Bonds <span>{wordformBonds.length}</span></button>
+        <button type="button" role="tab" id="bond-tab-directional" aria-controls="bond-panel-directional" aria-selected={activeBondTab === "directional"} className={activeBondTab === "directional" ? "bond-tab active" : "bond-tab"} onClick={() => setActiveBondTab("directional")}>Directional Attributes <span>{meaningBonds.length}</span></button>
+      </div>
+      {activeBondTab === "meaning" && <section id="bond-panel-meaning" role="tabpanel" aria-labelledby="bond-tab-meaning" className="content-card bond-tab-panel">
+        <div className="card-title-row"><div><p className="eyebrow">SEMANTIC RELATIONSHIPS</p><h2>Meaning Bonds</h2><p className="helper-text">Create and maintain Similarity and Antonym records. Antonym subtype is retained from validated analysis.</p></div></div>
+        <form className="stack-form bond-create-form" onSubmit={createMeaningBond}>
           <label className="field"><span>First meaning</span><select value={meaningA} onChange={e => setMeaningA(e.target.value)} required><option value="">Select a meaning</option>{allNodeList.map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
           <label className="field"><span>Second meaning</span><select value={meaningB} onChange={e => setMeaningB(e.target.value)} required><option value="">Select a meaning</option>{allNodeList.map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
           <label className="field"><span>Similarity Strength: {strength}</span><input type="range" min="0" max="100" value={strength} onChange={e => setStrength(Number(e.target.value))} /></label>
-          <p className="helper-text">This form creates Similarity Bonds. Antonym subtypes are determined by validated analysis and are not manually assigned here.</p>
+          <p className="helper-text">This form creates Similarity Bonds. Antonym subtype and Antonym Strength remain backend-validated.</p>
           <button className="primary-button" type="submit" disabled={saving || allNodeList.length < 2}>Create Similarity Bond</button>
         </form>
+        <label className="field bond-filter"><span>Filter Meaning Bonds</span><input value={meaningBondSearch} onChange={e => setMeaningBondSearch(e.target.value)} placeholder="Search headwords or meanings" /></label>
         <div className="graph-record-list">
-          {meaningBonds.map(bond => <MeaningRecord key={bond.id} bond={bond} disabled={saving} onSave={updateMeaningBond} onSaveAttributes={updateDirectionalAttributes} onReverse={reverseMeaningBond} onDelete={deleteMeaningBond} />)}
+          {meaningBonds.filter(bond => [bond.senseNodeA.wordProfile.headword,bond.senseNodeB.wordProfile.headword,bond.senseNodeA.vietnameseMeaning,bond.senseNodeB.vietnameseMeaning].some(value => value.toLowerCase().includes(meaningBondSearch.trim().toLowerCase()))).map(bond => <MeaningRecord key={bond.id} bond={bond} disabled={saving} onSave={updateMeaningBond} onDelete={deleteMeaningBond} />)}
           {meaningBonds.length === 0 && <p className="helper-text">No Meaning Bonds yet.</p>}
+          {meaningBonds.length > 0 && !meaningBonds.some(bond => [bond.senseNodeA.wordProfile.headword,bond.senseNodeB.wordProfile.headword,bond.senseNodeA.vietnameseMeaning,bond.senseNodeB.vietnameseMeaning].some(value => value.toLowerCase().includes(meaningBondSearch.trim().toLowerCase()))) && <p className="helper-text">No Meaning Bonds match this filter.</p>}
         </div>
-      </section>
-      <section className="content-card">
-        <p className="eyebrow">WORD-FORM RELATIONSHIPS</p><h2>Create a Wordform Bond</h2>
-        <form className="stack-form" onSubmit={createWordformBond}>
+      </section>}
+      {activeBondTab === "wordform" && <section id="bond-panel-wordform" role="tabpanel" aria-labelledby="bond-tab-wordform" className="content-card bond-tab-panel">
+        <div className="card-title-row"><div><p className="eyebrow">WORD-FORM RELATIONSHIPS</p><h2>Wordform Bonds</h2><p className="helper-text">Manage eligible WORD-to-WORD relationships, their level, and supporting evidence.</p></div></div>
+        <form className="stack-form bond-create-form" onSubmit={createWordformBond}>
           <label className="field"><span>First WORD profile</span><select value={wordformA} onChange={e => setWordformA(e.target.value)} required><option value="">Select a word</option>{profiles.filter(p => p.lexicalType === "WORD").map(p => <option key={p.id} value={p.id}>{p.headword}</option>)}</select></label>
           <label className="field"><span>Second WORD profile</span><select value={wordformB} onChange={e => setWordformB(e.target.value)} required><option value="">Select a word</option>{profiles.filter(p => p.lexicalType === "WORD").map(p => <option key={p.id} value={p.id}>{p.headword}</option>)}</select></label>
           <label className="field"><span>Wordform level</span><select value={wordformLevel} onChange={e => setWordformLevel(Number(e.target.value))}><option value={1}>Level 1</option><option value={2}>Level 2</option><option value={3}>Level 3</option><option value={4}>Level 4</option></select></label>
           <label className="field"><span>Evidence</span><input value={wordformEvidence} onChange={e => setWordformEvidence(e.target.value)} required maxLength={10000} placeholder="Explain the morphological relationship" /></label>
           <button className="primary-button" type="submit" disabled={saving || profiles.filter(p => p.lexicalType === "WORD").length < 2}>Create Wordform Bond</button>
         </form>
+        <label className="field bond-filter"><span>Filter Wordform Bonds</span><input value={wordformBondSearch} onChange={e => setWordformBondSearch(e.target.value)} placeholder="Search connected words or evidence" /></label>
         <div className="graph-record-list">
-          {wordformBonds.map(bond => <WordformRecord key={bond.id} bond={bond} disabled={saving} onSave={updateWordformBond} onDelete={deleteWordformBond} />)}
+          {wordformBonds.filter(bond => [bond.wordProfileA.headword,bond.wordProfileB.headword,bond.evidence].some(value => value.toLowerCase().includes(wordformBondSearch.trim().toLowerCase()))).map(bond => <WordformRecord key={bond.id} bond={bond} disabled={saving} onSave={updateWordformBond} onDelete={deleteWordformBond} />)}
           {wordformBonds.length === 0 && <p className="helper-text">No Wordform Bonds yet.</p>}
+          {wordformBonds.length > 0 && !wordformBonds.some(bond => [bond.wordProfileA.headword,bond.wordProfileB.headword,bond.evidence].some(value => value.toLowerCase().includes(wordformBondSearch.trim().toLowerCase()))) && <p className="helper-text">No Wordform Bonds match this filter.</p>}
         </div>
-      </section>
-    </div>
+      </section>}
+      {activeBondTab === "directional" && <section id="bond-panel-directional" role="tabpanel" aria-labelledby="bond-tab-directional" className="content-card bond-tab-panel">
+        <div className="card-title-row"><div><p className="eyebrow">COMPARATIVE MEANING</p><h2>Directional Attributes</h2><p className="helper-text">Inspect and edit INTENSITY, FORMALITY, and SPECIFICITY on existing Meaning Bonds. Reversing endpoints also reverses less-than/greater-than relations.</p></div></div>
+        <label className="field bond-filter"><span>Filter by connected headwords</span><input value={directionalSearch} onChange={e => setDirectionalSearch(e.target.value)} placeholder="Search headwords" /></label>
+        <div className="graph-record-list">
+          {meaningBonds.filter(bond => [bond.senseNodeA.wordProfile.headword,bond.senseNodeB.wordProfile.headword].some(value => value.toLowerCase().includes(directionalSearch.trim().toLowerCase()))).map(bond => <DirectionalAttributesRecord key={bond.id} bond={bond} disabled={saving} onSave={updateDirectionalAttributes} onReverse={reverseMeaningBond} />)}
+          {meaningBonds.length === 0 && <p className="helper-text">No Meaning Bonds are available for Directional Attributes.</p>}
+          {meaningBonds.length > 0 && !meaningBonds.some(bond => [bond.senseNodeA.wordProfile.headword,bond.senseNodeB.wordProfile.headword].some(value => value.toLowerCase().includes(directionalSearch.trim().toLowerCase()))) && <p className="helper-text">No relationships match this filter.</p>}
+        </div>
+      </section>}
+    </section>
     <section className="content-card graph-clusters">
       <div className="card-title-row"><div><p className="eyebrow">CONCEPTUAL GROUPS</p><h2>Clusters</h2></div><span className="role-tag">{selectedSenseIds.length} meanings selected</span></div>
       <form className="cluster-create-form" onSubmit={createCluster}>
@@ -415,29 +440,38 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
   </div>;
 }
 
-function MeaningRecord({ bond, disabled, onSave, onSaveAttributes, onReverse, onDelete }: {
+function MeaningRecord({ bond, disabled, onSave, onDelete }: {
   bond: MeaningBondRecord; disabled: boolean;
   onSave: (bond: MeaningBondRecord, value: number) => void;
-  onSaveAttributes: (bond: MeaningBondRecord, attributes: DirectionalAttribute[]) => void;
-  onReverse: (bond: MeaningBondRecord, attributes: DirectionalAttribute[]) => void;
   onDelete: (id: string) => void;
 }) {
   const [strength, setStrength] = useState(bond.strength);
+  useEffect(() => { setStrength(bond.strength); }, [bond.id, bond.strength]);
+  return <div className="graph-record graph-record-edit">
+    <div className="graph-record-main"><strong>{bond.senseNodeA.wordProfile.headword} ↔ {bond.senseNodeB.wordProfile.headword}</strong>
+      {bond.type === "SIMILARITY"
+        ? <label className="graph-inline-range"><span>Similarity Strength: {strength}</span><input type="range" min="0" max="100" value={strength} onChange={e => setStrength(Number(e.target.value))} /></label>
+        : <small>Antonym · internal AI classification: {bond.antonymMode ? ANTONYM_CLASSIFICATION_LABEL[bond.antonymMode] : "Unavailable"} · Strength 0</small>}
+    </div>
+    <div className="graph-record-actions">{bond.type === "SIMILARITY" && <button className="text-button" onClick={() => onSave(bond, strength)} disabled={disabled}>Save Strength</button>}<button className="text-button danger-text" onClick={() => onDelete(bond.id)} disabled={disabled}>Delete</button></div>
+  </div>;
+}
+function DirectionalAttributesRecord({ bond, disabled, onSave, onReverse }: {
+  bond: MeaningBondRecord; disabled: boolean;
+  onSave: (bond: MeaningBondRecord, attributes: DirectionalAttribute[]) => void;
+  onReverse: (bond: MeaningBondRecord, attributes: DirectionalAttribute[]) => void;
+}) {
   const [attributes, setAttributes] = useState<DirectionalAttribute[]>(bond.directionalAttributes ?? []);
-  useEffect(() => {
-    setStrength(bond.strength);
-    setAttributes(bond.directionalAttributes ?? []);
-  }, [bond.id, bond.strength, JSON.stringify(bond.directionalAttributes ?? [])]);
+  useEffect(() => { setAttributes(bond.directionalAttributes ?? []); }, [bond.id, JSON.stringify(bond.directionalAttributes ?? [])]);
   function setDimension(dimension: DirectionalDimension, relation: DirectionalRelation | "") {
     setAttributes(current => relation
       ? [...current.filter(item => item.dimension !== dimension), { dimension, relation }]
       : current.filter(item => item.dimension !== dimension));
   }
-  return <div className="graph-record graph-record-edit">
-    <div className="graph-record-main"><strong>{bond.senseNodeA.wordProfile.headword} ↔ {bond.senseNodeB.wordProfile.headword}</strong>
-      {bond.type === "SIMILARITY"
-        ? <label className="graph-inline-range"><span>Similarity Strength: {strength}</span><input type="range" min="0" max="100" value={strength} onChange={e => setStrength(Number(e.target.value))} /></label>
-        : <small>Antonym · internal AI classification: {bond.antonymMode ? ANTONYM_CLASSIFICATION_LABEL[bond.antonymMode] : "Unavailable"}</small>}
+  return <div className="graph-record graph-record-edit directional-record">
+    <div className="graph-record-main">
+      <strong>{bond.senseNodeA.wordProfile.headword} ↔ {bond.senseNodeB.wordProfile.headword}</strong>
+      <small>{bond.type === "ANTONYM" ? `Antonym · ${bond.antonymMode ? ANTONYM_CLASSIFICATION_LABEL[bond.antonymMode] : "classification unavailable"}` : "Similarity Bond"}</small>
       <div className="directional-attribute-editor"><strong>Directional Attributes</strong>
         {DIRECTIONAL_DIMENSIONS.map(dimension => <label key={dimension} className="field"><span>{dimension}</span>
           <select value={attributes.find(item => item.dimension === dimension)?.relation ?? ""} onChange={e => setDimension(dimension, e.target.value as DirectionalRelation | "")}>
@@ -445,13 +479,12 @@ function MeaningRecord({ bond, disabled, onSave, onSaveAttributes, onReverse, on
           </select>
         </label>)}
         <div className="graph-record-actions">
-          <button type="button" className="text-button" onClick={() => onSaveAttributes(bond, attributes)} disabled={disabled}>Save attributes</button>
-          <button type="button" className="text-button" onClick={() => { setAttributes([]); onSaveAttributes(bond, []); }} disabled={disabled || attributes.length === 0}>Clear attributes</button>
+          <button type="button" className="text-button" onClick={() => onSave(bond, attributes)} disabled={disabled}>Save attributes</button>
+          <button type="button" className="text-button" onClick={() => { setAttributes([]); onSave(bond, []); }} disabled={disabled || attributes.length === 0}>Clear attributes</button>
           <button type="button" className="text-button" onClick={() => onReverse(bond, attributes)} disabled={disabled}>Reverse A/B</button>
         </div>
       </div>
     </div>
-    <div className="graph-record-actions">{bond.type === "SIMILARITY" && <button className="text-button" onClick={() => onSave(bond, strength)} disabled={disabled}>Save Strength</button>}<button className="text-button danger-text" onClick={() => onDelete(bond.id)} disabled={disabled}>Delete</button></div>
   </div>;
 }
 function WordformRecord({ bond, disabled, onSave, onDelete }: {
