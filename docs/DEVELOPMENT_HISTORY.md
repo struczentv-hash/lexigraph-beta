@@ -2,9 +2,9 @@
 
 **Project:** Lexigraph  
 **Document status:** Historical implementation record  
-**Last updated:** 12 December 2026  
-**Current main baseline:** `346187092db3a572a9755ec50c88e39cf73adc7a` (PR #75; includes Phase 2.6.6 delivery from PR #76)  
-**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #76, including the Phase 2.6.6 batch import and proposal review implementation.
+**Last updated:** 13 December 2026  
+**Current main baseline:** `f2b61ef0ecd5a6a8a875c8c8eb5e3eb919460122` (PR #98; project status and UI-1.0 QA documentation reconciliation)  
+**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #98. PR #99 Phase 2.6.7/2.6.8 implementation is still under review and is not recorded as merged.
 
 > This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
 
@@ -404,8 +404,8 @@ These confirmations should not be expanded into claims that all production accep
 ### Production acceptance / operations still outstanding
 - Deployed cross-account isolation using two real USER accounts through the production UI/API.
 - Production verification of password change/reset, session revocation, refresh rotation/reuse detection, logout, and last-ADMIN protections.
-- Exact application status of all repository Prisma migrations on Neon. The owner previously reported the initial six migrations applied; later migrations, including CEFR and Directional Attribute migrations, were not confirmed as applied.
-- A successful readiness response proves database connectivity, not that every migration is present.
+- Production migration status: owner-provided Render build/deploy logs on 12–13 December 2026 confirm all 12 migrations present at that deployment, including CEFR, Directional Attribute constraints, and `20261212010000_user_appearance_preferences`, were applied successfully to Neon. This is dated deployment evidence, not a guarantee about future migrations.
+- A successful readiness response proves database connectivity, not that every migration is present; use the migration deploy log for each deployment.
 
 ### Product implementation gaps recorded at the Phase 2.6.0 baseline
 - Complete Same Word Connection representation and user-facing authoring.
@@ -414,8 +414,8 @@ These confirmations should not be expanded into claims that all production accep
 - Repeatable Similarity calibration/evaluation suite.
 - Antonym subtype evaluation and complete authoring/review controls.
 - AI Cluster candidate generation and AI-managed restructuring.
-- Full batch import/sense UI and visual AIProposal diff/review experience.
-- User-facing ChangeHistory and stronger graph synchronization regression coverage.
+- Phase 2.6.6 full batch import/sense UI and structured AIProposal review were delivered by PR #76 through PR #75.
+- User-facing ChangeHistory and stronger graph synchronization regression coverage are being implemented in open PR #99; do not mark Phase 2.6.7/2.6.8 merged until exact-head CI and owner-approved merge.
 
 ### AI and cost boundary
 - Gemini adapter/contracts/worker integration exist in the repository, but production Gemini remains disabled.
@@ -448,3 +448,15 @@ These confirmations should not be expanded into claims that all production accep
 - Added readable proposal review summaries with endpoints, classification, confidence, and rationale; exposed the internal classification as secondary graph metadata while retaining the user-facing Antonym label and Antonym Filter.
 - Added regression tests for all supported subtypes, missing/unknown subtype rejection, invalid transitions, and malformed review payloads.
 - No schema/migration, production data, deployment, or provider-setting changes. CI coverage does not establish an independent linguistic benchmark or production acceptance.
+
+
+### PR #98 — Project status and UI-1.0 QA documentation reconciliation
+- Updated `The Ongoing.md`, README, production handover, development roadmap, UI Rework roadmap, UI-1.0 QA checklist, Phase 2.6 roadmap, open questions, and database schema records.
+- Reconciled the owner-confirmed production Appearance migration and Dark/Light persistence results without treating manual checks as cross-account or accessibility certification.
+- Documentation-only; no application code, schema/migrations, production data, deployment, or provider settings changed.
+- PR #98 merged to main at `f2b61ef0ecd5a6a8a875c8c8eb5e3eb919460122`.
+
+### PR #99 — Phase 2.6.7 + 2.6.8 (OPEN; not yet merged)
+- Adds authenticated owner-scoped/paginated ChangeHistory API and History workspace, transactional history records for manual domain mutations, and Graph refresh on focus/visibility.
+- Extends PostgreSQL-backed HTTP E2E for USER isolation, ADMIN visibility, deletion snapshots, and pagination; retains existing engine and proposal atomicity CI coverage.
+- Exact-head CI and review are pending. No production migration, data mutation, provider activation, or paid service change is included.
