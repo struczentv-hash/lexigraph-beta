@@ -256,7 +256,7 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 - No change to the approved stack, authentication, ownership, or deployment architecture.
 
 
-### 7.8 Phase 2.6.7 — ChangeHistory and graph synchronization (PR #99; exact-head CI passed, merge pending)
+### 7.8 Phase 2.6.7 — ChangeHistory and graph synchronization (COMPLETED — PR #99 merged; main-push CI passed)
 - Add an authenticated `GET /api/change-history` endpoint with a maximum page size of 100, stable newest-first ordering, and cursor pagination.
 - USER reads are always scoped to the authenticated owner. ADMIN may inspect all account history or filter to one owner; the response includes the username for ADMIN review.
 - Record manual create/update/delete operations for WordProfile, SenseNode, SenseExample, MeaningBond, WordformBond, Cluster, and ClusterMembership in the same transaction as the underlying mutation. A failed audit write therefore rolls back the corresponding domain mutation.
@@ -266,7 +266,7 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 - Refresh GraphWorkspace when the browser tab regains focus or becomes visible. Existing local mutation refreshes remain in place.
 - No schema, migration, provider, or production-data changes.
 
-### 7.9 Phase 2.6.8 — Regression and integration closeout (PR #99; CI pending)
+### 7.9 Phase 2.6.8 — Regression and integration closeout (COMPLETED — PR #99 merged; main-push CI passed)
 - Keep the full existing CI matrix: frontend/backend tests and builds, Prisma schema/migration checks, database constraints, persistent Domain/Bond/Cluster APIs, calibration/AIJobs APIs, engine unit tests, AIProposal atomicity and canonical-ID preservation, account isolation, ADMIN authorization, password/session revocation, and logout.
 - Extend the PostgreSQL-backed HTTP E2E to verify ChangeHistory owner isolation, ADMIN visibility across two USER accounts, mutation event coverage, retained deletion snapshots, and cursor pagination.
 - Keep Gemini disabled; do not invoke providers, add paid infrastructure, change production data, or apply production migrations as part of this phase.
