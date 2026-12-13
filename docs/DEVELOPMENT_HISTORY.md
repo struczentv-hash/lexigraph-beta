@@ -466,3 +466,6 @@ These confirmations should not be expanded into claims that all production accep
 
 
 - **13 December 2026:** PR #100 merged at `e640da91149988cb19dd27a853d3195c11b20955`, removing the retired Import Prototype workspace while preserving Import & AI Review. Main-push CI run #49048386123 was still in progress when UI-1.2 work began. Started UI-1.2 in a focused PR: compact Vocabulary library rows show only headword and meaning count, with existing complete Word Profile details and CRUD retained. No API/schema/migration/provider/production-data changes.
+
+
+- **13 December 2026:** PR #101 merged at `7485b48da7c1e2f7ddd88baab52eb97fb8c75f5f`; exact-head Lexigraph CI run #49048560362 passed. UI-1.2 Vocabulary Redesign is complete: compact library rows show headword and meaning count while the full profile remains intact. Started UI-1.3 Unified Import in a focused branch: one Add vocabulary navigation entry with Manual Entry and AI Batch Import tabs; the original WordProfile/SenseNode APIs and AIJobs/AIProposals pipeline remain separate. Main-push CI run #49048946725 was still running. No API/schema/migration/provider/dependency changes.
