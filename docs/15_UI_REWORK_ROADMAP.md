@@ -294,3 +294,13 @@ This preliminary audit predates PR #92. Its source-level findings remain useful 
 - Render logs confirm successful application of `20261212010000_user_appearance_preferences` to the Neon database and successful NestJS startup with Appearance GET/PATCH routes mapped.
 - Owner confirmed Dark Mode and Light Mode work, and selected Appearance persists after Save, page Reload, and Logout → Login.
 - This closes the production migration/persistence issue. It does not close the remaining UI-1.0 responsive viewport, assistive-technology, full contrast/compositing, visual regression, account-isolation, or Cloudflare production-deployment gates.
+
+
+### UI-1.1 Navigation Cleanup — implementation in PR
+
+- Remove the retired `Import Prototype` navigation item and its page state/rendering from the authenticated application shell.
+- Delete the obsolete `src/PrototypeWorkspace.tsx` prototype workspace; it is not part of the supported product workflow.
+- Preserve the production `Import & AI Review` navigation entry and `ImportWorkspace` behavior unchanged.
+- Preserve all other workspace navigation, account/admin navigation, History, and Appearance access.
+- No API, database, migration, AI provider, or production data changes.
+- Completion requires exact-head CI and source review confirming no remaining import-prototype entry point.
