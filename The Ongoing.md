@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 13 December 2026  
-**Vers:** 1.5.23  
+**Vers:** 1.5.24  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at PR #101 merge commit `7485b48da7c1e2f7ddd88baab52eb97fb8c75f5f`.  
-**Current phase:** Phase 2.6.7/2.6.8, UI-1.1 Navigation Cleanup, and UI-1.2 Vocabulary Redesign are merged. UI-1.3 Unified Import is in progress in a focused PR. Main-push CI for PR #101 merge is running (run #49048946725). UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
+**Baseline:** `main` at PR #102 merge commit `5e40b44c4bce0f770c238cc9f10816173d6e5c55`.  
+**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.3 are merged. UI-1.4 Graph Focus Mode is in progress in a focused PR. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -302,3 +302,15 @@ Automated CI passing does not establish production migration status, rendered UI
 - One Add Vocabulary navigation entry groups Manual Entry and AI Batch Import as sibling modes.
 - Manual Entry continues to use the existing WordProfile/SenseNode/SenseExample APIs; AI Batch Import continues to use the existing AIJobs/AIProposals pipeline.
 - The two workflows remain separate in validation, persistence, processing, and backend lifecycle. No extra AI/provider call, approval gate, schema, migration, or dependency is introduced.
+
+
+### UI-1.3 Unified Import — PR #102 merged (13 December 2026)
+- PR #102 merged to `main` at `5e40b44c4bce0f770c238cc9f10816173d6e5c55`; exact-head CI run #49049173028 passed.
+- Navigation now has one Add vocabulary entry with Manual Entry and AI Batch Import tabs. The original WordProfile/SenseNode CRUD and AIJobs/AIProposals workflows remain independent.
+- No API, database/schema, migration, AI provider, production data, or dependency changes.
+- Main-push CI for the merge commit was run #49049470950; it was still running when UI-1.4 work began.
+
+### UI-1.4 Graph Focus Mode — implementation in progress
+- Added a viewport-level focus state to the Graph workspace, with an explicit exit control.
+- Focus mode suppresses nonessential stats, relationship-management panels, clusters, and selected-meaning details while expanding the graph canvas.
+- The normal workspace remains unchanged when focus mode is off. No persistence or backend changes.

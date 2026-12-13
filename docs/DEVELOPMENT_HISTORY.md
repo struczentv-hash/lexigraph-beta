@@ -469,3 +469,6 @@ These confirmations should not be expanded into claims that all production accep
 
 
 - **13 December 2026:** PR #101 merged at `7485b48da7c1e2f7ddd88baab52eb97fb8c75f5f`; exact-head Lexigraph CI run #49048560362 passed. UI-1.2 Vocabulary Redesign is complete: compact library rows show headword and meaning count while the full profile remains intact. Started UI-1.3 Unified Import in a focused branch: one Add vocabulary navigation entry with Manual Entry and AI Batch Import tabs; the original WordProfile/SenseNode APIs and AIJobs/AIProposals pipeline remain separate. Main-push CI run #49048946725 was still running. No API/schema/migration/provider/dependency changes.
+
+
+- **13 December 2026:** PR #102 merged at `5e40b44c4bce0f770c238cc9f10816173d6e5c55`; exact-head CI run #49049173028 passed. UI-1.3 Unified Import is complete: one Add vocabulary navigation entry with Manual Entry and AI Batch Import tabs; original WordProfile/SenseNode APIs and AIJobs/AIProposals processing remain independent. Main-push CI run #49049470950 was still running when UI-1.4 work began. Started UI-1.4 Graph Focus Mode in a focused PR: viewport-level graph focus with explicit exit, expanded canvas, and hidden nonessential panels. No API/schema/migration/provider/production-data changes.
