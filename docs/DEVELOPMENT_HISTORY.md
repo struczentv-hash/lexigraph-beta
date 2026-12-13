@@ -459,4 +459,4 @@ These confirmations should not be expanded into claims that all production accep
 ### PR #99 — Phase 2.6.7 + 2.6.8 (OPEN; not yet merged)
 - Adds authenticated owner-scoped/paginated ChangeHistory API and History workspace, transactional history records for manual domain mutations, and Graph refresh on focus/visibility.
 - Extends PostgreSQL-backed HTTP E2E for USER isolation, ADMIN visibility, deletion snapshots, and pagination; retains existing engine and proposal atomicity CI coverage.
-- Exact-head CI and review are pending. No production migration, data mutation, provider activation, or paid service change is included.
+- Exact-head Lexigraph CI run #1109 passed; owner merge approval is pending. No production migration, data mutation, provider activation, or paid service change is included.

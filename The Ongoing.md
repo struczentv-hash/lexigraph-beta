@@ -4,7 +4,7 @@
 **Vers:** 1.5.20  
 **Documented by:** The Grand Prophet  
 **Baseline:** `main` at PR #98 merge commit `f2b61ef0ecd5a6a8a875c8c8eb5e3eb919460122`; Phase 2.6.7/2.6.8 implementation is under review in PR #99.  
-**Current phase:** Phase 2.6.7 ChangeHistory and 2.6.8 regression/integration closeout are implemented in PR #99; exact-head CI is pending. UI-1.0 Theme Engine and Appearance persistence remain production-verified, with responsive/accessibility/contrast/visual/deployment QA still open.
+**Current phase:** Phase 2.6.7 ChangeHistory and 2.6.8 regression/integration closeout are implemented in PR #99; exact-head Lexigraph CI run #1109 passed; PR #99 remains open awaiting owner merge approval. UI-1.0 Theme Engine and Appearance persistence remain production-verified, with responsive/accessibility/contrast/visual/deployment QA still open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 

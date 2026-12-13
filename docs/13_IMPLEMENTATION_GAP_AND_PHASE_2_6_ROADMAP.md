@@ -1,6 +1,6 @@
 # 13 — Implementation Gap Audit & Phase 2.6 Roadmap
 
-**Status:** Phases 2.6.0–2.6.6 completed and merged; 2.6.7 and 2.6.8 implemented in PR #99, exact-head CI pending  
+**Status:** Phases 2.6.0–2.6.6 completed and merged; 2.6.7 and 2.6.8 implemented in PR #99, exact-head CI passed (run #1109); merge approval pending  
 **Audit baseline:** PR #98 merge commit `f2b61ef0ecd5a6a8a875c8c8eb5e3eb919460122`; implementation branch `feat/phase-2-6-7-change-history`  
 **Updated:** 13 December 2026  
 **Scope:** Compare approved Guides with the current repository implementation and define the next implementation sequence.
@@ -64,7 +64,7 @@ These findings summarize the inspected Guide and source surfaces. They are start
 |---|---|---|
 | Batch import | PARTIALLY IMPLEMENTED | API accepts 1–100 items and 1–50 senses per item (plus per-sense example limits); current UI submits one item with one sense. Expand the editor while preserving item keys, lexical-type/POS validation, and per-item error visibility. The current WORD whitespace check and example-line splitting also contain escaping defects that must be fixed and regression-tested. |
 | AIProposal review UX | PARTIALLY IMPLEMENTED | The UI shows proposal status, validation errors, a limited relationship summary, and raw JSON. It does not yet summarize created versus canonical/reused senses, affected relationships/Clusters, activation outcome, and rationale in a coherent readable review. Do not add a manual approval gate: valid proposals auto-activate under existing backend rules. |
-| ChangeHistory UI | IMPLEMENTED IN PR #99 — CI PENDING | Authenticated cursor-paginated API and History workspace added; manual domain mutations write owner-scoped history snapshots transactionally; AIProposal linkage is preserved. |
+| ChangeHistory UI | IMPLEMENTED IN PR #99 — CI PASSED — MERGE PENDING | Authenticated cursor-paginated API and History workspace added; manual domain mutations write owner-scoped history snapshots transactionally; AIProposal linkage is preserved. |
 | Graph synchronization | IMPLEMENTED IN PR #99 — CI PENDING | Graph refreshes on tab focus/visibility; API mutations and their history rows commit atomically; HTTP E2E checks the owner-scoped audit trail. |
 
 ## 4. Open design questions — do not silently decide
@@ -256,7 +256,7 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 - No change to the approved stack, authentication, ownership, or deployment architecture.
 
 
-### 7.8 Phase 2.6.7 — ChangeHistory and graph synchronization (PR #99; CI pending)
+### 7.8 Phase 2.6.7 — ChangeHistory and graph synchronization (PR #99; exact-head CI passed, merge pending)
 - Add an authenticated `GET /api/change-history` endpoint with a maximum page size of 100, stable newest-first ordering, and cursor pagination.
 - USER reads are always scoped to the authenticated owner. ADMIN may inspect all account history or filter to one owner; the response includes the username for ADMIN review.
 - Record manual create/update/delete operations for WordProfile, SenseNode, SenseExample, MeaningBond, WordformBond, Cluster, and ClusterMembership in the same transaction as the underlying mutation. A failed audit write therefore rolls back the corresponding domain mutation.
