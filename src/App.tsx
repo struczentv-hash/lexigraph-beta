@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import PrototypeWorkspace from "./PrototypeWorkspace";
 import VocabularyWorkspace from "./VocabularyWorkspace";
 import GraphWorkspace from "./GraphWorkspace";
 import ImportWorkspace from "./ImportWorkspace";
@@ -11,7 +10,7 @@ import { contrastingTextColor, DEFAULT_APPEARANCE, type AppearancePreferences } 
 type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string };
 type Tokens = { accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number };
-type Page = "overview" | "users" | "account" | "appearance" | "prototype" | "workspace" | "graph" | "import" | "history";
+type Page = "overview" | "users" | "account" | "appearance" | "workspace" | "graph" | "import" | "history";
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
 // Relative /api requests are used only in Vite development, where vite.config.ts
 // proxies them to the local NestJS server. Production defaults to the Render API,
@@ -245,7 +244,6 @@ export default function App() {
         <button className={page === "graph" ? "nav-item active" : "nav-item"} onClick={() => { setPage("graph"); setNotice(""); }}><span>⌘</span> Graph workspace</button>
         <button className={page === "import" ? "nav-item active" : "nav-item"} onClick={() => { setPage("import"); setNotice(""); }}><span>⇧</span> Import & AI review</button>
         <button className={page === "history" ? "nav-item active" : "nav-item"} onClick={() => { setPage("history"); setNotice(""); }}><span>◷</span> Change history</button>
-        <button className={page === "prototype" ? "nav-item active" : "nav-item"} onClick={() => setPage("prototype")}><span>✧</span> Import prototype</button>
       </nav>
       <div className="sidebar-bottom">
         <div className="profile-chip"><span className="avatar">{account.username.slice(0,1).toUpperCase()}</span><span className="profile-text"><strong>{account.username}</strong><small>{account.role}</small></span></div>
@@ -255,14 +253,13 @@ export default function App() {
       </div>
     </aside>
     <section className="workspace-main">
-      <header className="workspace-topbar"><div><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span>{page === "overview" ? "Overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "prototype" ? "Import prototype" : page === "graph" ? "Graph workspace" : page === "import" ? "Import & AI review" : page === "history" ? "Change history" : "Workspace"}</div><div className="topbar-user"><span className="status-dot" /> Signed in as <strong>{account.username}</strong></div></header>
+      <header className="workspace-topbar"><div><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span>{page === "overview" ? "Overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "graph" ? "Graph workspace" : page === "import" ? "Import & AI review" : page === "history" ? "Change history" : "Workspace"}</div><div className="topbar-user"><span className="status-dot" /> Signed in as <strong>{account.username}</strong></div></header>
       <div className="page-content">
         {notice && <p className="notice-banner" role="status">{notice}</p>}
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
         {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}
         {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} />}
         {page === "appearance" && <AppearanceSettings settings={appearance} onPreview={setAppearance} onSave={saveAppearance} />}
-        {page === "prototype" && <PrototypeWorkspace />}
         {page === "workspace" && <VocabularyWorkspace apiRequest={apiRequest} />}
         {page === "graph" && <GraphWorkspace apiRequest={apiRequest} />}
         {page === "import" && <ImportWorkspace apiRequest={apiRequest} />}
