@@ -236,6 +236,45 @@ try {
   assert(adminClusters.data.some((item) => item.id === cluster.id),
     "ADMIN cannot inspect USER A's Cluster.");
 
+  await request(`/sense-nodes/${sensesA[0].id}`, {
+    method: "PATCH", token: tokenA, body: { context: "history update verification" }, expected: 200,
+  });
+  await request(`/sense-examples/${exampleA.id}`, {
+    method: "PATCH", token: tokenA, body: { sentence: "Updated private example." }, expected: 200,
+  });
+  const deleteTarget = (await request("/word-profiles", {
+    method: "POST", token: tokenA,
+    body: { headword: "history-delete-target", lexicalType: "WORD" }, expected: 201,
+  })).data;
+  await request(`/word-profiles/${deleteTarget.id}`, { method: "DELETE", token: tokenA, expected: 200 });
+
+  const historyA = await request("/change-history?limit=100", { token: tokenA });
+  const historyB = await request("/change-history?limit=100", { token: tokenB });
+  assert(historyA.data.items.some((item) => item.entityType === "WORD_PROFILE" && item.entityId === profileA.id && item.action === "CREATED"),
+    "USER A history omitted the created WordProfile.");
+  assert(historyA.data.items.some((item) => item.entityType === "SENSE_NODE" && item.entityId === sensesA[0].id && item.action === "UPDATED"),
+    "USER A history omitted the updated SenseNode.");
+  assert(historyA.data.items.some((item) => item.entityType === "SENSE_EXAMPLE" && item.entityId === exampleA.id && item.action === "UPDATED"),
+    "USER A history omitted the updated SenseExample.");
+  assert(historyA.data.items.some((item) => item.entityType === "WORD_PROFILE" && item.entityId === deleteTarget.id && item.action === "DELETED" && item.beforeData?.headword === "history-delete-target"),
+    "Deleted WordProfile history did not retain its pre-delete snapshot.");
+  assert(!historyA.data.items.some((item) => item.entityId === profileB.id || item.entityId === senseB.id),
+    "USER A change history exposed USER B records.");
+  assert(historyB.data.items.some((item) => item.entityType === "WORD_PROFILE" && item.entityId === profileB.id),
+    "USER B history omitted its own WordProfile.");
+  await request(`/change-history?userId=${ids.userB}`, { token: tokenA, expected: 403 });
+  const adminHistory = await request("/change-history?limit=100", { token: adminToken });
+  assert(adminHistory.data.items.some((item) => item.userId === ids.userA) &&
+    adminHistory.data.items.some((item) => item.userId === ids.userB),
+  "ADMIN history view did not include both USER accounts.");
+  const firstHistoryPage = await request("/change-history?limit=1", { token: tokenA });
+  assert(firstHistoryPage.data.items.length === 1 && firstHistoryPage.data.nextCursor,
+    "Change history did not return a next cursor for a multi-record account.");
+  const secondHistoryPage = await request(`/change-history?limit=1&cursor=${firstHistoryPage.data.nextCursor}`, { token: tokenA });
+  assert(secondHistoryPage.data.items.length === 1 && secondHistoryPage.data.items[0].id !== firstHistoryPage.data.items[0].id,
+    "Change history cursor pagination repeated or omitted the next record.");
+  console.log("✓ ChangeHistory API: owner isolation, ADMIN visibility, deletion snapshots, and cursor pagination");
+
   const jobA = (await request("/ai-jobs", {
     method: "POST", token: tokenA,
     body: { jobType: "ANALYZE_IMPORT", idempotencyKey: randomUUID(), payload: { incomingItems: [] } },
@@ -302,7 +341,7 @@ try {
   });
   await expectUnauthorized("/auth/me", changedLogin.accessToken, "logout revokes the active session");
 
-  console.log("Phase 2.5.4 PostgreSQL-backed HTTP E2E passed: authentication, single-ADMIN invariant, role enforcement, user management, WordProfile/SenseNode/SenseExample/Cluster isolation, AIJob/AIProposal ownership, password reset/change, session revocation, and logout.");
+  console.log("Phase 2.6.7/2.6.8 PostgreSQL-backed HTTP E2E passed: authentication, single-ADMIN invariant, role enforcement, owner-scoped ChangeHistory, mutation snapshots, deletion retention, cursor pagination, WordProfile/SenseNode/SenseExample/Cluster isolation, AIJob/AIProposal ownership, password reset/change, session revocation, and logout.");
 } catch (error) {
   console.error(error);
   console.error(serverLog);
