@@ -343,6 +343,16 @@ This preliminary audit predates PR #92. Its source-level findings remain useful 
 - **UI-1.2 Vocabulary Redesign:** merged in PR #101.
 - **UI-1.3 Unified Import:** merged in PR #102.
 - **UI-1.4 Graph Focus Mode:** merged in PR #103 at `d5ccc26f2792377b3bda1be6a5a075b49d36aee4`; exact-head CI run #49049599261 passed.
-- **UI-1.5 Bond Management:** implementation in progress in a dedicated PR. Three independent tabs are required: Meaning Bonds, Wordform Bonds, and Directional Attributes.
-- **UI-1.6 Account & Admin UI:** queued after UI-1.5 is merged. Scope remains a presentation and usability rework of existing login/setup, ADMIN Overview, User management, and Account settings; preserve all existing authorization and API contracts.
+- **UI-1.5 Bond Management:** merged in PR #104 at `355ceca345fdc43939c7cedf50a95b105f0f49b8`; exact-head CI #49050262927 and main-push CI #49052802649 passed. Meaning Bonds, Wordform Bonds, and Directional Attributes now have independent tabs.
+- **UI-1.6 Account & Admin UI:** implementation in progress. Refresh Login/First-time Setup, ADMIN Overview, User Management, and Account Settings while preserving all existing authorization and API contracts.
 - **UI-1.7 Final QA & Documentation:** pending.
+
+
+## 10. UI-1.6 Account & Admin UI — implementation scope
+- Refresh first-time setup and sign-in with a responsive introduction/form composition. Preserve setup-status checks, the one-time initial ADMIN endpoint, login endpoint, refresh-token handling, error messages, and post-login routing.
+- Rework ADMIN Overview into a readable account-control dashboard. Do not imply the first-page account count is a total count.
+- Improve User Management with client-side search and role filtering over loaded pages, clearer account identity, loading/empty/error states, and distinct create/details/password-reset areas. Preserve pagination and all existing API endpoints.
+- Reorganize Account Settings password change with clear current/new/confirmation fields and session-revocation guidance. Preserve current-password verification and forced sign-out after a successful change.
+- Preserve ADMIN/USER boundaries, single-ADMIN invariant, USER-only creation, and user-owned data isolation.
+- No backend/API/schema/migration/provider/dependency or production data changes.
+- Completion requires exact-head CI and source review of authentication flows, ADMIN-only navigation, USER-only restrictions, pagination, password reset/change, keyboard focus, and responsive layouts.

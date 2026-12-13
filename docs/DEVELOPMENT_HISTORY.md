@@ -477,3 +477,8 @@ These confirmations should not be expanded into claims that all production accep
 ### UI-1.4 and UI-1.5 — 13 December 2026
 - **PR #103 merged:** Graph Focus Mode now provides viewport-level focus with a visible exit control while preserving graph interactions; exact-head CI run #49049599261 passed.
 - **UI-1.5 started:** restructure Bond Management into separate Meaning Bonds, Wordform Bonds, and Directional Attributes tabs. Existing APIs, validation, relationship semantics, and Cluster functionality remain unchanged.
+
+
+### UI-1.5 and UI-1.6 — 13 December 2026
+- **PR #104 merged:** Bond Management now has separate Meaning Bonds, Wordform Bonds, and Directional Attributes tabs. Exact-head CI run #49050262927 and main-push CI run #49052802649 passed. Existing API and relationship semantics remain unchanged.
+- **UI-1.6 started:** refresh first-time setup/login, ADMIN Overview, User Management, and Account Settings while preserving authentication, authorization, role constraints, pagination, and password/session behavior. No backend or schema changes planned.

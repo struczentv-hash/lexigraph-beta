@@ -321,8 +321,23 @@ Automated CI passing does not establish production migration status, rendered UI
 - Graph Focus Mode adds an explicit focus/exit control, expands the graph canvas to the viewport, and suppresses nonessential panels while preserving graph controls and selections.
 - No API, database/schema, migration, provider, production-data, or dependency changes.
 
-### UI-1.5 Bond Management — implementation in progress
+### UI-1.5 Bond Management — PR #104 merged (13 December 2026)
+- PR #104 merged to `main` at `355ceca345fdc43939c7cedf50a95b105f0f49b8`; exact-head CI run #49050262927 passed and main-push CI run #49052802649 passed.
+- Bond Management now separates Meaning Bonds, Wordform Bonds, and Directional Attributes into dedicated tabs with category-specific filtering.
+- Existing relationship APIs, validation, strength/level/evidence behavior, directional reversal, and Clusters remain unchanged.
+- No API, database/schema, migration, provider, production-data, or dependency changes.
+
+### UI-1.6 Account & Admin UI — implementation in progress
 - Separates structured relationship management into Meaning Bonds, Wordform Bonds, and Directional Attributes tabs, with independent filtering and record counts.
 - Keeps Graph as the visual exploration surface and Clusters as a separate capability.
 - Preserves existing MeaningBond/WordformBond APIs, Antonym classification, Similarity Strength, Wordform levels/evidence, and Directional Attribute reversal semantics.
 - No API, schema, migration, AI/provider, production-data, or dependency changes.
+
+
+### UI-1.6 Account & Admin UI — implementation in progress
+- Refreshes first-time ADMIN setup and sign-in with a responsive two-column introduction and focused form layout.
+- Reworks ADMIN Overview into an account-control dashboard with clear account directory, single-ADMIN, and USER-creation policy information.
+- Improves User Management with account search, role filtering, clearer account identity, loading/empty states, and more explicit create/details/password-reset sections.
+- Reorganizes Account Settings password changes and explains session revocation behavior.
+- Preserves existing authentication, refresh-token, setup, user-management, and password endpoints; no role or authorization changes.
+- No API, database/schema, migration, provider, production-data, or dependency changes.
