@@ -256,6 +256,14 @@ try {
     "USER A history omitted the updated SenseNode.");
   assert(historyA.data.items.some((item) => item.entityType === "SENSE_EXAMPLE" && item.entityId === exampleA.id && item.action === "UPDATED"),
     "USER A history omitted the updated SenseExample.");
+  assert(historyA.data.items.some((item) => item.entityType === "WORDFORM_BOND" && item.entityId === wordformBond.id && item.action === "CREATED"),
+    "USER A history omitted the created WordformBond.");
+  assert(historyA.data.items.some((item) => item.entityType === "MEANING_BOND" && item.entityId === meaningBond.id && item.action === "CREATED"),
+    "USER A history omitted the created MeaningBond.");
+  assert(historyA.data.items.some((item) => item.entityType === "CLUSTER" && item.entityId === cluster.id && item.action === "CREATED"),
+    "USER A history omitted the created Cluster.");
+  assert(historyA.data.items.some((item) => item.entityType === "CLUSTER_MEMBERSHIP" && item.action === "CREATED"),
+    "USER A history omitted initial Cluster membership events.");
   assert(historyA.data.items.some((item) => item.entityType === "WORD_PROFILE" && item.entityId === deleteTarget.id && item.action === "DELETED" && item.beforeData?.headword === "history-delete-target"),
     "Deleted WordProfile history did not retain its pre-delete snapshot.");
   assert(!historyA.data.items.some((item) => item.entityId === profileB.id || item.entityId === senseB.id),
