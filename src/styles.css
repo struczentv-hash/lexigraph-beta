@@ -494,3 +494,26 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 :root[data-theme="light"] .sidebar{background:var(--color-surface-strong)}
 @media(max-width:900px){.appearance-layout{grid-template-columns:1fr}}
 @media(max-width:560px){.appearance-card,.appearance-preview-card{padding:17px}.appearance-actions{align-items:stretch;flex-direction:column}.appearance-actions button{width:100%;justify-content:center}}
+
+
+.history-list { display: flex; flex-direction: column; gap: 0; }
+.history-entry { padding: 18px 0; border-bottom: 1px solid var(--color-border); min-width: 0; }
+.history-entry:first-child { padding-top: 0; }
+.history-entry:last-of-type { border-bottom: 0; }
+.history-entry-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.history-entry-heading > div { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.history-entry-heading strong { color: var(--color-text-primary); }
+.history-entry-heading time, .history-owner, .history-reference { color: var(--color-text-muted); font-size: .82rem; }
+.history-owner { border: 1px solid var(--color-border); border-radius: 999px; padding: 2px 8px; }
+.history-summary { color: var(--color-text-primary); margin: 10px 0 4px; overflow-wrap: anywhere; }
+.history-entry .helper-text { margin: 4px 0; }
+.history-details { margin-top: 10px; color: var(--color-text-secondary); }
+.history-details summary { cursor: pointer; width: fit-content; }
+.history-details pre { max-height: 260px; overflow: auto; padding: 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface-input); color: var(--color-text-secondary); font-size: .78rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.history-details > div { margin-top: 10px; }
+.history-reference code { overflow-wrap: anywhere; }
+.history-load-more { align-self: center; margin-top: 14px; }
+@media (max-width: 600px) {
+  .history-entry-heading { flex-direction: column; gap: 5px; }
+  .history-entry-heading time { font-size: .76rem; }
+}
