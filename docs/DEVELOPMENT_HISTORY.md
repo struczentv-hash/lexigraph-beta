@@ -494,3 +494,9 @@ These confirmations should not be expanded into claims that all production accep
 - **PR #105 — UI-1.6 Account & Admin UI:** refreshes setup/sign-in, ADMIN Overview, User Management, and Account Settings while preserving authentication and authorization contracts. Merged at `0ecd475b181c2e3bc22274c3ea62a8ca45d0abfa`; exact-head CI run #49053578228 and main-push CI run #49060160785 passed.
 - These UI PRs introduced no backend/API, database/schema, migration, AI-provider, production-data, or dependency changes.
 - UI-1.7 Final QA & Documentation is the current closeout phase. Manual rendered, accessibility, contrast, role-regression, and Cloudflare production-deployment checks remain separate evidence gates; do not infer their completion from CI.
+
+
+### UI-1.7 source-level accessibility follow-up — 13 December 2026
+- PR #106 merged at `9e817134521965cda096f7d1e33277b23ed41b48`; main-push CI run #49071405897 passed.
+- Follow-up source review identified keyboard-navigation gaps in the Bond Management tablist and missing explicit accessible names on interactive SVG meaning nodes. A focused UI-1.7 QA fix is prepared to add roving tab focus with Arrow Left/Right and Home/End navigation, plus node names derived from headword, part of speech, and meaning.
+- These source-level corrections do not replace manual keyboard, screen-reader, responsive, contrast, or production-deployment checks.
