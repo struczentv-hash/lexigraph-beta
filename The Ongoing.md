@@ -327,7 +327,7 @@ Automated CI passing does not establish production migration status, rendered UI
 - Existing relationship APIs, validation, strength/level/evidence behavior, directional reversal, and Clusters remain unchanged.
 - No API, database/schema, migration, provider, production-data, or dependency changes.
 
-### UI-1.6 Account & Admin UI — implementation in progress
+### UI-1.6 Account & Admin UI — PR #105 merged (13 December 2026)
 - Refreshes first-time ADMIN setup and sign-in with a responsive two-column introduction and focused form layout.
 - Reworks ADMIN Overview into an account-control dashboard with clear account directory, single-ADMIN, and USER-creation policy information.
 - Improves User Management with account search, role filtering, clearer account identity, loading/empty states, and more explicit create/details/password-reset sections.

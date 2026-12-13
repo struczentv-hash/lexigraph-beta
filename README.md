@@ -29,7 +29,8 @@ Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical 
 13. [Production progress & handover](docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md)
 14. [Implementation gap audit & Phase 2.6 roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md)
 15. [Development History](docs/DEVELOPMENT_HISTORY.md)
-16. [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md)\n17. [UI-1.0 Responsive & Visual QA Checklist](docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md)
+16. [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md)
+17. [UI-1.0 Responsive & Visual QA Checklist](docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md)
 
 ## Status conventions
 
