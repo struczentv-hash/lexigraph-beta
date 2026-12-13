@@ -129,12 +129,13 @@ Still to verify through the deployed production app/API:
 
 ## 6. Recommended execution order
 
-1. **UI-1.0** — establish the semantic design-token and theme foundation.
-2. **UI-1.1–UI-1.7** — proceed through the approved UI Rework roadmap in phase-sized PRs.
-3. **Phase 2.6.7 + 2.6.8** — review PR #99 after green exact-head CI and obtain owner-approved merge.
-4. **Return to UI Rework** — continue UI-1.0 QA gates, then UI-1.1 onward.
-5. **Production acceptance** — complete outstanding account/session checks.
-6. **Similarity benchmark** — run the offline 60-example evaluation when a laptop is available.
+1. **UI-1.1 — Navigation Cleanup** — remove the retired Import Prototype and keep the production Import & AI Review workflow.
+2. **UI-1.2–UI-1.7** — continue the approved UI Rework phases in separate, phase-sized PRs.
+3. **UI-1.0 QA gates** — record rendered responsive, accessibility, contrast, and Cloudflare production evidence; this track can proceed alongside UI work.
+4. **Production account/session acceptance** — verify two-user isolation, password change/reset, refresh rotation/reuse detection, logout revocation, and last-ADMIN protection.
+5. **Similarity benchmark** — run the offline 60-example evaluation when a laptop is available.
+
+Phase 2.6.7 and 2.6.8 are complete: PR #99 is merged and main-push CI run #49044883809 passed.
 
 The production/benchmark tracks may proceed when their prerequisites are available; they do not block safe, provider-free UI-1.0 QA. Phase 2.6.6 is complete; do not describe it as ongoing. UI-1.0 core theme and production Appearance persistence are complete, but its responsive/accessibility/contrast/visual/deployment exit gates remain open.
 
