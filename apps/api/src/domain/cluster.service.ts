@@ -7,6 +7,7 @@ import {
 } from "@nestjs/common";
 import { AuthenticatedUser } from "../auth/auth.guard.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { writeChangeHistory } from "./change-history.writer.js";
 
 function prismaCode(error: unknown, code: string): boolean {
   return typeof error === "object" && error !== null && "code" in error && error.code === code;
@@ -99,6 +100,11 @@ export class ClusterService {
         await tx.clusterMembership.createMany({
           data: input.senseNodeIds.map((senseNodeId) => ({ clusterId: cluster.id, senseNodeId })),
         });
+        const memberships = await tx.clusterMembership.findMany({ where: { clusterId: cluster.id } });
+        await writeChangeHistory(tx, { userId: input.userId, entityType: "CLUSTER", entityId: cluster.id, action: "CREATED", afterData: cluster, reason: "Manual Cluster creation" });
+        for (const membership of memberships) {
+          await writeChangeHistory(tx, { userId: input.userId, entityType: "CLUSTER_MEMBERSHIP", entityId: membership.id, action: "CREATED", afterData: membership, reason: "Initial Cluster membership" });
+        }
         return tx.cluster.findUnique({
           where: { id: cluster.id },
           include: {
@@ -151,9 +157,15 @@ export class ClusterService {
       await this.assertParentAllowed(data.parentClusterId, cluster.userId, cluster.id);
     }
     try {
-      return await this.prisma.cluster.update({
-        where: { id: cluster.id }, data,
-        include: { parent: true, _count: { select: { children: true, memberships: true } } },
+      return await this.prisma.$transaction(async (tx) => {
+        const before = await tx.cluster.findUnique({ where: { id: cluster.id } });
+        if (!before) throw new NotFoundException("Cluster not found.");
+        const after = await tx.cluster.update({
+          where: { id: cluster.id }, data,
+          include: { parent: true, _count: { select: { children: true, memberships: true } } },
+        });
+        await writeChangeHistory(tx, { userId: cluster.userId, entityType: "CLUSTER", entityId: cluster.id, action: "UPDATED", beforeData: before, afterData: after, reason: "Manual Cluster edit" });
+        return after;
       });
     } catch (error) { mapWriteError(error); }
   }
@@ -161,7 +173,15 @@ export class ClusterService {
   async deleteCluster(actor: AuthenticatedUser, id: string) {
     const cluster = await this.getCluster(actor, id);
     try {
-      await this.prisma.cluster.delete({ where: { id: cluster.id } });
+      await this.prisma.$transaction(async (tx) => {
+        const before = await tx.cluster.findUnique({
+          where: { id: cluster.id },
+          include: { memberships: true, children: true },
+        });
+        if (!before) throw new NotFoundException("Cluster not found.");
+        await tx.cluster.delete({ where: { id: cluster.id } });
+        await writeChangeHistory(tx, { userId: cluster.userId, entityType: "CLUSTER", entityId: cluster.id, action: "DELETED", beforeData: before, reason: "Manual Cluster deletion; dependent records follow existing cascade rules" });
+      });
       return { success: true };
     } catch (error) { mapWriteError(error); }
   }
@@ -182,9 +202,13 @@ export class ClusterService {
       throw new BadRequestException("The SenseNode and Cluster must belong to the same User.");
     }
     try {
-      return await this.prisma.clusterMembership.create({
-        data: { clusterId: cluster.id, senseNodeId },
-        include: { senseNode: { include: { wordProfile: true, examples: true } } },
+      return await this.prisma.$transaction(async (tx) => {
+        const created = await tx.clusterMembership.create({
+          data: { clusterId: cluster.id, senseNodeId },
+          include: { senseNode: { include: { wordProfile: true, examples: true } } },
+        });
+        await writeChangeHistory(tx, { userId: cluster.userId, entityType: "CLUSTER_MEMBERSHIP", entityId: created.id, action: "CREATED", afterData: created, reason: "Manual Cluster membership added" });
+        return created;
       });
     } catch (error) { mapWriteError(error); }
   }
@@ -197,7 +221,12 @@ export class ClusterService {
     if (!membership) throw new NotFoundException("ClusterMembership not found.");
     this.assertOwnerAccess(actor, membership.cluster.userId);
     try {
-      await this.prisma.clusterMembership.delete({ where: { id: membership.id } });
+      await this.prisma.$transaction(async (tx) => {
+        const before = await tx.clusterMembership.findUnique({ where: { id: membership.id } });
+        if (!before) throw new NotFoundException("ClusterMembership not found.");
+        await tx.clusterMembership.delete({ where: { id: membership.id } });
+        await writeChangeHistory(tx, { userId: membership.cluster.userId, entityType: "CLUSTER_MEMBERSHIP", entityId: membership.id, action: "DELETED", beforeData: before, reason: "Manual Cluster membership removed" });
+      });
       return { success: true };
     } catch (error) { mapWriteError(error); }
   }
