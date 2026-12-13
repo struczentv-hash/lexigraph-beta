@@ -1,7 +1,7 @@
 # 13 — Implementation Gap Audit & Phase 2.6 Roadmap
 
-**Status:** Phases 2.6.0–2.6.6 completed and merged; Phases 2.6.7–2.6.8 remain planned  
-**Audit baseline:** PR #97 merge commit `41718d8f534fd2d00621f010c56768d787edc3e9` (documentation status reconciliation; Phase 2.6 engine implementation status remains based on its cited PRs)  
+**Status:** Phases 2.6.0–2.6.6 completed and merged; 2.6.7 and 2.6.8 implemented in PR #99, exact-head CI pending  
+**Audit baseline:** PR #98 merge commit `f2b61ef0ecd5a6a8a875c8c8eb5e3eb919460122`; implementation branch `feat/phase-2-6-7-change-history`  
 **Updated:** 13 December 2026  
 **Scope:** Compare approved Guides with the current repository implementation and define the next implementation sequence.
 
@@ -64,8 +64,8 @@ These findings summarize the inspected Guide and source surfaces. They are start
 |---|---|---|
 | Batch import | PARTIALLY IMPLEMENTED | API accepts 1–100 items and 1–50 senses per item (plus per-sense example limits); current UI submits one item with one sense. Expand the editor while preserving item keys, lexical-type/POS validation, and per-item error visibility. The current WORD whitespace check and example-line splitting also contain escaping defects that must be fixed and regression-tested. |
 | AIProposal review UX | PARTIALLY IMPLEMENTED | The UI shows proposal status, validation errors, a limited relationship summary, and raw JSON. It does not yet summarize created versus canonical/reused senses, affected relationships/Clusters, activation outcome, and rationale in a coherent readable review. Do not add a manual approval gate: valid proposals auto-activate under existing backend rules. |
-| ChangeHistory UI | NOT IMPLEMENTED | Persistence/traceability exists in backend flows; a complete user-facing history and entity-level audit view was not identified. |
-| Graph synchronization | PARTIALLY IMPLEMENTED | Graph and CRUD surfaces exist, but the full update/review/history flow needs explicit regression coverage so that edits, AI activation, and relationship changes stay consistent. |
+| ChangeHistory UI | IMPLEMENTED IN PR #99 — CI PENDING | Authenticated cursor-paginated API and History workspace added; manual domain mutations write owner-scoped history snapshots transactionally; AIProposal linkage is preserved. |
+| Graph synchronization | IMPLEMENTED IN PR #99 — CI PENDING | Graph refreshes on tab focus/visibility; API mutations and their history rows commit atomically; HTTP E2E checks the owner-scoped audit trail. |
 
 ## 4. Open design questions — do not silently decide
 
@@ -92,8 +92,8 @@ The sequence below is a proposed engineering decomposition of the already approv
 | **2.6.4 — Antonym quality and review (COMPLETED, PR #72)** | Enforce the three internal subtype values across analysis parsing, activation, and API writes; provide readable Antonym proposal and graph-record review. | Missing/unknown subtype is rejected before graph writes; each approved subtype is covered by API and activation tests; Strength remains 0; UI relationship label stays Antonym and Antonym Filter behavior is unchanged; internal subtype is secondary metadata, not a user-editable selector; pair uniqueness and ownership remain enforced. | Relationship authoring foundation from 2.6.1 and existing AIProposal flow. |
 | **2.6.5 — AI Cluster Engine (COMPLETED, PR #73)** | Add Cluster candidate contracts to batch analysis, validate proposals against the authenticated user's current Cluster graph, and atomically activate CREATE / REPARENT / MOVE / MERGE / SPLIT operations. | CREATE and SPLIT require at least four distinct owned SenseNodes; hierarchy remains acyclic and same-user; MERGE retains the explicit target ID and reparents source children; MOVE is source-removal plus target-addition; canonical SenseNodes and all Bonds remain unchanged; Cluster and membership mutations are recorded in ChangeHistory; invalid plans are rejected without partial writes. CI passed on the exact final PR head. No provider calls or schema/migration changes. | Existing AIProposal lifecycle, Cluster CRUD/integrity rules, and ChangeHistory. |
 | **2.6.6 — Batch Import and Proposal Review UX** | Expand import UI to supported batch/sense capacity and replace raw proposal inspection with understandable review. | Batch validation identifies item-level errors; job state is clear; proposal diff identifies affected nodes/Bonds/Clusters; AI activation still follows approved backend validation; no manual-approval gate is added. Gemini remains disabled unless free-tier-only safety is independently confirmed. | Existing import/job/proposal APIs; 2.6.3/2.6.5 proposal content where applicable. |
-| **2.6.7 — ChangeHistory and graph synchronization** | Add user-facing history and ensure mutations remain visible and traceable. | History is scoped to owner (ADMIN cross-user access follows policy); entries identify action/entity/time and available proposal linkage; deletion history retention rules are preserved; graph refreshes consistently after mutations. | Existing ChangeHistory persistence and workspace APIs. |
-| **2.6.8 — Regression and integration closeout** | Cross-engine regression, end-to-end acceptance, docs and production-readiness closeout. | CI covers approved engine invariants and workflows; two USER accounts remain isolated; ADMIN permissions and session flows pass; production migrations are verified separately and only applied with explicit authorization; no paid service use. | Completion of relevant preceding phases. |
+| **2.6.7 — ChangeHistory and graph synchronization (IMPLEMENTED IN PR #99; CI PENDING)** | Add user-facing history and ensure mutations remain visible and traceable. | Authenticated cursor-paginated API; USER owner isolation; ADMIN cross-account visibility/filter; transactional snapshots for manual create/update/delete across all supported domain entities; AIProposal linkage; deletion snapshots; History workspace; Graph focus/visibility refresh. No schema/migration change. | Existing ChangeHistory persistence and workspace APIs. |
+| **2.6.8 — Regression and integration closeout (IMPLEMENTED IN PR #99; CI PENDING)** | Cross-engine regression, end-to-end acceptance, docs and production-readiness closeout. | CI retains all existing Wordform/Similarity/Antonym/Cluster/proposal atomicity tests, database constraint/API scripts, and auth/session/account-isolation E2E; the HTTP E2E now additionally verifies ChangeHistory owner isolation, ADMIN visibility, deletion snapshots, and pagination. Production migration/deployment remains separately authorized; no paid service use. | Relevant Phase 2.6 engines and 2.6.7 history API. |
 
 
 
@@ -219,9 +219,9 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 - Do not add schema/migrations, provider execution, Gemini activation, paid fallback, or new user-editable AI policy. CI uses synthetic fixtures only.
 
 
-### 7.7 Phase 2.6.6 — Batch Import and Proposal Review UX (documentation-first audit)
+### 7.7 Phase 2.6.6 — Batch Import and Proposal Review UX (COMPLETED — PR #76 delivered through PR #75)
 
-**Inspected baseline:** `main` at PR #74 merge commit `972f5330b34b39252cf1de883e09e872a0edb4b7`.
+**Historical inspected baseline:** `main` at PR #74 merge commit `972f5330b34b39252cf1de883e09e872a0edb4b7`. The gaps below are historical findings that were addressed by the PR #76 delivery; they are not current defects unless a new source audit re-identifies them.
 
 #### Existing API contract and boundaries
 - `ANALYZE_IMPORT` accepts an `incomingItems` array of 1–100 lexical items. Each item has a unique `itemKey`, a supported lexical type (`WORD`, `PHRASE`, or `IDIOM`), and 1–50 senses; each sense supports POS, required Vietnamese meaning, optional definition/context/register/connotation/intensity, and up to 30 examples.
@@ -230,14 +230,14 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 - AIJobs expose queue/list/detail APIs with `PENDING`, `PROCESSING`, `COMPLETED`, and `FAILED` lifecycle states, attempt count, last error, and timestamps. Retry/backoff is worker-managed; no user-triggered retry endpoint exists. The UI must not imply that a manual retry action exists.
 - Worker execution remains gated by Gemini enabled configuration, `GEMINI_FREE_TIER_ONLY=true`, and a configured API key. Keep all provider gates unchanged and do not trigger provider execution as part of UI tests.
 
-#### Confirmed frontend gaps and defects
+#### Historical frontend gaps identified before PR #76 (resolved by the merged implementation)
 - `src/ImportWorkspace.tsx` submits exactly one item and one sense despite the API's larger batch capacity.
 - The WORD whitespace validation uses an incorrectly escaped regular expression, so ordinary whitespace is not reliably rejected.
 - Example sentences are split using an incorrectly escaped newline delimiter, so normal line-separated examples are not reliably separated.
 - The job list omits useful completion/availability timestamps and presents retry state without explaining automatic retry/backoff or terminal failure.
 - Proposal review primarily shows a limited MeaningBond summary and raw JSON. It does not provide a readable summary of source items/senses, CREATE versus DUPLICATE_EXISTING resolution, created/reused canonical records, MeaningBond/WordformBond/Cluster operations, rationale, and final ACTIVATED/REJECTED outcome.
 
-#### Phase 2.6.6 implementation scope
+#### Delivered Phase 2.6.6 scope (PR #76)
 1. Add a multi-item editor that can add/remove lexical items and add/remove senses per item, with stable unique item keys and controlled POS/lexical-type fields. Keep WORD single-token validation correct; PHRASE and IDIOM may contain spaces.
 2. Validate locally before enqueueing, but preserve backend validation as the final authority. Show which item/sense/example is invalid and do not silently drop valid neighboring rows from the user's draft.
 3. Submit the complete batch as one idempotent `ANALYZE_IMPORT` job. Avoid duplicate submission while the request is in flight; preserve the generated idempotency key for that submission attempt.
@@ -254,3 +254,20 @@ Readiness `ok` confirms database connectivity, not that every repository migrati
 - No Gemini invocation, paid provider, fallback, credits, hosting upgrade, or provider-setting change.
 - No new linguistic rules, fixed weights, confidence thresholds, or dedup cutoffs.
 - No change to the approved stack, authentication, ownership, or deployment architecture.
+
+
+### 7.8 Phase 2.6.7 — ChangeHistory and graph synchronization (PR #99; CI pending)
+- Add an authenticated `GET /api/change-history` endpoint with a maximum page size of 100, stable newest-first ordering, and cursor pagination.
+- USER reads are always scoped to the authenticated owner. ADMIN may inspect all account history or filter to one owner; the response includes the username for ADMIN review.
+- Record manual create/update/delete operations for WordProfile, SenseNode, SenseExample, MeaningBond, WordformBond, Cluster, and ClusterMembership in the same transaction as the underlying mutation. A failed audit write therefore rolls back the corresponding domain mutation.
+- Preserve before snapshots for deletions; do not add entity foreign keys that would cascade-delete audit rows. Existing User deletion and AIProposal SetNull behavior remain unchanged.
+- Preserve AIProposal-linked ChangeHistory from the existing AI activation transaction; do not duplicate or rewrite that history.
+- Add the History workspace with action/entity/time, rationale, owner label for ADMIN, proposal reference, and expandable before/after snapshots.
+- Refresh GraphWorkspace when the browser tab regains focus or becomes visible. Existing local mutation refreshes remain in place.
+- No schema, migration, provider, or production-data changes.
+
+### 7.9 Phase 2.6.8 — Regression and integration closeout (PR #99; CI pending)
+- Keep the full existing CI matrix: frontend/backend tests and builds, Prisma schema/migration checks, database constraints, persistent Domain/Bond/Cluster APIs, calibration/AIJobs APIs, engine unit tests, AIProposal atomicity and canonical-ID preservation, account isolation, ADMIN authorization, password/session revocation, and logout.
+- Extend the PostgreSQL-backed HTTP E2E to verify ChangeHistory owner isolation, ADMIN visibility across two USER accounts, mutation event coverage, retained deletion snapshots, and cursor pagination.
+- Keep Gemini disabled; do not invoke providers, add paid infrastructure, change production data, or apply production migrations as part of this phase.
+- Completion requires green CI on the latest exact PR head, a source/docs consistency review, and separate owner-confirmed production acceptance where applicable.
