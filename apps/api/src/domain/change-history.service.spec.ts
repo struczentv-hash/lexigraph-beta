@@ -9,8 +9,8 @@ describe("ChangeHistoryService", () => {
   ];
   const prisma = { changeHistory: { findMany: vi.fn() } };
   const service = new ChangeHistoryService(prisma as never);
-  const userA = { id: rows[0].userId, username: "alpha", role: "USER" as const };
-  const admin = { id: "20000000-0000-4000-8000-000000000003", username: "admin", role: "ADMIN" as const };
+  const userA = { id: rows[0].userId, username: "alpha", role: "USER" as const, sessionId: "session-a" };
+  const admin = { id: "20000000-0000-4000-8000-000000000003", username: "admin", role: "ADMIN" as const, sessionId: "session-admin" };
 
   beforeEach(() => { vi.clearAllMocks(); prisma.changeHistory.findMany.mockResolvedValue(rows); });
 
