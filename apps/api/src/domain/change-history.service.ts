@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
 import { AuthenticatedUser } from "../auth/auth.guard.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 
@@ -17,7 +17,7 @@ export class ChangeHistoryService {
     if (cursor && !UUID.test(cursor)) throw new BadRequestException("cursor must be a UUID.");
     if (userId && !UUID.test(userId)) throw new BadRequestException("userId must be a UUID.");
     if (actor.role !== "ADMIN" && userId && userId !== actor.id) {
-      throw new BadRequestException("USER accounts may only view their own change history.");
+      throw new ForbiddenException("USER accounts may only view their own change history.");
     }
 
     const ownerFilter = actor.role === "ADMIN" ? userId : actor.id;
