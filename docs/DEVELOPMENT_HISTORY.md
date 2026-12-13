@@ -472,3 +472,8 @@ These confirmations should not be expanded into claims that all production accep
 
 
 - **13 December 2026:** PR #102 merged at `5e40b44c4bce0f770c238cc9f10816173d6e5c55`; exact-head CI run #49049173028 passed. UI-1.3 Unified Import is complete: one Add vocabulary navigation entry with Manual Entry and AI Batch Import tabs; original WordProfile/SenseNode APIs and AIJobs/AIProposals processing remain independent. Main-push CI run #49049470950 was still running when UI-1.4 work began. Started UI-1.4 Graph Focus Mode in a focused PR: viewport-level graph focus with explicit exit, expanded canvas, and hidden nonessential panels. No API/schema/migration/provider/production-data changes.
+
+
+### UI-1.4 and UI-1.5 — 13 December 2026
+- **PR #103 merged:** Graph Focus Mode now provides viewport-level focus with a visible exit control while preserving graph interactions; exact-head CI run #49049599261 passed.
+- **UI-1.5 started:** restructure Bond Management into separate Meaning Bonds, Wordform Bonds, and Directional Attributes tabs. Existing APIs, validation, relationship semantics, and Cluster functionality remain unchanged.

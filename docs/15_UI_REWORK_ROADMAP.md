@@ -2,8 +2,8 @@
 
 **Version:** 1.0  
 **Date:** 13 December 2026  
-**Status:** APPROVED ROADMAP; UI-1.0 core Theme Engine is merged (PR #92), and production Appearance migration/persistence is owner-verified on 13 December 2026 for Dark/Light, Save, Reload, and Logout → Login. Remaining UI-1.0 rendered, accessibility, responsive, contrast, account-isolation, and production-frontend QA remains open. Background image customization is a separate gated workstream.  
-**Baseline:** `main` at PR #97 merge commit `41718d8f534fd2d00621f010c56768d787edc3e9`
+**Status:** APPROVED ROADMAP; UI-1.0 core Theme Engine is merged (PR #92), and production Appearance migration/persistence is owner-verified on 13 December 2026 for Dark/Light, Save, Reload, and Logout → Login. Remaining UI-1.0 rendered, accessibility, responsive, contrast, account-isolation, and production-frontend QA remains open. UI-1.4 Graph Focus Mode is merged; UI-1.5 Bond Management is in implementation. Background image customization is a separate gated workstream.  
+**Baseline:** `main` at PR #103 merge commit `d5ccc26f2792377b3bda1be6a5a075b49d36aee4`
 
 ## 1. Purpose and scope
 
@@ -336,3 +336,13 @@ This preliminary audit predates PR #92. Its source-level findings remain useful 
 - Exiting focus mode restores the normal application shell and all graph management panels without losing in-memory graph selections or filters.
 - No API, database/schema, migration, dependency, provider, or production data changes.
 - Completion requires exact-head CI and source review of focus entry/exit, viewport behavior, and responsive safeguards.
+
+
+## 9. UI Rework delivery status — 13 December 2026
+- **UI-1.1 Navigation Cleanup:** merged in PR #100.
+- **UI-1.2 Vocabulary Redesign:** merged in PR #101.
+- **UI-1.3 Unified Import:** merged in PR #102.
+- **UI-1.4 Graph Focus Mode:** merged in PR #103 at `d5ccc26f2792377b3bda1be6a5a075b49d36aee4`; exact-head CI run #49049599261 passed.
+- **UI-1.5 Bond Management:** implementation in progress in a dedicated PR. Three independent tabs are required: Meaning Bonds, Wordform Bonds, and Directional Attributes.
+- **UI-1.6 Account & Admin UI:** queued after UI-1.5 is merged. Scope remains a presentation and usability rework of existing login/setup, ADMIN Overview, User management, and Account settings; preserve all existing authorization and API contracts.
+- **UI-1.7 Final QA & Documentation:** pending.
