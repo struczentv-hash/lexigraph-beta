@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { CEFRBand, PartOfSpeech, SenseNode, WordProfile } from "./domain/types";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
@@ -77,7 +77,13 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [focusMode, setFocusMode] = useState(false);
-  const [activeBondTab, setActiveBondTab] = useState<"meaning" | "wordform" | "directional">("meaning");
+  type BondTab = "meaning" | "wordform" | "directional";
+  const [activeBondTab, setActiveBondTab] = useState<BondTab>("meaning");
+  const bondTabRefs = {
+    meaning: useRef<HTMLButtonElement>(null),
+    wordform: useRef<HTMLButtonElement>(null),
+    directional: useRef<HTMLButtonElement>(null),
+  };
   const [meaningBondSearch, setMeaningBondSearch] = useState("");
   const [wordformBondSearch, setWordformBondSearch] = useState("");
   const [directionalSearch, setDirectionalSearch] = useState("");
@@ -300,6 +306,22 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
     finally { setSaving(false); }
   }
 
+  function handleBondTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, current: BondTab) {
+    const tabs: BondTab[] = ["meaning", "wordform", "directional"];
+    const currentIndex = tabs.indexOf(current);
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+    if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = tabs.length - 1;
+    if (nextIndex !== null) {
+      event.preventDefault();
+      const nextTab = tabs[nextIndex];
+      setActiveBondTab(nextTab);
+      bondTabRefs[nextTab].current?.focus();
+    }
+  }
+
   function toggleSenseSelection(id: string) {
     setSelectedSenseIds(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
   }
@@ -351,7 +373,7 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
               if (!a || !b) return null;
               return <line key={bond.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="graph-edge wordform-edge" />;
             })}
-            {nodeList.map(node => <g key={node.sense.id} className="graph-node" onClick={() => setSelectedNodeId(node.sense.id)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedNodeId(node.sense.id); } }}>
+            {nodeList.map(node => <g key={node.sense.id} className="graph-node" onClick={() => setSelectedNodeId(node.sense.id)} role="button" aria-label={`${node.profile.headword}, ${POS_LABEL[node.sense.partOfSpeech]}, ${node.sense.vietnameseMeaning}`} tabIndex={0} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedNodeId(node.sense.id); } }}>
               <rect x={node.x - 75} y={node.y - 31} width="150" height="62" rx="11" className={node.sense.id === selectedNodeId ? "graph-node-box active" : "graph-node-box"} />
               <text x={node.x} y={node.y - 5} className="graph-node-title" textAnchor="middle">{node.profile.headword.length > 19 ? node.profile.headword.slice(0, 17) + "…" : node.profile.headword}</text>
               <text x={node.x} y={node.y + 13} className="graph-node-subtitle" textAnchor="middle">{node.profile.cefrBand ? `${node.profile.cefrBand} · ` : ""}{POS_LABEL[node.sense.partOfSpeech]} · {node.sense.vietnameseMeaning.length > 17 ? node.sense.vietnameseMeaning.slice(0, 15) + "…" : node.sense.vietnameseMeaning}</text>
@@ -373,9 +395,9 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
         <div><p className="eyebrow">STRUCTURED RELATIONSHIP RECORDS</p><h2 id="bond-management-title">Bond Management</h2><p>Manage saved relationships separately from graph exploration.</p></div>
       </div>
       <div className="bond-tabs" role="tablist" aria-label="Bond management categories">
-        <button type="button" role="tab" id="bond-tab-meaning" aria-controls="bond-panel-meaning" aria-selected={activeBondTab === "meaning"} className={activeBondTab === "meaning" ? "bond-tab active" : "bond-tab"} onClick={() => setActiveBondTab("meaning")}>Meaning Bonds <span>{meaningBonds.length}</span></button>
-        <button type="button" role="tab" id="bond-tab-wordform" aria-controls="bond-panel-wordform" aria-selected={activeBondTab === "wordform"} className={activeBondTab === "wordform" ? "bond-tab active" : "bond-tab"} onClick={() => setActiveBondTab("wordform")}>Wordform Bonds <span>{wordformBonds.length}</span></button>
-        <button type="button" role="tab" id="bond-tab-directional" aria-controls="bond-panel-directional" aria-selected={activeBondTab === "directional"} className={activeBondTab === "directional" ? "bond-tab active" : "bond-tab"} onClick={() => setActiveBondTab("directional")}>Directional Attributes <span>{meaningBonds.filter(bond => (bond.directionalAttributes?.length ?? 0) > 0).length}</span></button>
+        <button ref={bondTabRefs.meaning} type="button" role="tab" id="bond-tab-meaning" aria-controls="bond-panel-meaning" aria-selected={activeBondTab === "meaning"} tabIndex={activeBondTab === "meaning" ? 0 : -1} className={activeBondTab === "meaning" ? "bond-tab active" : "bond-tab"} onClick={() => setActiveBondTab("meaning")} onKeyDown={event => handleBondTabKeyDown(event, "meaning")}>Meaning Bonds <span>{meaningBonds.length}</span></button>
+        <button ref={bondTabRefs.wordform} type="button" role="tab" id="bond-tab-wordform" aria-controls="bond-panel-wordform" aria-selected={activeBondTab === "wordform"} tabIndex={activeBondTab === "wordform" ? 0 : -1} className={activeBondTab === "wordform" ? "bond-tab active" : "bond-tab"} onClick={() => setActiveBondTab("wordform")} onKeyDown={event => handleBondTabKeyDown(event, "wordform")}>Wordform Bonds <span>{wordformBonds.length}</span></button>
+        <button ref={bondTabRefs.directional} type="button" role="tab" id="bond-tab-directional" aria-controls="bond-panel-directional" aria-selected={activeBondTab === "directional"} tabIndex={activeBondTab === "directional" ? 0 : -1} className={activeBondTab === "directional" ? "bond-tab active" : "bond-tab"} onClick={() => setActiveBondTab("directional")} onKeyDown={event => handleBondTabKeyDown(event, "directional")}>Directional Attributes <span>{meaningBonds.filter(bond => (bond.directionalAttributes?.length ?? 0) > 0).length}</span></button>
       </div>
       {activeBondTab === "meaning" && <section id="bond-panel-meaning" role="tabpanel" aria-labelledby="bond-tab-meaning" className="content-card bond-tab-panel">
         <div className="card-title-row"><div><p className="eyebrow">SEMANTIC RELATIONSHIPS</p><h2>Meaning Bonds</h2><p className="helper-text">Create and maintain Similarity and Antonym records. Antonym subtype is retained from validated analysis.</p></div></div>
