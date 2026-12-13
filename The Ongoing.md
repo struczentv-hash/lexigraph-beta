@@ -151,7 +151,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 - **2.5.4 Account isolation and role authorization E2E — COMPLETED** (PR #63): CI validates owner scoping, role restrictions, cross-user access attempts, password operations, session revocation, logout, and graph/AI resource ownership. Production UI acceptance remains separate.
 
 ### Phase 2.6 — Linguistic Engines and workflow completeness
-**Phase 2.6.0–2.6.6 are complete and merged. Phase 2.6.7 and 2.6.8 remain planned; the newly approved UI Rework roadmap is the current product-design track.**
+**Historical status at the PR #75 baseline (12 December 2026):** Phase 2.6.0–2.6.6 were complete and merged; 2.6.7 and 2.6.8 were then planned. This statement is superseded by the PR #99 implementation update at the top of this document.
 - **2.6.0 — Documentation baseline and implementation-gap roadmap — COMPLETED (PR #64):** synchronize PR #63 status, distinguish CI from production acceptance, record remaining engine/UI gaps, and define acceptance criteria. Documentation-only; no code or production changes.
 - **2.6.1 — Relationship authoring completeness: COMPLETED (PR #67).** Same Word Connection navigation; Directional Attribute create/edit/clear/reverse; endpoint inversion semantics; backend ownership enforcement and tests.
 - **2.6.2 — Wordform Engine verification: COMPLETED (PR #68).** Dedicated verifier, Level 4→3→2→1→0 precedence, evidence/uncertainty handling, non-persistence of unsupported cases, activation-time re-verification, and analysis schema v1.1. The verifier checks internal consistency of supplied assessments; it does not independently authenticate external dictionary sources or prove etymological claims.
@@ -169,7 +169,7 @@ See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION
 2. Owner-confirmed production manual QA: Dark/Light appearance works; Save, Reload, and Logout → Login all preserve the selected Appearance.
 3. **Next: continue UI-1.0 manual QA** — verify USER/ADMIN account isolation, reset/inherit behavior, keyboard/focus, assistive technology, full composited contrast, responsive viewport evidence, visual regression, and Cloudflare production deployment. Do not close UI-1.0 until the remaining evidence is recorded.
 4. Background image customization remains a separate gated workstream (UI-1.0A–UI-1.0C). No provider has been selected. Do not enable R2 or accept potential overage costs without explicit approval.
-5. Phase 2.6.7 (ChangeHistory/graph synchronization) and 2.6.8 (regression/integration closeout) remain separately tracked engineering work.
+5. Historical next steps at the PR #75 baseline were Phase 2.6.7 and 2.6.8. Both are now implemented in PR #99; exact-head CI and review remain pending.
 6. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
 7. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
 
