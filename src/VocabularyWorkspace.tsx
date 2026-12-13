@@ -192,7 +192,7 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
         <label className="field vocab-search"><span className="sr-only">Search vocabulary</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search entries…" /></label>
         {loading ? <p className="helper-text">Loading your library…</p> : filteredProfiles.length === 0 ? <div className="empty-state"><div className="empty-icon">＋</div><h3>{profiles.length ? "No matches" : "Your library is empty"}</h3><p>{profiles.length ? "Try another search term." : "Add your first word, phrase, or idiom to begin."}</p></div> :
           <div className="vocab-list">{filteredProfiles.map(profile => <button key={profile.id} className={selectedId === profile.id ? "vocab-list-item selected" : "vocab-list-item"} onClick={() => void selectProfile(profile.id)}>
-            <span><strong>{profile.headword}</strong><small>{profile.lexicalType} · {profile.senses?.length ?? 0} meanings{profile.cefrBand ? ` · ${profile.cefrBand}` : ""}</small></span><span className="vocab-chevron">›</span>
+            <span><strong>{profile.headword}</strong><small>{profile.senses?.length ?? 0} {(profile.senses?.length ?? 0) === 1 ? "meaning" : "meanings"}</small></span><span className="vocab-chevron">›</span>
           </button>)}</div>}
       </aside>
 

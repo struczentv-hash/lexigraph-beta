@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 13 December 2026  
-**Vers:** 1.5.21  
+**Vers:** 1.5.22  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at PR #99 merge commit `c9cd07559643cc0426aa2c370b35aeca335eb1d6`.  
-**Current phase:** Phase 2.6.7 and 2.6.8 are complete (PR #99 merged; main-push CI run #49044883809 passed). UI-1.1 Navigation Cleanup is in progress in a focused PR. UI-1.0 Theme Engine and Appearance persistence remain implemented; rendered responsive/accessibility/contrast/visual/deployment QA is still open.
+**Baseline:** `main` at PR #100 merge commit `e640da91149988cb19dd27a853d3195c11b20955`.  
+**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 Navigation Cleanup are merged. Main-push CI for PR #100 merge is still running (run #49048386123). UI-1.2 Vocabulary Redesign is in progress in a focused PR. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -278,8 +278,15 @@ Automated CI passing does not establish production migration status, rendered UI
 - Background image upload/editor is not included in PR #92. No storage provider or paid service has been selected; UI-1.0A–UI-1.0C remain gated on a documented cost and security decision.
 
 
-### UI-1.1 Navigation Cleanup — PR in progress (13 December 2026)
+### UI-1.1 Navigation Cleanup — PR #100 merged (13 December 2026)
 - Removed the retired Import Prototype navigation entry, page state, page title mapping, and component render from the authenticated app shell.
 - Deleted the obsolete `src/PrototypeWorkspace.tsx` prototype-only workspace.
 - Kept the production Import & AI Review workflow and all other navigation entries unchanged.
 - No API, schema, migration, provider, production-data, or deployment changes.
+
+
+### UI-1.2 Vocabulary Redesign — implementation in PR (13 December 2026)
+- The compact library row now shows only the English headword and its meaning count; lexical type, CEFR, IPA, and other metadata are not shown in the list.
+- The selected Word Profile remains in the adjacent detail pane with existing fields and CRUD operations preserved.
+- Mobile list layout switches to one column at narrow widths; the existing split view stacks responsively below 900px.
+- No API, database/schema, migration, AI provider, or production data changes.

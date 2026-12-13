@@ -304,3 +304,13 @@ This preliminary audit predates PR #92. Its source-level findings remain useful 
 - Preserve all other workspace navigation, account/admin navigation, History, and Appearance access.
 - No API, database, migration, AI provider, or production data changes.
 - Completion requires exact-head CI and source review confirming no remaining import-prototype entry point.
+
+
+### UI-1.2 Vocabulary Redesign — implementation in PR
+
+- Compact library rows show only the English headword and number of meanings; do not show lexical type, IPA, CEFR, Vietnamese definitions, or other metadata in this list.
+- Selecting an entry continues to show its complete Word Profile in the adjacent detail pane.
+- Preserve all existing WordProfile, SenseNode, and SenseExample fields and CRUD operations.
+- Preserve the responsive split view: library and profile side by side on wider screens, stacked on smaller screens. Use a single-column library list on narrow mobile widths.
+- No API, database, migration, or dependency changes.
+- Completion requires exact-head CI and source review of the library row and responsive split-view behavior.
