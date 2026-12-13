@@ -1,20 +1,20 @@
 # The Ongoing
 
 **Updated at:** 13 December 2026  
-**Vers:** 1.5.20  
+**Vers:** 1.5.21  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at PR #98 merge commit `f2b61ef0ecd5a6a8a875c8c8eb5e3eb919460122`; Phase 2.6.7/2.6.8 implementation is under review in PR #99.  
-**Current phase:** Phase 2.6.7 ChangeHistory and 2.6.8 regression/integration closeout are implemented in PR #99; exact-head Lexigraph CI run #1109 passed; PR #99 remains open awaiting owner merge approval. UI-1.0 Theme Engine and Appearance persistence remain production-verified, with responsive/accessibility/contrast/visual/deployment QA still open.
+**Baseline:** `main` at PR #99 merge commit `c9cd07559643cc0426aa2c370b35aeca335eb1d6`.  
+**Current phase:** Phase 2.6.7 and 2.6.8 are complete (PR #99 merged; main-push CI run #49044883809 passed). UI-1.1 Navigation Cleanup is in progress in a focused PR. UI-1.0 Theme Engine and Appearance persistence remain implemented; rendered responsive/accessibility/contrast/visual/deployment QA is still open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
-### Phase 2.6.7 + 2.6.8 — PR #99 implementation (13 December 2026)
+### Phase 2.6.7 + 2.6.8 — PR #99 merged (13 December 2026)
 - PR #99 adds authenticated `GET /api/change-history` with cursor pagination. USER requests are restricted to their own owner ID; ADMIN can inspect all recorded account activity or filter by a specific user.
 - Manual create/update/delete mutations now write ChangeHistory in the same Prisma transaction for WordProfiles, SenseNodes, SenseExamples, MeaningBonds, WordformBonds, Clusters, and Cluster memberships. Deletion snapshots are retained without changing existing cascade behavior or adding a migration.
 - AIProposal activation continues to attach its proposal ID to AI-created graph history. The new History workspace displays action, entity, timestamp, rationale, owner for ADMIN, and before/after snapshots.
 - GraphWorkspace refreshes when the browser tab regains focus or becomes visible.
 - The PostgreSQL-backed HTTP E2E now covers history ownership, ADMIN visibility, created/updated/deleted events, deletion snapshot retention, and cursor pagination. Existing engine/atomicity tests and database/API E2E checks remain in the CI pipeline.
-- **Status:** implementation is in PR #99; do not mark either phase complete until CI passes on the latest exact PR head. No schema/migration, production database, production deployment, Gemini/provider, or paid-service change is included.
+- **Status:** PR #99 merged at `c9cd07559643cc0426aa2c370b35aeca335eb1d6`; main-push CI run #49044883809 passed. No schema/migration, production database, production deployment, Gemini/provider, or paid-service change was included.
 
 
 ### Historical UI-1.0 QA record — Appearance sign-in persistence issue (12 December 2026; resolved 13 December 2026)
@@ -276,3 +276,10 @@ Automated CI passing does not establish production migration status, rendered UI
 - **Production migration caveat:** this CI result does not prove that the appearance migration has been applied to Neon production. No production migration is asserted here.
 - **Remaining:** complete rendered UI, contrast/compositing, keyboard/focus, assistive-technology, responsive viewport, and Cloudflare production deployment verification. Use `docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md` and record evidence.
 - Background image upload/editor is not included in PR #92. No storage provider or paid service has been selected; UI-1.0A–UI-1.0C remain gated on a documented cost and security decision.
+
+
+### UI-1.1 Navigation Cleanup — PR in progress (13 December 2026)
+- Removed the retired Import Prototype navigation entry, page state, page title mapping, and component render from the authenticated app shell.
+- Deleted the obsolete `src/PrototypeWorkspace.tsx` prototype-only workspace.
+- Kept the production Import & AI Review workflow and all other navigation entries unchanged.
+- No API, schema, migration, provider, production-data, or deployment changes.
