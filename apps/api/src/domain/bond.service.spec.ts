@@ -12,6 +12,8 @@ function harness() {
     senseNode: { findUnique: vi.fn() },
     wordformBond: { create: vi.fn(), findMany: vi.fn(), findUnique: vi.fn(), update: vi.fn(), delete: vi.fn() },
     meaningBond: { create: vi.fn(), findMany: vi.fn(), findUnique: vi.fn(), update: vi.fn(), delete: vi.fn() },
+    changeHistory: { create: vi.fn() },
+    $transaction: vi.fn(async (operation: (tx: unknown) => unknown) => operation(prisma)),
   };
   return { service: new BondService(prisma as never), prisma };
 }
