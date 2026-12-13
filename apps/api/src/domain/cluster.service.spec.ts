@@ -11,6 +11,7 @@ function harness() {
     cluster: { findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     clusterMembership: { createMany: vi.fn(), findMany: vi.fn(), create: vi.fn(), findUnique: vi.fn(), delete: vi.fn() },
     senseNode: { findUnique: vi.fn(), findMany: vi.fn() },
+    changeHistory: { create: vi.fn() },
     $transaction: vi.fn(async (operation: (tx: unknown) => unknown) => operation(prisma)),
   };
   return { service: new ClusterService(prisma as never), prisma };
@@ -29,6 +30,7 @@ describe("ClusterService", () => {
     const { service, prisma } = harness();
     prisma.senseNode.findMany.mockResolvedValue(four.map((id) => ownedSense(id)));
     prisma.cluster.create.mockResolvedValue({ id: "c1" });
+    prisma.clusterMembership.findMany.mockResolvedValue(four.map((senseNodeId) => ({ id: `m-${senseNodeId}`, clusterId: "c1", senseNodeId })));
     prisma.cluster.findUnique.mockResolvedValue({ id: "c1", memberships: four.map((id) => ({ senseNodeId: id })) });
     await expect(service.createCluster({ userId: user.id, name: "Core", senseNodeIds: four })).resolves.toMatchObject({ id: "c1" });
     expect(prisma.clusterMembership.createMany).toHaveBeenCalledWith({ data: four.map((senseNodeId) => ({ clusterId: "c1", senseNodeId })) });
