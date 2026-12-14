@@ -1,238 +1,196 @@
 # 17 — Media System Technical Specification
 
-**Status:** Product visibility rules DECIDED; storage architecture direction documented; provider/provisioning and implementation details OPEN  
-**Date:** 13 December 2026  
-**Scope:** Default avatar/background library, user-uploaded avatars, and user-uploaded backgrounds. This is a design record only; it does not create application code, database schema, migrations, buckets, or production resources.
+**Status:** Product decisions RECORDED; storage architecture DECIDED; provider pricing/provisioning and implementation details OPEN  
+**Date:** 15 December 2026  
+**Scope:** System default avatar/background library, user-uploaded avatars, and user-uploaded backgrounds. This is a design record only. It does not create application code, database schema, migrations, buckets, or production resources.
 
 ## 1. Goals
 
-Build one media system that supports:
-1. A curated library of default avatars and default backgrounds available to every Lexigraph account.
-2. User-uploaded avatars visible to authenticated Lexigraph members.
-3. User-uploaded backgrounds visible only to their owner.
-4. Personal background preferences at application, workspace, and panel/card scope, preserving the approved Scope C inheritance model.
+Build one media system supporting:
+1. A curated system library of default avatars and backgrounds.
+2. User-uploaded avatars visible to all active authenticated Lexigraph accounts.
+3. User-uploaded backgrounds controlled by their owner, with ADMIN full-control authority.
+4. Application-, workspace-, and panel/card-level background preferences using the approved inheritance order.
+5. Safe upload, replacement, recovery, retention, and deletion within the user's zero-cost preference.
 
-Keep media binaries in object storage and metadata/preferences in Neon. Do not store Base64 image blobs in PostgreSQL.
+Keep image binaries in object storage and metadata/references in Neon. Never store Base64 image blobs in PostgreSQL.
 
 ## 2. Product decisions
 
-| Asset source/type | Who may read it? | Who may change/delete it? | Storage visibility |
+| Asset | Read access | Change/delete authority | Storage/access policy |
 |---|---|---|---|
-| System default avatar | Public read | Controlled system-maintenance process only | Public |
-| System default background | Public read | Controlled system-maintenance process only | Public |
-| User-uploaded avatar | Any active authenticated Lexigraph account (ADMIN or USER) | Owner only | Private object; authenticated-shared API read |
-| User-uploaded background | Owner only | Owner only | Private object; owner-private API read |
+| System default avatar/background | Public | Controlled ADMIN/system curation | Public-read system library |
+| User-uploaded avatar | Any active authenticated account (ADMIN or USER) | Owner; ADMIN has full control over every USER's media | Private object; authenticated-shared delivery |
+| User-uploaded background | Owner; ADMIN may view for administration | Owner; ADMIN has full control over every USER's media | Private object; owner access plus ADMIN override |
 
-Important distinctions:
-- **Public default library** means its approved system assets may be fetched without a Lexigraph session. It must contain only assets intended for public distribution.
-- **Shared avatar** does not mean a public URL. A signed-in Lexigraph member may view another member's avatar through an authenticated application request. An anonymous visitor cannot.
-- **Private background** means other users, including ADMIN, do not receive an implicit right to view the owner's uploaded background. ADMIN does not bypass this media-specific privacy rule.
-- Users may select a system default avatar or upload a custom avatar. A user may replace or remove their custom avatar and return to a default.
-- Users may select a system default background or upload a custom background at application, workspace, or panel/card scope.
-- Existing inheritance remains: panel/card → workspace → application → default theme. Reset removes the override and inherits from the next broader scope.
-- USER and ADMIN have the same personal media capabilities. No system-wide background override or shared default-library editing permission is granted to ADMIN by these decisions.
+Rules:
+- Public system assets are intentionally public. Publishing an uploaded image as a system default is an explicit ADMIN action; the ADMIN may publish an image they uploaded so other accounts can use it.
+- User-uploaded avatars are shared with signed-in Lexigraph members only. They must never become anonymously readable just because they are shared.
+- USER cannot view, replace, or delete another account's media. ADMIN can view, replace, and delete avatars and backgrounds belonging to every USER. Enforce this authority on the backend; hiding controls in the frontend is not authorization.
+- ADMIN authority over USER media is distinct from public publication. An asset becomes a public system default only after an explicit publish/promote action.
+- No automatic ADMIN system-wide background preference override is implied. The approved capability is full control over USER-uploaded media plus the explicit ability to publish an uploaded asset as a system default.
+- If an account has no custom avatar and no selected system avatar, display the first letter of its username. Avatar presentation is circular.
+- Removing a custom avatar returns to the username initial/default state. A replacement becomes active only after the new image has been successfully uploaded and verified.
+- Avatar UI is initially limited to User Profile; future surfaces may be added later. Crop is optional and should be omitted if it materially increases implementation complexity.
+- A changed avatar should become visible to other accounts promptly through versioned URLs and short caching.
+- Background library includes a Shuffle action. Each USER may upload up to five personal backgrounds.
+- Backgrounds automatically fill the applicable website/workspace/panel area; users may customize the approved presentation settings. Preserve Scope C: application-wide, workspace-specific (Vocabulary, Graph, Import), and individual panel/card overrides.
+- Inheritance order: panel/card → workspace → application → default theme. Reset removes the current override and inherits from the next broader scope.
+- Preview the image before upload. Accepted formats are JPEG, PNG, and WebP only.
+- No duplicate-image detection is required.
 
 ## 3. Storage architecture
 
-### 3.1 Logical storage zones
+### 3.1 Provider and bucket layout
 
-Use two distinct storage zones (preferably separate buckets):
+**Decision: one Cloudflare R2 bucket, with logical separation by opaque object-key prefixes and database metadata.**
 
-**A. Public System Media**
-- Contains only curated default avatars, default backgrounds, and other explicitly approved non-sensitive system assets.
-- Read access is public.
-- Ordinary users cannot upload, overwrite, or delete system objects.
-- Updates are performed through a controlled maintenance/release process.
-- Public assets may be delivered directly through a Cloudflare-managed public asset domain/CDN after the provider and domain configuration are approved.
+- One bucket contains both System Media and User Media. One bucket does not mean the whole bucket is public.
+- Keep the R2 bucket private. Do not enable public bucket access or expose a public custom domain that can retrieve arbitrary objects.
+- System assets intended for public use are delivered selectively through an allowlisted public delivery path/CDN or equivalent controlled public gateway. The public path must never expose user-media prefixes.
+- All user uploads remain private at the object-storage layer, including shared avatars. User access is granted only after backend authorization.
+- Use opaque, non-guessable object keys and metadata to distinguish system assets, avatars, and backgrounds. Do not rely on client-supplied paths or filenames.
+- Cloudflare R2 remains the selected architecture candidate, but no bucket is provisioned yet. Verify current free-tier storage, Class A/Class B request allowances, egress, billing settings, overage behavior, and account-level limits before provisioning. No paid plan, automatic upgrade, or paid overage is authorized.
 
-**B. Private User Media**
-- Contains every user-uploaded avatar and background.
-- The bucket/object layer remains private; do not enable public bucket access or a public custom domain for user objects.
-- NestJS checks the current session and the asset's visibility policy before returning bytes.
-- A user-uploaded avatar remains physically private even though authenticated members can view it.
-- A user-uploaded background is readable only by its owner.
+### 3.2 Presigned URL architecture
 
-Cloudflare R2 is the preferred provider candidate because Cloudflare is already part of the deployment stack, but it is **not yet provisioned or finally approved**. Before provisioning, verify current free-tier limits, request classes, storage, egress, account billing settings, and any overage behavior. Do not assume the service is unconditionally free. No paid plan, upgrade, or charge is authorized.
+**Decision: browser-to-R2 direct transfer using short-lived presigned URLs (S3-compatible signing).**
 
-### 3.2 Request flow
+1. Browser requests an upload intent from NestJS using its authenticated session.
+2. Backend checks account status, role, ownership, format, file-size limit, per-account quota, asset count, and global upload lock.
+3. Backend creates a random opaque object key and a short-lived presigned URL restricted to the intended method/object and expected content constraints.
+4. Browser uploads directly to the private R2 bucket. R2 credentials and signing secrets remain exclusively in Render secrets; they are never sent to the browser.
+5. Browser reports completion. Backend independently verifies object existence, actual size, content signature/format, and safe image metadata/decoding before committing the MediaAsset reference.
+6. Until verification and metadata commit succeed, the object is untrusted/quarantined and cannot be served as an approved asset.
+7. On failure, preserve the previous selected image and queue the uncommitted object for cleanup.
 
-**System default asset**
-1. Frontend loads the system-media catalog or manifest.
-2. The selected asset is referenced by a stable asset ID.
-3. The browser fetches the public asset from its approved public delivery origin.
-4. The selected ID is stored in the user's profile or background preference; the binary is not copied into Neon.
+For reads, the frontend requests an authorized short-lived URL from NestJS. The backend checks session, asset type, ownership/role, status, and visibility policy before signing. A presigned URL is a bearer capability until expiry: keep expiry short, never log it, avoid leaking it through referrers/analytics, and use private/no-store or narrowly scoped cache controls as appropriate. Do not treat possession of an object key as authorization.
 
-**User-uploaded avatar**
-1. Owner uploads through an authenticated NestJS endpoint.
-2. Backend validates and stores the object in Private User Media.
-3. Backend records metadata and ownership.
-4. When another signed-in member needs to display the avatar, the frontend requests its content through the authenticated API.
-5. API permits the read only when the requester has an active Lexigraph session and the asset policy is authenticated-shared.
-6. Anonymous requests are denied. Only the owner may replace or delete the asset.
+### 3.3 Access matrix and authorization
 
-**User-uploaded background**
-1. Owner uploads through an authenticated NestJS endpoint.
-2. Backend validates and stores the object in Private User Media.
-3. Backend records metadata and ownership.
-4. Frontend requests the image with the owner's authenticated session.
-5. API verifies that the requesting user is the asset owner before returning bytes.
-6. Other users and ADMIN are denied.
+| Requester | System defaults | Other users' avatars | Other users' backgrounds |
+|---|---|---|---|
+| Anonymous | Read | Denied | Denied |
+| USER | Read | Read while authenticated | Denied |
+| Owner USER | Read | Own avatar read/write/delete | Own background read/write/delete |
+| ADMIN | Read and curate/promote | Full control over USER media | Full control over USER media |
 
-### 3.3 Delivery approach
+All ADMIN overrides must be implemented and tested in NestJS authorization logic. The browser must never receive R2 account credentials. Audit logging is not a separate product feature; security/operational logs may record actor, target, action, outcome, and correlation ID, but must not record signed URLs, secrets, or image bytes.
 
-**Recommended first implementation:** Render/NestJS API proxy for user-uploaded media. The browser uses an authenticated fetch, receives image bytes as a Blob, and displays a Blob URL. The frontend revokes Blob URLs when they are replaced or no longer needed.
+## 4. Limits, quotas, and cost protection
 
-Benefits:
-- One authorization boundary in the existing NestJS API.
-- No R2 credentials or permanent object URLs in frontend code.
-- Shared-avatar and owner-private-background policies can be tested in one place.
-- No separate Worker authentication implementation.
+- Maximum file size: **4 MB per image**.
+- Personal storage quota: **150 MB per account**.
+- Each USER may have up to **5 uploaded backgrounds**.
+- Accepted formats: JPEG, PNG, WebP.
+- No duplicate detection.
+- A replacement is allowed at the 150 MB quota when the resulting committed account usage is at or below 150 MB. The implementation must safely reserve replacement capacity or account for the old asset's size without deleting the old image before the new one has passed verification. Prevent concurrent uploads from overspending the quota.
+- Preview occurs before upload.
+- Automatic compression/resizing and crop behavior are not yet specified; do not silently make them mandatory product behavior. Technical safety validation and bounded image decoding are still required.
 
-Trade-offs:
-- Render handles media transfer and may incur additional CPU, memory, bandwidth, latency, or cold-start impact.
-- Uploads and downloads must stream with backpressure and bounded memory; do not buffer arbitrarily large files in memory.
-- Add conditional requests/ETags and carefully scoped cache headers where appropriate.
+**Global free-tier protection**
+- Warn before approaching the verified free-tier limits.
+- Automatically block new uploads and other operations that increase stored data when the safe storage budget is reached.
+- Continue viewing, deleting, and replacing media only when the operation does not increase stored storage usage and the applicable read/request budget permits it.
+- Viewing and downloading can still consume request/egress allowances. A storage-only lock cannot guarantee zero charges. Before release, define a conservative read/request/egress budget guard; if that budget is reached, restrict further costly reads rather than incur paid overage. This is a technical safety gate, not permission to silently change the chosen product behavior.
+- Never auto-upgrade or enable paid usage. Do not assume R2 is unconditionally free.
 
-Presigned URLs are a possible later optimization to reduce Render data transfer. They are not part of the initial design because anyone holding a valid URL may use it until expiry. Introducing them requires a separate review of expiry, leakage, logging, cache behavior, and access revocation. Never expose R2 S3 credentials to the browser.
+## 5. Application data model — conceptual only
 
-## 4. Application data model — proposed, not approved schema
+The following is a conceptual design, not an approved Prisma schema:
+- **MediaAsset:** stable ID, opaque object key, media category, owner/account association where applicable, visibility class, verified content type, byte size, dimensions, lifecycle status, timestamps, and optional publication metadata.
+- **Avatar reference:** account-to-selected-avatar reference or system-avatar ID. The first-letter fallback requires no stored image.
+- **BackgroundPreference:** account, scope (application/workspace/panel), optional scope identifier, selected system/user asset ID, and presentation settings. Enforce the approved inheritance order.
+- **Deletion/restore records:** lifecycle state and timestamps sufficient to enforce delayed deletion and pending restoration requests. No separate user-facing Media Audit Log or change-history UI is required.
 
-Inspect the existing Prisma schema and current account/profile conventions before finalizing names or relations. The following is a conceptual model only.
+Inspect the current Prisma schema and existing persistence conventions before finalizing relations or migrations. Do not add schema fields or migrations as part of this documentation update.
 
-### MediaAsset
+## 6. Validation and upload safety
 
-Candidate fields:
-- `id`: opaque stable identifier.
-- `ownerUserId`: nullable for system assets; set for user uploads.
-- `storageZone`: `SYSTEM_PUBLIC` or `USER_PRIVATE`.
-- `visibility`: `PUBLIC`, `AUTHENTICATED_SHARED`, or `OWNER_PRIVATE`.
-- `objectKey`: opaque internal storage key; never trust a client-supplied key.
-- `mimeType`, `sizeBytes`, `width`, `height`, `checksum`.
-- `createdAt`, `updatedAt`.
+- Validate actual file content, not filename extension or client-declared MIME alone.
+- Accept JPEG, PNG, WebP; reject SVG, HTML, executable, malformed, polyglot, or ambiguous content.
+- Verify file size on the backend and again against the stored object before committing metadata.
+- Apply bounded-memory streaming and safe image-decoder limits for dimensions and decoded pixel count.
+- Generate random opaque object keys; never use user-supplied filenames as storage paths.
+- Treat newly uploaded objects as untrusted until backend verification completes.
+- Enforce authorization on upload-intent creation, completion, read-URL issuance, replacement, deletion, publication, restore, and ADMIN operations.
+- Protect quota accounting against parallel requests and retries.
+- Do not send secrets or presigned URLs to logs, analytics, error telemetry, or referrer-bearing third-party contexts.
+- U3 image metadata/EXIF handling remains OPEN; decide whether metadata should be stripped or retained before implementation.
+- Do not add a paid image-processing service.
 
-The server determines `ownerUserId`, `storageZone`, and `visibility`; clients cannot choose a broader visibility policy.
+## 7. Replacement, deletion, retention, and recovery
 
-### Account avatar reference
+### 7.1 Replacement and ordinary deletion
+- Upload and verify the new object first.
+- Commit the new reference only after verification; the old selected image remains usable until then.
+- Queue the old object for deletion after the reference switch.
+- **Deletion grace period: 72 hours.** Before physical deletion, recheck references and recovery-retention requirements. Retry failed deletion safely.
+- Removing an avatar restores the username-initial/default behavior.
+- Removing a background preference restores inheritance; it does not delete a system default asset.
+- No user-facing media change-history UI or separate Media Audit Log is planned.
 
-A nullable `User.avatarAssetId` (or an equivalent profile relation) may reference either:
-- a system default avatar, or
-- an avatar uploaded by that same user.
+### 7.2 Account deletion and recovery
+- Retain a deleted USER's personal media for **7 days** to support account recovery.
+- Restoration flow: USER submits a restoration request; ADMIN reviews and approves it.
+- At the end of 7 days, automatically delete retained personal media unless a restoration request was submitted before expiry and remains pending.
+- A pending request pauses deletion until ADMIN approves or rejects it. The maximum pending duration/SLA and escalation behavior are still OPEN; indefinite retention must not happen accidentally.
+- After restoration is approved, restore the account/media references consistently and cancel the pending deletion where appropriate.
+- System assets are never removed by an individual account deletion.
 
-The backend must reject references to another user's uploaded avatar, even though that avatar is readable by other authenticated members. Shared read permission does not grant ownership or editing permission.
+## 8. Caching and refresh behavior
 
-### BackgroundPreference
-
-Candidate fields:
-- `userId`
-- `scope`: `APPLICATION`, `WORKSPACE`, or `PANEL`
-- `scopeKey`: null for application; validated workspace/panel identifier otherwise.
-- `assetId`: reference to a system default or an image owned by that user.
-- display settings: position, sizing (`COVER`/`CONTAIN`), opacity, blur, and overlay.
-
-A user may not reference another user's private background. The backend validates scope keys and ownership on every write.
-
-No Prisma model, field, relation, enum, or migration is approved by this conceptual schema.
-
-## 5. API contract — illustrative
-
-Final route names and DTOs must follow the existing NestJS module conventions after source inspection.
-
-| Operation | Candidate route | Authorization |
-|---|---|---|
-| List system defaults | `GET /api/media/system` | Public read |
-| Upload own avatar | `POST /api/media/me/avatar` | Authenticated |
-| Set own avatar to system asset | `PATCH /api/users/me/avatar` | Authenticated; system asset or own upload only |
-| Read media bytes | `GET /api/media/:assetId/content` | Policy-based |
-| Delete/replace own avatar | `DELETE /api/media/me/avatar` / upload replacement | Owner |
-| Upload background | `POST /api/media/me/backgrounds` | Authenticated |
-| Update background preference | `PUT /api/users/me/background-preferences` | Authenticated owner |
-| Remove/inherit background | `DELETE /api/users/me/background-preferences/:scopeKey` | Authenticated owner |
-
-For `GET /api/media/:assetId/content`, the backend must:
-1. Resolve the asset by opaque ID.
-2. Determine the policy from trusted database metadata, not request parameters.
-3. Permit `PUBLIC` assets without a session only when they belong to the system library.
-4. Permit `AUTHENTICATED_SHARED` assets only to an active authenticated Lexigraph account.
-5. Permit `OWNER_PRIVATE` assets only when the authenticated account ID equals `ownerUserId`.
-6. Return a non-enumerating denial response where appropriate; never reveal object keys or another user's private metadata.
-
-The API must never accept a caller-provided `userId` as proof of ownership. Derive identity from the validated session/JWT.
-
-## 6. Upload validation and resource safety
-
-The owner does not want an arbitrary small user-facing image-size limit such as 2 MB or 5 MB. Do not impose such a product-facing cap without a separate decision.
-
-However, an unbounded HTTP request is not safe or technically supportable. Before implementation, determine a configurable technical maximum from the actual Render request/streaming behavior, R2 limits, image decoder limits, and the project's zero-cost requirements. This exact ceiling remains OPEN.
-
-Required safeguards:
-- Accept only JPEG, PNG, and WebP after validating actual file content; reject SVG, HTML, executable, malformed, and ambiguous content.
-- Do not trust filename extensions or client-supplied MIME types.
-- Stream upload/download with backpressure and bounded memory; avoid loading arbitrary files wholly into process memory.
-- Validate dimensions and decoded pixel count against safe processing limits before transformations or preview generation.
-- Generate random opaque object keys; never use a user-supplied filename as a storage path.
-- Apply authenticated per-account abuse controls and storage accounting. Any quotas/limits must be designed without silently introducing paid usage.
-- Keep R2 credentials exclusively in Render secrets; never expose them in Vite variables, browser code, or Git.
-- Do not transform images using an unreviewed paid image-processing service.
-
-## 7. Replacement, deletion, and lifecycle
-
-- Upload a replacement object first.
-- Verify the new object is stored and metadata is persisted.
-- Atomically switch the user's avatar/background preference to the new asset.
-- Delete the old object only after confirming it is no longer referenced.
-- If metadata persistence fails, retain the previous working selection and queue the new unreferenced object for cleanup.
-- Deleting an uploaded avatar/background removes its metadata and private object after reference checks.
-- Removing an avatar returns the account to a selected/default avatar.
-- Removing a background preference restores inheritance; it must not delete a system default asset.
-- Account deletion must remove that user's private media and preferences without affecting system assets or other users.
-- Provide an orphan-object reconciliation/cleanup process. Do not delete objects solely because a single request timed out.
-
-## 8. Caching and frontend behavior
-
-- System public assets may use long-lived immutable caching when their object keys are versioned.
-- Authenticated-shared avatars must still be requested through an authenticated path. Cache policy must not turn the response into an anonymous public resource; use validators/ETags and a deliberate private cache policy.
-- Owner-private backgrounds must not enter a shared/public CDN cache. Use authenticated delivery and a restrictive cache policy.
-- Frontend should reuse loaded images during the active session where safe, revoke replaced Blob URLs, and fall back to the default theme/avatar if loading fails.
-- A missing image must not prevent login, profile loading, or workspace rendering.
+- **Avatars:** use versioned URLs and short cache lifetimes. When an avatar changes, publish a new versioned reference and refresh affected account/profile views promptly. Do not rely on waiting for a long browser cache to expire.
+- **Backgrounds:** use short-lived signed read URLs and private caching tied to that URL. Never publish user backgrounds to a public CDN/cache.
+- System defaults may use long-lived immutable caching only when served from an explicitly public allowlisted system-media path with versioned keys.
+- Cache behavior must not bypass the authorization matrix. Do not cache a private background response in a shared cache.
+- If media loading fails, fall back safely without blocking login or workspace rendering.
 
 ## 9. Security and acceptance tests
 
-Before release, test at minimum:
-- Anonymous visitor can read system defaults but cannot read user-uploaded avatars or backgrounds.
-- USER A and USER B can view each other's uploaded avatars while authenticated.
-- USER A cannot read, replace, delete, or select USER B's private background.
-- ADMIN and USER have the same authenticated-shared avatar read behavior.
-- ADMIN cannot bypass another user's owner-private background boundary.
-- A user cannot modify or delete a system default asset.
-- A user cannot claim another user's asset by guessing/changing an ID or object key.
-- Invalid content, MIME spoofing, oversized bodies, malformed images, and decoder resource exhaustion are rejected safely.
-- Failed replacement leaves the previous avatar/background selection intact.
-- Account deletion cleans only the account's private media.
-- Expired/revoked sessions cannot read shared avatars or private backgrounds.
+Before release, verify:
+- Anonymous users can read only public system defaults; they cannot read user avatars or backgrounds.
+- Any active authenticated USER/ADMIN can view uploaded avatars.
+- USER A cannot view, replace, delete, or select USER B's media.
+- ADMIN can view, replace, and delete USER media as approved; test both avatar and background.
+- ADMIN can explicitly promote an eligible uploaded image into the system default library; it becomes available to other accounts only after publication.
+- Public system delivery cannot retrieve arbitrary private object keys or user-media prefixes.
+- Presigned upload URLs are short-lived and scoped; expired, reused, wrong-method, or wrong-object requests are rejected as appropriate.
+- Read URLs are issued only after server-side authorization and expire promptly.
+- R2 credentials never reach frontend bundles or browser-visible responses.
+- MIME spoofing, malformed files, unsupported formats, over-4-MB files, and unsafe decoded dimensions are rejected.
+- The five-background count and 150-MB account quota are enforced under concurrent requests.
+- A replacement at quota succeeds only if the committed resulting usage is within 150 MB; the old image remains available until the replacement is verified.
+- Failed replacement leaves the old selected image intact.
+- 72-hour deletion queue rechecks references and retries failures.
+- Seven-day account retention and pending restore-request pause behave as specified.
+- Cache refresh makes changed avatars visible promptly; private backgrounds never enter a shared cache.
+- Global storage and read/request budget guards block charge-generating activity before paid overage. No automatic paid upgrade occurs.
 
 ## 10. Decisions and open gates
 
 ### DECIDED
-- System default avatars/backgrounds form a public-read library.
-- User-uploaded avatars are shared within Lexigraph among active authenticated accounts.
-- User-uploaded backgrounds remain owner-private.
-- USER and ADMIN have the same personal upload capabilities.
-- Private user uploads are not made public at the object-storage layer.
-- Store binaries in object storage and metadata/references in Neon; no Base64 blobs.
-- No arbitrary small user-facing upload-size cap is desired.
+- One R2 bucket with logical System Media and User Media separation by object key and metadata; bucket remains private.
+- Presigned URL flow for direct browser/R2 transfer, with NestJS authorization and backend verification.
+- ADMIN has full control over all USER-uploaded avatars and backgrounds. USER cannot alter another account's media.
+- ADMIN may promote an image they uploaded into the shared system default library.
+- System defaults are public-read; uploaded avatars are authenticated-shared; uploaded backgrounds remain private to USERs, with ADMIN authority as defined above.
+- Avatar fallback is the first username letter; circular avatar; remove returns to fallback; replacement only after successful save; profile-only initial scope.
+- Background default library and Shuffle; maximum five uploaded backgrounds per USER; Scope C customization and inheritance.
+- 4 MB/image, 150 MB/account; JPEG/PNG/WebP; preview before upload; no duplicate detection.
+- Versioned avatar URLs with short cache; private background cache tied to short-lived signed URL.
+- Old media deletion queue waits 72 hours and rechecks references/recovery needs.
+- Deleted-account media retained 7 days; USER restoration request requires ADMIN approval; pending request pauses deletion.
+- No separate Media Audit Log or user-facing media change-history UI.
+- Warn and lock upload/storage-increasing operations before the verified free-tier budget is exceeded; no automatic paid upgrade.
 
-### PROPOSED
-- Separate public system-media and private user-media buckets/zones.
-- Cloudflare R2 as the preferred provider candidate.
-- Render/NestJS API proxy for initial authenticated upload and delivery.
-- Blob URL preview in the frontend.
-
-### OPEN — must be resolved before implementation
-- Final object-storage provider and explicit provisioning/billing approval.
-- Exact technical request-size ceiling, streaming strategy, decoded-pixel/dimension limits, and abuse controls.
-- Final Prisma model/relations and migration need after inspecting the current schema.
-- Default library curation and update workflow.
-- Final API route/DTO names, cache policy, and cleanup scheduling.
-- Provider-specific cost/limit verification under the $0/month target.
-
-No code, schema, migration, storage bucket, service, or production deployment is authorized or created by this specification.
+### OPEN — resolve before implementation
+- Verify current R2 free-tier limits, request classes, egress, billing settings, and overage behavior; obtain explicit provisioning approval. R2 has not been provisioned.
+- Define a conservative read/request/egress budget guard because viewing can incur cost even when storage is not increasing.
+- Define the maximum pending restore-request duration/SLA and escalation if ADMIN does not decide.
+- Define safe replacement temporary-reservation/headroom mechanics and concurrency-safe quota accounting.
+- Decide EXIF/metadata stripping or retention (U3).
+- Decide whether automatic compression/resizing is required; crop remains optional if complex.
+- Inspect current Prisma schema before approving final MediaAsset and BackgroundPreference relations/migrations.
+- Finalize API route/DTO details, signing expiry, allowed content constraints, and object verification implementation.
+- No application code, schema, migration, bucket, production service, or deployment is authorized by this specification.
