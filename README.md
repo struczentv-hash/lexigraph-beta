@@ -1,7 +1,7 @@
 # LEXIGRAPH — Project Guide
 
 **Project Guide version:** 1.8  
-**Date:** 13 December 2026
+**Date:** 15 December 2026
 
 The Project Guide version tracks this guide's documentation revision; `The Ongoing.md` uses a separate version for the live status and change history.
 
