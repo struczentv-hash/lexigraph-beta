@@ -357,7 +357,7 @@ Automated CI passing does not establish production migration status, rendered UI
 - Source-level checks are recorded; manual screen-reader, responsive, contrast, USER/ADMIN browser, and production deployment checks remain open.
 - Reconcile roadmap, implementation history, README, and QA checklist with merged PRs #100–#105.
 - Perform source-level review and CI validation for the completed UI phases; do not represent unperformed browser, screen-reader, contrast, or production deployment checks as passed.
-- Keep UI-1.0 manual QA gates and UI-1.0A–C background-image workstream explicitly open until evidence and a separate storage/cost decision exist.
+- Keep UI-1.0 manual QA gates open. Media architecture is now decided and documented; implementation remains gated on R2 free-tier/billing verification, read/request/egress protection, restore-request SLA, quota-reservation design, and explicit provisioning approval.
 
 
 ### Media System architecture decisions — documentation update (15 December 2026)
