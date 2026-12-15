@@ -27,6 +27,7 @@ function apiUrl(path: string): string {
 }
 
 let refreshInFlight: Promise<Tokens> | null = null;
+const mediaReadUrlCache = new Map<string, { url: string; expiresAt: number }>();
 
 async function rotateRefreshToken(refreshToken: string): Promise<Tokens> {
   if (!refreshInFlight) {
@@ -118,6 +119,28 @@ export default function App() {
     return response.status === 204 ? undefined as T : response.json() as Promise<T>;
   }, [tokens]);
 
+  const getMediaReadUrl = useCallback(async (asset: { id: string; version: number }) => {
+    const key = `${asset.id}:${asset.version}`;
+    const now = Date.now();
+    const cached = mediaReadUrlCache.get(key);
+    if (cached && cached.expiresAt > now + 30_000) return cached.url;
+    const signed = await apiRequest<{ url: string; expiresInSeconds: number }>(
+      `/media/assets/${asset.id}/read-url`,
+    );
+    mediaReadUrlCache.set(key, {
+      url: signed.url,
+      expiresAt: Date.now() + signed.expiresInSeconds * 1000,
+    });
+    for (const [cacheKey, entry] of mediaReadUrlCache) {
+      if (entry.expiresAt <= Date.now()) mediaReadUrlCache.delete(cacheKey);
+    }
+    return signed.url;
+  }, [apiRequest]);
+
+  useEffect(() => {
+    mediaReadUrlCache.clear();
+  }, [account?.id]);
+
   const refreshSidebarAvatar = useCallback(async () => {
     if (!account) return;
     try {
@@ -130,14 +153,14 @@ export default function App() {
         setAvatarImageUrl("");
         return;
       }
-      const signed = await apiRequest<{ url: string }>(`/media/assets/${media.avatar.id}/read-url`);
-      setAvatarImageUrl(signed.url);
+      const url = await getMediaReadUrl(media.avatar);
+      setAvatarImageUrl(url);
     } catch {
       // Media storage may be disabled during rollout; initials remain a safe fallback.
       setAvatarImageUrl("");
       setAvatarInitial(account.username.slice(0, 1).toUpperCase());
     }
-  }, [apiRequest, account]);
+  }, [apiRequest, account, getMediaReadUrl]);
 
   const handleMediaUpdated = useCallback(() => {
     setMediaRefreshVersion((version) => version + 1);
@@ -202,7 +225,7 @@ export default function App() {
           preferences: Array<{
             scope: "APPLICATION" | "WORKSPACE" | "PANEL";
             scopeKey: string;
-            mediaAsset: { id: string };
+            mediaAsset: { id: string; version: number };
             settings: {
               fit?: "cover" | "contain";
               position?: "center" | "top" | "bottom" | "left" | "right";
@@ -227,19 +250,19 @@ export default function App() {
         const selected = workspace ?? application;
         resetBackground();
         if (selected) {
-          const signed = await apiRequest<{ url: string }>(`/media/assets/${selected.mediaAsset.id}/read-url`);
+          const url = await getMediaReadUrl(selected.mediaAsset);
           if (!active) return;
-          applyLayer("workspace", signed.url, selected.settings);
+          applyLayer("workspace", url, selected.settings);
         }
         if (panel) {
-          const signed = await apiRequest<{ url: string }>(`/media/assets/${panel.mediaAsset.id}/read-url`);
+          const url = await getMediaReadUrl(panel.mediaAsset);
           if (!active) return;
-          applyLayer("panel", signed.url, panel.settings);
+          applyLayer("panel", url, panel.settings);
         }
         if (card) {
-          const signed = await apiRequest<{ url: string }>(`/media/assets/${card.mediaAsset.id}/read-url`);
+          const url = await getMediaReadUrl(card.mediaAsset);
           if (!active) return;
-          applyLayer("card", signed.url, card.settings);
+          applyLayer("card", url, card.settings);
         }
       } catch {
         if (active) resetBackground();
@@ -254,7 +277,7 @@ export default function App() {
       active = false;
       document.removeEventListener("visibilitychange", refreshOnVisible);
     };
-  }, [account, tokens, page, apiRequest, mediaRefreshVersion, addWorkspaceMode]);
+  }, [account, tokens, page, apiRequest, getMediaReadUrl, mediaRefreshVersion, addWorkspaceMode]);
 
   const loadAccounts = useCallback(async (cursor?: string) => {
     const params = new URLSearchParams({ limit: "50" });
