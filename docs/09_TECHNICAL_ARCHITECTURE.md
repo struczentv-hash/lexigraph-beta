@@ -34,6 +34,16 @@ The architecture should keep product/domain rules independent from UI rendering 
 
 The project target is **$0/month within free-tier limits**. Cold starts and free-tier restrictions are accepted. Free tiers and provider policies can change; do not promise unlimited free usage.
 
+### Media storage foundation
+
+- Media binaries are planned for one private Cloudflare R2 Standard bucket; PostgreSQL stores metadata and references only. The bucket is not provisioned by the Storage Foundation PR.
+- `R2StorageModule` is an optional NestJS module. With no R2 configuration it remains disabled and does not prevent API startup. Partial configuration fails fast.
+- `R2PresignedUrlService` uses Node.js crypto to create S3 Signature Version 4 presigned PUT/GET URLs for Cloudflare R2 (`region=auto`), with a five-minute default and a 15-minute maximum. PUT signatures bind an allowlisted JPEG/PNG/WebP Content-Type.
+- Managed object keys are generated from UUIDs under `system/{avatars|backgrounds}/` or `users/{userId}/{avatars|backgrounds}/`; arbitrary client paths are rejected.
+- The signer is a low-level capability only. A future Media API must authorize the requester and verify database visibility/ownership before issuing any URL; upload completion must verify actual stored bytes before attaching a MediaAsset reference.
+- No controller, upload route, database model, Prisma migration, R2 credentials, bucket, public domain, or production resource is introduced by this foundation.
+- R2 Standard free-tier limits, internal safety budgets, restore-request SLA, replacement reservation rules, and image metadata handling are specified in [17 — Media System Technical Specification](17_MEDIA_SYSTEM_TECHNICAL_SPEC.md).
+
 ## 3. Multi-user architecture
 
 Lexigraph supports multiple accounts, initially for a small group. Each regular User owns a separate personal vocabulary graph.

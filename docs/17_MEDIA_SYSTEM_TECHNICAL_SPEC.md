@@ -1,6 +1,6 @@
 # 17 — Media System Technical Specification
 
-**Status:** Product decisions RECORDED; storage architecture DECIDED; provider pricing/provisioning and implementation details OPEN  
+**Status:** Product decisions RECORDED; M0 technical gates RESOLVED; M1 Storage Foundation IMPLEMENTED IN PR  
 **Date:** 15 December 2026  
 **Scope:** System default avatar/background library, user-uploaded avatars, and user-uploaded backgrounds. This is a design record only. It does not create application code, database schema, migrations, buckets, or production resources.
 
@@ -47,10 +47,15 @@ Rules:
 
 - One bucket contains both System Media and User Media. One bucket does not mean the whole bucket is public.
 - Keep the R2 bucket private. Do not enable public bucket access or expose a public custom domain that can retrieve arbitrary objects.
-- System assets intended for public use are delivered selectively through an allowlisted public delivery path/CDN or equivalent controlled public gateway. The public path must never expose user-media prefixes.
+- System assets intended for public use are delivered selectively: a backend route may issue a short-lived presigned GET only after confirming that the referenced database record is a published System Media asset and its key is within the `system/avatars/` or `system/backgrounds/` namespace. This may be an anonymous read because publication is explicitly public; it must never accept arbitrary keys or user-media prefixes.
 - All user uploads remain private at the object-storage layer, including shared avatars. User access is granted only after backend authorization.
 - Use opaque, non-guessable object keys and metadata to distinguish system assets, avatars, and backgrounds. Do not rely on client-supplied paths or filenames.
-- Cloudflare R2 remains the selected architecture candidate, but no bucket is provisioned yet. Verify current free-tier storage, Class A/Class B request allowances, egress, billing settings, overage behavior, and account-level limits before provisioning. No paid plan, automatic upgrade, or paid overage is authorized.
+- Cloudflare R2 Standard is the only approved storage class for this system. Do not use Infrequent Access: it has retrieval fees and a 30-day minimum storage duration.
+- Verified 15 December 2026 free-tier allowance: 10 GB-month Standard storage, 1 million Class A operations, 10 million Class B operations per month, and free direct R2 egress. DeleteObject is free. These allowances are shared at Cloudflare-account level, not reserved per bucket.
+- The Media System's initial internal monthly budget is capped at 50% of those allowances: 5 GB-month, 500,000 Class A operations, and 5,000,000 Class B operations. Warn at 80% of each internal cap and fail closed for the corresponding chargeable operation at 100%. The remaining 50% is a safety reserve for account-level usage outside this application and measurement/rounding uncertainty.
+- The application can meter its own operations but cannot independently guarantee the account-wide free tier if other R2 buckets/services consume the shared allowance or Cloudflare usage reporting is delayed. Before provisioning, the owner must confirm the account's current R2 usage and that the reserve is still available; reconcile Cloudflare billing/usage monthly. Do not claim a guaranteed $0 bill based only on application counters.
+- R2 Standard storage is currently $0.015/GB-month; Cloudflare announced $0.0185/GB-month for new pay-as-you-go subscriptions from 1 January 2027 and for existing subscriptions from 15 March 2027. Free-tier allowances remain as documented at this review. No paid plan, automatic upgrade, or paid overage is authorized.
+- No bucket is provisioned yet. If account activation or checkout requires a paid subscription, paid add-on, or payment commitment, stop and obtain separate approval.
 
 ### 3.2 Presigned URL architecture
 
@@ -89,11 +94,11 @@ All ADMIN overrides must be implemented and tested in NestJS authorization logic
 - Automatic compression/resizing and crop behavior are not yet specified; do not silently make them mandatory product behavior. Technical safety validation and bounded image decoding are still required.
 
 **Global free-tier protection**
-- Warn before approaching the verified free-tier limits.
-- Automatically block new uploads and other operations that increase stored data when the safe storage budget is reached.
-- Continue viewing, deleting, and replacing media only when the operation does not increase stored storage usage and the applicable read/request budget permits it.
-- Viewing and downloading can still consume request/egress allowances. A storage-only lock cannot guarantee zero charges. Before release, define a conservative read/request/egress budget guard; if that budget is reached, restrict further costly reads rather than incur paid overage. This is a technical safety gate, not permission to silently change the chosen product behavior.
-- Never auto-upgrade or enable paid usage. Do not assume R2 is unconditionally free.
+- Warn when 80% of the Media System's internal monthly budget is reached. At 100%, block the relevant chargeable operation before signing another URL or starting another write.
+- Block upload and other storage-increasing operations when the 5 GB-month internal storage allocation is exhausted. Block reads/URL issuance when the 5-million Class B internal allocation is exhausted. Class A writes are limited to 500,000 per month. Direct R2 egress is free, but any separately metered delivery/transformation product is outside this budget and is not approved.
+- Continue delete operations where safe; R2 DeleteObject is free. Replacement is allowed only when the projected storage and operation budgets remain within their internal allocations.
+- Internal counters cover this application only. Account-level usage must be checked before provisioning and reconciled regularly; the application must not present these counters as a Cloudflare billing hard cap.
+- Never auto-upgrade or enable paid usage. If usage is unknown or the budget meter is unavailable, fail closed for new writes and signed reads rather than assuming free capacity.
 
 ## 5. Application data model — conceptual only
 
@@ -116,7 +121,8 @@ Inspect the current Prisma schema and existing persistence conventions before fi
 - Enforce authorization on upload-intent creation, completion, read-URL issuance, replacement, deletion, publication, restore, and ADMIN operations.
 - Protect quota accounting against parallel requests and retries.
 - Do not send secrets or presigned URLs to logs, analytics, error telemetry, or referrer-bearing third-party contexts.
-- U3 image metadata/EXIF handling remains OPEN; decide whether metadata should be stripped or retained before implementation.
+- Strip EXIF and other nonessential embedded metadata from accepted images before they become approved assets, to avoid retaining GPS/device metadata. Preserve image pixels and orientation during normalization.
+- Do not automatically resize or recompress images in the initial release. Keep the 4 MB input limit and reject unsafe dimensions/pixel counts. Crop remains optional and may be omitted if it materially increases implementation complexity.
 - Do not add a paid image-processing service.
 
 ## 7. Replacement, deletion, retention, and recovery
@@ -134,7 +140,7 @@ Inspect the current Prisma schema and existing persistence conventions before fi
 - Retain a deleted USER's personal media for **7 days** to support account recovery.
 - Restoration flow: USER submits a restoration request; ADMIN reviews and approves it.
 - At the end of 7 days, automatically delete retained personal media unless a restoration request was submitted before expiry and remains pending.
-- A pending request pauses deletion until ADMIN approves or rejects it. The maximum pending duration/SLA and escalation behavior are still OPEN; indefinite retention must not happen accidentally.
+- A pending request pauses deletion for at most **7 additional days from submission**. ADMIN should decide within that window. If ADMIN approves, restore the account/media; if ADMIN rejects or the request reaches its deadline without a decision, mark the request rejected/expired and resume the scheduled deletion. Do not retain media indefinitely because a request is unattended.
 - After restoration is approved, restore the account/media references consistently and cancel the pending deletion where appropriate.
 - System assets are never removed by an individual account deletion.
 
@@ -184,13 +190,16 @@ Before release, verify:
 - No separate Media Audit Log or user-facing media change-history UI.
 - Warn and lock upload/storage-increasing operations before the verified free-tier budget is exceeded; no automatic paid upgrade.
 
-### OPEN — resolve before implementation
-- Verify current R2 free-tier limits, request classes, egress, billing settings, and overage behavior; obtain explicit provisioning approval. R2 has not been provisioned.
-- Define a conservative read/request/egress budget guard because viewing can incur cost even when storage is not increasing.
-- Define the maximum pending restore-request duration/SLA and escalation if ADMIN does not decide.
-- Define safe replacement temporary-reservation/headroom mechanics and concurrency-safe quota accounting.
-- Decide EXIF/metadata stripping or retention (U3).
-- Decide whether automatic compression/resizing is required; crop remains optional if complex.
-- Inspect current Prisma schema before approving final MediaAsset and BackgroundPreference relations/migrations.
-- Finalize API route/DTO details, signing expiry, allowed content constraints, and object verification implementation.
-- No application code, schema, migration, bucket, production service, or deployment is authorized by this specification.
+### RESOLVED IN M0
+- Use R2 Standard only. Verified free-tier allowances and the 2027 Standard storage price change are recorded above. The internal application budget is 50% of each free-tier allowance, with warnings at 80% and fail-closed blocking at 100%; account-level usage must be checked before provisioning because the allowance is shared.
+- System assets are selectively delivered through short-lived presigned GET URLs only for published System Media records and allowlisted `system/` keys. The bucket remains private; no public bucket or unrestricted custom domain.
+- A restore request pauses deletion for at most seven days from submission. Approval restores; rejection or expiry resumes deletion.
+- Replacement uses an atomic per-account reservation. One replacement may be in flight per asset slot. It receives quota credit up to the old selected asset's committed size; any positive size delta must fit the remaining 150 MB account quota. The old image remains selected until the new object is verified and the new reference commits. The replaced object then enters the 72-hour deletion queue. Pending replacement objects and retained old objects count against the global R2 storage budget even where the old object no longer counts against the user's active-media quota. If global temporary headroom is unavailable, reject the replacement rather than deleting the old object early.
+- Strip EXIF and nonessential embedded metadata before approval. Do not automatically resize or recompress in the initial release; enforce bounded dimensions/pixel count. Crop is optional.
+- R2 presigned URL expiry defaults to five minutes and is capped at 15 minutes. PUT signatures bind the exact allowlisted Content-Type; GET signatures bind the method and managed object key.
+
+### REMAINING GATES (not M0 blockers for the Storage Foundation)
+- Inspect the existing Prisma schema before designing final MediaAsset and BackgroundPreference relations/migrations. No schema or migration is included in the Storage Foundation.
+- Finalize upload intent/completion/read API DTOs and backend content verification in later phases.
+- Confirm Cloudflare account-level usage and obtain separate provisioning approval before creating a bucket or adding production credentials.
+- No bucket, production secret, production service, or deployment is authorized by this specification.
