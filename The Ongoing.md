@@ -1,12 +1,17 @@
 # The Ongoing
 
 **Updated at:** 15 December 2026  
-**Vers:** 1.5.28  
+**Vers:** 1.5.29  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at PR #107 merge commit `7a415abb209724114b9795d4ff5ed9d3a4585f69`.  
-**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up is merged and both exact-head and merge-commit CI passed. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA and the separately gated background-image workstream remain open.
+**Baseline:** `main` at PR #110 merge commit `fd7747905ae1acc4dc07c2713020c93546fa3d4b`.  
+**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up and PR #108 documentation reconciliation are merged. PR #110 Media System architecture documentation is also merged. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA and the separately gated background-image workstream remain open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
+
+### UI-1.7 production smoke check — owner-reported (13 December 2026)
+- Owner checked the production UI and reported no visible errors.
+- Record this as a successful general visual smoke check only. No viewport matrix, browser/device details, screenshots, screen-reader run, contrast measurements, USER/ADMIN scenario matrix, or deployment commit identifier were supplied; those specific QA gates remain open and are not inferred as passed.
+- PR #108 documentation reconciliation merged at `6142db3e998a5e4c15cf4fab328475df4a4c9270`; merge-commit CI run #49086591835 completed successfully.
 
 ### Media System architecture decisions documented — 15 December 2026
 - Updated PR #110's documentation to reflect the latest approved decisions: one private R2 bucket with logical System/User Media separation; presigned URL transfer; ADMIN full control over USER avatars/backgrounds; ADMIN may explicitly promote their uploaded asset as a system default.
@@ -14,7 +19,7 @@ This is the concise source of truth for verified project status, approved constr
 - Recorded versioned short-cache avatar URLs, short-lived private background URLs, 72-hour old-object deletion grace period, seven-day account-deletion media retention, and pending restore-request pause pending ADMIN approval.
 - Recorded free-tier upload/storage lock, the need for a separate read/request/egress budget guard, concurrency-safe replacement quota reservation, and open restore-request SLA / EXIF / compression decisions.
 - Documentation only. No application code, Prisma schema, migration, R2 bucket, production resource, or deployment changed.
-- PR #110 remains open; CI and merge status must be checked separately. R2 pricing/billing verification and explicit provisioning approval remain required.
+- PR #110 merged to `main` at `fd7747905ae1acc4dc07c2713020c93546fa3d4b`. Main-push CI run #49440547216 was still in progress at the time of this update; do not record it as passed until it completes. R2 pricing/billing verification and explicit provisioning approval remain required.
 
 ### Phase 2.6.7 + 2.6.8 — PR #99 merged (13 December 2026)
 - PR #99 adds authenticated `GET /api/change-history` with cursor pagination. USER requests are restricted to their own owner ID; ADMIN can inspect all recorded account activity or filter by a specific user.
@@ -360,7 +365,7 @@ Automated CI passing does not establish production migration status, rendered UI
 - Keep UI-1.0 manual QA gates open. Media architecture is now decided and documented; implementation remains gated on R2 free-tier/billing verification, read/request/egress protection, restore-request SLA, quota-reservation design, and explicit provisioning approval.
 
 
-### Media System architecture decisions — documentation update (15 December 2026)
-- PR #110 documentation now reflects the latest user-approved decisions. See `docs/17_MEDIA_SYSTEM_TECHNICAL_SPEC.md` for the full source of truth.
+### Media System architecture decisions — PR #110 merged (15 December 2026)
+- PR #110 merged to `main` at `fd7747905ae1acc4dc07c2713020c93546fa3d4b`. See `docs/17_MEDIA_SYSTEM_TECHNICAL_SPEC.md` for the full source of truth.
 - Open gates before implementation: verify R2 free-tier and billing controls; define read/request/egress budget protection; define the maximum pending restore-request duration; design safe concurrent replacement quota reservations; decide EXIF metadata handling and compression/resizing.
 - No code, schema, migration, bucket, paid resource, or deployment was created by this documentation update.
