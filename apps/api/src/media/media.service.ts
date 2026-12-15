@@ -21,11 +21,6 @@ import {
 } from "../storage/media-object-key.js";
 import { verifyImageBuffer } from "./image-validation.js";
 
-class TooManyRequestsException extends HttpException {
-  constructor(message: string) {
-    super(message, 429);
-  }
-}
 import {
   assertCanManageMedia,
   canReadMedia,
@@ -37,6 +32,12 @@ import {
   type ImageContentType,
   type MediaCategory,
 } from "./media-policy.js";
+
+class TooManyRequestsException extends HttpException {
+  constructor(message: string) {
+    super(message, 429);
+  }
+}
 
 type UploadInput = {
   category: MediaCategory;
