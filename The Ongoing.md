@@ -399,3 +399,10 @@ Automated CI passing does not establish production migration status, rendered UI
 - Public MediaAsset responses now use an explicit safe-field serializer rather than removing only the object key, preventing internal hashes and relation data from escaping.
 - Corrected Media System specification statements: root lockfile synchronization was completed in commit `9125606`; CI status must be reported against the exact latest PR head; frontend refresh behavior is event-driven rather than periodic.
 - No production migration, R2 bucket provisioning, production credentials, or deployment was performed. CI for the new commit is pending.
+
+
+### PR #113 — signed URL cache and additional service regression coverage (16 December 2026)
+- Added an in-memory frontend read-URL cache keyed by `assetId:version`; cached URLs are reused until 30 seconds before expiry, and the cache is cleared when account identity changes.
+- Added service tests for expired upload reservation rejection/cleanup, idempotent completion of an already-active asset (including safe response-field assertions), and refusal to select an unpublished system avatar.
+- Exact-head CI passed on commit `3d3307c52839dff6994c550f0ccc9b055dba6472`: push run `49676144310` and pull_request run `49676154658` both succeeded. This is the latest verified code head before this documentation update.
+- PR #113 remains Draft and unmerged. No production migration, R2 provisioning, production credentials, or deployment was performed.

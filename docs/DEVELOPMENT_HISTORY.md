@@ -566,3 +566,10 @@ These confirmations should not be expanded into claims that all production accep
 - Hardened public MediaAsset serialization to return an explicit safe-field allowlist, preventing internal SHA-256 values, object keys, upload reservation relations, or future internal columns from leaking through broad Prisma objects.
 - Updated the Media System specification to record the strict panel-key invariant and corrected stale lockfile/CI and frontend refresh statements. No production migration, R2 bucket, credential, or deployment was run.
 - Exact-head CI must be checked after this commit; R2 direct-transfer and live production behavior remain unverified.
+
+
+## 25. PR #113 signed URL cache and expanded service regression tests — 16 December 2026
+- Added a frontend in-memory signed read-URL cache keyed by asset ID and version. A cached URL is reused until 30 seconds before expiry; the cache is cleared when the signed-in account changes. This reduces duplicate read-url requests across page switches and visibility refreshes without extending URL expiry.
+- Expanded MediaService tests to cover expired upload reservations and cleanup queueing, idempotent completion of active assets, explicit safe-field serialization, and rejection of unpublished system avatars.
+- Exact-head CI passed on commit `3d3307c52839dff6994c550f0ccc9b055dba6472`: push run `49676144310` and pull_request run `49676154658` both succeeded. This is a historical validation checkpoint; documentation-only follow-up will be checked separately.
+- No R2 bucket, production credentials, production migration, deployment, or merge was performed.
