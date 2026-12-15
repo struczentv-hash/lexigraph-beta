@@ -1,6 +1,6 @@
 # 17 — Media System Technical Specification
 
-**Status:** Product decisions RECORDED; M0 technical gates RESOLVED; M1 Storage Foundation IMPLEMENTED IN PR  
+**Status:** Product decisions RECORDED; M0 technical gates RESOLVED; M1 Storage Foundation MERGED; M2 metadata schema implemented in PR #112  
 **Date:** 15 December 2026  
 **Scope:** System default avatar/background library, user-uploaded avatars, and user-uploaded backgrounds. PR #111 implements only the M0 decisions and M1 Storage Foundation primitives described here. It does not create media database models, migrations, buckets, or production resources.
 
@@ -102,7 +102,7 @@ All ADMIN overrides must be implemented and tested in NestJS authorization logic
 
 ## 5. Application data model — conceptual only
 
-The following is a conceptual design, not an approved Prisma schema:
+The following metadata model is implemented in PR #112; upload and deletion workflows are introduced in the following phases:
 - **MediaAsset:** stable ID, opaque object key, media category, owner/account association where applicable, visibility class, verified content type, byte size, dimensions, lifecycle status, timestamps, and optional publication metadata.
 - **Avatar reference:** account-to-selected-avatar reference or system-avatar ID. The first-letter fallback requires no stored image.
 - **BackgroundPreference:** account, scope (application/workspace/panel), optional scope identifier, selected system/user asset ID, and presentation settings. Enforce the approved inheritance order.

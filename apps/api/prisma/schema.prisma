@@ -75,14 +75,61 @@ enum ChangeAction {
   ACTIVATED
 }
 
+enum MediaCategory {
+  AVATAR
+  BACKGROUND
+}
+enum MediaSource {
+  USER_UPLOAD
+  SYSTEM
+}
+enum MediaAssetStatus {
+  PENDING_UPLOAD
+  QUARANTINED
+  ACTIVE
+  REJECTED
+  DELETION_QUEUED
+  DELETED
+}
+enum MediaVisibility {
+  PRIVATE
+  AUTHENTICATED
+  PUBLIC
+}
+enum BackgroundScope {
+  APPLICATION
+  WORKSPACE
+  PANEL
+}
+enum MediaUploadReservationStatus {
+  RESERVED
+  UPLOADED
+  VERIFIED
+  FAILED
+  EXPIRED
+  RELEASED
+}
+enum MediaDeletionJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
 model User {
   id            String         @id @default(uuid()) @db.Uuid
   username      String         @unique
   passwordHash  String
   role          UserRole       @default(USER)
-  appearance    Json?          @db.JsonB
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  appearance          Json?          @db.JsonB
+  avatarMediaAssetId  String?        @db.Uuid
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  avatarMediaAsset    MediaAsset?    @relation("UserSelectedAvatar", fields: [avatarMediaAssetId], references: [id], onDelete: SetNull)
+  ownedMediaAssets    MediaAsset[]   @relation("MediaOwner")
+  backgroundPreferences BackgroundPreference[]
+  mediaUploadReservations MediaUploadReservation[]
   wordProfiles  WordProfile[]
   clusters      Cluster[]
   proposals          AIProposal[]
@@ -283,4 +330,83 @@ model RefreshTokenUse {
   usedAt    DateTime    @default(now())
   session   AuthSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   @@index([sessionId])
+}
+
+
+model MediaAsset {
+  id                    String          @id @default(uuid()) @db.Uuid
+  ownerUserId           String?         @db.Uuid
+  category              MediaCategory
+  source                MediaSource
+  status                MediaAssetStatus @default(PENDING_UPLOAD)
+  visibility            MediaVisibility @default(PRIVATE)
+  objectKey             String          @unique
+  contentType           String?
+  byteSize              Int?
+  width                 Int?
+  height                Int?
+  sha256                String?
+  version               Int             @default(1)
+  verifiedAt            DateTime?
+  publishedAt           DateTime?
+  deletionEligibleAt    DateTime?
+  deletedAt             DateTime?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  ownerUser             User?           @relation("MediaOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  selectedByUsers       User[]          @relation("UserSelectedAvatar")
+  backgroundPreferences BackgroundPreference[]
+  uploadReservation     MediaUploadReservation? @relation("ReservedUploadAsset")
+  replacementReservations MediaUploadReservation[] @relation("MediaReplacementTarget")
+  deletionJob           MediaDeletionJob?
+  @@index([ownerUserId, category, status])
+  @@index([source, category, visibility, status])
+  @@index([status, deletionEligibleAt])
+}
+
+model BackgroundPreference {
+  id            String          @id @default(uuid()) @db.Uuid
+  userId        String          @db.Uuid
+  scope         BackgroundScope
+  scopeKey      String          @default("")
+  mediaAssetId  String          @db.Uuid
+  settings      Json?           @db.JsonB
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mediaAsset    MediaAsset      @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+  @@unique([userId, scope, scopeKey])
+  @@index([mediaAssetId])
+}
+
+model MediaUploadReservation {
+  id                String                        @id @default(uuid()) @db.Uuid
+  userId            String                        @db.Uuid
+  assetId           String                        @unique @db.Uuid
+  replacesAssetId   String?                       @db.Uuid
+  status            MediaUploadReservationStatus  @default(RESERVED)
+  reservedBytes     Int
+  quotaCreditBytes  Int                            @default(0)
+  expiresAt         DateTime
+  createdAt         DateTime                       @default(now())
+  updatedAt         DateTime                       @updatedAt
+  user              User                           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset             MediaAsset                     @relation("ReservedUploadAsset", fields: [assetId], references: [id], onDelete: Cascade)
+  replacesAsset     MediaAsset?                    @relation("MediaReplacementTarget", fields: [replacesAssetId], references: [id], onDelete: Restrict)
+  @@index([replacesAssetId])
+  @@index([userId, status, expiresAt])
+  @@index([status, expiresAt])
+}
+
+model MediaDeletionJob {
+  id            String                 @id @default(uuid()) @db.Uuid
+  assetId       String                 @unique @db.Uuid
+  status        MediaDeletionJobStatus @default(PENDING)
+  attemptCount  Int                    @default(0)
+  availableAt   DateTime               @default(now())
+  lastError     String?                @db.Text
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  asset         MediaAsset             @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  @@index([status, availableAt])
 }
