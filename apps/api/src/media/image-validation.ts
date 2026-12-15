@@ -115,13 +115,13 @@ function stripJpegMetadata(input: Buffer): Buffer {
     if (segmentEnd > input.length) throw new Error("Truncated JPEG segment.");
     const payload = input.subarray(offset + 3, segmentEnd);
 
-    if (marker === 0xe1 && payload.subarray(0, 6).toString("binary") === "Exif\\0\\0") {
+    if (marker === 0xe1 && payload.subarray(0, 6).toString("binary") === "Exif\0\0") {
       orientation = readExifOrientation(payload.subarray(6)) ?? orientation;
     }
 
     const isApp = marker >= 0xe0 && marker <= 0xef;
-    const keepJfif = marker === 0xe0 && payload.subarray(0, 5).toString("ascii") === "JFIF\\0";
-    const keepIcc = marker === 0xe2 && payload.subarray(0, 12).toString("binary") === "ICC_PROFILE\\0";
+    const keepJfif = marker === 0xe0 && payload.subarray(0, 5).toString("ascii") === "JFIF\0";
+    const keepIcc = marker === 0xe2 && payload.subarray(0, 12).toString("binary") === "ICC_PROFILE\0";
     const keepAdobe = marker === 0xee && payload.subarray(0, 5).toString("ascii") === "Adobe";
     const keep = !isApp || keepJfif || keepIcc || keepAdobe;
     if (marker === 0xda) {
@@ -271,7 +271,7 @@ function stripWebpMetadata(input: Buffer): Buffer {
     const data = input.subarray(offset + 8, end);
     if (type === "ANIM" || type === "ANMF") throw new Error("Animated WebP images are not supported.");
     if (type === "EXIF") {
-      const tiff = data.subarray(0, 6).toString("binary") === "Exif\\0\\0" ? data.subarray(6) : data;
+      const tiff = data.subarray(0, 6).toString("binary") === "Exif\0\0" ? data.subarray(6) : data;
       orientation = readExifOrientation(tiff) ?? orientation;
     }
     chunks.push({ type, data });
@@ -307,7 +307,7 @@ function stripWebpMetadata(input: Buffer): Buffer {
       .map((item) => item.index);
     const position = imageIndexes.length ? Math.max(...imageIndexes) + 1 : filtered.length;
     const minimalExif = Buffer.concat([
-      Buffer.from("Exif\\0\\0", "binary"),
+      Buffer.from("Exif\0\0", "binary"),
       minimalOrientationTiff(orientation!),
     ]);
     filtered.splice(position, 0, webpChunk("EXIF", minimalExif));
