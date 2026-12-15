@@ -1,7 +1,7 @@
 # 09 — Technical Architecture
 
 **Status:** APPROVED  
-**Last updated:** 11 December 2026
+**Last updated:** 15 December 2026
 
 This document records the approved technical direction. It is authoritative for implementation unless the user explicitly approves a revision.
 
@@ -211,3 +211,23 @@ The frontend first calls `GET /api/auth/setup-status`. If no ADMIN exists, it pr
 ADMIN account management UI supports creating USER accounts, listing and inspecting accounts, and resetting USER passwords. Both roles can change their own password; session revocation is handled by the API. The persistent vocabulary workspace supports WordProfile/SenseNode and SenseExample workflows; the graph workspace supports MeaningBond, WordformBond, Cluster management, and CEFR filtering (PRs #56–#58). The import/review workflow remains outstanding; do not describe the old local-only import prototype as a completed persistent workflow.
 
 Access and Refresh Tokens are held in React memory only, not localStorage or sessionStorage. A page reload requires sign-in again. Refresh-token rotation is used after an API 401 response. For local development Vite proxies `/api` to `http://localhost:3000` by default. For separate frontend/backend origins, set `VITE_API_BASE_URL` to the Render API origin (without `/api`) in the Cloudflare Workers build environment, then redeploy. Set `CORS_ALLOWED_ORIGINS` on Render to a comma-separated allowlist of exact trusted frontend origins, including `https://lexigraph-beta.struczentv.workers.dev`; wildcard origins are not allowed. The NestJS bootstrap disables cross-origin browser access when this allowlist is empty. Production hosting is Cloudflare Workers Static Assets; backend hosting is Render.
+
+
+## 13. Media storage and access architecture
+
+The product decisions, access matrix, lifecycle, and implementation gates are specified in [17 — Media System Technical Specification](17_MEDIA_SYSTEM_TECHNICAL_SPEC.md). The following summarizes the current approved direction.
+
+- **One Cloudflare R2 bucket** with logical System Media and User Media separation by opaque object-key prefixes and metadata. Keep the entire bucket private; public system defaults must be selectively served through an allowlisted public path that cannot expose user objects.
+- **Presigned URL flow** is selected for browser-to-R2 direct upload/download. NestJS remains the authorization and signing boundary: it authenticates the account, enforces role/ownership/quota rules, creates short-lived scoped URLs, and verifies uploaded objects before committing metadata. R2 credentials remain in Render secrets only.
+- System default avatars/backgrounds are public-read. User-uploaded avatars are shared with active authenticated Lexigraph accounts. User-uploaded backgrounds remain private to USERs, while ADMIN has full control to view, replace, and delete all USER media. USER cannot alter another account's media.
+- ADMIN may explicitly promote an image they uploaded into the shared system default library. Promotion is a deliberate publication action, not a side effect of upload.
+- Limits: 4 MB per image, 150 MB per account, and up to five uploaded backgrounds per USER. JPEG/PNG/WebP only; preview before upload; no duplicate detection. Replacement at quota is allowed only when resulting committed usage remains within 150 MB.
+- Avatar URLs are versioned with short caching; background delivery uses short-lived signed URLs and private cache behavior. Old media enters a deletion queue with a 72-hour grace period. Deleted-account media is retained for seven days; a timely pending USER restore request pauses deletion pending ADMIN approval.
+- Warn and block new uploads/storage-increasing operations before verified free-tier limits are exceeded. Read requests may also consume budget, so a separate read/request/egress guard is required. Never auto-upgrade or incur paid overage.
+- No separate Media Audit Log or user-facing media change-history UI is planned; normal security/operational logs must not contain signed URLs or credentials.
+
+Implementation gates:
+- Verify current R2 free-tier allowances, request classes, egress, account billing controls, and overage behavior; obtain explicit provisioning approval before creating a bucket.
+- Define a conservative read/request/egress budget guard and a maximum pending restore-request SLA.
+- Design concurrency-safe replacement quota reservations and verify the current Prisma schema before finalizing any additive model or migration.
+- Decide EXIF metadata handling and whether automatic compression/resizing is required. No code, schema, migration, bucket, or production resource is created by this documentation record.

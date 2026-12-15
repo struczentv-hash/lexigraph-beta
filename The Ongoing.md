@@ -1,12 +1,20 @@
 # The Ongoing
 
-**Updated at:** 13 December 2026  
-**Vers:** 1.5.27  
+**Updated at:** 15 December 2026  
+**Vers:** 1.5.28  
 **Documented by:** The Grand Prophet  
 **Baseline:** `main` at PR #107 merge commit `7a415abb209724114b9795d4ff5ed9d3a4585f69`.  
 **Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up is merged and both exact-head and merge-commit CI passed. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA and the separately gated background-image workstream remain open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
+
+### Media System architecture decisions documented — 15 December 2026
+- Updated PR #110's documentation to reflect the latest approved decisions: one private R2 bucket with logical System/User Media separation; presigned URL transfer; ADMIN full control over USER avatars/backgrounds; ADMIN may explicitly promote their uploaded asset as a system default.
+- Recorded limits of 4 MB/image, 150 MB/account, and up to five uploaded backgrounds per USER; JPEG/PNG/WebP; preview before upload; no duplicate detection.
+- Recorded versioned short-cache avatar URLs, short-lived private background URLs, 72-hour old-object deletion grace period, seven-day account-deletion media retention, and pending restore-request pause pending ADMIN approval.
+- Recorded free-tier upload/storage lock, the need for a separate read/request/egress budget guard, concurrency-safe replacement quota reservation, and open restore-request SLA / EXIF / compression decisions.
+- Documentation only. No application code, Prisma schema, migration, R2 bucket, production resource, or deployment changed.
+- PR #110 remains open; CI and merge status must be checked separately. R2 pricing/billing verification and explicit provisioning approval remain required.
 
 ### Phase 2.6.7 + 2.6.8 — PR #99 merged (13 December 2026)
 - PR #99 adds authenticated `GET /api/change-history` with cursor pagination. USER requests are restricted to their own owner ID; ADMIN can inspect all recorded account activity or filter by a specific user.
@@ -168,7 +176,7 @@ See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION
 1. PR #97 is merged at `41718d8f534fd2d00621f010c56768d787edc3e9`; the owner-provided Render log confirms the Appearance migration was applied and the API started successfully.
 2. Owner-confirmed production manual QA: Dark/Light appearance works; Save, Reload, and Logout → Login all preserve the selected Appearance.
 3. **Next: continue UI-1.0 manual QA** — verify USER/ADMIN account isolation, reset/inherit behavior, keyboard/focus, assistive technology, full composited contrast, responsive viewport evidence, visual regression, and Cloudflare production deployment. Do not close UI-1.0 until the remaining evidence is recorded.
-4. Background image customization remains a separate gated workstream (UI-1.0A–UI-1.0C). No provider has been selected. Do not enable R2 or accept potential overage costs without explicit approval.
+4. Media architecture is documented: one private R2 bucket with logical System/User Media separation and presigned URLs. R2 is selected as the design candidate but is not provisioned; verify free-tier, request/egress, and billing behavior and obtain explicit provisioning approval. Never auto-upgrade or incur paid overage.
 5. Historical next steps at the PR #75 baseline were Phase 2.6.7 and 2.6.8. Both are now implemented in PR #99; exact-head CI and review remain pending.
 6. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
 7. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
@@ -349,4 +357,10 @@ Automated CI passing does not establish production migration status, rendered UI
 - Source-level checks are recorded; manual screen-reader, responsive, contrast, USER/ADMIN browser, and production deployment checks remain open.
 - Reconcile roadmap, implementation history, README, and QA checklist with merged PRs #100–#105.
 - Perform source-level review and CI validation for the completed UI phases; do not represent unperformed browser, screen-reader, contrast, or production deployment checks as passed.
-- Keep UI-1.0 manual QA gates and UI-1.0A–C background-image workstream explicitly open until evidence and a separate storage/cost decision exist.
+- Keep UI-1.0 manual QA gates open. Media architecture is now decided and documented; implementation remains gated on R2 free-tier/billing verification, read/request/egress protection, restore-request SLA, quota-reservation design, and explicit provisioning approval.
+
+
+### Media System architecture decisions — documentation update (15 December 2026)
+- PR #110 documentation now reflects the latest user-approved decisions. See `docs/17_MEDIA_SYSTEM_TECHNICAL_SPEC.md` for the full source of truth.
+- Open gates before implementation: verify R2 free-tier and billing controls; define read/request/egress budget protection; define the maximum pending restore-request duration; design safe concurrent replacement quota reservations; decide EXIF metadata handling and compression/resizing.
+- No code, schema, migration, bucket, paid resource, or deployment was created by this documentation update.

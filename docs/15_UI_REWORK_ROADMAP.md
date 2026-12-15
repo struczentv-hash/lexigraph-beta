@@ -1,7 +1,7 @@
 # Lexigraph — UI Rework Roadmap
 
 **Version:** 1.0  
-**Date:** 13 December 2026  
+**Date:** 15 December 2026  
 **Status:** APPROVED ROADMAP; UI-1.0 core Theme Engine is merged (PR #92), and production Appearance migration/persistence is owner-verified on 13 December 2026 for Dark/Light, Save, Reload, and Logout → Login. Remaining UI-1.0 rendered, accessibility, responsive, contrast, account-isolation, and production-frontend QA remains open. UI-1.1 through UI-1.6 are merged; UI-1.7 Final QA & Documentation is in progress. PR #107's keyboard-accessibility fixes are merged and exact-head/main-push CI passed. Background image customization is a separate gated workstream.  
 **Baseline:** `main` at PR #107 merge commit `7a415abb209724114b9795d4ff5ed9d3a4585f69`
 
@@ -21,12 +21,13 @@ This track does not replace the Phase 2.6 engineering closeout. It does not auth
 - Provide live preview and a reset-to-default action.
 - Theme preferences are personal to the authenticated account.
 - **Background image customization is approved at Scope C:** users can set a background for the entire application, customize backgrounds independently for each workspace (Vocabulary, Graph, and Import), and customize individual panels/cards within those workspaces. A more specific background overrides its broader parent scope; resetting it returns to the inherited background.
-- USER and ADMIN accounts can manage their own personal background images within the same ownership boundary. This approval does not grant ADMIN a system-wide default/background override; that is a separate product decision requiring explicit approval.
+- USER and ADMIN can manage their own personal backgrounds. In addition, ADMIN has full control to view, replace, and delete all USER-uploaded avatars and backgrounds. USER cannot alter another account's media. ADMIN may explicitly promote an image they uploaded into the public system-default library; this does not imply a general system-wide background preference override.
 - Background image controls should include image positioning, sizing (Cover/Contain), opacity, blur, and a readable overlay, with live preview and reset/inherit behavior.
 - Background images must not reduce text/control contrast or obscure graph relationship colors, focus indicators, or status meaning.
-- Storage provider selection (including whether Cloudflare R2 is suitable) is an implementation decision gate, not yet approved. Compare free-tier limits, request/egress/storage costs, access control, operational complexity, and deletion behavior before selecting a provider. Do not incur costs or upgrade services without explicit approval.
-- Do not store image binaries as Base64 in Neon/PostgreSQL. Store image objects in an approved object-storage service and persist only owner-scoped metadata/object keys in the database, if server-side persistence is selected.
-- Upload security requirements: allow only validated raster formats (JPEG, PNG, WebP); reject SVG and executable/ambiguous content; verify actual file content as well as declared MIME type; enforce file-size, dimension, and per-account count limits; generate safe object keys; authorize every read/replace/delete; prevent cross-account access; and support deletion of both metadata and stored objects.
+- **Media visibility policy is DECIDED:** system-provided default avatars/backgrounds are public-read; user-uploaded avatars are shared only with authenticated Lexigraph accounts; user-uploaded backgrounds remain owner-private. Shared avatars must not be exposed through an unauthenticated public URL.
+- **Media architecture:** one private Cloudflare R2 bucket with logical System Media/User Media separation by opaque object keys and metadata; selectively public system defaults; authenticated-shared uploaded avatars; USER-private backgrounds with ADMIN full control over all USER media; presigned URLs signed by NestJS; 4 MB/image, 150 MB/account, up to five uploaded backgrounds per USER. See [Media System Technical Specification](17_MEDIA_SYSTEM_TECHNICAL_SPEC.md).
+- Do not store image binaries as Base64 in Neon/PostgreSQL. Persist metadata and stable asset IDs only; keep binary objects in object storage.
+- Upload security requirements: allow validated raster formats (JPEG, PNG, WebP); reject SVG and executable/ambiguous content; verify actual file content, not just extension/MIME; stream uploads with bounded memory; generate opaque object keys; authorize every read/replace/delete; prevent cross-account access; and support cleanup of orphaned objects. Apply the approved limits of 4 MB per image, 150 MB per account, and up to five uploaded backgrounds per USER. JPEG/PNG/WebP only. Safe decoded-dimension limits and EXIF metadata handling remain OPEN.
 - Keep graph relationship colors semantically distinct from the general accent palette.
 - Maintain readable contrast and visible focus states. Warn about low-contrast custom combinations rather than silently changing the user's chosen colors.
 - The existing dark navy appearance is the initial visual baseline until the owner approves a new default palette.
@@ -127,14 +128,14 @@ The owner selected **Option C**. Background customization is available at three 
 
 Resolution order is panel/card → workspace → application-wide → default theme. A reset at any level removes that override and inherits from the next broader level. The Appearance UI must make the active inheritance source understandable.
 
-Both USER and ADMIN may customize backgrounds for their own account. ADMIN does not receive a system-wide default/background override under this approval; any shared default policy requires a separate explicit decision. The selected image must be rendered as decorative presentation only and must not replace or cover functional content.
+Both USER and ADMIN may customize their own backgrounds. ADMIN also has full control over all USER-uploaded backgrounds (view, replace, delete) and may explicitly promote an uploaded asset as a system default. USER remains restricted to their own media. The selected image must be rendered as decorative presentation only and must not replace or cover functional content.
 
 #### Background upload and storage workstream
-- **UI-1.0A — Upload and Storage Foundation:** inspect supported storage options and their actual costs/limits; select a provider only after documenting the decision; define upload/API contracts, owner-scoped metadata, object lifecycle, quotas, and deletion behavior.
+- **UI-1.0A — Media Storage Foundation:** implement the approved one-private-bucket architecture, logical system/user media separation, selectively public defaults, authenticated-shared avatars, ADMIN full control of USER media, presigned upload/read URLs, backend verification, quota/cost guards, and lifecycle rules. R2 provisioning remains gated on verified free-tier/billing behavior and explicit approval.
 - **UI-1.0B — Background Editor and Preview:** upload/replace/remove images; configure scope, position, Cover/Contain, opacity, blur, and overlay; preview changes before saving; reset a scope to inherit.
-- **UI-1.0C — Persistence, Authorization, and Safety:** persist each account's application/workspace/panel overrides; enforce owner isolation for metadata and objects; test USER/ADMIN parity, invalid files, limits, deletion, and inheritance/fallback behavior.
+- **UI-1.0C — Persistence, Authorization, and Safety:** persist each account's application/workspace/panel overrides; enforce owner isolation for USER actions and ADMIN full-control authorization; test invalid files, 4 MB/file and 150 MB/account limits, five-background cap, deletion/recovery lifecycle, and inheritance/fallback behavior.
 
-No storage vendor, paid plan, quota value, or production migration is approved by the scope selection alone. Decide whether database changes are necessary only after inspecting the existing schema and persistence patterns.
+Media architecture and product decisions are documented in [Media System Technical Specification](17_MEDIA_SYSTEM_TECHNICAL_SPEC.md). One R2 bucket and presigned URLs are the selected design, but R2 is not provisioned. Verify free-tier limits, request/egress costs, and billing controls; no paid plan, schema migration, or production change is authorized.
 
 ### Goal
 Create the shared visual foundation on which later UI phases can be implemented without repeating or hardcoding palette values.
@@ -143,7 +144,7 @@ Create the shared visual foundation on which later UI phases can be implemented 
 The core design-system/theme work and the approved background-image upload workstream are related but distinct deliverables. Do not use the same phase labels for both:
 - **UI-1.0 core foundation:** semantic tokens, Dark/Light theme engine, accent/custom HEX controls, preview/reset, contrast warnings, and a documented persistence contract.
 - **Background workstream UI-1.0A–UI-1.0C:** retain the meanings defined above (storage/provider decision; editor/preview; persistence/authorization/safety). These labels must not be repurposed to mean Design Tokens, Theme Engine, or Account Persistence.
-- Background upload implementation is gated on a documented provider/cost decision. The core semantic-token work can proceed without choosing a storage provider.
+- Background/media implementation is gated on provider cost/billing verification and explicit provisioning approval. The core semantic-token work can proceed independently.
 - Per-account theme persistence must be designed separately from image-object storage. Browser-only persistence is not cross-device synchronization; server persistence requires owner-scoped API/schema design and a justified additive migration if needed.
 
 ### Current UI-1.0 execution status — after PR #92 (12 December 2026)
@@ -184,7 +185,7 @@ The following findings were verified against `main` after PR #85 merged:
 6. Add the Appearance editor with Dark/Light mode, accent presets, custom HEX entry, preview, reset, and validation/contrast warnings.
 7. Define per-account persistence and ownership for theme values and background-image references. If a new User preference field/table or API endpoint is required, inspect the current Prisma schema and API patterns first; use a minimal additive design and a new migration only if justified.
 8. Implement the approved three-level background inheritance model (application → workspace → panel/card) with explicit reset/inherit behavior.
-9. Complete UI-1.0A–UI-1.0C storage, upload, editor, persistence, authorization, and safety work only after the storage decision gate; do not assume R2 or any paid service is approved.
+9. Complete UI-1.0A–UI-1.0C only after R2 free-tier/request/egress and billing verification, read-budget protection, restore-request SLA, and explicit provisioning approval. The architecture is selected, but no bucket or paid usage is authorized.
 10. Do not store secrets or place user theme values in shared/global configuration; do not store image binaries as Base64 in the database.
 11. Add unit/component/API tests for theme parsing, validation, default fallback, background inheritance, upload validation/limits, per-user isolation, deletion, and persistence behavior as applicable.
 12. Verify that all current pages remain legible and that no existing interaction or graph relationship color semantics regress.
@@ -378,5 +379,5 @@ This preliminary audit predates PR #92. Its source-level findings remain useful 
 ### Explicitly not closed by UI-1.7 documentation
 - UI-1.0 viewport matrix, rendered visual regression, keyboard/screen-reader, full contrast/compositing, and USER/ADMIN browser checks remain open until actually performed and recorded in `docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md`.
 - Cloudflare production deployment must be matched to the current merged main commit; a PR preview or green GitHub CI is not production deployment evidence.
-- UI-1.0A–UI-1.0C background-image customization remains a separately gated workstream. Option C is approved, but no storage provider, free-tier/cost decision, upload contract, editor, persistence, or security implementation is approved or delivered.
+- UI-1.0A–UI-1.0C media implementation remains a separately gated workstream. The architecture and product decisions are documented, but R2 provisioning, cost/billing verification, read-budget protection, restore-request SLA, schema design, editor, and security implementation remain open.
 - Do not declare the entire UI Rework complete while these gates remain open.

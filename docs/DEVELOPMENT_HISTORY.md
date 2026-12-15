@@ -2,7 +2,7 @@
 
 **Project:** Lexigraph  
 **Document status:** Historical implementation record  
-**Last updated:** 13 December 2026  
+**Last updated:** 15 December 2026  
 **Current main baseline:** `0ecd475b181c2e3bc22274c3ea62a8ca45d0abfa` (PR #105; UI-1.6 Account & Admin UI)  
 **Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #105. The entries below reconcile the later Phase 2.6.7/2.6.8 and UI Rework merges.
 
@@ -508,3 +508,12 @@ These confirmations should not be expanded into claims that all production accep
 - Bond Management tabs now support roving keyboard focus with Arrow Left/Right and Home/End. Interactive SVG meaning nodes expose accessible names derived from the headword, part of speech, and Vietnamese meaning.
 - Updated the UI-1.0 QA checklist with these source-level checks. Manual screen-reader, rendered responsive, contrast/compositing, USER/ADMIN browser regression, and Cloudflare production deployment checks remain open; CI does not substitute for those checks.
 - No API, database/schema, migration, AI-provider, production-data, dependency, or deployment changes.
+
+
+## 17. Media System architecture decisions — documentation update (15 December 2026)
+- Updated the Media System specification and cross-referenced architecture/roadmap documents to record the user's latest decisions.
+- Selected one private R2 bucket with logical System Media/User Media separation, and presigned URL transfer with NestJS authorization and post-upload verification.
+- Recorded ADMIN full control over all USER-uploaded avatars/backgrounds and explicit ADMIN promotion of an uploaded image into the system default library.
+- Recorded media limits and lifecycle: 4 MB/image, 150 MB/account, five uploaded backgrounds per USER, 72-hour old-object deletion grace period, seven-day deleted-account media retention, and pending restore-request pause pending ADMIN approval.
+- Recorded caching rules, free-tier upload/storage lock, need for a separate read/request/egress guard, and unresolved restore SLA, quota reservation, EXIF, and compression decisions.
+- This is a documentation-only change. No application source, Prisma schema, migration, R2 bucket, paid resource, or production deployment was changed.

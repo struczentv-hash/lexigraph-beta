@@ -1,7 +1,7 @@
 # LEXIGRAPH — Project Guide
 
-**Project Guide version:** 1.7  
-**Date:** 13 December 2026
+**Project Guide version:** 1.8  
+**Date:** 15 December 2026
 
 The Project Guide version tracks this guide's documentation revision; `The Ongoing.md` uses a separate version for the live status and change history.
 
@@ -31,6 +31,7 @@ Lexigraph is a multi-user English vocabulary knowledge graph. It models lexical 
 15. [Development History](docs/DEVELOPMENT_HISTORY.md)
 16. [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md)
 17. [UI-1.0 Responsive & Visual QA Checklist](docs/16_UI_1_0_RESPONSIVE_VISUAL_QA.md)
+18. [Media System Technical Specification](docs/17_MEDIA_SYSTEM_TECHNICAL_SPEC.md)
 
 ## Status conventions
 
