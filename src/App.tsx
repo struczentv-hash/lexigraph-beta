@@ -151,8 +151,11 @@ export default function App() {
       return;
     }
     void refreshSidebarAvatar();
-    const refreshId = window.setInterval(() => void refreshSidebarAvatar(), 120_000);
-    return () => window.clearInterval(refreshId);
+    const refreshOnVisible = () => {
+      if (document.visibilityState === "visible") void refreshSidebarAvatar();
+    };
+    document.addEventListener("visibilitychange", refreshOnVisible);
+    return () => document.removeEventListener("visibilitychange", refreshOnVisible);
   }, [account, tokens, refreshSidebarAvatar]);
 
   useEffect(() => {
@@ -210,9 +213,6 @@ export default function App() {
           }>;
         }>("/media/me");
         if (!active) return;
-        document.querySelectorAll<HTMLElement>(".page-content .content-card").forEach((element) => {
-          element.dataset.mediaPanel = "content-card";
-        });
         const workspaceKey = page === "graph"
           ? "GRAPH"
           : page === "add"
@@ -246,10 +246,13 @@ export default function App() {
       }
     };
     void applyBackground();
-    const refreshId = window.setInterval(() => void applyBackground(), 120_000);
+    const refreshOnVisible = () => {
+      if (document.visibilityState === "visible") void applyBackground();
+    };
+    document.addEventListener("visibilitychange", refreshOnVisible);
     return () => {
       active = false;
-      window.clearInterval(refreshId);
+      document.removeEventListener("visibilitychange", refreshOnVisible);
     };
   }, [account, tokens, page, apiRequest, mediaRefreshVersion, addWorkspaceMode]);
 

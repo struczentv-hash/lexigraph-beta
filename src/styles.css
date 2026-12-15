@@ -697,8 +697,8 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 .workspace-main::after,
 .page-content::before,
 .page-content::after,
-.content-card[data-media-panel="content-card"]::before,
-.content-card[data-media-panel="content-card"]::after {
+.page-content .content-card::before,
+.page-content .content-card::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -733,13 +733,13 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
   background: color-mix(in srgb, var(--media-panel-overlay, transparent) 22%, transparent);
 }
 .page-content > * { position: relative; z-index: 1; }
-.content-card[data-media-panel="content-card"] {
+.page-content .content-card {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   background: color-mix(in srgb, var(--panel) 82%, transparent);
 }
-.content-card[data-media-panel="content-card"]::before {
+.page-content .content-card::before {
   z-index: 0;
   background-image: var(--media-card-image, none);
   background-size: var(--media-card-fit, cover);
@@ -748,11 +748,11 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
   opacity: var(--media-card-opacity, 1);
   filter: blur(var(--media-card-blur, 0px));
 }
-.content-card[data-media-panel="content-card"]::after {
+.page-content .content-card::after {
   z-index: 0;
   background: color-mix(in srgb, var(--media-card-overlay, transparent) 22%, transparent);
 }
-.content-card[data-media-panel="content-card"] > * {
+.page-content .content-card > * {
   position: relative;
   z-index: 1;
 }
