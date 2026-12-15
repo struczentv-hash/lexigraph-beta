@@ -2,7 +2,7 @@
 
 **Status:** Product decisions RECORDED; M0 technical gates RESOLVED; M1 Storage Foundation IMPLEMENTED IN PR  
 **Date:** 15 December 2026  
-**Scope:** System default avatar/background library, user-uploaded avatars, and user-uploaded backgrounds. This is a design record only. It does not create application code, database schema, migrations, buckets, or production resources.
+**Scope:** System default avatar/background library, user-uploaded avatars, and user-uploaded backgrounds. PR #111 implements only the M0 decisions and M1 Storage Foundation primitives described here. It does not create media database models, migrations, buckets, or production resources.
 
 ## 1. Goals
 
@@ -203,3 +203,10 @@ Before release, verify:
 - Finalize upload intent/completion/read API DTOs and backend content verification in later phases.
 - Confirm Cloudflare account-level usage and obtain separate provisioning approval before creating a bucket or adding production credentials.
 - No bucket, production secret, production service, or deployment is authorized by this specification.
+
+
+## 11. Official provider references reviewed — 15 December 2026
+- [Cloudflare R2 pricing](https://developers.cloudflare.com/r2/pricing/) — Standard free-tier storage and operation allowances, request classes, free direct egress, and published 2027 Standard storage price change.
+- [Cloudflare R2 storage classes](https://developers.cloudflare.com/r2/buckets/storage-classes/) — Standard vs. Infrequent Access behavior and minimum storage duration.
+- [Cloudflare R2 S3 API compatibility](https://developers.cloudflare.com/r2/api/s3/) — S3-compatible endpoint and signing region requirements.
+- [Cloudflare usage-based billing](https://developers.cloudflare.com/billing/understand/usage-based-billing/) — account-level usage-based billing context.
