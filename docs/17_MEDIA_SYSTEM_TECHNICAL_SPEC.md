@@ -52,8 +52,8 @@ Rules:
 - Use opaque, non-guessable object keys and metadata to distinguish system assets, avatars, and backgrounds. Do not rely on client-supplied paths or filenames.
 - Cloudflare R2 Standard is the only approved storage class for this system. Do not use Infrequent Access: it has retrieval fees and a 30-day minimum storage duration.
 - Verified 15 December 2026 free-tier allowance: 10 GB-month Standard storage, 1 million Class A operations, 10 million Class B operations per month, and free direct R2 egress. DeleteObject is free. These allowances are shared at Cloudflare-account level, not reserved per bucket.
-- The Media System's initial internal monthly budget is capped at 50% of those allowances: 5 GB-month, 500,000 Class A operations, and 5,000,000 Class B operations. Warn at 80% of each internal cap and fail closed for the corresponding chargeable operation at 100%. The remaining 50% is a safety reserve for account-level usage outside this application and measurement/rounding uncertainty.
-- The application can meter its own operations but cannot independently guarantee the account-wide free tier if other R2 buckets/services consume the shared allowance or Cloudflare usage reporting is delayed. Before provisioning, the owner must confirm the account's current R2 usage and that the reserve is still available; reconcile Cloudflare billing/usage monthly. Do not claim a guaranteed $0 bill based only on application counters.
+- The Media System's initial internal monthly budget is allocated 50% of those allowances: 5 GB-month, 500,000 Class A operations, and 5,000,000 Class B operations. Warn at 80% of each internal allocation and stop issuing new presigned URLs for the corresponding operation at 100%. The remaining 50% is a safety reserve for account-level usage outside this application and measurement/rounding uncertainty.
+- The application can meter URL issuance and its own completion flows, but direct browser-to-R2 transfers bypass the API. A presigned URL is reusable until expiry, so one issued URL can cause multiple Class A/Class B operations. Application counters cannot observe every actual R2 request. Cloudflare does not provide an R2-specific hard spending limit; account budget alerts are informational, and Workers/Durable Objects spending limits do not cover R2. Therefore the application guard is best-effort, not a hard billing cap, and cannot guarantee a $0 invoice. Before provisioning, the owner must confirm current account usage and explicitly accept this residual risk or separately approve a request gateway that meters each transfer. Reconcile Cloudflare billing/usage monthly.
 - R2 Standard storage is currently $0.015/GB-month; Cloudflare announced $0.0185/GB-month for new pay-as-you-go subscriptions from 1 January 2027 and for existing subscriptions from 15 March 2027. Free-tier allowances remain as documented at this review. No paid plan, automatic upgrade, or paid overage is authorized.
 - No bucket is provisioned yet. If account activation or checkout requires a paid subscription, paid add-on, or payment commitment, stop and obtain separate approval.
 
@@ -94,11 +94,11 @@ All ADMIN overrides must be implemented and tested in NestJS authorization logic
 - Automatic compression/resizing and crop behavior are not yet specified; do not silently make them mandatory product behavior. Technical safety validation and bounded image decoding are still required.
 
 **Global free-tier protection**
-- Warn when 80% of the Media System's internal monthly budget is reached. At 100%, block the relevant chargeable operation before signing another URL or starting another write.
-- Block upload and other storage-increasing operations when the 5 GB-month internal storage allocation is exhausted. Block reads/URL issuance when the 5-million Class B internal allocation is exhausted. Class A writes are limited to 500,000 per month. Direct R2 egress is free, but any separately metered delivery/transformation product is outside this budget and is not approved.
-- Continue delete operations where safe; R2 DeleteObject is free. Replacement is allowed only when the projected storage and operation budgets remain within their internal allocations.
-- Internal counters cover this application only. Account-level usage must be checked before provisioning and reconciled regularly; the application must not present these counters as a Cloudflare billing hard cap.
-- Never auto-upgrade or enable paid usage. If usage is unknown or the budget meter is unavailable, fail closed for new writes and signed reads rather than assuming free capacity.
+- Warn when 80% of the Media System's internal monthly allocation is reached. At 100%, stop issuing new presigned URLs for the corresponding operation.
+- Block new upload intents when the 5 GB-month internal storage allocation is exhausted. Stop issuing read URLs when the 5-million Class B allocation is exhausted. The Class A allocation is 500,000 per month. Direct R2 egress is free, but any separately metered delivery/transformation product is outside this budget and is not approved.
+- Continue delete operations where safe; R2 DeleteObject is free. Replacement is allowed only when projected storage and URL issuance budgets remain within internal allocations.
+- This is best-effort protection only: already-issued URLs remain usable until expiry and may be replayed; API-side issuance counters do not measure every direct R2 request. Cloudflare provides no R2 hard spending cap. The application must never present its guard as a guaranteed maximum invoice or a $0 guarantee.
+- Never auto-upgrade or intentionally enable paid usage. If usage is unknown or the budget meter is unavailable, fail closed for new writes and signed reads rather than assuming free capacity.
 
 ## 5. Application data model — conceptual only
 
@@ -191,7 +191,7 @@ Before release, verify:
 - Warn and lock upload/storage-increasing operations before the verified free-tier budget is exceeded; no automatic paid upgrade.
 
 ### RESOLVED IN M0
-- Use R2 Standard only. Verified free-tier allowances and the 2027 Standard storage price change are recorded above. The internal application budget is 50% of each free-tier allowance, with warnings at 80% and fail-closed blocking at 100%; account-level usage must be checked before provisioning because the allowance is shared.
+- Use R2 Standard only. Verified free-tier allowances and the 2027 Standard storage price change are recorded above. Allocate 50% of each free-tier allowance to this application, warn at 80%, and stop issuing new presigned URLs at 100%. This is best-effort only: R2 has no hard spending limit, budget alerts are informational, and reusable direct-transfer URLs prevent exact request metering. No $0 invoice guarantee is possible with this flow.
 - System assets are selectively delivered through short-lived presigned GET URLs only for published System Media records and allowlisted `system/` keys. The bucket remains private; no public bucket or unrestricted custom domain.
 - A restore request pauses deletion for at most seven days from submission. Approval restores; rejection or expiry resumes deletion.
 - Replacement uses an atomic per-account reservation. One replacement may be in flight per asset slot. It receives quota credit up to the old selected asset's committed size; any positive size delta must fit the remaining 150 MB account quota. The old image remains selected until the new object is verified and the new reference commits. The replaced object then enters the 72-hour deletion queue. Pending replacement objects and retained old objects count against the global R2 storage budget even where the old object no longer counts against the user's active-media quota. If global temporary headroom is unavailable, reject the replacement rather than deleting the old object early.
@@ -201,7 +201,7 @@ Before release, verify:
 ### REMAINING GATES (not M0 blockers for the Storage Foundation)
 - Inspect the existing Prisma schema before designing final MediaAsset and BackgroundPreference relations/migrations. No schema or migration is included in the Storage Foundation.
 - Finalize upload intent/completion/read API DTOs and backend content verification in later phases.
-- Confirm Cloudflare account-level usage and obtain separate provisioning approval before creating a bucket or adding production credentials.
+- Confirm Cloudflare account-level usage, decide whether the best-effort cost guard is acceptable or a metered gateway is required, and obtain separate provisioning approval before creating a bucket or adding production credentials.
 - No bucket, production secret, production service, or deployment is authorized by this specification.
 
 
@@ -210,3 +210,6 @@ Before release, verify:
 - [Cloudflare R2 storage classes](https://developers.cloudflare.com/r2/buckets/storage-classes/) — Standard vs. Infrequent Access behavior and minimum storage duration.
 - [Cloudflare R2 S3 API compatibility](https://developers.cloudflare.com/r2/api/s3/) — S3-compatible endpoint and signing region requirements.
 - [Cloudflare usage-based billing](https://developers.cloudflare.com/billing/understand/usage-based-billing/) — account-level usage-based billing context.
+
+- [Cloudflare budget alerts](https://developers.cloudflare.com/billing/manage/budget-alerts/) — informational email alerts only; they do not pause product usage.
+- [Cloudflare spending limits and alerts](https://developers.cloudflare.com/billing/manage/spend-management/) — product coverage and the limitation that Workers/Durable Objects limits do not cover R2.

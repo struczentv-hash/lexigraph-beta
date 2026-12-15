@@ -531,7 +531,7 @@ These confirmations should not be expanded into claims that all production accep
 
 
 ## 20. PR #111 — Media System M0 + M1 Storage Foundation (in progress)
-- Resolved M0 decisions: R2 Standard only; verified monthly free-tier allowances; initial Media System internal allocation of 50% of each allowance, warning at 80% and fail-closed blocking at 100%; account-level usage reconciliation remains mandatory because allowances are shared. No zero-cost guarantee is inferred from application counters.
+- Resolved M0 decisions: R2 Standard only; verified monthly free-tier allowances; initial Media System allocation of 50% of each allowance, warning at 80% and stopping new URL issuance at 100%; direct presigned URLs can be replayed and Cloudflare provides no R2 hard spending cap, so the guard is best-effort only. Account-level usage reconciliation and explicit residual-risk approval remain mandatory; no zero-cost guarantee is inferred.
 - Selected selective System Media delivery using short-lived presigned GET URLs only for published database records and allowlisted System Media keys; the bucket remains private.
 - Set the pending account-restoration request deadline to seven days from submission. An unanswered request expires and scheduled deletion resumes.
 - Defined atomic per-slot replacement reservation: one in-flight replacement per slot; credit up to the old selected object's size; any positive delta must fit the 150 MB logical quota; old media remains selected until new media verifies; old and staged objects still count toward the global storage budget.
