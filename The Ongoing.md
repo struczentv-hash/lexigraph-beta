@@ -1,22 +1,35 @@
 # The Ongoing
 
 **Updated at:** 15 December 2026  
-**Vers:** 1.5.31  
+**Vers:** 1.5.32  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at PR #109 merge commit `a154d5edb2a3028991fef4c124534a3bdad88c3a` (includes PR #110).  
-**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up and PR #108 documentation reconciliation are merged. PR #110 Media System architecture documentation and PR #109 UI documentation reconciliation are merged. PR #111 M0/M1 Storage Foundation is merged; PR #112 implements M2 Media Metadata schema and migration. The next Media System PR completes M0 decisions and introduces the M1 Storage Foundation; it does not provision R2 or deploy production. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
+**Baseline:** `main` at PR #112 merge commit `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4` (includes PRs #110–112).  
+**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up and PR #108 documentation reconciliation are merged. PR #110 Media System architecture documentation and PR #109 UI documentation reconciliation are merged. PR #111 M0/M1 Storage Foundation and PR #112 M2 Media Metadata schema are merged. PR #113 is implementing M3 upload/verification/quota, M4 Avatar, M5 Background, and M6 Admin Media Management on `feat/media-m3-m6-complete-system`; dependency lockfile synchronization, local build/test validation, and CI are still pending. No R2 bucket, production credentials, production migration, or deployment is authorized. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
+
+### PR #113 — Media System M3–M6 implementation (15 December 2026)
+- Branch: `feat/media-m3-m6-complete-system`, based on `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4` (PR #112 merge).
+- Scope: M3 Upload, Verification & Quota Engine; M4 Avatar System; M5 Background System; M6 Admin Media Management.
+- Backend: authenticated upload intent/completion/cancel, private signed read URLs, content verification through Sharp, account/background reservations, monthly best-effort R2 budget meter, selected avatar/background persistence, system library publication, ADMIN media overrides, and a retryable 72-hour object-deletion queue.
+- Safety: newly uploaded bytes remain in a staging key until verification. After bounded decode and metadata sanitation, the backend writes a verified copy to a new server-generated key before setting the asset ACTIVE; the browser's still-valid PUT URL therefore cannot overwrite the ACTIVE object. Images are not resized, cropped, or recompressed.
+- Frontend: Profile & Media area with avatar initials fallback, upload preview, personal/system libraries, background scope/settings/Shuffle/reset, and ADMIN target-user controls.
+- Validation status: dependency lockfile synchronization and execution of npm build/tests/CI remain pending. The implementation must not be described as production-ready until these checks pass and live R2 integration is separately validated.
+- No merge, production migration, bucket creation, production credentials, or deployment is included or authorized.
+
 
 ### UI-1.7 production smoke check — owner-reported (13 December 2026)
 - Owner checked the production UI and reported no visible errors.
 - Record this as a successful general visual smoke check only. No viewport matrix, browser/device details, screenshots, screen-reader run, contrast measurements, USER/ADMIN scenario matrix, or deployment commit identifier were supplied; those specific QA gates remain open and are not inferred as passed.
 - PR #108 documentation reconciliation merged at `6142db3e998a5e4c15cf4fab328475df4a4c9270`; merge-commit CI run #49086591835 completed successfully.
 
-### Media System — M0/M1 complete; M2 metadata schema (PR #112 in progress)
+### Media System — M0/M1/M2 merged; PR #113 M3–M6 implementation in progress
 - Resolved the remaining M0 gates: R2 Standard-only with 50% internal allocations of free-tier allowances; 80% warning / stop new URL issuance at 100%; documented best-effort limitation because R2 has no hard spending cap and presigned URLs can be replayed; explicit account-level usage reconciliation and residual-risk approval before provisioning; selective System Media delivery via published-record-only presigned GET; seven-day restore-request deadline; atomic per-slot replacement reservation; EXIF stripping; no automatic resize/recompression in the initial release.
 - PR #111 merged: optional NestJS R2 Storage module, validated environment configuration, UUID-based managed object keys, and native Node.js AWS SigV4 presigned PUT/GET generation. Default URL lifetime is five minutes, maximum 15 minutes; PUT binds the allowed image Content-Type.
-- PR #112 adds Prisma metadata models for MediaAsset, BackgroundPreference, MediaUploadReservation, and MediaDeletionJob; User avatar reference; ownership/visibility/lifecycle enums; and PostgreSQL checks/triggers enforcing object-key namespace, asset metadata, owner scope, and selected-media integrity.
+- PR #112 merged: Prisma metadata models for MediaAsset, BackgroundPreference, MediaUploadReservation, and MediaDeletionJob; User avatar reference; ownership/visibility/lifecycle enums; and PostgreSQL checks/triggers enforcing object-key namespace, asset metadata, owner scope, and selected-media integrity.
+- PR #113 implementation branch adds M3 upload-intent/reservation/completion flow, 4 MB and 150 MB limits, five-background cap, monthly best-effort R2 operation/storage guard, bounded Sharp decoding, lossless EXIF/XMP/IPTC/text metadata stripping with orientation preservation, staging-to-final object-key rotation, and 72-hour deletion queue processing.
+- PR #113 also adds M4 Avatar selection/initial fallback/profile library, M5 application/workspace/panel background preferences with inheritance/Shuffle/settings, and M6 ADMIN USER-media inspection/override and explicit system-asset promotion/publication. Frontend adds Profile & Media UI, upload preview, media settings and short-lived signed URL refresh.
+- These PR #113 changes are on the implementation branch only. The `sharp` dependency has been added to `apps/api/package.json`; `package-lock.json` still needs to be synchronized by running npm in Codespaces. No local build, unit test, live R2 transfer, or PR CI result is recorded as passed yet.
 - PR #111 added unit tests for disabled/partial configuration, key namespace validation, allowed image types, expiry, and deterministic URL signing. PR #112 relies on CI Prisma validation and migration/constraint verification.
 - No bucket, production credentials, public route, upload verification pipeline, or deployment is included. The module stays disabled until separately approved R2 credentials are supplied.
 
@@ -24,8 +37,11 @@ This is the concise source of truth for verified project status, approved constr
 - Updated PR #110's documentation to reflect the latest approved decisions: one private R2 bucket with logical System/User Media separation; presigned URL transfer; ADMIN full control over USER avatars/backgrounds; ADMIN may explicitly promote their uploaded asset as a system default.
 - Recorded limits of 4 MB/image, 150 MB/account, and up to five uploaded backgrounds per USER; JPEG/PNG/WebP; preview before upload; no duplicate detection.
 - Recorded versioned short-cache avatar URLs, short-lived private background URLs, 72-hour old-object deletion grace period, seven-day account-deletion media retention, and pending restore-request pause pending ADMIN approval.
-- Recorded free-tier upload/storage lock, the need for a separate read/request/egress budget guard, concurrency-safe replacement quota reservation, and open restore-request SLA / EXIF / compression decisions.
-- Documentation only. No application code, Prisma schema, migration, R2 bucket, production resource, or deployment changed.
+- Recorded a best-effort read/operation budget guard alongside storage/upload limits; it cannot guarantee a zero-dollar invoice because direct presigned URLs are replayable and R2 has no hard spending cap.
+- Resolved the restore-request pause to a maximum of seven days; after approval, rejection, or expiry, the deletion flow proceeds according to the documented recovery decision.
+- Resolved image processing to losslessly strip EXIF and nonessential metadata while preserving orientation only; no automatic resize, crop, or recompression in the initial release.
+- PR #110 itself was documentation-only. The later PR #111/#112 foundations and PR #113 implementation branch are recorded separately below.
+
 - PR #110 merged to `main` at `fd7747905ae1acc4dc07c2713020c93546fa3d4b`. Main-push CI run #49440547216 was still in progress at the time of this update; do not record it as passed until it completes. R2 pricing/billing verification and explicit provisioning approval remain required.
 
 ### Phase 2.6.7 + 2.6.8 — PR #99 merged (13 December 2026)

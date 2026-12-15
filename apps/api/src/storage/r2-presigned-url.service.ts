@@ -94,9 +94,14 @@ function assertExpiry(expiresInSeconds: number): void {
 export class R2PresignedUrlService {
   constructor(private readonly config: R2StorageConfig | null) {}
 
+  isConfigured(): boolean {
+    return this.config !== null;
+  }
+
   createUploadUrl(
     objectKey: string,
     contentType: SupportedImageContentType,
+    contentLength: number,
     expiresInSeconds = this.config?.presignExpiresSeconds ?? 300,
     now = new Date(),
   ): PresignedUpload {
@@ -122,6 +127,7 @@ export class R2PresignedUrlService {
     objectKey: string,
     expiresInSeconds = this.config?.presignExpiresSeconds ?? 300,
     now = new Date(),
+    responseCacheControl?: "private, max-age=60" | "private, no-store" | "public, max-age=300",
   ): string {
     if (!this.config) {
       throw new ServiceUnavailableException("Media storage is not configured.");
@@ -129,15 +135,31 @@ export class R2PresignedUrlService {
 
     assertManagedMediaObjectKey(objectKey);
     assertExpiry(expiresInSeconds);
-    return this.presign("GET", objectKey, expiresInSeconds, now);
+    return this.presign("GET", objectKey, expiresInSeconds, now, undefined, undefined, responseCacheControl);
+  }
+
+  createDeleteUrl(
+    objectKey: string,
+    expiresInSeconds = this.config?.presignExpiresSeconds ?? 300,
+    now = new Date(),
+  ): string {
+    if (!this.config) {
+      throw new ServiceUnavailableException("Media storage is not configured.");
+    }
+
+    assertManagedMediaObjectKey(objectKey);
+    assertExpiry(expiresInSeconds);
+    return this.presign("DELETE", objectKey, expiresInSeconds, now);
   }
 
   private presign(
-    method: "GET" | "PUT",
+    method: "GET" | "PUT" | "DELETE",
     objectKey: string,
     expiresInSeconds: number,
     now: Date,
     contentType?: SupportedImageContentType,
+    contentLength?: number,
+    responseCacheControl?: string,
   ): string {
     const config = this.config;
     if (!config) {
@@ -148,7 +170,11 @@ export class R2PresignedUrlService {
     const credentialScope = `${dateStamp}/${REGION}/${SERVICE}/${TERMINATOR}`;
     const host = `${config.accountId}.r2.cloudflarestorage.com`;
     const uri = canonicalPath(config.bucketName, objectKey);
-    const signedHeaders = contentType ? "content-type;host" : "host";
+    const signedHeaders = contentType
+      ? contentLength === undefined
+        ? "content-type;host"
+        : "content-length;content-type;host"
+      : "host";
 
     const query: Array<[string, string]> = [
       ["X-Amz-Algorithm", ALGORITHM],
@@ -157,9 +183,14 @@ export class R2PresignedUrlService {
       ["X-Amz-Expires", String(expiresInSeconds)],
       ["X-Amz-SignedHeaders", signedHeaders],
     ];
+    if (responseCacheControl) {
+      query.push(["response-cache-control", responseCacheControl]);
+    }
 
     const canonicalHeaders = contentType
-      ? `content-type:${contentType}\nhost:${host}\n`
+      ? contentLength === undefined
+        ? `content-type:${contentType}\nhost:${host}\n`
+        : `content-length:${contentLength}\ncontent-type:${contentType}\nhost:${host}\n`
       : `host:${host}\n`;
     const canonicalRequest =
       `${method}\n${uri}\n${canonicalQuery(query)}\n` +

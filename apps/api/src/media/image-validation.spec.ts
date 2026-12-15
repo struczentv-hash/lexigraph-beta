@@ -1,0 +1,68 @@
+import sharp from "sharp";
+import { describe, expect, it } from "vitest";
+import { stripImageMetadata, verifyImageBuffer } from "./image-validation.js";
+
+describe("verifyImageBuffer", () => {
+  it("decodes an allowed PNG and reports dimensions and a content hash", async () => {
+    const input = await sharp({
+      create: { width: 12, height: 8, channels: 4, background: "#789abc" },
+    }).png().toBuffer();
+    const result = await verifyImageBuffer(input, "image/png");
+    expect(result).toMatchObject({
+      contentType: "image/png",
+      byteSize: input.byteLength,
+      width: 12,
+      height: 8,
+    });
+    expect(result.sha256).toMatch(/^[a-f0-9]{64}$/);
+  });
+
+
+  it("strips private JPEG metadata while preserving only the orientation tag", () => {
+    const tiff = Buffer.alloc(53);
+    Buffer.from("II", "ascii").copy(tiff, 0);
+    tiff.writeUInt16LE(42, 2);
+    tiff.writeUInt32LE(8, 4);
+    tiff.writeUInt16LE(2, 8);
+    tiff.writeUInt16LE(0x0112, 10);
+    tiff.writeUInt16LE(3, 12);
+    tiff.writeUInt32LE(1, 14);
+    tiff.writeUInt16LE(6, 18);
+    tiff.writeUInt16LE(0x010f, 22);
+    tiff.writeUInt16LE(2, 24);
+    tiff.writeUInt32LE(15, 26);
+    tiff.writeUInt32LE(38, 30);
+    Buffer.from("private-device", "ascii").copy(tiff, 38);
+    const payload = Buffer.concat([Buffer.from("Exif\\0\\0", "binary"), tiff]);
+    const app1 = Buffer.alloc(payload.length + 4);
+    app1[0] = 0xff;
+    app1[1] = 0xe1;
+    app1.writeUInt16BE(payload.length + 2, 2);
+    payload.copy(app1, 4);
+    const input = Buffer.concat([Buffer.from([0xff, 0xd8]), app1, Buffer.from([0xff, 0xd9])]);
+
+    const sanitized = stripImageMetadata(input, "image/jpeg");
+    expect(sanitized.toString("binary")).not.toContain("private-device");
+    expect(sanitized.toString("binary")).toContain("Exif\\0\\0");
+    expect(sanitized.includes(Buffer.from([0x12, 0x01, 0x03, 0x00]))).toBe(true);
+    expect(sanitized.readUInt16BE(sanitized.length - 4)).toBe(0);
+  });
+
+  it("rejects a declared content type that disagrees with the actual bytes", async () => {
+    const input = await sharp({
+      create: { width: 4, height: 4, channels: 3, background: "#123456" },
+    }).png().toBuffer();
+    await expect(verifyImageBuffer(input, "image/jpeg")).rejects.toThrow(/does not match/);
+  });
+
+  it("rejects malformed data instead of trusting a MIME header", async () => {
+    await expect(
+      verifyImageBuffer(Buffer.from("this is not a real image payload"), "image/png"),
+    ).rejects.toThrow(/malformed|empty|too small/i);
+  });
+
+  it("rejects content above the file-size limit", async () => {
+    const input = Buffer.alloc(4 * 1024 * 1024 + 1, 1);
+    await expect(verifyImageBuffer(input, "image/png")).rejects.toThrow(/4 MB/);
+  });
+});

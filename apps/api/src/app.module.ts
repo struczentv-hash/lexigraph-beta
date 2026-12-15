@@ -3,6 +3,7 @@ import { AiModule } from "./ai/ai.module.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { DomainModule } from "./domain/domain.module.js";
 import { HealthModule } from "./health/health.module.js";
+import { MediaModule } from "./media/media.module.js";
 import { R2StorageModule } from "./storage/r2-storage.module.js";
 import { UsersModule } from "./users/users.module.js";
 
@@ -12,6 +13,7 @@ import { UsersModule } from "./users/users.module.js";
     AuthModule,
     DomainModule,
     HealthModule,
+    MediaModule,
     R2StorageModule,
     UsersModule,
   ],

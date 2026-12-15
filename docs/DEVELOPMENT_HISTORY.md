@@ -3,10 +3,20 @@
 **Project:** Lexigraph  
 **Document status:** Historical implementation record  
 **Last updated:** 15 December 2026  
-**Current main baseline:** `fd7747905ae1acc4dc07c2713020c93546fa3d4b` (PR #110; Media System documentation)  
-**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #110, with the current PR #111 implementation recorded separately until merge.
+**Current main baseline:** `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4` (PR #112; Media System metadata schema)  
+**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #112. PR #113 implementation is recorded separately as unmerged branch work.
 
 > This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
+
+### PR #113 — Media System M3–M6 (implementation branch; not yet merged)
+- Branch: `feat/media-m3-m6-complete-system`, based on the PR #112 merge commit `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4`.
+- M3: added media upload intent, short-lived staging PUT URL, reservation/quota checks (4 MiB per image, 150 MiB/account, five uploaded backgrounds), post-upload verification, lossless metadata stripping, immutable final object-key rotation, and monthly best-effort storage/operation budget guard.
+- M4: added avatar selection, username-initial fallback, authenticated-shared avatar reads, replacement behavior, and short-cache signed read URLs.
+- M5: added application/workspace/panel background preferences, validated presentation settings, inheritance/reset, Shuffle, and Profile & Media UI with previews.
+- M6: added ADMIN inspection and media override for USER accounts, plus explicit promotion of an ADMIN-owned upload to a verified system draft and separate publication action.
+- Added a retryable 72-hour media deletion queue and unit tests for permission policy, image decoding/metadata sanitation, and R2 signing behavior.
+- These changes are not merged. The `sharp` dependency is listed in `apps/api/package.json`; the root `package-lock.json` remains to be synchronized and npm/Prisma/test/CI execution must be completed. No live R2 bucket, production secrets, production migration, or deployment was created.
+
 
 ### PR #77 — Gemini model compatibility default
 - Updated the backend default model from the retired `gemini-2.5-flash-lite` identifier to `gemini-3.5-flash-lite`, the replacement identified in Google's model lifecycle documentation.
