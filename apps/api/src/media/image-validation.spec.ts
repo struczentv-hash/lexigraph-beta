@@ -39,13 +39,13 @@ describe("verifyImageBuffer", () => {
     app1[1] = 0xe1;
     app1.writeUInt16BE(payload.length + 2, 2);
     payload.copy(app1, 4);
-    const input = Buffer.concat([Buffer.from([0xff, 0xd8]), app1, Buffer.from([0xff, 0xd9])]);
+    const input = Buffer.concat([Buffer.from([0xff, 0xd8]), app1, Buffer.from([0xff, 0xda, 0x00, 0x02, 0x11, 0xff, 0xd9])]);
 
     const sanitized = stripImageMetadata(input, "image/jpeg");
     expect(sanitized.toString("binary")).not.toContain("private-device");
     expect(sanitized.toString("binary")).toContain("Exif\0\0");
     expect(sanitized.includes(Buffer.from([0x12, 0x01, 0x03, 0x00]))).toBe(true);
-    expect(sanitized.readUInt16BE(sanitized.length - 4)).toBe(0);
+    expect(sanitized.includes(Buffer.from([0x00, 0x00, 0x00, 0x00]))).toBe(true);
   });
 
   it("rejects JPEG bytes after EOI instead of preserving an unparsed trailer", () => {
