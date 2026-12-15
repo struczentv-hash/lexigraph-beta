@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import type { R2PresignedUrlService } from "../storage/r2-presigned-url.service.js";
 import { MediaService } from "./media.service.js";
+import { MEDIA_LIMITS } from "./media-policy.js";
 
 const user = { id: "user-a", username: "user-a", role: "USER" as const, sessionId: "session-a" };
 const otherUserId = "user-b";
@@ -21,6 +22,51 @@ function createService(overrides: {
     ...overrides.storage,
   } as unknown as R2PresignedUrlService;
   return { service: new MediaService(prisma, storage), prisma, storage };
+}
+
+
+function createQuotaService(options: {
+  activeBytes?: number;
+  activeBackgrounds?: number;
+  replacement?: Record<string, unknown> | null;
+} = {}) {
+  const tx = {
+    mediaUsageMeter: {
+      upsert: vi.fn(),
+      update: vi.fn(),
+    },
+    $queryRaw: vi.fn()
+      .mockResolvedValueOnce([{ classAOperations: 0, classBOperations: 0 }])
+      .mockResolvedValue([]),
+    mediaAsset: {
+      aggregate: vi.fn()
+        .mockResolvedValueOnce({ _sum: { byteSize: 0 } })
+        .mockResolvedValueOnce({ _sum: { byteSize: options.activeBytes ?? 0 } }),
+      count: vi.fn().mockResolvedValue(options.activeBackgrounds ?? 0),
+      findUnique: vi.fn().mockResolvedValue(options.replacement ?? null),
+      create: vi.fn().mockImplementation(({ data }) => ({ ...data, createdAt: new Date() })),
+    },
+    user: { findUnique: vi.fn().mockResolvedValue({ id: user.id, role: "USER" }) },
+    mediaUploadReservation: {
+      findMany: vi.fn().mockResolvedValue([]),
+      findFirst: vi.fn().mockResolvedValue(null),
+      create: vi.fn(),
+    },
+  };
+  const prisma = {
+    $transaction: vi.fn((callback: (client: typeof tx) => unknown) => callback(tx)),
+    mediaUsageMeter: { findUnique: vi.fn().mockResolvedValue({ classAOperations: 1, classBOperations: 0 }) },
+  } as unknown as PrismaService;
+  const storage = {
+    isConfigured: vi.fn(() => true),
+    createUploadUrl: vi.fn(() => ({
+      url: "https://storage.invalid/presigned",
+      method: "PUT" as const,
+      headers: { "Content-Type": "image/png" },
+      expiresInSeconds: 300,
+    })),
+  } as unknown as R2PresignedUrlService;
+  return { service: new MediaService(prisma, storage), prisma, storage, tx };
 }
 
 describe("MediaService authorization and input guards", () => {
