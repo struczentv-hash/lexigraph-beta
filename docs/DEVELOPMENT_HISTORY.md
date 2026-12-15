@@ -540,3 +540,11 @@ These confirmations should not be expanded into claims that all production accep
 - Added unit tests for configuration, object-key boundaries, content-type restrictions, URL expiry, disabled storage, and deterministic signing.
 - Updated Media System technical specification, architecture, API setup guidance, environment example, and live project tracker.
 - No dependency added; no application upload/read controller, Prisma schema, migration, bucket, production secret, paid resource, or deployment change. CI must be evaluated on the exact PR head before merge.
+
+
+## 21. PR #112 — Media System M2 Database & Media Metadata (in progress)
+- Added Prisma metadata enums for media category, source, lifecycle status, visibility, background scope, upload reservation status, and deletion job status.
+- Added MediaAsset metadata model with opaque object key, owner/source/category/visibility, verified content metadata, version, publication and deletion lifecycle timestamps. No image bytes or Base64 data are stored in PostgreSQL.
+- Added User selected-avatar reference, BackgroundPreference scope records, MediaUploadReservation with replacement target and quota credit, and MediaDeletionJob queue metadata.
+- Added PostgreSQL constraints and triggers for source/owner/key namespace consistency, public publication state, supported content types, 4 MiB metadata ceiling, verified active-asset metadata, background scope keys, selected avatar/background ownership and visibility, reservation ownership, and preventing selected media from being invalidated.
+- Added migration only; no runtime upload/read API, R2 bucket, production credentials, deployment, or paid service is introduced. D/M3 and E/M4 remain subsequent focused PRs after this schema foundation is reviewed and merged.
