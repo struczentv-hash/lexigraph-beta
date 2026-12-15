@@ -1,4 +1,4 @@
-import { ForbiddenException, BadRequestException } from "@nestjs/common";
+import { ForbiddenException, BadRequestException, ConflictException } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import type { R2PresignedUrlService } from "../storage/r2-presigned-url.service.js";
