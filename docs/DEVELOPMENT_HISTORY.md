@@ -573,3 +573,10 @@ These confirmations should not be expanded into claims that all production accep
 - Expanded MediaService tests to cover expired upload reservations and cleanup queueing, idempotent completion of active assets, explicit safe-field serialization, and rejection of unpublished system avatars.
 - Exact-head CI passed on commit `3d3307c52839dff6994c550f0ccc9b055dba6472`: push run `49676144310` and pull_request run `49676154658` both succeeded. This is a historical validation checkpoint; documentation-only follow-up will be checked separately.
 - No R2 bucket, production credentials, production migration, deployment, or merge was performed.
+
+
+## 26. PR #113 quota boundary regression tests — 16 December 2026
+- Added MediaService upload-intent tests for the exact 150 MiB account quota boundary and one-byte-over rejection.
+- Added tests for the five-background maximum (fifth accepted, sixth rejected) and replacement quota credit against the replaced asset's committed size.
+- Exact-head push and pull_request CI passed on commit `009dd54298999e7fe5d66e45efc08fefad40fb17` (run IDs `49676774733` and `49676782511`).
+- No production migration, R2 bucket provisioning, production credentials, deployment, or merge was performed.

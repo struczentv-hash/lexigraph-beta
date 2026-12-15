@@ -406,3 +406,10 @@ Automated CI passing does not establish production migration status, rendered UI
 - Added service tests for expired upload reservation rejection/cleanup, idempotent completion of an already-active asset (including safe response-field assertions), and refusal to select an unpublished system avatar.
 - Exact-head CI passed on commit `3d3307c52839dff6994c550f0ccc9b055dba6472`: push run `49676144310` and pull_request run `49676154658` both succeeded. This is the latest verified code head before this documentation update.
 - PR #113 remains Draft and unmerged. No production migration, R2 provisioning, production credentials, or deployment was performed.
+
+
+### PR #113 — quota boundary regression coverage (16 December 2026)
+- Added upload-intent tests proving the 150 MiB account quota accepts an exact-boundary upload and rejects a request that would exceed it by one byte.
+- Added background-count tests proving the fifth uploaded background is accepted and a sixth is rejected.
+- Added replacement quota-credit coverage proving the old asset's committed size is credited during replacement.
+- Exact-head CI passed on commit `009dd54298999e7fe5d66e45efc08fefad40fb17`: push run `49676774733` and pull_request run `49676782511` both succeeded. PR #113 remains Draft and unmerged; no R2 provisioning, production migration, credentials, or deployment was performed.
