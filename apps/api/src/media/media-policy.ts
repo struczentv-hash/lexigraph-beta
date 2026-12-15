@@ -19,6 +19,7 @@ export const MEDIA_LIMITS = {
 export type MediaCategory = "AVATAR" | "BACKGROUND";
 export type ImageContentType = "image/jpeg" | "image/png" | "image/webp";
 export type BackgroundScope = "APPLICATION" | "WORKSPACE" | "PANEL";
+export const PANEL_BACKGROUND_KEYS = ["page-content", "content-card"] as const;
 export type BackgroundSettings = {
   fit: "cover" | "contain";
   position: "center" | "top" | "bottom" | "left" | "right";
@@ -47,8 +48,8 @@ export function getBackgroundScopeKey(scope: BackgroundScope, rawKey?: string): 
     }
     return key;
   }
-  if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) {
-    throw new Error("Panel scope key must contain 1–128 safe characters.");
+  if (!(PANEL_BACKGROUND_KEYS as readonly string[]).includes(key)) {
+    throw new Error("Panel scope key must be page-content or content-card.");
   }
   return key;
 }

@@ -41,7 +41,10 @@ describe("media access and preference policy", () => {
     expect(getBackgroundScopeKey("APPLICATION")).toBe("");
     expect(getBackgroundScopeKey("WORKSPACE", "GRAPH")).toBe("GRAPH");
     expect(() => getBackgroundScopeKey("WORKSPACE", "SETTINGS")).toThrow();
+    expect(getBackgroundScopeKey("PANEL", "page-content")).toBe("page-content");
+    expect(getBackgroundScopeKey("PANEL", "content-card")).toBe("content-card");
     expect(() => getBackgroundScopeKey("PANEL", "../secret")).toThrow();
+    expect(() => getBackgroundScopeKey("PANEL", "custom-panel")).toThrow();
     expect(parseBackgroundSettings({ fit: "contain", opacity: 0.5, blur: 3 }).fit).toBe("contain");
     expect(() => parseBackgroundSettings({ blur: 99 })).toThrow(/blur/);
   });

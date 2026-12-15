@@ -80,8 +80,21 @@ const SAFE_ASSET_SELECT = {
 } as const;
 
 function publicAsset(asset: Record<string, unknown>) {
-  const { objectKey: _objectKey, ...safe } = asset;
-  return safe;
+  return {
+    id: asset.id,
+    ownerUserId: asset.ownerUserId,
+    category: asset.category,
+    source: asset.source,
+    status: asset.status,
+    visibility: asset.visibility,
+    contentType: asset.contentType,
+    byteSize: asset.byteSize,
+    width: asset.width,
+    height: asset.height,
+    version: asset.version,
+    publishedAt: asset.publishedAt,
+    createdAt: asset.createdAt,
+  };
 }
 
 function utcMonthStart(date: Date): Date {

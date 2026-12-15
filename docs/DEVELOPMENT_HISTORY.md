@@ -558,3 +558,11 @@ These confirmations should not be expanded into claims that all production accep
 - Added User selected-avatar reference, BackgroundPreference scope records, MediaUploadReservation with replacement target and quota credit, and MediaDeletionJob queue metadata.
 - Added PostgreSQL constraints and triggers for source/owner/key namespace consistency, public publication state, supported content types, 4 MiB metadata ceiling, verified active-asset metadata, background scope keys, selected avatar/background ownership and visibility, reservation ownership, and preventing selected media from being invalidated.
 - Added migration only; no runtime upload/read API, R2 bucket, production credentials, deployment, or paid service is introduced. D/M3 and E/M4 remain subsequent focused PRs after this schema foundation is reviewed and merged.
+
+
+## 22. PR #113 follow-up audit — 16 December 2026
+- Restricted PANEL background preferences to the registered keys `page-content` and `content-card` in the shared policy validator; added regression coverage for both accepted keys and arbitrary-key rejection.
+- Added a follow-up PostgreSQL migration that deletes unsupported legacy PANEL preferences before replacing the broad length-only CHECK constraint with the same two-key allowlist.
+- Hardened public MediaAsset serialization to return an explicit safe-field allowlist, preventing internal SHA-256 values, object keys, upload reservation relations, or future internal columns from leaking through broad Prisma objects.
+- Updated the Media System specification to record the strict panel-key invariant and corrected stale lockfile/CI and frontend refresh statements. No production migration, R2 bucket, credential, or deployment was run.
+- Exact-head CI must be checked after this commit; R2 direct-transfer and live production behavior remain unverified.

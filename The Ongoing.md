@@ -392,3 +392,10 @@ Automated CI passing does not establish production migration status, rendered UI
 - PR #110 merged to `main` at `fd7747905ae1acc4dc07c2713020c93546fa3d4b`. See `docs/17_MEDIA_SYSTEM_TECHNICAL_SPEC.md` for the full source of truth.
 - Open gates before implementation: verify R2 free-tier and billing controls; define read/request/egress budget protection; define the maximum pending restore-request duration; design safe concurrent replacement quota reservations; decide EXIF metadata handling and compression/resizing.
 - No code, schema, migration, bucket, paid resource, or deployment was created by this documentation update.
+
+
+### PR #113 — follow-up audit update (16 December 2026)
+- Approved panel-key policy A implemented: only `page-content` and `content-card` are accepted. API validation and PostgreSQL CHECK constraint now enforce the same allowlist; migration removes unsupported legacy panel rows before tightening the constraint.
+- Public MediaAsset responses now use an explicit safe-field serializer rather than removing only the object key, preventing internal hashes and relation data from escaping.
+- Corrected Media System specification statements: root lockfile synchronization was completed in commit `9125606`; CI status must be reported against the exact latest PR head; frontend refresh behavior is event-driven rather than periodic.
+- No production migration, R2 bucket provisioning, production credentials, or deployment was performed. CI for the new commit is pending.
