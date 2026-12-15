@@ -649,10 +649,10 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
 
   private async signReadUrl(asset: MediaAssetRecord) {
     const cacheControl =
-      asset.category === "AVATAR"
-        ? "private, max-age=60" as const
-        : asset.source === "SYSTEM"
-          ? "public, max-age=300" as const
+      asset.source === "SYSTEM" && asset.visibility === "PUBLIC" && asset.publishedAt
+        ? "public, max-age=300" as const
+        : asset.category === "AVATAR"
+          ? "private, max-age=60" as const
           : "private, no-store" as const;
     const usage = await this.consumeOperation("classB");
     const url = this.storage.createDownloadUrl(
@@ -1139,8 +1139,14 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
       const rows = await tx.$queryRaw<Array<{ id: string; assetId: string; attemptCount: number }>>`
         SELECT "id", "assetId", "attemptCount"
         FROM "MediaDeletionJob"
-        WHERE "status" IN ('PENDING'::"MediaDeletionJobStatus", 'FAILED'::"MediaDeletionJobStatus")
-          AND "availableAt" <= NOW()
+        WHERE (
+            "status" IN ('PENDING'::"MediaDeletionJobStatus", 'FAILED'::"MediaDeletionJobStatus")
+            AND "availableAt" <= NOW()
+          )
+          OR (
+            "status" = 'PROCESSING'::"MediaDeletionJobStatus"
+            AND "updatedAt" < NOW() - INTERVAL '10 minutes'
+          )
         ORDER BY "availableAt" ASC
         LIMIT 5
         FOR UPDATE SKIP LOCKED

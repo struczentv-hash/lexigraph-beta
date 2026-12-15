@@ -34,7 +34,8 @@ describe("R2PresignedUrlService", () => {
     expect(url.searchParams.get("X-Amz-Date")).toBe("20261215T102030Z");
     expect(url.searchParams.get("X-Amz-Expires")).toBe("300");
     expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("content-length;content-type;host");
-    expect(url.searchParams.get("X-Amz-Signature")).toMatch(/^[a-f0-9]{64}$/);
+    // Known-answer signature from an independent SigV4 reference implementation.
+    expect(url.searchParams.get("X-Amz-Signature")).toBe("27024032ff0b7a551b3389788b6a67ef2462746c8039de7c0f2a27631b4cf95e");
   });
 
   it("rejects a presigned PUT larger than the image policy", () => {
@@ -58,7 +59,8 @@ describe("R2PresignedUrlService", () => {
 
     expect(url.searchParams.get("X-Amz-Expires")).toBe("180");
     expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("host");
-    expect(url.searchParams.get("X-Amz-Signature")).toMatch(/^[a-f0-9]{64}$/);
+    // Known-answer signature from an independent SigV4 reference implementation.
+    expect(url.searchParams.get("X-Amz-Signature")).toBe("d05e10afbe9665b0050d8e31e275bbb4ddbaca7065568ad6162ecb11eaea1f1e");
   });
 
   it("binds cache policy into the signed GET URL", () => {
@@ -71,7 +73,8 @@ describe("R2PresignedUrlService", () => {
       ),
     );
     expect(url.searchParams.get("response-cache-control")).toBe("private, no-store");
-    expect(url.searchParams.get("X-Amz-Signature")).toMatch(/^[a-f0-9]{64}$/);
+    // Known-answer signature from an independent SigV4 reference implementation.
+    expect(url.searchParams.get("X-Amz-Signature")).toBe("faeab4ad85050ee45c4df3ce82f0d391d51c3d25df21720a40b77059cb02eda5");
   });
 
   it("produces deterministic signatures for the same request and timestamp", () => {
@@ -110,7 +113,8 @@ describe("R2PresignedUrlService", () => {
     expect(service.isConfigured()).toBe(true);
     const url = new URL(service.createDeleteUrl(assetKey, 180, fixedDate));
     expect(url.searchParams.get("X-Amz-Expires")).toBe("180");
-    expect(url.searchParams.get("X-Amz-Signature")).toMatch(/^[a-f0-9]{64}$/);
+    // Known-answer signature from an independent SigV4 reference implementation.
+    expect(url.searchParams.get("X-Amz-Signature")).toBe("a0f097d6b6832e178f6383527dacbd42c4e37be3bd82484c5f4aeeaa235cf306");
   });
 
   it("reports optional storage as disabled without credentials", () => {
