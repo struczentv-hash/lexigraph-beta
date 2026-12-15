@@ -3,7 +3,17 @@ import { AiModule } from "./ai/ai.module.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { DomainModule } from "./domain/domain.module.js";
 import { HealthModule } from "./health/health.module.js";
+import { R2StorageModule } from "./storage/r2-storage.module.js";
 import { UsersModule } from "./users/users.module.js";
 
-@Module({ imports: [AiModule, AuthModule, DomainModule, HealthModule, UsersModule] })
+@Module({
+  imports: [
+    AiModule,
+    AuthModule,
+    DomainModule,
+    HealthModule,
+    R2StorageModule,
+    UsersModule,
+  ],
+})
 export class AppModule {}

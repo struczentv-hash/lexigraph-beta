@@ -19,6 +19,20 @@ Keep real credentials out of Git. Use local environment files for development an
 
 The API can start when `DATABASE_URL` is absent or the database is unavailable. In that state, `GET /api/health` remains a liveness check, while `GET /api/health/ready` returns HTTP 503 until PostgreSQL is reachable. The API retries its initial database connection in the background; database-backed operations are not usable until the database is available.
 
+## Optional Cloudflare R2 configuration
+
+The Media System Storage Foundation is present but remains disabled unless all four credential/target settings are configured:
+
+- `R2_ACCOUNT_ID`: 32-character Cloudflare account ID.
+- `R2_ACCESS_KEY_ID`: R2 S3-compatible access key ID.
+- `R2_SECRET_ACCESS_KEY`: matching secret access key.
+- `R2_BUCKET_NAME`: the approved private R2 bucket name.
+- `R2_PRESIGN_EXPIRES_SECONDS`: optional URL lifetime; defaults to 300 seconds and is limited to 60–900 seconds by configuration.
+
+Keep these values only in a local ignored environment file or Render secret environment variables. Never place them in frontend variables, source control, logs, or browser responses. If all R2 settings are empty, the API starts normally and storage signing fails closed as unavailable. A partial configuration is rejected at startup.
+
+The current PR adds only configuration validation, managed object-key generation, and an S3 Signature Version 4 presigning primitive. It does not create a bucket, make network requests to R2, expose upload/download API routes, verify uploaded image bytes, change Prisma, or enable production storage. R2 provisioning and production credentials require separate approval.
+
 ## Local development
 
 1. From the repository root, install dependencies with `npm install`.

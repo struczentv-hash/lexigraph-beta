@@ -4,7 +4,7 @@
 **Document status:** Historical implementation record  
 **Last updated:** 15 December 2026  
 **Current main baseline:** `fd7747905ae1acc4dc07c2713020c93546fa3d4b` (PR #110; Media System documentation)  
-**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #110, including UI-1.7 documentation reconciliation.
+**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #110, with the current PR #111 implementation recorded separately until merge.
 
 > This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
 
@@ -528,3 +528,15 @@ These confirmations should not be expanded into claims that all production accep
 - Recorded media limits and lifecycle: 4 MB/image, 150 MB/account, five uploaded backgrounds per USER, 72-hour old-object deletion grace period, seven-day deleted-account media retention, and pending restore-request pause pending ADMIN approval.
 - Recorded caching rules, free-tier upload/storage lock, need for a separate read/request/egress guard, and unresolved restore SLA, quota reservation, EXIF, and compression decisions.
 - This is a documentation-only change. No application source, Prisma schema, migration, R2 bucket, paid resource, or production deployment was changed.
+
+
+## 20. PR #111 — Media System M0 + M1 Storage Foundation (in progress)
+- Resolved M0 decisions: R2 Standard only; verified monthly free-tier allowances; initial Media System allocation of 50% of each allowance, warning at 80% and stopping new URL issuance at 100%; direct presigned URLs can be replayed and Cloudflare provides no R2 hard spending cap, so the guard is best-effort only. Account-level usage reconciliation and explicit residual-risk approval remain mandatory; no zero-cost guarantee is inferred.
+- Selected selective System Media delivery using short-lived presigned GET URLs only for published database records and allowlisted System Media keys; the bucket remains private.
+- Set the pending account-restoration request deadline to seven days from submission. An unanswered request expires and scheduled deletion resumes.
+- Defined atomic per-slot replacement reservation: one in-flight replacement per slot; credit up to the old selected object's size; any positive delta must fit the 150 MB logical quota; old media remains selected until new media verifies; old and staged objects still count toward the global storage budget.
+- Selected EXIF/nonessential metadata stripping, with no automatic resizing or recompression in the initial release; retain bounded dimension/pixel validation.
+- Added optional NestJS R2 Storage module, strict environment configuration, UUID-based object-key helpers, and Node.js crypto-based S3 SigV4 presigned PUT/GET generation (five-minute default, 15-minute maximum; PUT binds JPEG/PNG/WebP Content-Type).
+- Added unit tests for configuration, object-key boundaries, content-type restrictions, URL expiry, disabled storage, and deterministic signing.
+- Updated Media System technical specification, architecture, API setup guidance, environment example, and live project tracker.
+- No dependency added; no application upload/read controller, Prisma schema, migration, bucket, production secret, paid resource, or deployment change. CI must be evaluated on the exact PR head before merge.

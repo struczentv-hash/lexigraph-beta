@@ -1,10 +1,10 @@
 # The Ongoing
 
 **Updated at:** 15 December 2026  
-**Vers:** 1.5.29  
+**Vers:** 1.5.30  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at PR #110 merge commit `fd7747905ae1acc4dc07c2713020c93546fa3d4b`.  
-**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up and PR #108 documentation reconciliation are merged. PR #110 Media System architecture documentation is also merged. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA and the separately gated background-image workstream remain open.
+**Baseline:** `main` at PR #109 merge commit `a154d5edb2a3028991fef4c124534a3bdad88c3a` (includes PR #110).  
+**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up and PR #108 documentation reconciliation are merged. PR #110 Media System architecture documentation and PR #109 UI documentation reconciliation are merged. The next Media System PR completes M0 decisions and introduces the M1 Storage Foundation; it does not provision R2 or deploy production. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -12,6 +12,12 @@ This is the concise source of truth for verified project status, approved constr
 - Owner checked the production UI and reported no visible errors.
 - Record this as a successful general visual smoke check only. No viewport matrix, browser/device details, screenshots, screen-reader run, contrast measurements, USER/ADMIN scenario matrix, or deployment commit identifier were supplied; those specific QA gates remain open and are not inferred as passed.
 - PR #108 documentation reconciliation merged at `6142db3e998a5e4c15cf4fab328475df4a4c9270`; merge-commit CI run #49086591835 completed successfully.
+
+### Media System — M0 decisions and M1 Storage Foundation (PR #111 in progress)
+- Resolved the remaining M0 gates: R2 Standard-only with 50% internal allocations of free-tier allowances; 80% warning / stop new URL issuance at 100%; documented best-effort limitation because R2 has no hard spending cap and presigned URLs can be replayed; explicit account-level usage reconciliation and residual-risk approval before provisioning; selective System Media delivery via published-record-only presigned GET; seven-day restore-request deadline; atomic per-slot replacement reservation; EXIF stripping; no automatic resize/recompression in the initial release.
+- Implemented the optional NestJS R2 Storage module, validated environment configuration, UUID-based managed object keys, and native Node.js AWS SigV4 presigned PUT/GET generation. Default URL lifetime is five minutes, maximum 15 minutes; PUT binds the allowed image Content-Type.
+- Added unit tests for disabled/partial configuration, key namespace validation, allowed image types, expiry, and deterministic URL signing.
+- No bucket, production credentials, public route, upload verification pipeline, Prisma schema, migration, or deployment is included. The module stays disabled until separately approved R2 credentials are supplied.
 
 ### Media System architecture decisions documented — 15 December 2026
 - Updated PR #110's documentation to reflect the latest approved decisions: one private R2 bucket with logical System/User Media separation; presigned URL transfer; ADMIN full control over USER avatars/backgrounds; ADMIN may explicitly promote their uploaded asset as a system default.
