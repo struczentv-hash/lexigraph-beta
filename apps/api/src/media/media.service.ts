@@ -9,7 +9,6 @@ import {
   OnModuleDestroy,
   OnModuleInit,
   ServiceUnavailableException,
-  TooManyRequestsException,
 } from "@nestjs/common";
 import { randomInt, randomUUID } from "node:crypto";
 import { Prisma } from "../generated/prisma/client.js";
@@ -21,6 +20,12 @@ import {
   createUserMediaObjectKey,
 } from "../storage/media-object-key.js";
 import { verifyImageBuffer } from "./image-validation.js";
+
+class TooManyRequestsException extends HttpException {
+  constructor(message: string) {
+    super(message, 429);
+  }
+}
 import {
   assertCanManageMedia,
   canReadMedia,
@@ -327,6 +332,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
       const signed = this.storage.createUploadUrl(
         created.objectKey,
         input.contentType,
+        input.byteSize,
       );
       const currentMeter = await this.prisma.mediaUsageMeter.findUnique({
         where: { monthStart },
@@ -396,7 +402,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
       const finalResponse = await fetch(finalUpload.url, {
         method: finalUpload.method,
         headers: finalUpload.headers,
-        body: verified.sanitizedBuffer,
+        body: new Uint8Array(verified.sanitizedBuffer).buffer,
         signal: AbortSignal.timeout(15_000),
       });
       if (!finalResponse.ok) throw new Error("The verified image could not be finalized in object storage.");
