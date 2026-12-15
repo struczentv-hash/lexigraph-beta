@@ -3,8 +3,8 @@
 **Project:** Lexigraph  
 **Document status:** Historical implementation record  
 **Last updated:** 15 December 2026  
-**Current main baseline:** `0ecd475b181c2e3bc22274c3ea62a8ca45d0abfa` (PR #105; UI-1.6 Account & Admin UI)  
-**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #105. The entries below reconcile the later Phase 2.6.7/2.6.8 and UI Rework merges.
+**Current main baseline:** `fd7747905ae1acc4dc07c2713020c93546fa3d4b` (PR #110; Media System documentation)  
+**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #110, including UI-1.7 documentation reconciliation.
 
 > This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
 
@@ -510,7 +510,18 @@ These confirmations should not be expanded into claims that all production accep
 - No API, database/schema, migration, AI-provider, production-data, dependency, or deployment changes.
 
 
-## 17. Media System architecture decisions — documentation update (15 December 2026)
+
+
+
+## 17. PR #108 — UI-1.7 documentation reconciliation
+- Reconciled the UI Rework roadmap, responsive/visual QA checklist, README, The Ongoing, and Development History with the merged UI work and PR #107 accessibility follow-up.
+- Exact-head CI run #49075440687 and merge-commit CI run #49086591835 completed successfully.
+- Documentation-only; no application source, API, database/schema, migration, provider, dependency, production-data, or deployment change.
+
+## 18. UI-1.7 owner-reported production smoke check — 13 December 2026
+- Owner checked the production UI and reported no visible errors. This is recorded as a general smoke check only; no specific viewport matrix, assistive-technology, contrast, USER/ADMIN regression, or deployed-commit evidence was supplied.
+
+## 19. Media System architecture decisions — PR #110 merged (15 December 2026)
 - Updated the Media System specification and cross-referenced architecture/roadmap documents to record the user's latest decisions.
 - Selected one private R2 bucket with logical System Media/User Media separation, and presigned URL transfer with NestJS authorization and post-upload verification.
 - Recorded ADMIN full control over all USER-uploaded avatars/backgrounds and explicit ADMIN promotion of an uploaded image into the system default library.

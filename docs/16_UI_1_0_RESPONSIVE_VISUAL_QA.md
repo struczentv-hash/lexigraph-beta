@@ -1,6 +1,6 @@
 # UI-1.0 Responsive & Visual QA Checklist
 
-**Status:** In progress; owner-confirmed production checks passed for Dark/Light, Save, Reload, and Logout → Login after the Appearance migration. Remaining manual checks are open.  
+**Status:** In progress; owner-confirmed production checks passed for Dark/Light, Save, Reload, and Logout → Login after the Appearance migration. Owner also reports a general production UI check with no visible errors (13 December 2026); detailed viewport/device, assistive-technology, contrast, USER/ADMIN regression, and deployment-identity evidence remains open. Remaining manual checks are open.  
 **Baseline:** PR #97 merge commit `41718d8f534fd2d00621f010c56768d787edc3e9`. Theme Engine implementation is in PR #92. Owner-provided Render logs confirm the Appearance migration was applied and the API started successfully; Cloudflare production deployment verification remains open.  
 **Scope:** UI-1.0 Design System & Theme Foundation closeout gate.  
 **Rule:** A source-code breakpoint or successful build is not evidence that a rendered layout passes.
@@ -184,9 +184,13 @@ These checks cover the merged UI-1.6 presentation while preserving the existing 
 
 ## 11. UI-1.7 evidence record
 
+### Owner-reported production smoke check — 13 December 2026
+- [x] Owner checked the production UI and reported no visible errors.
+- Scope limitation: this is a general smoke-check result only. The specific viewport matrix, browser/device records, screenshots, screen-reader/browser combination, measured contrast pairs, USER/ADMIN test scenarios, and exact deployed main commit were not supplied. Do not mark those detailed gates complete based on this statement.
+
 | Evidence category | Current status | Evidence rule |
 |---|---|---|
-| Repository CI | Passed for PR #105 exact head and merge commit | Record exact run IDs; CI is not browser QA |
+| Repository CI | Passed for PR #105 and PR #108 exact heads and merge commits | Record exact run IDs; CI is not browser QA |
 | Responsive rendered layouts | Open | Test every viewport in Section 1 and record screenshots/results |
 | Keyboard and screen reader | Open | Perform keyboard pass and at least one screen-reader/browser combination |
 | Contrast and compositing | Open | Measure actual rendered foreground/background pairs and interactive states |
