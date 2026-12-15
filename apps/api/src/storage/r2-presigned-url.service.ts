@@ -113,10 +113,13 @@ export class R2PresignedUrlService {
     if (!["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
       throw new Error("Unsupported media content type.");
     }
+    if (!Number.isInteger(contentLength) || contentLength < 1 || contentLength > 4 * 1024 * 1024) {
+      throw new Error("Upload content length must be between 1 byte and the 4 MB image limit.");
+    }
     assertExpiry(expiresInSeconds);
 
     return {
-      url: this.presign("PUT", objectKey, expiresInSeconds, now, contentType),
+      url: this.presign("PUT", objectKey, expiresInSeconds, now, contentType, contentLength),
       method: "PUT",
       headers: { "Content-Type": contentType },
       expiresInSeconds,

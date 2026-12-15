@@ -33,7 +33,7 @@ describe("verifyImageBuffer", () => {
     tiff.writeUInt32LE(15, 26);
     tiff.writeUInt32LE(38, 30);
     Buffer.from("private-device", "ascii").copy(tiff, 38);
-    const payload = Buffer.concat([Buffer.from("Exif\\0\\0", "binary"), tiff]);
+    const payload = Buffer.concat([Buffer.from("Exif\0\0", "binary"), tiff]);
     const app1 = Buffer.alloc(payload.length + 4);
     app1[0] = 0xff;
     app1[1] = 0xe1;
@@ -43,7 +43,7 @@ describe("verifyImageBuffer", () => {
 
     const sanitized = stripImageMetadata(input, "image/jpeg");
     expect(sanitized.toString("binary")).not.toContain("private-device");
-    expect(sanitized.toString("binary")).toContain("Exif\\0\\0");
+    expect(sanitized.toString("binary")).toContain("Exif\0\0");
     expect(sanitized.includes(Buffer.from([0x12, 0x01, 0x03, 0x00]))).toBe(true);
     expect(sanitized.readUInt16BE(sanitized.length - 4)).toBe(0);
   });
