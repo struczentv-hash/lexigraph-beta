@@ -48,6 +48,46 @@ describe("verifyImageBuffer", () => {
     expect(sanitized.readUInt16BE(sanitized.length - 4)).toBe(0);
   });
 
+  it("rejects JPEG bytes after EOI instead of preserving an unparsed trailer", () => {
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xda, 0x00, 0x02, 0x11, 0xff, 0xd9, 0x50, 0x52, 0x49, 0x56]);
+    expect(() => stripImageMetadata(jpeg, "image/jpeg")).toThrow(/trailing bytes/);
+  });
+
+  it("keeps JPEG stuffed bytes and restart markers inside scan data while parsing a later scan", () => {
+    const jpeg = Buffer.from([
+      0xff, 0xd8,
+      0xff, 0xda, 0x00, 0x02,
+      0x11, 0xff, 0x00, 0x22, 0xff, 0xd0, 0x33,
+      0xff, 0xda, 0x00, 0x02,
+      0x44, 0xff, 0x00, 0x55,
+      0xff, 0xd9,
+    ]);
+    const sanitized = stripImageMetadata(jpeg, "image/jpeg");
+    expect(sanitized).toEqual(jpeg);
+  });
+
+  it("drops unknown PNG ancillary chunks but retains critical image chunks", () => {
+    const makeChunk = (type: string, data: Buffer) => {
+      const header = Buffer.alloc(4);
+      header.writeUInt32BE(data.length);
+      const typeBytes = Buffer.from(type);
+      const crc = Buffer.alloc(4);
+      // The parser preserves the original CRC; this fixture need not be decoded by Sharp.
+      return Buffer.concat([header, typeBytes, data, crc]);
+    };
+    const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(1, 0); ihdr.writeUInt32BE(1, 4); ihdr[8] = 8; ihdr[9] = 2;
+    const input = Buffer.concat([
+      signature, makeChunk("IHDR", ihdr), makeChunk("prVT", Buffer.from("private")),
+      makeChunk("IDAT", Buffer.from([1, 2, 3])), makeChunk("IEND", Buffer.alloc(0)),
+    ]);
+    const sanitized = stripImageMetadata(input, "image/png");
+    expect(sanitized.toString("ascii")).not.toContain("private");
+    expect(sanitized.toString("ascii")).toContain("IHDR");
+    expect(sanitized.toString("ascii")).toContain("IDAT");
+  });
+
   it("rejects a declared content type that disagrees with the actual bytes", async () => {
     const input = await sharp({
       create: { width: 4, height: 4, channels: 3, background: "#123456" },
