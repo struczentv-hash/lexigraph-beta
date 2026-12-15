@@ -861,7 +861,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
       const uploadResponse = await fetch(upload.url, {
         method: upload.method,
         headers: upload.headers,
-        body: verified.sanitizedBuffer,
+        body: new Uint8Array(verified.sanitizedBuffer).buffer,
         signal: AbortSignal.timeout(15_000),
       });
       if (!uploadResponse.ok) throw new Error("The system-library copy could not be stored.");
