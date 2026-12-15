@@ -130,6 +130,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(MediaService.name);
   private maintenanceTimer: ReturnType<typeof setInterval> | undefined;
   private maintenanceRunning = false;
+  private readonly publishedSystemUrlCache = new Map<string, { url: string; version: number; expiresAt: number; cacheControl: string }>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -620,7 +621,30 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     ) {
       throw new NotFoundException("Published system media not found.");
     }
-    return this.signReadUrl(asset);
+    const cacheKey = `${asset.id}:${asset.version}`;
+    const cached = this.publishedSystemUrlCache.get(cacheKey);
+    const now = Date.now();
+    if (cached && cached.expiresAt - now > 60_000) {
+      return {
+        url: cached.url,
+        expiresInSeconds: Math.max(0, Math.floor((cached.expiresAt - now) / 1000)),
+        version: cached.version,
+        cacheControl: cached.cacheControl,
+        budgetWarning: false,
+      };
+    }
+    const signed = await this.signReadUrl(asset);
+    const expiresAt = now + MEDIA_LIMITS.signedReadSeconds * 1000;
+    this.publishedSystemUrlCache.set(cacheKey, {
+      url: signed.url,
+      version: signed.version,
+      expiresAt,
+      cacheControl: signed.cacheControl,
+    });
+    for (const [key, value] of this.publishedSystemUrlCache) {
+      if (value.expiresAt <= now) this.publishedSystemUrlCache.delete(key);
+    }
+    return signed;
   }
 
   private async signReadUrl(asset: MediaAssetRecord) {
@@ -952,6 +976,30 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   private async consumeOperation(kind: "classA" | "classB", additionalStorageBytes = 0) {
     const now = new Date();
     const monthStart = utcMonthStart(now);
+    if (kind === "classB" && additionalStorageBytes === 0) {
+      await this.prisma.mediaUsageMeter.upsert({
+        where: { monthStart },
+        create: { monthStart },
+        update: {},
+      });
+      const rows = await this.prisma.$queryRaw<Array<{ classBOperations: number }>>`
+        UPDATE "MediaUsageMeter"
+        SET "classBOperations" = "classBOperations" + 1
+        WHERE "monthStart" = ${monthStart}
+          AND "classBOperations" < ${MEDIA_LIMITS.classBOperations}
+        RETURNING "classBOperations"
+      `;
+      const row = rows[0];
+      if (!row) {
+        throw new TooManyRequestsException("The monthly media read/upload-operation safety budget is exhausted.");
+      }
+      return {
+        classAOperations: 0,
+        classBOperations: row.classBOperations,
+        warning: row.classBOperations >= MEDIA_LIMITS.classBOperations * MEDIA_LIMITS.warningRatio,
+      };
+    }
+
     return this.prisma.$transaction(async (tx) => {
       await tx.mediaUsageMeter.upsert({
         where: { monthStart },
