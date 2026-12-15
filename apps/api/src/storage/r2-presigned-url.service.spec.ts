@@ -33,7 +33,9 @@ describe("R2PresignedUrlService", () => {
     expect(url.searchParams.get("X-Amz-Date")).toBe("20261215T102030Z");
     expect(url.searchParams.get("X-Amz-Expires")).toBe("300");
     expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("content-type;host");
-    expect(url.searchParams.get("X-Amz-Signature")).toMatch(/^[a-f0-9]{64}$/);
+    expect(url.searchParams.get("X-Amz-Signature")).toBe(
+      "2ebae4c9ec18b81d114b538d58b900215ae5fbc76f50327ecd7a50aa6b4d01f1",
+    );
   });
 
   it("creates a GET URL with host-only signed headers", () => {

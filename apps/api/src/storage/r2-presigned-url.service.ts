@@ -163,7 +163,7 @@ export class R2PresignedUrlService {
       : `host:${host}\n`;
     const canonicalRequest =
       `${method}\n${uri}\n${canonicalQuery(query)}\n` +
-      `${canonicalHeaders}${signedHeaders}\n${UNSIGNED_PAYLOAD}`;
+      `${canonicalHeaders}\n${signedHeaders}\n${UNSIGNED_PAYLOAD}`;
 
     const stringToSign = [
       ALGORITHM,
