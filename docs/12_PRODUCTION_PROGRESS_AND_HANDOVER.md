@@ -134,7 +134,7 @@ Vocabulary CRUD is available through PR #56, graph/relationship UI through PR #5
 ## 8. Media System M7/M8 and M9 production rollout status — 16 December 2026
 
 - PR #113 M3–M6 is merged at `f6b61d5bc9e372c0f37e000d7695297f98ad197d`.
-- GitHub currently reports PR #114 as open and unmerged; `main` remains at the PR #113 merge commit. Its M7/M8 implementation is carried forward in PR #115, which targets `main`. Do not state that PR #114 is merged until GitHub confirms it.
+- GitHub initially reported PR #114 as open and unmerged; it was then closed as superseded by PR #115, without merging. `main` remains at the PR #113 merge commit. Its M7/M8 implementation is carried forward in PR #115, which targets `main`.
 - M7 migration `20261216010000_account_deletion_recovery` is present in the PR #115 candidate but is not confirmed applied to Neon. The two Media System metadata migrations and panel-key migration are also not confirmed applied to production.
 - M8 unit/HTTP/PostgreSQL CI passed on the PR #114 code line; this does not replace live R2 transfer/listing/CORS/permissions tests or rendered desktop/mobile USER/ADMIN QA. Both external gates remain open.
 - The owner requested J/M9 execution. PR #115 prepares a manual, main-only, protected production workflow. It requires production environment secrets and explicit M8 external QA confirmation before it can apply production migrations, trigger Render, deploy Cloudflare, and smoke-test the result.

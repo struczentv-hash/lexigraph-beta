@@ -2,9 +2,9 @@
 
 **Updated at:** 16 December 2026  
 **Vers:** 1.5.42  
-**Current phase:** PR #115 consolidates the M7/M8 implementation line with the full-main audit, code/documentation reconciliation, account-deletion lease hardening, and J/M9 production-rollout readiness. PR #113 M3–M6 is merged. GitHub currently reports PR #114 as open/unmerged and `main` still points at PR #113's merge commit; to preserve the owner's requested single-PR scope, PR #115 is based on the verified PR #114 code head and targets `main`. M8 live R2 and rendered desktop/mobile QA remain unverified. The owner has requested J/M9 execution; no production resource, credential, migration, or deployment has yet been changed. Do not enable paid upgrades or incur paid overage.
+**Current phase:** PR #115 consolidates the M7/M8 implementation line with the full-main audit, code/documentation reconciliation, account-deletion lease hardening, and J/M9 production-rollout readiness. PR #113 M3–M6 is merged. PR #114 was found open/unmerged, then closed as superseded by PR #115 without merging; its full code is carried in PR #115, which targets `main` from the PR #114 code head. M8 live R2 and rendered desktop/mobile QA remain unverified. The owner has requested J/M9 execution; no production resource, credential, migration, or deployment has yet been changed. Do not enable paid upgrades or incur paid overage.
 **Baseline:** `main` at PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d` (includes PRs #110–113).  
-**Project baseline:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. PR #111 M0/M1, PR #112 M2, and PR #113 M3–M6 are merged; PR #114 is still open/unmerged in GitHub. PR #115 carries the complete M7/M8 implementation line, reconciles current documentation, hardens account-deletion worker leases, and prepares J/M9. M8 live R2 and rendered desktop/mobile QA remain open. The owner requested J/M9, but production execution remains gated on those external QA results and protected environment configuration. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
+**Project baseline:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. PR #111 M0/M1, PR #112 M2, and PR #113 M3–M6 are merged; PR #114 was closed as superseded by PR #115 (not merged). PR #115 carries the complete M7/M8 implementation line, reconciles current documentation, hardens account-deletion worker leases, and prepares J/M9. M8 live R2 and rendered desktop/mobile QA remain open. The owner requested J/M9, but production execution remains gated on those external QA results and protected environment configuration. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
@@ -201,7 +201,7 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work. See [Development Roadmap](docs/14_DEVELOPMENT_ROADMAP.md) for engineering next steps and [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md) for the approved frontend redesign.
 
 ## 4. Next implementation order
-1. **PR #115 closeout** — finish exact-head CI, reconcile code/documentation status, and keep all M7/M8/J work in this single PR. PR #114 remains open in GitHub and is superseded by the consolidated PR #115 candidate.
+1. **PR #115 closeout** — finish exact-head CI, reconcile code/documentation status, and keep all M7/M8/J work in this single PR. PR #114 is closed as superseded by the consolidated PR #115 (not merged).
 2. **M8 external QA** — create/configure the isolated non-production R2 test bucket and credentials, run the live R2 workflow, then complete rendered desktop/mobile USER/ADMIN media and account-lifecycle QA. Record evidence against the exact tested commit.
 3. **J / M9 production rollout** — after M8 external QA passes, configure the protected `lexigraph-production` environment, review production migrations and backup readiness, then run the manual main-only workflow with exact confirmations. Do not run it from a feature branch.
 4. **UI-1.0 remaining QA** — continue responsive, accessibility, keyboard/focus, contrast/compositing, visual regression, and production evidence. Keep this distinct from media release acceptance.
@@ -477,7 +477,7 @@ Automated CI passing does not establish production migration status, rendered UI
 
 
 ## PR #115 — Main audit, M7/M8 consolidation, and M9 production rollout
-- GitHub verification on 16 December 2026 found PR #114 still `open` with `merged=false`; `main` remains at PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d`. PR #114's implementation is carried forward in PR #115, whose base is `main`; PR #114 must not be described as merged.
+- GitHub verification on 16 December 2026 found PR #114 still `open` with `merged=false`; `main` remains at PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d`. PR #114's implementation is carried forward in PR #115, whose base is `main`; PR #114 was subsequently closed as superseded, not merged.
 - Main-vs-PR114 review found stale project status in README, Development Roadmap, Media System Technical Specification, and Production Progress & Handover. PR #115 reconciles the current source-of-truth status and preserves historical entries as history rather than current deployment evidence.
 - Code audit hardened AccountDeletionJob worker claims with the existing `updatedAt` timestamp as a fencing token, matching the M3 MediaDeletionJob approach. All stale-worker cleanup, retry, and defer transitions now require the exact PROCESSING claim timestamp. No schema migration is needed.
 - J/M9 production rollout is documented and wired to a manual, main-only, protected GitHub Environment workflow. It requires exact `DEPLOY` confirmation and `PASSED` confirmation for M8 live R2 and desktop/mobile QA; it validates production configuration, applies migrations, triggers Render, deploys Cloudflare Workers, and runs post-deploy smoke checks.
@@ -490,5 +490,5 @@ Automated CI passing does not establish production migration status, rendered UI
 
 
 ### PR #114 superseded by PR #115 — 16 December 2026
-- GitHub verified PR #114 was open/unmerged while main remained at PR #113's merge commit. Its complete implementation was carried into PR #115.
+- GitHub verified PR #114 was open/unmerged while main remained at PR #113's merge commit. Its complete implementation was carried into PR #115; PR #114 was subsequently closed as superseded, not merged.
 - Added a supersession comment to PR #114 and closed it without merging, so PR #115 is the single active review target as requested. PR #114 is closed, not merged; its code remains present in PR #115.
