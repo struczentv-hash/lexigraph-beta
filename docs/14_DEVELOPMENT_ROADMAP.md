@@ -185,6 +185,14 @@ M9 production rollout remains separate and requires explicit approval. No produc
 
 ### 10.1 PR #114 implementation checkpoint — 16 December 2026
 - M7 code is implemented on the focused PR #114 branch: USER deletion request with seven-day retention, immediate session revocation and auth blocking, ADMIN recovery request listing/creation/approval/rejection, bounded recovery pause, durable retryable purge worker, and M3 media-queue coordination. USER and ADMIN UI controls are included.
-- M8 automation currently passes on code checkpoint `e7489fb0aa098e3b8f1fd79843b20d10f5470c24`: push CI `49735943068`, PR CI `49735951030`; 37 test files/252 tests, TypeScript/builds, Prisma validation/migration checks, and PostgreSQL constraint checks passed.
+- M8 automation currently passes on code checkpoint `516d6c57474d27928a44962ca4bb349104ef7f3f`: push CI `49737239180` (#1319), PR CI `49737245568` (#1320); 37 test files/253 tests, TypeScript/builds, Prisma validation/migration checks, and PostgreSQL constraint checks passed.
 - A reusable live R2 harness is available through `npm run api:verify-r2-live`. It requires explicit isolated-bucket confirmation and securely supplied test credentials; it has not been executed because this session has no Cloudflare provisioning connector or test credentials.
 - Remaining M8 gates: live R2 permissions/CORS/PUT/GET/DELETE/ListObjectsV2 pagination/expiry/replay tests and rendered desktop/mobile USER/ADMIN QA. Do not claim M7/M8 release-ready until these gates are evidenced. PR #114 is not merged; M9 production provisioning/migration/deployment remains a separate approval gate.
+
+
+### 10.2 HTTP lifecycle E2E passed — 16 December 2026
+- Exact code head: `516d6c57474d27928a44962ca4bb349104ef7f3f`; Push CI #1319 and PR CI #1320 passed (37 test files/253 tests).
+- PostgreSQL-backed HTTP E2E covers both ADMIN recovery decisions, deletion retention, immediate access/login/refresh revocation, username reservation, recovery pause, rejection/resume, approval, audit persistence, and fresh sign-in after recovery.
+- Login/deletion now serialize through the same per-user advisory lock and recheck deletion state inside the login transaction. Recovery decisions lock the USER row before deciding, preventing a race with purge start.
+- M3 cancelled media deletion jobs are reactivated when account purge removes the last references. The worker still waits for every owned asset to reach DELETED before removing metadata and the USER row.
+- M7 application/API/automated verification is complete on the branch. M8 live R2 and rendered desktop/mobile QA remain open. PR #114 is ready for review, not merged; M9 production remains a separate approval gate.
