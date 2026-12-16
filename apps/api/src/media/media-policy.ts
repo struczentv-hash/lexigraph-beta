@@ -1,4 +1,4 @@
-import { ForbiddenException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException } from "@nestjs/common";
 import type { AuthenticatedUser } from "../auth/auth.guard.js";
 
 export const MEDIA_LIMITS = {
@@ -39,17 +39,17 @@ export function isMediaCategory(value: unknown): value is MediaCategory {
 export function getBackgroundScopeKey(scope: BackgroundScope, rawKey?: string): string {
   const key = rawKey ?? "";
   if (scope === "APPLICATION") {
-    if (key !== "") throw new Error("Application background scope does not accept a scope key.");
+    if (key !== "") throw new BadRequestException("Application background scope does not accept a scope key.");
     return "";
   }
   if (scope === "WORKSPACE") {
     if (!["VOCABULARY", "GRAPH", "IMPORT"].includes(key)) {
-      throw new Error("Workspace scope key must be VOCABULARY, GRAPH, or IMPORT.");
+      throw new BadRequestException("Workspace scope key must be VOCABULARY, GRAPH, or IMPORT.");
     }
     return key;
   }
   if (!(PANEL_BACKGROUND_KEYS as readonly string[]).includes(key)) {
-    throw new Error("Panel scope key must be page-content or content-card.");
+    throw new BadRequestException("Panel scope key must be page-content or content-card.");
   }
   return key;
 }
@@ -64,30 +64,30 @@ export function parseBackgroundSettings(value: unknown): BackgroundSettings {
   };
   if (value === undefined || value === null) return fallback;
   if (typeof value !== "object" || Array.isArray(value)) {
-    throw new Error("Background settings must be an object.");
+    throw new BadRequestException("Background settings must be an object.");
   }
   const body = value as Record<string, unknown>;
   const allowed = new Set(["fit", "position", "opacity", "blur", "overlayColor"]);
   if (Object.keys(body).some((key) => !allowed.has(key))) {
-    throw new Error("Background settings contain an unsupported field.");
+    throw new BadRequestException("Background settings contain an unsupported field.");
   }
   const fit = body.fit ?? fallback.fit;
   const position = body.position ?? fallback.position;
   const opacity = body.opacity ?? fallback.opacity;
   const blur = body.blur ?? fallback.blur;
   const overlayColor = body.overlayColor ?? fallback.overlayColor;
-  if (fit !== "cover" && fit !== "contain") throw new Error("fit must be cover or contain.");
+  if (fit !== "cover" && fit !== "contain") throw new BadRequestException("fit must be cover or contain.");
   if (!["center", "top", "bottom", "left", "right"].includes(String(position))) {
-    throw new Error("position is invalid.");
+    throw new BadRequestException("position is invalid.");
   }
   if (typeof opacity !== "number" || !Number.isFinite(opacity) || opacity < 0 || opacity > 1) {
-    throw new Error("opacity must be between 0 and 1.");
+    throw new BadRequestException("opacity must be between 0 and 1.");
   }
   if (typeof blur !== "number" || !Number.isFinite(blur) || blur < 0 || blur > 20) {
-    throw new Error("blur must be between 0 and 20.");
+    throw new BadRequestException("blur must be between 0 and 20.");
   }
   if (overlayColor !== null && (typeof overlayColor !== "string" || !/^#[0-9a-fA-F]{6}$/.test(overlayColor))) {
-    throw new Error("overlayColor must be null or a six-digit HEX color.");
+    throw new BadRequestException("overlayColor must be null or a six-digit HEX color.");
   }
   return {
     fit,

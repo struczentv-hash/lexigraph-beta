@@ -113,7 +113,7 @@ describe("MediaService authorization and input guards", () => {
       scope: "PANEL",
       scopeKey: "custom-panel",
       mediaAssetId: "asset-a",
-    })).rejects.toThrow(/page-content or content-card/);
+    })).rejects.toBeInstanceOf(BadRequestException);
     expect(prisma.mediaAsset.findUnique).not.toHaveBeenCalled();
   });
 
@@ -127,5 +127,46 @@ describe("MediaService authorization and input guards", () => {
       mediaAssetId: "asset-a",
     })).rejects.toBeInstanceOf(ForbiddenException);
     expect(prisma.mediaAsset.findUnique).not.toHaveBeenCalled();
+  });
+});
+describe("MediaService upload quota guards", () => {
+  const base = { contentType: "image/png" as const, byteSize: 1024 };
+
+  it("accepts an upload that lands exactly on the 150 MiB account limit", async () => {
+    const { service } = createQuotaService({ activeBytes: MEDIA_LIMITS.accountBytes - base.byteSize });
+    await expect(service.createUploadIntent(user, { ...base, category: "AVATAR" }))
+      .resolves.toMatchObject({ method: "PUT", assetId: expect.any(String) });
+  });
+
+  it("rejects an upload that exceeds the 150 MiB account limit by one byte", async () => {
+    const { service } = createQuotaService({ activeBytes: MEDIA_LIMITS.accountBytes - base.byteSize + 1 });
+    await expect(service.createUploadIntent(user, { ...base, category: "AVATAR" }))
+      .rejects.toThrow(/150 MB media quota/);
+  });
+
+  it("allows the fifth uploaded background but rejects a sixth", async () => {
+    const fifth = createQuotaService({ activeBackgrounds: MEDIA_LIMITS.maxBackgrounds - 1 });
+    await expect(fifth.service.createUploadIntent(user, { ...base, category: "BACKGROUND" }))
+      .resolves.toMatchObject({ method: "PUT" });
+
+    const sixth = createQuotaService({ activeBackgrounds: MEDIA_LIMITS.maxBackgrounds });
+    await expect(sixth.service.createUploadIntent(user, { ...base, category: "BACKGROUND" }))
+      .rejects.toThrow(/up to five uploaded backgrounds/);
+  });
+
+  it("credits the replaced image size at quota without deleting the old asset", async () => {
+    const replacement = {
+      id: "old-background", ownerUserId: user.id, category: "BACKGROUND",
+      status: "ACTIVE", source: "USER_UPLOAD", byteSize: base.byteSize,
+    };
+    const { service, tx } = createQuotaService({
+      activeBytes: MEDIA_LIMITS.accountBytes,
+      activeBackgrounds: MEDIA_LIMITS.maxBackgrounds,
+      replacement,
+    });
+    await expect(service.createUploadIntent(user, {
+      ...base, category: "BACKGROUND", replacesAssetId: replacement.id,
+    })).resolves.toMatchObject({ method: "PUT" });
+    expect(tx.mediaAsset.create).toHaveBeenCalledOnce();
   });
 });

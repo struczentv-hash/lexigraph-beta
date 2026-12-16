@@ -1,4 +1,4 @@
-import { ForbiddenException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 import {
   assertCanManageMedia,
@@ -40,12 +40,12 @@ describe("media access and preference policy", () => {
   it("enforces background inheritance scope keys and settings bounds", () => {
     expect(getBackgroundScopeKey("APPLICATION")).toBe("");
     expect(getBackgroundScopeKey("WORKSPACE", "GRAPH")).toBe("GRAPH");
-    expect(() => getBackgroundScopeKey("WORKSPACE", "SETTINGS")).toThrow();
+    expect(() => getBackgroundScopeKey("WORKSPACE", "SETTINGS")).toThrow(BadRequestException);
     expect(getBackgroundScopeKey("PANEL", "page-content")).toBe("page-content");
     expect(getBackgroundScopeKey("PANEL", "content-card")).toBe("content-card");
-    expect(() => getBackgroundScopeKey("PANEL", "../secret")).toThrow();
-    expect(() => getBackgroundScopeKey("PANEL", "custom-panel")).toThrow();
+    expect(() => getBackgroundScopeKey("PANEL", "../secret")).toThrow(BadRequestException);
+    expect(() => getBackgroundScopeKey("PANEL", "custom-panel")).toThrow(BadRequestException);
     expect(parseBackgroundSettings({ fit: "contain", opacity: 0.5, blur: 3 }).fit).toBe("contain");
-    expect(() => parseBackgroundSettings({ blur: 99 })).toThrow(/blur/);
+    expect(() => parseBackgroundSettings({ blur: 99 })).toThrow(BadRequestException);
   });
 });

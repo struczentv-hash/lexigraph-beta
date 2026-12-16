@@ -88,6 +88,37 @@ describe("verifyImageBuffer", () => {
     expect(sanitized.toString("ascii")).toContain("IDAT");
   });
 
+  it("removes JPEG COM comment segments and keeps the image decodable", async () => {
+    const jpeg = await sharp({
+      create: { width: 8, height: 6, channels: 3, background: "#456789" },
+    }).jpeg().toBuffer();
+    const comment = Buffer.from("private-comment-metadata", "ascii");
+    const segment = Buffer.alloc(comment.length + 4);
+    segment[0] = 0xff;
+    segment[1] = 0xfe;
+    segment.writeUInt16BE(comment.length + 2, 2);
+    comment.copy(segment, 4);
+    const input = Buffer.concat([jpeg.subarray(0, 2), segment, jpeg.subarray(2)]);
+
+    const sanitized = stripImageMetadata(input, "image/jpeg");
+    expect(sanitized.toString("ascii")).not.toContain("private-comment-metadata");
+    expect((await sharp(sanitized).metadata()).format).toBe("jpeg");
+    await sharp(sanitized).stats();
+  });
+
+  it("preserves a valid WebP image through metadata sanitation", async () => {
+    const input = await sharp({
+      create: { width: 9, height: 7, channels: 4, background: "#789abc" },
+    }).webp().toBuffer();
+
+    const sanitized = stripImageMetadata(input, "image/webp");
+    const metadata = await sharp(sanitized).metadata();
+    expect(metadata.format).toBe("webp");
+    expect(metadata.width).toBe(9);
+    expect(metadata.height).toBe(7);
+    await sharp(sanitized).stats();
+  });
+
   it("rejects a declared content type that disagrees with the actual bytes", async () => {
     const input = await sharp({
       create: { width: 4, height: 4, channels: 3, background: "#123456" },

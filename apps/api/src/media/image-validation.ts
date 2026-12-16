@@ -123,7 +123,8 @@ function stripJpegMetadata(input: Buffer): Buffer {
     const keepJfif = marker === 0xe0 && payload.subarray(0, 5).toString("ascii") === "JFIF\0";
     const keepIcc = marker === 0xe2 && payload.subarray(0, 12).toString("binary") === "ICC_PROFILE\0";
     const keepAdobe = marker === 0xee && payload.subarray(0, 5).toString("ascii") === "Adobe";
-    const keep = !isApp || keepJfif || keepIcc || keepAdobe;
+    const isComment = marker === 0xfe;
+    const keep = (!isApp && !isComment) || keepJfif || keepIcc || keepAdobe;
     if (marker === 0xda) {
       writeOrientation();
       output.push(input.subarray(markerStart, segmentEnd));
