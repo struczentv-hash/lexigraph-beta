@@ -1207,7 +1207,10 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     // burn the Class A application budget once per minute.
     this.lastOrphanSweepAt = now;
     const prefixes = ["users/", "system/"] as const;
+    // DELETED rows are deliberately excluded: a still-valid staging PUT URL
+    // can recreate an object after its deletion job has completed.
     const referencedRows = await this.prisma.mediaAsset.findMany({
+      where: { status: { not: "DELETED" } },
       select: { objectKey: true },
     });
     const referencedKeys = new Set(referencedRows.map((row) => row.objectKey));

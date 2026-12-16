@@ -407,9 +407,10 @@ describe("MediaService M3 maintenance hardening", () => {
     expect(tx.mediaAsset.update).not.toHaveBeenCalled();
   });
 
-  it("deletes only old, unreferenced objects from managed R2 prefixes", async () => {
+  it("deletes old unreferenced objects, including replayed PUTs for DELETED assets", async () => {
     const referencedKey = "users/11111111-1111-4111-8111-111111111111/avatars/33333333-3333-4333-8333-333333333333";
     const orphanKey = "users/11111111-1111-4111-8111-111111111111/avatars/22222222-2222-4222-8222-222222222222";
+    const deletedAssetStagingKey = "users/11111111-1111-4111-8111-111111111111/avatars/55555555-5555-4555-8555-555555555555";
     const recentKey = "users/11111111-1111-4111-8111-111111111111/backgrounds/44444444-4444-4444-8444-444444444444";
     const oldDate = new Date(Date.now() - (MEDIA_LIMITS.stagingOrphanGraceMinutes + 1) * 60_000).toISOString();
     const recentDate = new Date(Date.now() - (MEDIA_LIMITS.stagingOrphanGraceMinutes - 1) * 60_000).toISOString();
@@ -437,6 +438,7 @@ describe("MediaService M3 maintenance hardening", () => {
       if (url.includes("prefix=users/")) {
         return new Response(listXml(
           entry(orphanKey, oldDate) +
+          entry(deletedAssetStagingKey, oldDate) +
           entry(referencedKey, oldDate) +
           entry(recentKey, recentDate),
         ), { status: 200 });
@@ -448,9 +450,16 @@ describe("MediaService M3 maintenance hardening", () => {
 
     await (service as unknown as { sweepOrphanedStagingObjects: () => Promise<void> }).sweepOrphanedStagingObjects();
 
+    expect(prisma.mediaAsset.findMany).toHaveBeenCalledWith({
+      where: { status: { not: "DELETED" } },
+      select: { objectKey: true },
+    });
     expect(storage.createListObjectsUrl).toHaveBeenCalledWith("users/", undefined, 1000, 180);
     expect(storage.createListObjectsUrl).toHaveBeenCalledWith("system/", undefined, 1000, 180);
-    expect(deletedUrls).toEqual([`https://storage.invalid/delete/${encodeURIComponent(orphanKey)}`]);
+    expect(deletedUrls).toEqual([
+      `https://storage.invalid/delete/${encodeURIComponent(orphanKey)}`,
+      `https://storage.invalid/delete/${encodeURIComponent(deletedAssetStagingKey)}`,
+    ]);
 
     // A second maintenance tick inside the interval does not issue more
     // ListObjects requests or consume additional Class A budget.
