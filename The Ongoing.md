@@ -1,20 +1,20 @@
 # The Ongoing
 
-**Updated at:** 15 December 2026  
-**Vers:** 1.5.32  
+**Updated at:** 16 December 2026  
+**Vers:** 1.5.33  
 **Documented by:** The Grand Prophet  
 **Baseline:** `main` at PR #112 merge commit `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4` (includes PRs #110–112).  
-**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up and PR #108 documentation reconciliation are merged. PR #110 Media System architecture documentation and PR #109 UI documentation reconciliation are merged. PR #111 M0/M1 Storage Foundation and PR #112 M2 Media Metadata schema are merged. PR #113 is implementing M3 upload/verification/quota, M4 Avatar, M5 Background, and M6 Admin Media Management on `feat/media-m3-m6-complete-system`; dependency lockfile synchronization, local build/test validation, and CI are still pending. No R2 bucket, production credentials, production migration, or deployment is authorized. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
+**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up and PR #108 documentation reconciliation are merged. PR #110 Media System architecture documentation and PR #109 UI documentation reconciliation are merged. PR #111 M0/M1 Storage Foundation and PR #112 M2 Media Metadata schema are merged. PR #113 implements M3 upload/verification/quota, M4 Avatar, M5 Background, and M6 Admin Media Management on `feat/media-m3-m6-complete-system`. The root lockfile is synchronized and exact-head CI passed on `f605430b5f0b197c7833bc3272bf4bfd5a5e1689` (35 test files, 235 tests; push run `49717142520`, pull_request run `49717149946`). PR #113 remains Draft and unmerged pending final review; live R2 transfer and rendered UI QA remain open. No R2 bucket, production credentials, production migration, or deployment is authorized. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
-### PR #113 — Media System M3–M6 implementation (15 December 2026)
+### PR #113 — Media System M3–M6 implementation (updated 16 December 2026)
 - Branch: `feat/media-m3-m6-complete-system`, based on `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4` (PR #112 merge).
 - Scope: M3 Upload, Verification & Quota Engine; M4 Avatar System; M5 Background System; M6 Admin Media Management.
 - Backend: authenticated upload intent/completion/cancel, private signed read URLs, content verification through Sharp, account/background reservations, monthly best-effort R2 budget meter, selected avatar/background persistence, system library publication, ADMIN media overrides, and a retryable 72-hour object-deletion queue.
 - Safety: newly uploaded bytes remain in a staging key until verification. After bounded decode and metadata sanitation, the backend writes a verified copy to a new server-generated key before setting the asset ACTIVE; the browser's still-valid PUT URL therefore cannot overwrite the ACTIVE object. Images are not resized, cropped, or recompressed.
 - Frontend: Profile & Media area with avatar initials fallback, upload preview, personal/system libraries, background scope/settings/Shuffle/reset, and ADMIN target-user controls.
-- Validation status: dependency lockfile synchronization and execution of npm build/tests/CI remain pending. The implementation must not be described as production-ready until these checks pass and live R2 integration is separately validated.
+- Validation status: root `package-lock.json` synchronization completed in commit `9125606`. Exact-head CI passed on `f605430b5f0b197c7833bc3272bf4bfd5a5e1689` (push run `49717142520`, pull_request run `49717149946`), including frontend/backend checks, 235 unit tests across 35 files, Prisma validation/migration checks, and PostgreSQL verification. This does not validate direct browser-to-R2 transfers; live R2 testing still requires a separately approved test bucket and credentials.
 - No merge, production migration, bucket creation, production credentials, or deployment is included or authorized.
 
 
@@ -29,7 +29,7 @@ This is the concise source of truth for verified project status, approved constr
 - PR #112 merged: Prisma metadata models for MediaAsset, BackgroundPreference, MediaUploadReservation, and MediaDeletionJob; User avatar reference; ownership/visibility/lifecycle enums; and PostgreSQL checks/triggers enforcing object-key namespace, asset metadata, owner scope, and selected-media integrity.
 - PR #113 implementation branch adds M3 upload-intent/reservation/completion flow, 4 MB and 150 MB limits, five-background cap, monthly best-effort R2 operation/storage guard, bounded Sharp decoding, lossless EXIF/XMP/IPTC/text metadata stripping with orientation preservation, staging-to-final object-key rotation, and 72-hour deletion queue processing.
 - PR #113 also adds M4 Avatar selection/initial fallback/profile library, M5 application/workspace/panel background preferences with inheritance/Shuffle/settings, and M6 ADMIN USER-media inspection/override and explicit system-asset promotion/publication. Frontend adds Profile & Media UI, upload preview, media settings and short-lived signed URL refresh.
-- These PR #113 changes are on the implementation branch only. The `sharp` dependency has been added to `apps/api/package.json`; `package-lock.json` still needs to be synchronized by running npm in Codespaces. No local build, unit test, live R2 transfer, or PR CI result is recorded as passed yet.
+- These PR #113 changes are on the implementation branch only. The `sharp` dependency and root lockfile are synchronized. Exact-head CI passed as recorded above; no live R2 transfer, production migration, or production deployment has been performed.
 - PR #111 added unit tests for disabled/partial configuration, key namespace validation, allowed image types, expiry, and deterministic URL signing. PR #112 relies on CI Prisma validation and migration/constraint verification.
 - No bucket, production credentials, public route, upload verification pipeline, or deployment is included. The module stays disabled until separately approved R2 credentials are supplied.
 
@@ -403,13 +403,21 @@ Automated CI passing does not establish production migration status, rendered UI
 
 ### PR #113 — signed URL cache and additional service regression coverage (16 December 2026)
 - Added an in-memory frontend read-URL cache keyed by `assetId:version`; cached URLs are reused until 30 seconds before expiry, and the cache is cleared when account identity changes.
-- Added service tests for expired upload reservation rejection/cleanup, idempotent completion of an already-active asset (including safe response-field assertions), and refusal to select an unpublished system avatar.
+- Test-coverage reconciliation on 16 December found that the earlier summary overstated the current MediaService suite: the checked-in service tests at this point cover upload input guards, cross-account completion denial, panel-key validation, and ADMIN-to-ADMIN preference restrictions. Expired-reservation cleanup, idempotent completion, and unpublished-system-asset service tests are not currently present and remain gaps.
 - Exact-head CI passed on commit `3d3307c52839dff6994c550f0ccc9b055dba6472`: push run `49676144310` and pull_request run `49676154658` both succeeded. This is the latest verified code head before this documentation update.
 - PR #113 remains Draft and unmerged. No production migration, R2 provisioning, production credentials, or deployment was performed.
 
 
 ### PR #113 — quota boundary regression coverage (16 December 2026)
-- Added upload-intent tests proving the 150 MiB account quota accepts an exact-boundary upload and rejects a request that would exceed it by one byte.
+- Added upload-intent tests proving the 150 MiB account quota accepts an exact-boundary upload and rejects a request that would exceed it by one byte. These tests use valid UUID fixtures.
 - Added background-count tests proving the fifth uploaded background is accepted and a sixth is rejected.
 - Added replacement quota-credit coverage proving the old asset's committed size is credited during replacement.
 - Exact-head CI passed on commit `009dd54298999e7fe5d66e45efc08fefad40fb17`: push run `49676774733` and pull_request run `49676782511` both succeeded. PR #113 remains Draft and unmerged; no R2 provisioning, production migration, credentials, or deployment was performed.
+
+### PR #113 — final audit checkpoint (16 December 2026)
+- Removed the remaining fixed 120-second signed-URL refresh loop in `MediaWorkspace.tsx`; read URLs are cached by asset ID and version, reused until 30 seconds before expiry, and refreshed after media changes or when the page becomes visible. The cache is cleared when account identity changes.
+- JPEG metadata sanitation now removes COM comment segments. Added real JPEG comment-removal/decoding and WebP sanitation/decoding tests. Invalid background scope keys/settings now raise HTTP 400 (`BadRequestException`) instead of surfacing as generic server errors.
+- Added quota regression tests for the exact 150 MiB boundary, one-byte-over rejection, the fifth/sixth background boundary, and replacement quota credit. The checked-in MediaService test suite still does not include expiry-cleanup or idempotent-completion tests; do not claim those are covered.
+- Exact-head CI passed on `f605430b5f0b197c7833bc3272bf4bfd5a5e1689`: push run `49717142520` and pull_request run `49717149946`; 35 test files and 235 tests passed, plus frontend/backend builds, Prisma checks, migration application, PostgreSQL verification, and API readiness checks.
+- Remaining review item: the deletion worker reclaims PROCESSING jobs after 10 minutes without a unique lease/fencing token. A worker that resumes late can race with a reclaimed worker and potentially overwrite a completed job status. A lease-token/schema change has not been approved or implemented.
+- PR #113 remains Draft and unmerged. No R2 bucket, production credentials, production migration, deployment, or paid service was provisioned.
