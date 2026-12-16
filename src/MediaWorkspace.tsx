@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
 type Role = "ADMIN" | "USER";
@@ -129,19 +129,35 @@ export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: 
     (item) => item.scope === scope && item.scopeKey === (scope === "APPLICATION" ? "" : scopeKey),
   );
 
+  const readUrlCache = useRef(new Map<string, { url: string; expiresAt: number }>());
   const loadReadUrls = useCallback(async (assets: MediaAsset[]) => {
-    const unique = [...new Map(assets.map((asset) => [asset.id, asset])).values()];
+    const unique = [...new Map(assets.map((asset) => [`${asset.id}:${asset.version}`, asset])).values()];
     const results = await Promise.all(unique.map(async (asset) => {
+      const key = `${asset.id}:${asset.version}`;
+      const now = Date.now();
+      const cached = readUrlCache.current.get(key);
+      if (cached && cached.expiresAt > now + 30_000) {
+        return [asset.id, cached.url] as const;
+      }
       try {
         const result = await apiRequest<ReadUrl>(`/media/assets/${asset.id}/read-url`);
         if (result.budgetWarning) {
           setNotice("Media activity has reached the internal 80% request-budget warning threshold. New operations will pause at the safety limit.");
         }
+        readUrlCache.current.set(key, {
+          url: result.url,
+          expiresAt: Date.now() + result.expiresInSeconds * 1000,
+        });
         return [asset.id, result.url] as const;
       } catch {
+        readUrlCache.current.delete(key);
         return [asset.id, ""] as const;
       }
     }));
+    const now = Date.now();
+    for (const [key, entry] of readUrlCache.current) {
+      if (entry.expiresAt <= now) readUrlCache.current.delete(key);
+    }
     setReadUrls((current) => {
       const next = { ...current };
       for (const [id, url] of results) {
@@ -151,6 +167,11 @@ export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: 
       return next;
     });
   }, [apiRequest]);
+
+  useEffect(() => {
+    readUrlCache.current.clear();
+    setReadUrls({});
+  }, [account.id]);
 
   const refresh = useCallback(async () => {
     setError("");
@@ -231,6 +252,7 @@ export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: 
 
   useEffect(() => {
     const refreshImages = () => {
+      if (document.visibilityState !== "visible") return;
       const assets = [
         ...(snapshot?.assets ?? []),
         ...(snapshot?.avatar ? [snapshot.avatar] : []),
@@ -241,8 +263,8 @@ export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: 
       ];
       void loadReadUrls(assets);
     };
-    const id = window.setInterval(refreshImages, 120_000);
-    return () => window.clearInterval(id);
+    document.addEventListener("visibilitychange", refreshImages);
+    return () => document.removeEventListener("visibilitychange", refreshImages);
   }, [loadReadUrls, snapshot, systemAvatars, systemBackgrounds, targetSnapshot]);
 
   useEffect(() => {
