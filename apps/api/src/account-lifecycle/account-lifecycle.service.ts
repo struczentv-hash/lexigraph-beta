@@ -52,6 +52,7 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
     if (!note || note.length > 2000) throw new ConflictException("Recovery reason must contain 1–2000 characters.");
     const now = new Date();
     return this.prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId}::uuid FOR UPDATE`;
       const user = await tx.user.findUnique({ where: { id: userId }, select: { id: true, role: true, deletionRequestedAt: true, deletionScheduledAt: true, deletionStartedAt: true } });
       if (!user || user.role !== "USER") throw new NotFoundException("USER account not found.");
       if (!user.deletionRequestedAt || !user.deletionScheduledAt || user.deletionStartedAt) throw new ConflictException("This account is not recoverable.");
@@ -118,8 +119,29 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
       const now = new Date(), dueAt = user.deletionPausedUntil && user.deletionPausedUntil > now ? user.deletionPausedUntil : user.deletionScheduledAt;
       if (dueAt > now) { await this.prisma.accountDeletionJob.update({ where: { id: job.id }, data: { status: "PENDING", availableAt: dueAt } }); return; }
       if (!user.deletionStartedAt) {
-        const started = await this.prisma.user.updateMany({ where: { id: user.id, deletionStartedAt: null, deletionRequestedAt: { not: null } }, data: { deletionStartedAt: now } });
-        if (started.count !== 1) throw new Error("Could not acquire purge start state.");
+        const started = await this.prisma.user.updateMany({
+          where: {
+            id: user.id, role: "USER", deletionStartedAt: null,
+            deletionRequestedAt: { not: null }, deletionScheduledAt: { lte: now },
+            OR: [{ deletionPausedUntil: null }, { deletionPausedUntil: { lte: now } }],
+          },
+          data: { deletionStartedAt: now },
+        });
+        if (started.count !== 1) {
+          const latest = await this.prisma.user.findUnique({
+            where: { id: user.id },
+            select: { deletionRequestedAt: true, deletionScheduledAt: true, deletionPausedUntil: true, deletionStartedAt: true },
+          });
+          if (!latest?.deletionRequestedAt || !latest.deletionScheduledAt) {
+            await this.prisma.accountDeletionJob.deleteMany({ where: { id: job.id } });
+            return;
+          }
+          if (!latest.deletionStartedAt && latest.deletionPausedUntil && latest.deletionPausedUntil > now) {
+            await this.prisma.accountDeletionJob.update({ where: { id: job.id }, data: { status: "PENDING", availableAt: latest.deletionPausedUntil } });
+            return;
+          }
+          if (!latest.deletionStartedAt) throw new Error("Could not acquire purge start state.");
+        }
       }
       await this.prisma.authSession.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: now } });
       await this.prisma.user.update({ where: { id: user.id }, data: { avatarMediaAssetId: null } });
@@ -138,9 +160,13 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
         await this.prisma.$transaction(async tx => {
           await tx.mediaUploadReservation.deleteMany({ where: { OR: [{ userId: user.id }, { assetId: { in: ids } }, { replacesAssetId: { in: ids } }] } });
           await tx.mediaAsset.deleteMany({ where: { id: { in: ids }, status: "DELETED" } });
+          await tx.accountRecoveryRequest.updateMany({ where: { userId: user.id, status: "PENDING" }, data: { status: "EXPIRED", decidedAt: now } });
           await tx.user.delete({ where: { id: user.id } });
         });
-      } else await this.prisma.user.delete({ where: { id: user.id } });
+      } else await this.prisma.$transaction(async tx => {
+        await tx.accountRecoveryRequest.updateMany({ where: { userId: user.id, status: "PENDING" }, data: { status: "EXPIRED", decidedAt: now } });
+        await tx.user.delete({ where: { id: user.id } });
+      });
     } catch (error) {
       await this.prisma.accountDeletionJob.updateMany({
         where: { id: job.id },
