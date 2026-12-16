@@ -259,7 +259,7 @@ describe("MediaService M3 maintenance hardening", () => {
 
     expect(tx.mediaDeletionJob.updateMany).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: "job-delete", status: "PROCESSING", updatedAt: leaseUpdatedAt },
-      data: { status: "COMPLETED", lastError: null },
+      data: expect.objectContaining({ status: "COMPLETED", lastError: null, updatedAt: expect.any(Date) }),
     }));
     expect(tx.mediaAsset.update).toHaveBeenCalledWith({
       where: { id: asset.id },

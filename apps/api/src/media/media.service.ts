@@ -192,6 +192,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   private maintenanceRunning = false;
   private orphanSweepPrefixIndex = 0;
   private orphanSweepContinuationToken: string | null = null;
+  private lastOrphanSweepAt = 0;
   private readonly publishedSystemUrlCache = new Map<string, { url: string; version: number; expiresAt: number; cacheControl: string }>();
 
   constructor(
@@ -1200,6 +1201,8 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async sweepOrphanedStagingObjects() {
+    const now = Date.now();
+    if (now - this.lastOrphanSweepAt < MEDIA_LIMITS.stagingOrphanSweepIntervalMinutes * 60_000) return;
     const prefixes = ["users/", "system/"] as const;
     const referencedRows = await this.prisma.mediaAsset.findMany({
       select: { objectKey: true },
@@ -1247,6 +1250,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         if (this.orphanSweepPrefixIndex === 0) break;
       }
     }
+    this.lastOrphanSweepAt = Date.now();
   }
 
   private async processDeletionQueue() {
@@ -1284,7 +1288,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         if (!asset || asset.status === "DELETED") {
           await this.prisma.mediaDeletionJob.updateMany({
             where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt },
-            data: { status: "COMPLETED", lastError: null },
+            data: { status: "COMPLETED", lastError: null, updatedAt: new Date() },
           });
           continue;
         }
@@ -1295,7 +1299,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         if (avatarReference || backgroundReference) {
           await this.prisma.mediaDeletionJob.updateMany({
             where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt },
-            data: { status: "FAILED", availableAt: addHours(new Date(), 1), lastError: "Asset is still referenced; deletion was deferred." },
+            data: { status: "FAILED", availableAt: addHours(new Date(), 1), lastError: "Asset is still referenced; deletion was deferred.", updatedAt: new Date() },
           });
           continue;
         }
@@ -1308,7 +1312,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         await this.prisma.$transaction(async (tx) => {
           const fenced = await tx.mediaDeletionJob.updateMany({
             where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt },
-            data: { status: "COMPLETED", lastError: null },
+            data: { status: "COMPLETED", lastError: null, updatedAt: new Date() },
           });
           if (fenced.count !== 1) return;
           await tx.mediaAsset.update({
@@ -1325,6 +1329,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
             status: "FAILED",
             availableAt: addHours(new Date(), backoffHours),
             lastError: "Object deletion failed; retry is scheduled.",
+            updatedAt: new Date(),
           },
         }).catch(() => undefined);
       }
