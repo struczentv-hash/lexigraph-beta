@@ -1,12 +1,20 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import VocabularyWorkspace from "./VocabularyWorkspace";
 import ImportWorkspace from "./ImportWorkspace";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Mode = "manual" | "ai";
 
-export default function AddVocabularyWorkspace({ apiRequest }: { apiRequest: ApiRequest }) {
+export default function AddVocabularyWorkspace({
+  apiRequest,
+  onModeChange,
+}: {
+  apiRequest: ApiRequest;
+  onModeChange?: (mode: Mode) => void;
+}) {
   const [mode, setMode] = useState<Mode>("manual");
+
+  useEffect(() => { onModeChange?.(mode); }, [mode, onModeChange]);
 
   return <div className="add-vocabulary-workspace">
     <div className="page-heading">

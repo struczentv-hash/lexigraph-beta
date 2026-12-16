@@ -2,11 +2,21 @@
 
 **Project:** Lexigraph  
 **Document status:** Historical implementation record  
-**Last updated:** 15 December 2026  
-**Current main baseline:** `fd7747905ae1acc4dc07c2713020c93546fa3d4b` (PR #110; Media System documentation)  
-**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #110, with the current PR #111 implementation recorded separately until merge.
+**Last updated:** 16 December 2026  
+**Current main baseline:** `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4` (PR #112; Media System metadata schema)  
+**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #112. PR #113 implementation is recorded separately as unmerged branch work.
 
 > This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
+
+### PR #113 — Media System M3–M6 (implementation branch; not yet merged)
+- Branch: `feat/media-m3-m6-complete-system`, based on the PR #112 merge commit `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4`.
+- M3: added media upload intent, short-lived staging PUT URL, reservation/quota checks (4 MiB per image, 150 MiB/account, five uploaded backgrounds), post-upload verification, lossless metadata stripping, immutable final object-key rotation, and monthly best-effort storage/operation budget guard.
+- M4: added avatar selection, username-initial fallback, authenticated-shared avatar reads, replacement behavior, and short-cache signed read URLs.
+- M5: added application/workspace/panel background preferences, validated presentation settings, inheritance/reset, Shuffle, and Profile & Media UI with previews.
+- M6: added ADMIN inspection and media override for USER accounts, plus explicit promotion of an ADMIN-owned upload to a verified system draft and separate publication action.
+- Added a retryable 72-hour media deletion queue and unit tests for permission policy, image decoding/metadata sanitation, and R2 signing behavior.
+- These changes remain unmerged on the Draft PR branch. The `sharp` dependency and root `package-lock.json` are synchronized. Code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6` (35 test files, 244 tests; push run `49721664383`, pull_request run `49721672976`). No live R2 bucket, production secrets, production migration, or deployment was created.
+
 
 ### PR #77 — Gemini model compatibility default
 - Updated the backend default model from the retired `gemini-2.5-flash-lite` identifier to `gemini-3.5-flash-lite`, the replacement identified in Google's model lifecycle documentation.
@@ -548,3 +558,40 @@ These confirmations should not be expanded into claims that all production accep
 - Added User selected-avatar reference, BackgroundPreference scope records, MediaUploadReservation with replacement target and quota credit, and MediaDeletionJob queue metadata.
 - Added PostgreSQL constraints and triggers for source/owner/key namespace consistency, public publication state, supported content types, 4 MiB metadata ceiling, verified active-asset metadata, background scope keys, selected avatar/background ownership and visibility, reservation ownership, and preventing selected media from being invalidated.
 - Added migration only; no runtime upload/read API, R2 bucket, production credentials, deployment, or paid service is introduced. D/M3 and E/M4 remain subsequent focused PRs after this schema foundation is reviewed and merged.
+
+
+## 22. PR #113 follow-up audit — 16 December 2026
+- Restricted PANEL background preferences to the registered keys `page-content` and `content-card` in the shared policy validator; added regression coverage for both accepted keys and arbitrary-key rejection.
+- Added a follow-up PostgreSQL migration that deletes unsupported legacy PANEL preferences before replacing the broad length-only CHECK constraint with the same two-key allowlist.
+- Hardened public MediaAsset serialization to return an explicit safe-field allowlist, preventing internal SHA-256 values, object keys, upload reservation relations, or future internal columns from leaking through broad Prisma objects.
+- Updated the Media System specification to record the strict panel-key invariant and corrected stale lockfile/CI and frontend refresh statements. No production migration, R2 bucket, credential, or deployment was run.
+- Exact-head CI must be checked after this commit; R2 direct-transfer and live production behavior remain unverified.
+
+
+## 25. PR #113 signed URL cache and expanded service regression tests — 16 December 2026
+- Added a frontend in-memory signed read-URL cache keyed by asset ID and version. A cached URL is reused until 30 seconds before expiry; the cache is cleared when the signed-in account changes. This reduces duplicate read-url requests across page switches and visibility refreshes without extending URL expiry.
+- Coverage correction on 16 December: the checked-in MediaService suite now covers upload input guards, cross-account completion denial, panel-key validation, ADMIN-to-ADMIN restrictions, expired-reservation cleanup queueing, idempotent completion with safe-field assertions, unpublished system-avatar rejection, and quota boundaries.
+- Exact-head CI passed on commit `3d3307c52839dff6994c550f0ccc9b055dba6472` (push run `49676144310`, pull_request run `49676154658`). This is a historical checkpoint only; later code changes are validated separately.
+- No R2 bucket, production credentials, production migration, deployment, or merge was performed.
+
+
+## 26. PR #113 quota boundary regression tests — 16 December 2026
+- Added MediaService upload-intent tests for the exact 150 MiB account quota boundary and one-byte-over rejection.
+- Added tests for the five-background maximum (fifth accepted, sixth rejected) and replacement quota credit against the replaced asset's committed size.
+- Exact-head push and pull_request CI passed on commit `009dd54298999e7fe5d66e45efc08fefad40fb17` (run IDs `49676774733` and `49676782511`). This checkpoint preceded the later audit fixes.
+- No production migration, R2 bucket provisioning, production credentials, deployment, or merge was performed.
+
+## 27. PR #113 final audit checkpoint — 16 December 2026
+- Removed the remaining 120-second signed-URL polling loop from `MediaWorkspace.tsx`; added an in-memory cache keyed by asset ID/version with a 30-second expiry margin, account-change invalidation, and visibility-based refresh.
+- JPEG sanitation now removes COM comment segments. Added real JPEG comment-removal/decoding and WebP sanitation/decoding tests. Invalid background scope keys/settings now map to HTTP 400.
+- Added quota tests for the exact 150 MiB boundary, one-byte-over rejection, fifth/sixth background limits, and replacement credit. The earlier documentation overstated MediaService coverage; expired-reservation cleanup, idempotent completion, and unpublished-system-asset service tests remain absent.
+- Exact-head CI passed on `f066bb33c6ef332c9b5aa9c917cd9fcf51c1cec8` (push run `49717698331`, pull_request run `49717706575`): 35 test files and 238 tests passed, along with frontend/backend builds, Prisma validation/migration checks, PostgreSQL verification, and API readiness checks.
+- Remaining risks: no live R2 browser transfer test; the deletion worker's 10-minute stale-job reclaim has no lease/fencing token and can permit a late worker to overwrite a completed job status; best-effort staging cleanup can leave untracked objects if a still-valid PUT URL is replayed, and no orphan sweeper is implemented. Schema-level lease and staging-key tracking changes remain unapproved.
+- PR #113 remains Draft and unmerged. No R2 provisioning, production credentials, production migration, deployment, or paid service was performed.
+
+## 28. PR #113 D/M3 completion hardening — 16 December 2026
+- Deletion worker claims use the `updatedAt` timestamp returned by the PROCESSING claim as a fencing token. Every later completion, defer, or failure update uses compare-and-set on `(job id, PROCESSING, updatedAt)` and advances `updatedAt`; a reclaimed worker invalidates the old token. No schema migration was needed.
+- Added a restricted SigV4 ListObjectsV2 presigner for only `users/` and `system/` bucket prefixes. The scheduled orphan sweep compares listed keys with MediaAsset.objectKey references from non-DELETED rows and deletes only managed unreferenced objects older than 20 minutes, beyond the maximum 15-minute presigned PUT lifetime. It processes up to five 1,000-object pages per run, retains pagination in memory, runs no more than every 15 minutes, and charges each list page to the Class A meter. Failed sweep attempts are throttled too, preventing repeated Class A consumption if ListBucket permission is missing.
+- Added regression tests for ListObjectsV2 signing restrictions, orphan selection and age/reference protection, sweep throttling, deletion lease fencing/stale-worker rejection, successful verified upload finalization, and reserved-size mismatch cleanup.
+- Exact code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6` (push run `49721664383`, pull_request run `49721672976`): 35 test files and 244 tests passed, plus frontend/backend builds, Prisma checks, migration application, PostgreSQL verification, and API readiness checks.
+- Live R2 ListBucket permissions, ListObjectsV2 signature behavior, browser PUT/GET/DELETE, and desktop/mobile UI QA remain unverified and require a separately approved test bucket/credentials. The deployed R2 API token must include bucket-list permission. No R2 bucket, credentials, production migration, deployment, or paid service was provisioned.

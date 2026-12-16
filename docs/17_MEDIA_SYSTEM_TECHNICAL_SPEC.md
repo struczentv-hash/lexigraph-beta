@@ -2,7 +2,7 @@
 
 **Status:** Product decisions RECORDED; M0 technical gates RESOLVED; M1 Storage Foundation MERGED; M2 metadata schema implemented in PR #112  
 **Date:** 15 December 2026  
-**Scope:** System default avatar/background library, user-uploaded avatars, and user-uploaded backgrounds. PR #111 implements only the M0 decisions and M1 Storage Foundation primitives described here. It does not create media database models, migrations, buckets, or production resources.
+**Scope:** System default avatar/background library, user-uploaded avatars, and user-uploaded backgrounds. PR #111 delivered M0/M1, PR #112 delivered M2 metadata models/migration, and PR #113 implements M3–M6 on an isolated Draft branch. Code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6` (35 test files, 244 tests); the PR remains unmerged. No R2 bucket, production credentials, production migration, or deployment is authorized.
 
 ## 1. Goals
 
@@ -102,7 +102,7 @@ All ADMIN overrides must be implemented and tested in NestJS authorization logic
 
 ## 5. Application data model — conceptual only
 
-The following metadata model is implemented in PR #112; upload and deletion workflows are introduced in the following phases:
+The following metadata model was implemented in PR #112; PR #113 adds the initial upload, avatar, background, and media-administration workflows:
 - **MediaAsset:** stable ID, opaque object key, media category, owner/account association where applicable, visibility class, verified content type, byte size, dimensions, lifecycle status, timestamps, and optional publication metadata.
 - **Avatar reference:** account-to-selected-avatar reference or system-avatar ID. The first-letter fallback requires no stored image.
 - **BackgroundPreference:** account, scope (application/workspace/panel), optional scope identifier, selected system/user asset ID, and presentation settings. Enforce the approved inheritance order.
@@ -198,11 +198,17 @@ Before release, verify:
 - Strip EXIF and nonessential embedded metadata before approval. Do not automatically resize or recompress in the initial release; enforce bounded dimensions/pixel count. Crop is optional.
 - R2 presigned URL expiry defaults to five minutes and is capped at 15 minutes. PUT signatures bind the exact allowlisted Content-Type; GET signatures bind the method and managed object key.
 
-### REMAINING GATES (not M0 blockers for the Storage Foundation)
-- Inspect the existing Prisma schema before designing final MediaAsset and BackgroundPreference relations/migrations. No schema or migration is included in the Storage Foundation.
-- Finalize upload intent/completion/read API DTOs and backend content verification in later phases.
-- Confirm Cloudflare account-level usage, decide whether the best-effort cost guard is acceptable or a metered gateway is required, and obtain separate provisioning approval before creating a bucket or adding production credentials.
-- No bucket, production secret, production service, or deployment is authorized by this specification.
+### REMAINING GATES
+- PR #113 M3–M6 remains unmerged and Draft. The root lockfile is synchronized and code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6` (35 test files, 244 tests; push run `49721664383`, pull_request run `49721672976`). Merge still requires final review; real R2 ListBucket/signature/transfer testing and rendered desktop/mobile UI QA remain open.
+- Run the Prisma migration and constraint checks only in a disposable/local test database before considering production. Do not run production migration as part of this PR.
+- Validate the signed Content-Length and response-cache-control behavior with an approved test R2 bucket before relying on live browser transfers.
+- Review the media UI and ADMIN/USER permission matrix on desktop and mobile, including cross-account denial, quota replacement, and error/retry paths.
+- M7 account-deletion retention/recovery workflow remains a later phase.
+- Confirm Cloudflare account-level usage and accept the documented residual cost risk; separate approval is required before creating a bucket or adding production credentials.
+- Deletion queue concurrency is now fenced without a schema change: the `updatedAt` timestamp returned by the PROCESSING claim is used as a compare-and-set token for every later state update. Reclaiming a stale job changes `updatedAt`; stale workers cannot overwrite the reclaimed worker's database state.
+- Staging-object cleanup remains best-effort at upload completion, with a scheduled fallback sweep. Signed ListObjectsV2 requests are restricted to `users/` and `system/`; the sweep compares listed keys against MediaAsset keys from non-DELETED rows and deletes only managed, unreferenced objects older than 20 minutes. DELETED asset rows are excluded from the reference set so a still-valid staging PUT URL cannot leave a replayed object permanently protected. This exceeds the 15-minute maximum PUT URL lifetime by five minutes. The sweep scans up to five 1,000-object pages per run, retains pagination in process memory, runs at most every 15 minutes, and meters each list request as Class A. The deployed R2 token must include bucket-list permission.
+- No media-specific end-to-end test currently validates a real browser PUT/GET against R2. Direct-transfer behavior, including signed Content-Length and response Cache-Control, remains gated on a separately approved test bucket and credentials.
+- No bucket, production secret, production service, production migration, or deployment is authorized by this specification.
 
 
 ## 11. Official provider references reviewed — 15 December 2026
@@ -213,3 +219,50 @@ Before release, verify:
 
 - [Cloudflare budget alerts](https://developers.cloudflare.com/billing/manage/budget-alerts/) — informational email alerts only; they do not pause product usage.
 - [Cloudflare spending limits and alerts](https://developers.cloudflare.com/billing/manage/spend-management/) — product coverage and the limitation that Workers/Durable Objects limits do not cover R2.
+
+
+## 12. PR #113 implementation notes — M3–M6
+
+The current implementation branch introduces the following API surface. All authenticated routes require an active bearer-token session; routes marked ADMIN additionally enforce `RolesGuard` on the server.
+
+| Capability | API route |
+|---|---|
+| Read own library/quota/preferences | `GET /api/media/me` |
+| Create upload reservation and signed PUT | `POST /api/media/uploads` |
+| Verify and activate upload | `POST /api/media/uploads/:assetId/complete` |
+| Cancel pending upload | `POST /api/media/uploads/:assetId/cancel` |
+| Obtain authorized asset read URL | `GET /api/media/assets/:assetId/read-url` |
+| Queue own or ADMIN-authorized USER asset deletion | `DELETE /api/media/assets/:assetId` |
+| Select/remove own avatar | `PATCH /api/media/me/avatar` |
+| Set/reset/shuffle own background preference | `PUT/DELETE/POST /api/media/me/background-preferences` |
+| ADMIN inspect USER media | `GET /api/media/admin/users/:userId` |
+| ADMIN select USER avatar/background | `PATCH/PUT/DELETE/POST /api/media/admin/users/:userId/...` |
+| List published system defaults | `GET /api/media/system` |
+| Read published system asset | `GET /api/media/system/:assetId/read-url` |
+| Promote ADMIN-owned upload to system draft | `POST /api/media/assets/:assetId/promote-to-system` (ADMIN) |
+| Publish verified system draft | `POST /api/media/system/:assetId/publish` (ADMIN) |
+
+### 12.1 Upload integrity and image processing
+- The browser receives a short-lived PUT URL for a server-generated staging key. The signed request binds the allowed content type and expected content length; the browser never receives R2 account credentials.
+- Completion downloads the staging object through a short-lived GET URL, verifies byte length, and uses Sharp to decode the actual JPEG/PNG/WebP payload with a 25-million-pixel ceiling and 12,000-pixel dimension ceiling.
+- Animated/multi-page images are rejected. The compressed image stream is not resized, cropped, recompressed, or re-encoded. EXIF/GPS/device, XMP, IPTC, comments, and common textual metadata are stripped losslessly; a minimal EXIF orientation value is retained so phone images display in the correct direction.
+- Verified bytes are uploaded to a second fresh server-generated object key. The MediaAsset becomes ACTIVE only after finalization succeeds and the database transaction switches the selected reference. This prevents a browser's still-valid/replayable staging PUT URL from mutating an ACTIVE object.
+- A failed completion leaves the previously selected avatar/background unchanged. Staging cleanup is best-effort; the scheduled orphan sweep is the fallback for replayed PUT URLs and failed staging deletes.
+
+### 12.2 Quota and operation budget
+- Per-image maximum is 4 MiB; personal active-media quota is 150 MiB; each account has at most five active uploaded backgrounds.
+- Upload reservations and database row locks serialize account quota decisions. Replacement capacity is credited only against the same account's active replacement target; the old asset remains selected until the new image is verified.
+- The application-side monthly MediaUsageMeter allows up to 500,000 Class A and 5,000,000 Class B operations (50% of the recorded R2 free-tier allowances), warns at 80%, and fails closed for new signed operations at 100%. Upload intent/finalization and ListObjectsV2 sweep requests are counted as Class A; authorized read URL issuance and verification reads are counted as Class B. The aggregate active/pending object metadata is checked against the 5 GiB internal storage allocation.
+- This is explicitly best-effort accounting. Direct browser transfers, replayed URLs, and activity outside this application are not fully observable; it is not a hard invoice cap and does not guarantee a zero-dollar bill.
+
+### 12.3 Avatar, background, and ADMIN behavior
+- Avatar read fallback is the first username character. User avatars are readable only to authenticated accounts; background assets remain owner/ADMIN-only. Admin permission is checked in backend services, not by UI visibility.
+- Background preference scope keys are constrained to APPLICATION, VOCABULARY/GRAPH/IMPORT, and the strict panel allowlist (`page-content`, `content-card`). Arbitrary/custom panel keys are rejected by the API and PostgreSQL CHECK constraint; the follow-up migration removes any legacy custom panel rows before tightening the constraint. Presentation settings are range-validated and inheritance follows panel/card → workspace → application → default theme.
+- ADMIN can inspect, replace, and delete USER assets, and can set USER avatar/background selections. A USER cannot manage another account's media. ADMIN can create a verified copy of an ADMIN-owned upload as a system draft; public use requires a separate explicit publish action.
+- Signed GET URLs apply category-specific Cache-Control: avatar private/short-lived, user backgrounds private/no-store, and published system assets public with bounded caching. The frontend refreshes short-lived avatar/background URLs when media changes or when the page becomes visible again; it does not poll continuously. Read URLs are cached in memory by asset ID and version and reused until 30 seconds before expiry; the cache is cleared when account identity changes.
+
+### 12.4 Validation and release gates
+- Unit tests cover media policy/access matrix, metadata stripping/image decoding, R2 signing including signed content length/cache policy/DELETE/ListObjectsV2, successful upload verification/finalization, reserved-size mismatch, expired reservations, idempotent completion, quota boundaries, deletion lease fencing, stale-worker rejection, orphan filtering, and sweep throttling.
+- The `sharp` dependency is listed in `apps/api/package.json`, and the root `package-lock.json` is synchronized in commit `9125606`. API/frontend builds, Prisma validation, unit tests, and PostgreSQL CI checks passed on exact code head `c486b21c9596c9c9d8c63226829507eb13b86bc6` (35 test files, 244 tests). CI does not substitute for live R2 listing/transfer testing or UI QA. MediaService tests include the verified upload path, size-mismatch cleanup, quota boundaries, reservation expiry, idempotent completion/safe response fields, unpublished system-avatar rejection, lease fencing, and orphan filtering.
+- R2 signing, ListObjectsV2 permission, and direct browser transfer still require live validation with an approved test bucket and credentials. This is not part of this PR's production deployment and no Cloudflare/Render resource is provisioned by these code changes.
+- The deletion worker currently covers expired upload reservations and the 72-hour media deletion queue. Deleted-account retention and Admin-approved account recovery remain in the later M7 phase.

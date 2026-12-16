@@ -1,22 +1,35 @@
 # The Ongoing
 
-**Updated at:** 15 December 2026  
-**Vers:** 1.5.31  
+**Updated at:** 16 December 2026  
+**Vers:** 1.5.36  
 **Documented by:** The Grand Prophet  
-**Baseline:** `main` at PR #109 merge commit `a154d5edb2a3028991fef4c124534a3bdad88c3a` (includes PR #110).  
-**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up and PR #108 documentation reconciliation are merged. PR #110 Media System architecture documentation and PR #109 UI documentation reconciliation are merged. PR #111 M0/M1 Storage Foundation is merged; PR #112 implements M2 Media Metadata schema and migration. The next Media System PR completes M0 decisions and introduces the M1 Storage Foundation; it does not provision R2 or deploy production. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
+**Baseline:** `main` at PR #112 merge commit `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4` (includes PRs #110–112).  
+**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up and PR #108 documentation reconciliation are merged. PR #110 Media System architecture documentation and PR #109 UI documentation reconciliation are merged. PR #111 M0/M1 Storage Foundation and PR #112 M2 Media Metadata schema are merged. PR #113 implements M3 upload/verification/quota, M4 Avatar, M5 Background, and M6 Admin Media Management on `feat/media-m3-m6-complete-system`. M3 now includes fenced deletion-job completion using the existing `updatedAt` lease token and a metered R2 ListObjectsV2 orphan sweep. Exact code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6` (35 test files, 244 tests; push run `49721664383`, pull_request run `49721672976`). PR #113 remains Draft and unmerged pending final review; live R2 listing/transfers and rendered UI QA remain open. No R2 bucket, production credentials, production migration, or deployment is authorized. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
+
+### PR #113 — Media System M3–M6 implementation (updated 16 December 2026)
+- Branch: `feat/media-m3-m6-complete-system`, based on `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4` (PR #112 merge).
+- Scope: M3 Upload, Verification & Quota Engine; M4 Avatar System; M5 Background System; M6 Admin Media Management.
+- Backend: authenticated upload intent/completion/cancel, private signed read URLs, content verification through Sharp, account/background reservations, monthly best-effort R2 budget meter, selected avatar/background persistence, system library publication, ADMIN media overrides, and a retryable 72-hour object-deletion queue. M3 deletion jobs use the claimed `updatedAt` as a fencing token, preventing stale workers from overwriting reclaimed jobs. A scheduled ListObjectsV2 sweep removes old unreferenced managed objects under `users/` and `system/`, after a 20-minute age guard; each list request is charged to the Class A meter.
+- Safety: newly uploaded bytes remain in a staging key until verification. After bounded decode and metadata sanitation, the backend writes a verified copy to a new server-generated key before setting the asset ACTIVE; the browser's still-valid PUT URL therefore cannot overwrite the ACTIVE object. Images are not resized, cropped, or recompressed.
+- Frontend: Profile & Media area with avatar initials fallback, upload preview, personal/system libraries, background scope/settings/Shuffle/reset, and ADMIN target-user controls.
+- Validation status: root `package-lock.json` synchronization completed in commit `9125606`. Code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6` (push run `49721664383`, pull_request run `49721672976`), including frontend/backend checks, 244 unit tests across 35 files, Prisma validation/migration checks, and PostgreSQL verification. This does not validate real R2 ListBucket permissions, direct browser-to-R2 transfers, or live UI behavior; live R2 testing still requires a separately approved test bucket and credentials.
+- No merge, production migration, bucket creation, production credentials, or deployment is included or authorized.
+
 
 ### UI-1.7 production smoke check — owner-reported (13 December 2026)
 - Owner checked the production UI and reported no visible errors.
 - Record this as a successful general visual smoke check only. No viewport matrix, browser/device details, screenshots, screen-reader run, contrast measurements, USER/ADMIN scenario matrix, or deployment commit identifier were supplied; those specific QA gates remain open and are not inferred as passed.
 - PR #108 documentation reconciliation merged at `6142db3e998a5e4c15cf4fab328475df4a4c9270`; merge-commit CI run #49086591835 completed successfully.
 
-### Media System — M0/M1 complete; M2 metadata schema (PR #112 in progress)
+### Media System — M0/M1/M2 merged; PR #113 M3–M6 implementation in progress
 - Resolved the remaining M0 gates: R2 Standard-only with 50% internal allocations of free-tier allowances; 80% warning / stop new URL issuance at 100%; documented best-effort limitation because R2 has no hard spending cap and presigned URLs can be replayed; explicit account-level usage reconciliation and residual-risk approval before provisioning; selective System Media delivery via published-record-only presigned GET; seven-day restore-request deadline; atomic per-slot replacement reservation; EXIF stripping; no automatic resize/recompression in the initial release.
 - PR #111 merged: optional NestJS R2 Storage module, validated environment configuration, UUID-based managed object keys, and native Node.js AWS SigV4 presigned PUT/GET generation. Default URL lifetime is five minutes, maximum 15 minutes; PUT binds the allowed image Content-Type.
-- PR #112 adds Prisma metadata models for MediaAsset, BackgroundPreference, MediaUploadReservation, and MediaDeletionJob; User avatar reference; ownership/visibility/lifecycle enums; and PostgreSQL checks/triggers enforcing object-key namespace, asset metadata, owner scope, and selected-media integrity.
+- PR #112 merged: Prisma metadata models for MediaAsset, BackgroundPreference, MediaUploadReservation, and MediaDeletionJob; User avatar reference; ownership/visibility/lifecycle enums; and PostgreSQL checks/triggers enforcing object-key namespace, asset metadata, owner scope, and selected-media integrity.
+- PR #113 implementation branch adds M3 upload-intent/reservation/completion flow, 4 MB and 150 MB limits, five-background cap, monthly best-effort R2 operation/storage guard, bounded Sharp decoding, lossless EXIF/XMP/IPTC/text metadata stripping with orientation preservation, staging-to-final object-key rotation, and 72-hour deletion queue processing.
+- PR #113 also adds M4 Avatar selection/initial fallback/profile library, M5 application/workspace/panel background preferences with inheritance/Shuffle/settings, and M6 ADMIN USER-media inspection/override and explicit system-asset promotion/publication. Frontend adds Profile & Media UI, upload preview, media settings and short-lived signed URL refresh.
+- These PR #113 changes are on the implementation branch only. The `sharp` dependency and root lockfile are synchronized. Exact-head CI passed as recorded above; no live R2 transfer, production migration, or production deployment has been performed.
 - PR #111 added unit tests for disabled/partial configuration, key namespace validation, allowed image types, expiry, and deterministic URL signing. PR #112 relies on CI Prisma validation and migration/constraint verification.
 - No bucket, production credentials, public route, upload verification pipeline, or deployment is included. The module stays disabled until separately approved R2 credentials are supplied.
 
@@ -24,8 +37,11 @@ This is the concise source of truth for verified project status, approved constr
 - Updated PR #110's documentation to reflect the latest approved decisions: one private R2 bucket with logical System/User Media separation; presigned URL transfer; ADMIN full control over USER avatars/backgrounds; ADMIN may explicitly promote their uploaded asset as a system default.
 - Recorded limits of 4 MB/image, 150 MB/account, and up to five uploaded backgrounds per USER; JPEG/PNG/WebP; preview before upload; no duplicate detection.
 - Recorded versioned short-cache avatar URLs, short-lived private background URLs, 72-hour old-object deletion grace period, seven-day account-deletion media retention, and pending restore-request pause pending ADMIN approval.
-- Recorded free-tier upload/storage lock, the need for a separate read/request/egress budget guard, concurrency-safe replacement quota reservation, and open restore-request SLA / EXIF / compression decisions.
-- Documentation only. No application code, Prisma schema, migration, R2 bucket, production resource, or deployment changed.
+- Recorded a best-effort read/operation budget guard alongside storage/upload limits; it cannot guarantee a zero-dollar invoice because direct presigned URLs are replayable and R2 has no hard spending cap.
+- Resolved the restore-request pause to a maximum of seven days; after approval, rejection, or expiry, the deletion flow proceeds according to the documented recovery decision.
+- Resolved image processing to losslessly strip EXIF and nonessential metadata while preserving orientation only; no automatic resize, crop, or recompression in the initial release.
+- PR #110 itself was documentation-only. The later PR #111/#112 foundations and PR #113 implementation branch are recorded separately below.
+
 - PR #110 merged to `main` at `fd7747905ae1acc4dc07c2713020c93546fa3d4b`. Main-push CI run #49440547216 was still in progress at the time of this update; do not record it as passed until it completes. R2 pricing/billing verification and explicit provisioning approval remain required.
 
 ### Phase 2.6.7 + 2.6.8 — PR #99 merged (13 December 2026)
@@ -376,3 +392,47 @@ Automated CI passing does not establish production migration status, rendered UI
 - PR #110 merged to `main` at `fd7747905ae1acc4dc07c2713020c93546fa3d4b`. See `docs/17_MEDIA_SYSTEM_TECHNICAL_SPEC.md` for the full source of truth.
 - Open gates before implementation: verify R2 free-tier and billing controls; define read/request/egress budget protection; define the maximum pending restore-request duration; design safe concurrent replacement quota reservations; decide EXIF metadata handling and compression/resizing.
 - No code, schema, migration, bucket, paid resource, or deployment was created by this documentation update.
+
+
+### PR #113 — follow-up audit update (16 December 2026)
+- Approved panel-key policy A implemented: only `page-content` and `content-card` are accepted. API validation and PostgreSQL CHECK constraint now enforce the same allowlist; migration removes unsupported legacy panel rows before tightening the constraint.
+- Public MediaAsset responses now use an explicit safe-field serializer rather than removing only the object key, preventing internal hashes and relation data from escaping.
+- Corrected Media System specification statements: root lockfile synchronization was completed in commit `9125606`; CI status must be reported against the exact latest PR head; frontend refresh behavior is event-driven rather than periodic.
+- No production migration, R2 bucket provisioning, production credentials, or deployment was performed. CI for the new commit is pending.
+
+
+### PR #113 — signed URL cache and additional service regression coverage (16 December 2026)
+- Added an in-memory frontend read-URL cache keyed by `assetId:version`; cached URLs are reused until 30 seconds before expiry, and the cache is cleared when account identity changes.
+- Test-coverage reconciliation on 16 December found that an earlier summary overstated service coverage. The suite now explicitly tests upload input guards, cross-account completion denial, panel-key validation, ADMIN-to-ADMIN preference restrictions, expired-reservation rejection/cleanup queueing, idempotent completion with safe-field serialization, unpublished system-avatar rejection, quota boundaries, background count, and replacement credit.
+- Exact-head CI passed on commit `3d3307c52839dff6994c550f0ccc9b055dba6472`: push run `49676144310` and pull_request run `49676154658` both succeeded. This is the latest verified code head before this documentation update.
+- PR #113 remains Draft and unmerged. No production migration, R2 provisioning, production credentials, or deployment was performed.
+
+
+### PR #113 — quota boundary regression coverage (16 December 2026)
+- Added upload-intent tests proving the 150 MiB account quota accepts an exact-boundary upload and rejects a request that would exceed it by one byte. These tests use valid UUID fixtures.
+- Added background-count tests proving the fifth uploaded background is accepted and a sixth is rejected.
+- Added replacement quota-credit coverage proving the old asset's committed size is credited during replacement.
+- Exact-head CI passed on commit `009dd54298999e7fe5d66e45efc08fefad40fb17`: push run `49676774733` and pull_request run `49676782511` both succeeded. PR #113 remains Draft and unmerged; no R2 provisioning, production migration, credentials, or deployment was performed.
+
+### PR #113 — final audit checkpoint (16 December 2026)
+- Removed the remaining fixed 120-second signed-URL refresh loop in `MediaWorkspace.tsx`; read URLs are cached by asset ID and version, reused until 30 seconds before expiry, and refreshed after media changes or when the page becomes visible. The cache is cleared when account identity changes.
+- JPEG metadata sanitation now removes COM comment segments. Added real JPEG comment-removal/decoding and WebP sanitation/decoding tests. Invalid background scope keys/settings now raise HTTP 400 (`BadRequestException`) instead of surfacing as generic server errors.
+- Added quota regression tests for the exact 150 MiB boundary, one-byte-over rejection, the fifth/sixth background boundary, and replacement quota credit. The checked-in MediaService test suite still does not include expiry-cleanup or idempotent-completion tests; do not claim those are covered.
+- Exact-head CI passed on `f066bb33c6ef332c9b5aa9c917cd9fcf51c1cec8`: push run `49717698331` and pull_request run `49717706575`; 35 test files and 238 tests passed, plus frontend/backend builds, Prisma checks, migration application, PostgreSQL verification, and API readiness checks.
+- Remaining review items: (1) the deletion worker reclaims PROCESSING jobs after 10 minutes without a unique lease/fencing token; a late worker can race with a reclaimed worker and overwrite a completed job status; (2) if best-effort staging-object deletion fails, a still-valid/replayed PUT URL can recreate an untracked staging object, and no orphan sweeper currently reconciles it. Lease/schema or orphan-tracking changes need review before relying on R2 cost controls.
+- PR #113 remains Draft and unmerged. No R2 bucket, production credentials, production migration, deployment, or paid service was provisioned.
+
+### PR #113 — MediaService lifecycle test completion and remaining storage risks (16 December 2026)
+- Added MediaService regression tests for expired upload reservation rejection and deletion-job queueing, idempotent completion of an already-active asset with safe response-field checks, and rejection of unpublished system avatars.
+- Exact-head CI passed on `f066bb33c6ef332c9b5aa9c917cd9fcf51c1cec8`: push run `49717698331`, pull_request run `49717706575`; 35 test files and 238 tests passed.
+- Remaining storage risks are explicitly recorded: the 10-minute PROCESSING-job reclaim is not lease-fenced; best-effort staging cleanup can leave an untracked object if the still-valid PUT URL is replayed, and an orphan sweeper is not implemented.
+- PR #113 remains Draft and unmerged. No R2 bucket, production credentials, production migration, deployment, or paid service was provisioned.
+
+### PR #113 — D/M3 lifecycle and storage hardening (16 December 2026)
+- Deletion worker uses the `updatedAt` timestamp returned by its PROCESSING claim as a fencing token. Every completion, defer, and failure update compares `(job id, PROCESSING, updatedAt)` and advances `updatedAt`; a reclaimed job invalidates the old worker's token. No schema migration was needed.
+- Added signed ListObjectsV2 URLs restricted to the `users/` and `system/` prefixes. The maintenance sweep compares listed keys with current MediaAsset object keys from non-DELETED rows and deletes only unreferenced managed objects older than 20 minutes. This exceeds the 15-minute maximum presigned PUT lifetime by a five-minute safety margin. It scans up to five 1,000-key pages per run, resumes pagination in process memory, runs at most every 15 minutes, and meters each list request as Class A. Failed sweep attempts are throttled too, preventing repeated Class A consumption if bucket-list permission is missing.
+- Added tests for deletion lease fencing/stale-worker rejection, orphan selection and age/reference protection, ListObjectsV2 signing restrictions, sweep throttling, successful verified upload finalization, and reserved-size mismatch rejection/cleanup.
+- Important replay edge case: the sweep deliberately excludes MediaAsset rows already marked DELETED from its reference set. A still-valid staging PUT URL can recreate an object after the deletion job finishes; excluding DELETED rows lets the age-guarded sweep remove that replayed object rather than protecting it forever.
+- Exact code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6`: push run `49721664383`, pull_request run `49721672976`; 35 test files and 244 tests passed, plus frontend/backend builds, Prisma validation/migration checks, PostgreSQL verification, and API readiness checks.
+- Remaining M3 release gate: real R2 ListBucket permission/signature behavior and real browser PUT/GET/DELETE must be validated against a separately approved test bucket. The deployment R2 API token must permit bucket listing as well as managed-object read/write/delete. No bucket or credentials have been provisioned.
+- PR #113 remains Draft and unmerged. No production migration, production credentials, bucket provisioning, deployment, or paid service was performed.

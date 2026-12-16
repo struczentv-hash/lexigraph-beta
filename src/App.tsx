@@ -4,12 +4,13 @@ import HistoryWorkspace from "./HistoryWorkspace";
 import AddVocabularyWorkspace from "./AddVocabularyWorkspace";
 import { getApiErrorMessage } from "./api-errors";
 import AppearanceSettings from "./AppearanceSettings";
+import MediaWorkspace from "./MediaWorkspace";
 import { contrastingTextColor, DEFAULT_APPEARANCE, type AppearancePreferences } from "./appearance";
 
 type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string };
 type Tokens = { accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number };
-type Page = "overview" | "users" | "account" | "appearance" | "add" | "graph" | "history";
+type Page = "overview" | "users" | "account" | "appearance" | "media" | "add" | "graph" | "history";
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
 // Relative /api requests are used only in Vite development, where vite.config.ts
 // proxies them to the local NestJS server. Production defaults to the Render API,
@@ -26,6 +27,7 @@ function apiUrl(path: string): string {
 }
 
 let refreshInFlight: Promise<Tokens> | null = null;
+const mediaReadUrlCache = new Map<string, { url: string; expiresAt: number }>();
 
 async function rotateRefreshToken(refreshToken: string): Promise<Tokens> {
   if (!refreshInFlight) {
@@ -54,6 +56,10 @@ export default function App() {
   const [tokens, setTokens] = useState<Tokens | null>(null);
   const [page, setPage] = useState<Page>("overview");
   const [appearance, setAppearance] = useState<AppearancePreferences>(DEFAULT_APPEARANCE);
+  const [avatarImageUrl, setAvatarImageUrl] = useState("");
+  const [avatarInitial, setAvatarInitial] = useState("");
+  const [mediaRefreshVersion, setMediaRefreshVersion] = useState(0);
+  const [addWorkspaceMode, setAddWorkspaceMode] = useState<"manual" | "ai">("manual");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
@@ -112,6 +118,166 @@ export default function App() {
     if (!response.ok) throw new Error(await errorMessage(response));
     return response.status === 204 ? undefined as T : response.json() as Promise<T>;
   }, [tokens]);
+
+  const getMediaReadUrl = useCallback(async (asset: { id: string; version: number }) => {
+    const key = `${asset.id}:${asset.version}`;
+    const now = Date.now();
+    const cached = mediaReadUrlCache.get(key);
+    if (cached && cached.expiresAt > now + 30_000) return cached.url;
+    const signed = await apiRequest<{ url: string; expiresInSeconds: number }>(
+      `/media/assets/${asset.id}/read-url`,
+    );
+    mediaReadUrlCache.set(key, {
+      url: signed.url,
+      expiresAt: Date.now() + signed.expiresInSeconds * 1000,
+    });
+    for (const [cacheKey, entry] of mediaReadUrlCache) {
+      if (entry.expiresAt <= Date.now()) mediaReadUrlCache.delete(cacheKey);
+    }
+    return signed.url;
+  }, [apiRequest]);
+
+  useEffect(() => {
+    mediaReadUrlCache.clear();
+  }, [account?.id]);
+
+  const refreshSidebarAvatar = useCallback(async () => {
+    if (!account) return;
+    try {
+      const media = await apiRequest<{
+        avatar: { id: string; version: number } | null;
+        avatarInitial: string;
+      }>("/media/me");
+      setAvatarInitial(media.avatarInitial || account.username.slice(0, 1).toUpperCase());
+      if (!media.avatar) {
+        setAvatarImageUrl("");
+        return;
+      }
+      const url = await getMediaReadUrl(media.avatar);
+      setAvatarImageUrl(url);
+    } catch {
+      // Media storage may be disabled during rollout; initials remain a safe fallback.
+      setAvatarImageUrl("");
+      setAvatarInitial(account.username.slice(0, 1).toUpperCase());
+    }
+  }, [apiRequest, account, getMediaReadUrl]);
+
+  const handleMediaUpdated = useCallback(() => {
+    setMediaRefreshVersion((version) => version + 1);
+    void refreshSidebarAvatar();
+  }, [refreshSidebarAvatar]);
+
+  useEffect(() => {
+    if (!account || !tokens) {
+      setAvatarImageUrl("");
+      setAvatarInitial("");
+      return;
+    }
+    void refreshSidebarAvatar();
+    const refreshOnVisible = () => {
+      if (document.visibilityState === "visible") void refreshSidebarAvatar();
+    };
+    document.addEventListener("visibilitychange", refreshOnVisible);
+    return () => document.removeEventListener("visibilitychange", refreshOnVisible);
+  }, [account, tokens, refreshSidebarAvatar]);
+
+  useEffect(() => {
+    let active = true;
+    const style = document.documentElement.style;
+    const resetLayer = (prefix: "workspace" | "panel" | "card") => {
+      style.setProperty(`--media-${prefix}-image`, "none");
+      style.setProperty(`--media-${prefix}-fit`, "cover");
+      style.setProperty(`--media-${prefix}-position`, "center");
+      style.setProperty(`--media-${prefix}-opacity`, "1");
+      style.setProperty(`--media-${prefix}-blur`, "0px");
+      style.setProperty(`--media-${prefix}-overlay`, "transparent");
+    };
+    const resetBackground = () => {
+      resetLayer("workspace");
+      resetLayer("panel");
+      resetLayer("card");
+    };
+    if (!account || !tokens) {
+      resetBackground();
+      return () => { active = false; };
+    }
+    const applyLayer = (
+      prefix: "workspace" | "panel" | "card",
+      url: string,
+      settings: {
+        fit?: "cover" | "contain";
+        position?: "center" | "top" | "bottom" | "left" | "right";
+        opacity?: number;
+        blur?: number;
+        overlayColor?: string | null;
+      } | null,
+    ) => {
+      style.setProperty(`--media-${prefix}-image`, `url(${JSON.stringify(url)})`);
+      style.setProperty(`--media-${prefix}-fit`, settings?.fit ?? "cover");
+      style.setProperty(`--media-${prefix}-position`, settings?.position ?? "center");
+      style.setProperty(`--media-${prefix}-opacity`, String(settings?.opacity ?? 1));
+      style.setProperty(`--media-${prefix}-blur`, `${settings?.blur ?? 0}px`);
+      style.setProperty(`--media-${prefix}-overlay`, settings?.overlayColor ?? "transparent");
+    };
+    const applyBackground = async () => {
+      try {
+        const media = await apiRequest<{
+          preferences: Array<{
+            scope: "APPLICATION" | "WORKSPACE" | "PANEL";
+            scopeKey: string;
+            mediaAsset: { id: string; version: number };
+            settings: {
+              fit?: "cover" | "contain";
+              position?: "center" | "top" | "bottom" | "left" | "right";
+              opacity?: number;
+              blur?: number;
+              overlayColor?: string | null;
+            } | null;
+          }>;
+        }>("/media/me");
+        if (!active) return;
+        const workspaceKey = page === "graph"
+          ? "GRAPH"
+          : page === "add"
+            ? addWorkspaceMode === "ai" ? "IMPORT" : "VOCABULARY"
+            : null;
+        const panel = media.preferences.find((item) => item.scope === "PANEL" && item.scopeKey === "page-content");
+        const card = media.preferences.find((item) => item.scope === "PANEL" && item.scopeKey === "content-card");
+        const workspace = workspaceKey
+          ? media.preferences.find((item) => item.scope === "WORKSPACE" && item.scopeKey === workspaceKey)
+          : undefined;
+        const application = media.preferences.find((item) => item.scope === "APPLICATION");
+        const selected = workspace ?? application;
+        resetBackground();
+        if (selected) {
+          const url = await getMediaReadUrl(selected.mediaAsset);
+          if (!active) return;
+          applyLayer("workspace", url, selected.settings);
+        }
+        if (panel) {
+          const url = await getMediaReadUrl(panel.mediaAsset);
+          if (!active) return;
+          applyLayer("panel", url, panel.settings);
+        }
+        if (card) {
+          const url = await getMediaReadUrl(card.mediaAsset);
+          if (!active) return;
+          applyLayer("card", url, card.settings);
+        }
+      } catch {
+        if (active) resetBackground();
+      }
+    };
+    void applyBackground();
+    const refreshOnVisible = () => {
+      if (document.visibilityState === "visible") void applyBackground();
+    };
+    document.addEventListener("visibilitychange", refreshOnVisible);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", refreshOnVisible);
+    };
+  }, [account, tokens, page, apiRequest, getMediaReadUrl, mediaRefreshVersion, addWorkspaceMode]);
 
   const loadAccounts = useCallback(async (cursor?: string) => {
     const params = new URLSearchParams({ limit: "50" });
@@ -181,7 +347,7 @@ export default function App() {
         body: JSON.stringify({ refreshToken: current.refreshToken }),
       });
     } finally {
-      setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE); setPage("overview"); setNotice(""); setBusy(false);
+      setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE); setAvatarImageUrl(""); setAvatarInitial(""); setPage("overview"); setNotice(""); setBusy(false);
     }
   }
 
@@ -273,21 +439,23 @@ export default function App() {
         <button className={page === "history" ? "nav-item active" : "nav-item"} onClick={() => { setPage("history"); setNotice(""); }}><span>◷</span> Change history</button>
       </nav>
       <div className="sidebar-bottom">
-        <div className="profile-chip"><span className="avatar">{account.username.slice(0,1).toUpperCase()}</span><span className="profile-text"><strong>{account.username}</strong><small>{account.role}</small></span></div>
+        <div className="profile-chip"><span className="avatar">{avatarImageUrl ? <img src={avatarImageUrl} alt="" /> : (avatarInitial || account.username.slice(0,1).toUpperCase())}</span><span className="profile-text"><strong>{account.username}</strong><small>{account.role}</small></span></div>
+        <button className={page === "media" ? "nav-item active" : "nav-item"} onClick={() => { setPage("media"); setNotice(""); }}><span>▧</span> Profile & Media</button>
         <button className={page === "appearance" ? "nav-item active" : "nav-item"} onClick={() => { setPage("appearance"); setNotice(""); }}><span>◐</span> Appearance</button>
         <button className={page === "account" ? "nav-item active" : "nav-item"} onClick={() => { setPage("account"); setNotice(""); }}><span>⚙</span> Account settings</button>
         <button className="nav-item signout" onClick={signOut} disabled={busy}><span>↪</span> Sign out</button>
       </div>
     </aside>
     <section className="workspace-main">
-      <header className="workspace-topbar"><div><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span>{page === "overview" ? "Overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "graph" ? "Graph workspace" : page === "add" ? "Add vocabulary" : page === "history" ? "Change history" : "Workspace"}</div><div className="topbar-user"><span className="status-dot" /> Signed in as <strong>{account.username}</strong></div></header>
-      <div className="page-content">
+      <header className="workspace-topbar"><div><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span>{page === "overview" ? "Overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "media" ? "Profile & Media" : page === "graph" ? "Graph workspace" : page === "add" ? "Add vocabulary" : page === "history" ? "Change history" : "Workspace"}</div><div className="topbar-user"><span className="status-dot" /> Signed in as <strong>{account.username}</strong></div></header>
+      <div className="page-content" data-media-panel="page-content">
         {notice && <p className="notice-banner" role="status">{notice}</p>}
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
         {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}
         {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} />}
         {page === "appearance" && <AppearanceSettings settings={appearance} onPreview={setAppearance} onSave={saveAppearance} />}
-        {page === "add" && <AddVocabularyWorkspace apiRequest={apiRequest} />}
+        {page === "media" && <MediaWorkspace apiRequest={apiRequest} account={account} onMediaUpdated={handleMediaUpdated} />}
+        {page === "add" && <AddVocabularyWorkspace apiRequest={apiRequest} onModeChange={setAddWorkspaceMode} />}
         {page === "graph" && <GraphWorkspace apiRequest={apiRequest} />}
         {page === "history" && <HistoryWorkspace apiRequest={apiRequest} isAdmin={account.role === "ADMIN"} />}
       </div>

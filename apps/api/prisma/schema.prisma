@@ -410,3 +410,13 @@ model MediaDeletionJob {
   asset         MediaAsset             @relation(fields: [assetId], references: [id], onDelete: Cascade)
   @@index([status, availableAt])
 }
+
+
+model MediaUsageMeter {
+  id                 String   @id @default(uuid()) @db.Uuid
+  monthStart         DateTime @unique @db.Date
+  classAOperations  Int      @default(0)
+  classBOperations  Int      @default(0)
+  updatedAt         DateTime @updatedAt
+
+}
