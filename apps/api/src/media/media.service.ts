@@ -133,10 +133,10 @@ function parseListObjectsPage(xml: string): ListObjectsPage {
     throw new Error("Object storage returned an invalid ListObjects response.");
   }
   const objects: ListedMediaObject[] = [];
-  for (const match of xml.matchAll(/<Contents>([\\s\\S]*?)<\\/Contents>/g)) {
+  for (const match of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
     const block = match[1] ?? "";
-    const keyMatch = block.match(/<Key>([\\s\\S]*?)<\\/Key>/);
-    const modifiedMatch = block.match(/<LastModified>([\\s\\S]*?)<\\/LastModified>/);
+    const keyMatch = block.match(/<Key>([\s\S]*?)<\/Key>/);
+    const modifiedMatch = block.match(/<LastModified>([\s\S]*?)<\/LastModified>/);
     if (!keyMatch || !modifiedMatch) {
       throw new Error("Object storage returned an incomplete ListObjects entry.");
     }
@@ -147,8 +147,8 @@ function parseListObjectsPage(xml: string): ListObjectsPage {
     }
     objects.push({ key, lastModified });
   }
-  const isTruncated = /<IsTruncated>true<\\/IsTruncated>/.test(xml);
-  const tokenMatch = xml.match(/<NextContinuationToken>([\\s\\S]*?)<\\/NextContinuationToken>/);
+  const isTruncated = /<IsTruncated>true<\/IsTruncated>/.test(xml);
+  const tokenMatch = xml.match(/<NextContinuationToken>([\s\S]*?)<\/NextContinuationToken>/);
   const nextContinuationToken = tokenMatch ? decodeXmlText(tokenMatch[1] ?? "") : null;
   if (isTruncated && !nextContinuationToken) {
     throw new Error("Object storage omitted the next ListObjects continuation token.");
@@ -551,7 +551,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
       });
 
       // The old presigned URL can only recreate an unreferenced staging object.
-      // Cleanup is best-effort; the scheduled orphan sweep is a later phase.
+      // Cleanup is best-effort; the scheduled ListObjects orphan sweep retries after the signed PUT window closes.
       await this.deleteObjectBestEffort(asset.objectKey);
       return publicAsset(completed as unknown as Record<string, unknown>);
     } catch (error) {
