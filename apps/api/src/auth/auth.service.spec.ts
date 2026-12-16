@@ -25,6 +25,7 @@ describe("AuthService login session locking", () => {
     const { service, prisma, passwordHasher } = createHarness();
     const tx = {
       $queryRaw: vi.fn().mockResolvedValue([{ lock_acquired: 1 }]),
+      user: { findUnique: vi.fn().mockResolvedValue({ deletionRequestedAt: null }) },
       authSession: {
         findMany: vi.fn().mockResolvedValue([]),
         create: vi.fn().mockResolvedValue({ id: "session-1" }),
@@ -49,6 +50,25 @@ describe("AuthService login session locking", () => {
     expect(tx.authSession.create).toHaveBeenCalledOnce();
   });
 });
+
+
+  it("rechecks deletion state inside the per-account login lock", async () => {
+    const { service, prisma, passwordHasher } = createHarness();
+    const tx = {
+      $queryRaw: vi.fn().mockResolvedValue([{ lock_acquired: 1 }]),
+      user: { findUnique: vi.fn().mockResolvedValue({ deletionRequestedAt: new Date() }) },
+      authSession: { findMany: vi.fn(), create: vi.fn() },
+    };
+    (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: "user-1", passwordHash: "stored-hash", deletionRequestedAt: null,
+    });
+    (passwordHasher.verify as ReturnType<typeof vi.fn>).mockResolvedValue(true);
+    (prisma as unknown as { $transaction: unknown }).$transaction = vi.fn(
+      async (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
+    );
+    await expect(service.login("learner", "correct-password")).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(tx.authSession.create).not.toHaveBeenCalled();
+  });
 
 describe("AuthService username normalization", () => {
   it("trims surrounding whitespace without changing username casing", async () => {

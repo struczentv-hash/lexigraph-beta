@@ -28,6 +28,7 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
     if (actor.role !== "USER") throw new ForbiddenException("The ADMIN account is protected.");
     const now = new Date(), scheduled = new Date(now.getTime() + SEVEN_DAYS);
     return this.prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT 1::int AS lock_acquired FROM (SELECT pg_advisory_xact_lock(hashtextextended(${actor.id}, 0))) AS advisory_lock`;
       const changed = await tx.user.updateMany({
         where: { id: actor.id, role: "USER", deletionRequestedAt: null },
         data: { deletionRequestedAt: now, deletionScheduledAt: scheduled, deletionPausedUntil: null, deletionStartedAt: null },
@@ -94,6 +95,7 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
     return this.prisma.$transaction(async tx => {
       const req = await tx.accountRecoveryRequest.findUnique({ where: { id: requestId } });
       if (!req || req.status !== "PENDING" || req.expiresAt <= now) throw new ConflictException("Recovery request is no longer pending.");
+      await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${req.userId}::uuid FOR UPDATE`;
       const user = await tx.user.findUnique({ where: { id: req.userId }, select: { id: true, role: true, deletionRequestedAt: true, deletionScheduledAt: true, deletionStartedAt: true } });
       if (!user || user.role !== "USER" || !user.deletionRequestedAt || user.deletionStartedAt) throw new ConflictException("Purge has started or the account is no longer recoverable.");
       const updated = await tx.accountRecoveryRequest.updateMany({

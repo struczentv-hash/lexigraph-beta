@@ -10,6 +10,7 @@ const admin = { id: "admin-1", username: "admin", role: "ADMIN" as const, sessio
 describe("AccountLifecycleService", () => {
   it("schedules a seven-day retention period and immediately revokes sessions", async () => {
     const tx = {
+      $queryRaw: vi.fn(),
       user: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
       authSession: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
       accountDeletionJob: { upsert: vi.fn().mockResolvedValue({}) },
@@ -66,6 +67,7 @@ describe("AccountLifecycleService", () => {
   it("approves recovery only before purge and keeps old sessions revoked", async () => {
     const recovery = { id: "request-approve", userId: user.id, status: "PENDING", expiresAt: new Date(Date.now() + 60_000) };
     const tx = {
+      $queryRaw: vi.fn(),
       accountRecoveryRequest: { findUnique: vi.fn().mockResolvedValue(recovery), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
       user: {
         findUnique: vi.fn().mockResolvedValue({ id: user.id, role: "USER", deletionRequestedAt: new Date(), deletionScheduledAt: new Date(Date.now() + 60_000), deletionStartedAt: null }),
