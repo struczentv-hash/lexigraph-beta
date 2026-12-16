@@ -117,6 +117,20 @@ describe("R2PresignedUrlService", () => {
     expect(url.searchParams.get("X-Amz-Signature")).toBe("a0f097d6b6832e178f6383527dacbd42c4e37be3bd82484c5f4aeeaa235cf306");
   });
 
+  it("signs ListObjectsV2 only for the two managed media prefixes", () => {
+    const service = new R2PresignedUrlService(config);
+    const url = new URL(service.createListObjectsUrl("users/", "next-page-token", 500, 180, fixedDate));
+    expect(url.pathname).toBe("/lexigraph-media/");
+    expect(url.searchParams.get("list-type")).toBe("2");
+    expect(url.searchParams.get("prefix")).toBe("users/");
+    expect(url.searchParams.get("continuation-token")).toBe("next-page-token");
+    expect(url.searchParams.get("max-keys")).toBe("500");
+    expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("host");
+    expect(url.searchParams.get("X-Amz-Expires")).toBe("180");
+    expect(() => service.createListObjectsUrl("../")).toThrow(/managed media prefixes/);
+    expect(() => service.createListObjectsUrl("users/", undefined, 1001)).toThrow(/page size/);
+  });
+
   it("reports optional storage as disabled without credentials", () => {
     expect(new R2PresignedUrlService(null).isConfigured()).toBe(false);
   });

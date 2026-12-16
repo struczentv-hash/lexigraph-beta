@@ -155,6 +155,35 @@ export class R2PresignedUrlService {
     return this.presign("DELETE", objectKey, expiresInSeconds, now);
   }
 
+  createListObjectsUrl(
+    prefix: "users/" | "system/",
+    continuationToken?: string,
+    maxKeys = 1000,
+    expiresInSeconds = 180,
+    now = new Date(),
+  ): string {
+    if (!this.config) {
+      throw new ServiceUnavailableException("Media storage is not configured.");
+    }
+    if (prefix !== "users/" && prefix !== "system/") {
+      throw new Error("Object listing is restricted to managed media prefixes.");
+    }
+    if (!Number.isInteger(maxKeys) || maxKeys < 1 || maxKeys > 1000) {
+      throw new Error("Object listing page size must be between 1 and 1000.");
+    }
+    if (continuationToken !== undefined && (!continuationToken || continuationToken.length > 2048)) {
+      throw new Error("Object listing continuation token is invalid.");
+    }
+    assertExpiry(expiresInSeconds);
+    const query: Array<[string, string]> = [
+      ["list-type", "2"],
+      ["max-keys", String(maxKeys)],
+      ["prefix", prefix],
+    ];
+    if (continuationToken) query.push(["continuation-token", continuationToken]);
+    return this.presign("GET", "", expiresInSeconds, now, undefined, undefined, undefined, query);
+  }
+
   private presign(
     method: "GET" | "PUT" | "DELETE",
     objectKey: string,
@@ -163,6 +192,7 @@ export class R2PresignedUrlService {
     contentType?: SupportedImageContentType,
     contentLength?: number,
     responseCacheControl?: string,
+    additionalQuery: Array<[string, string]> = [],
   ): string {
     const config = this.config;
     if (!config) {
@@ -180,6 +210,7 @@ export class R2PresignedUrlService {
       : "host";
 
     const query: Array<[string, string]> = [
+      ...additionalQuery,
       ["X-Amz-Algorithm", ALGORITHM],
       ["X-Amz-Credential", `${config.accessKeyId}/${credentialScope}`],
       ["X-Amz-Date", amzDate],

@@ -1,5 +1,5 @@
 import { ForbiddenException, BadRequestException, ConflictException } from "@nestjs/common";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import type { R2PresignedUrlService } from "../storage/r2-presigned-url.service.js";
 import { MediaService } from "./media.service.js";
@@ -214,6 +214,141 @@ describe("MediaService upload lifecycle guards", () => {
     });
 
     await expect(service.setAvatar(user, user.id, unpublished.id)).rejects.toBeInstanceOf(ForbiddenException);
+  });
+});
+
+describe("MediaService M3 maintenance hardening", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("uses the claim updatedAt as a fencing token before completing a deletion job", async () => {
+    const leaseUpdatedAt = new Date("2026-12-16T00:00:00.000Z");
+    const asset = {
+      id: "asset-delete",
+      status: "DELETION_QUEUED",
+      objectKey: "users/11111111-1111-4111-8111-111111111111/avatars/22222222-2222-4222-8222-222222222222",
+    };
+    const tx = {
+      $queryRaw: vi.fn().mockResolvedValue([{
+        id: "job-delete", assetId: asset.id, attemptCount: 0,
+      }]),
+      mediaDeletionJob: {
+        update: vi.fn().mockResolvedValue({
+          id: "job-delete", assetId: asset.id, attemptCount: 1, updatedAt: leaseUpdatedAt,
+        }),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      },
+      mediaAsset: { update: vi.fn() },
+    };
+    const prisma = {
+      $transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
+      mediaAsset: { findUnique: vi.fn().mockResolvedValue(asset) },
+      user: { findFirst: vi.fn().mockResolvedValue(null) },
+      backgroundPreference: { findFirst: vi.fn().mockResolvedValue(null) },
+    };
+    const storage = {
+      isConfigured: vi.fn(() => true),
+      createDeleteUrl: vi.fn(() => "https://storage.invalid/delete"),
+    };
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const service = new MediaService(prisma as unknown as PrismaService, storage as unknown as R2PresignedUrlService);
+
+    await (service as unknown as { processDeletionQueue: () => Promise<void> }).processDeletionQueue();
+
+    expect(tx.mediaDeletionJob.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: "job-delete", status: "PROCESSING", updatedAt: leaseUpdatedAt },
+      data: { status: "COMPLETED", lastError: null },
+    }));
+    expect(tx.mediaAsset.update).toHaveBeenCalledWith({
+      where: { id: asset.id },
+      data: expect.objectContaining({ status: "DELETED", deletedAt: expect.any(Date) }),
+    });
+  });
+
+  it("does not let a stale deletion worker finalize after its lease was reclaimed", async () => {
+    const leaseUpdatedAt = new Date("2026-12-16T00:00:00.000Z");
+    const asset = {
+      id: "asset-delete",
+      status: "DELETION_QUEUED",
+      objectKey: "users/11111111-1111-4111-8111-111111111111/avatars/22222222-2222-4222-8222-222222222222",
+    };
+    const tx = {
+      $queryRaw: vi.fn().mockResolvedValue([{
+        id: "job-delete", assetId: asset.id, attemptCount: 0,
+      }]),
+      mediaDeletionJob: {
+        update: vi.fn().mockResolvedValue({
+          id: "job-delete", assetId: asset.id, attemptCount: 1, updatedAt: leaseUpdatedAt,
+        }),
+        updateMany: vi.fn().mockResolvedValue({ count: 0 }),
+      },
+      mediaAsset: { update: vi.fn() },
+    };
+    const prisma = {
+      $transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
+      mediaAsset: { findUnique: vi.fn().mockResolvedValue(asset) },
+      user: { findFirst: vi.fn().mockResolvedValue(null) },
+      backgroundPreference: { findFirst: vi.fn().mockResolvedValue(null) },
+    };
+    const storage = {
+      isConfigured: vi.fn(() => true),
+      createDeleteUrl: vi.fn(() => "https://storage.invalid/delete"),
+    };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
+    const service = new MediaService(prisma as unknown as PrismaService, storage as unknown as R2PresignedUrlService);
+
+    await (service as unknown as { processDeletionQueue: () => Promise<void> }).processDeletionQueue();
+
+    expect(tx.mediaDeletionJob.updateMany).toHaveBeenCalledOnce();
+    expect(tx.mediaAsset.update).not.toHaveBeenCalled();
+  });
+
+  it("deletes only old, unreferenced objects from managed R2 prefixes", async () => {
+    const referencedKey = "users/11111111-1111-4111-8111-111111111111/avatars/33333333-3333-4333-8333-333333333333";
+    const orphanKey = "users/11111111-1111-4111-8111-111111111111/avatars/22222222-2222-4222-8222-222222222222";
+    const recentKey = "users/11111111-1111-4111-8111-111111111111/backgrounds/44444444-4444-4444-8444-444444444444";
+    const oldDate = new Date(Date.now() - (MEDIA_LIMITS.stagingOrphanGraceMinutes + 1) * 60_000).toISOString();
+    const recentDate = new Date(Date.now() - (MEDIA_LIMITS.stagingOrphanGraceMinutes - 1) * 60_000).toISOString();
+    const listXml = (contents: string) => `<?xml version="1.0"?><ListBucketResult><IsTruncated>false</IsTruncated>${contents}</ListBucketResult>`;
+    const entry = (key: string, lastModified: string) => `<Contents><Key>${key}</Key><LastModified>${lastModified}</LastModified></Contents>`;
+    const tx = {
+      mediaUsageMeter: { upsert: vi.fn(), update: vi.fn().mockResolvedValue({ classAOperations: 1, classBOperations: 0 }) },
+      $queryRaw: vi.fn().mockResolvedValue([{ classAOperations: 0, classBOperations: 0 }]),
+      mediaAsset: { aggregate: vi.fn().mockResolvedValue({ _sum: { byteSize: 0 } }) },
+    };
+    const prisma = {
+      $transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
+      mediaAsset: { findMany: vi.fn().mockResolvedValue([{ objectKey: referencedKey }]) },
+    };
+    const storage = {
+      createListObjectsUrl: vi.fn((prefix: string) => `https://storage.invalid/list?prefix=${prefix}`),
+      createDeleteUrl: vi.fn((key: string) => `https://storage.invalid/delete/${encodeURIComponent(key)}`),
+    };
+    const deletedUrls: string[] = [];
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === "DELETE") {
+        deletedUrls.push(url);
+        return new Response(null, { status: 204 });
+      }
+      if (url.includes("prefix=users/")) {
+        return new Response(listXml(
+          entry(orphanKey, oldDate) +
+          entry(referencedKey, oldDate) +
+          entry(recentKey, recentDate),
+        ), { status: 200 });
+      }
+      return new Response(listXml(""), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const service = new MediaService(prisma as unknown as PrismaService, storage as unknown as R2PresignedUrlService);
+
+    await (service as unknown as { sweepOrphanedStagingObjects: () => Promise<void> }).sweepOrphanedStagingObjects();
+
+    expect(storage.createListObjectsUrl).toHaveBeenCalledWith("users/", undefined, 1000, 180);
+    expect(storage.createListObjectsUrl).toHaveBeenCalledWith("system/", undefined, 1000, 180);
+    expect(deletedUrls).toEqual([`https://storage.invalid/delete/${encodeURIComponent(orphanKey)}`]);
   });
 });
 

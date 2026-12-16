@@ -16,6 +16,7 @@ import type { AuthenticatedUser } from "../auth/auth.guard.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { R2PresignedUrlService } from "../storage/r2-presigned-url.service.js";
 import {
+  assertManagedMediaObjectKey,
   createSystemMediaObjectKey,
   createUserMediaObjectKey,
 } from "../storage/media-object-key.js";
@@ -110,6 +111,51 @@ function addMinutes(date: Date, minutes: number): Date {
   return new Date(date.getTime() + minutes * 60 * 1000);
 }
 
+type ListedMediaObject = { key: string; lastModified: Date };
+
+type ListObjectsPage = {
+  objects: ListedMediaObject[];
+  isTruncated: boolean;
+  nextContinuationToken: string | null;
+};
+
+function decodeXmlText(value: string): string {
+  return value
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
+function parseListObjectsPage(xml: string): ListObjectsPage {
+  if (!xml.includes("<ListBucketResult")) {
+    throw new Error("Object storage returned an invalid ListObjects response.");
+  }
+  const objects: ListedMediaObject[] = [];
+  for (const match of xml.matchAll(/<Contents>([\\s\\S]*?)<\\/Contents>/g)) {
+    const block = match[1] ?? "";
+    const keyMatch = block.match(/<Key>([\\s\\S]*?)<\\/Key>/);
+    const modifiedMatch = block.match(/<LastModified>([\\s\\S]*?)<\\/LastModified>/);
+    if (!keyMatch || !modifiedMatch) {
+      throw new Error("Object storage returned an incomplete ListObjects entry.");
+    }
+    const key = decodeXmlText(keyMatch[1] ?? "");
+    const lastModified = new Date(decodeXmlText(modifiedMatch[1] ?? ""));
+    if (!key || Number.isNaN(lastModified.getTime())) {
+      throw new Error("Object storage returned invalid object metadata.");
+    }
+    objects.push({ key, lastModified });
+  }
+  const isTruncated = /<IsTruncated>true<\\/IsTruncated>/.test(xml);
+  const tokenMatch = xml.match(/<NextContinuationToken>([\\s\\S]*?)<\\/NextContinuationToken>/);
+  const nextContinuationToken = tokenMatch ? decodeXmlText(tokenMatch[1] ?? "") : null;
+  if (isTruncated && !nextContinuationToken) {
+    throw new Error("Object storage omitted the next ListObjects continuation token.");
+  }
+  return { objects, isTruncated, nextContinuationToken };
+}
+
 async function readResponseBounded(response: Response, maxBytes: number): Promise<Buffer> {
   if (!response.body) throw new Error("Object storage returned an empty response.");
   const declaredLength = Number(response.headers.get("content-length"));
@@ -144,6 +190,8 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(MediaService.name);
   private maintenanceTimer: ReturnType<typeof setInterval> | undefined;
   private maintenanceRunning = false;
+  private orphanSweepPrefixIndex = 0;
+  private orphanSweepContinuationToken: string | null = null;
   private readonly publishedSystemUrlCache = new Map<string, { url: string; version: number; expiresAt: number; cacheControl: string }>();
 
   constructor(
@@ -1112,7 +1160,10 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     this.maintenanceRunning = true;
     try {
       await this.expireUploadReservations();
-      if (this.storage.isConfigured()) await this.processDeletionQueue();
+      if (this.storage.isConfigured()) {
+        await this.processDeletionQueue();
+        await this.sweepOrphanedStagingObjects();
+      }
     } catch {
       this.logger.warn("Media maintenance did not finish; pending work will be retried.");
     } finally {
@@ -1148,6 +1199,56 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  private async sweepOrphanedStagingObjects() {
+    const prefixes = ["users/", "system/"] as const;
+    const referencedRows = await this.prisma.mediaAsset.findMany({
+      select: { objectKey: true },
+    });
+    const referencedKeys = new Set(referencedRows.map((row) => row.objectKey));
+    const olderThan = Date.now() - MEDIA_LIMITS.stagingOrphanGraceMinutes * 60_000;
+    let pagesProcessed = 0;
+
+    while (pagesProcessed < MEDIA_LIMITS.orphanSweepMaxPagesPerRun) {
+      const prefix = prefixes[this.orphanSweepPrefixIndex]!;
+      await this.consumeOperation("classA");
+      const listUrl = this.storage.createListObjectsUrl(
+        prefix,
+        this.orphanSweepContinuationToken ?? undefined,
+        1000,
+        180,
+      );
+      const response = await fetch(listUrl, { signal: AbortSignal.timeout(15_000) });
+      if (!response.ok) throw new Error("Object storage orphan listing failed.");
+      const page = parseListObjectsPage(await response.text());
+
+      for (const object of page.objects) {
+        if (object.lastModified.getTime() > olderThan || referencedKeys.has(object.key)) continue;
+        try {
+          assertManagedMediaObjectKey(object.key);
+          const deleteUrl = this.storage.createDeleteUrl(object.key, MEDIA_LIMITS.signedReadSeconds);
+          const deleted = await fetch(deleteUrl, {
+            method: "DELETE",
+            signal: AbortSignal.timeout(15_000),
+          });
+          if (!deleted.ok && deleted.status !== 404) {
+            this.logger.warn("An orphaned staging object could not be deleted; it will be retried.");
+          }
+        } catch {
+          this.logger.warn("An orphaned staging object could not be deleted; it will be retried.");
+        }
+      }
+
+      pagesProcessed += 1;
+      if (page.isTruncated) {
+        this.orphanSweepContinuationToken = page.nextContinuationToken;
+      } else {
+        this.orphanSweepContinuationToken = null;
+        this.orphanSweepPrefixIndex = (this.orphanSweepPrefixIndex + 1) % prefixes.length;
+        if (this.orphanSweepPrefixIndex === 0) break;
+      }
+    }
+  }
+
   private async processDeletionQueue() {
     const claimed = await this.prisma.$transaction(async (tx) => {
       const rows = await tx.$queryRaw<Array<{ id: string; assetId: string; attemptCount: number }>>`
@@ -1165,20 +1266,26 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         LIMIT 5
         FOR UPDATE SKIP LOCKED
       `;
+      const claims: Array<{ id: string; assetId: string; attemptCount: number; leaseUpdatedAt: Date }> = [];
       for (const row of rows) {
-        await tx.mediaDeletionJob.update({
+        const claimedJob = await tx.mediaDeletionJob.update({
           where: { id: row.id },
           data: { status: "PROCESSING", attemptCount: { increment: 1 } },
+          select: { id: true, assetId: true, attemptCount: true, updatedAt: true },
         });
+        claims.push({ ...claimedJob, leaseUpdatedAt: claimedJob.updatedAt });
       }
-      return rows;
+      return claims;
     });
 
     for (const job of claimed) {
       try {
         const asset = await this.prisma.mediaAsset.findUnique({ where: { id: job.assetId } });
         if (!asset || asset.status === "DELETED") {
-          await this.prisma.mediaDeletionJob.update({ where: { id: job.id }, data: { status: "COMPLETED", lastError: null } });
+          await this.prisma.mediaDeletionJob.updateMany({
+            where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt },
+            data: { status: "COMPLETED", lastError: null },
+          });
           continue;
         }
         const [avatarReference, backgroundReference] = await Promise.all([
@@ -1186,8 +1293,8 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
           this.prisma.backgroundPreference.findFirst({ where: { mediaAssetId: asset.id }, select: { id: true } }),
         ]);
         if (avatarReference || backgroundReference) {
-          await this.prisma.mediaDeletionJob.update({
-            where: { id: job.id },
+          await this.prisma.mediaDeletionJob.updateMany({
+            where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt },
             data: { status: "FAILED", availableAt: addHours(new Date(), 1), lastError: "Asset is still referenced; deletion was deferred." },
           });
           continue;
@@ -1199,20 +1306,21 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         }
         const now = new Date();
         await this.prisma.$transaction(async (tx) => {
+          const fenced = await tx.mediaDeletionJob.updateMany({
+            where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt },
+            data: { status: "COMPLETED", lastError: null },
+          });
+          if (fenced.count !== 1) return;
           await tx.mediaAsset.update({
             where: { id: asset.id },
             data: { status: "DELETED", deletedAt: now },
-          });
-          await tx.mediaDeletionJob.update({
-            where: { id: job.id },
-            data: { status: "COMPLETED", lastError: null },
           });
         });
       } catch {
         const attempt = job.attemptCount + 1;
         const backoffHours = Math.min(2 ** Math.min(attempt, 5), 24);
-        await this.prisma.mediaDeletionJob.update({
-          where: { id: job.id },
+        await this.prisma.mediaDeletionJob.updateMany({
+          where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt },
           data: {
             status: "FAILED",
             availableAt: addHours(new Date(), backoffHours),

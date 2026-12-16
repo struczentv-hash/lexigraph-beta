@@ -12,6 +12,10 @@ export const MEDIA_LIMITS = {
   classBOperations: 5_000_000,
   warningRatio: 0.8,
   uploadReservationMinutes: 15,
+  // R2 presigned PUTs are capped at 15 minutes; wait 5 additional minutes
+  // after LastModified before deleting an unreferenced object.
+  stagingOrphanGraceMinutes: 20,
+  orphanSweepMaxPagesPerRun: 5,
   deletionGraceHours: 72,
   signedReadSeconds: 180,
 } as const;
