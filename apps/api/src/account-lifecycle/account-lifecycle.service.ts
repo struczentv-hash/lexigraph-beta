@@ -175,6 +175,12 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
         await this.prisma.mediaUploadReservation.deleteMany({ where: { OR: [{ userId: user.id }, { assetId: { in: ids } }, { replacesAssetId: { in: ids } }] } });
         const pending = assets.filter(a => a.status !== "DELETED");
         if (pending.length) {
+          // A prior user selection may have cancelled a queued media deletion.
+          // Account purge clears every reference, so cancelled jobs must be reactivated.
+          await this.prisma.mediaDeletionJob.updateMany({
+            where: { assetId: { in: pending.map(a => a.id) }, status: "CANCELLED" },
+            data: { status: "PENDING", availableAt: now },
+          });
           await this.prisma.mediaDeletionJob.createMany({ data: pending.map(a => ({ assetId: a.id, status: "PENDING", availableAt: now })), skipDuplicates: true });
           if (!this.storage.isConfigured()) throw new Error("R2 storage is not configured; media is retained pending object deletion.");
           await this.prisma.accountDeletionJob.update({ where: { id: job.id }, data: { status: "PENDING", availableAt: new Date(now.getTime() + 60_000), lastError: null } });
