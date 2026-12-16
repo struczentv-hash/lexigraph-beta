@@ -50,6 +50,7 @@ describe("AccountLifecycleService", () => {
         update: vi.fn().mockResolvedValue({}),
       },
       accountRecoveryRequest: {
+        updateMany: vi.fn().mockResolvedValue({ count: 0 }),
         findFirst: vi.fn().mockResolvedValue(null),
         create: vi.fn(({ data }) => ({ id: "request-1", ...data })),
       },
