@@ -40,6 +40,7 @@ describe("AccountLifecycleService", () => {
   it("pauses purge for up to seven days after its scheduled deadline", async () => {
     const scheduledAt = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
     const tx = {
+      $queryRaw: vi.fn(),
       user: {
         findUnique: vi.fn().mockResolvedValue({
           id: user.id, role: "USER", deletionRequestedAt: new Date(),
