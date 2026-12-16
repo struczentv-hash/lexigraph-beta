@@ -1,0 +1,95 @@
+name: Lexigraph production rollout (M9)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: Type DEPLOY to authorize this production rollout.
+        required: true
+        type: string
+      confirm_m8_external_qa:
+        description: Type PASSED only after live R2 and rendered desktop/mobile QA pass for this release candidate.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  rollout:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: lexigraph-production
+    env:
+      CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+      CONFIRM_M8_EXTERNAL_QA: ${{ inputs.confirm_m8_external_qa }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+      JWT_ACCESS_SECRET: ${{ secrets.JWT_ACCESS_SECRET }}
+      CORS_ALLOWED_ORIGINS: ${{ secrets.CORS_ALLOWED_ORIGINS }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+      R2_PRESIGN_EXPIRES_SECONDS: ${{ secrets.R2_PRESIGN_EXPIRES_SECONDS }}
+      RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Require explicit release and external-QA confirmations
+        shell: bash
+        run: |
+          if [[ "$CONFIRM_PRODUCTION" != "DEPLOY" ]]; then
+            echo "::error::Type DEPLOY to authorize production rollout."
+            exit 1
+          fi
+          if [[ "$CONFIRM_M8_EXTERNAL_QA" != "PASSED" ]]; then
+            echo "::error::M8 live R2 and rendered desktop/mobile QA must be confirmed PASSED."
+            exit 1
+          fi
+          required=(DATABASE_URL DATABASE_URL_UNPOOLED JWT_ACCESS_SECRET CORS_ALLOWED_ORIGINS R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET_NAME RENDER_DEPLOY_HOOK_URL CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID)
+          for name in "${required[@]}"; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Missing production environment secret: $name"
+              exit 1
+            fi
+          done
+      - name: Check out the approved main commit
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install exact dependencies
+        run: npm ci
+      - name: Validate production environment without printing secrets
+        run: node apps/api/scripts/verify-production-env.mjs
+      - name: Validate Prisma schema
+        run: npm run api:prisma:validate
+      - name: Apply reviewed Prisma migrations to the configured production database
+        run: npm run api:prisma:migrate:deploy
+      - name: Build backend
+        run: npm run api:build
+      - name: Build frontend
+        run: npm run build
+      - name: Trigger Render API deployment
+        run: curl --fail --silent --show-error --request POST "$RENDER_DEPLOY_HOOK_URL"
+      - name: Deploy existing Cloudflare Workers Static Assets Worker
+        run: npm run deploy:cloudflare
+      - name: Verify production API readiness
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error https://lexigraph-beta.onrender.com/api/health/ready; then
+              echo
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Production API did not become ready within five minutes."
+          exit 1
+      - name: Verify production frontend responds
+        run: curl --fail --silent --show-error --location --max-time 60 https://lexigraph-beta.struczentv.workers.dev/ --output /dev/null

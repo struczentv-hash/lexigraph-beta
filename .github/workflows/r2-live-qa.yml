@@ -3,7 +3,7 @@ name: Isolated R2 live QA
 on:
   push:
     branches:
-      - feat/media-m7-m8-deletion-recovery-integration-qa
+      - feat/media-m9-production-rollout-pr115
   workflow_dispatch:
 
 permissions:
