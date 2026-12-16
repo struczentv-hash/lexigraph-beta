@@ -344,12 +344,91 @@ try {
   const changedLogin = await login(createdA.data.username, "user-a-changed-password");
   await request("/auth/me", { token: changedLogin.accessToken, expected: 200 });
 
-  await request("/auth/logout", {
-    method: "POST", body: { refreshToken: changedLogin.refreshToken }, expected: 200,
-  });
-  await expectUnauthorized("/auth/me", changedLogin.accessToken, "logout revokes the active session");
+  // ADMIN cannot enter the USER deletion lifecycle.
+  await request("/account-lifecycle/me/deletion", { method: "POST", token: adminToken, expected: 403 });
 
-  console.log("Phase 2.6.7/2.6.8 PostgreSQL-backed HTTP E2E passed: authentication, single-ADMIN invariant, role enforcement, owner-scoped ChangeHistory, mutation snapshots, deletion retention, cursor pagination, WordProfile/SenseNode/SenseExample/Cluster isolation, AIJob/AIProposal ownership, password reset/change, session revocation, and logout.");
+  // USER A requests deletion; login, refresh, and existing access are revoked immediately.
+  const deletionA = await request("/account-lifecycle/me/deletion", {
+    method: "POST", token: changedLogin.accessToken, expected: 201,
+  });
+  assert(deletionA.data.success && deletionA.data.sessionsRevoked, "USER deletion request did not revoke sessions.");
+  const userAAfterRequest = await prisma.user.findUnique({ where: { id: ids.userA } });
+  assert(userAAfterRequest?.deletionRequestedAt && userAAfterRequest.deletionScheduledAt,
+    "USER deletion request did not persist its retention timestamps.");
+  assert(userAAfterRequest.deletionScheduledAt.getTime() - userAAfterRequest.deletionRequestedAt.getTime() === 7 * 24 * 60 * 60 * 1000,
+    "USER deletion retention is not exactly seven days.");
+  await expectUnauthorized("/auth/me", changedLogin.accessToken, "account deletion immediately blocks existing access tokens");
+  await request("/auth/login", {
+    method: "POST", body: { username: createdA.data.username, password: "user-a-changed-password" }, expected: 401,
+  });
+  await request("/auth/refresh", {
+    method: "POST", body: { refreshToken: changedLogin.refreshToken }, expected: 401,
+  });
+  await request("/users", {
+    method: "POST", token: adminToken,
+    body: { username: createdA.data.username, password: "reused-too-early" }, expected: 409,
+  });
+
+  // ADMIN creates a recovery request; rejection resumes the original deadline.
+  const recoveryA = await request(`/account-lifecycle/admin/users/${ids.userA}/recovery-requests`, {
+    method: "POST", token: adminToken, body: { reason: "CI test: recovery rejection path." }, expected: 201,
+  });
+  assert(typeof recoveryA.data.id === "string", "ADMIN recovery request did not return its audit ID.");
+  const pendingA = await request("/account-lifecycle/admin/recovery-requests", { token: adminToken });
+  assert(pendingA.data.some((item) => item.id === recoveryA.data.id && item.username === createdA.data.username),
+    "ADMIN pending recovery list omitted USER A's request.");
+  await request("/account-lifecycle/admin/recovery-requests", { token: resetLogin.accessToken, expected: 403 });
+  const recoveryAExpiresAt = new Date(recoveryA.data.expiresAt);
+  assert(recoveryAExpiresAt.getTime() === userAAfterRequest.deletionScheduledAt.getTime() + 7 * 24 * 60 * 60 * 1000,
+    "Pending recovery request did not pause purge for seven days after the original deadline.");
+  await request(`/account-lifecycle/admin/recovery-requests/${recoveryA.data.id}/reject`, {
+    method: "POST", token: adminToken, expected: 201,
+  });
+  const userAAfterReject = await prisma.user.findUnique({ where: { id: ids.userA } });
+  assert(userAAfterReject?.deletionRequestedAt && !userAAfterReject.deletionPausedUntil &&
+    userAAfterReject.deletionScheduledAt.getTime() === userAAfterRequest.deletionScheduledAt.getTime(),
+  "Recovery rejection did not resume the original deletion schedule.");
+  const auditA = await prisma.accountRecoveryRequest.findUnique({ where: { id: recoveryA.data.id } });
+  assert(auditA?.status === "REJECTED" && auditA.decidedByAdminId === ids.admin,
+    "Recovery rejection audit did not preserve ADMIN actor and decision.");
+
+  // USER B follows the approval path; old sessions stay revoked and fresh login is required.
+  const deletionB = await request("/account-lifecycle/me/deletion", {
+    method: "POST", token: resetLogin.accessToken, expected: 201,
+  });
+  assert(deletionB.data.success, "USER B deletion request failed.");
+  await expectUnauthorized("/auth/me", resetLogin.accessToken, "USER B session is revoked during deletion request");
+  await request("/auth/refresh", {
+    method: "POST", body: { refreshToken: resetLogin.refreshToken }, expected: 401,
+  });
+  const recoveryB = await request(`/account-lifecycle/admin/users/${ids.userB}/recovery-requests`, {
+    method: "POST", token: adminToken, body: { reason: "CI test: recovery approval path." }, expected: 201,
+  });
+  const pendingB = await request("/account-lifecycle/admin/recovery-requests", { token: adminToken });
+  assert(pendingB.data.some((item) => item.id === recoveryB.data.id), "ADMIN pending recovery list omitted USER B's request.");
+  await request(`/account-lifecycle/admin/recovery-requests/${recoveryB.data.id}/approve`, {
+    method: "POST", token: adminToken, expected: 201,
+  });
+  const userBAfterApproval = await prisma.user.findUnique({ where: { id: ids.userB } });
+  assert(userBAfterApproval && !userBAfterApproval.deletionRequestedAt && !userBAfterApproval.deletionScheduledAt,
+    "Approved recovery did not restore the account lifecycle state.");
+  const auditB = await prisma.accountRecoveryRequest.findUnique({ where: { id: recoveryB.data.id } });
+  assert(auditB?.status === "APPROVED" && auditB.decidedByAdminId === ids.admin,
+    "Recovery approval audit did not preserve ADMIN actor and decision.");
+  const restoredLogin = await login(createdB.data.username, "user-b-reset-password");
+  await request("/auth/me", { token: restoredLogin.accessToken, expected: 200 });
+  await request("/account-lifecycle/admin/recovery-requests", { token: restoredLogin.accessToken, expected: 403 });
+  await request(`/account-lifecycle/admin/users/${ids.userA}/recovery-requests`, {
+    method: "POST", token: restoredLogin.accessToken, body: { reason: "forbidden" }, expected: 403,
+  });
+  await expectUnauthorized("/auth/me", resetLogin.accessToken, "approved recovery does not revive pre-deletion sessions");
+
+  await request("/auth/logout", {
+    method: "POST", body: { refreshToken: restoredLogin.refreshToken }, expected: 200,
+  });
+  await expectUnauthorized("/auth/me", restoredLogin.accessToken, "logout revokes the restored user's new session");
+
+  console.log("PostgreSQL-backed HTTP E2E passed: account isolation, ADMIN protection, seven-day deletion retention, immediate session/login/refresh revocation, username reservation, ADMIN recovery listing/creation, pause, rejection/resume, approval, audit retention, restored sign-in, and logout.");
 } catch (error) {
   console.error(error);
   console.error(serverLog);
@@ -357,7 +436,8 @@ try {
 } finally {
   child.kill("SIGTERM");
   await delay(300);
-  if (ids.admin || ids.userA || ids.userB) {
+  if (ids.userA || ids.userB) {
+    await prisma.accountRecoveryRequest.deleteMany({ where: { userId: { in: [ids.userA, ids.userB].filter(Boolean) } } });
     await prisma.user.deleteMany({ where: { id: { in: [ids.userA, ids.userB].filter(Boolean) } } });
   }
   await prisma.$disconnect();
