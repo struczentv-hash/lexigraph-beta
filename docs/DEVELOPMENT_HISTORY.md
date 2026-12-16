@@ -15,7 +15,7 @@
 - M5: added application/workspace/panel background preferences, validated presentation settings, inheritance/reset, Shuffle, and Profile & Media UI with previews.
 - M6: added ADMIN inspection and media override for USER accounts, plus explicit promotion of an ADMIN-owned upload to a verified system draft and separate publication action.
 - Added a retryable 72-hour media deletion queue and unit tests for permission policy, image decoding/metadata sanitation, and R2 signing behavior.
-- These changes remain unmerged on the Draft PR branch. The `sharp` dependency and root `package-lock.json` are synchronized. Exact-head CI passed on `f605430b5f0b197c7833bc3272bf4bfd5a5e1689` (35 test files, 235 tests; push run `49717142520`, pull_request run `49717149946`). No live R2 bucket, production secrets, production migration, or deployment was created.
+- These changes remain unmerged on the Draft PR branch. The `sharp` dependency and root `package-lock.json` are synchronized. Exact-head CI passed on `f066bb33c6ef332c9b5aa9c917cd9fcf51c1cec8` (35 test files, 238 tests; push run `49717698331`, pull_request run `49717706575`). No live R2 bucket, production secrets, production migration, or deployment was created.
 
 
 ### PR #77 — Gemini model compatibility default
@@ -570,7 +570,7 @@ These confirmations should not be expanded into claims that all production accep
 
 ## 25. PR #113 signed URL cache and expanded service regression tests — 16 December 2026
 - Added a frontend in-memory signed read-URL cache keyed by asset ID and version. A cached URL is reused until 30 seconds before expiry; the cache is cleared when the signed-in account changes. This reduces duplicate read-url requests across page switches and visibility refreshes without extending URL expiry.
-- Coverage correction on 16 December: the current MediaService test suite does not contain expiry-cleanup, idempotent-completion, or unpublished-system-asset service tests. The checked-in tests cover upload input guards, cross-account completion denial, panel-key validation, ADMIN-to-ADMIN restrictions, and quota boundaries.
+- Coverage correction on 16 December: the checked-in MediaService suite now covers upload input guards, cross-account completion denial, panel-key validation, ADMIN-to-ADMIN restrictions, expired-reservation cleanup queueing, idempotent completion with safe-field assertions, unpublished system-avatar rejection, and quota boundaries.
 - Exact-head CI passed on commit `3d3307c52839dff6994c550f0ccc9b055dba6472` (push run `49676144310`, pull_request run `49676154658`). This is a historical checkpoint only; later code changes are validated separately.
 - No R2 bucket, production credentials, production migration, deployment, or merge was performed.
 
@@ -585,6 +585,6 @@ These confirmations should not be expanded into claims that all production accep
 - Removed the remaining 120-second signed-URL polling loop from `MediaWorkspace.tsx`; added an in-memory cache keyed by asset ID/version with a 30-second expiry margin, account-change invalidation, and visibility-based refresh.
 - JPEG sanitation now removes COM comment segments. Added real JPEG comment-removal/decoding and WebP sanitation/decoding tests. Invalid background scope keys/settings now map to HTTP 400.
 - Added quota tests for the exact 150 MiB boundary, one-byte-over rejection, fifth/sixth background limits, and replacement credit. The earlier documentation overstated MediaService coverage; expired-reservation cleanup, idempotent completion, and unpublished-system-asset service tests remain absent.
-- Exact-head CI passed on `f605430b5f0b197c7833bc3272bf4bfd5a5e1689` (push run `49717142520`, pull_request run `49717149946`): 35 test files and 235 tests passed, along with frontend/backend builds, Prisma validation/migration checks, PostgreSQL verification, and API readiness checks.
-- Remaining risks: no live R2 browser transfer test; the deletion worker's 10-minute stale-job reclaim has no lease/fencing token and can permit a late worker to overwrite a completed job status. A schema-level lease fix remains unapproved.
+- Exact-head CI passed on `f066bb33c6ef332c9b5aa9c917cd9fcf51c1cec8` (push run `49717698331`, pull_request run `49717706575`): 35 test files and 238 tests passed, along with frontend/backend builds, Prisma validation/migration checks, PostgreSQL verification, and API readiness checks.
+- Remaining risks: no live R2 browser transfer test; the deletion worker's 10-minute stale-job reclaim has no lease/fencing token and can permit a late worker to overwrite a completed job status; best-effort staging cleanup can leave untracked objects if a still-valid PUT URL is replayed, and no orphan sweeper is implemented. Schema-level lease and staging-key tracking changes remain unapproved.
 - PR #113 remains Draft and unmerged. No R2 provisioning, production credentials, production migration, deployment, or paid service was performed.

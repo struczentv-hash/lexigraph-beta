@@ -199,13 +199,14 @@ Before release, verify:
 - R2 presigned URL expiry defaults to five minutes and is capped at 15 minutes. PUT signatures bind the exact allowlisted Content-Type; GET signatures bind the method and managed object key.
 
 ### REMAINING GATES
-- PR #113 M3–M6 remains unmerged and Draft. The root lockfile is synchronized and exact-head CI passed on `f605430b5f0b197c7833bc3272bf4bfd5a5e1689` (35 test files, 235 tests; push run `49717142520`, pull_request run `49717149946`). Merge still requires final review; live R2 transfer testing and rendered desktop/mobile UI QA remain open.
+- PR #113 M3–M6 remains unmerged and Draft. The root lockfile is synchronized and exact-head CI passed on `f066bb33c6ef332c9b5aa9c917cd9fcf51c1cec8` (35 test files, 238 tests; push run `49717698331`, pull_request run `49717706575`). Merge still requires final review; live R2 transfer testing and rendered desktop/mobile UI QA remain open.
 - Run the Prisma migration and constraint checks only in a disposable/local test database before considering production. Do not run production migration as part of this PR.
 - Validate the signed Content-Length and response-cache-control behavior with an approved test R2 bucket before relying on live browser transfers.
 - Review the media UI and ADMIN/USER permission matrix on desktop and mobile, including cross-account denial, quota replacement, and error/retry paths.
 - M7 account-deletion retention/recovery workflow remains a later phase.
 - Confirm Cloudflare account-level usage and accept the documented residual cost risk; separate approval is required before creating a bucket or adding production credentials.
 - Deletion queue concurrency remains a review item: the current 10-minute stale-PROCESSING reclaim is not fenced by a unique lease token. If an old worker resumes after another worker reclaims and completes the job, the stale worker can potentially overwrite the terminal job status. Do not introduce a lease-token migration without separate approval.
+- Staging-object cleanup after finalization is best-effort. If deletion fails, the browser's still-valid presigned PUT URL can be replayed to recreate an untracked staging object; the current database meter cannot count that orphan because the asset row now points at the immutable final key. An orphan sweeper or explicit staging-key tracking is a remaining operational hardening item.
 - No media-specific end-to-end test currently validates a real browser PUT/GET against R2. Direct-transfer behavior, including signed Content-Length and response Cache-Control, remains gated on a separately approved test bucket and credentials.
 - No bucket, production secret, production service, production migration, or deployment is authorized by this specification.
 
@@ -262,6 +263,6 @@ The current implementation branch introduces the following API surface. All auth
 
 ### 12.4 Validation and release gates
 - Unit tests are added for media policy, access matrix, metadata stripping/image decoding, and R2 signing including signed content length/cache policy/DELETE.
-- The `sharp` dependency is listed in `apps/api/package.json`, and the root `package-lock.json` is synchronized in commit `9125606`. API/frontend builds, Prisma validation, unit tests, and PostgreSQL CI checks passed on exact head `f605430b5f0b197c7833bc3272bf4bfd5a5e1689` (35 test files, 235 tests). CI does not substitute for live R2 transfer testing. The MediaService tests cover input/authorization guards and quota boundaries, but expiry-cleanup and idempotent-completion tests remain gaps.
+- The `sharp` dependency is listed in `apps/api/package.json`, and the root `package-lock.json` is synchronized in commit `9125606`. API/frontend builds, Prisma validation, unit tests, and PostgreSQL CI checks passed on exact head `f066bb33c6ef332c9b5aa9c917cd9fcf51c1cec8` (35 test files, 238 tests). CI does not substitute for live R2 transfer testing. The MediaService tests cover input/authorization guards, quota boundaries, expired-reservation cleanup, idempotent completion/safe response fields, and unpublished system-avatar rejection.
 - R2 signing and direct browser transfer still require live validation with an approved bucket and credentials. This is not part of this PR's production deployment and no Cloudflare/Render resource is provisioned by these code changes.
 - The deletion worker currently covers expired upload reservations and the 72-hour media deletion queue. Deleted-account retention and Admin-approved account recovery remain in the later M7 phase.
