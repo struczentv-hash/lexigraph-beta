@@ -47,7 +47,7 @@ function createQuotaService(options: {
       findUnique: vi.fn().mockResolvedValue(options.replacement ?? null),
       create: vi.fn().mockImplementation(({ data }) => ({ ...data, createdAt: new Date() })),
     },
-    user: { findUnique: vi.fn().mockResolvedValue({ id: user.id, role: "USER" }) },
+    user: { findUnique: vi.fn().mockImplementation((args: { where: { id: string } }) => ({ id: args.where.id, role: "USER" })) },
     mediaUploadReservation: {
       findMany: vi.fn().mockResolvedValue([]),
       findFirst: vi.fn().mockResolvedValue(null),
@@ -130,6 +130,93 @@ describe("MediaService authorization and input guards", () => {
     expect(prisma.mediaAsset.findUnique).not.toHaveBeenCalled();
   });
 });
+describe("MediaService upload lifecycle guards", () => {
+  it("rejects an expired upload reservation and queues the pending object for cleanup", async () => {
+    const expiredAsset = {
+      id: "expired-asset",
+      ownerUserId: user.id,
+      category: "AVATAR",
+      source: "USER_UPLOAD",
+      status: "PENDING_UPLOAD",
+      contentType: "image/png",
+      uploadReservation: { expiresAt: new Date(0) },
+    };
+    const tx = {
+      mediaAsset: {
+        findUnique: vi.fn().mockResolvedValue(expiredAsset),
+        update: vi.fn(),
+      },
+      mediaUploadReservation: { updateMany: vi.fn() },
+      mediaDeletionJob: { upsert: vi.fn() },
+    };
+    const { service } = createService({
+      prisma: {
+        mediaAsset: { findUnique: vi.fn().mockResolvedValue(expiredAsset) },
+        $transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
+      },
+    });
+
+    await expect(service.completeUpload(user, expiredAsset.id)).rejects.toBeInstanceOf(ConflictException);
+    expect(tx.mediaAsset.update).toHaveBeenCalledWith({
+      where: { id: expiredAsset.id },
+      data: { status: "REJECTED" },
+    });
+    expect(tx.mediaUploadReservation.updateMany).toHaveBeenCalledOnce();
+    expect(tx.mediaDeletionJob.upsert).toHaveBeenCalledOnce();
+  });
+
+  it("returns a safe public asset for idempotent completion of an active upload", async () => {
+    const activeAsset = {
+      id: "active-asset",
+      ownerUserId: user.id,
+      category: "AVATAR",
+      source: "USER_UPLOAD",
+      status: "ACTIVE",
+      visibility: "AUTHENTICATED",
+      contentType: "image/png",
+      byteSize: 1234,
+      width: 12,
+      height: 8,
+      version: 2,
+      publishedAt: null,
+      createdAt: new Date("2026-12-16T00:00:00.000Z"),
+      objectKey: "user/private/avatar/active-asset",
+      sha256: "internal-hash",
+      uploadReservation: { id: "internal-reservation" },
+    };
+    const { service, storage } = createService({
+      prisma: { mediaAsset: { findUnique: vi.fn().mockResolvedValue(activeAsset) } },
+    });
+
+    const result = await service.completeUpload(user, activeAsset.id);
+    expect(result).toMatchObject({ id: activeAsset.id, status: "ACTIVE", version: 2 });
+    expect(result).not.toHaveProperty("objectKey");
+    expect(result).not.toHaveProperty("sha256");
+    expect(result).not.toHaveProperty("uploadReservation");
+    expect(storage.createDownloadUrl).toBeUndefined();
+  });
+
+  it("rejects selecting an unpublished system avatar", async () => {
+    const unpublished = {
+      id: "system-avatar",
+      ownerUserId: null,
+      category: "AVATAR",
+      source: "SYSTEM",
+      status: "ACTIVE",
+      visibility: "PRIVATE",
+      publishedAt: null,
+    };
+    const { service } = createService({
+      prisma: {
+        user: { findUnique: vi.fn().mockResolvedValue({ id: user.id, role: "USER" }) },
+        mediaAsset: { findUnique: vi.fn().mockResolvedValue(unpublished) },
+      },
+    });
+
+    await expect(service.setAvatar(user, user.id, unpublished.id)).rejects.toBeInstanceOf(ForbiddenException);
+  });
+});
+
 describe("MediaService upload quota guards", () => {
   const base = { contentType: "image/png" as const, byteSize: 1024 };
 
