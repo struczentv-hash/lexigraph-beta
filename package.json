@@ -21,7 +21,8 @@
     "api:prisma:verify-constraints": "npm run prisma:verify-constraints --workspace @lexigraph/api",
     "api:admin:bootstrap": "npm run admin:bootstrap --workspace @lexigraph/api",
     "deploy:cloudflare": "npx --yes wrangler@4.173.0 deploy",
-    "api:evaluate:similarity": "npm run api:build && node apps/api/scripts/evaluate-similarity.mjs"
+    "api:evaluate:similarity": "npm run api:build && node apps/api/scripts/evaluate-similarity.mjs",
+    "api:verify-r2-live": "npm run api:build && node --env-file-if-exists=.env apps/api/scripts/verify-r2-live.mjs"
   },
   "dependencies": {
     "cytoscape": "^3.33.1",

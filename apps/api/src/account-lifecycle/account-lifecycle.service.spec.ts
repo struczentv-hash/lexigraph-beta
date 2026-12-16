@@ -62,4 +62,46 @@ describe("AccountLifecycleService", () => {
       where: { id: user.id }, data: { deletionPausedUntil: result.expiresAt },
     });
   });
+
+  it("approves recovery only before purge and keeps old sessions revoked", async () => {
+    const recovery = { id: "request-approve", userId: user.id, status: "PENDING", expiresAt: new Date(Date.now() + 60_000) };
+    const tx = {
+      accountRecoveryRequest: { findUnique: vi.fn().mockResolvedValue(recovery), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+      user: {
+        findUnique: vi.fn().mockResolvedValue({ id: user.id, role: "USER", deletionRequestedAt: new Date(), deletionScheduledAt: new Date(Date.now() + 60_000), deletionStartedAt: null }),
+        update: vi.fn().mockResolvedValue({}),
+      },
+      accountDeletionJob: { deleteMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    };
+    const prisma = { $transaction: vi.fn(async (fn: (client: typeof tx) => unknown) => fn(tx)) } as unknown as PrismaService;
+    const service = new AccountLifecycleService(prisma, { isConfigured: () => false } as unknown as R2PresignedUrlService);
+    await expect(service.decideRecoveryRequest(admin, recovery.id, "APPROVED")).resolves.toMatchObject({ success: true, decision: "APPROVED" });
+    expect(tx.user.update).toHaveBeenCalledWith({
+      where: { id: user.id },
+      data: { deletionRequestedAt: null, deletionScheduledAt: null, deletionPausedUntil: null },
+    });
+    expect(tx.accountDeletionJob.deleteMany).toHaveBeenCalledWith({ where: { userId: user.id } });
+  });
+
+  it("rejects recovery and resumes the original deletion schedule", async () => {
+    const scheduledAt = new Date(Date.now() + 60_000);
+    const recovery = { id: "request-reject", userId: user.id, status: "PENDING", expiresAt: new Date(Date.now() + 120_000) };
+    const tx = {
+      accountRecoveryRequest: { findUnique: vi.fn().mockResolvedValue(recovery), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+      user: {
+        findUnique: vi.fn().mockResolvedValue({ id: user.id, role: "USER", deletionRequestedAt: new Date(), deletionScheduledAt: scheduledAt, deletionStartedAt: null }),
+        update: vi.fn().mockResolvedValue({}),
+      },
+      accountDeletionJob: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    };
+    const prisma = { $transaction: vi.fn(async (fn: (client: typeof tx) => unknown) => fn(tx)) } as unknown as PrismaService;
+    const service = new AccountLifecycleService(prisma, { isConfigured: () => false } as unknown as R2PresignedUrlService);
+    await expect(service.decideRecoveryRequest(admin, recovery.id, "REJECTED")).resolves.toMatchObject({ success: true, decision: "REJECTED" });
+    expect(tx.user.update).toHaveBeenCalledWith({ where: { id: user.id }, data: { deletionPausedUntil: null } });
+    expect(tx.accountDeletionJob.updateMany).toHaveBeenCalledWith({
+      where: { userId: user.id },
+      data: { status: "PENDING", availableAt: scheduledAt },
+    });
+  });
+
 });
