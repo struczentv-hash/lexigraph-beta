@@ -1,4 +1,5 @@
 import { ForbiddenException, BadRequestException, ConflictException } from "@nestjs/common";
+import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import type { R2PresignedUrlService } from "../storage/r2-presigned-url.service.js";
@@ -131,6 +132,7 @@ describe("MediaService authorization and input guards", () => {
   });
 });
 describe("MediaService upload lifecycle guards", () => {
+  afterEach(() => vi.unstubAllGlobals());
   it("rejects an expired upload reservation and queues the pending object for cleanup", async () => {
     const expiredAsset = {
       id: "expired-asset",
@@ -217,6 +219,170 @@ describe("MediaService upload lifecycle guards", () => {
   });
 });
 
+
+  it("verifies staging bytes and activates only a fresh immutable final object", async () => {
+    const png = await sharp({
+      create: { width: 8, height: 6, channels: 3, background: "#123456" },
+    }).png().toBuffer();
+    const assetId = "22222222-2222-4222-8222-222222222222";
+    const stagingKey = `users/${quotaUser.id}/avatars/${assetId}`;
+    const finalKey = `users/${quotaUser.id}/avatars/33333333-3333-4333-8333-333333333333`;
+    const asset = {
+      id: assetId,
+      ownerUserId: quotaUser.id,
+      category: "AVATAR",
+      source: "USER_UPLOAD",
+      status: "PENDING_UPLOAD",
+      visibility: "AUTHENTICATED",
+      objectKey: stagingKey,
+      contentType: "image/png",
+      byteSize: png.byteLength,
+      version: 1,
+      uploadReservation: {
+        expiresAt: new Date(Date.now() + 60_000),
+        replacesAssetId: null,
+      },
+    };
+    const activeAsset = {
+      ...asset,
+      status: "ACTIVE",
+      objectKey: finalKey,
+      byteSize: png.byteLength,
+      width: 8,
+      height: 6,
+      sha256: "a".repeat(64),
+      verifiedAt: new Date(),
+      version: 2,
+      createdAt: new Date(),
+    };
+    const meterTx = {
+      mediaUsageMeter: {
+        upsert: vi.fn(),
+        update: vi.fn().mockResolvedValue({ classAOperations: 1, classBOperations: 1 }),
+      },
+      $queryRaw: vi.fn().mockResolvedValue([{ classAOperations: 0, classBOperations: 1 }]),
+      mediaAsset: { aggregate: vi.fn().mockResolvedValue({ _sum: { byteSize: 0 } }) },
+    };
+    const completionTx = {
+      $queryRaw: vi.fn().mockResolvedValue([]),
+      mediaAsset: {
+        findUnique: vi.fn().mockResolvedValue(asset),
+        update: vi.fn().mockResolvedValue(activeAsset),
+      },
+      mediaUploadReservation: { update: vi.fn() },
+      user: {
+        findUnique: vi.fn().mockResolvedValue({ avatarMediaAssetId: null }),
+        update: vi.fn(),
+      },
+      backgroundPreference: { updateMany: vi.fn() },
+      mediaDeletionJob: { upsert: vi.fn() },
+    };
+    let transactionIndex = 0;
+    const prisma = {
+      mediaAsset: { findUnique: vi.fn().mockResolvedValue(asset) },
+      mediaUsageMeter: { upsert: vi.fn() },
+      $queryRaw: vi.fn().mockResolvedValue([{ classBOperations: 1 }]),
+      $transaction: vi.fn(async (callback: (client: unknown) => unknown) => {
+        transactionIndex += 1;
+        return callback(transactionIndex === 1 ? meterTx : completionTx);
+      }),
+    };
+    const storage = {
+      createDownloadUrl: vi.fn(() => "https://storage.invalid/staging"),
+      createUploadUrl: vi.fn(() => ({
+        url: "https://storage.invalid/final",
+        method: "PUT" as const,
+        headers: { "Content-Type": "image/png" },
+        expiresInSeconds: 300,
+      })),
+      createDeleteUrl: vi.fn(() => "https://storage.invalid/delete"),
+    };
+    const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method === "PUT") return new Response(null, { status: 200 });
+      if (init?.method === "DELETE") return new Response(null, { status: 204 });
+      return new Response(png, {
+        status: 200,
+        headers: { "content-length": String(png.byteLength) },
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const service = new MediaService(
+      prisma as unknown as PrismaService,
+      storage as unknown as R2PresignedUrlService,
+    );
+
+    const result = await service.completeUpload(quotaUser, assetId);
+
+    expect(result).toMatchObject({ id: assetId, status: "ACTIVE", version: 2 });
+    expect(result).not.toHaveProperty("objectKey");
+    expect(result).not.toHaveProperty("sha256");
+    expect(storage.createDownloadUrl).toHaveBeenCalledWith(stagingKey, MEDIA_LIMITS.signedReadSeconds);
+    expect(storage.createUploadUrl).toHaveBeenCalledWith(finalKey, "image/png", png.byteLength);
+    expect(completionTx.mediaUploadReservation.update).toHaveBeenCalledWith({
+      where: { assetId },
+      data: { status: "VERIFIED" },
+    });
+    expect(completionTx.mediaAsset.update).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: assetId },
+      data: expect.objectContaining({ objectKey: finalKey, status: "ACTIVE" }),
+    }));
+    expect(storage.createDeleteUrl).toHaveBeenCalledWith(stagingKey, MEDIA_LIMITS.signedReadSeconds);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("rejects a staging object whose byte length differs from its reservation", async () => {
+    const assetId = "22222222-2222-4222-8222-222222222222";
+    const asset = {
+      id: assetId,
+      ownerUserId: quotaUser.id,
+      category: "AVATAR",
+      source: "USER_UPLOAD",
+      status: "PENDING_UPLOAD",
+      objectKey: `users/${quotaUser.id}/avatars/${assetId}`,
+      contentType: "image/png",
+      byteSize: 1024,
+      uploadReservation: { expiresAt: new Date(Date.now() + 60_000) },
+    };
+    const rejectTx = {
+      mediaAsset: {
+        findUnique: vi.fn().mockResolvedValue(asset),
+        update: vi.fn(),
+      },
+      mediaUploadReservation: { updateMany: vi.fn() },
+      mediaDeletionJob: { upsert: vi.fn() },
+    };
+    const prisma = {
+      mediaAsset: { findUnique: vi.fn().mockResolvedValue(asset) },
+      mediaUsageMeter: { upsert: vi.fn() },
+      $queryRaw: vi.fn().mockResolvedValue([{ classBOperations: 1 }]),
+      $transaction: vi.fn(async (callback: (client: typeof rejectTx) => unknown) => callback(rejectTx)),
+    };
+    const storage = {
+      createDownloadUrl: vi.fn(() => "https://storage.invalid/staging"),
+      createUploadUrl: vi.fn(),
+    };
+    const fetchMock = vi.fn().mockResolvedValue(new Response(Buffer.from([1, 2, 3]), {
+      status: 200,
+      headers: { "content-length": "3" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    const service = new MediaService(
+      prisma as unknown as PrismaService,
+      storage as unknown as R2PresignedUrlService,
+    );
+
+    await expect(service.completeUpload(quotaUser, assetId)).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(storage.createUploadUrl).not.toHaveBeenCalled();
+    expect(rejectTx.mediaAsset.update).toHaveBeenCalledWith({
+      where: { id: assetId },
+      data: { status: "REJECTED" },
+    });
+    expect(rejectTx.mediaUploadReservation.updateMany).toHaveBeenCalledOnce();
+    expect(rejectTx.mediaDeletionJob.upsert).toHaveBeenCalledOnce();
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+  
 describe("MediaService M3 maintenance hardening", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
