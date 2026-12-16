@@ -117,8 +117,19 @@ enum MediaDeletionJobStatus {
   CANCELLED
 }
 
-enum AccountRecoveryStatus { PENDING APPROVED REJECTED EXPIRED }
-enum AccountDeletionJobStatus { PENDING PROCESSING COMPLETED FAILED }
+enum AccountRecoveryStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+enum AccountDeletionJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
 
 model User {
   id            String         @id @default(uuid()) @db.Uuid
