@@ -220,7 +220,10 @@ describe("MediaService upload lifecycle guards", () => {
 });
 
 
-describe("MediaService verified upload completion", () => {\n  afterEach(() => vi.unstubAllGlobals());\n\n    it("verifies staging bytes and activates only a fresh immutable final object", async () => {
+describe("MediaService verified upload completion", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("verifies staging bytes and activates only a fresh immutable final object", async () => {
     const png = await sharp({
       create: { width: 8, height: 6, channels: 3, background: "#123456" },
     }).png().toBuffer();
@@ -381,7 +384,10 @@ describe("MediaService verified upload completion", () => {\n  afterEach(() => v
     expect(rejectTx.mediaUploadReservation.updateMany).toHaveBeenCalledOnce();
     expect(rejectTx.mediaDeletionJob.upsert).toHaveBeenCalledOnce();
     expect(fetchMock).toHaveBeenCalledOnce();
-  });\n});\n\ndescribe("MediaService M3 maintenance hardening", () => {
+  });
+});
+
+describe("MediaService M3 maintenance hardening", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
