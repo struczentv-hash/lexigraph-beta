@@ -1203,6 +1203,9 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   private async sweepOrphanedStagingObjects() {
     const now = Date.now();
     if (now - this.lastOrphanSweepAt < MEDIA_LIMITS.stagingOrphanSweepIntervalMinutes * 60_000) return;
+    // Throttle failed attempts too; a missing ListBucket permission must not
+    // burn the Class A application budget once per minute.
+    this.lastOrphanSweepAt = now;
     const prefixes = ["users/", "system/"] as const;
     const referencedRows = await this.prisma.mediaAsset.findMany({
       select: { objectKey: true },
@@ -1250,7 +1253,6 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         if (this.orphanSweepPrefixIndex === 0) break;
       }
     }
-    this.lastOrphanSweepAt = Date.now();
   }
 
   private async processDeletionQueue() {

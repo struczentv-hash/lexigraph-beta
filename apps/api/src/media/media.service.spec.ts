@@ -349,6 +349,11 @@ describe("MediaService M3 maintenance hardening", () => {
     expect(storage.createListObjectsUrl).toHaveBeenCalledWith("users/", undefined, 1000, 180);
     expect(storage.createListObjectsUrl).toHaveBeenCalledWith("system/", undefined, 1000, 180);
     expect(deletedUrls).toEqual([`https://storage.invalid/delete/${encodeURIComponent(orphanKey)}`]);
+
+    // A second maintenance tick inside the interval does not issue more
+    // ListObjects requests or consume additional Class A budget.
+    await (service as unknown as { sweepOrphanedStagingObjects: () => Promise<void> }).sweepOrphanedStagingObjects();
+    expect(storage.createListObjectsUrl).toHaveBeenCalledTimes(2);
   });
 });
 
