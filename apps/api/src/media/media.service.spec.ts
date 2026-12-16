@@ -639,7 +639,8 @@ describe("MediaService verified upload completion", () => {
     expect(result).not.toHaveProperty("objectKey");
     expect(result).not.toHaveProperty("sha256");
     expect(storage.createDownloadUrl).toHaveBeenCalledWith(stagingKey, MEDIA_LIMITS.signedReadSeconds);
-));
+    const finalKey = storage.createUploadUrl.mock.calls[0]?.[0];
+    expect(finalKey).toMatch(new RegExp("^users/" + quotaUser.id + "/avatars/[0-9a-f-]{36}$"));
     expect(storage.createUploadUrl).toHaveBeenCalledWith(finalKey, "image/png", png.byteLength);
     expect(completionTx.mediaUploadReservation.update).toHaveBeenCalledWith({
       where: { assetId },
