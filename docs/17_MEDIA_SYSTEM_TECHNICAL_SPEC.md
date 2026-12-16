@@ -266,3 +266,23 @@ The current implementation branch introduces the following API surface. All auth
 - The `sharp` dependency is listed in `apps/api/package.json`, and the root `package-lock.json` is synchronized in commit `9125606`. API/frontend builds, Prisma validation, unit tests, and PostgreSQL CI checks passed on exact code head `c486b21c9596c9c9d8c63226829507eb13b86bc6` (35 test files, 244 tests). CI does not substitute for live R2 listing/transfer testing or UI QA. MediaService tests include the verified upload path, size-mismatch cleanup, quota boundaries, reservation expiry, idempotent completion/safe response fields, unpublished system-avatar rejection, lease fencing, and orphan filtering.
 - R2 signing, ListObjectsV2 permission, and direct browser transfer still require live validation with an approved test bucket and credentials. This is not part of this PR's production deployment and no Cloudflare/Render resource is provisioned by these code changes.
 - The deletion worker currently covers expired upload reservations and the 72-hour media deletion queue. Deleted-account retention and Admin-approved account recovery remain in the later M7 phase.
+
+
+## 13. M7 — Account deletion, retention, and ADMIN-assisted recovery (approved scope)
+
+Owner decisions recorded 16 December 2026:
+- Full account/data purge after a seven-day retention window. Purge includes the USER account and all owner-scoped vocabulary profiles, senses/examples, meaning/wordform bonds, clusters/memberships, AI proposals/jobs, ChangeHistory, authentication sessions/refresh-token records, appearance/preferences, and user-owned Media metadata/objects. Shared CalibrationExample data and system-owned media must remain intact.
+- Username remains reserved during retention and becomes reusable only after final purge completes.
+- Recovery is ADMIN-assisted: USER contacts ADMIN; ADMIN creates and decides the request. A pending request pauses purge for at most seven days; rejection or expiry resumes deletion. Approval is allowed only before purge starts and while data/media remain recoverable.
+- Deletion immediately revokes sessions and blocks sign-in/refresh. Restore never revives old sessions; USER must sign in again. ADMIN account protection remains mandatory.
+- Coordinate deletion with MediaAsset, reservations, background preferences, selected avatars, deletion jobs, and R2 objects. Purge must not leave untracked objects or delete shared/system assets.
+- Implement durable, idempotent, retryable deletion phases. Do not perform a large cascade in one unbounded request. M7 is not production-ready until PostgreSQL and storage failure/retry tests prove these invariants.
+
+## 14. M8 — Security, live integration, and QA gates
+
+- Automated CI: account lifecycle state machine, USER/ADMIN authorization, cross-account isolation, pending/approved/rejected/expired recovery, purge idempotency, session revocation, username reuse, media/object integrity, and failure/retry behavior.
+- Owner approved a separate non-production R2 test bucket on 16 December 2026. It must be isolated from production, contain no real user media, and use a least-privilege token with ListBucket/ListObjectsV2 and managed-object Get/Put/Delete.
+- Live tests: signed PUT with Content-Type/Content-Length, browser CORS, bounded GET, DELETE, ListObjectsV2 pagination, orphan sweep, URL expiry/replay, and missing-permission behavior. Tests must clean their unique object namespace and never touch production.
+- QA: desktop/mobile upload, preview, avatar/background selection, ADMIN media controls, deletion, ADMIN recovery decision, and post-restore sign-in. Record browser/device and exact tested commit.
+- Current limitation: this session has repository access but no Cloudflare account-management/R2 provisioning connector or user-provided test credentials. The test bucket has not been created; live R2 validation cannot be claimed. Build the reusable harness and mocked CI tests first.
+- M9 production provisioning, credentials, migrations, and deployment remain separate approval gates.

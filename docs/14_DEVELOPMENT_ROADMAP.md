@@ -161,3 +161,23 @@ No Phase 2.7 scope is approved in the current project record. Do not invent a ne
 ## 9. UI Rework reference
 
 See [15 — UI Rework Roadmap](15_UI_REWORK_ROADMAP.md) for the approved design-system and three-level background-image customization, Vocabulary, Import, Graph Focus Mode, Bond Management, account/admin, and QA phases. This is a separate product-facing track and does not supersede the Phase 2.6 engineering closeout.
+
+
+## 10. Media System continuation — M7 + M8
+
+The owner approved M7 Account Deletion & Recovery and M8 Security/Integration/QA in one focused PR.
+
+### M7 — approved policy
+- Full purge after seven days: remove the USER account and all user-owned vocabulary, meanings/examples, bonds, clusters/memberships, AI proposals/jobs, ChangeHistory, sessions, appearance/preferences, and user-owned media. Preserve global CalibrationExample records and system-owned media.
+- Username remains reserved during retention and becomes reusable only after purge completes.
+- Recovery is ADMIN-assisted: USER contacts ADMIN; ADMIN creates and decides the request. A pending request pauses purge for at most seven days; rejection/expiry resumes deletion. Approval is allowed only before purge starts and while recovery data remains intact.
+- Revoke sessions and block sign-in/refresh immediately. Restoration never revives old sessions.
+- Use durable, idempotent, retryable deletion phases coordinated with R2 object cleanup.
+
+### M8 — approved test approach
+- Owner approved a separate non-production R2 test bucket, isolated and least-privilege, containing no production/user data.
+- CI must cover lifecycle, authorization, isolation, recovery transitions, purge idempotency, media integrity, and failure/retry paths.
+- Live R2 checks cover signed browser PUT/GET/DELETE, ListObjectsV2, permissions, expiry/replay, orphan cleanup, and CORS. UI QA covers desktop/mobile and USER/ADMIN workflows.
+- Repository code and mocked tests can proceed without Cloudflare access. Live R2 provisioning/testing requires a connected Cloudflare account or owner-provided test credentials; neither is currently available in this session. Do not mark live integration complete without test-bucket evidence.
+
+M9 production rollout remains separate and requires explicit approval. No production bucket, credentials, migration, or deployment is authorized by M7/M8 approval.
