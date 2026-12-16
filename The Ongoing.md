@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 16 December 2026  
-**Vers:** 1.5.40  
+**Vers:** 1.5.41  
 **Documented by:** The Grand Prophet  
 **Baseline:** `main` at PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d` (includes PRs #110–113).  
 **Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up and PR #108 documentation reconciliation are merged. PR #110 Media System architecture documentation and PR #109 UI documentation reconciliation are merged. PR #111 M0/M1 Storage Foundation and PR #112 M2 Media Metadata schema are merged. PR #113 merged M3–M6 at `f6b61d5bc9e372c0f37e000d7695297f98ad197d`; main-push CI run `49730059323` passed. Owner approved M7 full account/data purge after seven-day retention, ADMIN-assisted recovery, and a separate non-production R2 test bucket. PR #114 now contains the account lifecycle API/worker, USER deletion and ADMIN recovery UI, database migration, lifecycle/auth tests, and an isolated R2 live-test harness. Exact code-head CI passed on `516d6c57474d27928a44962ca4bb349104ef7f3f` (push `49735943068`, PR `49735951030`; 37 test files/252 tests). Live R2 and rendered desktop/mobile QA remain blocked because no Cloudflare provisioning connector or test credentials are available. No production bucket, credentials, migration, or deployment is authorized. No production bucket, credentials, migration, or deployment is authorized. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
@@ -469,3 +469,8 @@ Automated CI passing does not establish production migration status, rendered UI
 - The live harness now also rejects bucket names without a `test`, `testing`, `sandbox`, `staging`, `nonprod`, or `dev` marker, and still requires exact-name confirmation.
 - Required GitHub Actions secrets: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_TEST_BUCKET_NAME`, `R2_TEST_BUCKET_CONFIRM`. Required repository variable: `R2_TEST_CORS_ORIGIN`. Never paste R2 secrets into chat.
 - No bucket or credentials have been created by this workflow. The live test remains pending until the owner creates an isolated bucket and configures these secrets.
+
+
+### R2 workflow access control
+- The isolated R2 job now targets the GitHub Environment `lexigraph-r2-test`. Configure that environment with a required reviewer and place all R2 credentials there as environment secrets; configure `R2_TEST_CORS_ORIGIN` as an environment variable.
+- The latest workflow run `49737932167` (#1) completed successfully by taking the safe-skip path because no test-bucket secrets are configured. This is not a live R2 test pass.

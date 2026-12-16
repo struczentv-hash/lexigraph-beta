@@ -13,6 +13,7 @@ jobs:
   r2-live-qa:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: lexigraph-r2-test
     env:
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}

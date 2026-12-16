@@ -315,3 +315,9 @@ Owner decisions recorded 16 December 2026:
 - Configure repository secrets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_TEST_BUCKET_NAME`, and `R2_TEST_BUCKET_CONFIRM`; configure repository variable `R2_TEST_CORS_ORIGIN`. The confirmation secret must exactly equal the configured bucket name.
 - The harness additionally requires a test/dev/staging/nonprod marker in the bucket name. Never configure production credentials or a production bucket in these secrets.
 - After creating the dedicated test bucket and setting secrets, re-run the workflow for the PR branch. The workflow does not provision a bucket or change production.
+
+
+### 14.3 R2 secret isolation and approval
+- The live-QA job uses GitHub Environment `lexigraph-r2-test`. Create this environment in repository Settings, add at least one required reviewer, and store the five R2 values as environment secrets (not chat messages): `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_TEST_BUCKET_NAME`, and `R2_TEST_BUCKET_CONFIRM`.
+- Set `R2_TEST_CORS_ORIGIN` as an environment variable. Keep credentials scoped to this environment and use a token limited to the isolated test bucket's object operations and listing. Do not grant access to the production bucket.
+- The latest run `49737932167` safely skipped the live test because secrets were not configured. It must not be reported as a live R2 pass.

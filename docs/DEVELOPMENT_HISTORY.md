@@ -628,3 +628,8 @@ These confirmations should not be expanded into claims that all production accep
 - Added `.github/workflows/r2-live-qa.yml`, restricted to the PR #114 feature branch on push plus manual dispatch. Missing test-bucket configuration results in an explicit safe skip.
 - Live harness now requires a bucket-name marker (`test`, `testing`, `sandbox`, `staging`, `nonprod`, or `dev`) and exact-name confirmation before any object request.
 - Documented required GitHub Actions secrets and CORS-origin repository variable. No R2 bucket or credentials were provisioned. Live QA remains pending owner-side setup.
+
+
+## 33. R2 test-secret environment gate — 16 December 2026
+- Scoped isolated R2 live QA to GitHub Environment `lexigraph-r2-test`, allowing environment-level required-reviewer approval and environment-only credentials.
+- Documented the required environment secrets and CORS-origin variable. The first workflow run completed via safe skip because secrets were not configured; no live R2 test was claimed.

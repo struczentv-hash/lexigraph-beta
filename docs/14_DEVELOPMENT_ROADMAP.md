@@ -202,3 +202,8 @@ M9 production rollout remains separate and requires explicit approval. No produc
 - Added a branch-restricted GitHub Actions workflow that safely skips until the dedicated test-bucket secrets and CORS origin are configured.
 - The live harness refuses unmarked bucket names and requires exact bucket-name confirmation. Required secrets: R2 account/access/secret keys, test bucket name, and matching confirmation; required variable: HTTPS CORS origin.
 - Once configured by the owner, rerun the workflow to execute live object-storage checks. This workflow does not create a bucket or touch production.
+
+
+### 10.4 R2 test credential approval gate
+- The R2 live-QA job now uses GitHub Environment `lexigraph-r2-test`. The owner must create that environment, require an authorized reviewer, and add only isolated test-bucket credentials as environment secrets.
+- The latest workflow run completed with a safe skip because no test secrets were present; live R2 QA remains unverified.
