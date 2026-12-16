@@ -194,7 +194,7 @@ The owner requested J/M9 execution on 16 December 2026. Production rollout is pr
 - PostgreSQL-backed HTTP E2E covers both ADMIN recovery decisions, deletion retention, immediate access/login/refresh revocation, username reservation, recovery pause, rejection/resume, approval, audit persistence, and fresh sign-in after recovery.
 - Login/deletion now serialize through the same per-user advisory lock and recheck deletion state inside the login transaction. Recovery decisions lock the USER row before deciding, preventing a race with purge start.
 - M3 cancelled media deletion jobs are reactivated when account purge removes the last references. The worker still waits for every owned asset to reach DELETED before removing metadata and the USER row.
-- M7 application/API/automated verification is complete on the branch. M8 live R2 and rendered desktop/mobile QA remain open. PR #114 is ready for review, not merged; J/M9 execution is requested and prepared in PR #115; live production execution remains gated on M8 external QA and secure environment configuration.
+- M7 application/API/automated verification is complete on the PR #114 implementation line and is carried into PR #115. GitHub still reports PR #114 open/unmerged; PR #115 is the consolidated review target. M8 live R2 and rendered desktop/mobile QA remain open. J/M9 execution is requested and prepared in PR #115; live production execution remains gated on M8 external QA and secure environment configuration.
 
 
 ### 10.3 Isolated R2 QA execution path

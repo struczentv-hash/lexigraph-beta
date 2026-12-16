@@ -199,7 +199,7 @@ Before release, verify:
 - R2 presigned URL expiry defaults to five minutes and is capped at 15 minutes. PUT signatures bind the exact allowlisted Content-Type; GET signatures bind the method and managed object key.
 
 ### REMAINING GATES
-- PR #113 M3–M6 remains unmerged and Draft. The root lockfile is synchronized and code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6` (35 test files, 244 tests; push run `49721664383`, pull_request run `49721672976`). Merge still requires final review; real R2 ListBucket/signature/transfer testing and rendered desktop/mobile UI QA remain open.
+- Historical checkpoint: when this M3–M6 implementation record was written, PR #113 was Draft/unmerged. It was subsequently merged at `f6b61d5bc9e372c0f37e000d7695297f98ad197d`; main-push CI passed. Real R2 ListBucket/signature/transfer testing and rendered desktop/mobile UI QA remained open and are carried as M8 external gates.
 - Run the Prisma migration and constraint checks only in a disposable/local test database before considering production. Do not run production migration as part of this PR.
 - Validate the signed Content-Length and response-cache-control behavior with an approved test R2 bucket before relying on live browser transfers.
 - Review the media UI and ADMIN/USER permission matrix on desktop and mobile, including cross-account denial, quota replacement, and error/retry paths.
