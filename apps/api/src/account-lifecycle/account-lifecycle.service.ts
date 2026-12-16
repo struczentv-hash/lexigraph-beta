@@ -65,6 +65,29 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
     });
   }
 
+
+  async listPendingRecoveryRequests(actor: AuthenticatedUser) {
+    if (actor.role !== "ADMIN") throw new ForbiddenException("ADMIN role is required.");
+    const rows = await this.prisma.accountRecoveryRequest.findMany({
+      where: { status: "PENDING", expiresAt: { gt: new Date() } },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: 100,
+    });
+    const userIds = [...new Set(rows.map(row => row.userId))];
+    const users = userIds.length
+      ? await this.prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, username: true } })
+      : [];
+    const names = new Map(users.map(item => [item.id, item.username]));
+    return rows.map(row => ({
+      id: row.id,
+      userId: row.userId,
+      username: names.get(row.userId) ?? "(account unavailable)",
+      reason: row.reason,
+      createdAt: row.createdAt,
+      expiresAt: row.expiresAt,
+    }));
+  }
+
   async decideRecoveryRequest(actor: AuthenticatedUser, requestId: string, decision: "APPROVED" | "REJECTED") {
     if (actor.role !== "ADMIN") throw new ForbiddenException("ADMIN role is required.");
     const now = new Date();
