@@ -181,3 +181,10 @@ The owner approved M7 Account Deletion & Recovery and M8 Security/Integration/QA
 - Repository code and mocked tests can proceed without Cloudflare access. Live R2 provisioning/testing requires a connected Cloudflare account or owner-provided test credentials; neither is currently available in this session. Do not mark live integration complete without test-bucket evidence.
 
 M9 production rollout remains separate and requires explicit approval. No production bucket, credentials, migration, or deployment is authorized by M7/M8 approval.
+
+
+### 10.1 PR #114 implementation checkpoint — 16 December 2026
+- M7 code is implemented on the focused PR #114 branch: USER deletion request with seven-day retention, immediate session revocation and auth blocking, ADMIN recovery request listing/creation/approval/rejection, bounded recovery pause, durable retryable purge worker, and M3 media-queue coordination. USER and ADMIN UI controls are included.
+- M8 automation currently passes on code checkpoint `e7489fb0aa098e3b8f1fd79843b20d10f5470c24`: push CI `49735943068`, PR CI `49735951030`; 37 test files/252 tests, TypeScript/builds, Prisma validation/migration checks, and PostgreSQL constraint checks passed.
+- A reusable live R2 harness is available through `npm run api:verify-r2-live`. It requires explicit isolated-bucket confirmation and securely supplied test credentials; it has not been executed because this session has no Cloudflare provisioning connector or test credentials.
+- Remaining M8 gates: live R2 permissions/CORS/PUT/GET/DELETE/ListObjectsV2 pagination/expiry/replay tests and rendered desktop/mobile USER/ADMIN QA. Do not claim M7/M8 release-ready until these gates are evidenced. PR #114 is not merged; M9 production provisioning/migration/deployment remains a separate approval gate.
