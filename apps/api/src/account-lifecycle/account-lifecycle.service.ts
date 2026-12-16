@@ -57,7 +57,7 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
       if (!user.deletionRequestedAt || !user.deletionScheduledAt || user.deletionStartedAt) throw new ConflictException("This account is not recoverable.");
       const pending = await tx.accountRecoveryRequest.findFirst({ where: { userId, status: "PENDING", expiresAt: { gt: now } } });
       if (pending) throw new ConflictException("A recovery request is already pending.");
-      const expiresAt = new Date(Math.min(now.getTime() + SEVEN_DAYS, user.deletionScheduledAt.getTime() + SEVEN_DAYS));
+      const expiresAt = new Date(Math.max(now.getTime(), user.deletionScheduledAt.getTime()) + SEVEN_DAYS);
       const request = await tx.accountRecoveryRequest.create({ data: { userId, createdByAdminId: actor.id, reason: note, expiresAt } });
       await tx.user.update({ where: { id: userId }, data: { deletionPausedUntil: expiresAt } });
       return request;
