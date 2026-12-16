@@ -69,14 +69,14 @@ jobs:
         run: npm ci
       - name: Validate production environment without printing secrets
         run: node apps/api/scripts/verify-production-env.mjs
-      - name: Verify production R2 bucket ListObjectsV2 permission and exact-origin CORS
-        run: npm run api:verify-production-r2
       - name: Validate Prisma schema
         run: npm run api:prisma:validate
-      - name: Apply reviewed Prisma migrations to the configured production database
-        run: npm run api:prisma:migrate:deploy
       - name: Build backend
         run: npm run api:build
+      - name: Verify production R2 bucket ListObjectsV2 permission and exact-origin CORS
+        run: npm run api:verify-production-r2
+      - name: Apply reviewed Prisma migrations to the configured production database
+        run: npm run api:prisma:migrate:deploy
       - name: Build frontend
         run: npm run build
       - name: Trigger Render API deployment

@@ -7,6 +7,7 @@ const required = [
   "R2_ACCESS_KEY_ID",
   "R2_SECRET_ACCESS_KEY",
   "R2_BUCKET_NAME",
+  "GEMINI_ENABLED",
 ];
 
 const missing = required.filter((key) => !process.env[key]?.trim());
@@ -53,8 +54,11 @@ const origins = process.env.CORS_ALLOWED_ORIGINS.split(",").map((value) => value
 if (origins.includes("*") || !origins.includes("https://lexigraph-beta.struczentv.workers.dev")) {
   throw new Error("CORS_ALLOWED_ORIGINS must be an exact-origin allowlist including the production Cloudflare Worker; wildcards are forbidden.");
 }
-if (process.env.GEMINI_ENABLED?.trim().toLowerCase() === "true") {
-  throw new Error("Production rollout is blocked while GEMINI_ENABLED=true; provider billing safety has not been approved.");
+if (process.env.GEMINI_ENABLED.trim().toLowerCase() !== "false") {
+  throw new Error("GEMINI_ENABLED must be explicitly set to false for this production rollout.");
+}
+if (process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_ACCOUNT_ID !== process.env.R2_ACCOUNT_ID) {
+  throw new Error("CLOUDFLARE_ACCOUNT_ID must match R2_ACCOUNT_ID for the existing production account.");
 }
 
 console.log("Production environment preflight passed. Secret values were not printed.");
