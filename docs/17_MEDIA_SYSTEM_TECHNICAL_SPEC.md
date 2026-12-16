@@ -330,3 +330,8 @@ Owner decisions recorded 16 December 2026:
 - Configure GitHub Environment `lexigraph-production` with at least one required reviewer before use. The workflow is not triggered by branch pushes and refuses to run from a non-main ref or without exact confirmation inputs.
 - M8 external QA is still outstanding. No production bucket/credentials have been provisioned, no production migration has been applied, and no Render/Cloudflare production deployment has been run. The production workflow is prepared, not executed.
 - Cost safety: no automatic upgrade, paid AI fallback, or paid overage. R2's app-side operation meter is best-effort, not a hard invoice cap. Stop if production setup requires a paid commitment not already approved.
+
+
+### 14.5 Production R2 preflight
+
+- Before production migration, the rollout workflow builds the API and runs `npm run api:verify-production-r2`. This read-only preflight creates a short-lived signed PUT URL without uploading an object, checks the exact Worker-origin PUT CORS response, and performs one bounded ListObjectsV2 request under `users/` to verify bucket-list permission. It does not print object keys or credentials and does not upload/delete objects; the ListObjectsV2 request is one Class A operation outside the app meter.

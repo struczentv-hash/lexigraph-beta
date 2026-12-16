@@ -641,3 +641,9 @@ These confirmations should not be expanded into claims that all production accep
 - AccountDeletionJob now uses `updatedAt` as a lease/fencing token. Stale workers cannot overwrite a newer claim's PENDING/FAILED state or delete its job; no schema migration was required. Added a regression test for fenced failure handling.
 - Added `scripts/verify-production-env.mjs` and `.github/workflows/production-rollout.yml`. The workflow is manual-only and main-only, uses protected environment `lexigraph-production`, requires explicit deployment and M8 QA confirmation, validates configuration, applies migrations, triggers Render, deploys the existing Cloudflare Worker, and runs smoke checks.
 - J/M9 was requested by the owner in this turn. The workflow has not been run because production environment secrets/access are not configured here and M8 live R2 plus rendered desktop/mobile QA remain unverified. No production resource, credential, database, or deployment has been changed. No paid upgrade or overage is authorized.
+
+
+## 35. Production R2 preflight — 16 December 2026
+- Added `npm run api:verify-production-r2` to verify the production bucket's exact Worker-origin PUT CORS response and ListObjectsV2 permission before production migrations.
+- The check uses a generated signed URL but performs no object upload/delete; it makes one bounded ListObjectsV2 request (one Class A operation), does not print object keys or credentials, and fails closed on missing permissions/CORS.
+- Added this check to the protected M9 rollout workflow before the migration step. It is not run from feature-branch pushes and has not been executed against production because no production R2 bucket/credentials are configured.

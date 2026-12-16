@@ -228,3 +228,8 @@ The owner requested J/M9 execution on 16 December 2026. Production rollout is pr
 ### 10.6 Main and PR state reconciliation
 - The verified GitHub default branch still points to PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d`; PR #114 is open/unmerged. PR #115 carries the M7/M8 branch content and the new J/M9 work against `main`.
 - Do not call M7/M8 merged or production-ready until PR #115 merges and M8 external gates are evidenced. CI success alone does not prove Neon migration application or R2 operation.
+
+
+### 10.7 Production R2 preflight
+
+- Before production migration, the rollout workflow builds the API and runs `npm run api:verify-production-r2`. This read-only preflight creates a short-lived signed PUT URL without uploading an object, checks the exact Worker-origin PUT CORS response, and performs one bounded ListObjectsV2 request under `users/` to verify bucket-list permission. It does not print object keys or credentials and does not upload/delete objects; the ListObjectsV2 request is one Class A operation outside the app meter.

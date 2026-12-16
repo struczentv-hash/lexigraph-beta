@@ -482,3 +482,8 @@ Automated CI passing does not establish production migration status, rendered UI
 - Code audit hardened AccountDeletionJob worker claims with the existing `updatedAt` timestamp as a fencing token, matching the M3 MediaDeletionJob approach. All stale-worker cleanup, retry, and defer transitions now require the exact PROCESSING claim timestamp. No schema migration is needed.
 - J/M9 production rollout is documented and wired to a manual, main-only, protected GitHub Environment workflow. It requires exact `DEPLOY` confirmation and `PASSED` confirmation for M8 live R2 and desktop/mobile QA; it validates production configuration, applies migrations, triggers Render, deploys Cloudflare Workers, and runs post-deploy smoke checks.
 - Owner requested J/M9 execution in this turn. The production workflow has not been run: GitHub Environment secrets, Cloudflare/Render access, production R2 bucket configuration, and M8 external QA evidence are not available in this session. No production database, bucket, credentials, or deployment has been changed.
+
+
+### PR #115 — Production R2 preflight hardening
+
+- Before production migration, the rollout workflow builds the API and runs `npm run api:verify-production-r2`. This read-only preflight creates a short-lived signed PUT URL without uploading an object, checks the exact Worker-origin PUT CORS response, and performs one bounded ListObjectsV2 request under `users/` to verify bucket-list permission. It does not print object keys or credentials and does not upload/delete objects; the ListObjectsV2 request is one Class A operation outside the app meter.
