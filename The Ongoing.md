@@ -1,8 +1,8 @@
 # The Ongoing
 
 **Updated at:** 16 December 2026  
-**Vers:** 1.5.41  
-**Documented by:** The Grand Prophet  
+**Vers:** 1.5.42  
+**Current phase:** PR #115 consolidates the M7/M8 implementation line with the full-main audit, code/documentation reconciliation, account-deletion lease hardening, and J/M9 production-rollout readiness. PR #113 M3–M6 is merged. GitHub currently reports PR #114 as open/unmerged and `main` still points at PR #113's merge commit; to preserve the owner's requested single-PR scope, PR #115 is based on the verified PR #114 code head and targets `main`. M8 live R2 and rendered desktop/mobile QA remain unverified. The owner has requested J/M9 execution; no production resource, credential, migration, or deployment has yet been changed. Do not enable paid upgrades or incur paid overage.
 **Baseline:** `main` at PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d` (includes PRs #110–113).  
 **Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up and PR #108 documentation reconciliation are merged. PR #110 Media System architecture documentation and PR #109 UI documentation reconciliation are merged. PR #111 M0/M1 Storage Foundation and PR #112 M2 Media Metadata schema are merged. PR #113 merged M3–M6 at `f6b61d5bc9e372c0f37e000d7695297f98ad197d`; main-push CI run `49730059323` passed. Owner approved M7 full account/data purge after seven-day retention, ADMIN-assisted recovery, and a separate non-production R2 test bucket. PR #114 now contains the account lifecycle API/worker, USER deletion and ADMIN recovery UI, database migration, lifecycle/auth tests, and an isolated R2 live-test harness. Exact code-head CI passed on `516d6c57474d27928a44962ca4bb349104ef7f3f` (push `49735943068`, PR `49735951030`; 37 test files/252 tests). Live R2 and rendered desktop/mobile QA remain blocked because no Cloudflare provisioning connector or test credentials are available. No production bucket, credentials, migration, or deployment is authorized. No production bucket, credentials, migration, or deployment is authorized. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
 
@@ -474,3 +474,11 @@ Automated CI passing does not establish production migration status, rendered UI
 ### R2 workflow access control
 - The isolated R2 job now targets the GitHub Environment `lexigraph-r2-test`. Configure that environment with a required reviewer and place all R2 credentials there as environment secrets; configure `R2_TEST_CORS_ORIGIN` as an environment variable.
 - The latest workflow run `49737932167` (#1) completed successfully by taking the safe-skip path because no test-bucket secrets are configured. This is not a live R2 test pass.
+
+
+## PR #115 — Main audit, M7/M8 consolidation, and M9 production rollout
+- GitHub verification on 16 December 2026 found PR #114 still `open` with `merged=false`; `main` remains at PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d`. PR #114's implementation is carried forward in PR #115, whose base is `main`; PR #114 must not be described as merged.
+- Main-vs-PR114 review found stale project status in README, Development Roadmap, Media System Technical Specification, and Production Progress & Handover. PR #115 reconciles the current source-of-truth status and preserves historical entries as history rather than current deployment evidence.
+- Code audit hardened AccountDeletionJob worker claims with the existing `updatedAt` timestamp as a fencing token, matching the M3 MediaDeletionJob approach. All stale-worker cleanup, retry, and defer transitions now require the exact PROCESSING claim timestamp. No schema migration is needed.
+- J/M9 production rollout is documented and wired to a manual, main-only, protected GitHub Environment workflow. It requires exact `DEPLOY` confirmation and `PASSED` confirmation for M8 live R2 and desktop/mobile QA; it validates production configuration, applies migrations, triggers Render, deploys Cloudflare Workers, and runs post-deploy smoke checks.
+- Owner requested J/M9 execution in this turn. The production workflow has not been run: GitHub Environment secrets, Cloudflare/Render access, production R2 bucket configuration, and M8 external QA evidence are not available in this session. No production database, bucket, credentials, or deployment has been changed.

@@ -1,7 +1,7 @@
 # Lexigraph — Development Roadmap
 
-**Updated:** 13 December 2026  
-**Current main baseline:** PR #98 — project status/documentation reconciliation (merged); main commit `f2b61ef0ecd5a6a8a875c8c8eb5e3eb919460122`
+**Current main baseline:** PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d`; GitHub still reports PR #114 open/unmerged. PR #115 carries the PR #114 implementation line and targets `main`.
+**Latest completed media milestone:** M3–M6 merged in PR #113. M7/M8 automated implementation is carried in PR #115; live R2 and rendered desktop/mobile QA remain unverified. J/M9 production rollout is prepared behind explicit protected workflow gates.
 **Latest completed main milestone:** PR #98. Active implementation: Phase 2.6.7 + 2.6.8 in PR #99 (ChangeHistory, graph refresh, and regression coverage; exact-head CI passed (run #1109); merge pending). UI-1.0 Theme Engine and production Appearance persistence remain owner-verified for Dark/Light, Save, Reload, and Logout → Login.
 **Next UI increment:** complete the remaining UI-1.0 QA gates before starting UI-1.1 Navigation Cleanup.
 
@@ -13,7 +13,7 @@ Lexigraph has moved beyond its initial prototype. The project now has a persiste
 
 **Phase 2.6 progress:** Phases 2.6.0–2.6.6 are complete and merged. Phases 2.6.7 and 2.6.8 are implemented in PR #99; CI passed on the exact latest PR head; owner merge approval remains pending. A separate, owner-approved UI Rework track is defined in `docs/15_UI_REWORK_ROADMAP.md`; UI-1.0 core theme implementation is merged and production Appearance persistence is owner-verified, while broader QA remains open.
 
-This does **not** mean the entire product is finished. The active engineering closeout PR #99 adds user-facing ChangeHistory/graph synchronization and extends the PostgreSQL-backed integration suite; exact-head CI and review remain required. The separate UI Rework track covers the completed theme foundation and the remaining gated background customization, navigation cleanup, Vocabulary redesign, unified import presentation, Graph focus mode, and dedicated Bond management tabs. Production acceptance and the offline 60-example Similarity benchmark are separate outstanding tasks.
+This does **not** mean the entire product is finished. The Phase 2.6 closeout PR #99 is merged. The active media closeout is PR #115, which carries M7/M8 implementation because GitHub still reports PR #114 as open, reconciles stale documentation, hardens deletion-worker fencing, and prepares gated M9 rollout. The separate UI Rework track covers the completed theme foundation and the remaining gated background customization, navigation cleanup, Vocabulary redesign, unified import presentation, Graph focus mode, and dedicated Bond management tabs. Production acceptance and the offline 60-example Similarity benchmark are separate outstanding tasks.
 
 ## 2. Completed milestones
 
@@ -180,7 +180,7 @@ The owner approved M7 Account Deletion & Recovery and M8 Security/Integration/QA
 - Live R2 checks cover signed browser PUT/GET/DELETE, ListObjectsV2, permissions, expiry/replay, orphan cleanup, and CORS. UI QA covers desktop/mobile and USER/ADMIN workflows.
 - Repository code and mocked tests can proceed without Cloudflare access. Live R2 provisioning/testing requires a connected Cloudflare account or owner-provided test credentials; neither is currently available in this session. Do not mark live integration complete without test-bucket evidence.
 
-M9 production rollout remains separate and requires explicit approval. No production bucket, credentials, migration, or deployment is authorized by M7/M8 approval.
+The owner requested J/M9 execution on 16 December 2026. Production rollout is prepared in PR #115 but has not been run; it remains gated on M8 live R2 and rendered desktop/mobile QA, production environment configuration, and secure Render/Cloudflare access. No paid upgrade or overage is permitted.
 
 
 ### 10.1 PR #114 implementation checkpoint — 16 December 2026
@@ -207,3 +207,24 @@ M9 production rollout remains separate and requires explicit approval. No produc
 ### 10.4 R2 test credential approval gate
 - The R2 live-QA job now uses GitHub Environment `lexigraph-r2-test`. The owner must create that environment, require an authorized reviewer, and add only isolated test-bucket credentials as environment secrets.
 - The latest workflow run completed with a safe skip because no test secrets were present; live R2 QA remains unverified.
+
+
+### 10.5 J / M9 — Production rollout (PR #115)
+**Owner request:** execute J/M9 in PR #115 (16 December 2026).
+
+**Production rollout sequence**
+1. Complete and record M8 live isolated-R2 checks and rendered desktop/mobile USER/ADMIN QA against the exact PR #115 merge candidate. Do not treat the safe-skip workflow result as a live pass.
+2. Confirm the production R2 Standard bucket is private and separate from the non-production test bucket. Use a least-privilege S3 API token scoped to that bucket, including object read/write/delete and ListBucket/ListObjectsV2 permissions. Configure exact-origin CORS for the production Worker origin and only the methods/headers required by the app. Never enable public bucket access.
+3. Configure Render runtime variables securely: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PRESIGN_EXPIRES_SECONDS`, exact `CORS_ALLOWED_ORIGINS`, and existing database/JWT values. Keep credentials out of source control, frontend variables, chat, and logs.
+4. Confirm the direct Neon migration URL is the intended production database. Review migration directories 13–16 in full, confirm backup/restore readiness, and apply with `npm run api:prisma:migrate:deploy`. Never reset or baseline production.
+5. Deploy the API through Render, then the frontend through the existing Cloudflare Workers Static Assets configuration. Do not switch to Pages or create a second Worker.
+6. Verify `/api/health/ready`, frontend/API connectivity, authenticated media upload/verification/read/delete, USER account deletion/recovery behavior, ADMIN media management, and logs.
+7. Verify the media meter, storage allocation, alerts, and stop-at-budget behavior. The guard is best-effort, not a hard invoice cap. Do not enable automatic upgrades or accept paid overage; stop if the chosen account configuration requires an unapproved paid commitment.
+
+**Automation:** `.github/workflows/production-rollout.yml` is manual-only, main-only, and targets GitHub Environment `lexigraph-production`. It requires typed `DEPLOY` and `PASSED` confirmations, environment secrets, migration preflight, migration application, Render deploy hook, Cloudflare deploy, and post-deploy smoke checks. Configure a required reviewer on the environment before use.
+
+**Current execution status:** not deployed. Production access and secrets are not configured here. M8 live R2 and rendered UI QA are still outstanding. The workflow deliberately refuses to run until the exact external QA gate is confirmed.
+
+### 10.6 Main and PR state reconciliation
+- The verified GitHub default branch still points to PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d`; PR #114 is open/unmerged. PR #115 carries the M7/M8 branch content and the new J/M9 work against `main`.
+- Do not call M7/M8 merged or production-ready until PR #115 merges and M8 external gates are evidenced. CI success alone does not prove Neon migration application or R2 operation.

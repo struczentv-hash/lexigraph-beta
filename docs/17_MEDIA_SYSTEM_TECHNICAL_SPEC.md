@@ -1,8 +1,8 @@
 # 17 — Media System Technical Specification
 
-**Status:** Product decisions RECORDED; M0 technical gates RESOLVED; M1 Storage Foundation MERGED; M2 metadata schema implemented in PR #112  
-**Date:** 15 December 2026  
-**Scope:** System default avatar/background library, user-uploaded avatars, and user-uploaded backgrounds. PR #111 delivered M0/M1, PR #112 delivered M2 metadata models/migration, and PR #113 implements M3–M6 on an isolated Draft branch. Code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6` (35 test files, 244 tests); the PR remains unmerged. No R2 bucket, production credentials, production migration, or deployment is authorized.
+**Status:** M0 decisions resolved; M1 PR #111 merged; M2 PR #112 merged; M3–M6 PR #113 merged; M7/M8 automated implementation carried forward in PR #115; M8 live R2 and rendered UI QA remain unverified; M9 rollout workflow prepared but not executed.
+**Date:** 16 December 2026
+**Scope:** System default avatar/background library, user-uploaded avatars/backgrounds, account deletion/recovery, and gated production rollout. PR #115 carries the M7/M8 implementation line, resolves stale main/documentation conflicts, and prepares J/M9.
 
 ## 1. Goals
 
@@ -295,7 +295,7 @@ Owner decisions recorded 16 December 2026:
 - A pending recovery request pauses purge until seven days after the original deletion deadline (or seven days after request creation if the deadline has already passed). Approval is rejected once `deletionStartedAt` is set. Rejection/expiry clears the pause and resumes the original deletion schedule. Restored accounts must sign in again because prior sessions remain revoked.
 - The worker uses a durable job row, `FOR UPDATE SKIP LOCKED`, retry backoff, and an atomic start-state check that serializes against ADMIN recovery creation. It clears selected avatar/background references and reservations, queues every user-owned object for the M3 deletion worker, waits for all owned assets to become DELETED, then deletes media metadata and the USER row. This preserves global CalibrationExample rows and system media.
 - UI: Account Settings exposes a username-confirmed USER deletion request; ADMIN User Management exposes recovery request creation and pending request decisions.
-- Code-head CI checkpoint `516d6c57474d27928a44962ca4bb349104ef7f3f`: push run `49737239180` (#1319), PR run `49737245568` (#1320); 37 test files/253 tests passed, frontend/backend builds and type checks passed, Prisma/migration checks and PostgreSQL constraints passed. The branch remains unmerged and production deployment is not authorized.
+- Code-head CI checkpoint `516d6c57474d27928a44962ca4bb349104ef7f3f`: push run `49737239180` (#1319), PR run `49737245568` (#1320); 37 test files/253 tests passed, frontend/backend builds and type checks passed, Prisma/migration checks and PostgreSQL constraints passed. PR #114 is still reported open/unmerged by GitHub; its implementation is carried into PR #115. The M7 migration is not confirmed applied to Neon production.
 
 ### 14.1 M8 reusable isolated R2 live-test harness
 - Run `npm run api:verify-r2-live` after building the API. Configure the existing R2 credentials only through a secure environment/secret store, plus `R2_TEST_BUCKET_ISOLATED=true`, `R2_TEST_BUCKET_CONFIRM=<exact non-production bucket name>`, and `R2_TEST_CORS_ORIGIN=<HTTPS frontend origin>`.
@@ -304,14 +304,14 @@ Owner decisions recorded 16 December 2026:
 - Desktop/mobile UI QA and production rollout remain open. M9 remains a separate explicit approval gate.
 
 
-### 13.2 HTTP lifecycle integration verification
+### 14.0 M8 HTTP lifecycle integration verification
 - The existing PostgreSQL-backed account-isolation HTTP E2E script now exercises both recovery outcomes end-to-end. USER A requests deletion; the test verifies exact seven-day retention, immediate access/login/refresh revocation, username reservation, ADMIN-created recovery, pause deadline, rejection, and restoration of the original schedule.
 - USER B follows the approval path; the test verifies session revocation, pending recovery visibility, approval audit actor/status, cleared deletion timestamps, rejection of pre-deletion credentials, and successful fresh login after recovery. It also verifies USER requests to ADMIN-only recovery routes are denied and the ADMIN account cannot use the USER deletion endpoint.
 - The HTTP E2E ran successfully in push CI `49737239180` and PR CI `49737245568`. Combined unit suite: 37 files/253 tests passed. This does not replace live R2 object cleanup or rendered UI QA.
 
 
 ### 14.2 GitHub Actions runner for isolated R2 QA
-- `.github/workflows/r2-live-qa.yml` is restricted to the PR #114 feature branch push plus manual dispatch. The job skips safely when any required secret or CORS-origin variable is absent.
+- `.github/workflows/r2-live-qa.yml` is restricted to the PR #115 feature branch push plus manual dispatch. The job skips safely when any required secret or CORS-origin variable is absent.
 - Configure repository secrets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_TEST_BUCKET_NAME`, and `R2_TEST_BUCKET_CONFIRM`; configure repository variable `R2_TEST_CORS_ORIGIN`. The confirmation secret must exactly equal the configured bucket name.
 - The harness additionally requires a test/dev/staging/nonprod marker in the bucket name. Never configure production credentials or a production bucket in these secrets.
 - After creating the dedicated test bucket and setting secrets, re-run the workflow for the PR branch. The workflow does not provision a bucket or change production.
@@ -321,3 +321,12 @@ Owner decisions recorded 16 December 2026:
 - The live-QA job uses GitHub Environment `lexigraph-r2-test`. Create this environment in repository Settings, add at least one required reviewer, and store the five R2 values as environment secrets (not chat messages): `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_TEST_BUCKET_NAME`, and `R2_TEST_BUCKET_CONFIRM`.
 - Set `R2_TEST_CORS_ORIGIN` as an environment variable. Keep credentials scoped to this environment and use a token limited to the isolated test bucket's object operations and listing. Do not grant access to the production bucket.
 - The latest run `49737932167` safely skipped the live test because secrets were not configured. It must not be reported as a live R2 pass.
+
+
+### 14.4 J / M9 production rollout
+- The owner requested J/M9 execution on 16 December 2026. PR #115 adds `.github/workflows/production-rollout.yml`, a manual-only workflow that can execute only against `main` and targets the protected GitHub Environment `lexigraph-production`.
+- The workflow requires exact inputs: `DEPLOY` to authorize the production run and `PASSED` to attest that M8 live R2 plus rendered desktop/mobile QA passed for the release candidate. It validates production configuration without printing secrets, applies checked-in Prisma migrations through `DATABASE_URL_UNPOOLED`, triggers the Render deploy hook, deploys the existing Cloudflare Workers Static Assets Worker, and smoke-checks API readiness and frontend availability.
+- Required environment secrets: `DATABASE_URL_UNPOOLED`, `DATABASE_URL`, `JWT_ACCESS_SECRET`, `CORS_ALLOWED_ORIGINS`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PRESIGN_EXPIRES_SECONDS`, `RENDER_DEPLOY_HOOK_URL`, `CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_ACCOUNT_ID`. The same runtime R2/CORS/JWT/database values must be configured on the Render service; the workflow does not silently mutate Render environment settings.
+- Configure GitHub Environment `lexigraph-production` with at least one required reviewer before use. The workflow is not triggered by branch pushes and refuses to run from a non-main ref or without exact confirmation inputs.
+- M8 external QA is still outstanding. No production bucket/credentials have been provisioned, no production migration has been applied, and no Render/Cloudflare production deployment has been run. The production workflow is prepared, not executed.
+- Cost safety: no automatic upgrade, paid AI fallback, or paid overage. R2's app-side operation meter is best-effort, not a hard invoice cap. Stop if production setup requires a paid commitment not already approved.

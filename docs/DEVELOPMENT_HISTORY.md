@@ -633,3 +633,11 @@ These confirmations should not be expanded into claims that all production accep
 ## 33. R2 test-secret environment gate — 16 December 2026
 - Scoped isolated R2 live QA to GitHub Environment `lexigraph-r2-test`, allowing environment-level required-reviewer approval and environment-only credentials.
 - Documented the required environment secrets and CORS-origin variable. The first workflow run completed via safe skip because secrets were not configured; no live R2 test was claimed.
+
+
+## 34. PR #115 — Main audit, M7/M8 consolidation, and J/M9 rollout preparation — 16 December 2026
+- GitHub API verification found PR #114 still open with `merged=false`; main remains at PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d`. PR #115 is based on the PR #114 implementation head and targets `main`, so the M7/M8 code is not lost while the requested work is consolidated in one PR.
+- Reconciles stale current-state documentation: README, `docs/14_DEVELOPMENT_ROADMAP.md`, `docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md`, and `docs/17_MEDIA_SYSTEM_TECHNICAL_SPEC.md`. Historical records are retained as dated history; current status now distinguishes PR #113 merged, PR #114 still open, later migrations not confirmed on Neon, and external M8 QA outstanding.
+- AccountDeletionJob now uses `updatedAt` as a lease/fencing token. Stale workers cannot overwrite a newer claim's PENDING/FAILED state or delete its job; no schema migration was required. Added a regression test for fenced failure handling.
+- Added `scripts/verify-production-env.mjs` and `.github/workflows/production-rollout.yml`. The workflow is manual-only and main-only, uses protected environment `lexigraph-production`, requires explicit deployment and M8 QA confirmation, validates configuration, applies migrations, triggers Render, deploys the existing Cloudflare Worker, and runs smoke checks.
+- J/M9 was requested by the owner in this turn. The workflow has not been run because production environment secrets/access are not configured here and M8 live R2 plus rendered desktop/mobile QA remain unverified. No production resource, credential, database, or deployment has been changed. No paid upgrade or overage is authorized.
