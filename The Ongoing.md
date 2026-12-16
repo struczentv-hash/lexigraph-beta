@@ -453,7 +453,7 @@ Automated CI passing does not establish production migration status, rendered UI
 - M8 code: auth/deletion/recovery unit tests and PostgreSQL checks for ADMIN protection, deletion-job cascade, recovery-audit retention, shared CalibrationExample preservation, and username reuse. Added `npm run api:verify-r2-live`; the harness refuses to run unless `R2_TEST_BUCKET_ISOLATED=true` and `R2_TEST_BUCKET_CONFIRM` exactly matches the configured bucket name.
 - Exact code-head CI passed on `516d6c57474d27928a44962ca4bb349104ef7f3f`: push run `49737239180` (#1319), PR run `49737245568` (#1320); 37 test files/253 tests passed, plus frontend/backend TypeScript/build, Prisma validation/migration synchronization, PostgreSQL constraints, and PostgreSQL-backed HTTP E2E. The HTTP E2E now exercises USER deletion, immediate access/login/refresh revocation, ADMIN recovery listing/creation, seven-day pause, rejection/resume, approval, audit persistence, and fresh sign-in after recovery.
 - Not yet verified: actual R2 test-bucket CORS/PUT/GET/DELETE/ListObjectsV2/expiry behavior, ListObjectsV2 pagination under multiple pages, missing-permission behavior, signed URL replay against the backend finalization path, and rendered desktop/mobile USER/ADMIN workflows. The live harness has not been run because no isolated R2 test bucket or credentials are available in this session.
-- PR #114 is not merged. No production bucket, production credentials, production migration, deployment, or paid service has been provisioned.
+- PR #114 was not merged and is now closed as superseded by PR #115. No production bucket, production credentials, production migration, deployment, or paid service has been provisioned.
 
 
 ### PR #114 — HTTP lifecycle E2E added (16 December 2026)
@@ -461,7 +461,7 @@ Automated CI passing does not establish production migration status, rendered UI
 - Push CI #1319 (`49737239180`) and PR CI #1320 (`49737245568`) passed. Unit suite: 37 test files / 253 tests passed.
 - PostgreSQL-backed HTTP E2E now verifies the full USER deletion and ADMIN recovery path: seven-day timestamp persistence, immediate access/login/refresh revocation, username reservation, ADMIN-only recovery listing/creation, pause deadline, rejection resuming the original schedule, approval restoring the account, audit actor/decision persistence, and the requirement to sign in again after recovery.
 - Login and deletion now share a per-account advisory lock with an in-transaction deletion-state recheck; recovery decisions and purge-start are serialized on the USER row. Cancelled M3 media deletion jobs are reactivated when account purge clears all media references.
-- Remaining external gates are unchanged: live isolated R2 execution and rendered desktop/mobile QA. PR #114 remains open/unmerged and is superseded by the consolidated PR #115; J/M9 is requested and prepared but remains gated on those external QA results.
+- Remaining external gates are unchanged: live isolated R2 execution and rendered desktop/mobile QA. PR #114 is closed as superseded by PR #115 (not merged) and is superseded by the consolidated PR #115; J/M9 is requested and prepared but remains gated on those external QA results.
 
 
 ### Isolated R2 live-QA workflow prepared
@@ -487,3 +487,8 @@ Automated CI passing does not establish production migration status, rendered UI
 ### PR #115 — Production R2 preflight hardening
 
 - Before production migration, the rollout workflow builds the API and runs `npm run api:verify-production-r2`. This read-only preflight creates a short-lived signed PUT URL without uploading an object, checks the exact Worker-origin PUT CORS response, and performs one bounded ListObjectsV2 request under `users/` to verify bucket-list permission. It does not print object keys or credentials and does not upload/delete objects; the ListObjectsV2 request is one Class A operation outside the app meter.
+
+
+### PR #114 superseded by PR #115 — 16 December 2026
+- GitHub verified PR #114 was open/unmerged while main remained at PR #113's merge commit. Its complete implementation was carried into PR #115.
+- Added a supersession comment to PR #114 and closed it without merging, so PR #115 is the single active review target as requested. PR #114 is closed, not merged; its code remains present in PR #115.

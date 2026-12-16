@@ -62,7 +62,7 @@ The production stack remains:
 
 Owner-confirmed production behavior includes first ADMIN bootstrap/login, ADMIN-created USER accounts, USER login and role restriction, and Dark/Light Appearance persistence after Save, Reload, and Logout → Login. Render logs from 13 December 2026 confirmed 12 migrations applied at that deployment; later Media System migrations and the M7 account-lifecycle migration are **not confirmed applied to Neon**.
 
-Media System status: PR #111 M0/M1 and PR #112 M2 are merged; PR #113 M3–M6 is merged at `f6b61d5bc9e372c0f37e000d7695297f98ad197d`. M7 account deletion/recovery and M8 automated checks are implemented on the PR #114 code line and carried into PR #115 because GitHub currently reports PR #114 open/unmerged and `main` has not advanced beyond PR #113. Automated CI is not proof of live R2 transfers or rendered UI QA. M8 live R2 and desktop/mobile USER/ADMIN QA remain unverified.
+Media System status: PR #111 M0/M1 and PR #112 M2 are merged; PR #113 M3–M6 is merged at `f6b61d5bc9e372c0f37e000d7695297f98ad197d`. M7 account deletion/recovery and M8 automated checks are implemented on the PR #114 code line and carried into PR #115 because PR #114 was not merged and is now closed as superseded by PR #115; `main` has not advanced beyond PR #113. Automated CI is not proof of live R2 transfers or rendered UI QA. M8 live R2 and desktop/mobile USER/ADMIN QA remain unverified.
 
 PR #115 includes a protected, manual, main-only M9 rollout workflow. It does not deploy automatically from a feature-branch push; it can run only from `main`, after explicit deployment confirmation and confirmation that M8 external QA passed. No production bucket, credentials, migrations, or deployment have been changed by PR #115.
 

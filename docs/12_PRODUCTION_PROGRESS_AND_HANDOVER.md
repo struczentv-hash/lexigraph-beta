@@ -139,3 +139,6 @@ Vocabulary CRUD is available through PR #56, graph/relationship UI through PR #5
 - M8 unit/HTTP/PostgreSQL CI passed on the PR #114 code line; this does not replace live R2 transfer/listing/CORS/permissions tests or rendered desktop/mobile USER/ADMIN QA. Both external gates remain open.
 - The owner requested J/M9 execution. PR #115 prepares a manual, main-only, protected production workflow. It requires production environment secrets and explicit M8 external QA confirmation before it can apply production migrations, trigger Render, deploy Cloudflare, and smoke-test the result.
 - No production R2 bucket, credentials, Neon migration, Render deploy, or Cloudflare production deploy has been performed by this PR. The production workflow has not been run. Do not enable paid upgrades or incur paid overage; the application-side media meter is not a hard billing cap.
+
+
+- PR #114 was closed as superseded (not merged) after its full code diff was verified to be carried in PR #115. PR #115 is the only active review target for M7/M8/J.

@@ -621,7 +621,7 @@ These confirmations should not be expanded into claims that all production accep
 - Serialized login and account deletion using the same per-user advisory lock and rechecked deletion state inside the login transaction. Recovery decisions lock the USER row before reading/deciding, closing the race with purge start.
 - Account purge now reactivates previously CANCELLED M3 MediaDeletionJobs after clearing user media references, preventing assets from being stranded in a cancelled state.
 - Exact head `516d6c57474d27928a44962ca4bb349104ef7f3f` passed Push CI #1319 (`49737239180`) and PR CI #1320 (`49737245568`); 37 test files/253 tests passed, including PostgreSQL-backed HTTP lifecycle E2E, frontend/backend checks/builds, Prisma and database constraints.
-- Remaining external M8 gates: live isolated R2 test-bucket execution (pagination, missing permissions, browser CORS, replay/finalization) and rendered desktop/mobile QA. PR #114 is not merged; production provisioning, migration, and deployment remain separately gated.
+- Remaining external M8 gates: live isolated R2 test-bucket execution (pagination, missing permissions, browser CORS, replay/finalization) and rendered desktop/mobile QA. PR #114 was not merged and is now closed as superseded by PR #115; production provisioning, migration, and deployment remain separately gated.
 
 
 ## 32. Isolated R2 live-QA workflow guardrails — 16 December 2026
@@ -647,3 +647,8 @@ These confirmations should not be expanded into claims that all production accep
 - Added `npm run api:verify-production-r2` to verify the production bucket's exact Worker-origin PUT CORS response and ListObjectsV2 permission before production migrations.
 - The check uses a generated signed URL but performs no object upload/delete; it makes one bounded ListObjectsV2 request (one Class A operation), does not print object keys or credentials, and fails closed on missing permissions/CORS.
 - Added this check to the protected M9 rollout workflow before the migration step. It is not run from feature-branch pushes and has not been executed against production because no production R2 bucket/credentials are configured.
+
+
+## 36. PR #114 superseded and closed — 16 December 2026
+- GitHub still reported PR #114 open/unmerged while main remained at PR #113's merge commit. Its full code and migration were verified present in PR #115, whose base is main.
+- Added a PR #114 supersession comment and closed it without merging to avoid duplicate review targets. PR #115 remains the single active PR; no code was discarded.
