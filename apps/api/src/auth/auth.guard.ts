@@ -49,11 +49,12 @@ export class AuthGuard implements CanActivate {
             id: true,
             username: true,
             role: true,
+            deletionRequestedAt: true,
           },
         },
       },
     });
-    if (!session) {
+    if (!session || session.user.deletionRequestedAt) {
       throw new UnauthorizedException("Session is no longer active.");
     }
 
