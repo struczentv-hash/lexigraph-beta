@@ -484,15 +484,7 @@ function AdminOverview({ onUsers, loadAccounts }: { onUsers: () => void; loadAcc
       <section className="content-card admin-action-card"><p className="eyebrow">ACCOUNT DIRECTORY</p><h2>User management</h2><p>Browse accounts, inspect account details, create USER accounts, and reset USER passwords.</p><button className="quiet-button" onClick={onUsers}>Open user management <span>→</span></button></section>
       <section className="content-card admin-policy-card"><p className="eyebrow">ACCESS POLICY</p><h2>One administrator. Separate user spaces.</h2><ul><li>Only the initial setup creates the ADMIN account.</li><li>New accounts are always assigned the USER role.</li><li>Each account's vocabulary data remains user-owned.</li></ul></section>
     </div>
-    <section className="content-card account-security-note" aria-labelledby="account-lifecycle-heading">
-      <p className="eyebrow">ACCOUNT LIFECYCLE</p><h2 id="account-lifecycle-heading">{account.role === "ADMIN" ? "Administrator account protection" : "Delete your account"}</h2>
-      {account.role === "ADMIN" ? <p>The single ADMIN account is protected from this lifecycle operation.</p> : <>
-        <p>Requesting deletion immediately signs you out and blocks further sign-in. Your account and its private data remain reserved for seven days before the final purge. Contact ADMIN during that period if you need to request recovery.</p>
-        <label className="field"><span>Type <strong>{account.username}</strong> to confirm</span><input value={deleteConfirmation} onChange={e => setDeleteConfirmation(e.target.value)} autoComplete="off" /></label>
-        {deleteError && <p className="form-error" role="alert">{deleteError}</p>}
-        <button className="primary-button" type="button" disabled={deleting || deleteConfirmation !== account.username} onClick={() => void requestDeletion()}>{deleting ? "Requesting deletion…" : "Request account deletion"}</button>
-      </>}
-    </section>
+
   </>;
 }
 
@@ -662,5 +654,14 @@ function AccountSettings({ apiRequest, onPasswordChanged, account }: { apiReques
       </section>
       <aside className="content-card account-security-note"><p className="eyebrow">SECURITY NOTES</p><h2>What happens after an update?</h2><ul><li>Your current password is checked before the change is accepted.</li><li>All active sessions are revoked after a successful password change.</li><li>You will return to the sign-in screen and can sign in with the new password.</li></ul><div className="security-note-footer"><span className="security-dot" /> Passwords are never displayed in your account profile.</div></aside>
     </div>
+    <section className="content-card account-security-note" aria-labelledby="account-lifecycle-heading">
+      <p className="eyebrow">ACCOUNT LIFECYCLE</p><h2 id="account-lifecycle-heading">{account.role === "ADMIN" ? "Administrator account protection" : "Delete your account"}</h2>
+      {account.role === "ADMIN" ? <p>The single ADMIN account is protected from this lifecycle operation.</p> : <>
+        <p>Requesting deletion immediately signs you out and blocks further sign-in. Your account and its private data remain reserved for seven days before the final purge. Contact ADMIN during that period if you need to request recovery.</p>
+        <label className="field"><span>Type <strong>{account.username}</strong> to confirm</span><input value={deleteConfirmation} onChange={e => setDeleteConfirmation(e.target.value)} autoComplete="off" /></label>
+        {deleteError && <p className="form-error" role="alert">{deleteError}</p>}
+        <button className="primary-button" type="button" disabled={deleting || deleteConfirmation !== account.username} onClick={() => void requestDeletion()}>{deleting ? "Requesting deletion…" : "Request account deletion"}</button>
+      </>}
+    </section>
   </>;
 }

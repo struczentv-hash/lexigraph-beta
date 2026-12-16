@@ -31,13 +31,17 @@ const image = Buffer.from(
 let uploaded = false;
 
 async function requestCors(method, headers = "content-type") {
-  const signed = storage.createUploadUrl(objectKey, "image/png", image.byteLength, 120);
-  const response = await fetch(signed.url, {
+  const signedUrl = method === "PUT"
+    ? storage.createUploadUrl(objectKey, "image/png", image.byteLength, 120).url
+    : method === "GET"
+      ? storage.createDownloadUrl(objectKey, 120)
+      : storage.createDeleteUrl(objectKey, 120);
+  const response = await fetch(signedUrl, {
     method: "OPTIONS",
     headers: {
       Origin: origin,
       "Access-Control-Request-Method": method,
-      "Access-Control-Request-Headers": headers,
+      ...(headers ? { "Access-Control-Request-Headers": headers } : {}),
     },
     signal: AbortSignal.timeout(15_000),
   });
@@ -56,6 +60,7 @@ try {
     body: image,
     signal: AbortSignal.timeout(15_000),
   });
+  if (wrongType.ok) uploaded = true;
   assert(wrongType.status === 403, `Signed Content-Type mismatch should be rejected; received HTTP ${wrongType.status}.`);
 
   const upload = storage.createUploadUrl(objectKey, "image/png", image.byteLength, 120);
