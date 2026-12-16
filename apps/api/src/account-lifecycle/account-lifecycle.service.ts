@@ -5,6 +5,7 @@ import type { AuthenticatedUser } from "../auth/auth.guard.js";
 
 const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
 const RETRY = 60 * 60 * 1000;
+const MAX_PURGE_ATTEMPTS = 8;
 
 @Injectable()
 export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
@@ -57,6 +58,10 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
       const user = await tx.user.findUnique({ where: { id: userId }, select: { id: true, role: true, deletionRequestedAt: true, deletionScheduledAt: true, deletionStartedAt: true } });
       if (!user || user.role !== "USER") throw new NotFoundException("USER account not found.");
       if (!user.deletionRequestedAt || !user.deletionScheduledAt || user.deletionStartedAt) throw new ConflictException("This account is not recoverable.");
+      await tx.accountRecoveryRequest.updateMany({
+        where: { userId, status: "PENDING", expiresAt: { lte: now } },
+        data: { status: "EXPIRED", decidedAt: now },
+      });
       const pending = await tx.accountRecoveryRequest.findFirst({ where: { userId, status: "PENDING", expiresAt: { gt: now } } });
       if (pending) throw new ConflictException("A recovery request is already pending.");
       const expiresAt = new Date(Math.max(now.getTime(), user.deletionScheduledAt.getTime()) + SEVEN_DAYS);
@@ -131,11 +136,12 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
         WHERE j."availableAt" <= NOW() AND (
           j."status" IN ('PENDING'::"AccountDeletionJobStatus", 'FAILED'::"AccountDeletionJobStatus")
           OR (j."status" = 'PROCESSING'::"AccountDeletionJobStatus" AND j."updatedAt" < NOW() - INTERVAL '10 minutes')
-        ) ORDER BY j."availableAt" LIMIT 1 FOR UPDATE SKIP LOCKED`;
+        ) AND j."attemptCount" < ${MAX_PURGE_ATTEMPTS}
+        ORDER BY j."availableAt" LIMIT 1 FOR UPDATE SKIP LOCKED`;
       if (!rows[0]) return null;
       const claimed = await tx.accountDeletionJob.update({
         where: { id: rows[0].id },
-        data: { status: "PROCESSING", attemptCount: { increment: 1 } },
+        data: { status: "PROCESSING" },
         select: { id: true, userId: true, attemptCount: true, updatedAt: true },
       });
       return { ...claimed, leaseUpdatedAt: claimed.updatedAt };
@@ -204,11 +210,26 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
         await tx.user.delete({ where: { id: user.id } });
       });
     } catch (error) {
-      await this.prisma.accountDeletionJob.updateMany({
+      const failureAttempt = job.attemptCount + 1;
+      const terminalFailure = failureAttempt >= MAX_PURGE_ATTEMPTS;
+      const update = await this.prisma.accountDeletionJob.updateMany({
         where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt },
-        data: { status: "FAILED", availableAt: new Date(Date.now() + Math.min(2 ** Math.min(job.attemptCount, 6), 24) * RETRY), lastError: error instanceof Error ? error.message.slice(0, 1000) : "Purge failed." },
-      }).catch(() => undefined);
-      this.logger.warn("Account purge step failed; retry scheduled.");
+        data: {
+          status: "FAILED",
+          attemptCount: { increment: 1 },
+          ...(terminalFailure ? {} : {
+            availableAt: new Date(Date.now() + Math.min(2 ** Math.min(failureAttempt, 6), 24) * RETRY),
+          }),
+          lastError: error instanceof Error ? error.message.slice(0, 1000) : "Purge failed.",
+        },
+      }).catch(() => ({ count: 0 }));
+      if (update.count === 1) {
+        if (terminalFailure) {
+          this.logger.error(`Account purge job ${job.id} reached ${MAX_PURGE_ATTEMPTS} failed attempts; manual intervention is required.`);
+        } else {
+          this.logger.warn(`Account purge job ${job.id} failed; retry ${failureAttempt}/${MAX_PURGE_ATTEMPTS} scheduled.`);
+        }
+      }
     }
   }
 }

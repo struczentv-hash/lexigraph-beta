@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { parseR2StorageConfig } from "../dist/storage/r2-storage.config.js";
 import { R2PresignedUrlService } from "../dist/storage/r2-presigned-url.service.js";
 import { createUserMediaObjectKey } from "../dist/storage/media-object-key.js";
+import { headerTokens } from "./r2-header-tokens.mjs";
 
 const origin = "https://lexigraph-beta.struczentv.workers.dev";
 const config = parseR2StorageConfig(process.env);
@@ -20,9 +21,9 @@ const cors = await fetch(upload.url, {
   },
 });
 const allowedOrigin = cors.headers.get("access-control-allow-origin");
-const allowedMethods = (cors.headers.get("access-control-allow-methods") ?? "").toUpperCase();
-const allowedHeaders = (cors.headers.get("access-control-allow-headers") ?? "").toLowerCase();
-if (!cors.ok || allowedOrigin !== origin || !allowedMethods.split(/[,\\s]+/).includes("PUT") || !allowedHeaders.split(/[,\\s]+/).includes("content-type")) {
+const allowedMethods = headerTokens(cors.headers.get("access-control-allow-methods")).map((token) => token.toUpperCase());
+const allowedHeaders = headerTokens(cors.headers.get("access-control-allow-headers")).map((token) => token.toLowerCase());
+if (!cors.ok || allowedOrigin !== origin || !allowedMethods.includes("PUT") || !allowedHeaders.includes("content-type")) {
   throw new Error("Production R2 CORS preflight failed for the exact Worker origin and signed PUT requirements.");
 }
 

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { parseR2StorageConfig } from "../dist/storage/r2-storage.config.js";
 import { R2PresignedUrlService } from "../dist/storage/r2-presigned-url.service.js";
 import { createUserMediaObjectKey } from "../dist/storage/media-object-key.js";
+import { headerTokens } from "./r2-header-tokens.mjs";
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -50,8 +51,12 @@ async function requestCors(method, headers = "content-type") {
   });
   assert(response.ok, `CORS preflight for ${method} failed with HTTP ${response.status}.`);
   assert(response.headers.get("access-control-allow-origin") === origin, `CORS did not allow configured origin for ${method}.`);
-  const methods = response.headers.get("access-control-allow-methods") ?? "";
-  assert(methods.toUpperCase().includes(method), `CORS response did not allow ${method}.`);
+  const methods = headerTokens(response.headers.get("access-control-allow-methods")).map((token) => token.toUpperCase());
+  assert(methods.includes(method.toUpperCase()), `CORS response did not allow ${method}.`);
+  const allowedHeaders = headerTokens(response.headers.get("access-control-allow-headers")).map((token) => token.toLowerCase());
+  for (const requestedHeader of headerTokens(headers)) {
+    assert(allowedHeaders.includes(requestedHeader.toLowerCase()), `CORS response did not allow header ${requestedHeader} for ${method}.`);
+  }
 }
 
 try {

@@ -1,4 +1,4 @@
-import { ForbiddenException } from "@nestjs/common";
+import { ForbiddenException, Logger } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import type { R2PresignedUrlService } from "../storage/r2-presigned-url.service.js";
@@ -105,6 +105,72 @@ describe("AccountLifecycleService", () => {
       where: { userId: user.id },
       data: { status: "PENDING", availableAt: scheduledAt },
     });
+  });
+
+
+  it("does not count media-wait cycles as failed attempts and backs off from the first real failure", async () => {
+    const leaseUpdatedAt = new Date("2026-12-16T12:00:00.000Z");
+    const tx = {
+      $queryRaw: vi.fn().mockResolvedValue([{ id: "job-wait", userId: user.id }]),
+      accountDeletionJob: { update: vi.fn().mockResolvedValue({ id: "job-wait", userId: user.id, attemptCount: 0, updatedAt: leaseUpdatedAt }) },
+    };
+    const prisma = {
+      $transaction: vi.fn(async (fn: (client: typeof tx) => unknown) => fn(tx)),
+      user: { findUnique: vi.fn().mockResolvedValue({
+        id: user.id, role: "USER", deletionRequestedAt: new Date("2026-12-01T00:00:00.000Z"),
+        deletionScheduledAt: new Date("2026-12-08T00:00:00.000Z"), deletionPausedUntil: null,
+        deletionStartedAt: new Date("2026-12-08T00:00:00.000Z"),
+      }), update: vi.fn().mockResolvedValue({}) },
+      authSession: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      backgroundPreference: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      mediaAsset: { findMany: vi.fn().mockResolvedValue([{ id: "asset-pending", status: "ACTIVE" }]) },
+      mediaUploadReservation: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      mediaDeletionJob: { updateMany: vi.fn().mockResolvedValue({ count: 0 }), createMany: vi.fn().mockResolvedValue({ count: 1 }) },
+      accountDeletionJob: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    } as unknown as PrismaService;
+    const service = new AccountLifecycleService(prisma, { isConfigured: () => true } as unknown as R2PresignedUrlService);
+    for (let cycle = 0; cycle < 5; cycle++) {
+      await (service as unknown as { processDeletion: () => Promise<void> }).processDeletion();
+    }
+    expect(prisma.accountDeletionJob.updateMany).toHaveBeenCalledTimes(5);
+    for (const call of vi.mocked(prisma.accountDeletionJob.updateMany).mock.calls) {
+      expect(call[0].data).toMatchObject({ status: "PENDING" });
+      expect(call[0].data).not.toHaveProperty("attemptCount");
+    }
+    vi.mocked(prisma.mediaAsset.findMany).mockRejectedValueOnce(new Error("real database failure"));
+    await (service as unknown as { processDeletion: () => Promise<void> }).processDeletion();
+    const failureUpdate = vi.mocked(prisma.accountDeletionJob.updateMany).mock.calls.at(-1)?.[0];
+    expect(failureUpdate?.data).toMatchObject({ status: "FAILED", attemptCount: { increment: 1 } });
+    expect(failureUpdate?.data.availableAt.getTime()).toBeGreaterThanOrEqual(Date.now() + 2 * 60 * 60 * 1000 - 1000);
+    expect(failureUpdate?.data.availableAt.getTime()).toBeLessThanOrEqual(Date.now() + 2 * 60 * 60 * 1000 + 1000);
+  });
+
+  it("stops automatic purge retries and logs an error after the failure limit", async () => {
+    const leaseUpdatedAt = new Date("2026-12-16T12:00:00.000Z");
+    const tx = {
+      $queryRaw: vi.fn().mockResolvedValue([{ id: "job-exhausted", userId: user.id }]),
+      accountDeletionJob: { update: vi.fn().mockResolvedValue({ id: "job-exhausted", userId: user.id, attemptCount: 7, updatedAt: leaseUpdatedAt }) },
+    };
+    const prisma = {
+      $transaction: vi.fn(async (fn: (client: typeof tx) => unknown) => fn(tx)),
+      user: { findUnique: vi.fn().mockResolvedValue({
+        id: user.id, role: "USER", deletionRequestedAt: new Date("2026-12-01T00:00:00.000Z"),
+        deletionScheduledAt: new Date("2026-12-08T00:00:00.000Z"), deletionPausedUntil: null,
+        deletionStartedAt: new Date("2026-12-08T00:00:00.000Z"),
+      }), update: vi.fn().mockResolvedValue({}) },
+      authSession: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      backgroundPreference: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      mediaAsset: { findMany: vi.fn().mockRejectedValue(new Error("persistent failure")) },
+      accountDeletionJob: { updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+    } as unknown as PrismaService;
+    const errorLog = vi.spyOn(Logger.prototype, "error").mockImplementation(() => undefined);
+    const service = new AccountLifecycleService(prisma, { isConfigured: () => true } as unknown as R2PresignedUrlService);
+    await (service as unknown as { processDeletion: () => Promise<void> }).processDeletion();
+    const failureUpdate = vi.mocked(prisma.accountDeletionJob.updateMany).mock.calls[0]?.[0];
+    expect(failureUpdate?.data).toMatchObject({ status: "FAILED", attemptCount: { increment: 1 } });
+    expect(failureUpdate?.data).not.toHaveProperty("availableAt");
+    expect(errorLog).toHaveBeenCalledWith(expect.stringContaining("manual intervention is required."));
+    errorLog.mockRestore();
   });
 
   it("fences account-deletion retries so a stale worker cannot overwrite a reclaimed lease", async () => {

@@ -423,6 +423,12 @@ try {
     `UPDATE "User" SET "deletionRequestedAt" = $1, "deletionScheduledAt" = $2 WHERE "id" = $3`,
     [now, new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000), userId],
   );
+  await expectSqlState("23514", () =>
+    client.query(
+      `UPDATE "User" SET "deletionRequestedAt" = $1, "deletionScheduledAt" = $2 WHERE "id" = $3`,
+      [new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000), new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000), userId],
+    ), "deletionScheduledAt before deletionRequestedAt");
+
   await client.query(
     `INSERT INTO "AccountDeletionJob" ("id", "userId", "createdAt", "updatedAt") VALUES ($1, $2, $3, $3)`,
     [id(), userId, now],
@@ -433,6 +439,19 @@ try {
      VALUES ($1, $2, $3, 'verified recovery audit', $4, $5, $5)`,
     [recoveryId, userId, adminId, new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000), now],
   );
+  await expectSqlState("23505", () =>
+    client.query(
+      `INSERT INTO "AccountRecoveryRequest" ("id", "userId", "createdByAdminId", "reason", "expiresAt", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 'duplicate pending recovery audit', $4, $5, $5)`,
+      [id(), userId, adminId, new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000), now],
+    ), "second PENDING recovery request for the same USER");
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "AccountRecoveryRequest" ("id", "userId", "createdByAdminId", "reason", "status", "expiresAt", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 'missing decision timestamp', 'REJECTED', $4, $5, $5)`,
+      [id(), userId, adminId, new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000), now],
+    ), "decided recovery request without decidedAt");
+
   await expectSqlState("23514", () =>
     client.query(
       `UPDATE "User" SET "deletionRequestedAt" = $1, "deletionScheduledAt" = $2 WHERE "id" = $3`,

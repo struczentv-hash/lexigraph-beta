@@ -273,7 +273,7 @@ The current implementation branch introduces the following API surface. All auth
 Owner decisions recorded 16 December 2026:
 - Full account/data purge after a seven-day retention window. Purge includes the USER account and all owner-scoped vocabulary profiles, senses/examples, meaning/wordform bonds, clusters/memberships, AI proposals/jobs, ChangeHistory, authentication sessions/refresh-token records, appearance/preferences, and user-owned Media metadata/objects. Shared CalibrationExample data and system-owned media must remain intact.
 - Username remains reserved during retention and becomes reusable only after final purge completes.
-- Recovery is ADMIN-assisted: USER contacts ADMIN; ADMIN creates and decides the request. A pending request pauses purge for at most seven days; rejection or expiry resumes deletion. Approval is allowed only before purge starts and while data/media remain recoverable.
+- Recovery is ADMIN-assisted: USER contacts ADMIN; ADMIN creates and decides the request. A pending request pauses purge until seven days after the later of the original deletion deadline or request creation (so it may exceed seven days from request creation if the original deadline is still in the future); rejection or expiry resumes deletion. Approval is allowed only before purge starts and while data/media remain recoverable.
 - Deletion immediately revokes sessions and blocks sign-in/refresh. Restore never revives old sessions; USER must sign in again. ADMIN account protection remains mandatory.
 - Coordinate deletion with MediaAsset, reservations, background preferences, selected avatars, deletion jobs, and R2 objects. Purge must not leave untracked objects or delete shared/system assets.
 - Implement durable, idempotent, retryable deletion phases. Do not perform a large cascade in one unbounded request. M7 is not production-ready until PostgreSQL and storage failure/retry tests prove these invariants.
@@ -335,3 +335,10 @@ Owner decisions recorded 16 December 2026:
 ### 14.5 Production R2 preflight
 
 - Before production migration, the rollout workflow builds the API and runs `npm run api:verify-production-r2`. This read-only preflight creates a short-lived signed PUT URL without uploading an object, checks the exact Worker-origin PUT CORS response, and performs one bounded ListObjectsV2 request under `users/` to verify bucket-list permission. It does not print object keys or credentials and does not upload/delete objects; the ListObjectsV2 request is one Class A operation outside the app meter.
+
+
+### 13.2 Database-enforced lifecycle invariants and retry semantics
+- A partial unique index permits at most one PENDING recovery request per USER. A check constraint requires deletionScheduledAt to be on or after deletionRequestedAt. Another check constraint requires decidedAt to be NULL exactly while a recovery request is PENDING.
+- The additive account-lifecycle-constraints migration repairs legacy rows before adding constraints: it retains the latest-expiring pending recovery request per USER, marks older pending requests EXPIRED with a decision timestamp, repairs missing decision timestamps for decided rows, clears decision timestamps from pending rows, and restores the seven-day minimum deletion schedule where the stored schedule precedes the request timestamp.
+- Recovery creation first expires any overdue pending request for that USER, ensuring an expired row cannot block creation under the partial unique index. All service transitions to EXPIRED or REJECTED record decidedAt.
+- AccountDeletionJob.attemptCount now counts actual failed purge attempts, not worker claims or media-wait/defer cycles. The worker stops automatic retries after eight failures and emits an error-level log for manual intervention. Backoff remains capped at 24 hours.
