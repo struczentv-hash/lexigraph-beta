@@ -622,3 +622,9 @@ These confirmations should not be expanded into claims that all production accep
 - Account purge now reactivates previously CANCELLED M3 MediaDeletionJobs after clearing user media references, preventing assets from being stranded in a cancelled state.
 - Exact head `516d6c57474d27928a44962ca4bb349104ef7f3f` passed Push CI #1319 (`49737239180`) and PR CI #1320 (`49737245568`); 37 test files/253 tests passed, including PostgreSQL-backed HTTP lifecycle E2E, frontend/backend checks/builds, Prisma and database constraints.
 - Remaining external M8 gates: live isolated R2 test-bucket execution (pagination, missing permissions, browser CORS, replay/finalization) and rendered desktop/mobile QA. PR #114 is not merged; production provisioning, migration, and deployment remain separately gated.
+
+
+## 32. Isolated R2 live-QA workflow guardrails — 16 December 2026
+- Added `.github/workflows/r2-live-qa.yml`, restricted to the PR #114 feature branch on push plus manual dispatch. Missing test-bucket configuration results in an explicit safe skip.
+- Live harness now requires a bucket-name marker (`test`, `testing`, `sandbox`, `staging`, `nonprod`, or `dev`) and exact-name confirmation before any object request.
+- Documented required GitHub Actions secrets and CORS-origin repository variable. No R2 bucket or credentials were provisioned. Live QA remains pending owner-side setup.

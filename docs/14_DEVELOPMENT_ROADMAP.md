@@ -196,3 +196,9 @@ M9 production rollout remains separate and requires explicit approval. No produc
 - Login/deletion now serialize through the same per-user advisory lock and recheck deletion state inside the login transaction. Recovery decisions lock the USER row before deciding, preventing a race with purge start.
 - M3 cancelled media deletion jobs are reactivated when account purge removes the last references. The worker still waits for every owned asset to reach DELETED before removing metadata and the USER row.
 - M7 application/API/automated verification is complete on the branch. M8 live R2 and rendered desktop/mobile QA remain open. PR #114 is ready for review, not merged; M9 production remains a separate approval gate.
+
+
+### 10.3 Isolated R2 QA execution path
+- Added a branch-restricted GitHub Actions workflow that safely skips until the dedicated test-bucket secrets and CORS origin are configured.
+- The live harness refuses unmarked bucket names and requires exact bucket-name confirmation. Required secrets: R2 account/access/secret keys, test bucket name, and matching confirmation; required variable: HTTPS CORS origin.
+- Once configured by the owner, rerun the workflow to execute live object-storage checks. This workflow does not create a bucket or touch production.

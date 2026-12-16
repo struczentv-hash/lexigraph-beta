@@ -12,6 +12,9 @@ if (!config) throw new Error("R2 credentials are not configured.");
 if (process.env.R2_TEST_BUCKET_ISOLATED !== "true") {
   throw new Error("Refusing live R2 checks unless R2_TEST_BUCKET_ISOLATED=true.");
 }
+if (!/(?:^|-)(?:test|testing|sandbox|staging|nonprod|dev)(?:-|$)/i.test(config.bucketName)) {
+  throw new Error("Refusing to run against a bucket name without an explicit test/dev/staging/nonprod marker.");
+}
 if (process.env.R2_TEST_BUCKET_CONFIRM?.trim() !== config.bucketName) {
   throw new Error("R2_TEST_BUCKET_CONFIRM must exactly match the isolated non-production R2_BUCKET_NAME.");
 }

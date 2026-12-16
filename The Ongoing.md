@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 16 December 2026  
-**Vers:** 1.5.39  
+**Vers:** 1.5.40  
 **Documented by:** The Grand Prophet  
 **Baseline:** `main` at PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d` (includes PRs #110–113).  
 **Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up and PR #108 documentation reconciliation are merged. PR #110 Media System architecture documentation and PR #109 UI documentation reconciliation are merged. PR #111 M0/M1 Storage Foundation and PR #112 M2 Media Metadata schema are merged. PR #113 merged M3–M6 at `f6b61d5bc9e372c0f37e000d7695297f98ad197d`; main-push CI run `49730059323` passed. Owner approved M7 full account/data purge after seven-day retention, ADMIN-assisted recovery, and a separate non-production R2 test bucket. PR #114 now contains the account lifecycle API/worker, USER deletion and ADMIN recovery UI, database migration, lifecycle/auth tests, and an isolated R2 live-test harness. Exact code-head CI passed on `516d6c57474d27928a44962ca4bb349104ef7f3f` (push `49735943068`, PR `49735951030`; 37 test files/252 tests). Live R2 and rendered desktop/mobile QA remain blocked because no Cloudflare provisioning connector or test credentials are available. No production bucket, credentials, migration, or deployment is authorized. No production bucket, credentials, migration, or deployment is authorized. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
@@ -462,3 +462,10 @@ Automated CI passing does not establish production migration status, rendered UI
 - PostgreSQL-backed HTTP E2E now verifies the full USER deletion and ADMIN recovery path: seven-day timestamp persistence, immediate access/login/refresh revocation, username reservation, ADMIN-only recovery listing/creation, pause deadline, rejection resuming the original schedule, approval restoring the account, audit actor/decision persistence, and the requirement to sign in again after recovery.
 - Login and deletion now share a per-account advisory lock with an in-transaction deletion-state recheck; recovery decisions and purge-start are serialized on the USER row. Cancelled M3 media deletion jobs are reactivated when account purge clears all media references.
 - Remaining external gates are unchanged: live isolated R2 execution and rendered desktop/mobile QA. PR #114 is not merged; production rollout remains separately gated.
+
+
+### Isolated R2 live-QA workflow prepared
+- Added `.github/workflows/r2-live-qa.yml`, restricted to the PR #114 feature branch on push plus manual dispatch. It skips safely until all dedicated test-bucket secrets and the CORS origin variable are configured.
+- The live harness now also rejects bucket names without a `test`, `testing`, `sandbox`, `staging`, `nonprod`, or `dev` marker, and still requires exact-name confirmation.
+- Required GitHub Actions secrets: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_TEST_BUCKET_NAME`, `R2_TEST_BUCKET_CONFIRM`. Required repository variable: `R2_TEST_CORS_ORIGIN`. Never paste R2 secrets into chat.
+- No bucket or credentials have been created by this workflow. The live test remains pending until the owner creates an isolated bucket and configures these secrets.

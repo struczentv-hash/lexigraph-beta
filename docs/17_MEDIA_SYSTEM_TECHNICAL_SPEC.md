@@ -308,3 +308,10 @@ Owner decisions recorded 16 December 2026:
 - The existing PostgreSQL-backed account-isolation HTTP E2E script now exercises both recovery outcomes end-to-end. USER A requests deletion; the test verifies exact seven-day retention, immediate access/login/refresh revocation, username reservation, ADMIN-created recovery, pause deadline, rejection, and restoration of the original schedule.
 - USER B follows the approval path; the test verifies session revocation, pending recovery visibility, approval audit actor/status, cleared deletion timestamps, rejection of pre-deletion credentials, and successful fresh login after recovery. It also verifies USER requests to ADMIN-only recovery routes are denied and the ADMIN account cannot use the USER deletion endpoint.
 - The HTTP E2E ran successfully in push CI `49737239180` and PR CI `49737245568`. Combined unit suite: 37 files/253 tests passed. This does not replace live R2 object cleanup or rendered UI QA.
+
+
+### 14.2 GitHub Actions runner for isolated R2 QA
+- `.github/workflows/r2-live-qa.yml` is restricted to the PR #114 feature branch push plus manual dispatch. The job skips safely when any required secret or CORS-origin variable is absent.
+- Configure repository secrets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_TEST_BUCKET_NAME`, and `R2_TEST_BUCKET_CONFIRM`; configure repository variable `R2_TEST_CORS_ORIGIN`. The confirmation secret must exactly equal the configured bucket name.
+- The harness additionally requires a test/dev/staging/nonprod marker in the bucket name. Never configure production credentials or a production bucket in these secrets.
+- After creating the dedicated test bucket and setting secrets, re-run the workflow for the PR branch. The workflow does not provision a bucket or change production.
