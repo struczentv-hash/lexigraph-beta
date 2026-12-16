@@ -133,16 +133,21 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
           OR (j."status" = 'PROCESSING'::"AccountDeletionJobStatus" AND j."updatedAt" < NOW() - INTERVAL '10 minutes')
         ) ORDER BY j."availableAt" LIMIT 1 FOR UPDATE SKIP LOCKED`;
       if (!rows[0]) return null;
-      return tx.accountDeletionJob.update({ where: { id: rows[0].id }, data: { status: "PROCESSING", attemptCount: { increment: 1 } }, select: { id: true, userId: true, attemptCount: true } });
+      const claimed = await tx.accountDeletionJob.update({
+        where: { id: rows[0].id },
+        data: { status: "PROCESSING", attemptCount: { increment: 1 } },
+        select: { id: true, userId: true, attemptCount: true, updatedAt: true },
+      });
+      return { ...claimed, leaseUpdatedAt: claimed.updatedAt };
     });
     if (!job) return;
     try {
       const user = await this.prisma.user.findUnique({ where: { id: job.userId }, select: { id: true, role: true, deletionRequestedAt: true, deletionScheduledAt: true, deletionPausedUntil: true, deletionStartedAt: true } });
       if (!user || user.role !== "USER" || !user.deletionRequestedAt || !user.deletionScheduledAt) {
-        await this.prisma.accountDeletionJob.deleteMany({ where: { id: job.id } }); return;
+        await this.prisma.accountDeletionJob.deleteMany({ where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt } }); return;
       }
       const now = new Date(), dueAt = user.deletionPausedUntil && user.deletionPausedUntil > now ? user.deletionPausedUntil : user.deletionScheduledAt;
-      if (dueAt > now) { await this.prisma.accountDeletionJob.update({ where: { id: job.id }, data: { status: "PENDING", availableAt: dueAt } }); return; }
+      if (dueAt > now) { await this.prisma.accountDeletionJob.updateMany({ where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt }, data: { status: "PENDING", availableAt: dueAt } }); return; }
       if (!user.deletionStartedAt) {
         const started = await this.prisma.user.updateMany({
           where: {
@@ -158,11 +163,11 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
             select: { deletionRequestedAt: true, deletionScheduledAt: true, deletionPausedUntil: true, deletionStartedAt: true },
           });
           if (!latest?.deletionRequestedAt || !latest.deletionScheduledAt) {
-            await this.prisma.accountDeletionJob.deleteMany({ where: { id: job.id } });
+            await this.prisma.accountDeletionJob.deleteMany({ where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt } });
             return;
           }
           if (!latest.deletionStartedAt && latest.deletionPausedUntil && latest.deletionPausedUntil > now) {
-            await this.prisma.accountDeletionJob.update({ where: { id: job.id }, data: { status: "PENDING", availableAt: latest.deletionPausedUntil } });
+            await this.prisma.accountDeletionJob.updateMany({ where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt }, data: { status: "PENDING", availableAt: latest.deletionPausedUntil } });
             return;
           }
           if (!latest.deletionStartedAt) throw new Error("Could not acquire purge start state.");
@@ -185,7 +190,7 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
           });
           await this.prisma.mediaDeletionJob.createMany({ data: pending.map(a => ({ assetId: a.id, status: "PENDING", availableAt: now })), skipDuplicates: true });
           if (!this.storage.isConfigured()) throw new Error("R2 storage is not configured; media is retained pending object deletion.");
-          await this.prisma.accountDeletionJob.update({ where: { id: job.id }, data: { status: "PENDING", availableAt: new Date(now.getTime() + 60_000), lastError: null } });
+          await this.prisma.accountDeletionJob.updateMany({ where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt }, data: { status: "PENDING", availableAt: new Date(now.getTime() + 60_000), lastError: null } });
           return;
         }
         await this.prisma.$transaction(async tx => {
@@ -200,7 +205,7 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
       });
     } catch (error) {
       await this.prisma.accountDeletionJob.updateMany({
-        where: { id: job.id },
+        where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt },
         data: { status: "FAILED", availableAt: new Date(Date.now() + Math.min(2 ** Math.min(job.attemptCount, 6), 24) * RETRY), lastError: error instanceof Error ? error.message.slice(0, 1000) : "Purge failed." },
       }).catch(() => undefined);
       this.logger.warn("Account purge step failed; retry scheduled.");

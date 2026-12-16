@@ -107,4 +107,34 @@ describe("AccountLifecycleService", () => {
     });
   });
 
+  it("fences account-deletion retries so a stale worker cannot overwrite a reclaimed lease", async () => {
+    const leaseUpdatedAt = new Date("2026-12-16T12:00:00.000Z");
+    const tx = {
+      $queryRaw: vi.fn().mockResolvedValue([{ id: "job-1", userId: user.id }]),
+      accountDeletionJob: {
+        update: vi.fn().mockResolvedValue({
+          id: "job-1", userId: user.id, attemptCount: 2, updatedAt: leaseUpdatedAt,
+        }),
+      },
+    };
+    const prisma = {
+      $transaction: vi.fn(async (fn: (client: typeof tx) => unknown) => fn(tx)),
+      user: { findUnique: vi.fn().mockResolvedValue({
+        id: user.id, role: "USER", deletionRequestedAt: new Date("2026-12-01T00:00:00.000Z"),
+        deletionScheduledAt: new Date("2026-12-08T00:00:00.000Z"), deletionPausedUntil: null,
+        deletionStartedAt: new Date("2026-12-08T00:00:00.000Z"),
+      }), update: vi.fn().mockResolvedValue({}) },
+      authSession: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      backgroundPreference: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+      mediaAsset: { findMany: vi.fn().mockRejectedValue(new Error("simulated metadata failure")) },
+      accountDeletionJob: { updateMany: vi.fn().mockResolvedValue({ count: 0 }) },
+    } as unknown as PrismaService;
+    const service = new AccountLifecycleService(prisma, { isConfigured: () => true } as unknown as R2PresignedUrlService);
+    await (service as unknown as { processDeletion: () => Promise<void> }).processDeletion();
+    expect(prisma.accountDeletionJob.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: "job-1", status: "PROCESSING", updatedAt: leaseUpdatedAt },
+      data: expect.objectContaining({ status: "FAILED" }),
+    }));
+  });
+
 });
