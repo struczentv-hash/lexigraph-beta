@@ -129,15 +129,14 @@ Still to verify through the deployed production app/API:
 
 ## 6. Recommended execution order
 
-1. **UI-1.1 — Navigation Cleanup** — remove the retired Import Prototype and keep the production Import & AI Review workflow.
-2. **UI-1.2–UI-1.7** — continue the approved UI Rework phases in separate, phase-sized PRs.
-3. **UI-1.0 QA gates** — record rendered responsive, accessibility, contrast, and Cloudflare production evidence; this track can proceed alongside UI work.
-4. **Production account/session acceptance** — verify two-user isolation, password change/reset, refresh rotation/reuse detection, logout revocation, and last-ADMIN protection.
-5. **Similarity benchmark** — run the offline 60-example evaluation when a laptop is available.
+1. **PR #115 closeout** — complete main/code/documentation audit and exact-head CI in the single consolidated PR.
+2. **M8 external QA** — execute live isolated-R2 tests and rendered desktop/mobile USER/ADMIN media/account-lifecycle QA; record exact commit and evidence.
+3. **J / M9 production rollout** — run the protected manual workflow only after M8 external QA passes, production environment secrets/reviewer controls are configured, and migration/backup preflight is complete.
+4. **UI-1.0 remaining QA** — responsive, accessibility, keyboard/focus, contrast/compositing, visual regression, and Cloudflare production evidence.
+5. **Production account/session acceptance** — two-user isolation, password change/reset, refresh rotation/reuse detection, logout revocation, and last-ADMIN protection.
+6. **Similarity benchmark** — run the offline 60-example evaluation when a laptop is available.
 
-Phase 2.6.7 and 2.6.8 are complete: PR #99 is merged and main-push CI run #49044883809 passed.
-
-The production/benchmark tracks may proceed when their prerequisites are available; they do not block safe, provider-free UI-1.0 QA. Phase 2.6.6 is complete; do not describe it as ongoing. UI-1.0 core theme and production Appearance persistence are complete, but its responsive/accessibility/contrast/visual/deployment exit gates remain open.
+UI-1.1 through UI-1.6 are merged. UI-1.7 final QA remains open. Phase 2.6.7 and 2.6.8 are complete: PR #99 is merged and main-push CI run #49044883809 passed. M8 live R2 and rendered desktop/mobile QA remain unverified; do not run J/M9 before these gates pass.
 
 ## 7. UI Rework track
 
@@ -187,7 +186,7 @@ The owner requested J/M9 execution on 16 December 2026. Production rollout is pr
 - M7 code is implemented on the focused PR #114 branch: USER deletion request with seven-day retention, immediate session revocation and auth blocking, ADMIN recovery request listing/creation/approval/rejection, bounded recovery pause, durable retryable purge worker, and M3 media-queue coordination. USER and ADMIN UI controls are included.
 - M8 automation currently passes on code checkpoint `516d6c57474d27928a44962ca4bb349104ef7f3f`: push CI `49737239180` (#1319), PR CI `49737245568` (#1320); 37 test files/253 tests, TypeScript/builds, Prisma validation/migration checks, and PostgreSQL constraint checks passed.
 - A reusable live R2 harness is available through `npm run api:verify-r2-live`. It requires explicit isolated-bucket confirmation and securely supplied test credentials; it has not been executed because this session has no Cloudflare provisioning connector or test credentials.
-- Remaining M8 gates: live R2 permissions/CORS/PUT/GET/DELETE/ListObjectsV2 pagination/expiry/replay tests and rendered desktop/mobile USER/ADMIN QA. Do not claim M7/M8 release-ready until these gates are evidenced. PR #114 is not merged; M9 production provisioning/migration/deployment remains a separate approval gate.
+- Remaining M8 gates: live R2 permissions/CORS/PUT/GET/DELETE/ListObjectsV2 pagination/expiry/replay tests and rendered desktop/mobile USER/ADMIN QA. Do not claim M7/M8 release-ready until these gates are evidenced. PR #114 is not merged; J/M9 execution has been requested by the owner and is staged in PR #115; actual production rollout remains gated on M8 external QA and protected environment configuration.
 
 
 ### 10.2 HTTP lifecycle E2E passed — 16 December 2026
@@ -195,7 +194,7 @@ The owner requested J/M9 execution on 16 December 2026. Production rollout is pr
 - PostgreSQL-backed HTTP E2E covers both ADMIN recovery decisions, deletion retention, immediate access/login/refresh revocation, username reservation, recovery pause, rejection/resume, approval, audit persistence, and fresh sign-in after recovery.
 - Login/deletion now serialize through the same per-user advisory lock and recheck deletion state inside the login transaction. Recovery decisions lock the USER row before deciding, preventing a race with purge start.
 - M3 cancelled media deletion jobs are reactivated when account purge removes the last references. The worker still waits for every owned asset to reach DELETED before removing metadata and the USER row.
-- M7 application/API/automated verification is complete on the branch. M8 live R2 and rendered desktop/mobile QA remain open. PR #114 is ready for review, not merged; M9 production remains a separate approval gate.
+- M7 application/API/automated verification is complete on the branch. M8 live R2 and rendered desktop/mobile QA remain open. PR #114 is ready for review, not merged; J/M9 execution is requested and prepared in PR #115; live production execution remains gated on M8 external QA and secure environment configuration.
 
 
 ### 10.3 Isolated R2 QA execution path

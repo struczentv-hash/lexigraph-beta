@@ -285,7 +285,7 @@ Owner decisions recorded 16 December 2026:
 - Live tests: signed PUT with Content-Type/Content-Length, browser CORS, bounded GET, DELETE, ListObjectsV2 pagination, orphan sweep, URL expiry/replay, and missing-permission behavior. Tests must clean their unique object namespace and never touch production.
 - QA: desktop/mobile upload, preview, avatar/background selection, ADMIN media controls, deletion, ADMIN recovery decision, and post-restore sign-in. Record browser/device and exact tested commit.
 - Current limitation: this session has repository access but no Cloudflare account-management/R2 provisioning connector or user-provided test credentials. The test bucket has not been created; live R2 validation cannot be claimed. Build the reusable harness and mocked CI tests first.
-- M9 production provisioning, credentials, migrations, and deployment remain separate approval gates.
+- The owner has requested J/M9 execution. Production operations are staged in PR #115 and remain gated on M8 live R2 plus rendered desktop/mobile QA, secure production configuration, and the protected manual workflow.
 
 
 ### 13.1 M7 implementation checkpoint — PR #114
@@ -301,7 +301,7 @@ Owner decisions recorded 16 December 2026:
 - Run `npm run api:verify-r2-live` after building the API. Configure the existing R2 credentials only through a secure environment/secret store, plus `R2_TEST_BUCKET_ISOLATED=true`, `R2_TEST_BUCKET_CONFIRM=<exact non-production bucket name>`, and `R2_TEST_CORS_ORIGIN=<HTTPS frontend origin>`.
 - The harness creates a unique UUID-scoped object under `users/`, verifies CORS preflight for PUT/GET/DELETE, signed Content-Type/Content-Length PUT, rejection of a Content-Type mismatch, GET byte integrity, ListObjectsV2 visibility, expired URL rejection, and DELETE. It attempts cleanup in a finally block and never accepts a bucket unless the operator explicitly confirms its exact name as isolated.
 - This harness is not evidence of a live pass until executed against the separately approved non-production bucket. Multi-page listing, missing-permission handling, signed-URL replay/finalization, and browser-enforced CORS remain separate manual/integration gates.
-- Desktop/mobile UI QA and production rollout remain open. M9 remains a separate explicit approval gate.
+- Desktop/mobile UI QA remains open. J/M9 production rollout has been requested and is prepared in PR #115, but cannot run until M8 external QA and protected production configuration are complete.
 
 
 ### 14.0 M8 HTTP lifecycle integration verification

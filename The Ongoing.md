@@ -201,15 +201,15 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work. See [Development Roadmap](docs/14_DEVELOPMENT_ROADMAP.md) for engineering next steps and [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md) for the approved frontend redesign.
 
 ## 4. Next implementation order
-1. PR #97 is merged at `41718d8f534fd2d00621f010c56768d787edc3e9`; the owner-provided Render log confirms the Appearance migration was applied and the API started successfully.
-2. Owner-confirmed production manual QA: Dark/Light appearance works; Save, Reload, and Logout → Login all preserve the selected Appearance.
-3. **Next: continue UI-1.0 manual QA** — verify USER/ADMIN account isolation, reset/inherit behavior, keyboard/focus, assistive technology, full composited contrast, responsive viewport evidence, visual regression, and Cloudflare production deployment. Do not close UI-1.0 until the remaining evidence is recorded.
-4. Media architecture is documented: one private R2 bucket with logical System/User Media separation and presigned URLs. R2 is selected as the design candidate but is not provisioned; verify free-tier, request/egress, and billing behavior and obtain explicit provisioning approval. Never auto-upgrade or incur paid overage.
-5. Historical next steps at the PR #75 baseline were Phase 2.6.7 and 2.6.8. Both are now implemented in PR #99; exact-head CI and review remain pending.
-6. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
-7. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
+1. **PR #115 closeout** — finish exact-head CI, reconcile code/documentation status, and keep all M7/M8/J work in this single PR. PR #114 remains open in GitHub and is superseded by the consolidated PR #115 candidate.
+2. **M8 external QA** — create/configure the isolated non-production R2 test bucket and credentials, run the live R2 workflow, then complete rendered desktop/mobile USER/ADMIN media and account-lifecycle QA. Record evidence against the exact tested commit.
+3. **J / M9 production rollout** — after M8 external QA passes, configure the protected `lexigraph-production` environment, review production migrations and backup readiness, then run the manual main-only workflow with exact confirmations. Do not run it from a feature branch.
+4. **UI-1.0 remaining QA** — continue responsive, accessibility, keyboard/focus, contrast/compositing, visual regression, and production evidence. Keep this distinct from media release acceptance.
+5. **Production account/session acceptance** — verify two-user isolation, password change/reset, refresh rotation/reuse detection, logout revocation, and last-ADMIN protection against the deployed environment.
+6. **Similarity benchmark** — run the offline 60-example evaluation when a laptop is available.
+7. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback or automatic paid upgrades.
 
-Automated CI passing does not establish production migration status, rendered UI acceptance, or Cloudflare production deployment.
+Automated CI passing does not establish production migration status, rendered UI acceptance, or live R2 integration. The M9 workflow deliberately blocks until M8 external QA is confirmed PASSED.
 
 ## 5. Operating rules
 - Each implementation/documentation unit uses its own branch and PR.
