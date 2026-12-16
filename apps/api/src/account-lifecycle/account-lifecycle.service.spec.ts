@@ -89,6 +89,7 @@ describe("AccountLifecycleService", () => {
     const scheduledAt = new Date(Date.now() + 60_000);
     const recovery = { id: "request-reject", userId: user.id, status: "PENDING", expiresAt: new Date(Date.now() + 120_000) };
     const tx = {
+      $queryRaw: vi.fn(),
       accountRecoveryRequest: { findUnique: vi.fn().mockResolvedValue(recovery), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
       user: {
         findUnique: vi.fn().mockResolvedValue({ id: user.id, role: "USER", deletionRequestedAt: new Date(), deletionScheduledAt: scheduledAt, deletionStartedAt: null }),
