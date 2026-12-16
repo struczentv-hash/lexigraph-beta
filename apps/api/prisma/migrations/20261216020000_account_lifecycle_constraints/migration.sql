@@ -38,6 +38,12 @@ WHERE "deletionRequestedAt" IS NOT NULL
   AND "deletionScheduledAt" IS NOT NULL
   AND "deletionScheduledAt" < "deletionRequestedAt";
 
+-- Legacy attemptCount values included claims and media-wait cycles; reset them
+-- because the counter now represents actual failed purge attempts only.
+UPDATE "AccountDeletionJob"
+SET "attemptCount" = 0
+WHERE "attemptCount" > 0;
+
 CREATE UNIQUE INDEX "AccountRecoveryRequest_one_pending_per_user"
   ON "AccountRecoveryRequest"("userId")
   WHERE "status" = 'PENDING';

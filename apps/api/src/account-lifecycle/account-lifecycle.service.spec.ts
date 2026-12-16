@@ -59,6 +59,10 @@ describe("AccountLifecycleService", () => {
     const storage = { isConfigured: vi.fn(() => false) } as unknown as R2PresignedUrlService;
     const service = new AccountLifecycleService(prisma, storage);
     const result = await service.createRecoveryRequest(admin, user.id, "User contacted ADMIN to request recovery.");
+    expect(tx.accountRecoveryRequest.updateMany).toHaveBeenCalledWith({
+      where: { userId: user.id, status: "PENDING", expiresAt: { lte: expect.any(Date) } },
+      data: { status: "EXPIRED", decidedAt: expect.any(Date) },
+    });
     expect(result.expiresAt.getTime()).toBe(scheduledAt.getTime() + 7 * 24 * 60 * 60 * 1000);
     expect(tx.user.update).toHaveBeenCalledWith({
       where: { id: user.id }, data: { deletionPausedUntil: result.expiresAt },
