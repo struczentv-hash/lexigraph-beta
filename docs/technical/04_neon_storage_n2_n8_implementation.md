@@ -21,7 +21,7 @@
 
 **Implementation:** Added `MediaObjectStorage` and the `MEDIA_OBJECT_STORAGE` injection token. `MediaService` now depends on the contract rather than the R2 class. Media module wiring uses `ObjectStorageModule`.
 
-**Validation:** The source implementation passed Lexigraph CI on commit `114c98164514618f98584ad2cf2ed1f84526440e` (269 tests; frontend typecheck/build; backend typecheck/build; Prisma validation and migration synchronization; PostgreSQL 16 migration, constraints, and API integration checks). A final CI rerun is triggered by the documentation-only follow-up commit. Existing R2 signer remains in the repository as an unused legacy implementation; it is not selected by the new runtime module. The R2 live-QA workflow and obsolete R2 live/production preflight scripts were removed, and their npm commands were retired.
+**Validation:** Final branch head `db4781b06faf2b27deab01ea9212f2837e8d1c8f` passed Lexigraph CI run #1556: 269 tests; frontend typecheck/build; backend typecheck/build; Prisma validation and migration synchronization; PostgreSQL 16 migrations, constraints, and API integration checks. Existing R2 signer remains in the repository as an unused legacy implementation; it is not selected by the new runtime module. The R2 live-QA workflow and obsolete R2 live/production preflight scripts were removed, and their npm commands were retired.
 
 ## N3 — Neon S3-compatible adapter
 
@@ -87,7 +87,7 @@ The live script refuses to run unless:
 - [x] N6 isolated live QA harness and workflow authored.
 - [x] N7 read-only inventory tool and rollback/cutover runbook authored.
 - [x] N8 protected manual rollout workflow adapted to Neon.
-- [x] Source implementation CI passes on `114c98164514618f98584ad2cf2ed1f84526440e`; final documentation-only head rerun pending.
+- [x] Exact final-head CI passed on `db4781b06faf2b27deab01ea9212f2837e8d1c8f` (run #1556).
 - [ ] N6 live isolated Neon QA passes.
 - [ ] N7 real destination inventory and rollback rehearsal pass.
 - [ ] N8 production rollout succeeds and health checks pass.
