@@ -5,6 +5,10 @@ if(!config)throw new Error("Production Neon Object Storage configuration is inco
 if(config.region!=="ap-southeast-1")throw new Error("Unexpected Neon production storage region.");
 const origin=process.env.NEON_STORAGE_CORS_ORIGIN?.trim();
 if(!origin||!/^https:\/\//.test(origin))throw new Error("NEON_STORAGE_CORS_ORIGIN must be an HTTPS frontend origin.");
+const apiBase=process.env.API_PUBLIC_BASE_URL?.trim();
+if(!apiBase)throw new Error("API_PUBLIC_BASE_URL is required for production media read grants.");
+const apiUrl=new URL(apiBase);
+if(apiUrl.protocol!=="https:"||apiUrl.username||apiUrl.password||apiUrl.search||apiUrl.hash||!["","/"].includes(apiUrl.pathname))throw new Error("API_PUBLIC_BASE_URL must be an HTTPS origin.");
 const storage=new NeonObjectStorageService(config);
 for(const prefix of ["users/","system/"]){
  const response=await fetch(storage.createListObjectsUrl(prefix,undefined,1,120),{signal:AbortSignal.timeout(15000)});
