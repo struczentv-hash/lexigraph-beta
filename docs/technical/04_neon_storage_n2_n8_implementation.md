@@ -54,7 +54,7 @@ The live script refuses to run unless:
 - the bucket name explicitly identifies a test/dev/staging/non-production bucket;
 - `NEON_STORAGE_TEST_BUCKET_CONFIRM` exactly matches the configured test bucket.
 
-**Status:** Test harness is committed; live Neon QA has not run. The owner-reported bucket name `lexigraph` does not satisfy the test-bucket name guard. Configure a separate isolated bucket (for example, a dedicated test bucket) and its scoped credentials in GitHub environment secrets before dispatching the workflow. No production bucket is touched by this PR.
+**Status:** Test harness is committed; live Neon QA has not run. The owner-reported bucket name `lexigraph` does not satisfy the test-bucket name guard. Configure a separate **private** isolated bucket (for example, `lexigraph-test`) and its scoped credentials in GitHub environment secrets before dispatching the workflow. No production bucket is touched by this PR.
 
 ## N7 — Migration readiness
 
@@ -68,7 +68,7 @@ The live script refuses to run unless:
 
 **Implementation prepared:** Updated the manual production workflow to use Neon secrets, require explicit N6 QA, N7 migration-readiness, and database-backup confirmations, run a read-only Neon preflight, then run tests/builds/migrations and deploy.
 
-**Status:** NOT EXECUTED. It is not safe to claim production completion until the production Neon credentials and API base URL are configured in the protected `lexigraph-production` environment, the database backup/PITR restore point is verified, N6 passes on a separate test bucket, N7 reconciliation is ready, and the owner dispatches the manual workflow from `main` with all confirmations. No production secret values should be sent in chat. The same Neon variables and `API_PUBLIC_BASE_URL` must also be configured in Render’s protected API environment; GitHub Actions environment variables are not automatically copied into Render.
+**Status:** NOT EXECUTED. It is not safe to claim production completion until the production Neon credentials and API base URL are configured in the protected `lexigraph-production` environment, the database backup/PITR restore point is verified, N6 passes on a separate test bucket, N7 reconciliation is ready, and the owner dispatches the manual workflow from `main` with all confirmations, including explicit confirmation that Neon runtime credentials and `API_PUBLIC_BASE_URL` are configured in Render. The production bucket must remain private. No production secret values should be sent in chat. The same Neon variables and `API_PUBLIC_BASE_URL` must also be configured in Render’s protected API environment; GitHub Actions environment variables are not automatically copied into Render.
 
 ## Commands
 
