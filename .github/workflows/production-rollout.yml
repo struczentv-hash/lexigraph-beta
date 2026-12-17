@@ -15,6 +15,10 @@ on:
         description: Type READY only after the read-only migration inventory is reconciled and rollback rehearsal is documented.
         required: true
         type: string
+      confirm_render_env:
+        description: Type READY after setting Neon credentials, API_PUBLIC_BASE_URL, and CORS in the protected Render API environment.
+        required: true
+        type: string
       confirm_db_backup:
         description: Type READY after confirming a current database backup or restorable point-in-time recovery.
         required: true
@@ -36,6 +40,7 @@ jobs:
       CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
       CONFIRM_N6_NEON_QA: ${{ inputs.confirm_n6_neon_qa }}
       CONFIRM_N7_MIGRATION_READINESS: ${{ inputs.confirm_n7_migration_readiness }}
+      CONFIRM_RENDER_ENV: ${{ inputs.confirm_render_env }}
       CONFIRM_DB_BACKUP: ${{ inputs.confirm_db_backup }}
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
@@ -74,6 +79,10 @@ jobs:
           fi
           if [[ "$CONFIRM_N7_MIGRATION_READINESS" != "READY" ]]; then
             echo "::error::N7 migration inventory and rollback readiness must be confirmed READY."
+            exit 1
+          fi
+          if [[ "$CONFIRM_RENDER_ENV" != "READY" ]]; then
+            echo "::error::Confirm that Neon runtime secrets and API_PUBLIC_BASE_URL are configured in Render by typing READY."
             exit 1
           fi
           if [[ "$CONFIRM_DB_BACKUP" != "READY" ]]; then
