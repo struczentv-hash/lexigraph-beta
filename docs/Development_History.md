@@ -7,7 +7,7 @@ Chronological record of merged pull requests. Each merged PR has one entry. PRs 
 ## 2026-12-17 — PR #118: docs(media): complete Neon storage N1 pre-implementation audit
 
 - **Summary:** Record the full R2 dependency/operation audit, Neon adapter constraints, egress risks, and N1–N8 execution gates. Documentation-only; no application code, schema, migration, secret, provider configuration, or deployment changed.
-- **PR:** Pending creation; this entry is a working-branch placeholder and does not imply merge.
+- **PR:** [#118](https://github.com/struczentv-hash/lexigraph-beta/pull/118) — pending owner review; this entry does not imply merge.
 
 
 ## 2026-12-17 — PR #117: docs: restructure project documentation
