@@ -449,6 +449,7 @@ model MediaReadGrant {
   consumedAt DateTime?
   createdAt  DateTime   @default(now())
   asset      MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  @@index([assetId])
   @@index([expiresAt])
   @@index([consumedAt])
 }
