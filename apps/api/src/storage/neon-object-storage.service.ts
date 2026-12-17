@@ -2,7 +2,7 @@ import { ServiceUnavailableException } from "@nestjs/common";
 import { createHash, createHmac } from "node:crypto";
 import type { NeonStorageConfig } from "./neon-storage.config.js";
 import type { MediaObjectStorage } from "./media-object-storage.js";
-import type { PresignedUpload, SupportedImageContentType } from "./r2-presigned-url.service.js";
+import type { PresignedUpload, SupportedImageContentType } from "./media-object-storage.js";
 import { assertManagedMediaObjectKey } from "./media-object-key.js";
 
 const ALGORITHM = "AWS4-HMAC-SHA256";
