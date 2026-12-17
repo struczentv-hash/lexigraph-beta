@@ -2,7 +2,7 @@ import { ForbiddenException, BadRequestException, ConflictException } from "@nes
 import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PrismaService } from "../prisma/prisma.service.js";
-import type { R2PresignedUrlService } from "../storage/r2-presigned-url.service.js";
+import type { MediaObjectStorage } from "../storage/media-object-storage.js";
 import { MediaService } from "./media.service.js";
 import { MEDIA_LIMITS } from "./media-policy.js";
 
@@ -22,7 +22,7 @@ function createService(overrides: {
   const storage = {
     isConfigured: vi.fn(() => true),
     ...overrides.storage,
-  } as unknown as R2PresignedUrlService;
+  } as unknown as MediaObjectStorage;
   return { service: new MediaService(prisma, storage), prisma, storage };
 }
 
