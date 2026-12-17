@@ -17,10 +17,14 @@ for(const row of parsed){
 }
 const storage=new NeonObjectStorageService(config);
 const actual=new Map();
+let totalPages=0;
+const maxPages=20;
 for(const prefix of ["users/","system/"]){
  let token;
  do{
-  const url=storage.createListObjectsUrl(prefix,token,1000,120);
+  totalPages+=1;
+  if(totalPages>maxPages)throw new Error("Dry-run inventory exceeded the 20-page safety limit; split the manifest/inventory into a separately reviewed scope.");
+  const url=storage.createListObjectsUrl(prefix,token,250,120);
   const response=await fetch(url,{signal:AbortSignal.timeout(20000)});
   if(!response.ok)throw new Error(`Read-only Neon inventory failed for ${prefix}: HTTP ${response.status}.`);
   const xml=await response.text();
