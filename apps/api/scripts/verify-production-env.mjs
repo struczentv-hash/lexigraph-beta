@@ -59,7 +59,7 @@ if (!/^https:\/\//.test(process.env.NEON_STORAGE_CORS_ORIGIN.trim())) {
 }
 
 const origins = process.env.CORS_ALLOWED_ORIGINS.split(",").map((value) => value.trim()).filter(Boolean);
-if (origins.includes("*") || !origins.includes("https://lexigraph-beta.struczentv.workers.dev")) {
+if (origins.includes("*") || !origins.includes("https://lexigraph-beta.struczentv.workers.dev") || !origins.includes(process.env.NEON_STORAGE_CORS_ORIGIN.trim())) {
   throw new Error("CORS_ALLOWED_ORIGINS must be an exact-origin allowlist including the production Cloudflare Worker; wildcards are forbidden.");
 }
 if (process.env.GEMINI_ENABLED.trim().toLowerCase() !== "false") {
