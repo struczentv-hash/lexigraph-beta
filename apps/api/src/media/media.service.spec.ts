@@ -252,6 +252,11 @@ describe("MediaService verified upload completion", () => {
       backgroundPreference: { updateMany: vi.fn() },
       mediaDeletionJob: { upsert: vi.fn() },
     };
+    const rejectTx = {
+      mediaAsset: { findUnique: vi.fn().mockResolvedValue(asset), update: vi.fn() },
+      mediaUploadReservation: { updateMany: vi.fn() },
+      mediaDeletionJob: { upsert: vi.fn() },
+    };
     let transactionIndex = 0;
     const prisma = {
       mediaAsset: { findUnique: vi.fn().mockResolvedValue(asset) },
@@ -259,7 +264,8 @@ describe("MediaService verified upload completion", () => {
       $queryRaw: vi.fn().mockResolvedValue([{ classBOperations: 1 }]),
       $transaction: vi.fn(async (callback: (client: unknown) => unknown) => {
         transactionIndex += 1;
-        return callback(transactionIndex === 1 ? transferTx : completionTx);
+        const clients = [transferTx, meterTx, completionTx, rejectTx];
+        return callback(clients[transactionIndex - 1] ?? rejectTx);
       }),
     };
     let issuedFinalKey: string | undefined;
@@ -300,8 +306,6 @@ describe("MediaService verified upload completion", () => {
       uploadReservation: { expiresAt: new Date(Date.now() + 60_000) },
     };
     const rejectTx = {
-      mediaUsageMeter: { upsert: vi.fn() },
-      $queryRaw: vi.fn().mockResolvedValue([{ monthlyTransferBytes: MEDIA_LIMITS.maxFileBytes }]),
       mediaUsageMeter: { upsert: vi.fn() },
       $queryRaw: vi.fn().mockResolvedValue([{ monthlyTransferBytes: MEDIA_LIMITS.maxFileBytes }]),
       mediaAsset: { findUnique: vi.fn().mockResolvedValue(asset), update: vi.fn() },
