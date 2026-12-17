@@ -1,7 +1,9 @@
-# 09 — Technical Architecture
+> Neon Object Storage is the owner-selected media provider. Existing R2-specific code and workflows are historical/unconfigured until a Neon adapter is approved and implemented. See [Media System](../features/07_media_system.md).
 
-**Status:** APPROVED  
-**Last updated:** 15 December 2026
+# Technical Architecture
+
+**Architecture decision:** APPROVED  
+**Last updated:** 17 December 2026
 
 This document records the approved technical direction. It is authoritative for implementation unless the user explicitly approves a revision.
 
@@ -32,17 +34,19 @@ The architecture should keep product/domain rules independent from UI rendering 
 | Frontend hosting | Cloudflare Workers Static Assets |
 | Version control | GitHub |
 
+The production frontend uses **Cloudflare Workers Static Assets** (one Worker). Do not redirect this project to Cloudflare Pages. This hosting choice is an explicit owner decision; see [Owner Decisions](../Owner_Decisions.md).
+
 The project target is **$0/month within free-tier limits**. Cold starts and free-tier restrictions are accepted. Free tiers and provider policies can change; do not promise unlimited free usage.
 
 ### Media storage foundation
 
-- Media binaries are planned for one private Cloudflare R2 Standard bucket; PostgreSQL stores metadata and references only. The bucket is not provisioned by the Storage Foundation PR.
-- `R2StorageModule` is an optional NestJS module. With no R2 configuration it remains disabled and does not prevent API startup. Partial configuration fails fast.
-- `R2PresignedUrlService` uses Node.js crypto to create S3 Signature Version 4 presigned PUT/GET URLs for Cloudflare R2 (`region=auto`), with a five-minute default and a 15-minute maximum. PUT signatures bind an allowlisted JPEG/PNG/WebP Content-Type.
-- Managed object keys are generated from UUIDs under `system/{avatars|backgrounds}/` or `users/{userId}/{avatars|backgrounds}/`; arbitrary client paths are rejected.
-- The signer is a low-level capability only. A future Media API must authorize the requester and verify database visibility/ownership before issuing any URL; upload completion must verify actual stored bytes before attaching a MediaAsset reference.
-- No controller, upload route, database model, Prisma migration, R2 credentials, bucket, public domain, or production resource is introduced by this foundation.
-- R2 Standard free-tier limits, internal safety budgets, restore-request SLA, replacement reservation rules, and image metadata handling are specified in [17 — Media System Technical Specification](17_MEDIA_SYSTEM_TECHNICAL_SPEC.md).
+- Neon Object Storage is the owner-selected target provider under the no-payment-method policy.
+- Keep the object-storage bucket private. Store media binaries in object storage and media metadata/references in PostgreSQL.
+- NestJS remains the authorization boundary for upload intent, verification, read-URL issuance, replacement, deletion, publication, and ADMIN overrides.
+- The owner supplied the Neon S3 endpoint and Singapore region. Use path-style addressing and the actual project region for SigV4; do not reuse R2-specific endpoint or signing assumptions.
+- Existing R2-specific code and workflows are historical/unconfigured until a Neon adapter is approved and implemented. Do not configure R2 credentials or assume that media storage is currently available.
+- The 5 GB monthly public network transfer allowance on Neon Free is shared across Postgres, Object Storage, and Functions. The adapter must use conservative fail-closed transfer safeguards; URL-issuance counters alone are not hard egress caps.
+- Product behavior, media ownership, quotas, lifecycle, and provider requirements are specified in [Media System](../features/07_media_system.md).
 
 ## 3. Multi-user architecture
 
@@ -101,7 +105,7 @@ These are logical modules within the Modular Monolith, not separate services.
 
 ## 7. AI integration and proposal lifecycle
 
-Gemini is the approved initial provider. API keys must remain on the backend and must never be exposed to the frontend.
+Gemini is the approved initial provider. The backend default model is `gemini-3.5-flash-lite`; the server-side `GEMINI_MODEL` environment variable may explicitly override this default. Keep the model setting and API key on the backend; never expose credentials to the frontend. The default model identifier is a compatibility setting, not proof of free-tier availability or zero-cost billing. Production Gemini remains disabled unless the owner explicitly changes that decision and free-tier/billing safety is verified. See [Owner Decisions](../Owner_Decisions.md).
 
 AI must not write arbitrary domain data directly. The approved lifecycle is:
 1. AI analyzes a request and produces an AIProposal.
@@ -112,7 +116,7 @@ AI must not write arbitrary domain data directly. The approved lifecycle is:
 
 Approved proposal statuses: `PENDING`, `VALIDATED`, `ACTIVATED`, and `REJECTED`.
 
-The project selected an **Automatic Fallback** strategy at the strategy level, but no backup provider has been approved. Do not invent or configure a backup provider. Ollama was explicitly rejected.
+The project selected an **Automatic Fallback** strategy at the strategy level, but no backup provider has been approved. Do not invent or configure a backup provider. Ollama was explicitly rejected. No paid AI provider or paid fallback is approved; if free quota is exhausted or a free service is unavailable, keep affected tasks Pending and resume when free capacity returns.
 
 ## 8. Zero-Cost Protection
 
@@ -225,19 +229,12 @@ Access and Refresh Tokens are held in React memory only, not localStorage or ses
 
 ## 13. Media storage and access architecture
 
-The product decisions, access matrix, lifecycle, and implementation gates are specified in [17 — Media System Technical Specification](17_MEDIA_SYSTEM_TECHNICAL_SPEC.md). The following summarizes the current approved direction.
+The current provider direction is Neon Object Storage. The owner-selected provider, private-bucket requirement, authorization model, transfer-limit constraints, and approved media behavior are defined in [Media System](../features/07_media_system.md). Existing R2-specific code and workflows are historical/unconfigured pending a separately approved Neon adapter.
 
-- **One Cloudflare R2 bucket** with logical System Media and User Media separation by opaque object-key prefixes and metadata. Keep the entire bucket private; public system defaults must be selectively served through an allowlisted public path that cannot expose user objects.
-- **Presigned URL flow** is selected for browser-to-R2 direct upload/download. NestJS remains the authorization and signing boundary: it authenticates the account, enforces role/ownership/quota rules, creates short-lived scoped URLs, and verifies uploaded objects before committing metadata. R2 credentials remain in Render secrets only.
-- System default avatars/backgrounds are public-read. User-uploaded avatars are shared with active authenticated Lexigraph accounts. User-uploaded backgrounds remain private to USERs, while ADMIN has full control to view, replace, and delete all USER media. USER cannot alter another account's media.
-- ADMIN may explicitly promote an image they uploaded into the shared system default library. Promotion is a deliberate publication action, not a side effect of upload.
-- Limits: 4 MB per image, 150 MB per account, and up to five uploaded backgrounds per USER. JPEG/PNG/WebP only; preview before upload; no duplicate detection. Replacement at quota is allowed only when resulting committed usage remains within 150 MB.
-- Avatar URLs are versioned with short caching; background delivery uses short-lived signed URLs and private cache behavior. Old media enters a deletion queue with a 72-hour grace period. Deleted-account media is retained for seven days; a timely pending USER restore request pauses deletion pending ADMIN approval.
-- Warn and block new uploads/storage-increasing operations before verified free-tier limits are exceeded. Read requests may also consume budget, so a separate read/request/egress guard is required. Never auto-upgrade or incur paid overage.
-- No separate Media Audit Log or user-facing media change-history UI is planned; normal security/operational logs must not contain signed URLs or credentials.
-
-Implementation gates:
-- Verify current R2 free-tier allowances, request classes, egress, account billing controls, and overage behavior; obtain explicit provisioning approval before creating a bucket.
-- Define a conservative read/request/egress budget guard and a maximum pending restore-request SLA.
-- Design concurrency-safe replacement quota reservations and verify the current Prisma schema before finalizing any additive model or migration.
-- Decide EXIF metadata handling and whether automatic compression/resizing is required. No code, schema, migration, bucket, or production resource is created by this documentation record.
+The architecture boundary is:
+- Object storage holds image binaries; PostgreSQL holds metadata and references.
+- NestJS authenticates the requester, enforces ownership/role/quota/lifecycle rules, and controls upload/read URL issuance and verification.
+- The bucket remains private. Public system assets are selectively served only after checking published database metadata and an allowlisted system-media key.
+- Neon signing must use path-style addressing and the actual project region.
+- Neon Free transfer is shared with Postgres and Functions. A fail-closed transfer guard is required before enabling media operations.
+- No production credentials, migrations, data movement, or deployment are authorized by provider selection alone.

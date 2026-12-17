@@ -1,3 +1,5 @@
+> Archived reference only. Current context is in [The Ongoing](../The_Ongoing.md); merged work is in [Development History](../Development_History.md); owner tasks are in [The Opened](../The_Opened.md).
+
 # Production Progress & Handover
 
 **Project:** Lexigraph  
@@ -125,10 +127,10 @@ Vocabulary CRUD is available through PR #56, graph/relationship UI through PR #5
 
 ## 8. Related documents
 
-- [The Ongoing](../The%20Ongoing.md) — current roadmap and implementation status.
-- [Production Rollout Plan](11_PRODUCTION_ROLLOUT_PLAN.md) — staged rollout and safety gates.
-- [Technical Architecture](09_TECHNICAL_ARCHITECTURE.md)
-- [Database Schema](10_DATABASE_SCHEMA.md)
+- [The Ongoing](../The_Ongoing.md) — current roadmap and implementation status.
+- [Production Rollout Plan](../roadmap/01_phase-1_foundation.md) — staged rollout and safety gates.
+- [Technical Architecture](../technical/01_architecture.md)
+- [Database Schema](../technical/02_database_schema.md)
 
 
 ## 8. Media System M7/M8 and M9 production rollout status — 16 December 2026

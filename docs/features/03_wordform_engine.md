@@ -65,7 +65,7 @@ The following items restate existing approved rules as implementation and test r
 - Spelling/substring resemblance alone is not etymological or morphological evidence.
 - Missing or conflicting evidence must remain uncertain; do not invent roots, affixes, source references, or certainty.
 - A non-empty evidence field is a storage invariant, not proof that the evidence is authoritative.
-- Compound/multiple-root items, root variants, difficult Level 2 comparisons, and conflicting source policy remain open questions in [08 — Open Questions](08_OPEN_QUESTIONS.md).
+- Compound/multiple-root items, root variants, difficult Level 2 comparisons, and conflicting source policy remain open questions in [08 — Open Questions](../The_Opened.md).
 
 Phase 2.6.2 must add deterministic tests for precedence, persistence eligibility, and uncertainty handling. AI prompt wording or a successful provider response alone is not sufficient verification. Tests must run without invoking Gemini or any paid service.
 

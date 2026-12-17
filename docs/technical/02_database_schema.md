@@ -1,10 +1,6 @@
-# 10 — Database Schema
+# Database Schema
 
-**Status:** Product-level database decisions APPROVED  
-**Last updated:** 13 December 2026  
-**Implementation status:** The Prisma schema under `apps/api/prisma/schema.prisma` represents the 12 approved domain models plus the authentication `AuthSession` and `RefreshTokenUse` models, for 14 models total, including `CalibrationExample` and `AIJob`. Prisma Client integration, the initial migration, and baseline database constraints are merged. Version 1.2.6.4 adds PostgreSQL guards for same-user Bonds and ClusterMemberships, immutable ownership, same-user ChangeHistory-to-AIProposal references, and acyclic Cluster hierarchy. Version 1.2.6.5 expands ephemeral-PostgreSQL verification for these invariants and recursive cascade/history behavior. Render build/deploy logs supplied by the owner confirm that all 12 migrations present at the 12–13 December 2026 deployment were successfully applied to Neon, including migration #11 (`20261212000000_restrict_directional_dimensions`) and migration #12 (`20261212010000_user_appearance_preferences`). CI migration success uses an ephemeral PostgreSQL database and is not, by itself, evidence of production application. Runtime readiness work adds a non-blocking API startup retry policy, keeps liveness independent of PostgreSQL, and exposes `/api/health/ready` for database-aware readiness; see the deployment rules in `docs/09_TECHNICAL_ARCHITECTURE.md`.
-
-This document records the database decisions approved in the design discussion. It distinguishes approved product/data rules from technical details that still need implementation work.
+The schema defines the ownership model, domain entities, authentication sessions, refresh-token reuse records, relationships, deletion behavior, and uniqueness constraints documented below. Production migration state is tracked separately in [The Opened](../The_Opened.md) and merged-work evidence in [Development History](../Development_History.md).
 
 ## 1. Ownership model
 
@@ -20,7 +16,7 @@ Root/owner-scoped records carry `userId`: WordProfiles, Clusters, AIProposals, A
 
 ## 2. Approved tables
 
-The implemented Prisma schema contains 14 tables: 12 approved domain tables and two authentication tables:
+The current Prisma schema contains the core domain, authentication, media-lifecycle, and account-recovery models:
 
 1. Users
 2. WordProfiles
@@ -36,6 +32,13 @@ The implemented Prisma schema contains 14 tables: 12 approved domain tables and 
 12. ChangeHistory
 13. AuthSessions
 14. RefreshTokenUses
+15. MediaAsset
+16. BackgroundPreference
+17. MediaUploadReservation
+18. MediaDeletionJob
+19. MediaUsageMeter
+20. AccountDeletionJob
+21. AccountRecoveryRequest
 
 ### 2.1 Users
 
@@ -47,6 +50,12 @@ The implemented Prisma schema contains 14 tables: 12 approved domain tables and 
 | `role` | `ADMIN` or `USER` |
 | `createdAt` | Creation timestamp |
 | `updatedAt` | Update timestamp |
+| `appearance` | Nullable JSONB appearance preferences |
+| `avatarMediaAssetId` | Nullable selected avatar MediaAsset reference |
+| `deletionRequestedAt` | Nullable account deletion request timestamp |
+| `deletionScheduledAt` | Nullable scheduled purge timestamp |
+| `deletionPausedUntil` | Nullable recovery pause deadline |
+| `deletionStartedAt` | Nullable timestamp when purge begins |
 
 Account rules:
 - Create the first `ADMIN` account through the one-time first-run web UI bootstrap flow. The owner explicitly chose UI-first creation; do not substitute the CLI bootstrap in production unless this decision is revised.
@@ -237,92 +246,8 @@ ChangeHistory records changes made by AI and by users. History must remain avail
 
 ChangeHistory currently provides traceability; Undo/Rollback is not included in the approved scope.
 
-## 3. Foreign-key relationships
 
-| Child table | Field | Parent table |
-|---|---|---|
-| WordProfiles | `userId` | Users |
-| SenseNodes | `wordProfileId` | WordProfiles |
-| SenseExamples | `senseNodeId` | SenseNodes |
-| WordformBonds | `wordProfileAId` | WordProfiles |
-| WordformBonds | `wordProfileBId` | WordProfiles |
-| MeaningBonds | `senseNodeAId` | SenseNodes |
-| MeaningBonds | `senseNodeBId` | SenseNodes |
-| Clusters | `userId` | Users |
-| Clusters | `parentClusterId` | Clusters |
-| ClusterMemberships | `clusterId` | Clusters |
-| ClusterMemberships | `senseNodeId` | SenseNodes |
-| AIProposals | `userId` | Users |
-| CalibrationExamples | No owner (`userId` absent) | — (global shared data) |
-| AIJobs | `userId` | Users |
-| ChangeHistory | `userId` | Users |
-| AuthSessions | `userId` | Users |
-| RefreshTokenUses | `sessionId` | AuthSessions |
-| ChangeHistory | `aiProposalId` | AIProposals (optional) |
 
-All relationships must preserve same-user ownership. A normal foreign key proves that a referenced row exists; it does not, by itself, prove that both endpoints have the same `userId`. Backend validation and appropriate database-level constraints must enforce this invariant.
-
-## 4. Delete behavior
-
-| Deleted record | Approved behavior |
-|---|---|
-| User | Delete all data owned by that User, including AIJobs, ChangeHistory, and AuthSessions (with their RefreshTokenUses); shared CalibrationExamples are unaffected |
-| WordProfile | Delete its SenseNodes and related WordformBonds |
-| SenseNode | Delete its SenseExamples, related MeaningBonds, and ClusterMemberships |
-| Cluster | Delete its ClusterMemberships and descendant Clusters |
-| AIProposal | Do not delete related ChangeHistory |
-| AuthSession | Delete its consumed RefreshTokenUses |
-| MeaningBond | Delete only that Bond |
-| WordformBond | Delete only that Bond |
-
-ChangeHistory must be retained when a referenced entity is deleted. Deleting the User is the explicit exception: all data owned by that User, including that User's history, is deleted.
-
-## 5. Unique constraints
-
-| Table | Unique rule |
-|---|---|
-| Users | `username` |
-| WordProfiles | `(userId, headword, lexicalType)` |
-| WordformBonds | Unordered pair of WordProfile endpoints |
-| MeaningBonds | Unordered pair of SenseNode endpoints |
-| ClusterMemberships | `(clusterId, senseNodeId)` |
-| SenseExamples | No content-based uniqueness |
-| Clusters | Names may repeat |
-| CalibrationExamples | No additional uniqueness rule approved |
-| AIJobs | `(userId, idempotencyKey)` |
-| AuthSessions | `refreshTokenHash` |
-| RefreshTokenUses | `tokenHash` |
-
-The unordered-pair rules must be enforced safely in the database/application so concurrent requests cannot create reversed duplicates.
-
-## 6. Implementation status and production migration inventory
-
-The current codebase includes authenticated Domain APIs, shared CalibrationExamples (60 records), the AIJobs queue, Gemini adapter/contracts, AIProposal lifecycle and worker integration, the persistent vocabulary/graph workspace, manual CEFR assignment/filtering, batch Import & AI Review, and the UI-1.0 Appearance Theme Engine. Full production cross-account acceptance remains outstanding. Database-level ownership and integrity guards do not replace application authorization.
-
-All twelve checked-in migrations are merged into `main` and the complete migration chain is exercised by CI against an ephemeral PostgreSQL database. Owner-provided Render logs additionally confirm that all twelve migrations then present were applied to Neon production on 12–13 December 2026.
-
-| Migration | Main | Ephemeral CI | Neon production |
-|---|---|---|---|
-| `20261210000000_initial` | Merged | Verified | Owner-reported applied |
-| `20261210010000_ownership_integrity` | Merged | Verified | Owner-reported applied |
-| `20261210020000_auth_sessions` | Merged | Verified | Owner-reported applied |
-| `20261210030000_refresh_token_reuse_detection` | Merged | Verified | Owner-reported applied |
-| `20261210040000_single_admin_invariant` | Merged | Verified | Owner-reported applied |
-| `20261210050000_preserve_single_admin` | Merged | Verified | Owner-reported applied |
-| `20261211000000_global_calibration_examples` | Merged | Verified | Not confirmed |
-| `20261211010000_ai_jobs_queue_leases` | Merged | Verified | Not confirmed |
-| `20261211020000_ai_proposal_job_link` | Merged | Verified | Not confirmed |
-| `20261211030000_word_profile_cefr_band` | Merged | Verified | Not confirmed |
-| `20261212000000_restrict_directional_dimensions` | Merged (PR #60) | Verified | Applied — Render log (12–13 Dec 2026) |\n| `20261212010000_user_appearance_preferences` | Merged (PR #92) | Verified | Applied — Render log (13 Dec 2026) |
-
-Do not infer production status from a merge, CI run, successful build, or ephemeral migration test. The production statuses above are based specifically on the owner-provided Render log. Before any future production migration operation, inspect the actual Neon migration state using the approved production connection, review the SQL, and obtain explicit authorization. Never reset production or manually mark a migration applied to bypass an error.
-
-Routine remaining work:
-1. Complete end-to-end multi-user ownership and role acceptance.
-2. Continue UI-1.0 responsive/accessibility/contrast/visual QA and verify cross-account Appearance isolation; keep Gemini disabled until free-tier-only and billing safety are independently confirmed.
-3. Complete remaining production session/password acceptance checks.
-
-The complete SenseNode fields and concrete CalibrationExamples/AIJobs schema are defined above and in [01 — Core Data Model](01_CORE_DATA_MODEL.md).
 
 
 ### 2.13 AuthSessions
@@ -353,3 +278,167 @@ RefreshTokenUses stores the SHA-256 hashes of refresh tokens that have already b
 | `usedAt` | Timestamp when the token was consumed |
 
 Each consumed-token record belongs to exactly one AuthSession. Deleting the session cascades to its RefreshTokenUses. The records are retained only as long as the parent session is retained; expired/revoked sessions and their consumed-token hashes are cleaned up after the approved 30-day retention period. A reused consumed token causes the associated session to be revoked.
+
+### 2.15 MediaAsset
+
+| Field | Meaning / rule |
+|---|---|
+| `id` | UUID primary key |
+| `ownerUserId` | Nullable owner reference to User; system-owned assets may have no user owner |
+| `category` | Media category enum |
+| `source` | Media source enum |
+| `status` | Lifecycle status; defaults to `PENDING_UPLOAD` |
+| `visibility` | Visibility enum; defaults to `PRIVATE` |
+| `objectKey` | Unique opaque object-storage key |
+| `contentType`, `byteSize`, `width`, `height`, `sha256` | Nullable verified content metadata |
+| `version` | Version counter, default 1 |
+| `verifiedAt`, `publishedAt`, `deletionEligibleAt`, `deletedAt` | Nullable lifecycle timestamps |
+| `createdAt`, `updatedAt` | Creation/update timestamps |
+
+The model indexes owner/category/status, source/category/visibility/status, and status/deletion eligibility. Owner deletion is restricted at the MediaAsset relation; account purge must coordinate media deletion before deleting the User. The selected-avatar relation uses `ON DELETE SET NULL`.
+
+### 2.16 BackgroundPreference
+
+Stores a user's selected background for a scope.
+
+| Field | Meaning / rule |
+|---|---|
+| `id` | UUID primary key |
+| `userId` | Owner; FK to User with cascade delete |
+| `scope` | Application/workspace/panel scope enum |
+| `scopeKey` | Scope identifier, default empty string |
+| `mediaAssetId` | FK to MediaAsset with restricted delete |
+| `settings` | Nullable JSONB presentation settings |
+| `createdAt`, `updatedAt` | Timestamps |
+
+Unique key: `(userId, scope, scopeKey)`.
+
+### 2.17 MediaUploadReservation
+
+Reserves storage quota while an upload is in progress.
+
+| Field | Meaning / rule |
+|---|---|
+| `id` | UUID primary key |
+| `userId` | Owner; FK to User with cascade delete |
+| `assetId` | Unique FK to the reserved MediaAsset |
+| `replacesAssetId` | Optional FK to the replaced MediaAsset; deletion is restricted |
+| `status` | Reservation status enum |
+| `reservedBytes` | Bytes reserved for the upload |
+| `quotaCreditBytes` | Replacement quota credit, default zero |
+| `expiresAt` | Reservation expiry |
+| `createdAt`, `updatedAt` | Timestamps |
+
+Indexes support replacement lookup and user/status/expiry and status/expiry scans.
+
+### 2.18 MediaDeletionJob
+
+A retryable object-deletion job associated one-to-one with a MediaAsset. It records status, attempt count, next availability time, last error, and timestamps. `assetId` is unique; jobs are indexed by status and availability.
+
+### 2.19 MediaUsageMeter
+
+Stores monthly operation counters keyed by unique `monthStart`: `classAOperations`, `classBOperations`, and `updatedAt`. These fields reflect the original R2 operation-meter design; they do not measure Neon bandwidth or public network transfer and must not be treated as Neon egress safeguards.
+
+### 2.20 AccountDeletionJob
+
+A retryable account-purge job associated one-to-one with a User. It records status, attempt count, next availability time, last error, and timestamps. `userId` is unique and the relation cascades when the User is deleted.
+
+### 2.21 AccountRecoveryRequest
+
+Records ADMIN-assisted account recovery requests: user ID, creating ADMIN ID, optional deciding ADMIN ID, reason, status, expiry, decision timestamp, and creation/update timestamps. Indexes support lookup by user/status/expiry and by the creating/deciding ADMIN and timestamps.
+
+
+## 3. Foreign-key relationships
+
+| Child table | Field | Parent table |
+|---|---|---|
+| WordProfiles | `userId` | Users |
+| SenseNodes | `wordProfileId` | WordProfiles |
+| SenseExamples | `senseNodeId` | SenseNodes |
+| WordformBonds | `wordProfileAId` | WordProfiles |
+| WordformBonds | `wordProfileBId` | WordProfiles |
+| MeaningBonds | `senseNodeAId` | SenseNodes |
+| MeaningBonds | `senseNodeBId` | SenseNodes |
+| Clusters | `userId` | Users |
+| Clusters | `parentClusterId` | Clusters |
+| ClusterMemberships | `clusterId` | Clusters |
+| ClusterMemberships | `senseNodeId` | SenseNodes |
+| AIProposals | `userId` | Users |
+| CalibrationExamples | No owner (`userId` absent) | — (global shared data) |
+| AIJobs | `userId` | Users |
+| ChangeHistory | `userId` | Users |
+| AuthSessions | `userId` | Users |
+| RefreshTokenUses | `sessionId` | AuthSessions |
+| MediaAsset | `ownerUserId` | Users (optional) |
+| User | `avatarMediaAssetId` | MediaAsset (optional) |
+| BackgroundPreference | `userId` | Users |
+| BackgroundPreference | `mediaAssetId` | MediaAsset |
+| MediaUploadReservation | `userId` | Users |
+| MediaUploadReservation | `assetId`, `replacesAssetId` | MediaAsset |
+| MediaDeletionJob | `assetId` | MediaAsset |
+| AccountDeletionJob | `userId` | Users |
+| AccountRecoveryRequest | `userId`, `createdByAdminId`, `decidedByAdminId` | User/Admin identifiers (application-managed) |
+| ChangeHistory | `aiProposalId` | AIProposals (optional) |
+
+All relationships must preserve same-user ownership. A normal foreign key proves that a referenced row exists; it does not, by itself, prove that both endpoints have the same `userId`. Backend validation and appropriate database-level constraints must enforce this invariant. Media ownership, selection, and preferences must also be checked against the authenticated account; object storage keys do not establish ownership.
+
+## 4. Delete behavior
+
+| Deleted record | Approved behavior |
+|---|---|
+| User | Delete all data owned by that User, including graph records, AIJobs, ChangeHistory, AuthSessions/RefreshTokenUses, appearance/preferences, user-owned media and account-lifecycle records; shared CalibrationExamples and system-owned media are unaffected |
+| WordProfile | Delete its SenseNodes and related WordformBonds |
+| SenseNode | Delete its SenseExamples, related MeaningBonds, and ClusterMemberships |
+| Cluster | Delete its ClusterMemberships and descendant Clusters |
+| AIProposal | Do not delete related ChangeHistory |
+| AuthSession | Delete its consumed RefreshTokenUses |
+| BackgroundPreference | Delete with its owning User; MediaAsset deletion is restricted while referenced |
+| MediaUploadReservation | Delete with its owning User or reserved asset |
+| MediaDeletionJob | Delete with its MediaAsset |
+| AccountDeletionJob | Delete with its User |
+| AccountRecoveryRequest | No Prisma foreign-key cascade is defined for its user/ADMIN identifier fields; lifecycle cleanup is application-managed |
+| MeaningBond | Delete only that Bond |
+| WordformBond | Delete only that Bond |
+
+ChangeHistory must be retained when a referenced entity is deleted. Deleting the User is the explicit exception: all data owned by that User, including that User's history, is deleted.
+
+## 5. Unique constraints
+
+| Table | Unique rule |
+|---|---|
+| Users | `username` |
+| WordProfiles | `(userId, headword, lexicalType)` |
+| WordformBonds | Unordered pair of WordProfile endpoints |
+| MeaningBonds | Unordered pair of SenseNode endpoints |
+| ClusterMemberships | `(clusterId, senseNodeId)` |
+| SenseExamples | No content-based uniqueness |
+| Clusters | Names may repeat |
+| CalibrationExamples | No additional uniqueness rule approved |
+| AIJobs | `(userId, idempotencyKey)` |
+| AuthSessions | `refreshTokenHash` |
+| RefreshTokenUses | `tokenHash` |
+| MediaAsset | `objectKey` |
+| BackgroundPreference | `(userId, scope, scopeKey)` |
+| MediaUploadReservation | `assetId` |
+| MediaDeletionJob | `assetId` |
+| MediaUsageMeter | `monthStart` |
+| AccountDeletionJob | `userId` |
+
+The unordered-pair rules must be enforced safely in the database/application so concurrent requests cannot create reversed duplicates.
+
+
+
+## 6. Media and account-lifecycle enums
+
+| Enum | Values |
+|---|---|
+| `MediaCategory` | `AVATAR`, `BACKGROUND` |
+| `MediaSource` | `USER_UPLOAD`, `SYSTEM` |
+| `MediaAssetStatus` | `PENDING_UPLOAD`, `QUARANTINED`, `ACTIVE`, `REJECTED`, `DELETION_QUEUED`, `DELETED` |
+| `MediaVisibility` | `PRIVATE`, `AUTHENTICATED`, `PUBLIC` |
+| `BackgroundScope` | `APPLICATION`, `WORKSPACE`, `PANEL` |
+| `MediaUploadReservationStatus` | `RESERVED`, `UPLOADED`, `VERIFIED`, `FAILED`, `EXPIRED`, `RELEASED` |
+| `MediaDeletionJobStatus` | `PENDING`, `PROCESSING`, `COMPLETED`, `FAILED`, `CANCELLED` |
+| `AccountDeletionJobStatus` | `PENDING`, `PROCESSING`, `COMPLETED`, `FAILED` |
+| `AccountRecoveryStatus` | `PENDING`, `APPROVED`, `REJECTED`, `EXPIRED` |
+

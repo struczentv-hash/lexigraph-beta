@@ -1,0 +1,643 @@
+# Development History
+
+Chronological record of merged pull requests. Each merged PR has one entry. PRs that were closed without merging are omitted. Detailed diffs and any CI evidence are available from the linked pull request. This file never records the SHA or CI run of the commit that contains its own entry.
+
+## Pending owner merge
+
+## 2026-12-17 — PR #117: docs: restructure project documentation
+
+- **Summary:** Reorganized the Markdown documentation into the requested README, overview, feature, technical, roadmap, decision, history, ongoing, opened, and archive structure. Review follow-up restored omitted owner decisions and Media System specification details.
+- **PR:** [#117](https://github.com/struczentv-hash/lexigraph-beta/pull/117) — pending owner review; this entry does not imply merge.
+
+## Historical production verification — 12–13 December 2026
+
+The owner-provided Render build/deploy logs confirmed that the twelve Prisma migrations present at that deployment were applied to Neon production. This is a historical checkpoint only; it does not establish the state of later Media System or account-lifecycle migrations.
+
+| Migration | Neon production at the 12–13 December 2026 checkpoint |
+|---|---|
+| `20261210000000_initial` | Owner-reported applied |
+| `20261210010000_ownership_integrity` | Owner-reported applied |
+| `20261210020000_auth_sessions` | Owner-reported applied |
+| `20261210030000_refresh_token_reuse_detection` | Owner-reported applied |
+| `20261210040000_single_admin_invariant` | Owner-reported applied |
+| `20261210050000_preserve_single_admin` | Owner-reported applied |
+| `20261211000000_global_calibration_examples` | Owner-reported applied |
+| `20261211010000_ai_jobs_queue_leases` | Owner-reported applied |
+| `20261211020000_ai_proposal_job_link` | Owner-reported applied |
+| `20261211030000_word_profile_cefr_band` | Owner-reported applied |
+| `20261212000000_restrict_directional_dimensions` | Owner-reported applied |
+| `20261212010000_user_appearance_preferences` | Owner-reported applied |
+
+**Contradiction resolved:** an older migration inventory marked migrations 7–10 as “Not confirmed,” while the accompanying Render-log summary and owner-reported deployment record confirmed all twelve migrations had been applied. The table above follows the explicit Render-log evidence and corrects those four stale row statuses. Current migration state remains a separate owner-side check in [The Opened](The_Opened.md).
+
+## Owner-reported production acceptance records
+
+- The owner confirmed first ADMIN creation and login, ADMIN-created USER account creation, USER login, and USER restriction from ADMIN privileges after deployment.
+- The owner confirmed Dark/Light Appearance persistence after Save, Reload, and Logout → Login.
+- The owner reported a general production UI smoke check with no visible errors. This does not establish responsive, accessibility, contrast, cross-account, or full USER/ADMIN scenario acceptance.
+- Detailed remaining production account/session and UI-1.0 checks are tracked in [The Opened](The_Opened.md).
+
+## 2026-12-08 — PR #1: feat: add initial Lexigraph application foundation
+
+- **Summary:** add initial Lexigraph application foundation
+- **PR:** [#1](https://github.com/struczentv-hash/lexigraph-beta/pull/1)
+
+## 2026-12-08 — PR #2: docs: sync Project Guide with approved architecture
+
+- **Summary:** sync Project Guide with approved architecture
+- **PR:** [#2](https://github.com/struczentv-hash/lexigraph-beta/pull/2)
+
+## 2026-12-08 — PR #3: docs: sync guide with approved architecture
+
+- **Summary:** sync guide with approved architecture
+- **PR:** [#3](https://github.com/struczentv-hash/lexigraph-beta/pull/3)
+
+## 2026-12-08 — PR #4: chore: stabilize development environment
+
+- **Summary:** stabilize development environment
+- **PR:** [#4](https://github.com/struczentv-hash/lexigraph-beta/pull/4)
+
+## 2026-12-08 — PR #5: feat: establish Lexigraph domain foundation
+
+- **Summary:** establish Lexigraph domain foundation
+- **PR:** [#5](https://github.com/struczentv-hash/lexigraph-beta/pull/5)
+
+## 2026-12-09 — PR #6: feat: sync domain code with approved Lexigraph architecture
+
+- **Summary:** sync domain code with approved Lexigraph architecture
+- **PR:** [#6](https://github.com/struczentv-hash/lexigraph-beta/pull/6)
+
+## 2026-12-09 — PR #7: fix: synchronize domain model with approved schema
+
+- **Summary:** synchronize domain model with approved schema
+- **PR:** [#7](https://github.com/struczentv-hash/lexigraph-beta/pull/7)
+
+## 2026-12-09 — PR #8: feat: add basic vocabulary import prototype
+
+- **Summary:** add basic vocabulary import prototype
+- **PR:** [#8](https://github.com/struczentv-hash/lexigraph-beta/pull/8)
+
+## 2026-12-09 — PR #9: fix: bring vocabulary import prototype into main
+
+- **Summary:** bring vocabulary import prototype into main
+- **PR:** [#9](https://github.com/struczentv-hash/lexigraph-beta/pull/9)
+
+## 2026-12-09 — PR #10: feat: establish NestJS backend and Prisma schema foundation
+
+- **Summary:** establish NestJS backend and Prisma schema foundation
+- **PR:** [#10](https://github.com/struczentv-hash/lexigraph-beta/pull/10)
+
+## 2026-12-09 — PR #11: docs: establish ongoing version plan for 1.2.5.1
+
+- **Summary:** establish ongoing version plan for 1.2.5.1
+- **PR:** [#11](https://github.com/struczentv-hash/lexigraph-beta/pull/11)
+
+## 2026-12-10 — PR #12: docs: record 1.2.5 merge closeout
+
+- **Summary:** record 1.2.5 merge closeout
+- **PR:** [#12](https://github.com/struczentv-hash/lexigraph-beta/pull/12)
+
+## 2026-12-10 — PR #13: fix: 1.2.5.6 domain and schema consistency hotfix
+
+- **Summary:** 1.2.5.6 domain and schema consistency hotfix
+- **PR:** [#13](https://github.com/struczentv-hash/lexigraph-beta/pull/13)
+
+## 2026-12-10 — PR #14: docs: transition from 1.2.5 to 1.2.6
+
+- **Summary:** transition from 1.2.5 to 1.2.6
+- **PR:** [#14](https://github.com/struczentv-hash/lexigraph-beta/pull/14)
+
+## 2026-12-10 — PR #15: feat: implement Prisma integration and database foundation (1.2.6.1–1.2.6.3)
+
+- **Summary:** implement Prisma integration and database foundation (1.2.6.1–1.2.6.3)
+- **PR:** [#15](https://github.com/struczentv-hash/lexigraph-beta/pull/15)
+
+## 2026-12-10 — PR #16: feat: enforce ownership and database integrity (1.2.6.4–1.2.6.5)
+
+- **Summary:** enforce ownership and database integrity (1.2.6.4–1.2.6.5)
+- **PR:** [#16](https://github.com/struczentv-hash/lexigraph-beta/pull/16)
+
+## 2026-12-10 — PR #17: feat: add resilient database readiness for Render (1.2.6.6)
+
+- **Summary:** add resilient database readiness for Render (1.2.6.6)
+- **PR:** [#17](https://github.com/struczentv-hash/lexigraph-beta/pull/17)
+
+## 2026-12-10 — PR #18: chore: separate Neon pooled and direct database URLs (1.2.6.7)
+
+- **Summary:** separate Neon pooled and direct database URLs (1.2.6.7)
+- **PR:** [#18](https://github.com/struczentv-hash/lexigraph-beta/pull/18)
+
+## 2026-12-10 — PR #19: hotfix: resolve repository consistency issues (1.2.6.8)
+
+- **Summary:** hotfix: resolve repository consistency issues (1.2.6.8)
+- **PR:** [#19](https://github.com/struczentv-hash/lexigraph-beta/pull/19)
+
+## 2026-12-10 — PR #20: feat(auth): add persisted sessions and Argon2id foundation
+
+- **Summary:** add persisted sessions and Argon2id foundation
+- **PR:** [#20](https://github.com/struczentv-hash/lexigraph-beta/pull/20)
+
+## 2026-12-10 — PR #21: feat(auth): implement login and refresh session API
+
+- **Summary:** implement login and refresh session API
+- **PR:** [#21](https://github.com/struczentv-hash/lexigraph-beta/pull/21)
+
+## 2026-12-10 — PR #22: fix(auth): harden refresh replay and session lifecycle
+
+- **Summary:** harden refresh replay and session lifecycle
+- **PR:** [#22](https://github.com/struczentv-hash/lexigraph-beta/pull/22)
+
+## 2026-12-10 — PR #23: fix(auth): bring session security hardening into main
+
+- **Summary:** bring session security hardening into main
+- **PR:** [#23](https://github.com/struczentv-hash/lexigraph-beta/pull/23)
+
+## 2026-12-10 — PR #24: feat(auth): add one-time single-admin bootstrap
+
+- **Summary:** add one-time single-admin bootstrap
+- **PR:** [#24](https://github.com/struczentv-hash/lexigraph-beta/pull/24)
+
+## 2026-12-10 — PR #25: feat(auth): add one-time single-admin bootstrap
+
+- **Summary:** add one-time single-admin bootstrap
+- **PR:** [#25](https://github.com/struczentv-hash/lexigraph-beta/pull/25)
+
+## 2026-12-10 — PR #26: fix(auth): preserve the sole ADMIN and sync project docs
+
+- **Summary:** preserve the sole ADMIN and sync project docs
+- **PR:** [#26](https://github.com/struczentv-hash/lexigraph-beta/pull/26)
+
+## 2026-12-10 — PR #27: feat(auth): complete Phase 1 account management and authorization
+
+- **Summary:** complete Phase 1 account management and authorization
+- **PR:** [#27](https://github.com/struczentv-hash/lexigraph-beta/pull/27)
+
+## 2026-12-10 — PR #28: feat(ui): add login and ADMIN account console
+
+- **Summary:** add login and ADMIN account console
+- **PR:** [#28](https://github.com/struczentv-hash/lexigraph-beta/pull/28)
+
+## 2026-12-10 — PR #29: feat(auth): add first-run ADMIN setup UI
+
+- **Summary:** add first-run ADMIN setup UI
+- **PR:** [#29](https://github.com/struczentv-hash/lexigraph-beta/pull/29)
+
+## 2026-12-10 — PR #30: fix(api): exclude test files from production build
+
+- **Summary:** exclude test files from production build
+- **PR:** [#30](https://github.com/struczentv-hash/lexigraph-beta/pull/30)
+
+## 2026-12-10 — PR #31: docs: add production rollout plan
+
+- **Summary:** add production rollout plan
+- **PR:** [#31](https://github.com/struczentv-hash/lexigraph-beta/pull/31)
+
+## 2026-12-10 — PR #32: docs: record production progress and handover
+
+- **Summary:** record production progress and handover
+- **PR:** [#32](https://github.com/struczentv-hash/lexigraph-beta/pull/32)
+
+## 2026-12-10 — PR #33: fix: validate CORS and improve API connection diagnostics
+
+- **Summary:** validate CORS and improve API connection diagnostics
+- **PR:** [#33](https://github.com/struczentv-hash/lexigraph-beta/pull/33)
+
+## 2026-12-10 — PR #34: docs: reconcile rollout and bootstrap status across guides
+
+- **Summary:** reconcile rollout and bootstrap status across guides
+- **PR:** [#34](https://github.com/struczentv-hash/lexigraph-beta/pull/34)
+
+## 2026-12-10 — PR #35: docs: reset ongoing tracker and define Phase 2 roadmap
+
+- **Summary:** reset ongoing tracker and define Phase 2 roadmap
+- **PR:** [#35](https://github.com/struczentv-hash/lexigraph-beta/pull/35)
+
+## 2026-12-10 — PR #36: feat(api): implement Phase 2.1 core domain APIs
+
+- **Summary:** implement Phase 2.1 core domain APIs
+- **PR:** [#36](https://github.com/struczentv-hash/lexigraph-beta/pull/36)
+
+## 2026-12-10 — PR #37: feat: implement Phase 2.1 core domain APIs
+
+- **Summary:** implement Phase 2.1 core domain APIs
+- **PR:** [#37](https://github.com/struczentv-hash/lexigraph-beta/pull/37)
+
+## 2026-12-10 — PR #38: feat: close out Phase 2.1 and implement Phase 2.2 Bond APIs
+
+- **Summary:** close out Phase 2.1 and implement Phase 2.2 Bond APIs
+- **PR:** [#38](https://github.com/struczentv-hash/lexigraph-beta/pull/38)
+
+## 2026-12-11 — PR #39: feat: implement Phase 2.3 Cluster APIs
+
+- **Summary:** implement Phase 2.3 Cluster APIs
+- **PR:** [#39](https://github.com/struczentv-hash/lexigraph-beta/pull/39)
+
+## 2026-12-11 — PR #40: feat: add Phase 2.4 CalibrationExamples API
+
+- **Summary:** add Phase 2.4 CalibrationExamples API
+- **PR:** [#40](https://github.com/struczentv-hash/lexigraph-beta/pull/40)
+
+## 2026-12-11 — PR #41: Phase 2.4.1 — Shared global CalibrationExamples
+
+- **Summary:** Phase 2.4.1 — Shared global CalibrationExamples
+- **PR:** [#41](https://github.com/struczentv-hash/lexigraph-beta/pull/41)
+
+## 2026-12-11 — PR #42: Phase 2.4.2 — AIJobs Queue
+
+- **Summary:** Phase 2.4.2 — AIJobs Queue
+- **PR:** [#42](https://github.com/struczentv-hash/lexigraph-beta/pull/42)
+
+## 2026-12-11 — PR #43: Phase 2.4.2 — AIJobs Queue (to main)
+
+- **Summary:** Phase 2.4.2 — AIJobs Queue (to main)
+- **PR:** [#43](https://github.com/struczentv-hash/lexigraph-beta/pull/43)
+
+## 2026-12-11 — PR #44: Infrastructure — Add Wrangler config for Cloudflare frontend
+
+- **Summary:** Infrastructure — Add Wrangler config for Cloudflare frontend
+- **PR:** [#44](https://github.com/struczentv-hash/lexigraph-beta/pull/44)
+
+## 2026-12-11 — PR #45: Infrastructure — Pin Wrangler CLI for Cloudflare deployment
+
+- **Summary:** Infrastructure — Pin Wrangler CLI for Cloudflare deployment
+- **PR:** [#45](https://github.com/struczentv-hash/lexigraph-beta/pull/45)
+
+## 2026-12-11 — PR #46: Fix production API configuration for Cloudflare Static Assets
+
+- **Summary:** Fix production API configuration for Cloudflare Static Assets
+- **PR:** [#46](https://github.com/struczentv-hash/lexigraph-beta/pull/46)
+
+## 2026-12-11 — PR #47: Fix ADMIN bootstrap Prisma advisory-lock query
+
+- **Summary:** Fix ADMIN bootstrap Prisma advisory-lock query
+- **PR:** [#47](https://github.com/struczentv-hash/lexigraph-beta/pull/47)
+
+## 2026-12-11 — PR #48: Fix Prisma advisory-lock query during login
+
+- **Summary:** Fix Prisma advisory-lock query during login
+- **PR:** [#48](https://github.com/struczentv-hash/lexigraph-beta/pull/48)
+
+## 2026-12-11 — PR #49: Docs — Record production authentication acceptance and refresh roadmap
+
+- **Summary:** Docs — Record production authentication acceptance and refresh roadmap
+- **PR:** [#49](https://github.com/struczentv-hash/lexigraph-beta/pull/49)
+
+## 2026-12-11 — PR #50: Phase 2.4.3A — Add fail-closed Gemini provider
+
+- **Summary:** Phase 2.4.3A — Add fail-closed Gemini provider
+- **PR:** [#50](https://github.com/struczentv-hash/lexigraph-beta/pull/50)
+
+## 2026-12-11 — PR #51: Phase 2.4.3B — Add typed batch analysis contracts
+
+- **Summary:** Phase 2.4.3B — Add typed batch analysis contracts
+- **PR:** [#51](https://github.com/struczentv-hash/lexigraph-beta/pull/51)
+
+## 2026-12-11 — PR #52: Fix Phase 2.4.3B — Map sense candidates to source senses
+
+- **Summary:** Fix Phase 2.4.3B — Map sense candidates to source senses
+- **PR:** [#52](https://github.com/struczentv-hash/lexigraph-beta/pull/52)
+
+## 2026-12-11 — PR #53: Phase 2.4.3C — Persist and activate validated AI proposals
+
+- **Summary:** Phase 2.4.3C — Persist and activate validated AI proposals
+- **PR:** [#53](https://github.com/struczentv-hash/lexigraph-beta/pull/53)
+
+## 2026-12-11 — PR #54: Phase 2.4.3D — Integrate AIJobs worker with Gemini and proposals
+
+- **Summary:** Phase 2.4.3D — Integrate AIJobs worker with Gemini and proposals
+- **PR:** [#54](https://github.com/struczentv-hash/lexigraph-beta/pull/54)
+
+## 2026-12-11 — PR #55: Hotfix — Fence invalid AIProposal rejection by active AIJob lease
+
+- **Summary:** Hotfix — Fence invalid AIProposal rejection by active AIJob lease
+- **PR:** [#55](https://github.com/struczentv-hash/lexigraph-beta/pull/55)
+
+## 2026-12-11 — PR #56: Phase 2.5.1 — Build persistent vocabulary workspace
+
+- **Summary:** Phase 2.5.1 — Build persistent vocabulary workspace
+- **PR:** [#56](https://github.com/struczentv-hash/lexigraph-beta/pull/56)
+
+## 2026-12-11 — PR #57: Phase 2.5.2 — Build graph visualization and relationship management
+
+- **Summary:** Phase 2.5.2 — Build graph visualization and relationship management
+- **PR:** [#57](https://github.com/struczentv-hash/lexigraph-beta/pull/57)
+
+## 2026-12-11 — PR #58: Feature — Add CEFR band assignment and graph filters
+
+- **Summary:** Feature — Add CEFR band assignment and graph filters
+- **PR:** [#58](https://github.com/struczentv-hash/lexigraph-beta/pull/58)
+- **Validation:** CEFR band assignment and filtering — COMPLETED** (PR #58); its production migration was successfully applied on Neon as migration #10 on 12 December 2026.
+
+## 2026-12-11 — PR #59: Docs/CI — Synchronize main after CEFR merge
+
+- **Summary:** Docs/CI — Synchronize main after CEFR merge
+- **PR:** [#59](https://github.com/struczentv-hash/lexigraph-beta/pull/59)
+
+## 2026-12-12 — PR #60: Fix main consistency audit: Directional Attributes, API types, and migration records
+
+- **Summary:** Fix main consistency audit: Directional Attributes, API types, and migration records
+- **PR:** [#60](https://github.com/struczentv-hash/lexigraph-beta/pull/60)
+
+## 2026-12-12 — PR #61: Docs — Close out PR #60 and synchronize migration status
+
+- **Summary:** Docs — Close out PR #60 and synchronize migration status
+- **PR:** [#61](https://github.com/struczentv-hash/lexigraph-beta/pull/61)
+
+## 2026-12-12 — PR #62: Phase 2.5.3 — Persistent import and AI proposal review workflow
+
+- **Summary:** Phase 2.5.3 — Persistent import and AI proposal review workflow
+- **PR:** [#62](https://github.com/struczentv-hash/lexigraph-beta/pull/62)
+
+## 2026-12-12 — PR #63: Phase 2.5.4 — Account isolation and role authorization E2E
+
+- **Summary:** Phase 2.5.4 — Account isolation and role authorization E2E
+- **PR:** [#63](https://github.com/struczentv-hash/lexigraph-beta/pull/63)
+- **Validation:** Phase 2.5.4: account isolation and role authorization E2E (PR #63). The script covers cross-user access/mutation, ADMIN/USER permissions, password operations, session revocation, logout, AIJobs/AIProposals, Bonds, and Clusters. CI passed on the for both push a
+
+## 2026-12-12 — PR #64: docs(phase-2.6.0): publish implementation gap audit and roadmap
+
+- **Summary:** publish implementation gap audit and roadmap
+- **PR:** [#64](https://github.com/struczentv-hash/lexigraph-beta/pull/64)
+
+## 2026-12-12 — PR #65: docs: add consolidated Development History
+
+- **Summary:** add consolidated Development History
+- **PR:** [#65](https://github.com/struczentv-hash/lexigraph-beta/pull/65)
+
+## 2026-12-12 — PR #66: docs: define Phase 2.6.1 and 2.6.2 implementation scope
+
+- **Summary:** define Phase 2.6.1 and 2.6.2 implementation scope
+- **PR:** [#66](https://github.com/struczentv-hash/lexigraph-beta/pull/66)
+
+## 2026-12-12 — PR #67: feat: complete Phase 2.6.1 relationship authoring
+
+- **Summary:** complete Phase 2.6.1 relationship authoring
+- **PR:** [#67](https://github.com/struczentv-hash/lexigraph-beta/pull/67)
+- **Validation:** 2.6.1 implementation — 12 Dec 2026:** Added graph-level Same Word Connection navigation, Directional Attribute authoring, clearing, and endpoint reversal with direction inversion (PR #67); merged after CI passed.
+
+## 2026-12-12 — PR #68: feat: verify Wordform Engine assessments before activation
+
+- **Summary:** verify Wordform Engine assessments before activation
+- **PR:** [#68](https://github.com/struczentv-hash/lexigraph-beta/pull/68)
+
+## 2026-12-12 — PR #69: docs: close out Phases 2.6.1 and 2.6.2
+
+- **Summary:** close out Phases 2.6.1 and 2.6.2
+- **PR:** [#69](https://github.com/struczentv-hash/lexigraph-beta/pull/69)
+
+## 2026-12-12 — PR #70: feat(ai): add repeatable Similarity calibration evaluation
+
+- **Summary:** add repeatable Similarity calibration evaluation
+- **PR:** [#70](https://github.com/struczentv-hash/lexigraph-beta/pull/70)
+- **Validation:** 2.6.3 implementation — 12 Dec 2026:** Merged PR #70: deterministic calibration evaluator and offline CLI, coverage/data-quality diagnostics, error metrics, repeat-run consistency, separate Confidence reporting, and canonical-dedup regression coverage. CI pas
+
+## 2026-12-12 — PR #71: docs: close out Phase 2.6.3 and advance roadmap
+
+- **Summary:** close out Phase 2.6.3 and advance roadmap
+- **PR:** [#71](https://github.com/struczentv-hash/lexigraph-beta/pull/71)
+
+## 2026-12-12 — PR #72: feat: complete Phase 2.6.4 Antonym quality and review
+
+- **Summary:** complete Phase 2.6.4 Antonym quality and review
+- **PR:** [#72](https://github.com/struczentv-hash/lexigraph-beta/pull/72)
+
+## 2026-12-12 — PR #73: feat(ai): implement Phase 2.6.5 AI Cluster Engine
+
+- **Summary:** implement Phase 2.6.5 AI Cluster Engine
+- **PR:** [#73](https://github.com/struczentv-hash/lexigraph-beta/pull/73)
+- **Validation:** Phase 2.6.5: AI Cluster Engine (PR #73): user-scoped Cluster context; validated CREATE, REPARENT, MOVE, MERGE and SPLIT operations; atomic AIProposal activation; ownership/hierarchy/membership revalidation; ChangeHistory linkage. CI passed on the exact final P
+
+## 2026-12-12 — PR #74: docs: publish roadmap after Phase 2.6.5
+
+- **Summary:** publish roadmap after Phase 2.6.5
+- **PR:** [#74](https://github.com/struczentv-hash/lexigraph-beta/pull/74)
+
+## 2026-12-12 — PR #75: feat: complete Phase 2.6.6 batch import and proposal review
+
+- **Summary:** complete Phase 2.6.6 batch import and proposal review
+- **PR:** [#75](https://github.com/struczentv-hash/lexigraph-beta/pull/75)
+
+## 2026-12-12 — PR #76: feat: complete batch import and proposal review UX
+
+- **Summary:** complete batch import and proposal review UX
+- **PR:** [#76](https://github.com/struczentv-hash/lexigraph-beta/pull/76)
+
+## 2026-12-12 — PR #77: fix(ai): update Gemini default model to 3.5 Flash-Lite
+
+- **Summary:** update Gemini default model to 3.5 Flash-Lite
+- **PR:** [#77](https://github.com/struczentv-hash/lexigraph-beta/pull/77)
+
+## 2026-12-12 — PR #78: docs: approve UI rework roadmap and prepare UI-1.0
+
+- **Summary:** approve UI rework roadmap and prepare UI-1.0
+- **PR:** [#78](https://github.com/struczentv-hash/lexigraph-beta/pull/78)
+
+## 2026-12-12 — PR #79: docs: synchronize UI rework audit with PR #78 baseline
+
+- **Summary:** synchronize UI rework audit with PR #78 baseline
+- **PR:** [#79](https://github.com/struczentv-hash/lexigraph-beta/pull/79)
+- **Validation:** merged successfully (); Lexigraph CI passed on . Netlify deploy preview succeeded. Cloudflare preview build reported failed/not deployed; the PR was documentation-only and did not change production.
+
+## 2026-12-12 — PR #80: feat(ui): establish semantic design color tokens
+
+- **Summary:** establish semantic design color tokens
+- **PR:** [#80](https://github.com/struczentv-hash/lexigraph-beta/pull/80)
+- **Validation:** merged as ; Lexigraph CI completed successfully on , and the Netlify deploy preview passed. The PR introduced 27 semantic CSS tokens while preserving the Dark Navy baseline.
+
+## 2026-12-12 — PR #81: refactor(ui): tokenize shared shell color roles
+
+- **Summary:** tokenize shared shell color roles
+- **PR:** [#81](https://github.com/struczentv-hash/lexigraph-beta/pull/81)
+- **Validation:** merged as ; Lexigraph CI passed on , and the Netlify deploy preview passed. It added 8 shared-shell tokens.
+
+## 2026-12-12 — PR #82: refactor(ui): add form and feedback color tokens
+
+- **Summary:** add form and feedback color tokens
+- **PR:** [#82](https://github.com/struczentv-hash/lexigraph-beta/pull/82)
+- **Validation:** merged at ; Lexigraph CI passed on ; added 11 form/feedback tokens.
+
+## 2026-12-12 — PR #83: refactor(ui): tokenize graph and vocabulary colors
+
+- **Summary:** tokenize graph and vocabulary colors
+- **PR:** [#83](https://github.com/struczentv-hash/lexigraph-beta/pull/83)
+- **Validation:** merged at ; Lexigraph CI passed on , and Netlify Deploy Preview passed; added Graph/Vocabulary-specific semantic roles.
+
+## 2026-12-12 — PR #84: refactor(ui): tokenize import workspace colors
+
+- **Summary:** tokenize import workspace colors
+- **PR:** [#84](https://github.com/struczentv-hash/lexigraph-beta/pull/84)
+- **Validation:** merged at ; Lexigraph CI passed on , and Netlify Deploy Preview passed; added Import workspace semantic roles.
+
+## 2026-12-12 — PR #85: refactor(ui): complete shared and admin semantic color tokens
+
+- **Summary:** complete shared and admin semantic color tokens
+- **PR:** [#85](https://github.com/struczentv-hash/lexigraph-beta/pull/85)
+- **Validation:** merged at  from head SHA . Lexigraph CI passed on the exact PR head and again on the main push. Netlify Deploy Preview passed. Cloudflare's PR preview reported Failed / Not deployed on the PR head; a successful production Cloudflare deployment after mer
+
+## 2026-12-12 — PR #86: docs(ui): record PR 85 merge and theme audit
+
+- **Summary:** record PR 85 merge and theme audit
+- **PR:** [#86](https://github.com/struczentv-hash/lexigraph-beta/pull/86)
+
+## 2026-12-12 — PR #87: fix(ui): improve UI-1.0 focus visibility and contrast
+
+- **Summary:** improve UI-1.0 focus visibility and contrast
+- **PR:** [#87](https://github.com/struczentv-hash/lexigraph-beta/pull/87)
+- **Validation:** merged at ; exact-head Lexigraph CI and Netlify Deploy Preview passed.
+
+## 2026-12-12 — PR #88: docs(ui): define UI-1.0 responsive and visual QA gate
+
+- **Summary:** define UI-1.0 responsive and visual QA gate
+- **PR:** [#88](https://github.com/struczentv-hash/lexigraph-beta/pull/88)
+
+## 2026-12-12 — PR #89: fix(ui): add responsive overflow safeguards
+
+- **Summary:** add responsive overflow safeguards
+- **PR:** [#89](https://github.com/struczentv-hash/lexigraph-beta/pull/89)
+
+## 2026-12-12 — PR #90: fix(cloudflare): align Wrangler Worker name with production
+
+- **Summary:** align Wrangler Worker name with production
+- **PR:** [#90](https://github.com/struczentv-hash/lexigraph-beta/pull/90)
+- **Validation:** merged at  from exact head . Its Cloudflare bot reported the preview as `Deployed` for that exact head (`https://86cacbe6-lexigraph-beta.struczentv.workers.dev`); Netlify Deploy Preview and exact-head Lexigraph CI also succeeded. The fix adds the top-le
+
+## 2026-12-12 — PR #91: docs(ui): record PR #90 Cloudflare preview verification
+
+- **Summary:** record PR #90 Cloudflare preview verification
+- **PR:** [#91](https://github.com/struczentv-hash/lexigraph-beta/pull/91)
+
+## 2026-12-12 — PR #92: feat(ui): implement per-account appearance theme engine
+
+- **Summary:** implement per-account appearance theme engine
+- **PR:** [#92](https://github.com/struczentv-hash/lexigraph-beta/pull/92)
+- **Validation:** 12 December 2026:** PR #92 merged at . The per-account Dark/Light Theme Engine and Appearance preferences are implemented. Main-push Lexigraph CI run #1012 passed, including migration checks against the CI test database. Neon production migration and Cloudfl
+
+## 2026-12-12 — PR #93: docs: sync UI-1.0 status after PR 92
+
+- **Summary:** sync UI-1.0 status after PR 92
+- **PR:** [#93](https://github.com/struczentv-hash/lexigraph-beta/pull/93)
+- **Validation:** merged to `main` at ; main-push Lexigraph CI run #1027 (run ID ) completed successfully. All frontend, backend, Prisma, migration-on-CI-database, domain, and HTTP E2E steps passed.
+
+## 2026-12-12 — PR #94: docs: record UI-1.0 QA progress after PR 93
+
+- **Summary:** record UI-1.0 QA progress after PR 93
+- **PR:** [#94](https://github.com/struczentv-hash/lexigraph-beta/pull/94)
+- **Validation:** merged to `main` at ; main-push Lexigraph CI run #1032 completed successfully, including frontend/backend builds, Prisma migration checks against the CI database, and Phase 2.5.4 HTTP E2E.
+
+## 2026-12-12 — PR #95: fix(ui): apply custom HEX colors during live preview
+
+- **Summary:** apply custom HEX colors during live preview
+- **PR:** [#95](https://github.com/struczentv-hash/lexigraph-beta/pull/95)
+
+## 2026-12-12 — PR #96: docs: sync UI-1.0 QA status after PR 95
+
+- **Summary:** sync UI-1.0 QA status after PR 95
+- **PR:** [#96](https://github.com/struczentv-hash/lexigraph-beta/pull/96)
+
+## 2026-12-12 — PR #97: fix(ui): diagnose appearance preferences missing after sign-in
+
+- **Summary:** diagnose appearance preferences missing after sign-in
+- **PR:** [#97](https://github.com/struczentv-hash/lexigraph-beta/pull/97)
+
+## 2026-12-12 — PR #98: docs: reconcile project status and UI-1.0 QA records
+
+- **Summary:** reconcile project status and UI-1.0 QA records
+- **PR:** [#98](https://github.com/struczentv-hash/lexigraph-beta/pull/98)
+
+## 2026-12-13 — PR #99: feat: deliver Phase 2.6.7 ChangeHistory and 2.6.8 regression coverage
+
+- **Summary:** deliver Phase 2.6.7 ChangeHistory and 2.6.8 regression coverage
+- **PR:** [#99](https://github.com/struczentv-hash/lexigraph-beta/pull/99)
+- **Validation:** Status:** PR #99 merged at ; main-push CI run #49044883809 passed. No schema/migration, production database, production deployment, Gemini/provider, or paid-service change was included.
+
+## 2026-12-13 — PR #100: feat(ui): complete UI-1.1 navigation cleanup
+
+- **Summary:** complete UI-1.1 navigation cleanup
+- **PR:** [#100](https://github.com/struczentv-hash/lexigraph-beta/pull/100)
+
+## 2026-12-13 — PR #101: feat(ui): redesign compact vocabulary library
+
+- **Summary:** redesign compact vocabulary library
+- **PR:** [#101](https://github.com/struczentv-hash/lexigraph-beta/pull/101)
+- **Validation:** merged to `main` at ; exact-head CI run #49048560362 passed.
+
+## 2026-12-13 — PR #102: feat(ui): unify vocabulary entry workflows
+
+- **Summary:** unify vocabulary entry workflows
+- **PR:** [#102](https://github.com/struczentv-hash/lexigraph-beta/pull/102)
+- **Validation:** merged to `main` at ; exact-head CI run #49049173028 passed.
+
+## 2026-12-13 — PR #103: feat(ui): add graph focus mode
+
+- **Summary:** add graph focus mode
+- **PR:** [#103](https://github.com/struczentv-hash/lexigraph-beta/pull/103)
+- **Validation:** merged to `main` at ; exact-head Lexigraph CI run #49049599261 passed.
+
+## 2026-12-13 — PR #104: feat(ui): separate Bond Management into category tabs
+
+- **Summary:** separate Bond Management into category tabs
+- **PR:** [#104](https://github.com/struczentv-hash/lexigraph-beta/pull/104)
+- **Validation:** merged to `main` at ; exact-head CI run #49050262927 passed and main-push CI run #49052802649 passed.
+
+## 2026-12-13 — PR #105: feat(ui): refresh Account & Admin experience
+
+- **Summary:** refresh Account & Admin experience
+- **PR:** [#105](https://github.com/struczentv-hash/lexigraph-beta/pull/105)
+- **Validation:** merged to `main` at ; exact-head CI run #49053578228 passed and main-push CI run #49060160785 passed.
+
+## 2026-12-13 — PR #106: docs(ui): reconcile UI rework status and final QA gates
+
+- **Summary:** reconcile UI rework status and final QA gates
+- **PR:** [#106](https://github.com/struczentv-hash/lexigraph-beta/pull/106)
+- **Validation:** merged at ; main-push CI run #49071405897 passed.
+
+## 2026-12-13 — PR #107: fix(ui): improve graph keyboard accessibility
+
+- **Summary:** improve graph keyboard accessibility
+- **PR:** [#107](https://github.com/struczentv-hash/lexigraph-beta/pull/107)
+- **Validation:** merged at ; exact-head CI run #49071943262 and main-push CI run #49075218867 passed.
+
+## 2026-12-13 — PR #108: docs(ui): reconcile UI-1.7 closeout status
+
+- **Summary:** reconcile UI-1.7 closeout status
+- **PR:** [#108](https://github.com/struczentv-hash/lexigraph-beta/pull/108)
+- **Validation:** documentation reconciliation merged at ; merge-commit CI run #49086591835 completed successfully.
+
+## 2026-12-15 — PR #109: docs(ui): record production smoke check and PR108 baseline
+
+- **Summary:** record production smoke check and PR108 baseline
+- **PR:** [#109](https://github.com/struczentv-hash/lexigraph-beta/pull/109)
+
+## 2026-12-15 — PR #110: docs(media): define public library and private user media architecture
+
+- **Summary:** define public library and private user media architecture
+- **PR:** [#110](https://github.com/struczentv-hash/lexigraph-beta/pull/110)
+- **Validation:** merged to `main` at . Main-push CI run #49440547216 was still in progress at the time of this update; do not record it as passed until it completes. R2 pricing/billing verification and explicit provisioning approval remain required.
+
+## 2026-12-15 — PR #111: feat(media): complete M0 and add R2 storage foundation
+
+- **Summary:** complete M0 and add R2 storage foundation
+- **PR:** [#111](https://github.com/struczentv-hash/lexigraph-beta/pull/111)
+
+## 2026-12-15 — PR #112: feat(media): add MediaAsset metadata schema and lifecycle constraints
+
+- **Summary:** add MediaAsset metadata schema and lifecycle constraints
+- **PR:** [#112](https://github.com/struczentv-hash/lexigraph-beta/pull/112)
+
+## 2026-12-16 — PR #113: feat(media): implement M3–M6 Media System
+
+- **Summary:** implement M3–M6 Media System
+- **PR:** [#113](https://github.com/struczentv-hash/lexigraph-beta/pull/113)
+- **Validation:** merged at ; main-push CI run  passed. Live R2 and rendered UI validation remain outstanding.
+
+## 2026-12-17 — PR #115: feat(media): reconcile M7-M9 and prepare production rollout
+
+- **Summary:** Consolidated M7 account lifecycle/recovery, M8 automated integration checks, and a protected manual M9 rollout workflow. The isolated live R2 test skipped because test-bucket secrets were absent; it was not a live R2 pass.
+- **PR:** [#115](https://github.com/struczentv-hash/lexigraph-beta/pull/115)
+- **Validation:** Exact final-head CI passed: 38 test files / 259 tests, frontend/backend typechecks and builds, Prisma validation/migration checks, PostgreSQL constraints/API checks, and HTTP lifecycle E2E. Isolated live R2 QA safely skipped because separate test-bucket secrets were absent; it was not a live R2 pass.
+
+## 2026-12-17 — PR #116: docs(media): assess card-free storage providers
+
+- **Summary:** Recorded the binding no-payment-method policy and owner-selected Neon Object Storage direction; no code, schema, migration, production configuration, or deployment changed.
+- **PR:** [#116](https://github.com/struczentv-hash/lexigraph-beta/pull/116)
+
