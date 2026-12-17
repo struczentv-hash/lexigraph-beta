@@ -1,0 +1,91 @@
+# Neon Object Storage — N2–N8 Implementation Record
+
+**Status:** Implementation in progress; production rollout remains gated.  
+**Updated at:** 2026-12-17  
+**Vers:** N2–N8  
+**Documented by:** The Grand Prophet  
+**Changed History:**
+- 2026-12-17 — Added provider-neutral storage contract, Neon S3-compatible adapter, one-time media read grants, monthly transfer guard, isolated QA and read-only migration preflight.
+
+## Scope and safety invariants
+
+- Neon Object Storage is the target. Cloudflare R2 is not provisioned or used by this implementation.
+- Keep all access credentials server-side. Never commit or log secrets.
+- Do not add a payment method, paid service, automatic upgrade, or pay-as-you-go dependency.
+- The media egress budget is **1,610,612,736 bytes (1.5 GiB) per UTC month**, intentionally below the provider's 5 GB shared free transfer allowance. This leaves headroom for PostgreSQL and Functions traffic.
+- Budget reservations are conservative: a grant consumes its asset's verified byte size when issued; internal verification/promotion reads reserve the full 4 MiB maximum; each object-list page reserves 64 KiB. Failed/unused reads are not refunded.
+- Read grants are random UUID bearer tokens stored only as SHA-256 hashes, expire after 60 seconds, and can be consumed once. The actual object GET is performed by the API and bounded against the verified MediaAsset byte size.
+- Production migration, production credentials, database migration, cutover, and deployment are separate gated actions. No production workflow is dispatched by this PR.
+
+## N2 — Provider-neutral storage boundary
+
+**Implementation:** Added `MediaObjectStorage` and the `MEDIA_OBJECT_STORAGE` injection token. `MediaService` now depends on the contract rather than the R2 class. Media module wiring uses `ObjectStorageModule`.
+
+**Validation:** CI pending on this branch. Existing R2 signer remains in the repository as an unused legacy implementation; it is not selected by the new runtime module.
+
+## N3 — Neon S3-compatible adapter
+
+**Implementation:** Added fail-closed Neon configuration and `NeonObjectStorageService`. The adapter uses the owner-provided Neon endpoint, configured region (expected `ap-southeast-1`), and path-style bucket URLs. It signs PUT, GET, DELETE, and ListObjectsV2 requests with SigV4 and restricts keys/prefixes to managed media namespaces.
+
+**Known limitation:** This implementation retains the repository's small custom SigV4 approach rather than adding the AWS SDK. Unit tests cover region, path-style addressing, managed keys, expiry, and fail-closed configuration; an independent live Neon verification is still required before production use.
+
+## N4 — Media operation safety
+
+**Implementation:** Browser reads no longer receive reusable direct-to-Neon GET URLs. Authorized read-url endpoints mint one-time, short-lived grants. A public API read endpoint consumes each grant once, fetches the object server-side, enforces the verified byte limit, checks exact byte size, and returns the bytes with `private, no-store` and `nosniff` headers.
+
+Uploads remain short-lived presigned PUTs. Verification and ADMIN promotion use bounded server-side reads. Listing remains paginated and restricted to `users/` and `system/`.
+
+**Configuration:** Set `API_PUBLIC_BASE_URL` to the HTTPS origin of the deployed API. Without it, read grants fail closed.
+
+## N5 — Durable transfer budget
+
+**Implementation:** Added `MediaUsageMeter.monthlyTransferBytes` and a `MediaReadGrant` table. The monthly meter is updated atomically in PostgreSQL before granting or performing a storage read. When the 1.5 GiB internal cap is reached, reads fail closed until the next UTC month. Expired/old consumed grants are cleaned by media maintenance.
+
+**Migration:** `20261217000000_neon_media_egress_guard`.
+
+**Accounting model:** This is a conservative application-level cap for media-related Neon egress, not a provider-side quota API. It accounts for user/system media reads, upload verification reads, ADMIN promotion reads, and bounded object-list responses. Other Neon traffic remains protected by the 3.5 GiB headroom. Do not raise the cap without reviewing the provider's current shared transfer usage.
+
+## N6 — Isolated integration QA
+
+**Implementation:** Added unit tests, `verify-neon-live.mjs`, an npm command, and a manual GitHub Actions workflow using the dedicated `lexigraph-neon-test` environment.
+
+The live script refuses to run unless:
+- `NEON_STORAGE_TEST_BUCKET_ISOLATED=true`;
+- the bucket name explicitly identifies a test/dev/staging/non-production bucket;
+- `NEON_STORAGE_TEST_BUCKET_CONFIRM` exactly matches the configured test bucket.
+
+**Status:** Test harness is committed; live Neon QA has not run. The owner-reported bucket name `lexigraph` does not satisfy the test-bucket name guard. Configure a separate isolated bucket (for example, a dedicated test bucket) and its scoped credentials in GitHub environment secrets before dispatching the workflow. No production bucket is touched by this PR.
+
+## N7 — Migration readiness
+
+**Implementation:** Added `verify-neon-migration-dry-run.mjs` and an npm command. It is read-only: it accepts a JSON manifest of retained MediaAsset object keys and expected byte sizes, inventories the Neon destination using paginated ListObjectsV2, and reports missing, unexpected, and size-mismatched objects. It performs no PUT, DELETE, COPY, database mutation, or production cutover.
+
+**Manifest:** JSON array with `objectKey` and `byteSize` per retained asset. A manifest may also retain `assetId` and `sha256` for the later copy/verification process. The dry-run inventory does not claim to verify object hashes; content hashes must be checked during a separately approved copy/verification rehearsal.
+
+**Rollback readiness:** Keep the source bucket and database references unchanged until all object counts, keys, byte sizes, hashes, and application smoke tests reconcile. Cutover is a configuration change only after a verified destination copy. Rollback restores the prior storage provider configuration; never delete source objects during cutover.
+
+## N8 — Production rollout
+
+**Implementation prepared:** Updated the manual production workflow to use Neon secrets, require explicit N6 QA, N7 migration-readiness, and database-backup confirmations, run a read-only Neon preflight, then run tests/builds/migrations and deploy.
+
+**Status:** NOT EXECUTED. It is not safe to claim production completion until the production Neon credentials and API base URL are configured in the protected `lexigraph-production` environment, the database backup/PITR restore point is verified, N6 passes on a separate test bucket, N7 reconciliation is ready, and the owner dispatches the manual workflow from `main` with all confirmations. No production secret values should be sent in chat.
+
+## Commands
+
+- `npm run api:verify-neon-live` — isolated test bucket only; guarded.
+- `npm run api:verify-production-neon` — read-only production endpoint/permissions preflight.
+- `npm run api:verify-neon-migration-dry-run` — read-only destination inventory against a retained-asset manifest.
+
+## Acceptance status
+
+- [x] N2 provider-neutral contract and dependency injection authored.
+- [x] N3 Neon adapter/configuration and unit tests authored.
+- [x] N4 one-time server-mediated read path authored.
+- [x] N5 durable monthly transfer meter and migration authored.
+- [x] N6 isolated live QA harness and workflow authored.
+- [x] N7 read-only inventory tool and rollback/cutover runbook authored.
+- [x] N8 protected manual rollout workflow adapted to Neon.
+- [ ] Exact-head CI passes.
+- [ ] N6 live isolated Neon QA passes.
+- [ ] N7 real destination inventory and rollback rehearsal pass.
+- [ ] N8 production rollout succeeds and health checks pass.
