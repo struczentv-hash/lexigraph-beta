@@ -831,7 +831,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         ...result,
         expiresAt: grant.expiresAt.getTime(),
       });
-      while (this.privateReadGrantCache.size > 128) {
+      while (this.privateReadGrantCache.size > 16) {
         const oldest = this.privateReadGrantCache.keys().next().value;
         if (!oldest) break;
         this.privateReadGrantCache.delete(oldest);
