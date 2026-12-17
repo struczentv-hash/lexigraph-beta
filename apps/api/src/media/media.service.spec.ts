@@ -396,12 +396,26 @@ describe("MediaService one-time metered reads", () => {
       contentType: "image/png",
       byteSize: 3,
     };
-    const grant = { id: "55555555-5555-4555-8555-555555555555", expiresAt: new Date(Date.now() + 30_000), consumedAt: null, asset };
+    const grant = {
+      id: "55555555-5555-4555-8555-555555555555",
+      monthStart: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)),
+      reservedBytes: 3 + 64 * 1024,
+      expiresAt: new Date(Date.now() + 30_000),
+      consumedAt: null,
+      asset,
+    };
     const mediaReadGrant = {
       findUnique: vi.fn().mockResolvedValue(grant),
-      updateMany: vi.fn().mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 }),
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
     };
-    const prisma = { mediaReadGrant } as unknown as PrismaService;
+    const tx = {
+      mediaReadGrant,
+      mediaUsageMeter: { updateMany: vi.fn() },
+    };
+    const prisma = {
+      mediaReadGrant,
+      $transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
+    } as unknown as PrismaService;
     const storage = { createDownloadUrl: vi.fn(() => "https://storage.invalid/read") } as unknown as R2PresignedUrlService;
     const fetchMock = vi.fn().mockResolvedValue(new Response(new Uint8Array([1, 2, 3]).buffer, {
       status: 200,
@@ -419,6 +433,9 @@ describe("MediaService one-time metered reads", () => {
       buffer: Buffer.from([1, 2, 3]),
     });
     expect(mediaReadGrant.updateMany).toHaveBeenCalledOnce();
+    expect(tx.mediaUsageMeter.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      data: { monthlyTransferBytes: { decrement: 64 * 1024 } },
+    }));
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 });
