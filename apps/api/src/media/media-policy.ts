@@ -10,6 +10,8 @@ export const MEDIA_LIMITS = {
   globalStorageBytes: 5 * 1024 * 1024 * 1024,
   classAOperations: 500_000,
   classBOperations: 5_000_000,
+  // Keep media reads below the Neon Free shared transfer allowance, reserving headroom for Postgres and Functions.
+  monthlyTransferBytes: 1_610_612_736,
   warningRatio: 0.8,
   uploadReservationMinutes: 15,
   // R2 presigned PUTs are capped at 15 minutes; wait 5 additional minutes
