@@ -22,12 +22,10 @@
     "api:admin:bootstrap": "npm run admin:bootstrap --workspace @lexigraph/api",
     "deploy:cloudflare": "npx --yes wrangler@4.173.0 deploy",
     "api:evaluate:similarity": "npm run api:build && node apps/api/scripts/evaluate-similarity.mjs",
-    "api:verify-r2-live": "npm run api:build && node --env-file-if-exists=.env apps/api/scripts/verify-r2-live.mjs",
     "api:verify-neon-live": "npm run api:build && node --env-file-if-exists=.env apps/api/scripts/verify-neon-live.mjs",
     "api:verify-production-neon": "npm run api:build && node --env-file-if-exists=.env apps/api/scripts/verify-production-neon.mjs",
     "api:verify-neon-migration-dry-run": "npm run api:build && node --env-file-if-exists=.env apps/api/scripts/verify-neon-migration-dry-run.mjs",
     "api:verify-production-env": "node apps/api/scripts/verify-production-env.mjs",
-    "api:verify-production-r2": "node apps/api/scripts/verify-production-r2.mjs"
   },
   "dependencies": {
     "cytoscape": "^3.33.1",
