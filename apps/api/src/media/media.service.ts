@@ -195,6 +195,15 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     etag: string;
     expiresAt: number;
   }>();
+  private readonly privateReadGrantCache = new Map<string, {
+    buffer: Buffer;
+    contentType: string;
+    expiresAt: number;
+  }>();
+  private readonly privateReadGrantInflight = new Map<string, Promise<{
+    buffer: Buffer;
+    contentType: string;
+  }>>();
   private readonly publishedSystemMediaInflight = new Map<string, Promise<{
     buffer: Buffer;
     contentType: string;
@@ -764,30 +773,66 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   async readMediaGrant(token: string) {
     if (!/^[0-9a-f-]{36}$/i.test(token)) throw new NotFoundException("Media read grant not found or expired.");
     const tokenHash = createHash("sha256").update(token).digest("hex");
-    const grant = await this.prisma.mediaReadGrant.findUnique({
-      where: { tokenHash },
-      include: { asset: true },
-    });
-    if (!grant || grant.expiresAt <= new Date() || grant.consumedAt) {
-      throw new NotFoundException("Media read grant not found or expired.");
+    const cached = this.privateReadGrantCache.get(tokenHash);
+    if (cached && cached.expiresAt > Date.now()) return cached;
+    if (cached) this.privateReadGrantCache.delete(tokenHash);
+
+    const pending = this.privateReadGrantInflight.get(tokenHash);
+    if (pending) return pending;
+
+    const operation = (async () => {
+      const grant = await this.prisma.mediaReadGrant.findUnique({
+        where: { tokenHash },
+        include: { asset: true },
+      });
+      if (!grant || grant.expiresAt <= new Date()) {
+        throw new NotFoundException("Media read grant not found or expired.");
+      }
+      if (grant.consumedAt) {
+        const replay = this.privateReadGrantCache.get(tokenHash);
+        if (replay && replay.expiresAt > Date.now()) return replay;
+        throw new NotFoundException("Media read grant not found or expired.");
+      }
+
+      const asset = grant.asset;
+      if (asset.status !== "ACTIVE" || !asset.contentType || !isImageContentType(asset.contentType) ||
+          !Number.isSafeInteger(asset.byteSize) || asset.byteSize === null || asset.byteSize < 1 ||
+          asset.byteSize > MEDIA_LIMITS.maxFileBytes) {
+        throw new NotFoundException("Media asset is no longer available.");
+      }
+      const sourceUrl = this.storage.createDownloadUrl(asset.objectKey, 60);
+      const sourceResponse = await fetch(sourceUrl, { signal: AbortSignal.timeout(15_000) });
+      if (!sourceResponse.ok) throw new ServiceUnavailableException("Media object could not be retrieved.");
+      const buffer = await readResponseBounded(sourceResponse, asset.byteSize);
+      if (buffer.byteLength !== asset.byteSize) {
+        throw new ServiceUnavailableException("Media object size does not match its verified metadata.");
+      }
+
+      const claimed = await this.prisma.mediaReadGrant.updateMany({
+        where: { id: grant.id, consumedAt: null, expiresAt: { gt: new Date() } },
+        data: { consumedAt: new Date() },
+      });
+      if (claimed.count !== 1) throw new NotFoundException("Media read grant not found or expired.");
+
+      const result = { buffer, contentType: asset.contentType };
+      this.privateReadGrantCache.set(tokenHash, {
+        ...result,
+        expiresAt: grant.expiresAt.getTime(),
+      });
+      while (this.privateReadGrantCache.size > 128) {
+        const oldest = this.privateReadGrantCache.keys().next().value;
+        if (!oldest) break;
+        this.privateReadGrantCache.delete(oldest);
+      }
+      return result;
+    })();
+
+    this.privateReadGrantInflight.set(tokenHash, operation);
+    try {
+      return await operation;
+    } finally {
+      this.privateReadGrantInflight.delete(tokenHash);
     }
-    const claimed = await this.prisma.mediaReadGrant.updateMany({
-      where: { id: grant.id, consumedAt: null, expiresAt: { gt: new Date() } },
-      data: { consumedAt: new Date() },
-    });
-    if (claimed.count !== 1) throw new NotFoundException("Media read grant not found or expired.");
-    const asset = grant.asset;
-    if (asset.status !== "ACTIVE" || !asset.contentType || !isImageContentType(asset.contentType) ||
-        !Number.isSafeInteger(asset.byteSize) || asset.byteSize === null || asset.byteSize < 1 ||
-        asset.byteSize > MEDIA_LIMITS.maxFileBytes) {
-      throw new NotFoundException("Media asset is no longer available.");
-    }
-    const sourceUrl = this.storage.createDownloadUrl(asset.objectKey, 60);
-    const sourceResponse = await fetch(sourceUrl, { signal: AbortSignal.timeout(15_000) });
-    if (!sourceResponse.ok) throw new ServiceUnavailableException("Media object could not be retrieved.");
-    const buffer = await readResponseBounded(sourceResponse, asset.byteSize);
-    if (buffer.byteLength !== asset.byteSize) throw new ServiceUnavailableException("Media object size does not match its verified metadata.");
-    return { buffer, contentType: asset.contentType };
   }
 
   private async signReadUrl(asset: MediaAssetRecord) {
