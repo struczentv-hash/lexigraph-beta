@@ -506,4 +506,4 @@ Automated CI passing does not establish production migration status, rendered UI
 
 ## Changed History
 
-- 17 December 2026 — Vers 1.5.43: recorded binding card-free storage policy and owner selection of Neon Object Storage; documented free-tier egress suspension risk; retained R2 unconfigured; no code or production changes.
+- 17 December 2026 — Vers 1.5.44: recorded binding card-free storage policy and owner selection of Neon Object Storage; documented free-tier egress suspension risk; retained R2 unconfigured; no code or production changes.
