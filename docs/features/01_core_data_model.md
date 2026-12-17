@@ -89,4 +89,4 @@ Root/owner-scoped records such as WordProfiles, Clusters, AIProposals, Calibrati
 
 Automated operations must not silently erase user corrections, historical evidence, or decision history. If AI proposes merging, splitting, moving, or deleting entities, affected Bonds and Cluster Memberships must be checked so that no invalid links remain.
 
-See [10 — Database Schema](10_DATABASE_SCHEMA.md) for approved tables, relationships, deletion behavior, and unique constraints.
+See [10 — Database Schema](../technical/02_database_schema.md) for approved tables, relationships, deletion behavior, and unique constraints.

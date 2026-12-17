@@ -1,3 +1,5 @@
+> Archived reference only. This historical rollout plan is superseded; do not follow it as current instructions. See [Phase 1 roadmap](../roadmap/01_phase-1_foundation.md).
+
 # Production Rollout Plan
 
 **Project:** Lexigraph  

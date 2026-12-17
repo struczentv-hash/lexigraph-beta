@@ -1,47 +1,8 @@
+> **Archived legacy history:** This is the earlier consolidated project record. It contains grouped milestones, historical progress snapshots, and implementation/CI notes that were not normalized into one entry per merged PR. For the current chronological PR index, see [Development History](../Development_History.md). Historical statuses in this legacy record may be superseded.
+
 # Development History
 
-**Project:** Lexigraph  
-**Document status:** Historical implementation record  
-**Last updated:** 16 December 2026  
-**Current main baseline:** `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4` (PR #112; Media System metadata schema)  
-**Coverage:** Merged repository work from the initial application foundation (PR #1) through PR #112. PR #113 implementation is recorded separately as unmerged branch work.
-
-> This document records what was implemented and merged, grouped by the project's version/phase history. It distinguishes application features from documentation, development-tooling, and infrastructure work. A merged PR or green CI does not, by itself, prove that a feature was accepted in production. Production confirmations and outstanding checks are called out separately.
-
-### PR #113 — Media System M3–M6 (implementation branch; not yet merged)
-- Branch: `feat/media-m3-m6-complete-system`, based on the PR #112 merge commit `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4`.
-- M3: added media upload intent, short-lived staging PUT URL, reservation/quota checks (4 MiB per image, 150 MiB/account, five uploaded backgrounds), post-upload verification, lossless metadata stripping, immutable final object-key rotation, and monthly best-effort storage/operation budget guard.
-- M4: added avatar selection, username-initial fallback, authenticated-shared avatar reads, replacement behavior, and short-cache signed read URLs.
-- M5: added application/workspace/panel background preferences, validated presentation settings, inheritance/reset, Shuffle, and Profile & Media UI with previews.
-- M6: added ADMIN inspection and media override for USER accounts, plus explicit promotion of an ADMIN-owned upload to a verified system draft and separate publication action.
-- Added a retryable 72-hour media deletion queue and unit tests for permission policy, image decoding/metadata sanitation, and R2 signing behavior.
-- These changes remain unmerged on the Draft PR branch. The `sharp` dependency and root `package-lock.json` are synchronized. Code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6` (35 test files, 244 tests; push run `49721664383`, pull_request run `49721672976`). No live R2 bucket, production secrets, production migration, or deployment was created.
-
-
-### PR #77 — Gemini model compatibility default
-- Updated the backend default model from the retired `gemini-2.5-flash-lite` identifier to `gemini-3.5-flash-lite`, the replacement identified in Google's model lifecycle documentation.
-- Updated the provider test to assert the new default while preserving explicit `GEMINI_MODEL` overrides.
-- Synchronized `.env.example`, README, the AI Operating Guide, and The Ongoing.
-- Kept `GEMINI_ENABLED` default-off; no API key, provider activation, Gemini request, paid fallback, deployment, or production environment change was made.
-- CI and PR review status must be recorded only after checks finish on the exact PR head.
-
-
-### PR #74 — Consolidated Development Roadmap
-- Added `docs/14_DEVELOPMENT_ROADMAP.md` with completed Phase 2.6.0–2.6.5 milestones, remaining 2.6.6–2.6.8 work, production acceptance, evaluator benchmark, and cost/provider boundaries.
-- Synchronized `The Ongoing.md`, `docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md`, and `docs/08_OPEN_QUESTIONS.md`.
-- Corrected stale Phase 2.6.5 status references and malformed newline escapes in the documentation set.
-- Documentation-only: no application code, schema/migrations, production data, deployment, or provider settings changed.
-
-### PR #73 — Phase 2.6.5 AI Cluster Engine
-- Extended batch-analysis context with the authenticated user's existing Clusters, parent relationships and exact memberships.
-- Added optional structured Cluster operations: CREATE, REPARENT, MOVE, MERGE and SPLIT. The contract remains backward-compatible with older proposal payloads that omit Cluster operations.
-- Added deterministic validation of operation sequences against the supplied user-owned graph: exact references, ownership, membership preconditions, minimum four distinct SenseNodes for newly created Clusters, explicit split parent, and acyclic hierarchy.
-- Revalidated the operations against current database state inside the AIProposal activation transaction; activated the complete operation set atomically.
-- Defined stable operation semantics: MERGE preserves the explicit target identity/metadata, transfers memberships and reparents direct source children; SPLIT preserves the source and moves selected memberships to a new Cluster; MOVE removes source memberships and adds them to the target.
-- Recorded Cluster and membership changes in ChangeHistory with AIProposal linkage; preserved WordProfiles, canonical SenseNode IDs, MeaningBonds and WordformBonds.
-- Added validator coverage and AIProposal activation/rejection tests. GitHub Actions CI passed on the exact final PR head `257a7faf86e41a16fb3f88353c4b005710e82ddb`.
-- Merged to `main` at `22bf8a860a91f927e3c6c87e597db26cbda6d808` on 12 December 2026.
-- No schema/migration, production data, deployment, Gemini execution, or paid-provider activation.
+**Coverage:** Chronological repository history from the initial application foundation through the latest merged Media System and storage-provider work. Entries in this document describe merged changes only. Do not record the SHA or CI run of the commit that contains a history entry.
 
 ## 1. How to read this history
 
@@ -377,10 +338,10 @@
 - Restricts candidates to eligible single-token `WORD` profiles; phrases, idioms, and self-pairs are excluded.
 - AIProposal activation re-runs verification against the actual owned WordProfile records and persists only a `PERSIST` decision.
 - Updated analysis response contracts and prompts; bumped `ANALYSIS_SCHEMA_VERSION` from `1.0` to `1.1`. Added verifier, contract, and activation regression tests.
-- Updated [Wordform Engine Guide](03_WORDFORM_ENGINE.md). No database schema/migration changes and no Gemini or paid-provider execution.
+- Updated [Wordform Engine Guide](../features/03_wordform_engine.md). No database schema/migration changes and no Gemini or paid-provider execution.
 - **Important limitation:** the verifier checks internal consistency of the supplied assessment. It does not independently authenticate external dictionary sources or prove model-supplied etymological claims; `SUPPORTED` is an assessment status, not external proof.
 
-**Next planned increment:** Phase 2.6.6 — Batch Import and Proposal Review UX. The documentation-first audit records the current UI/API gap and implementation acceptance criteria in [13 — Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) and [14 — Development Roadmap](14_DEVELOPMENT_ROADMAP.md).
+**Next planned increment:** Phase 2.6.6 — Batch Import and Proposal Review UX. The documentation-first audit records the current UI/API gap and implementation acceptance criteria in [13 — Implementation Gap Audit & Phase 2.6 Roadmap](../roadmap/02_phase-2_core-engines.md) and [14 — Development Roadmap](../roadmap/02_phase-2_core-engines.md).
 
 ### Phase 2.6.3 — Similarity calibration evaluation — PR #70
 - Added the pure deterministic evaluator `apps/api/src/ai/similarity-evaluation.ts`, its unit tests, and the offline CLI `apps/api/scripts/evaluate-similarity.mjs`, exposed as `npm run api:evaluate:similarity`.
@@ -433,22 +394,22 @@ These confirmations should not be expanded into claims that all production accep
 
 ## 15. Related project records
 
-- [The Ongoing](../The%20Ongoing.md) — current version and implementation tracker.
-- [Project Guide](../README.md) — current approved product and technical direction.
-- [Project Overview](00_PROJECT_OVERVIEW.md)
-- [Core Data Model](01_CORE_DATA_MODEL.md)
-- [Bond System](02_BOND_SYSTEM.md)
-- [Wordform Engine](03_WORDFORM_ENGINE.md)
-- [Meaning Engine](04_MEANING_ENGINE.md)
-- [Similarity Calibration](05_SIMILARITY_CALIBRATION.md)
-- [Cluster Engine](06_CLUSTER_ENGINE.md)
-- [AI Operating Guide](07_AI_OPERATING_GUIDE.md)
-- [Open Questions](08_OPEN_QUESTIONS.md)
-- [Technical Architecture](09_TECHNICAL_ARCHITECTURE.md)
-- [Database Schema](10_DATABASE_SCHEMA.md)
-- [Production Rollout Plan](11_PRODUCTION_ROLLOUT_PLAN.md)
-- [Production Progress & Handover](12_PRODUCTION_PROGRESS_AND_HANDOVER.md)
-- [Implementation Gap Audit & Phase 2.6 Roadmap](13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md)
+- [The Ongoing](../The_Ongoing.md) — current version and implementation tracker.
+- [Project Guide](../../README.md) — current approved product and technical direction.
+- [Project Overview](../Overview.md)
+- [Core Data Model](../features/01_core_data_model.md)
+- [Bond System](../features/02_bond_system.md)
+- [Wordform Engine](../features/03_wordform_engine.md)
+- [Meaning Engine](../features/04_meaning_engine.md)
+- [Similarity Calibration](../features/05_similarity_calibration.md)
+- [Cluster Engine](../features/06_cluster_engine.md)
+- [AI Operating Guide](../AI_Guide.md)
+- [Open Questions](../The_Opened.md)
+- [Technical Architecture](../technical/01_architecture.md)
+- [Database Schema](../technical/02_database_schema.md)
+- [Production Rollout Plan](../roadmap/01_phase-1_foundation.md)
+- [Production Progress & Handover](../Development_History.md)
+- [Implementation Gap Audit & Phase 2.6 Roadmap](../roadmap/02_phase-2_core-engines.md)
 
 ## Phase 2.6 — Linguistic engines and workflow completeness
 
@@ -540,115 +501,32 @@ These confirmations should not be expanded into claims that all production accep
 - This is a documentation-only change. No application source, Prisma schema, migration, R2 bucket, paid resource, or production deployment was changed.
 
 
-## 20. PR #111 — Media System M0 + M1 Storage Foundation (in progress)
-- Resolved M0 decisions: R2 Standard only; verified monthly free-tier allowances; initial Media System allocation of 50% of each allowance, warning at 80% and stopping new URL issuance at 100%; direct presigned URLs can be replayed and Cloudflare provides no R2 hard spending cap, so the guard is best-effort only. Account-level usage reconciliation and explicit residual-risk approval remain mandatory; no zero-cost guarantee is inferred.
-- Selected selective System Media delivery using short-lived presigned GET URLs only for published database records and allowlisted System Media keys; the bucket remains private.
-- Set the pending account-restoration request deadline to seven days from submission. An unanswered request expires and scheduled deletion resumes.
-- Defined atomic per-slot replacement reservation: one in-flight replacement per slot; credit up to the old selected object's size; any positive delta must fit the 150 MB logical quota; old media remains selected until new media verifies; old and staged objects still count toward the global storage budget.
-- Selected EXIF/nonessential metadata stripping, with no automatic resizing or recompression in the initial release; retain bounded dimension/pixel validation.
-- Added optional NestJS R2 Storage module, strict environment configuration, UUID-based object-key helpers, and Node.js crypto-based S3 SigV4 presigned PUT/GET generation (five-minute default, 15-minute maximum; PUT binds JPEG/PNG/WebP Content-Type).
-- Added unit tests for configuration, object-key boundaries, content-type restrictions, URL expiry, disabled storage, and deterministic signing.
-- Updated Media System technical specification, architecture, API setup guidance, environment example, and live project tracker.
-- No dependency added; no application upload/read controller, Prisma schema, migration, bucket, production secret, paid resource, or deployment change. CI must be evaluated on the exact PR head before merge.
+## 20. 2026-12-16 — Media System M0/M1 storage foundation (PR #111)
 
+- **Date:** 2026-12-16
+- **PR:** [#111](https://github.com/struczentv-hash/lexigraph-beta/pull/111)
+- Added the initial optional storage module, server-side configuration validation, managed object-key generation, and S3-compatible presigned URL foundation. The implementation was R2-specific and later became historical when the owner selected Neon Object Storage.
 
-## 21. PR #112 — Media System M2 Database & Media Metadata (in progress)
-- Added Prisma metadata enums for media category, source, lifecycle status, visibility, background scope, upload reservation status, and deletion job status.
-- Added MediaAsset metadata model with opaque object key, owner/source/category/visibility, verified content metadata, version, publication and deletion lifecycle timestamps. No image bytes or Base64 data are stored in PostgreSQL.
-- Added User selected-avatar reference, BackgroundPreference scope records, MediaUploadReservation with replacement target and quota credit, and MediaDeletionJob queue metadata.
-- Added PostgreSQL constraints and triggers for source/owner/key namespace consistency, public publication state, supported content types, 4 MiB metadata ceiling, verified active-asset metadata, background scope keys, selected avatar/background ownership and visibility, reservation ownership, and preventing selected media from being invalidated.
-- Added migration only; no runtime upload/read API, R2 bucket, production credentials, deployment, or paid service is introduced. D/M3 and E/M4 remain subsequent focused PRs after this schema foundation is reviewed and merged.
+## 21. 2026-12-16 — Media System M2 database and metadata (PR #112)
 
+- **Date:** 2026-12-16
+- **PR:** [#112](https://github.com/struczentv-hash/lexigraph-beta/pull/112)
+- Added media metadata, preferences, upload reservations, deletion jobs, ownership/visibility/lifecycle models, and PostgreSQL integrity constraints.
 
-## 22. PR #113 follow-up audit — 16 December 2026
-- Restricted PANEL background preferences to the registered keys `page-content` and `content-card` in the shared policy validator; added regression coverage for both accepted keys and arbitrary-key rejection.
-- Added a follow-up PostgreSQL migration that deletes unsupported legacy PANEL preferences before replacing the broad length-only CHECK constraint with the same two-key allowlist.
-- Hardened public MediaAsset serialization to return an explicit safe-field allowlist, preventing internal SHA-256 values, object keys, upload reservation relations, or future internal columns from leaking through broad Prisma objects.
-- Updated the Media System specification to record the strict panel-key invariant and corrected stale lockfile/CI and frontend refresh statements. No production migration, R2 bucket, credential, or deployment was run.
-- Exact-head CI must be checked after this commit; R2 direct-transfer and live production behavior remain unverified.
+## 22. 2026-12-16 — Media System M3–M6 (PR #113)
 
+- **Date:** 2026-12-16
+- **PR:** [#113](https://github.com/struczentv-hash/lexigraph-beta/pull/113)
+- Added upload verification and quota workflows, avatar and background preferences, ADMIN media management, metadata sanitation, staged-to-final object handling, deletion queue processing, and orphan cleanup. The provider-specific storage implementation was R2-based and is now historical pending the Neon adapter.
 
-## 25. PR #113 signed URL cache and expanded service regression tests — 16 December 2026
-- Added a frontend in-memory signed read-URL cache keyed by asset ID and version. A cached URL is reused until 30 seconds before expiry; the cache is cleared when the signed-in account changes. This reduces duplicate read-url requests across page switches and visibility refreshes without extending URL expiry.
-- Coverage correction on 16 December: the checked-in MediaService suite now covers upload input guards, cross-account completion denial, panel-key validation, ADMIN-to-ADMIN restrictions, expired-reservation cleanup queueing, idempotent completion with safe-field assertions, unpublished system-avatar rejection, and quota boundaries.
-- Exact-head CI passed on commit `3d3307c52839dff6994c550f0ccc9b055dba6472` (push run `49676144310`, pull_request run `49676154658`). This is a historical checkpoint only; later code changes are validated separately.
-- No R2 bucket, production credentials, production migration, deployment, or merge was performed.
+## 23. 2026-12-17 — Media System M7/M8 consolidation and M9 rollout preparation (PR #115)
 
+- **Date:** 2026-12-17
+- **PR:** [#115](https://github.com/struczentv-hash/lexigraph-beta/pull/115)
+- Consolidated the account-deletion/recovery implementation, automated integration checks, and a protected manual production-rollout workflow. Exact-head automated checks passed as recorded in the merged PR. The isolated live R2 test safely skipped because separate test-bucket secrets were absent; this was not a live R2 pass. The rollout workflow was prepared but not run.
 
-## 26. PR #113 quota boundary regression tests — 16 December 2026
-- Added MediaService upload-intent tests for the exact 150 MiB account quota boundary and one-byte-over rejection.
-- Added tests for the five-background maximum (fifth accepted, sixth rejected) and replacement quota credit against the replaced asset's committed size.
-- Exact-head push and pull_request CI passed on commit `009dd54298999e7fe5d66e45efc08fefad40fb17` (run IDs `49676774733` and `49676782511`). This checkpoint preceded the later audit fixes.
-- No production migration, R2 bucket provisioning, production credentials, deployment, or merge was performed.
+## 24. 2026-12-17 — No-card storage assessment and Neon selection (PR #116)
 
-## 27. PR #113 final audit checkpoint — 16 December 2026
-- Removed the remaining 120-second signed-URL polling loop from `MediaWorkspace.tsx`; added an in-memory cache keyed by asset ID/version with a 30-second expiry margin, account-change invalidation, and visibility-based refresh.
-- JPEG sanitation now removes COM comment segments. Added real JPEG comment-removal/decoding and WebP sanitation/decoding tests. Invalid background scope keys/settings now map to HTTP 400.
-- Added quota tests for the exact 150 MiB boundary, one-byte-over rejection, fifth/sixth background limits, and replacement credit. The earlier documentation overstated MediaService coverage; expired-reservation cleanup, idempotent completion, and unpublished-system-asset service tests remain absent.
-- Exact-head CI passed on `f066bb33c6ef332c9b5aa9c917cd9fcf51c1cec8` (push run `49717698331`, pull_request run `49717706575`): 35 test files and 238 tests passed, along with frontend/backend builds, Prisma validation/migration checks, PostgreSQL verification, and API readiness checks.
-- Remaining risks: no live R2 browser transfer test; the deletion worker's 10-minute stale-job reclaim has no lease/fencing token and can permit a late worker to overwrite a completed job status; best-effort staging cleanup can leave untracked objects if a still-valid PUT URL is replayed, and no orphan sweeper is implemented. Schema-level lease and staging-key tracking changes remain unapproved.
-- PR #113 remains Draft and unmerged. No R2 provisioning, production credentials, production migration, deployment, or paid service was performed.
-
-## 28. PR #113 D/M3 completion hardening — 16 December 2026
-- Deletion worker claims use the `updatedAt` timestamp returned by the PROCESSING claim as a fencing token. Every later completion, defer, or failure update uses compare-and-set on `(job id, PROCESSING, updatedAt)` and advances `updatedAt`; a reclaimed worker invalidates the old token. No schema migration was needed.
-- Added a restricted SigV4 ListObjectsV2 presigner for only `users/` and `system/` bucket prefixes. The scheduled orphan sweep compares listed keys with MediaAsset.objectKey references from non-DELETED rows and deletes only managed unreferenced objects older than 20 minutes, beyond the maximum 15-minute presigned PUT lifetime. It processes up to five 1,000-object pages per run, retains pagination in memory, runs no more than every 15 minutes, and charges each list page to the Class A meter. Failed sweep attempts are throttled too, preventing repeated Class A consumption if ListBucket permission is missing.
-- Added regression tests for ListObjectsV2 signing restrictions, orphan selection and age/reference protection, sweep throttling, deletion lease fencing/stale-worker rejection, successful verified upload finalization, and reserved-size mismatch cleanup.
-- Exact code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6` (push run `49721664383`, pull_request run `49721672976`): 35 test files and 244 tests passed, plus frontend/backend builds, Prisma checks, migration application, PostgreSQL verification, and API readiness checks.
-- Live R2 ListBucket permissions, ListObjectsV2 signature behavior, browser PUT/GET/DELETE, and desktop/mobile UI QA remain unverified and require a separately approved test bucket/credentials. The deployed R2 API token must include bucket-list permission. No R2 bucket, credentials, production migration, deployment, or paid service was provisioned.
-
-
-## 29. M7 + M8 — approved account lifecycle and integration QA scope (16 December 2026)
-- Owner approved full USER account/data purge after seven-day retention, including user-owned vocabulary/domain data, AI jobs/proposals, ChangeHistory, sessions, appearance/preferences, and user-owned media. Global CalibrationExample records and shared/system-owned media must remain intact. Username remains reserved until purge completes.
-- Recovery is ADMIN-assisted: USER contacts ADMIN; ADMIN creates and decides the request. A pending request pauses purge for at most seven days; rejection/expiry resumes deletion. Approval is allowed only before purge begins and while data/media remain recoverable. Restored accounts must authenticate again; old sessions are never revived.
-- Owner approved a separate non-production R2 test bucket. It must be isolated, least-privilege, and contain no production/user data. M8 live checks cover signed PUT/GET/DELETE, Content-Length/Content-Type, CORS, ListObjectsV2, permissions, expiry/replay, orphan cleanup, and UI QA across USER/ADMIN desktop/mobile flows.
-- Started `feat/media-m7-m8-deletion-recovery-integration-qa` from PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d`.
-- Current limitation: no Cloudflare account-management/R2 provisioning connector or test credentials are available in this session. The test bucket has not been created; live R2 integration cannot be reported as passed. Mocked tests and CI-safe harness work can proceed. No production bucket, credentials, migration, or deployment is authorized.
-
-
-## 30. PR #114 — M7 account lifecycle, recovery UI, and M8 harness — 16 December 2026
-- Implemented User deletion lifecycle timestamps, durable AccountDeletionJob, and AccountRecoveryRequest audit records that survive USER purge.
-- USER deletion request reserves username for seven days, immediately revokes sessions, and blocks login/refresh/guard access. ADMIN account is protected.
-- ADMIN can list pending recovery requests, create a request after the USER contacts ADMIN, and approve/reject. Pending requests pause purge for up to seven days after the original deletion deadline; approval is disallowed once purge starts. Restored users must authenticate again.
-- Added retryable account purge worker coordinated with the M3 MediaDeletionJob queue. It clears selected media references/reservations, waits for all user-owned media objects to be deleted, then removes owned media metadata and the USER row. Shared CalibrationExample and system media remain untouched. Recovery audit rows remain after purge; username is reusable only after the USER row is deleted.
-- Added Account Settings deletion UI and ADMIN User Management recovery UI. Added AuthGuard and account lifecycle tests, plus PostgreSQL checks for ADMIN protection, deletion-job cascade, recovery audit persistence, CalibrationExample preservation, and username reuse.
-- Added `npm run api:verify-r2-live` with explicit non-production bucket confirmation and unique test object namespace. It covers CORS preflight, signed Content-Type/Length PUT, Content-Type mismatch rejection, GET byte integrity, ListObjectsV2 visibility, expired URL rejection, and DELETE. The harness has not been run.
-- Exact code-head CI passed on `516d6c57474d27928a44962ca4bb349104ef7f3f`: push run `49737239180` (#1319), PR run `49737245568` (#1320); 37 test files/253 tests passed, frontend/backend builds and TypeScript checks passed, Prisma schema/migration checks and PostgreSQL verification passed.
-- Still open: live R2 test-bucket execution (including pagination, missing permissions, and replay/finalization), rendered desktop/mobile USER/ADMIN QA, and production rollout. No Cloudflare bucket, production credentials, production migration, deployment, or paid service was provisioned. PR #114 remains unmerged.
-
-
-## 31. PR #114 — account lifecycle HTTP E2E and concurrency hardening — 16 December 2026
-- Added PostgreSQL-backed HTTP E2E for USER deletion and ADMIN recovery approval/rejection. Verified exact seven-day retention, immediate access/login/refresh revocation, username reservation, ADMIN-only recovery list/create/decisions, pause through the recovery window, rejection resuming the original schedule, approval restoring the account, audit persistence, and fresh sign-in after recovery.
-- Serialized login and account deletion using the same per-user advisory lock and rechecked deletion state inside the login transaction. Recovery decisions lock the USER row before reading/deciding, closing the race with purge start.
-- Account purge now reactivates previously CANCELLED M3 MediaDeletionJobs after clearing user media references, preventing assets from being stranded in a cancelled state.
-- Exact head `516d6c57474d27928a44962ca4bb349104ef7f3f` passed Push CI #1319 (`49737239180`) and PR CI #1320 (`49737245568`); 37 test files/253 tests passed, including PostgreSQL-backed HTTP lifecycle E2E, frontend/backend checks/builds, Prisma and database constraints.
-- Remaining external M8 gates: live isolated R2 test-bucket execution (pagination, missing permissions, browser CORS, replay/finalization) and rendered desktop/mobile QA. PR #114 was not merged and is now closed as superseded by PR #115; production provisioning, migration, and deployment remain separately gated.
-
-
-## 32. Isolated R2 live-QA workflow guardrails — 16 December 2026
-- Added `.github/workflows/r2-live-qa.yml`, restricted to the PR #114 feature branch on push plus manual dispatch. Missing test-bucket configuration results in an explicit safe skip.
-- Live harness now requires a bucket-name marker (`test`, `testing`, `sandbox`, `staging`, `nonprod`, or `dev`) and exact-name confirmation before any object request.
-- Documented required GitHub Actions secrets and CORS-origin repository variable. No R2 bucket or credentials were provisioned. Live QA remains pending owner-side setup.
-
-
-## 33. R2 test-secret environment gate — 16 December 2026
-- Scoped isolated R2 live QA to GitHub Environment `lexigraph-r2-test`, allowing environment-level required-reviewer approval and environment-only credentials.
-- Documented the required environment secrets and CORS-origin variable. The first workflow run completed via safe skip because secrets were not configured; no live R2 test was claimed.
-
-
-## 34. PR #115 — Main audit, M7/M8 consolidation, and J/M9 rollout preparation — 16 December 2026
-- GitHub API verification found PR #114 still open with `merged=false`; main remains at PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d`. PR #115 is based on the PR #114 implementation head and targets `main`, so the M7/M8 code is not lost while the requested work is consolidated in one PR.
-- Reconciles stale current-state documentation: README, `docs/14_DEVELOPMENT_ROADMAP.md`, `docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md`, and `docs/17_MEDIA_SYSTEM_TECHNICAL_SPEC.md`. Historical records are retained as dated history; current status now distinguishes PR #113 merged, PR #114 still open, later migrations not confirmed on Neon, and external M8 QA outstanding.
-- AccountDeletionJob now uses `updatedAt` as a lease/fencing token. Stale workers cannot overwrite a newer claim's PENDING/FAILED state or delete its job; no schema migration was required. Added a regression test for fenced failure handling.
-- Added `scripts/verify-production-env.mjs` and `.github/workflows/production-rollout.yml`. The workflow is manual-only and main-only, uses protected environment `lexigraph-production`, requires explicit deployment and M8 QA confirmation, validates configuration, applies migrations, triggers Render, deploys the existing Cloudflare Worker, and runs smoke checks.
-- J/M9 was requested by the owner in this turn. The workflow has not been run because production environment secrets/access are not configured here and M8 live R2 plus rendered desktop/mobile QA remain unverified. No production resource, credential, database, or deployment has been changed. No paid upgrade or overage is authorized.
-
-
-## 35. Production R2 preflight — 16 December 2026
-- Added `npm run api:verify-production-r2` to verify the production bucket's exact Worker-origin PUT CORS response and ListObjectsV2 permission before production migrations.
-- The check uses a generated signed URL but performs no object upload/delete; it makes one bounded ListObjectsV2 request (one Class A operation), does not print object keys or credentials, and fails closed on missing permissions/CORS.
-- Added this check to the protected M9 rollout workflow before the migration step. It is not run from feature-branch pushes and has not been executed against production because no production R2 bucket/credentials are configured.
-
-
-## 36. PR #114 superseded and closed — 16 December 2026
-- GitHub still reported PR #114 open/unmerged while main remained at PR #113's merge commit. Its full code and migration were verified present in PR #115, whose base is main.
-- Added a PR #114 supersession comment and closed it without merging to avoid duplicate review targets. PR #115 remains the single active PR; no code was discarded.
+- **Date:** 2026-12-17
+- **PR:** [#116](https://github.com/struczentv-hash/lexigraph-beta/pull/116)
+- Documented the binding no-payment-method policy and the owner-selected Neon Object Storage direction. The owner-created `lexigraph` bucket and storage credential were recorded as setup checkpoints; no secrets were included. No code, schema, migrations, production configuration, or deployment changed.

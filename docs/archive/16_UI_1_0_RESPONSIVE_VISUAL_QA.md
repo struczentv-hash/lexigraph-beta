@@ -1,3 +1,5 @@
+> Archived QA record. Current UI roadmap and reusable QA method are in [UI Rework](../roadmap/03_ui-rework.md); open gates are in [The Opened](../The_Opened.md).
+
 # UI-1.0 Responsive & Visual QA Checklist
 
 **Status:** In progress; owner-confirmed production checks passed for Dark/Light, Save, Reload, and Logout → Login after the Appearance migration. Owner also reports a general production UI check with no visible errors (13 December 2026); detailed viewport/device, assistive-technology, contrast, USER/ADMIN regression, and deployment-identity evidence remains open. Remaining manual checks are open.  

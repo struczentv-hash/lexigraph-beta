@@ -1,3 +1,5 @@
+> Archived reference only. Current Phase 2 goals are in [the Phase 2 roadmap](../roadmap/02_phase-2_core-engines.md).
+
 # 13 — Implementation Gap Audit & Phase 2.6 Roadmap
 
 **Status:** Phases 2.6.0–2.6.6 completed and merged; 2.6.7 and 2.6.8 implemented in PR #99, exact-head CI passed (run #1109); merge approval pending  

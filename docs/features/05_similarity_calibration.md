@@ -10,7 +10,7 @@ Use them to understand the user's holistic judgments. Do not overfit to individu
 
 The approved model stores calibration examples in a global `CalibrationExample` table without `userId` ownership. The 60 scored judgments from Rounds 1–4 are seeded once as shared reference data and are available to every authenticated account. ADMIN alone manages the collection; USER accounts have read-only access. New examples may be added over time. These records are calibration evidence, not universal linguistic truths, active MeaningBonds, or graph entities. The scores guide holistic judgment and must not become fixed weights or a formula.
 
-The concrete field layout is specified in [10 — Database Schema](10_DATABASE_SCHEMA.md).
+The concrete field layout is specified in [10 — Database Schema](../technical/02_database_schema.md).
 
 ## 2. Calibration principles observed
 
