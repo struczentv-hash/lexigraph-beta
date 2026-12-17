@@ -808,9 +808,21 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         throw new ServiceUnavailableException("Media object size does not match its verified metadata.");
       }
 
-      const claimed = await this.prisma.mediaReadGrant.updateMany({
-        where: { id: grant.id, consumedAt: null, expiresAt: { gt: new Date() } },
-        data: { consumedAt: new Date() },
+      const claimed = await this.prisma.$transaction(async (tx) => {
+        const updated = await tx.mediaReadGrant.updateMany({
+          where: { id: grant.id, consumedAt: null, expiresAt: { gt: new Date() } },
+          data: { consumedAt: new Date(), fetchedAt: new Date(), actualBytes: buffer.byteLength },
+        });
+        if (updated.count === 1) {
+          const refund = Math.max(0, grant.reservedBytes - buffer.byteLength);
+          if (refund > 0) {
+            await tx.mediaUsageMeter.updateMany({
+              where: { monthStart: grant.monthStart },
+              data: { monthlyTransferBytes: { decrement: refund } },
+            });
+          }
+        }
+        return updated;
       });
       if (claimed.count !== 1) throw new NotFoundException("Media read grant not found or expired.");
 
@@ -867,6 +879,8 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         data: {
           assetId: asset.id,
           tokenHash,
+          monthStart,
+          reservedBytes: readReservationBytes,
           expiresAt: addMinutes(now, 1),
         },
       });
@@ -1350,7 +1364,32 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
 
   private async expireUploadReservations() {
     const now = new Date();
-    await this.prisma.mediaReadGrant.deleteMany({ where: { OR: [{ expiresAt: { lt: addHours(now, -24) } }, { consumedAt: { lt: addHours(now, -24) } }] } });
+    const expiredReadGrants = await this.prisma.mediaReadGrant.findMany({
+      where: { expiresAt: { lte: now }, consumedAt: null },
+      select: { id: true, monthStart: true, reservedBytes: true },
+    });
+    if (expiredReadGrants.length > 0) {
+      await this.prisma.$transaction(async (tx) => {
+        const byMonth = new Map<number, { monthStart: Date; bytes: number; ids: string[] }>();
+        for (const grant of expiredReadGrants) {
+          const key = grant.monthStart.getTime();
+          const group = byMonth.get(key) ?? { monthStart: grant.monthStart, bytes: 0, ids: [] };
+          group.bytes += grant.reservedBytes;
+          group.ids.push(grant.id);
+          byMonth.set(key, group);
+        }
+        for (const group of byMonth.values()) {
+          await tx.mediaUsageMeter.updateMany({
+            where: { monthStart: group.monthStart },
+            data: { monthlyTransferBytes: { decrement: group.bytes } },
+          });
+        }
+        await tx.mediaReadGrant.deleteMany({
+          where: { id: { in: expiredReadGrants.map((grant) => grant.id) }, consumedAt: null },
+        });
+      });
+    }
+    await this.prisma.mediaReadGrant.deleteMany({ where: { consumedAt: { lt: addHours(now, -24) } } });
     const expired = await this.prisma.mediaUploadReservation.findMany({
       where: {
         status: { in: ["RESERVED", "UPLOADED"] },
