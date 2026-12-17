@@ -10,7 +10,7 @@ import {
   OnModuleInit,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import { randomInt, randomUUID } from "node:crypto";
+import { createHash, randomInt, randomUUID } from "node:crypto";
 import { Prisma } from "../generated/prisma/client.js";
 import type { AuthenticatedUser } from "../auth/auth.guard.js";
 import { PrismaService } from "../prisma/prisma.service.js";
@@ -443,6 +443,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     let finalObjectKey: string | null = null;
     try {
       await this.consumeOperation("classB");
+      await this.reserveTransferBytes(MEDIA_LIMITS.maxFileBytes);
       const sourceUrl = this.storage.createDownloadUrl(asset.objectKey, MEDIA_LIMITS.signedReadSeconds);
       const sourceResponse = await fetch(sourceUrl, { signal: AbortSignal.timeout(15_000) });
       if (!sourceResponse.ok) {
@@ -684,53 +685,96 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     ) {
       throw new NotFoundException("Published system media not found.");
     }
-    const cacheKey = `${asset.id}:${asset.version}`;
-    const cached = this.publishedSystemUrlCache.get(cacheKey);
-    const now = Date.now();
-    if (cached && cached.expiresAt - now > 60_000) {
-      return {
-        url: cached.url,
-        expiresInSeconds: Math.max(0, Math.floor((cached.expiresAt - now) / 1000)),
-        version: cached.version,
-        cacheControl: cached.cacheControl,
-        budgetWarning: false,
-      };
-    }
-    const signed = await this.signReadUrl(asset);
-    const expiresAt = now + MEDIA_LIMITS.signedReadSeconds * 1000;
-    this.publishedSystemUrlCache.set(cacheKey, {
-      url: signed.url,
-      version: signed.version,
-      expiresAt,
-      cacheControl: signed.cacheControl,
+    return this.signReadUrl(asset);
+  }
+
+  async readMediaGrant(token: string) {
+    if (!/^[0-9a-f-]{36}$/i.test(token)) throw new NotFoundException("Media read grant not found or expired.");
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    const grant = await this.prisma.mediaReadGrant.findUnique({
+      where: { tokenHash },
+      include: { asset: true },
     });
-    for (const [key, value] of this.publishedSystemUrlCache) {
-      if (value.expiresAt <= now) this.publishedSystemUrlCache.delete(key);
+    if (!grant || grant.expiresAt <= new Date() || grant.consumedAt) {
+      throw new NotFoundException("Media read grant not found or expired.");
     }
-    return signed;
+    const claimed = await this.prisma.mediaReadGrant.updateMany({
+      where: { id: grant.id, consumedAt: null, expiresAt: { gt: new Date() } },
+      data: { consumedAt: new Date() },
+    });
+    if (claimed.count !== 1) throw new NotFoundException("Media read grant not found or expired.");
+    const asset = grant.asset;
+    if (asset.status !== "ACTIVE" || !asset.contentType || !isImageContentType(asset.contentType) ||
+        !Number.isSafeInteger(asset.byteSize) || asset.byteSize === null || asset.byteSize < 1 ||
+        asset.byteSize > MEDIA_LIMITS.maxFileBytes) {
+      throw new NotFoundException("Media asset is no longer available.");
+    }
+    const sourceUrl = this.storage.createDownloadUrl(asset.objectKey, 60);
+    const sourceResponse = await fetch(sourceUrl, { signal: AbortSignal.timeout(15_000) });
+    if (!sourceResponse.ok) throw new ServiceUnavailableException("Media object could not be retrieved.");
+    const buffer = await readResponseBounded(sourceResponse, asset.byteSize);
+    if (buffer.byteLength !== asset.byteSize) throw new ServiceUnavailableException("Media object size does not match its verified metadata.");
+    return { buffer, contentType: asset.contentType };
   }
 
   private async signReadUrl(asset: MediaAssetRecord) {
-    const cacheControl =
-      asset.source === "SYSTEM" && asset.visibility === "PUBLIC" && asset.publishedAt
-        ? "public, max-age=300" as const
-        : asset.category === "AVATAR"
-          ? "private, max-age=60" as const
-          : "private, no-store" as const;
     const usage = await this.consumeOperation("classB");
-    const url = this.storage.createDownloadUrl(
-      asset.objectKey,
-      MEDIA_LIMITS.signedReadSeconds,
-      new Date(),
-      cacheControl,
-    );
+    const rawBaseUrl = process.env.API_PUBLIC_BASE_URL?.trim();
+    if (!rawBaseUrl) throw new ServiceUnavailableException("API_PUBLIC_BASE_URL is required for metered media delivery.");
+    let baseUrl: URL;
+    try { baseUrl = new URL(rawBaseUrl); } catch { throw new ServiceUnavailableException("API_PUBLIC_BASE_URL is invalid."); }
+    if ((baseUrl.protocol !== "https:" && baseUrl.hostname !== "localhost") ||
+        baseUrl.username || baseUrl.password || baseUrl.search || baseUrl.hash || !["", "/"].includes(baseUrl.pathname)) {
+      throw new ServiceUnavailableException("API_PUBLIC_BASE_URL must be an HTTPS origin.");
+    }
+    const now = new Date();
+    const token = randomUUID();
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    const monthStart = utcMonthStart(now);
+    const rows = await this.prisma.$transaction(async (tx) => {
+      await tx.mediaUsageMeter.upsert({ where: { monthStart }, create: { monthStart }, update: {} });
+      const reserved = await tx.$queryRaw<Array<{ monthlyTransferBytes: number }>>`
+        UPDATE "MediaUsageMeter"
+        SET "monthlyTransferBytes" = "monthlyTransferBytes" + ${asset.byteSize ?? MEDIA_LIMITS.maxFileBytes}
+        WHERE "monthStart" = ${monthStart}
+          AND "monthlyTransferBytes" + ${asset.byteSize ?? MEDIA_LIMITS.maxFileBytes} <= ${MEDIA_LIMITS.monthlyTransferBytes}
+        RETURNING "monthlyTransferBytes"
+      `;
+      if (!reserved[0]) throw new TooManyRequestsException("Monthly media transfer allowance is exhausted; media delivery is paused until the next UTC month.");
+      await tx.mediaReadGrant.create({
+        data: {
+          assetId: asset.id,
+          tokenHash,
+          expiresAt: addMinutes(now, 1),
+        },
+      });
+      return reserved[0];
+    });
     return {
-      url,
-      expiresInSeconds: MEDIA_LIMITS.signedReadSeconds,
+      url: `${baseUrl.origin}/api/media/read/${token}`,
+      expiresInSeconds: 60,
       version: asset.version,
-      cacheControl,
-      budgetWarning: usage.warning,
+      cacheControl: "private, no-store",
+      budgetWarning: rows.monthlyTransferBytes >= MEDIA_LIMITS.monthlyTransferBytes * MEDIA_LIMITS.warningRatio || usage.warning,
     };
+  }
+
+  private async reserveTransferBytes(byteCount: number): Promise<void> {
+    if (!Number.isSafeInteger(byteCount) || byteCount < 1 || byteCount > MEDIA_LIMITS.maxFileBytes) {
+      throw new ServiceUnavailableException("Media transfer reservation is invalid.");
+    }
+    const monthStart = utcMonthStart(new Date());
+    await this.prisma.$transaction(async (tx) => {
+      await tx.mediaUsageMeter.upsert({ where: { monthStart }, create: { monthStart }, update: {} });
+      const rows = await tx.$queryRaw<Array<{ monthlyTransferBytes: number }>>`
+        UPDATE "MediaUsageMeter"
+        SET "monthlyTransferBytes" = "monthlyTransferBytes" + ${byteCount}
+        WHERE "monthStart" = ${monthStart}
+          AND "monthlyTransferBytes" + ${byteCount} <= ${MEDIA_LIMITS.monthlyTransferBytes}
+        RETURNING "monthlyTransferBytes"
+      `;
+      if (!rows[0]) throw new TooManyRequestsException("Monthly media transfer allowance is exhausted; media delivery is paused until the next UTC month.");
+    });
   }
 
   async setAvatar(actor: AuthenticatedUser, targetUserId: string, mediaAssetId: string | null) {
@@ -919,6 +963,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     let createdDraft = false;
     try {
       await this.consumeOperation("classB");
+      await this.reserveTransferBytes(MEDIA_LIMITS.maxFileBytes);
       const sourceUrl = this.storage.createDownloadUrl(source.objectKey, MEDIA_LIMITS.signedReadSeconds);
       const sourceResponse = await fetch(sourceUrl, { signal: AbortSignal.timeout(15_000) });
       if (!sourceResponse.ok) throw new Error("The source image could not be read for system publication.");
@@ -1174,6 +1219,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
 
   private async expireUploadReservations() {
     const now = new Date();
+    await this.prisma.mediaReadGrant.deleteMany({ where: { OR: [{ expiresAt: { lt: addHours(now, -24) } }, { consumedAt: { lt: addHours(now, -24) } }] } });
     const expired = await this.prisma.mediaUploadReservation.findMany({
       where: {
         status: { in: ["RESERVED", "UPLOADED"] },
@@ -1226,6 +1272,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         1000,
         180,
       );
+      await this.reserveTransferBytes(64 * 1024);
       const response = await fetch(listUrl, { signal: AbortSignal.timeout(15_000) });
       if (!response.ok) throw new Error("Object storage orphan listing failed.");
       const page = parseListObjectsPage(await response.text());
