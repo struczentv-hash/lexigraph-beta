@@ -39,7 +39,7 @@ Uploads remain short-lived presigned PUTs. Verification and ADMIN promotion use 
 
 ## N5 — Durable transfer budget
 
-**Implementation:** Added `MediaUsageMeter.monthlyTransferBytes` and a `MediaReadGrant` table. The monthly meter is updated atomically in PostgreSQL before granting or performing a storage read. When the 1.5 GiB internal cap is reached, reads fail closed until the next UTC month. Expired/old consumed grants are cleaned by media maintenance.
+**Implementation:** Added `MediaUsageMeter.monthlyTransferBytes` and a `MediaReadGrant` table. The global media storage ceiling is reduced to 4,000,000,000 bytes (4.0 GB), leaving approximately 1 GB of the provider’s 5 GB free storage allowance for staging/orphan headroom. The monthly meter is updated atomically in PostgreSQL before granting or performing a storage read. When the 1.5 GiB internal cap is reached, reads fail closed until the next UTC month. Expired/old consumed grants are cleaned by media maintenance.
 
 **Migration:** `20261217000000_neon_media_egress_guard`.
 
