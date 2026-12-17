@@ -68,8 +68,8 @@ The current Media System already uses S3-style presigned upload/download/delete 
 
 ## 4. Proposed implementation sequence (provider selected; execution not yet approved)
 
-1. Verify the existing Neon project region, Free plan status, Object Storage availability, and current usage. No payment method should be added. This verification is the next preparatory step; do not create a bucket or credentials.
-2. Create a dedicated private bucket and least-privilege Neon storage credential only after explicit approval. Consider a separate Free Neon project in Singapore to isolate media egress from the main application database; evaluate the extra operational complexity before choosing.
+1. Bucket `lexigraph` has been created and owner-confirmed valid. The supplied endpoint is `https://br-jolly-moon-bidbh34v.storage.c-5.ap-southeast-1.aws.neon.tech`; region is `ap-southeast-1`. Verify the actual project Free plan status, current usage, bucket privacy, and credential scope before implementation. No payment method should be added.
+2. A storage credential has been created by the owner. Its key material was not shared and must remain in a secret manager. Verify that it has only the required storage read/write permissions and is scoped as narrowly as Neon supports. Do not recreate or expose it unless verification shows a problem.
 3. Implement a provider-neutral storage interface and Neon adapter. Keep current media authorization, metadata verification, quarantine/staging, quotas, retention, deletion fencing, and orphan cleanup semantics.
 4. Replace R2-specific signing with Neon-compatible AWS SDK v3 presigning; enforce path-style addressing and the actual region.
 5. Add integration tests for signed PUT/GET/DELETE, HEAD, ListObjectsV2 pagination, CORS, expiry/replay, object verification, and orphan cleanup against a non-production bucket.
@@ -79,7 +79,7 @@ The current Media System already uses S3-style presigned upload/download/delete 
 
 ## 5. Explicitly not done
 
-- No Neon Object Storage bucket or credential was created.
+- Neon bucket `lexigraph` has been created and owner-confirmed valid; the owner supplied its S3 endpoint and Singapore region. A storage credential has also been created. Its secret values were not shared. Bucket privacy and exact credential scope still require verification.
 - No R2 subscription was activated and no payment method was added.
 - No provider secrets were added to Render, GitHub, or Cloudflare.
 - No application code, Prisma schema, migration, or production deployment was changed.
@@ -94,3 +94,13 @@ The current Media System already uses S3-style presigned upload/download/delete 
 - Cloudinary Free plan and billing behavior: https://cloudinary.com/documentation/billing_and_plans
 - ImageKit pricing: https://imagekit.io/plans/
 - ImageKit Free plan limit behavior: https://imagekit.io/docs/how-pricing-works
+
+
+## 7. Actual Neon setup checkpoint — 17 December 2026
+
+- Bucket: `lexigraph`; creation and validity confirmed by the owner.
+- S3 endpoint: `https://br-jolly-moon-bidbh34v.storage.c-5.ap-southeast-1.aws.neon.tech`.
+- Region: `ap-southeast-1` (Singapore).
+- Storage credential: created by the owner; no Access Key ID or Secret Access Key is recorded in this document.
+- Remaining pre-implementation verification: confirm bucket is private; confirm credential grants only the required storage read/write permissions and is appropriately scoped; confirm Neon project plan and current shared network-transfer usage; design fail-closed egress safeguards.
+- This checkpoint records resources already created by the owner. It is not authorization to configure Render/GitHub secrets, modify code, move media, apply migrations, or deploy.
