@@ -1,12 +1,12 @@
 # The Ongoing
 
-**Updated at:** 16 December 2026  
-**Vers:** 1.5.42  
-**Current phase:** PR #115 consolidates the M7/M8 implementation line with the full-main audit, code/documentation reconciliation, account-deletion lease hardening, and J/M9 production-rollout readiness. PR #113 M3–M6 is merged. PR #114 was found open/unmerged, then closed as superseded by PR #115 without merging; its full code is carried in PR #115, which targets `main` from the PR #114 code head. M8 live R2 and rendered desktop/mobile QA remain unverified. The owner has requested J/M9 execution; no production resource, credential, migration, or deployment has yet been changed. Do not enable paid upgrades or incur paid overage.
+**Updated at:** 17 December 2026  
+**Vers:** 1.5.44  
+**Current phase:** PR #115 is merged. The owner selected Neon Object Storage as Lexigraph's target media provider under the binding no-payment-method policy. Provider selection is recorded; provisioning, code migration, credentials, and deployment remain unapproved pending region/usage verification and egress-safety design. PR #113 M3–M6 is merged. PR #114 was found open/unmerged, then closed as superseded by PR #115 without merging; its full code is carried in PR #115, which targets `main` from the PR #114 code head. M8 live R2 and rendered desktop/mobile QA remain unverified. The owner has requested J/M9 execution; no production resource, credential, migration, or deployment has yet been changed. Do not enable paid upgrades or incur paid overage.
 **Baseline:** `main` at PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d` (includes PRs #110–113).  
 **Project baseline:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. PR #111 M0/M1, PR #112 M2, and PR #113 M3–M6 are merged; PR #114 was closed as superseded by PR #115 (not merged). PR #115 carries the complete M7/M8 implementation line, reconciles current documentation, hardens account-deletion worker leases, and prepares J/M9. M8 live R2 and rendered desktop/mobile QA remain open. The owner requested J/M9, but production execution remains gated on those external QA results and protected environment configuration. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
 
-This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
+This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.\n\n**Documented by:** The Grand Prophet
 
 ### PR #113 — Media System M3–M6 implementation (merged 16 December 2026)
 - Branch: `feat/media-m3-m6-complete-system`, based on `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4` (PR #112 merge).
@@ -492,3 +492,28 @@ Automated CI passing does not establish production migration status, rendered UI
 ### PR #114 superseded by PR #115 — 16 December 2026
 - GitHub verified PR #114 was open/unmerged while main remained at PR #113's merge commit. Its complete implementation was carried into PR #115; PR #114 was subsequently closed as superseded, not merged.
 - Added a supersession comment to PR #114 and closed it without merging, so PR #115 is the single active review target as requested. PR #114 is closed, not merged; its code remains present in PR #115.
+
+
+### Card-free Media System provider assessment — 17 December 2026
+
+- Owner selected policy A: no service requiring a payment card/payment method, no pay-as-you-go, no automatic billing or paid upgrade. R2 remains disabled; do not add a card, provision a bucket, or add production credentials.
+- Completed a first-party documentation review of Neon Object Storage, Cloudinary Free, and ImageKit Free. Full comparison and source links are in docs/18_CARD_FREE_MEDIA_STORAGE_ASSESSMENT.md.
+- Neon Object Storage is the owner-selected provider: 5 GB per Free project, S3-compatible presigned PUT/GET, ListObjectsV2, private buckets, Singapore region support, and Neon states its Free plan requires no credit card. It is compatible in principle with the existing media flow.
+- Critical caveat: Neon Free's 5 GB monthly public network transfer is shared across Postgres, Object Storage and Functions; exceeding it suspends project compute and returns HTTP 402 until reset. A transfer guard and provider-specific integration tests are required before implementation.
+- Cloudinary Free is no-card but has a shared 25-credit soft quota and possible account disablement after repeated overuse. ImageKit is not approved because no-card activation was not explicitly confirmed in the reviewed official docs. Postgres BYTEA is only a fallback due to database coupling and limited 1 GB Free database storage.
+- This initial assessment was documentation-only. Subsequently, the owner created and confirmed the Neon bucket `lexigraph` and created a storage credential; the owner supplied the S3 endpoint and Singapore region. No payment method, application code, schema, migration, production data, Render/GitHub secret, or deployment was changed.
+- **Next:** verify bucket privacy, exact credential permissions, Neon Free plan status and current shared transfer usage; design fail-closed egress controls; then prepare a focused provider-adapter implementation only after separate explicit owner approval.
+
+## Changed History
+
+- 17 December 2026 — Vers 1.5.44: recorded binding card-free storage policy and owner selection of Neon Object Storage; documented free-tier egress suspension risk; retained R2 unconfigured; no code or production changes.
+
+
+### Neon Object Storage setup checkpoint — 17 December 2026
+- Owner confirms Neon Object Storage bucket `lexigraph` was created and is valid.
+- Owner supplied S3 endpoint: `https://br-jolly-moon-bidbh34v.storage.c-5.ap-southeast-1.aws.neon.tech`; region: `ap-southeast-1` (Singapore).
+- Owner confirms a storage credential was created. No Access Key ID or Secret Access Key was shared or recorded. Verify the credential's exact read/write scope and the bucket's private access setting before implementation.
+- This supersedes the earlier assessment statement that no bucket or credential existed. It does not authorize adding secrets to Render/GitHub, changing application code, migrating data, applying migrations, or deploying.
+- The next technical gate is a no-card/Free-plan and current-usage check plus a fail-closed shared-egress design. Neon Free's 5 GB monthly public transfer remains shared across Postgres, Object Storage and Functions; never upgrade or add a payment method to bypass the limit.
+
+- 17 December 2026 — Vers 1.5.45: recorded owner-created Neon bucket `lexigraph`, supplied S3 endpoint/region, and owner-created credential; documented remaining privacy/scope/egress verification gates; no code or production changes.
