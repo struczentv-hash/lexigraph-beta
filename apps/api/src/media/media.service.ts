@@ -443,7 +443,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     let finalObjectKey: string | null = null;
     try {
       await this.consumeOperation("classB");
-      await this.reserveTransferBytes(MEDIA_LIMITS.maxFileBytes);
+      await this.reserveTransferBytes(MEDIA_LIMITS.maxFileBytes + 64 * 1024);
       const sourceUrl = this.storage.createDownloadUrl(asset.objectKey, MEDIA_LIMITS.signedReadSeconds);
       const sourceResponse = await fetch(sourceUrl, { signal: AbortSignal.timeout(15_000) });
       if (!sourceResponse.ok) {
@@ -727,6 +727,10 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         baseUrl.username || baseUrl.password || baseUrl.search || baseUrl.hash || !["", "/"].includes(baseUrl.pathname)) {
       throw new ServiceUnavailableException("API_PUBLIC_BASE_URL must be an HTTPS origin.");
     }
+    if (!Number.isSafeInteger(asset.byteSize) || asset.byteSize === null || asset.byteSize < 1 || asset.byteSize > MEDIA_LIMITS.maxFileBytes) {
+      throw new ServiceUnavailableException("Verified media byte size is invalid; refusing to issue an unmetered read grant.");
+    }
+    const readReservationBytes = asset.byteSize + 64 * 1024;
     const now = new Date();
     const token = randomUUID();
     const tokenHash = createHash("sha256").update(token).digest("hex");
@@ -735,9 +739,9 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
       await tx.mediaUsageMeter.upsert({ where: { monthStart }, create: { monthStart }, update: {} });
       const reserved = await tx.$queryRaw<Array<{ monthlyTransferBytes: number }>>`
         UPDATE "MediaUsageMeter"
-        SET "monthlyTransferBytes" = "monthlyTransferBytes" + ${asset.byteSize ?? MEDIA_LIMITS.maxFileBytes}
+        SET "monthlyTransferBytes" = "monthlyTransferBytes" + ${readReservationBytes}
         WHERE "monthStart" = ${monthStart}
-          AND "monthlyTransferBytes" + ${asset.byteSize ?? MEDIA_LIMITS.maxFileBytes} <= ${MEDIA_LIMITS.monthlyTransferBytes}
+          AND "monthlyTransferBytes" + ${readReservationBytes} <= ${MEDIA_LIMITS.monthlyTransferBytes}
         RETURNING "monthlyTransferBytes"
       `;
       if (!reserved[0]) throw new TooManyRequestsException("Monthly media transfer allowance is exhausted; media delivery is paused until the next UTC month.");
@@ -760,7 +764,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async reserveTransferBytes(byteCount: number): Promise<void> {
-    if (!Number.isSafeInteger(byteCount) || byteCount < 1 || byteCount > MEDIA_LIMITS.maxFileBytes) {
+    if (!Number.isSafeInteger(byteCount) || byteCount < 1 || byteCount > MEDIA_LIMITS.maxFileBytes + 64 * 1024) {
       throw new ServiceUnavailableException("Media transfer reservation is invalid.");
     }
     const monthStart = utcMonthStart(new Date());
@@ -1272,7 +1276,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         1000,
         180,
       );
-      await this.reserveTransferBytes(64 * 1024);
+      await this.reserveTransferBytes(512 * 1024);
       const response = await fetch(listUrl, { signal: AbortSignal.timeout(15_000) });
       if (!response.ok) throw new Error("Object storage orphan listing failed.");
       const page = parseListObjectsPage(await response.text());
