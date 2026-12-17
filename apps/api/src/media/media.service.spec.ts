@@ -331,62 +331,48 @@ describe("MediaService verified upload completion", () => {
   });
 });
 
-describe("MediaService one-time metered reads", () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  it("reserves monthly transfer bytes before issuing a one-time read URL", async () => {
+describe("MediaService versioned public reads", () => {
+  it("returns a stable versioned URL without creating a grant or reserving bytes", async () => {
     vi.stubEnv("API_PUBLIC_BASE_URL", "https://api.lexigraph.example");
     const assetId = "66666666-6666-4666-8666-666666666666";
     const asset = {
       id: assetId, source: "SYSTEM", status: "ACTIVE", visibility: "PUBLIC",
       publishedAt: new Date(), byteSize: 1024, version: 3,
     };
-    const tx = {
-      mediaUsageMeter: { upsert: vi.fn() },
-      $queryRaw: vi.fn().mockResolvedValue([{ monthlyTransferBytes: 1024 + 64 * 1024 }]),
-      mediaReadGrant: { create: vi.fn() },
-    };
     const prisma = {
       mediaAsset: { findUnique: vi.fn().mockResolvedValue(asset) },
-      mediaUsageMeter: { upsert: vi.fn() },
-      $queryRaw: vi.fn().mockResolvedValue([{ classBOperations: 1 }]),
-      $transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
+      mediaReadGrant: { create: vi.fn() },
+      $transaction: vi.fn(),
     };
-    const { service } = createService({ prisma, storage: { createDownloadUrl: vi.fn() } });
+    const { service } = createService({ prisma });
 
     const result = await service.getPublishedSystemReadUrl(assetId);
-    expect(result.url).toMatch(/^https:\/\/api\.lexigraph\.example\/api\/media\/read\/[0-9a-f-]{36}$/);
-    expect(result.expiresInSeconds).toBe(60);
-    expect(result.cacheControl).toBe("private, no-store");
-    expect(tx.mediaReadGrant.create).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ assetId, tokenHash: expect.stringMatching(/^[a-f0-9]{64}$/) }),
-    }));
+    expect(result.url).toBe(`https://api.lexigraph.example/api/media/system/${assetId}/v3`);
+    expect(result.expiresInSeconds).toBe(300);
+    expect(result.cacheControl).toBe("public, max-age=300, must-revalidate");
+    expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
   it("fails closed when the monthly media transfer reservation is exhausted", async () => {
-    vi.stubEnv("API_PUBLIC_BASE_URL", "https://api.lexigraph.example");
     const assetId = "77777777-7777-4777-8777-777777777777";
     const asset = {
       id: assetId, source: "SYSTEM", status: "ACTIVE", visibility: "PUBLIC",
-      publishedAt: new Date(), byteSize: 1024, version: 1,
+      publishedAt: new Date(), objectKey: "system/avatars/77777777-7777-4777-8777-777777777777",
+      contentType: "image/png", byteSize: 1024, version: 1,
     };
     const tx = {
       mediaUsageMeter: { upsert: vi.fn() },
       $queryRaw: vi.fn().mockResolvedValue([]),
-      mediaReadGrant: { create: vi.fn() },
     };
     const prisma = {
       mediaAsset: { findUnique: vi.fn().mockResolvedValue(asset) },
-      mediaUsageMeter: { upsert: vi.fn() },
-      $queryRaw: vi.fn().mockResolvedValue([{ classBOperations: 1 }]),
       $transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
     };
-    const { service } = createService({ prisma });
+    const { service } = createService({ prisma, storage: { createDownloadUrl: vi.fn() } });
 
-    await expect(service.getPublishedSystemReadUrl(assetId)).rejects.toMatchObject({ status: 429 });
-    expect(tx.mediaReadGrant.create).not.toHaveBeenCalled();
+    await expect(service.readPublishedSystemAsset(assetId, 1)).rejects.toMatchObject({ status: 429 });
   });
-
+  
   it("redeems a read grant once and bounds the server-side object response", async () => {
     const token = "33333333-3333-4333-8333-333333333333";
     const asset = {
