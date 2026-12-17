@@ -241,6 +241,10 @@ describe("MediaService verified upload completion", () => {
       mediaUsageMeter: { upsert: vi.fn() },
       $queryRaw: vi.fn().mockResolvedValue([{ monthlyTransferBytes: MEDIA_LIMITS.maxFileBytes }]),
     };
+    const transferTx = {
+      mediaUsageMeter: { upsert: vi.fn() },
+      $queryRaw: vi.fn().mockResolvedValue([{ monthlyTransferBytes: MEDIA_LIMITS.maxFileBytes }]),
+    };
     const completionTx = {
       $queryRaw: vi.fn().mockResolvedValue([]),
       mediaAsset: {
@@ -300,6 +304,8 @@ describe("MediaService verified upload completion", () => {
       uploadReservation: { expiresAt: new Date(Date.now() + 60_000) },
     };
     const rejectTx = {
+      mediaUsageMeter: { upsert: vi.fn() },
+      $queryRaw: vi.fn().mockResolvedValue([{ monthlyTransferBytes: MEDIA_LIMITS.maxFileBytes }]),
       mediaUsageMeter: { upsert: vi.fn() },
       $queryRaw: vi.fn().mockResolvedValue([{ monthlyTransferBytes: MEDIA_LIMITS.maxFileBytes }]),
       mediaAsset: { findUnique: vi.fn().mockResolvedValue(asset), update: vi.fn() },
