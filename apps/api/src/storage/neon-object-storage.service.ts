@@ -26,7 +26,7 @@ export class NeonObjectStorageService implements MediaObjectStorage {
   if(!this.config) throw new ServiceUnavailableException("Media storage is not configured.");
   assertManagedMediaObjectKey(objectKey);
   if(!["image/jpeg","image/png","image/webp"].includes(contentType)) throw new Error("Unsupported media content type.");
-  if(!Number.isInteger(contentLength)||contentLength<1||contentLength>4*1024*1024) throw new Error("Upload content length exceeds the media policy.");
+  if(!Number.isInteger(contentLength)||contentLength<1||contentLength>4*1024*1024) throw new Error("Upload content length must be between 1 byte and 4 MB.");
   expiry(expiresInSeconds);
   return {url:this.presign("PUT",objectKey,expiresInSeconds,now,contentType,contentLength),method:"PUT",headers:{"Content-Type":contentType},expiresInSeconds};
  }
