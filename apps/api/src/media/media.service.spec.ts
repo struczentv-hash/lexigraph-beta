@@ -359,7 +359,7 @@ describe("MediaService one-time metered reads", () => {
 
     await expect(service.readMediaGrant(token)).resolves.toMatchObject({
       contentType: "image/png",
-      buffer: new Uint8Array([1, 2, 3]),
+      buffer: Buffer.from([1, 2, 3]),
     });
     await expect(service.readMediaGrant(token)).rejects.toMatchObject({ status: 404 });
     expect(mediaReadGrant.updateMany).toHaveBeenCalledTimes(2);
