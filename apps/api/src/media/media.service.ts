@@ -1364,31 +1364,27 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
 
   private async expireUploadReservations() {
     const now = new Date();
-    const expiredReadGrants = await this.prisma.mediaReadGrant.findMany({
-      where: { expiresAt: { lte: now }, consumedAt: null },
-      select: { id: true, monthStart: true, reservedBytes: true },
-    });
-    if (expiredReadGrants.length > 0) {
-      await this.prisma.$transaction(async (tx) => {
-        const byMonth = new Map<number, { monthStart: Date; bytes: number; ids: string[] }>();
-        for (const grant of expiredReadGrants) {
-          const key = grant.monthStart.getTime();
-          const group = byMonth.get(key) ?? { monthStart: grant.monthStart, bytes: 0, ids: [] };
-          group.bytes += grant.reservedBytes;
-          group.ids.push(grant.id);
-          byMonth.set(key, group);
-        }
-        for (const group of byMonth.values()) {
-          await tx.mediaUsageMeter.updateMany({
-            where: { monthStart: group.monthStart },
-            data: { monthlyTransferBytes: { decrement: group.bytes } },
-          });
-        }
-        await tx.mediaReadGrant.deleteMany({
-          where: { id: { in: expiredReadGrants.map((grant) => grant.id) }, consumedAt: null },
+    await this.prisma.$transaction(async (tx) => {
+      const expiredReadGrants = await tx.$queryRaw<Array<{ monthStart: Date; reservedBytes: number }>>`
+        DELETE FROM "MediaReadGrant"
+        WHERE "expiresAt" <= ${now}
+          AND "consumedAt" IS NULL
+        RETURNING "monthStart", "reservedBytes"
+      `;
+      const byMonth = new Map<number, { monthStart: Date; bytes: number }>();
+      for (const grant of expiredReadGrants) {
+        const key = grant.monthStart.getTime();
+        const group = byMonth.get(key) ?? { monthStart: grant.monthStart, bytes: 0 };
+        group.bytes += grant.reservedBytes;
+        byMonth.set(key, group);
+      }
+      for (const group of byMonth.values()) {
+        await tx.mediaUsageMeter.updateMany({
+          where: { monthStart: group.monthStart },
+          data: { monthlyTransferBytes: { decrement: group.bytes } },
         });
-      });
-    }
+      }
+    });
     await this.prisma.mediaReadGrant.deleteMany({ where: { consumedAt: { lt: addHours(now, -24) } } });
     const expired = await this.prisma.mediaUploadReservation.findMany({
       where: {
