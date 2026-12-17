@@ -58,7 +58,7 @@ The live script refuses to run unless:
 
 ## N7 — Migration readiness
 
-**Implementation:** Added `verify-neon-migration-dry-run.mjs` and an npm command. It is read-only: it accepts a JSON manifest of retained MediaAsset object keys and expected byte sizes, inventories at most 20 pages of 250 Neon objects per page using paginated ListObjectsV2, and reports missing, unexpected, and size-mismatched objects. It performs no PUT, DELETE, COPY, database mutation, or production cutover.
+**Implementation:** Added `export-neon-migration-manifest.mjs`, `verify-neon-migration-dry-run.mjs`, npm commands, and a manually gated `neon-migration-inventory.yml` workflow. The exporter performs a read-only query of ACTIVE MediaAsset rows and fails if any active row has invalid key/size metadata. The inventory compares that manifest with at most 20 pages of 250 Neon objects per page using paginated ListObjectsV2, and reports missing, unexpected, and size-mismatched objects. The workflow requires the explicit `READ_ONLY` input and protected production environment secrets. It performs no PUT, DELETE, COPY, database mutation, or production cutover.
 
 **Manifest:** JSON array with `objectKey` and `byteSize` per retained asset. A manifest may also retain `assetId` and `sha256` for the later copy/verification process. The dry-run inventory is capped at 5,000 objects per run and does not claim to verify object hashes; content hashes must be checked during a separately approved copy/verification rehearsal.
 
@@ -74,7 +74,9 @@ The live script refuses to run unless:
 
 - `npm run api:verify-neon-live` — isolated test bucket only; guarded.
 - `npm run api:verify-production-neon` — read-only production endpoint/permissions preflight.
-- `npm run api:verify-neon-migration-dry-run` — read-only destination inventory against a retained-asset manifest.
+- `npm run api:export-neon-migration-manifest` — read-only export of ACTIVE media metadata from PostgreSQL.
+- `npm run api:verify-neon-migration-dry-run` — read-only destination inventory against the exported manifest.
+- `.github/workflows/neon-migration-inventory.yml` — manual, protected, bounded N7 inventory; type `READ_ONLY` to run.
 
 ## Acceptance status
 
