@@ -25,6 +25,7 @@
     "api:verify-neon-live": "npm run api:build && node --env-file-if-exists=.env apps/api/scripts/verify-neon-live.mjs",
     "api:verify-production-neon": "npm run api:build && node --env-file-if-exists=.env apps/api/scripts/verify-production-neon.mjs",
     "api:verify-neon-migration-dry-run": "npm run api:build && node --env-file-if-exists=.env apps/api/scripts/verify-neon-migration-dry-run.mjs",
+    "api:export-neon-migration-manifest": "node --env-file-if-exists=.env apps/api/scripts/export-neon-migration-manifest.mjs",
     "api:verify-production-env": "node apps/api/scripts/verify-production-env.mjs"
   },
   "dependencies": {
