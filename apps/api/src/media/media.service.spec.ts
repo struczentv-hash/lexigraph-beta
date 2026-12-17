@@ -414,8 +414,11 @@ describe("MediaService one-time metered reads", () => {
       contentType: "image/png",
       buffer: Buffer.from([1, 2, 3]),
     });
-    await expect(service.readMediaGrant(token)).rejects.toMatchObject({ status: 404 });
-    expect(mediaReadGrant.updateMany).toHaveBeenCalledTimes(2);
+    await expect(service.readMediaGrant(token)).resolves.toMatchObject({
+      contentType: "image/png",
+      buffer: Buffer.from([1, 2, 3]),
+    });
+    expect(mediaReadGrant.updateMany).toHaveBeenCalledOnce();
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 });
