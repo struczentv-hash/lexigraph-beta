@@ -5,7 +5,7 @@
 **Vers:** N2–N8  
 **Documented by:** The Grand Prophet  
 **Changed History:**
-- 2026-12-17 — Added provider-neutral storage contract, Neon S3-compatible adapter, one-time media read grants, monthly transfer guard, isolated QA and read-only migration preflight.
+- 2026-12-17 — Added provider-neutral storage contract, Neon S3-compatible adapter, one-time media read grants, monthly transfer guard, isolated QA and read-only migration preflight; retired the R2 live-QA workflow and scripts.
 
 ## Scope and safety invariants
 
@@ -13,7 +13,7 @@
 - Keep all access credentials server-side. Never commit or log secrets.
 - Do not add a payment method, paid service, automatic upgrade, or pay-as-you-go dependency.
 - The media egress budget is **1,610,612,736 bytes (1.5 GiB) per UTC month**, intentionally below the provider's 5 GB shared free transfer allowance. This leaves headroom for PostgreSQL and Functions traffic.
-- Budget reservations are conservative: a grant consumes its asset's verified byte size when issued; internal verification/promotion reads reserve the full 4 MiB maximum; each object-list page reserves 64 KiB. Failed/unused reads are not refunded.
+- Budget reservations are conservative: a grant consumes its asset's verified byte size when issued; internal verification/promotion reads reserve the full 4 MiB maximum; each object-list page reserves 64 KiB. Failed/unused reads are not refunded. Internal bounded GETs reserve the 4 MiB maximum plus a 64 KiB stream-overread allowance; each 1,000-object listing page reserves 512 KiB.
 - Read grants are random UUID bearer tokens stored only as SHA-256 hashes, expire after 60 seconds, and can be consumed once. The actual object GET is performed by the API and bounded against the verified MediaAsset byte size.
 - Production migration, production credentials, database migration, cutover, and deployment are separate gated actions. No production workflow is dispatched by this PR.
 
@@ -21,7 +21,7 @@
 
 **Implementation:** Added `MediaObjectStorage` and the `MEDIA_OBJECT_STORAGE` injection token. `MediaService` now depends on the contract rather than the R2 class. Media module wiring uses `ObjectStorageModule`.
 
-**Validation:** CI pending on this branch. Existing R2 signer remains in the repository as an unused legacy implementation; it is not selected by the new runtime module.
+**Validation:** CI pending on this branch. Existing R2 signer remains in the repository as an unused legacy implementation; it is not selected by the new runtime module. The R2 live-QA workflow and obsolete R2 live/production preflight scripts were removed, and their npm commands were retired.
 
 ## N3 — Neon S3-compatible adapter
 
