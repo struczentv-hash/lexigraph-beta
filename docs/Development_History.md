@@ -648,3 +648,13 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Summary:** Recorded the binding no-payment-method policy and owner-selected Neon Object Storage direction; no code, schema, migration, production configuration, or deployment changed.
 - **PR:** [#116](https://github.com/struczentv-hash/lexigraph-beta/pull/116)
 
+## 2026-12-18 — PR #118: docs(media): complete Neon storage N1 pre-implementation audit
+
+- **Summary:** Merged the documentation-only N1 audit and recorded the provider migration constraints, storage operation inventory, and implementation phase boundaries.
+- **PR:** [#118](https://github.com/struczentv-hash/lexigraph-beta/pull/118)
+
+## 2026-12-18 — PR #119: feat(media): implement Neon Object Storage N2–N8
+
+- **Summary:** Draft implementation PR for the Neon storage transition. Owner review identified required corrections to browser read behavior, transfer accounting, QA workflow semantics, migration gating, retired R2 code, and documentation placement. Corrections are being applied; live Neon QA and production database inventory are not yet verified.
+- **PR:** [#119](https://github.com/struczentv-hash/lexigraph-beta/pull/119)
+- **Validation:** Do not treat a skipped live Neon QA workflow as a pass. Record exact-head CI and browser/live QA outcomes only after they have run.
