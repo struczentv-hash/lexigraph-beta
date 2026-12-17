@@ -10,7 +10,7 @@ const parsed=JSON.parse(await readFile(manifestPath,"utf8"));
 if(!Array.isArray(parsed))throw new Error("Migration manifest must be a JSON array.");
 const expected=new Map();
 for(const row of parsed){
- if(!row||typeof row.objectKey!=="string"||typeof row.byteSize!=="number"||!Number.isSafeInteger(row.byteSize)||row.byteSize<0)throw new Error("Every manifest row must include objectKey and non-negative integer byteSize.");
+ if(!row||typeof row.objectKey!=="string"||typeof row.byteSize!=="number"||!Number.isSafeInteger(row.byteSize)||row.byteSize<1)throw new Error("Every manifest row must include objectKey and non-negative integer byteSize.");
  assertManagedMediaObjectKey(row.objectKey);
  if(expected.has(row.objectKey))throw new Error("Migration manifest contains duplicate object keys.");
  expected.set(row.objectKey,{byteSize:row.byteSize,sha256:typeof row.sha256==="string"?row.sha256:null,assetId:row.assetId??null});
