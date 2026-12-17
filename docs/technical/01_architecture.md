@@ -46,7 +46,7 @@ The project target is **$0/month within free-tier limits**. Cold starts and free
 - The owner supplied the Neon S3 endpoint and Singapore region. Use path-style addressing and the actual project region for SigV4; do not reuse R2-specific endpoint or signing assumptions.
 - Existing R2-specific code and workflows are historical/unconfigured until a Neon adapter is approved and implemented. Do not configure R2 credentials or assume that media storage is currently available.
 - The 5 GB monthly public network transfer allowance on Neon Free is shared across Postgres, Object Storage, and Functions. The adapter must use conservative fail-closed transfer safeguards; URL-issuance counters alone are not hard egress caps.
-- Product behavior, media ownership, quotas, lifecycle, and provider requirements are specified in [Media System](../features/07_media_system.md).
+- Product behavior, media ownership, quotas, lifecycle, and provider requirements are specified in [Media System](../features/07_media_system.md). The completed repository audit and adapter design constraints are recorded in [Neon Storage Adapter Audit](03_neon_storage_adapter_audit.md).
 
 ## 3. Multi-user architecture
 
