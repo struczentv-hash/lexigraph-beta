@@ -516,6 +516,4 @@ Automated CI passing does not establish production migration status, rendered UI
 - This supersedes the earlier assessment statement that no bucket or credential existed. It does not authorize adding secrets to Render/GitHub, changing application code, migrating data, applying migrations, or deploying.
 - The next technical gate is a no-card/Free-plan and current-usage check plus a fail-closed shared-egress design. Neon Free's 5 GB monthly public transfer remains shared across Postgres, Object Storage and Functions; never upgrade or add a payment method to bypass the limit.
 
-## Changed History
-
 - 17 December 2026 — Vers 1.5.45: recorded owner-created Neon bucket `lexigraph`, supplied S3 endpoint/region, and owner-created credential; documented remaining privacy/scope/egress verification gates; no code or production changes.
