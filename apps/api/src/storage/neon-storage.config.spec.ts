@@ -10,7 +10,7 @@ const complete = {
 describe("parseNeonStorageConfig",()=>{
  it("keeps storage disabled when no Neon settings are present",()=>expect(parseNeonStorageConfig({})).toBeNull());
  it("accepts the Neon S3 endpoint, actual region, and path-style bucket configuration",()=>{
-  expect(parseNeonStorageConfig(complete)).toEqual({...complete,endpoint:new URL(complete.NEON_STORAGE_ENDPOINT).origin,presignExpiresSeconds:300});
+  expect(parseNeonStorageConfig(complete)).toEqual({endpoint:new URL(complete.NEON_STORAGE_ENDPOINT).origin,region:complete.NEON_STORAGE_REGION,accessKeyId:complete.NEON_STORAGE_ACCESS_KEY_ID,secretAccessKey:complete.NEON_STORAGE_SECRET_ACCESS_KEY,bucketName:complete.NEON_STORAGE_BUCKET,presignExpiresSeconds:300});
  });
  it("rejects partial configuration",()=>expect(()=>parseNeonStorageConfig({NEON_STORAGE_BUCKET:"lexigraph"})).toThrow(/Incomplete Neon/));
  it("rejects non-HTTPS, pathful, or credential-bearing endpoints",()=>{
