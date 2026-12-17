@@ -331,6 +331,42 @@ describe("MediaService verified upload completion", () => {
   });
 });
 
+describe("MediaService one-time metered reads", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("redeems a read grant once and bounds the server-side object response", async () => {
+    const token = "33333333-3333-4333-8333-333333333333";
+    const asset = {
+      id: "44444444-4444-4444-8444-444444444444",
+      status: "ACTIVE",
+      objectKey: "users/11111111-1111-4111-8111-111111111111/avatars/44444444-4444-4444-8444-444444444444",
+      contentType: "image/png",
+      byteSize: 3,
+    };
+    const grant = { id: "55555555-5555-4555-8555-555555555555", expiresAt: new Date(Date.now() + 30_000), consumedAt: null, asset };
+    const mediaReadGrant = {
+      findUnique: vi.fn().mockResolvedValue(grant),
+      updateMany: vi.fn().mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 }),
+    };
+    const prisma = { mediaReadGrant } as unknown as PrismaService;
+    const storage = { createDownloadUrl: vi.fn(() => "https://storage.invalid/read") } as unknown as R2PresignedUrlService;
+    const fetchMock = vi.fn().mockResolvedValue(new Response(new Uint8Array([1, 2, 3]).buffer, {
+      status: 200,
+      headers: { "content-length": "3" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    const service = new MediaService(prisma, storage);
+
+    await expect(service.readMediaGrant(token)).resolves.toMatchObject({
+      contentType: "image/png",
+      buffer: new Uint8Array([1, 2, 3]),
+    });
+    await expect(service.readMediaGrant(token)).rejects.toMatchObject({ status: 404 });
+    expect(mediaReadGrant.updateMany).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+});
+
 describe("MediaService M3 maintenance hardening", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
