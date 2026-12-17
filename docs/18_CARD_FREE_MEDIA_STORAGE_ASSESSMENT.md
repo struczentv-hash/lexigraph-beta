@@ -1,8 +1,8 @@
 # 18 — Card-Free Media Storage Assessment
 
 **Updated at:** 17 December 2026  
-**Vers:** 1.0  
-**Status:** Provider assessment complete; Neon Object Storage is the recommended candidate. No provider migration or provisioning has been approved or performed.  
+**Vers:** 1.1  
+**Status:** Provider selected by owner: Neon Object Storage. This is not approval to provision a bucket, create credentials, migrate code/data, or deploy; none of those actions has been performed.  
 **Documented by:** The Grand Prophet
 
 ## 1. Binding cost constraint
@@ -26,9 +26,9 @@ This policy overrides the previous R2 provisioning path. The existing R2 impleme
 | **ImageKit Forever Free** | Official signup documentation describes free signup, but the reviewed official sources do not explicitly establish that no payment method is ever required. | 3 GB DAM storage and 20 GB monthly bandwidth; free-plan features stop when the applicable limit is reached. | Not approved as a candidate until the no-payment-method condition is confirmed in official terms or by the provider. |
 | **Neon Postgres BYTEA** | Uses the existing Neon Free database account; no new storage vendor. | The existing Free database has a 1 GB Postgres storage limit and 5 GB project network transfer. Media would compete with application data and database backups/restore capacity. | Fallback only. Less suitable than Neon Object Storage because it couples binary media to the relational database. |
 
-## 3. Recommended direction: Neon Object Storage
+## 3. Owner-selected provider: Neon Object Storage
 
-Neon Object Storage is the strongest fit because it is a native object-storage service in the existing database provider, supports the Singapore region, provides an S3-style API, and includes 5 GB per project on the Free plan.
+The owner has selected Neon Object Storage as Lexigraph's target media provider. It is a strong fit because it is a native object-storage service in the existing database provider, supports the Singapore region, provides an S3-style API, and includes 5 GB per project on the Free plan. Provider selection does not authorize provisioning or implementation.
 
 The existing Lexigraph project has previously been configured in the Singapore region. Before provisioning, verify the actual Neon project region and confirm Object Storage is enabled/available for its branch. Do not infer availability solely from the database connection string.
 
@@ -66,9 +66,9 @@ The current Media System already uses S3-style presigned upload/download/delete 
 - Do not promise uninterrupted availability at the Free-tier boundary. Neon documents that exceeding Free public network transfer suspends project compute and returns HTTP 402 until the next billing period or an upgrade.
 - No paid CDN, image transformation add-on, or third-party storage fallback is permitted.
 
-## 4. Proposed implementation sequence (not yet approved)
+## 4. Proposed implementation sequence (provider selected; execution not yet approved)
 
-1. Verify the existing Neon project region, Free plan status, Object Storage availability, and current usage. No payment method should be added.
+1. Verify the existing Neon project region, Free plan status, Object Storage availability, and current usage. No payment method should be added. This verification is the next preparatory step; do not create a bucket or credentials.
 2. Create a dedicated private bucket and least-privilege Neon storage credential only after explicit approval. Consider a separate Free Neon project in Singapore to isolate media egress from the main application database; evaluate the extra operational complexity before choosing.
 3. Implement a provider-neutral storage interface and Neon adapter. Keep current media authorization, metadata verification, quarantine/staging, quotas, retention, deletion fencing, and orphan cleanup semantics.
 4. Replace R2-specific signing with Neon-compatible AWS SDK v3 presigning; enforce path-style addressing and the actual region.
