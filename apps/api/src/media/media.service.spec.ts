@@ -241,10 +241,6 @@ describe("MediaService verified upload completion", () => {
       mediaUsageMeter: { upsert: vi.fn() },
       $queryRaw: vi.fn().mockResolvedValue([{ monthlyTransferBytes: MEDIA_LIMITS.maxFileBytes }]),
     };
-    const transferTx = {
-      mediaUsageMeter: { upsert: vi.fn() },
-      $queryRaw: vi.fn().mockResolvedValue([{ monthlyTransferBytes: MEDIA_LIMITS.maxFileBytes }]),
-    };
     const completionTx = {
       $queryRaw: vi.fn().mockResolvedValue([]),
       mediaAsset: {
