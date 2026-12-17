@@ -10,10 +10,10 @@ const parsed=JSON.parse(await readFile(manifestPath,"utf8"));
 if(!Array.isArray(parsed))throw new Error("Migration manifest must be a JSON array.");
 const expected=new Map();
 for(const row of parsed){
- if(!row||typeof row.objectKey!=="string"||typeof row.byteSize!=="number"||!Number.isSafeInteger(row.byteSize)||row.byteSize<0||typeof row.sha256!=="string")throw new Error("Every manifest row must include objectKey, non-negative integer byteSize, and sha256.");
+ if(!row||typeof row.objectKey!=="string"||typeof row.byteSize!=="number"||!Number.isSafeInteger(row.byteSize)||row.byteSize<0)throw new Error("Every manifest row must include objectKey and non-negative integer byteSize.");
  assertManagedMediaObjectKey(row.objectKey);
  if(expected.has(row.objectKey))throw new Error("Migration manifest contains duplicate object keys.");
- expected.set(row.objectKey,{byteSize:row.byteSize,sha256:row.sha256,assetId:row.assetId??null});
+ expected.set(row.objectKey,{byteSize:row.byteSize,sha256:typeof row.sha256==="string"?row.sha256:null,assetId:row.assetId??null});
 }
 const storage=new NeonObjectStorageService(config);
 const actual=new Map();
@@ -39,6 +39,6 @@ for(const prefix of ["users/","system/"]){
 const missing=[...expected].filter(([key])=>!actual.has(key)).map(([key])=>key);
 const unexpected=[...actual].filter(([key])=>!expected.has(key)).map(([key])=>key);
 const sizeMismatches=[...expected].filter(([key,value])=>actual.has(key)&&actual.get(key).byteSize!==value.byteSize).map(([key,value])=>({key,expected:value.byteSize,actual:actual.get(key).byteSize}));
-const report={mode:"READ_ONLY_DRY_RUN",manifestObjects:expected.size,destinationObjects:actual.size,missingDestinationObjects:missing,unexpectedDestinationObjects:unexpected,sizeMismatches,ready:missing.length===0&&unexpected.length===0&&sizeMismatches.length===0};
+const report={mode:"READ_ONLY_DRY_RUN",manifestObjects:expected.size,destinationObjects:actual.size,missingDestinationObjects:missing,unexpectedDestinationObjects:unexpected,sizeMismatches,hashesVerified:false,ready:missing.length===0&&unexpected.length===0&&sizeMismatches.length===0};
 console.log(JSON.stringify(report,null,2));
 if(!report.ready)process.exitCode=2;
