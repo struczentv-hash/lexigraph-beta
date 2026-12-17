@@ -10,6 +10,7 @@ import {
   Put,
   Query,
   Req,
+  Res,
   UseGuards,
 } from "@nestjs/common";
 import type { AuthenticatedUser } from "../auth/auth.guard.js";
@@ -286,5 +287,21 @@ export class PublicSystemMediaController {
   @Get(":assetId/read-url")
   getReadUrl(@Param("assetId") assetId: string) {
     return this.media.getPublishedSystemReadUrl(requiredUuid(assetId, "assetId"));
+  }
+}
+
+
+@Controller("media/read")
+export class MediaReadController {
+  constructor(private readonly media: MediaService) {}
+
+  @Get(":token")
+  async read(@Param("token") token: string, @Res() response: any) {
+    const result = await this.media.readMediaGrant(token);
+    response.setHeader("Content-Type", result.contentType);
+    response.setHeader("Content-Length", String(result.buffer.byteLength));
+    response.setHeader("Cache-Control", "private, no-store");
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    return response.status(200).send(result.buffer);
   }
 }
