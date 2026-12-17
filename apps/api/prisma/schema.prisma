@@ -378,6 +378,7 @@ model MediaAsset {
   uploadReservation     MediaUploadReservation? @relation("ReservedUploadAsset")
   replacementReservations MediaUploadReservation[] @relation("MediaReplacementTarget")
   deletionJob           MediaDeletionJob?
+  readGrants            MediaReadGrant[]
   @@index([ownerUserId, category, status])
   @@index([source, category, visibility, status])
   @@index([status, deletionEligibleAt])
@@ -436,10 +437,21 @@ model MediaUsageMeter {
   monthStart         DateTime @unique @db.Date
   classAOperations  Int      @default(0)
   classBOperations  Int      @default(0)
+  monthlyTransferBytes Int      @default(0)
   updatedAt         DateTime @updatedAt
-
 }
 
+model MediaReadGrant {
+  id         String     @id @default(uuid()) @db.Uuid
+  assetId    String     @db.Uuid
+  tokenHash  String     @unique @db.VarChar(64)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime   @default(now())
+  asset      MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  @@index([expiresAt])
+  @@index([consumedAt])
+}
 
 model AccountDeletionJob {
   id String @id @default(uuid()) @db.Uuid
