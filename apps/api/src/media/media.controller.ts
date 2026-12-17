@@ -4,6 +4,7 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   Param,
   Patch,
   Post,
@@ -282,6 +283,29 @@ export class PublicSystemMediaController {
       throw new BadRequestException("category must be AVATAR or BACKGROUND.");
     }
     return this.media.listPublishedSystem(category as "AVATAR" | "BACKGROUND" | undefined);
+  }
+
+  @Get(":assetId/v:version")
+  async readPublishedSystemAsset(
+    @Param("assetId") assetId: string,
+    @Param("version") rawVersion: string,
+    @Headers("if-none-match") ifNoneMatch: string | undefined,
+    @Res() response: any,
+  ) {
+    const version = Number(rawVersion);
+    if (!Number.isSafeInteger(version) || version < 1) {
+      throw new BadRequestException("Media version must be a positive integer.");
+    }
+    const result = await this.media.readPublishedSystemAsset(requiredUuid(assetId, "assetId"), version);
+    response.setHeader("ETag", result.etag);
+    response.setHeader("Cache-Control", "public, max-age=300, must-revalidate");
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    if (ifNoneMatch?.split(",").map((value) => value.trim()).includes(result.etag)) {
+      return response.status(304).end();
+    }
+    response.setHeader("Content-Type", result.contentType);
+    response.setHeader("Content-Length", String(result.buffer.byteLength));
+    return response.status(200).send(result.buffer);
   }
 
   @Get(":assetId/read-url")
