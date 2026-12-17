@@ -43,7 +43,7 @@ Uploads remain short-lived presigned PUTs. Verification and ADMIN promotion use 
 
 **Migration:** `20261217000000_neon_media_egress_guard`.
 
-**Accounting model:** This is a conservative application-level cap for media-related Neon egress, not a provider-side quota API. It accounts for user/system media reads, upload verification reads, ADMIN promotion reads, and bounded object-list responses. Other Neon traffic remains protected by the 3.5 GiB headroom. Do not raise the cap without reviewing the provider's current shared transfer usage.
+**Accounting model:** This is a conservative application-level cap for media-related Neon egress, not a provider-side quota API. It accounts for user/system media reads, upload verification reads, ADMIN promotion reads, and bounded object-list responses. This leaves approximately 3.4 GB (about 3.15 GiB) of the stated 5 GB shared allowance for PostgreSQL, Functions, and other Neon traffic. Do not raise the cap without reviewing the provider's current shared transfer usage.
 
 ## N6 — Isolated integration QA
 
