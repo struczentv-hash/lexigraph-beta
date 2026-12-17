@@ -58,9 +58,9 @@ The live script refuses to run unless:
 
 ## N7 — Migration readiness
 
-**Implementation:** Added `verify-neon-migration-dry-run.mjs` and an npm command. It is read-only: it accepts a JSON manifest of retained MediaAsset object keys and expected byte sizes, inventories the Neon destination using paginated ListObjectsV2, and reports missing, unexpected, and size-mismatched objects. It performs no PUT, DELETE, COPY, database mutation, or production cutover.
+**Implementation:** Added `verify-neon-migration-dry-run.mjs` and an npm command. It is read-only: it accepts a JSON manifest of retained MediaAsset object keys and expected byte sizes, inventories at most 20 pages of 250 Neon objects per page using paginated ListObjectsV2, and reports missing, unexpected, and size-mismatched objects. It performs no PUT, DELETE, COPY, database mutation, or production cutover.
 
-**Manifest:** JSON array with `objectKey` and `byteSize` per retained asset. A manifest may also retain `assetId` and `sha256` for the later copy/verification process. The dry-run inventory does not claim to verify object hashes; content hashes must be checked during a separately approved copy/verification rehearsal.
+**Manifest:** JSON array with `objectKey` and `byteSize` per retained asset. A manifest may also retain `assetId` and `sha256` for the later copy/verification process. The dry-run inventory is capped at 5,000 objects per run and does not claim to verify object hashes; content hashes must be checked during a separately approved copy/verification rehearsal.
 
 **Rollback readiness:** Keep the source bucket and database references unchanged until all object counts, keys, byte sizes, hashes, and application smoke tests reconcile. Cutover is a configuration change only after a verified destination copy. Rollback restores the prior storage provider configuration; never delete source objects during cutover.
 
@@ -68,7 +68,7 @@ The live script refuses to run unless:
 
 **Implementation prepared:** Updated the manual production workflow to use Neon secrets, require explicit N6 QA, N7 migration-readiness, and database-backup confirmations, run a read-only Neon preflight, then run tests/builds/migrations and deploy.
 
-**Status:** NOT EXECUTED. It is not safe to claim production completion until the production Neon credentials and API base URL are configured in the protected `lexigraph-production` environment, the database backup/PITR restore point is verified, N6 passes on a separate test bucket, N7 reconciliation is ready, and the owner dispatches the manual workflow from `main` with all confirmations. No production secret values should be sent in chat.
+**Status:** NOT EXECUTED. It is not safe to claim production completion until the production Neon credentials and API base URL are configured in the protected `lexigraph-production` environment, the database backup/PITR restore point is verified, N6 passes on a separate test bucket, N7 reconciliation is ready, and the owner dispatches the manual workflow from `main` with all confirmations. No production secret values should be sent in chat. The same Neon variables and `API_PUBLIC_BASE_URL` must also be configured in Render’s protected API environment; GitHub Actions environment variables are not automatically copied into Render.
 
 ## Commands
 
