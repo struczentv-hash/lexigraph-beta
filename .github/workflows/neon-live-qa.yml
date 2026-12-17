@@ -16,6 +16,7 @@ jobs:
       NEON_STORAGE_BUCKET: ${{ secrets.NEON_STORAGE_TEST_BUCKET }}
       NEON_STORAGE_TEST_BUCKET_ISOLATED: "true"
       NEON_STORAGE_TEST_BUCKET_CONFIRM: ${{ secrets.NEON_STORAGE_TEST_BUCKET_CONFIRM }}
+      NEON_STORAGE_TEST_CORS_ORIGIN: ${{ vars.NEON_STORAGE_TEST_CORS_ORIGIN }}
       NEON_STORAGE_PRESIGN_EXPIRES_SECONDS: "300"
     steps:
       - uses: actions/checkout@v4
@@ -25,8 +26,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Run isolated Neon live QA
-        if: ${{ env.NEON_STORAGE_ENDPOINT != '' && env.NEON_STORAGE_REGION != '' && env.NEON_STORAGE_ACCESS_KEY_ID != '' && env.NEON_STORAGE_SECRET_ACCESS_KEY != '' && env.NEON_STORAGE_BUCKET != '' && env.NEON_STORAGE_TEST_BUCKET_CONFIRM != '' }}
+        if: ${{ env.NEON_STORAGE_ENDPOINT != '' && env.NEON_STORAGE_REGION != '' && env.NEON_STORAGE_ACCESS_KEY_ID != '' && env.NEON_STORAGE_SECRET_ACCESS_KEY != '' && env.NEON_STORAGE_BUCKET != '' && env.NEON_STORAGE_TEST_BUCKET_CONFIRM != '' && env.NEON_STORAGE_TEST_CORS_ORIGIN != '' }}
         run: npm run api:verify-neon-live
       - name: Skip safely when isolated Neon test secrets are absent
-        if: ${{ env.NEON_STORAGE_ENDPOINT == '' || env.NEON_STORAGE_REGION == '' || env.NEON_STORAGE_ACCESS_KEY_ID == '' || env.NEON_STORAGE_SECRET_ACCESS_KEY == '' || env.NEON_STORAGE_BUCKET == '' || env.NEON_STORAGE_TEST_BUCKET_CONFIRM == '' }}
+        if: ${{ env.NEON_STORAGE_ENDPOINT == '' || env.NEON_STORAGE_REGION == '' || env.NEON_STORAGE_ACCESS_KEY_ID == '' || env.NEON_STORAGE_SECRET_ACCESS_KEY == '' || env.NEON_STORAGE_BUCKET == '' || env.NEON_STORAGE_TEST_BUCKET_CONFIRM == '' || env.NEON_STORAGE_TEST_CORS_ORIGIN == '' }}
         run: echo "Neon live QA skipped; configure a dedicated isolated non-production bucket in the lexigraph-neon-test environment."
