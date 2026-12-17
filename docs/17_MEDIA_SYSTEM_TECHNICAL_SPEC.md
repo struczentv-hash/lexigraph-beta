@@ -353,3 +353,12 @@ Owner decisions recorded 16 December 2026:
 - Neon requires path-style S3 addressing and the actual project region for SigV4; do not reuse R2's endpoint or auto signing region. Keep storage private and retain NestJS authorization before issuing short-lived read URLs. Restrict bucket CORS to the exact Worker origin.
 - Cloudinary Free is confirmed no-card but has a shared 25-credit soft quota and may disable an over-limit account; it is not preferred. ImageKit is not approved because the reviewed official documentation did not explicitly confirm the no-payment-method condition. Postgres BYTEA remains a fallback only because it couples binary media to the 1 GB relational database quota.
 - No provider bucket, credential, payment method, source code, schema, migration, or production deployment was changed. A Neon migration and bucket provisioning still require separate explicit owner approval after region/usage verification and an egress-safety design.
+
+
+## 38. Neon Object Storage provisioning checkpoint — 17 December 2026
+
+- Owner confirms that a Neon Object Storage bucket named `lexigraph` has been created and that the bucket is valid. The owner supplied S3 endpoint `https://br-jolly-moon-bidbh34v.storage.c-5.ap-southeast-1.aws.neon.tech` and region `ap-southeast-1`.
+- Owner also confirms that a storage credential has been created. The Access Key ID and Secret Access Key were not shared and must never be written to repository documentation, chat, source control, or logs. The exact credential scope and bucket access mode have not been independently inspected; verify least-privilege read/write scope and private bucket access before any integration or production use.
+- This supersedes earlier statements in this document that no Neon bucket or credential had been created. It does not authorize adding credentials to Render/GitHub, changing application code, migrating existing media, running migrations, or deploying.
+- Keep the endpoint configurable through a server-side environment variable; do not hard-code credentials. Neon adapter requirements remain path-style addressing (`forcePathStyle: true`), SigV4 region `ap-southeast-1`, private bucket access, and NestJS authorization before issuing short-lived read URLs.
+- The 5 GB monthly public network transfer allowance remains shared across Neon Postgres, Object Storage, and Functions. Before implementation, establish conservative fail-closed transfer controls and verify current project usage/plan. Never upgrade or add a payment method to bypass a Free-tier limit.
