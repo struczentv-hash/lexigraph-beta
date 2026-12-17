@@ -1,0 +1,20 @@
+ALTER TABLE "MediaUsageMeter"
+ADD COLUMN "monthlyTransferBytes" INTEGER NOT NULL DEFAULT 0;
+
+CREATE TABLE "MediaReadGrant" (
+    "id" UUID NOT NULL,
+    "assetId" UUID NOT NULL,
+    "tokenHash" VARCHAR(64) NOT NULL,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "consumedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "MediaReadGrant_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX "MediaReadGrant_tokenHash_key" ON "MediaReadGrant"("tokenHash");
+CREATE INDEX "MediaReadGrant_expiresAt_idx" ON "MediaReadGrant"("expiresAt");
+CREATE INDEX "MediaReadGrant_consumedAt_idx" ON "MediaReadGrant"("consumedAt");
+
+ALTER TABLE "MediaReadGrant"
+ADD CONSTRAINT "MediaReadGrant_assetId_fkey"
+FOREIGN KEY ("assetId") REFERENCES "MediaAsset"("id") ON DELETE CASCADE ON UPDATE CASCADE;
