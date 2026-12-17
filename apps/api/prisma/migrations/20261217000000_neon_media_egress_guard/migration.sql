@@ -12,6 +12,7 @@ CREATE TABLE "MediaReadGrant" (
 );
 
 CREATE UNIQUE INDEX "MediaReadGrant_tokenHash_key" ON "MediaReadGrant"("tokenHash");
+CREATE INDEX "MediaReadGrant_assetId_idx" ON "MediaReadGrant"("assetId");
 CREATE INDEX "MediaReadGrant_expiresAt_idx" ON "MediaReadGrant"("expiresAt");
 CREATE INDEX "MediaReadGrant_consumedAt_idx" ON "MediaReadGrant"("consumedAt");
 
