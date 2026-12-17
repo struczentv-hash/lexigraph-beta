@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 17 December 2026  
-**Version:** 1.1  
+**Vers:** 1.1  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
@@ -29,3 +29,8 @@ See [Owner Decisions](Owner_Decisions.md) for binding approval and cost boundari
 
 ## Open pull requests
 PR #118 is the current N1 audit documentation review artifact; the owner performs the merge. No subsequent phase PR should be opened until this PR is merged.
+
+
+## Changed History
+
+- **1.1 — 17 December 2026:** Completed N1 repository audit, recorded the Neon adapter constraints and egress risks, authorized sequential N1–N7 implementation, and advanced the next phase to N2. N8 remains separately approval-gated.
