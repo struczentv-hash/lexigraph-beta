@@ -3,7 +3,7 @@ import {
   ConflictException,
   ForbiddenException,
   HttpException,
-  Injectable,
+  Injectable,\n  Inject,
   Logger,
   NotFoundException,
   OnModuleDestroy,
@@ -14,7 +14,7 @@ import { randomInt, randomUUID } from "node:crypto";
 import { Prisma } from "../generated/prisma/client.js";
 import type { AuthenticatedUser } from "../auth/auth.guard.js";
 import { PrismaService } from "../prisma/prisma.service.js";
-import { R2PresignedUrlService } from "../storage/r2-presigned-url.service.js";
+import { MEDIA_OBJECT_STORAGE, type MediaObjectStorage } from "../storage/media-object-storage.js";
 import {
   assertManagedMediaObjectKey,
   createSystemMediaObjectKey,
@@ -197,7 +197,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly storage: R2PresignedUrlService,
+    @Inject(MEDIA_OBJECT_STORAGE) private readonly storage: MediaObjectStorage,
   ) {}
 
   onModuleInit(): void {
