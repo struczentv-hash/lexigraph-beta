@@ -1,7 +1,11 @@
-import type { SupportedImageContentType, PresignedUpload } from "./r2-presigned-url.service.js";
-
 export const MEDIA_OBJECT_STORAGE = Symbol("MEDIA_OBJECT_STORAGE");
-
+export type SupportedImageContentType = "image/jpeg" | "image/png" | "image/webp";
+export interface PresignedUpload {
+  url: string;
+  method: "PUT";
+  headers: { "Content-Type": SupportedImageContentType };
+  expiresInSeconds: number;
+}
 export interface MediaObjectStorage {
   isConfigured(): boolean;
   createUploadUrl(objectKey: string, contentType: SupportedImageContentType, contentLength: number, expiresInSeconds?: number, now?: Date): PresignedUpload;
