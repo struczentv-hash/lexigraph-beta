@@ -610,3 +610,76 @@ describe("MediaService upload quota guards", () => {
     expect(tx.mediaAsset.create).toHaveBeenCalledOnce();
   });
 });
+
+describe("MediaService published system media cache", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("serves repeated versioned public reads from memory and reserves Neon bytes only once", async () => {
+    const asset = {
+      id: "88888888-8888-4888-8888-888888888888",
+      source: "SYSTEM",
+      status: "ACTIVE",
+      visibility: "PUBLIC",
+      publishedAt: new Date(),
+      objectKey: "system/avatars/88888888-8888-4888-8888-888888888888",
+      contentType: "image/png",
+      byteSize: 3,
+      version: 4,
+    };
+    const tx = {
+      mediaUsageMeter: { upsert: vi.fn() },
+      $queryRaw: vi.fn().mockResolvedValue([{ monthlyTransferBytes: 3 }]),
+    };
+    const prisma = {
+      mediaAsset: { findUnique: vi.fn().mockResolvedValue(asset) },
+      $transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
+      mediaUsageMeter: { updateMany: vi.fn() },
+    };
+    const storage = { createDownloadUrl: vi.fn(() => "https://storage.invalid/public") };
+    const fetchMock = vi.fn().mockResolvedValue(new Response(new Uint8Array([1, 2, 3]), {
+      status: 200,
+      headers: { "content-length": "3" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+    const { service } = createService({ prisma, storage });
+    const first = await service.readPublishedSystemAsset(asset.id, asset.version);
+    const second = await service.readPublishedSystemAsset(asset.id, asset.version);
+
+    expect(first.buffer).toEqual(Buffer.from([1, 2, 3]));
+    expect(second.etag).toBe(first.etag);
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(tx.$queryRaw).toHaveBeenCalledOnce();
+  });
+
+  it("refunds a failed published-system fetch reservation", async () => {
+    const asset = {
+      id: "99999999-9999-4999-8999-999999999999",
+      source: "SYSTEM",
+      status: "ACTIVE",
+      visibility: "PUBLIC",
+      publishedAt: new Date(),
+      objectKey: "system/avatars/99999999-9999-4999-8999-999999999999",
+      contentType: "image/png",
+      byteSize: 3,
+      version: 1,
+    };
+    const tx = {
+      mediaUsageMeter: { upsert: vi.fn() },
+      $queryRaw: vi.fn().mockResolvedValue([{ monthlyTransferBytes: 3 }]),
+    };
+    const prisma = {
+      mediaAsset: { findUnique: vi.fn().mockResolvedValue(asset) },
+      $transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
+      mediaUsageMeter: { updateMany: vi.fn() },
+    };
+    const storage = { createDownloadUrl: vi.fn(() => "https://storage.invalid/public") };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
+    const { service } = createService({ prisma, storage });
+
+    await expect(service.readPublishedSystemAsset(asset.id, asset.version)).rejects.toMatchObject({ status: 503 });
+    expect(prisma.mediaUsageMeter.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      data: { monthlyTransferBytes: { decrement: 3 } },
+    }));
+  });
+});
+
