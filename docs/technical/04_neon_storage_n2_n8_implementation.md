@@ -31,15 +31,15 @@ Configuration is fail-closed: no configuration disables storage; partial configu
 
 ## N4 — Read delivery and cache policy
 
-Private user media must be authorized by the API before delivery. A read grant is a short-lived bearer capability and must not be treated as a permanent public URL. The API bounds each object response against the verified MediaAsset byte size and sends `X-Content-Type-Options: nosniff`.
+Private user media must be authorized by the API before delivery. A read grant is a short-lived bearer capability and must not be treated as a permanent public URL. The API bounds each object response against the verified MediaAsset byte size and sends `X-Content-Type-Options: nosniff`. Within a running API process, repeated requests for the same grant are coalesced while the first fetch is in flight and served from a bounded in-memory cache for the remaining grant lifetime. The database grant is marked consumed only after a successful, size-verified fetch.
 
-Published system media is public by product policy and may use a stable, versioned delivery URL with validators (ETag) and a bounded public cache lifetime. The version component must change whenever the asset bytes change. Private user media must not be placed in a shared public cache.
+Published system media is public by product policy and uses a stable, versioned delivery URL with an ETag and a five-minute public cache lifetime. The version component changes whenever the asset bytes change. The API keeps a bounded in-memory cache for published system media and coalesces concurrent cache misses. Private user media is never placed in a shared public cache.
 
-A reusable short-lived grant must not trigger repeated Neon downloads for repeated browser requests. Delivery caching and grant replay behavior must be tested under concurrent requests, retries, multiple image elements, and browser reloads before enabling the path in production.
+The private-grant response cache is process-local; it does not provide shared caching across multiple API instances or survive a process restart. Multi-instance behavior and real-browser retries, multiple image elements, and reloads must be verified before production rollout.
 
 ## N5 — Transfer accounting
 
-The monthly transfer meter is a durable UTC-month counter. Reservations must be associated with the operation that created them so unused or failed reads can be refunded exactly once. On successful delivery, accounting must reconcile the reservation to the actual bytes fetched from Neon. Repeated delivery from an API memory cache must not reserve or fetch the same object again.
+The monthly transfer meter is a durable UTC-month counter. Each private read grant records its UTC month and reserved byte count. Expired, unused grants are deleted atomically with their reservations refunded. On successful private delivery, the grant records actual bytes and the unused portion of its reservation is refunded. A failed object fetch leaves the grant unconsumed so the caller can retry within its TTL; the reservation remains available for that retry and is refunded if the grant expires unused. Published-system reads reserve only on a cache miss and refund the reservation on a failed fetch. Repeated delivery from an API memory cache must not reserve or fetch the same object again.
 
 The counter is currently bounded by the 1.5 GiB policy. If the product ever raises this ceiling above 2 GiB, change the corresponding PostgreSQL integer storage to BIGINT before changing the application cap.
 
