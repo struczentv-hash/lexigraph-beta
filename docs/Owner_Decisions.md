@@ -12,6 +12,7 @@ This index records decisions explicitly stated or approved by the owner. Detaile
 - **2026-12-16 — Media panel-key policy A.** Only `page-content` and `content-card` are valid panel keys; arbitrary/custom panel keys are rejected. Authoritative specification: [Media System — object-key namespaces and cleanup timing](features/07_media_system.md#3-object-key-namespaces-and-cleanup-timing).
 - **2026-12-17 — No-payment-method policy.** Do not use services requiring a payment method, pay-as-you-go billing, automatic upgrades, paid overage, or paid add-ons. Free-tier limits must fail closed. Authoritative specification: [Media System — storage-provider selection](features/07_media_system.md#11-storage-provider-selection).
 - **2026-12-17 — Neon Object Storage selected.** Neon Object Storage is the target media provider under the no-payment-method policy. The owner-created `lexigraph` bucket and credential are setup checkpoints, not authorization to configure hosting secrets, migrate code/data, or deploy. Authoritative specification: [Media System](features/07_media_system.md).
+- **2026-12-17 — Neon transition implementation N1–N7 authorized.** Proceed through audit, abstraction, adapter, media operations, quota/egress safeguards, isolated integration tests, and migration-readiness work in sequential PRs; require CI on each exact final PR head. N8 production rollout remains subject to separate explicit approval. Authoritative roadmap: [Media System N1–N8](roadmap/04_media-system.md#provider-transition-roadmap-n1n8).
 
 ## Planned
 
@@ -23,4 +24,4 @@ This index records decisions explicitly stated or approved by the owner. Detaile
 
 - **2026-12-17 — Cloudflare R2 activation prohibited.** Do not activate or provision Cloudflare R2. Authoritative specification: [Media System](features/07_media_system.md).
 - **Date unknown — Production operations require separate approval.** No production migrations, production credential changes, resource provisioning, data migration, or deployment without explicit approval. Working rule: [AI Guide](AI_Guide.md).
-- **Date unknown — Neon implementation is gated.** Provider selection does not itself authorize code changes, secret configuration, migrations, or deployment. See [Media System roadmap](roadmap/04_media-system.md).
+- **2026-12-17 — Production rollout remains separately gated.** N1–N7 implementation and non-production testing are authorized; production secrets/configuration, production migrations, media data movement, provider cutover, and deployment require separate explicit approval. See [Media System roadmap](roadmap/04_media-system.md).
