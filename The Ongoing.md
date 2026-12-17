@@ -1,8 +1,8 @@
 # The Ongoing
 
 **Updated at:** 17 December 2026  
-**Vers:** 1.5.43  
-**Current phase:** PR #115 is merged. Media provider rollout is paused under the owner's binding no-payment-method policy. Neon Object Storage is the recommended card-free candidate pending explicit migration approval and egress-safety design. PR #113 M3–M6 is merged. PR #114 was found open/unmerged, then closed as superseded by PR #115 without merging; its full code is carried in PR #115, which targets `main` from the PR #114 code head. M8 live R2 and rendered desktop/mobile QA remain unverified. The owner has requested J/M9 execution; no production resource, credential, migration, or deployment has yet been changed. Do not enable paid upgrades or incur paid overage.
+**Vers:** 1.5.44  
+**Current phase:** PR #115 is merged. The owner selected Neon Object Storage as Lexigraph's target media provider under the binding no-payment-method policy. Provider selection is recorded; provisioning, code migration, credentials, and deployment remain unapproved pending region/usage verification and egress-safety design. PR #113 M3–M6 is merged. PR #114 was found open/unmerged, then closed as superseded by PR #115 without merging; its full code is carried in PR #115, which targets `main` from the PR #114 code head. M8 live R2 and rendered desktop/mobile QA remain unverified. The owner has requested J/M9 execution; no production resource, credential, migration, or deployment has yet been changed. Do not enable paid upgrades or incur paid overage.
 **Baseline:** `main` at PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d` (includes PRs #110–113).  
 **Project baseline:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. PR #111 M0/M1, PR #112 M2, and PR #113 M3–M6 are merged; PR #114 was closed as superseded by PR #115 (not merged). PR #115 carries the complete M7/M8 implementation line, reconciles current documentation, hardens account-deletion worker leases, and prepares J/M9. M8 live R2 and rendered desktop/mobile QA remain open. The owner requested J/M9, but production execution remains gated on those external QA results and protected environment configuration. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
 
@@ -498,12 +498,12 @@ Automated CI passing does not establish production migration status, rendered UI
 
 - Owner selected policy A: no service requiring a payment card/payment method, no pay-as-you-go, no automatic billing or paid upgrade. R2 remains disabled; do not add a card, provision a bucket, or add production credentials.
 - Completed a first-party documentation review of Neon Object Storage, Cloudinary Free, and ImageKit Free. Full comparison and source links are in docs/18_CARD_FREE_MEDIA_STORAGE_ASSESSMENT.md.
-- Neon Object Storage is the recommended candidate: 5 GB per Free project, S3-compatible presigned PUT/GET, ListObjectsV2, private buckets, Singapore region support, and Neon states its Free plan requires no credit card. It is compatible in principle with the existing media flow.
+- Neon Object Storage is the owner-selected provider: 5 GB per Free project, S3-compatible presigned PUT/GET, ListObjectsV2, private buckets, Singapore region support, and Neon states its Free plan requires no credit card. It is compatible in principle with the existing media flow.
 - Critical caveat: Neon Free's 5 GB monthly public network transfer is shared across Postgres, Object Storage and Functions; exceeding it suspends project compute and returns HTTP 402 until reset. A transfer guard and provider-specific integration tests are required before implementation.
 - Cloudinary Free is no-card but has a shared 25-credit soft quota and possible account disablement after repeated overuse. ImageKit is not approved because no-card activation was not explicitly confirmed in the reviewed official docs. Postgres BYTEA is only a fallback due to database coupling and limited 1 GB Free database storage.
 - This update is documentation-only. No provider bucket/credential, payment method, code, schema, migration, production data, or deployment was changed.
-- **Next:** verify the actual Neon project's region, Free plan status, Object Storage availability and current usage; then prepare a focused provider-adapter implementation only after explicit owner approval.
+- **Next:** verify the actual Neon project's region, Free plan status, Object Storage availability and current usage; then prepare a focused provider-adapter implementation only after separate explicit owner approval.
 
 ## Changed History
 
-- 17 December 2026 — Vers 1.5.43: recorded binding card-free storage policy and recommended Neon Object Storage candidate; documented free-tier egress suspension risk; retained R2 unconfigured; no code or production changes.
+- 17 December 2026 — Vers 1.5.43: recorded binding card-free storage policy and owner selection of Neon Object Storage; documented free-tier egress suspension risk; retained R2 unconfigured; no code or production changes.
