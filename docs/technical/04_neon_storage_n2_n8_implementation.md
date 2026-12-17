@@ -13,7 +13,7 @@
 - Keep all access credentials server-side. Never commit or log secrets.
 - Do not add a payment method, paid service, automatic upgrade, or pay-as-you-go dependency.
 - The media egress budget is **1,610,612,736 bytes (1.5 GiB) per UTC month**, intentionally below the provider's 5 GB shared free transfer allowance. This leaves headroom for PostgreSQL and Functions traffic.
-- Budget reservations are conservative: a grant consumes its asset's verified byte size when issued; internal verification/promotion reads reserve the full 4 MiB maximum; each object-list page reserves 64 KiB. Failed/unused reads are not refunded. Internal bounded GETs reserve the 4 MiB maximum plus a 64 KiB stream-overread allowance; each 1,000-object listing page reserves 512 KiB.
+- Budget reservations are conservative: a grant reserves its asset's verified byte size plus a 64 KiB stream-overread allowance when issued; internal verification/promotion reads reserve the 4 MiB maximum plus the same 64 KiB allowance; each 1,000-object listing page reserves 512 KiB. Failed/unused reads are not refunded.
 - Read grants are random UUID bearer tokens stored only as SHA-256 hashes, expire after 60 seconds, and can be consumed once. The actual object GET is performed by the API and bounded against the verified MediaAsset byte size.
 - Production migration, production credentials, database migration, cutover, and deployment are separate gated actions. No production workflow is dispatched by this PR.
 
@@ -21,7 +21,7 @@
 
 **Implementation:** Added `MediaObjectStorage` and the `MEDIA_OBJECT_STORAGE` injection token. `MediaService` now depends on the contract rather than the R2 class. Media module wiring uses `ObjectStorageModule`.
 
-**Validation:** CI pending on this branch. Existing R2 signer remains in the repository as an unused legacy implementation; it is not selected by the new runtime module. The R2 live-QA workflow and obsolete R2 live/production preflight scripts were removed, and their npm commands were retired.
+**Validation:** The source implementation passed Lexigraph CI on commit `114c98164514618f98584ad2cf2ed1f84526440e` (269 tests; frontend typecheck/build; backend typecheck/build; Prisma validation and migration synchronization; PostgreSQL 16 migration, constraints, and API integration checks). A final CI rerun is triggered by the documentation-only follow-up commit. Existing R2 signer remains in the repository as an unused legacy implementation; it is not selected by the new runtime module. The R2 live-QA workflow and obsolete R2 live/production preflight scripts were removed, and their npm commands were retired.
 
 ## N3 — Neon S3-compatible adapter
 
@@ -85,7 +85,7 @@ The live script refuses to run unless:
 - [x] N6 isolated live QA harness and workflow authored.
 - [x] N7 read-only inventory tool and rollback/cutover runbook authored.
 - [x] N8 protected manual rollout workflow adapted to Neon.
-- [ ] Exact-head CI passes.
+- [x] Source implementation CI passes on `114c98164514618f98584ad2cf2ed1f84526440e`; final documentation-only head rerun pending.
 - [ ] N6 live isolated Neon QA passes.
 - [ ] N7 real destination inventory and rollback rehearsal pass.
 - [ ] N8 production rollout succeeds and health checks pass.
