@@ -501,9 +501,21 @@ Automated CI passing does not establish production migration status, rendered UI
 - Neon Object Storage is the owner-selected provider: 5 GB per Free project, S3-compatible presigned PUT/GET, ListObjectsV2, private buckets, Singapore region support, and Neon states its Free plan requires no credit card. It is compatible in principle with the existing media flow.
 - Critical caveat: Neon Free's 5 GB monthly public network transfer is shared across Postgres, Object Storage and Functions; exceeding it suspends project compute and returns HTTP 402 until reset. A transfer guard and provider-specific integration tests are required before implementation.
 - Cloudinary Free is no-card but has a shared 25-credit soft quota and possible account disablement after repeated overuse. ImageKit is not approved because no-card activation was not explicitly confirmed in the reviewed official docs. Postgres BYTEA is only a fallback due to database coupling and limited 1 GB Free database storage.
-- This update is documentation-only. No provider bucket/credential, payment method, code, schema, migration, production data, or deployment was changed.
-- **Next:** verify the actual Neon project's region, Free plan status, Object Storage availability and current usage; then prepare a focused provider-adapter implementation only after separate explicit owner approval.
+- This initial assessment was documentation-only. Subsequently, the owner created and confirmed the Neon bucket `lexigraph` and created a storage credential; the owner supplied the S3 endpoint and Singapore region. No payment method, application code, schema, migration, production data, Render/GitHub secret, or deployment was changed.
+- **Next:** verify bucket privacy, exact credential permissions, Neon Free plan status and current shared transfer usage; design fail-closed egress controls; then prepare a focused provider-adapter implementation only after separate explicit owner approval.
 
 ## Changed History
 
 - 17 December 2026 — Vers 1.5.44: recorded binding card-free storage policy and owner selection of Neon Object Storage; documented free-tier egress suspension risk; retained R2 unconfigured; no code or production changes.
+
+
+### Neon Object Storage setup checkpoint — 17 December 2026
+- Owner confirms Neon Object Storage bucket `lexigraph` was created and is valid.
+- Owner supplied S3 endpoint: `https://br-jolly-moon-bidbh34v.storage.c-5.ap-southeast-1.aws.neon.tech`; region: `ap-southeast-1` (Singapore).
+- Owner confirms a storage credential was created. No Access Key ID or Secret Access Key was shared or recorded. Verify the credential's exact read/write scope and the bucket's private access setting before implementation.
+- This supersedes the earlier assessment statement that no bucket or credential existed. It does not authorize adding secrets to Render/GitHub, changing application code, migrating data, applying migrations, or deploying.
+- The next technical gate is a no-card/Free-plan and current-usage check plus a fail-closed shared-egress design. Neon Free's 5 GB monthly public transfer remains shared across Postgres, Object Storage and Functions; never upgrade or add a payment method to bypass the limit.
+
+## Changed History
+
+- 17 December 2026 — Vers 1.5.45: recorded owner-created Neon bucket `lexigraph`, supplied S3 endpoint/region, and owner-created credential; documented remaining privacy/scope/egress verification gates; no code or production changes.
