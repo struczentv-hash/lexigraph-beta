@@ -9,6 +9,7 @@ import { contrastingTextColor, DEFAULT_APPEARANCE, type AppearancePreferences } 
 
 type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string };
+type RecoveryRequest = { id: string; userId: string; username: string; reason: string; createdAt: string; expiresAt: string };
 type Tokens = { accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number };
 type Page = "overview" | "users" | "account" | "appearance" | "media" | "add" | "graph" | "history";
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
@@ -452,7 +453,7 @@ export default function App() {
         {notice && <p className="notice-banner" role="status">{notice}</p>}
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
         {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}
-        {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} />}
+        {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} account={account} />}
         {page === "appearance" && <AppearanceSettings settings={appearance} onPreview={setAppearance} onSave={saveAppearance} />}
         {page === "media" && <MediaWorkspace apiRequest={apiRequest} account={account} onMediaUpdated={handleMediaUpdated} />}
         {page === "add" && <AddVocabularyWorkspace apiRequest={apiRequest} onModeChange={setAddWorkspaceMode} />}
@@ -483,6 +484,7 @@ function AdminOverview({ onUsers, loadAccounts }: { onUsers: () => void; loadAcc
       <section className="content-card admin-action-card"><p className="eyebrow">ACCOUNT DIRECTORY</p><h2>User management</h2><p>Browse accounts, inspect account details, create USER accounts, and reset USER passwords.</p><button className="quiet-button" onClick={onUsers}>Open user management <span>→</span></button></section>
       <section className="content-card admin-policy-card"><p className="eyebrow">ACCESS POLICY</p><h2>One administrator. Separate user spaces.</h2><ul><li>Only the initial setup creates the ADMIN account.</li><li>New accounts are always assigned the USER role.</li><li>Each account's vocabulary data remains user-owned.</li></ul></section>
     </div>
+
   </>;
 }
 
@@ -504,6 +506,10 @@ function UserManagement({ apiRequest, loadAccounts, setNotice }: {
   const [detail, setDetail] = useState<Account | null>(null);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<"ALL" | Role>("ALL");
+  const [recoveryRequests, setRecoveryRequests] = useState<RecoveryRequest[]>([]);
+  const [recoveryTarget, setRecoveryTarget] = useState<Account | null>(null);
+  const [recoveryReason, setRecoveryReason] = useState("");
+  const [recoveryBusy, setRecoveryBusy] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true); setError("");
@@ -512,6 +518,11 @@ function UserManagement({ apiRequest, loadAccounts, setNotice }: {
     finally { setLoading(false); }
   }, [loadAccounts]);
   useEffect(() => { void refresh(); }, [refresh]);
+  const refreshRecoveryRequests = useCallback(async () => {
+    try { setRecoveryRequests(await apiRequest<RecoveryRequest[]>("/account-lifecycle/admin/recovery-requests")); }
+    catch (e) { setError(e instanceof Error ? e.message : "Unable to load recovery requests."); }
+  }, [apiRequest]);
+  useEffect(() => { void refreshRecoveryRequests(); }, [refreshRecoveryRequests]);
 
   async function createUser(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setCreating(true); setError("");
@@ -539,7 +550,32 @@ function UserManagement({ apiRequest, loadAccounts, setNotice }: {
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to reset password."); }
     finally { setResetting(false); }
   }
-  const visibleUsers = users.filter(user => (roleFilter === "ALL" || user.role === roleFilter) && user.username.toLowerCase().includes(search.trim().toLowerCase()));
+
+  async function createRecoveryRequest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!recoveryTarget) return;
+    setRecoveryBusy(true); setError("");
+    try {
+      await apiRequest<{id: string}>(`/account-lifecycle/admin/users/${recoveryTarget.id}/recovery-requests`, {
+        method: "POST", body: JSON.stringify({ reason: recoveryReason }),
+      });
+      setRecoveryTarget(null); setRecoveryReason("");
+      setNotice(`Recovery request created for ${recoveryTarget.username}; deletion is paused until seven days after the later of the original deletion deadline or request creation.`);
+      await refreshRecoveryRequests();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to create recovery request."); }
+    finally { setRecoveryBusy(false); }
+  }
+  async function decideRecovery(id: string, decision: "approve" | "reject") {
+    setRecoveryBusy(true); setError("");
+    try {
+      await apiRequest(`/account-lifecycle/admin/recovery-requests/${id}/${decision}`, { method: "POST" });
+      setNotice(decision === "approve" ? "Account restored. The USER must sign in again." : "Recovery rejected; the original deletion schedule has resumed.");
+      await refreshRecoveryRequests();
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to decide recovery request."); }
+    finally { setRecoveryBusy(false); }
+  }
+
+    const visibleUsers = users.filter(user => (roleFilter === "ALL" || user.role === roleFilter) && user.username.toLowerCase().includes(search.trim().toLowerCase()));
 
   return <>
     <div className="page-heading admin-page-heading"><div><p className="eyebrow">ADMIN CONSOLE / DIRECTORY</p><h1>User management</h1><p>Create and manage regular accounts. ADMIN privileges cannot be assigned here.</p></div><span className="role-tag">ADMIN ONLY</span></div>
@@ -563,21 +599,33 @@ function UserManagement({ apiRequest, loadAccounts, setNotice }: {
         {loading ? <div className="directory-empty"><span className="loading-indicator" />Loading accounts…</div>
           : users.length === 0 ? <div className="directory-empty"><strong>No accounts loaded</strong><span>Refresh the directory to try again.</span></div>
           : visibleUsers.length === 0 ? <div className="directory-empty"><strong>No matching accounts</strong><span>Try a different username or role filter.</span></div>
-          : <div className="table-wrap"><table className="account-table"><thead><tr><th>ACCOUNT</th><th>ROLE</th><th>CREATED</th><th>ACTIONS</th></tr></thead><tbody>{visibleUsers.map(user => <tr key={user.id}><td><span className="directory-user"><span className="directory-avatar">{user.username.slice(0,1).toUpperCase()}</span><strong>{user.username}</strong></span></td><td><span className={user.role === "ADMIN" ? "role-pill admin-pill" : "role-pill"}>{user.role}</span></td><td>{new Date(user.createdAt).toLocaleDateString()}</td><td><div className="table-actions"><button onClick={() => void showDetails(user.id)}>Details</button>{user.role === "USER" && <button onClick={() => { setResetId(user.id); setResetPassword(""); }}>Reset password</button>}</div></td></tr>)}</tbody></table></div>}
+          : <div className="table-wrap"><table className="account-table"><thead><tr><th>ACCOUNT</th><th>ROLE</th><th>CREATED</th><th>ACTIONS</th></tr></thead><tbody>{visibleUsers.map(user => <tr key={user.id}><td><span className="directory-user"><span className="directory-avatar">{user.username.slice(0,1).toUpperCase()}</span><strong>{user.username}</strong></span></td><td><span className={user.role === "ADMIN" ? "role-pill admin-pill" : "role-pill"}>{user.role}</span></td><td>{new Date(user.createdAt).toLocaleDateString()}</td><td><div className="table-actions"><button onClick={() => void showDetails(user.id)}>Details</button>{user.role === "USER" && <><button onClick={() => { setResetId(user.id); setResetPassword(""); }}>Reset password</button><button onClick={() => { setRecoveryTarget(user); setRecoveryReason(""); }}>Recovery</button></>}</div></td></tr>)}</tbody></table></div>}
         <div className="directory-footer"><span>{visibleUsers.length} shown · {users.length} loaded</span>{nextCursor && <button className="quiet-button" onClick={() => void loadMore()}>Load more accounts ↓</button>}</div>
       </section>
     </div>
+    {recoveryTarget && <section className="content-card reset-card account-reset-card"><div className="card-title-row"><div><p className="eyebrow">ADMIN-ASSISTED RECOVERY</p><h2>Create recovery request for {recoveryTarget.username}</h2></div><button className="quiet-button" onClick={() => setRecoveryTarget(null)} disabled={recoveryBusy}>Cancel</button></div><p className="helper-text">Use this only after the USER contacts ADMIN. A pending request pauses purge until seven days after the later of the original deletion deadline or request creation.</p><form className="stack-form" onSubmit={createRecoveryRequest}><label className="field"><span>Recovery reason</span><textarea value={recoveryReason} onChange={e => setRecoveryReason(e.target.value)} required maxLength={2000} rows={3} /></label><button className="primary-button" type="submit" disabled={recoveryBusy || !recoveryReason.trim()}>{recoveryBusy ? "Creating…" : "Create recovery request"}</button></form></section>}
+    {recoveryRequests.length > 0 && <section className="content-card account-list-card"><div className="directory-heading"><div><p className="eyebrow">PENDING ACCOUNT RECOVERY</p><h2>Recovery requests <span className="directory-count">{recoveryRequests.length}</span></h2></div><button className="quiet-button" onClick={() => void refreshRecoveryRequests()} disabled={recoveryBusy}>↻ Refresh</button></div><div className="table-wrap"><table className="account-table"><thead><tr><th>USER</th><th>REASON</th><th>EXPIRES</th><th>DECISION</th></tr></thead><tbody>{recoveryRequests.map(item => <tr key={item.id}><td><strong>{item.username}</strong></td><td>{item.reason}</td><td>{new Date(item.expiresAt).toLocaleString()}</td><td><div className="table-actions"><button disabled={recoveryBusy} onClick={() => void decideRecovery(item.id, "approve")}>Approve</button><button disabled={recoveryBusy} onClick={() => void decideRecovery(item.id, "reject")}>Reject</button></div></td></tr>)}</tbody></table></div></section>}
     {detail && <section className="content-card detail-card account-detail-card"><div className="card-title-row"><div><p className="eyebrow">ACCOUNT DETAILS</p><h2>{detail.username}</h2></div><button className="quiet-button" onClick={() => setDetail(null)}>Close</button></div><div className="detail-grid"><span>Role<strong>{detail.role}</strong></span><span>Created<strong>{new Date(detail.createdAt).toLocaleString()}</strong></span><span>Last updated<strong>{new Date(detail.updatedAt).toLocaleString()}</strong></span><span>Account ID<strong className="mono">{detail.id}</strong></span></div></section>}
     {resetId && <section className="content-card reset-card account-reset-card"><div className="card-title-row"><div><p className="eyebrow">ACCOUNT SECURITY</p><h2>Reset USER password</h2></div><button className="quiet-button" onClick={() => setResetId("")}>Cancel</button></div><form className="reset-form" onSubmit={resetUser}><label className="field"><span>New password</span><input type="password" autoComplete="new-password" value={resetPassword} onChange={e => setResetPassword(e.target.value)} required minLength={8} maxLength={128} /></label><button className="primary-button" type="submit" disabled={resetting}>{resetting ? "Resetting…" : "Confirm reset"}</button></form><p className="helper-text">Resetting a password immediately revokes all active sessions for the selected account.</p></section>}
   </>;
 }
 
-function AccountSettings({ apiRequest, onPasswordChanged }: { apiRequest: <T,>(path: string, init?: RequestInit) => Promise<T>; onPasswordChanged: () => Promise<void> }) {
+function AccountSettings({ apiRequest, onPasswordChanged, account }: { apiRequest: <T,>(path: string, init?: RequestInit) => Promise<T>; onPasswordChanged: () => Promise<void>; account: Account }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  async function requestDeletion() {
+    if (deleteConfirmation !== account.username) { setDeleteError("Type your exact username to confirm."); return; }
+    setDeleting(true); setDeleteError("");
+    try { await apiRequest<{success: true}>("/account-lifecycle/me/deletion", { method: "POST" }); await onPasswordChanged(); }
+    catch (e) { setDeleteError(e instanceof Error ? e.message : "Unable to request account deletion."); }
+    finally { setDeleting(false); }
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError("");
     if (newPassword !== confirmPassword) { setError("The new passwords do not match."); return; }
@@ -606,5 +654,14 @@ function AccountSettings({ apiRequest, onPasswordChanged }: { apiRequest: <T,>(p
       </section>
       <aside className="content-card account-security-note"><p className="eyebrow">SECURITY NOTES</p><h2>What happens after an update?</h2><ul><li>Your current password is checked before the change is accepted.</li><li>All active sessions are revoked after a successful password change.</li><li>You will return to the sign-in screen and can sign in with the new password.</li></ul><div className="security-note-footer"><span className="security-dot" /> Passwords are never displayed in your account profile.</div></aside>
     </div>
+    <section className="content-card account-security-note" aria-labelledby="account-lifecycle-heading">
+      <p className="eyebrow">ACCOUNT LIFECYCLE</p><h2 id="account-lifecycle-heading">{account.role === "ADMIN" ? "Administrator account protection" : "Delete your account"}</h2>
+      {account.role === "ADMIN" ? <p>The single ADMIN account is protected from this lifecycle operation.</p> : <>
+        <p>Requesting deletion immediately signs you out and blocks further sign-in. Your account and its private data remain reserved for seven days before the final purge. Contact ADMIN during that period if you need to request recovery.</p>
+        <label className="field"><span>Type <strong>{account.username}</strong> to confirm</span><input value={deleteConfirmation} onChange={e => setDeleteConfirmation(e.target.value)} autoComplete="off" /></label>
+        {deleteError && <p className="form-error" role="alert">{deleteError}</p>}
+        <button className="primary-button" type="button" disabled={deleting || deleteConfirmation !== account.username} onClick={() => void requestDeletion()}>{deleting ? "Requesting deletion…" : "Request account deletion"}</button>
+      </>}
+    </section>
   </>;
 }

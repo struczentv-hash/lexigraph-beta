@@ -595,3 +595,60 @@ These confirmations should not be expanded into claims that all production accep
 - Added regression tests for ListObjectsV2 signing restrictions, orphan selection and age/reference protection, sweep throttling, deletion lease fencing/stale-worker rejection, successful verified upload finalization, and reserved-size mismatch cleanup.
 - Exact code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6` (push run `49721664383`, pull_request run `49721672976`): 35 test files and 244 tests passed, plus frontend/backend builds, Prisma checks, migration application, PostgreSQL verification, and API readiness checks.
 - Live R2 ListBucket permissions, ListObjectsV2 signature behavior, browser PUT/GET/DELETE, and desktop/mobile UI QA remain unverified and require a separately approved test bucket/credentials. The deployed R2 API token must include bucket-list permission. No R2 bucket, credentials, production migration, deployment, or paid service was provisioned.
+
+
+## 29. M7 + M8 — approved account lifecycle and integration QA scope (16 December 2026)
+- Owner approved full USER account/data purge after seven-day retention, including user-owned vocabulary/domain data, AI jobs/proposals, ChangeHistory, sessions, appearance/preferences, and user-owned media. Global CalibrationExample records and shared/system-owned media must remain intact. Username remains reserved until purge completes.
+- Recovery is ADMIN-assisted: USER contacts ADMIN; ADMIN creates and decides the request. A pending request pauses purge for at most seven days; rejection/expiry resumes deletion. Approval is allowed only before purge begins and while data/media remain recoverable. Restored accounts must authenticate again; old sessions are never revived.
+- Owner approved a separate non-production R2 test bucket. It must be isolated, least-privilege, and contain no production/user data. M8 live checks cover signed PUT/GET/DELETE, Content-Length/Content-Type, CORS, ListObjectsV2, permissions, expiry/replay, orphan cleanup, and UI QA across USER/ADMIN desktop/mobile flows.
+- Started `feat/media-m7-m8-deletion-recovery-integration-qa` from PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d`.
+- Current limitation: no Cloudflare account-management/R2 provisioning connector or test credentials are available in this session. The test bucket has not been created; live R2 integration cannot be reported as passed. Mocked tests and CI-safe harness work can proceed. No production bucket, credentials, migration, or deployment is authorized.
+
+
+## 30. PR #114 — M7 account lifecycle, recovery UI, and M8 harness — 16 December 2026
+- Implemented User deletion lifecycle timestamps, durable AccountDeletionJob, and AccountRecoveryRequest audit records that survive USER purge.
+- USER deletion request reserves username for seven days, immediately revokes sessions, and blocks login/refresh/guard access. ADMIN account is protected.
+- ADMIN can list pending recovery requests, create a request after the USER contacts ADMIN, and approve/reject. Pending requests pause purge for up to seven days after the original deletion deadline; approval is disallowed once purge starts. Restored users must authenticate again.
+- Added retryable account purge worker coordinated with the M3 MediaDeletionJob queue. It clears selected media references/reservations, waits for all user-owned media objects to be deleted, then removes owned media metadata and the USER row. Shared CalibrationExample and system media remain untouched. Recovery audit rows remain after purge; username is reusable only after the USER row is deleted.
+- Added Account Settings deletion UI and ADMIN User Management recovery UI. Added AuthGuard and account lifecycle tests, plus PostgreSQL checks for ADMIN protection, deletion-job cascade, recovery audit persistence, CalibrationExample preservation, and username reuse.
+- Added `npm run api:verify-r2-live` with explicit non-production bucket confirmation and unique test object namespace. It covers CORS preflight, signed Content-Type/Length PUT, Content-Type mismatch rejection, GET byte integrity, ListObjectsV2 visibility, expired URL rejection, and DELETE. The harness has not been run.
+- Exact code-head CI passed on `516d6c57474d27928a44962ca4bb349104ef7f3f`: push run `49737239180` (#1319), PR run `49737245568` (#1320); 37 test files/253 tests passed, frontend/backend builds and TypeScript checks passed, Prisma schema/migration checks and PostgreSQL verification passed.
+- Still open: live R2 test-bucket execution (including pagination, missing permissions, and replay/finalization), rendered desktop/mobile USER/ADMIN QA, and production rollout. No Cloudflare bucket, production credentials, production migration, deployment, or paid service was provisioned. PR #114 remains unmerged.
+
+
+## 31. PR #114 — account lifecycle HTTP E2E and concurrency hardening — 16 December 2026
+- Added PostgreSQL-backed HTTP E2E for USER deletion and ADMIN recovery approval/rejection. Verified exact seven-day retention, immediate access/login/refresh revocation, username reservation, ADMIN-only recovery list/create/decisions, pause through the recovery window, rejection resuming the original schedule, approval restoring the account, audit persistence, and fresh sign-in after recovery.
+- Serialized login and account deletion using the same per-user advisory lock and rechecked deletion state inside the login transaction. Recovery decisions lock the USER row before reading/deciding, closing the race with purge start.
+- Account purge now reactivates previously CANCELLED M3 MediaDeletionJobs after clearing user media references, preventing assets from being stranded in a cancelled state.
+- Exact head `516d6c57474d27928a44962ca4bb349104ef7f3f` passed Push CI #1319 (`49737239180`) and PR CI #1320 (`49737245568`); 37 test files/253 tests passed, including PostgreSQL-backed HTTP lifecycle E2E, frontend/backend checks/builds, Prisma and database constraints.
+- Remaining external M8 gates: live isolated R2 test-bucket execution (pagination, missing permissions, browser CORS, replay/finalization) and rendered desktop/mobile QA. PR #114 was not merged and is now closed as superseded by PR #115; production provisioning, migration, and deployment remain separately gated.
+
+
+## 32. Isolated R2 live-QA workflow guardrails — 16 December 2026
+- Added `.github/workflows/r2-live-qa.yml`, restricted to the PR #114 feature branch on push plus manual dispatch. Missing test-bucket configuration results in an explicit safe skip.
+- Live harness now requires a bucket-name marker (`test`, `testing`, `sandbox`, `staging`, `nonprod`, or `dev`) and exact-name confirmation before any object request.
+- Documented required GitHub Actions secrets and CORS-origin repository variable. No R2 bucket or credentials were provisioned. Live QA remains pending owner-side setup.
+
+
+## 33. R2 test-secret environment gate — 16 December 2026
+- Scoped isolated R2 live QA to GitHub Environment `lexigraph-r2-test`, allowing environment-level required-reviewer approval and environment-only credentials.
+- Documented the required environment secrets and CORS-origin variable. The first workflow run completed via safe skip because secrets were not configured; no live R2 test was claimed.
+
+
+## 34. PR #115 — Main audit, M7/M8 consolidation, and J/M9 rollout preparation — 16 December 2026
+- GitHub API verification found PR #114 still open with `merged=false`; main remains at PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d`. PR #115 is based on the PR #114 implementation head and targets `main`, so the M7/M8 code is not lost while the requested work is consolidated in one PR.
+- Reconciles stale current-state documentation: README, `docs/14_DEVELOPMENT_ROADMAP.md`, `docs/12_PRODUCTION_PROGRESS_AND_HANDOVER.md`, and `docs/17_MEDIA_SYSTEM_TECHNICAL_SPEC.md`. Historical records are retained as dated history; current status now distinguishes PR #113 merged, PR #114 still open, later migrations not confirmed on Neon, and external M8 QA outstanding.
+- AccountDeletionJob now uses `updatedAt` as a lease/fencing token. Stale workers cannot overwrite a newer claim's PENDING/FAILED state or delete its job; no schema migration was required. Added a regression test for fenced failure handling.
+- Added `scripts/verify-production-env.mjs` and `.github/workflows/production-rollout.yml`. The workflow is manual-only and main-only, uses protected environment `lexigraph-production`, requires explicit deployment and M8 QA confirmation, validates configuration, applies migrations, triggers Render, deploys the existing Cloudflare Worker, and runs smoke checks.
+- J/M9 was requested by the owner in this turn. The workflow has not been run because production environment secrets/access are not configured here and M8 live R2 plus rendered desktop/mobile QA remain unverified. No production resource, credential, database, or deployment has been changed. No paid upgrade or overage is authorized.
+
+
+## 35. Production R2 preflight — 16 December 2026
+- Added `npm run api:verify-production-r2` to verify the production bucket's exact Worker-origin PUT CORS response and ListObjectsV2 permission before production migrations.
+- The check uses a generated signed URL but performs no object upload/delete; it makes one bounded ListObjectsV2 request (one Class A operation), does not print object keys or credentials, and fails closed on missing permissions/CORS.
+- Added this check to the protected M9 rollout workflow before the migration step. It is not run from feature-branch pushes and has not been executed against production because no production R2 bucket/credentials are configured.
+
+
+## 36. PR #114 superseded and closed — 16 December 2026
+- GitHub still reported PR #114 open/unmerged while main remained at PR #113's merge commit. Its full code and migration were verified present in PR #115, whose base is main.
+- Added a PR #114 supersession comment and closed it without merging to avoid duplicate review targets. PR #115 remains the single active PR; no code was discarded.

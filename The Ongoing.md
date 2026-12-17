@@ -1,21 +1,21 @@
 # The Ongoing
 
 **Updated at:** 16 December 2026  
-**Vers:** 1.5.36  
-**Documented by:** The Grand Prophet  
-**Baseline:** `main` at PR #112 merge commit `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4` (includes PRs #110–112).  
-**Current phase:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. UI-1.7 Final QA & Documentation is in progress; PR #107 keyboard-accessibility follow-up and PR #108 documentation reconciliation are merged. PR #110 Media System architecture documentation and PR #109 UI documentation reconciliation are merged. PR #111 M0/M1 Storage Foundation and PR #112 M2 Media Metadata schema are merged. PR #113 implements M3 upload/verification/quota, M4 Avatar, M5 Background, and M6 Admin Media Management on `feat/media-m3-m6-complete-system`. M3 now includes fenced deletion-job completion using the existing `updatedAt` lease token and a metered R2 ListObjectsV2 orphan sweep. Exact code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6` (35 test files, 244 tests; push run `49721664383`, pull_request run `49721672976`). PR #113 remains Draft and unmerged pending final review; live R2 listing/transfers and rendered UI QA remain open. No R2 bucket, production credentials, production migration, or deployment is authorized. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
+**Vers:** 1.5.42  
+**Current phase:** PR #115 consolidates the M7/M8 implementation line with the full-main audit, code/documentation reconciliation, account-deletion lease hardening, and J/M9 production-rollout readiness. PR #113 M3–M6 is merged. PR #114 was found open/unmerged, then closed as superseded by PR #115 without merging; its full code is carried in PR #115, which targets `main` from the PR #114 code head. M8 live R2 and rendered desktop/mobile QA remain unverified. The owner has requested J/M9 execution; no production resource, credential, migration, or deployment has yet been changed. Do not enable paid upgrades or incur paid overage.
+**Baseline:** `main` at PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d` (includes PRs #110–113).  
+**Project baseline:** Phase 2.6.7/2.6.8 and UI-1.1 through UI-1.6 are merged. PR #111 M0/M1, PR #112 M2, and PR #113 M3–M6 are merged; PR #114 was closed as superseded by PR #115 (not merged). PR #115 carries the complete M7/M8 implementation line, reconciles current documentation, hardens account-deletion worker leases, and prepares J/M9. M8 live R2 and rendered desktop/mobile QA remain open. The owner requested J/M9, but production execution remains gated on those external QA results and protected environment configuration. UI-1.0 rendered responsive/accessibility/contrast/visual/deployment QA remains open.
 
 This is the concise source of truth for verified project status, approved constraints, and remaining implementation work.
 
-### PR #113 — Media System M3–M6 implementation (updated 16 December 2026)
+### PR #113 — Media System M3–M6 implementation (merged 16 December 2026)
 - Branch: `feat/media-m3-m6-complete-system`, based on `a8cbdefccaf7b95d152b96e04ea3b1b9844e2fa4` (PR #112 merge).
 - Scope: M3 Upload, Verification & Quota Engine; M4 Avatar System; M5 Background System; M6 Admin Media Management.
 - Backend: authenticated upload intent/completion/cancel, private signed read URLs, content verification through Sharp, account/background reservations, monthly best-effort R2 budget meter, selected avatar/background persistence, system library publication, ADMIN media overrides, and a retryable 72-hour object-deletion queue. M3 deletion jobs use the claimed `updatedAt` as a fencing token, preventing stale workers from overwriting reclaimed jobs. A scheduled ListObjectsV2 sweep removes old unreferenced managed objects under `users/` and `system/`, after a 20-minute age guard; each list request is charged to the Class A meter.
 - Safety: newly uploaded bytes remain in a staging key until verification. After bounded decode and metadata sanitation, the backend writes a verified copy to a new server-generated key before setting the asset ACTIVE; the browser's still-valid PUT URL therefore cannot overwrite the ACTIVE object. Images are not resized, cropped, or recompressed.
 - Frontend: Profile & Media area with avatar initials fallback, upload preview, personal/system libraries, background scope/settings/Shuffle/reset, and ADMIN target-user controls.
 - Validation status: root `package-lock.json` synchronization completed in commit `9125606`. Code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6` (push run `49721664383`, pull_request run `49721672976`), including frontend/backend checks, 244 unit tests across 35 files, Prisma validation/migration checks, and PostgreSQL verification. This does not validate real R2 ListBucket permissions, direct browser-to-R2 transfers, or live UI behavior; live R2 testing still requires a separately approved test bucket and credentials.
-- No merge, production migration, bucket creation, production credentials, or deployment is included or authorized.
+- PR #113 merged at `f6b61d5bc9e372c0f37e000d7695297f98ad197d`; main-push CI run `49730059323` passed. Live R2 and rendered UI validation remain outstanding.
 
 
 ### UI-1.7 production smoke check — owner-reported (13 December 2026)
@@ -23,15 +23,15 @@ This is the concise source of truth for verified project status, approved constr
 - Record this as a successful general visual smoke check only. No viewport matrix, browser/device details, screenshots, screen-reader run, contrast measurements, USER/ADMIN scenario matrix, or deployment commit identifier were supplied; those specific QA gates remain open and are not inferred as passed.
 - PR #108 documentation reconciliation merged at `6142db3e998a5e4c15cf4fab328475df4a4c9270`; merge-commit CI run #49086591835 completed successfully.
 
-### Media System — M0/M1/M2 merged; PR #113 M3–M6 implementation in progress
+### Media System — M0–M6 merged; M7 + M8 approved
 - Resolved the remaining M0 gates: R2 Standard-only with 50% internal allocations of free-tier allowances; 80% warning / stop new URL issuance at 100%; documented best-effort limitation because R2 has no hard spending cap and presigned URLs can be replayed; explicit account-level usage reconciliation and residual-risk approval before provisioning; selective System Media delivery via published-record-only presigned GET; seven-day restore-request deadline; atomic per-slot replacement reservation; EXIF stripping; no automatic resize/recompression in the initial release.
 - PR #111 merged: optional NestJS R2 Storage module, validated environment configuration, UUID-based managed object keys, and native Node.js AWS SigV4 presigned PUT/GET generation. Default URL lifetime is five minutes, maximum 15 minutes; PUT binds the allowed image Content-Type.
 - PR #112 merged: Prisma metadata models for MediaAsset, BackgroundPreference, MediaUploadReservation, and MediaDeletionJob; User avatar reference; ownership/visibility/lifecycle enums; and PostgreSQL checks/triggers enforcing object-key namespace, asset metadata, owner scope, and selected-media integrity.
 - PR #113 implementation branch adds M3 upload-intent/reservation/completion flow, 4 MB and 150 MB limits, five-background cap, monthly best-effort R2 operation/storage guard, bounded Sharp decoding, lossless EXIF/XMP/IPTC/text metadata stripping with orientation preservation, staging-to-final object-key rotation, and 72-hour deletion queue processing.
 - PR #113 also adds M4 Avatar selection/initial fallback/profile library, M5 application/workspace/panel background preferences with inheritance/Shuffle/settings, and M6 ADMIN USER-media inspection/override and explicit system-asset promotion/publication. Frontend adds Profile & Media UI, upload preview, media settings and short-lived signed URL refresh.
-- These PR #113 changes are on the implementation branch only. The `sharp` dependency and root lockfile are synchronized. Exact-head CI passed as recorded above; no live R2 transfer, production migration, or production deployment has been performed.
+- PR #113 is merged to main. Exact-head PR and push CI passed as recorded above; no live R2 transfer, production migration, or production deployment has been performed.
 - PR #111 added unit tests for disabled/partial configuration, key namespace validation, allowed image types, expiry, and deterministic URL signing. PR #112 relies on CI Prisma validation and migration/constraint verification.
-- No bucket, production credentials, public route, upload verification pipeline, or deployment is included. The module stays disabled until separately approved R2 credentials are supplied.
+- R2 remains disabled until test/production credentials are configured. The owner approved a separate non-production test bucket; no Cloudflare account connector or test credentials are currently available in this session.
 
 ### Media System architecture decisions documented — 15 December 2026
 - Updated PR #110's documentation to reflect the latest approved decisions: one private R2 bucket with logical System/User Media separation; presigned URL transfer; ADMIN full control over USER avatars/backgrounds; ADMIN may explicitly promote their uploaded asset as a system default.
@@ -201,15 +201,15 @@ PR #47 fixed the Prisma advisory-lock query used by first-ADMIN bootstrap. PR #4
 See [13 — Implementation Gap Audit & Phase 2.6 Roadmap](docs/13_IMPLEMENTATION_GAP_AND_PHASE_2_6_ROADMAP.md) for the status matrix, dependencies, open questions, and acceptance criteria. See [Development History](docs/DEVELOPMENT_HISTORY.md) for the consolidated record of completed work. See [Development Roadmap](docs/14_DEVELOPMENT_ROADMAP.md) for engineering next steps and [UI Rework Roadmap](docs/15_UI_REWORK_ROADMAP.md) for the approved frontend redesign.
 
 ## 4. Next implementation order
-1. PR #97 is merged at `41718d8f534fd2d00621f010c56768d787edc3e9`; the owner-provided Render log confirms the Appearance migration was applied and the API started successfully.
-2. Owner-confirmed production manual QA: Dark/Light appearance works; Save, Reload, and Logout → Login all preserve the selected Appearance.
-3. **Next: continue UI-1.0 manual QA** — verify USER/ADMIN account isolation, reset/inherit behavior, keyboard/focus, assistive technology, full composited contrast, responsive viewport evidence, visual regression, and Cloudflare production deployment. Do not close UI-1.0 until the remaining evidence is recorded.
-4. Media architecture is documented: one private R2 bucket with logical System/User Media separation and presigned URLs. R2 is selected as the design candidate but is not provisioned; verify free-tier, request/egress, and billing behavior and obtain explicit provisioning approval. Never auto-upgrade or incur paid overage.
-5. Historical next steps at the PR #75 baseline were Phase 2.6.7 and 2.6.8. Both are now implemented in PR #99; exact-head CI and review remain pending.
-6. The Similarity evaluator remains an offline CLI; the full 60-example benchmark is deferred until a laptop is available.
-7. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback.
+1. **PR #115 closeout** — finish exact-head CI, reconcile code/documentation status, and keep all M7/M8/J work in this single PR. PR #114 is closed as superseded by the consolidated PR #115 (not merged).
+2. **M8 external QA** — create/configure the isolated non-production R2 test bucket and credentials, run the live R2 workflow, then complete rendered desktop/mobile USER/ADMIN media and account-lifecycle QA. Record evidence against the exact tested commit.
+3. **J / M9 production rollout** — after M8 external QA passes, configure the protected `lexigraph-production` environment, review production migrations and backup readiness, then run the manual main-only workflow with exact confirmations. Do not run it from a feature branch.
+4. **UI-1.0 remaining QA** — continue responsive, accessibility, keyboard/focus, contrast/compositing, visual regression, and production evidence. Keep this distinct from media release acceptance.
+5. **Production account/session acceptance** — verify two-user isolation, password change/reset, refresh rotation/reuse detection, logout revocation, and last-ADMIN protection against the deployed environment.
+6. **Similarity benchmark** — run the offline 60-example evaluation when a laptop is available.
+7. Keep Gemini disabled unless free-tier-only eligibility and billing safety are independently confirmed; never use paid fallback or automatic paid upgrades.
 
-Automated CI passing does not establish production migration status, rendered UI acceptance, or Cloudflare production deployment.
+Automated CI passing does not establish production migration status, rendered UI acceptance, or live R2 integration. The M9 workflow deliberately blocks until M8 external QA is confirmed PASSED.
 
 ## 5. Operating rules
 - Each implementation/documentation unit uses its own branch and PR.
@@ -436,3 +436,59 @@ Automated CI passing does not establish production migration status, rendered UI
 - Exact code-head CI passed on `c486b21c9596c9c9d8c63226829507eb13b86bc6`: push run `49721664383`, pull_request run `49721672976`; 35 test files and 244 tests passed, plus frontend/backend builds, Prisma validation/migration checks, PostgreSQL verification, and API readiness checks.
 - Remaining M3 release gate: real R2 ListBucket permission/signature behavior and real browser PUT/GET/DELETE must be validated against a separately approved test bucket. The deployment R2 API token must permit bucket listing as well as managed-object read/write/delete. No bucket or credentials have been provisioned.
 - PR #113 remains Draft and unmerged. No production migration, production credentials, bucket provisioning, deployment, or paid service was performed.
+
+
+### M7 + M8 — approved scope and execution boundary (16 December 2026)
+- Owner approved full account/data purge after seven-day retention. Scope includes all USER-owned vocabulary, senses/examples, bonds, clusters, AI jobs/proposals, ChangeHistory, sessions, appearance/preferences, and user-owned Media. Shared CalibrationExample and system-owned media remain untouched. Username stays reserved until purge completes.
+- Recovery is ADMIN-assisted: USER contacts ADMIN; ADMIN creates and decides the request. Pending requests pause purge for at most seven days; rejection/expiry resumes deletion. Approval is allowed only before purge begins and while data/media remain recoverable. Restored accounts must sign in again; old sessions are never revived.
+- Owner approved a separate non-production R2 test bucket. This session has no Cloudflare provisioning connector or test credentials; live bucket creation and transfer tests are blocked pending access. Mocked tests and CI harness can proceed.
+- Started branch `feat/media-m7-m8-deletion-recovery-integration-qa` from PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d`. No production bucket, credentials, migration, or deployment is authorized.
+
+
+### PR #114 — M7 implementation and M8 test checkpoint (16 December 2026)
+- PR: https://github.com/struczentv-hash/lexigraph-beta/pull/114
+- Branch: `feat/media-m7-m8-deletion-recovery-integration-qa`; current code checkpoint before documentation reconciliation: `516d6c57474d27928a44962ca4bb349104ef7f3f`.
+- M7 backend: seven-day retention request; immediate session revocation; login, refresh, and authenticated-request blocking; ADMIN-only recovery request creation/list/approval/rejection; seven-day maximum pause after the original deletion deadline; durable SKIP LOCKED purge worker with retries; owner-scoped media cleanup coordinated with the M3 deletion queue; ADMIN protection; preserved global CalibrationExample and system-owned media; username remains unique until final USER-row purge. Recovery decision records deliberately survive the final USER purge.
+- M7 UI: USER account settings include a username-confirmed deletion request. ADMIN User Management can create recovery requests and review/approve/reject pending requests.
+- M8 code: auth/deletion/recovery unit tests and PostgreSQL checks for ADMIN protection, deletion-job cascade, recovery-audit retention, shared CalibrationExample preservation, and username reuse. Added `npm run api:verify-r2-live`; the harness refuses to run unless `R2_TEST_BUCKET_ISOLATED=true` and `R2_TEST_BUCKET_CONFIRM` exactly matches the configured bucket name.
+- Exact code-head CI passed on `516d6c57474d27928a44962ca4bb349104ef7f3f`: push run `49737239180` (#1319), PR run `49737245568` (#1320); 37 test files/253 tests passed, plus frontend/backend TypeScript/build, Prisma validation/migration synchronization, PostgreSQL constraints, and PostgreSQL-backed HTTP E2E. The HTTP E2E now exercises USER deletion, immediate access/login/refresh revocation, ADMIN recovery listing/creation, seven-day pause, rejection/resume, approval, audit persistence, and fresh sign-in after recovery.
+- Not yet verified: actual R2 test-bucket CORS/PUT/GET/DELETE/ListObjectsV2/expiry behavior, ListObjectsV2 pagination under multiple pages, missing-permission behavior, signed URL replay against the backend finalization path, and rendered desktop/mobile USER/ADMIN workflows. The live harness has not been run because no isolated R2 test bucket or credentials are available in this session.
+- PR #114 was not merged and is now closed as superseded by PR #115. No production bucket, production credentials, production migration, deployment, or paid service has been provisioned.
+
+
+### PR #114 — HTTP lifecycle E2E added (16 December 2026)
+- Latest code head: `516d6c57474d27928a44962ca4bb349104ef7f3f`.
+- Push CI #1319 (`49737239180`) and PR CI #1320 (`49737245568`) passed. Unit suite: 37 test files / 253 tests passed.
+- PostgreSQL-backed HTTP E2E now verifies the full USER deletion and ADMIN recovery path: seven-day timestamp persistence, immediate access/login/refresh revocation, username reservation, ADMIN-only recovery listing/creation, pause deadline, rejection resuming the original schedule, approval restoring the account, audit actor/decision persistence, and the requirement to sign in again after recovery.
+- Login and deletion now share a per-account advisory lock with an in-transaction deletion-state recheck; recovery decisions and purge-start are serialized on the USER row. Cancelled M3 media deletion jobs are reactivated when account purge clears all media references.
+- Remaining external gates are unchanged: live isolated R2 execution and rendered desktop/mobile QA. PR #114 is closed as superseded by PR #115 (not merged) and is superseded by the consolidated PR #115; J/M9 is requested and prepared but remains gated on those external QA results.
+
+
+### Isolated R2 live-QA workflow prepared
+- Added `.github/workflows/r2-live-qa.yml`, restricted to the PR #115 feature branch on push plus manual dispatch. It skips safely until all dedicated test-bucket secrets and the CORS origin variable are configured.
+- The live harness now also rejects bucket names without a `test`, `testing`, `sandbox`, `staging`, `nonprod`, or `dev` marker, and still requires exact-name confirmation.
+- Required GitHub Actions secrets: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_TEST_BUCKET_NAME`, `R2_TEST_BUCKET_CONFIRM`. Required repository variable: `R2_TEST_CORS_ORIGIN`. Never paste R2 secrets into chat.
+- No bucket or credentials have been created by this workflow. The live test remains pending until the owner creates an isolated bucket and configures these secrets.
+
+
+### R2 workflow access control
+- The isolated R2 job now targets the GitHub Environment `lexigraph-r2-test`. Configure that environment with a required reviewer and place all R2 credentials there as environment secrets; configure `R2_TEST_CORS_ORIGIN` as an environment variable.
+- The latest workflow run `49737932167` (#1) completed successfully by taking the safe-skip path because no test-bucket secrets are configured. This is not a live R2 test pass.
+
+
+## PR #115 — Main audit, M7/M8 consolidation, and M9 production rollout
+- GitHub verification on 16 December 2026 found PR #114 still `open` with `merged=false`; `main` remains at PR #113 merge commit `f6b61d5bc9e372c0f37e000d7695297f98ad197d`. PR #114's implementation is carried forward in PR #115, whose base is `main`; PR #114 was subsequently closed as superseded, not merged.
+- Main-vs-PR114 review found stale project status in README, Development Roadmap, Media System Technical Specification, and Production Progress & Handover. PR #115 reconciles the current source-of-truth status and preserves historical entries as history rather than current deployment evidence.
+- Code audit hardened AccountDeletionJob worker claims with the existing `updatedAt` timestamp as a fencing token, matching the M3 MediaDeletionJob approach. All stale-worker cleanup, retry, and defer transitions now require the exact PROCESSING claim timestamp. No schema migration is needed.
+- J/M9 production rollout is documented and wired to a manual, main-only, protected GitHub Environment workflow. It requires exact `DEPLOY` confirmation and `PASSED` confirmation for M8 live R2 and desktop/mobile QA; it validates production configuration, applies migrations, triggers Render, deploys Cloudflare Workers, and runs post-deploy smoke checks.
+- Owner requested J/M9 execution in this turn. The production workflow has not been run: GitHub Environment secrets, Cloudflare/Render access, production R2 bucket configuration, and M8 external QA evidence are not available in this session. No production database, bucket, credentials, or deployment has been changed.
+
+
+### PR #115 — Production R2 preflight hardening
+
+- Before production migration, the rollout workflow builds the API and runs `npm run api:verify-production-r2`. This read-only preflight creates a short-lived signed PUT URL without uploading an object, checks the exact Worker-origin PUT CORS response, and performs one bounded ListObjectsV2 request under `users/` to verify bucket-list permission. It does not print object keys or credentials and does not upload/delete objects; the ListObjectsV2 request is one Class A operation outside the app meter.
+
+
+### PR #114 superseded by PR #115 — 16 December 2026
+- GitHub verified PR #114 was open/unmerged while main remained at PR #113's merge commit. Its complete implementation was carried into PR #115; PR #114 was subsequently closed as superseded, not merged.
+- Added a supersession comment to PR #114 and closed it without merging, so PR #115 is the single active review target as requested. PR #114 is closed, not merged; its code remains present in PR #115.

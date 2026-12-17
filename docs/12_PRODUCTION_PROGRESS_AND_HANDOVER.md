@@ -1,7 +1,7 @@
 # Production Progress & Handover
 
 **Project:** Lexigraph  
-**Last updated:** 13 December 2026  
+**Last updated:** 16 December 2026  
 **Environment:** Cloudflare Workers Static Assets + Render API + Neon PostgreSQL  
 **Purpose:** Record production outcomes confirmed by the owner, distinguish completed acceptance checks from outstanding checks, and identify safe next actions.
 
@@ -13,7 +13,7 @@
 |---|---|---|
 | Frontend hosting | DEPLOYED | Owner confirmed the production Worker is live at `https://lexigraph-beta.struczentv.workers.dev/`. |
 | Backend hosting | DEPLOYED | Render API is `https://lexigraph-beta.onrender.com`; readiness endpoint is `/api/health/ready`. |
-| Database | CONNECTED — 12 MIGRATIONS APPLIED | Render build/deploy log confirms Prisma found and successfully applied all 12 migrations present at deployment, including `20261212010000_user_appearance_preferences`. API startup and PostgreSQL connection also succeeded. |
+| Database | CONNECTED — 12 MIGRATIONS VERIFIED AS OF 13 DEC 2026 | Render build/deploy log confirms 12 migrations were applied at that deployment, including `20261212010000_user_appearance_preferences`. Media migrations `20261215000000_media_asset_metadata`, `20261215010000_media_usage_meter`, `20261216000000_restrict_panel_background_keys`, and account lifecycle migration `20261216010000_account_deletion_recovery` are later repository migrations and are **not confirmed applied to Neon production**. |
 | Frontend-to-API connection | VERIFIED BY OWNER | Owner confirmed successful connection after correcting Render CORS. |
 | First ADMIN bootstrap | VERIFIED BY OWNER | ADMIN account creation succeeded after PR #47 deployment. |
 | ADMIN login | VERIFIED BY OWNER | Login succeeded after PR #48 deployment. |
@@ -129,3 +129,16 @@ Vocabulary CRUD is available through PR #56, graph/relationship UI through PR #5
 - [Production Rollout Plan](11_PRODUCTION_ROLLOUT_PLAN.md) — staged rollout and safety gates.
 - [Technical Architecture](09_TECHNICAL_ARCHITECTURE.md)
 - [Database Schema](10_DATABASE_SCHEMA.md)
+
+
+## 8. Media System M7/M8 and M9 production rollout status — 16 December 2026
+
+- PR #113 M3–M6 is merged at `f6b61d5bc9e372c0f37e000d7695297f98ad197d`.
+- GitHub initially reported PR #114 as open and unmerged; it was then closed as superseded by PR #115, without merging. `main` remains at the PR #113 merge commit. Its M7/M8 implementation is carried forward in PR #115, which targets `main`.
+- M7 migration `20261216010000_account_deletion_recovery` is present in the PR #115 candidate but is not confirmed applied to Neon. The two Media System metadata migrations and panel-key migration are also not confirmed applied to production.
+- M8 unit/HTTP/PostgreSQL CI passed on the PR #114 code line; this does not replace live R2 transfer/listing/CORS/permissions tests or rendered desktop/mobile USER/ADMIN QA. Both external gates remain open.
+- The owner requested J/M9 execution. PR #115 prepares a manual, main-only, protected production workflow. It requires production environment secrets and explicit M8 external QA confirmation before it can apply production migrations, trigger Render, deploy Cloudflare, and smoke-test the result.
+- No production R2 bucket, credentials, Neon migration, Render deploy, or Cloudflare production deploy has been performed by this PR. The production workflow has not been run. Do not enable paid upgrades or incur paid overage; the application-side media meter is not a hard billing cap.
+
+
+- PR #114 was closed as superseded (not merged) after its full code diff was verified to be carried in PR #115. PR #115 is the only active review target for M7/M8/J.

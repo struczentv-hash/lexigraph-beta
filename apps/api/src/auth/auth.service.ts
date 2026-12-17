@@ -31,9 +31,9 @@ export class AuthService {
     const normalizedUsername = username.trim();
     const user = await this.prisma.user.findUnique({
       where: { username: normalizedUsername },
-      select: { id: true, passwordHash: true },
+      select: { id: true, passwordHash: true, deletionRequestedAt: true },
     });
-    if (!user || !(await this.passwordHasher.verify(password, user.passwordHash))) {
+    if (!user || user.deletionRequestedAt || !(await this.passwordHasher.verify(password, user.passwordHash))) {
       throw new UnauthorizedException("Invalid username or password.");
     }
 
@@ -43,6 +43,8 @@ export class AuthService {
     const session = await this.prisma.$transaction(async (tx) => {
       // Serialize session creation per account so concurrent logins cannot exceed the cap.
       await tx.$queryRaw`SELECT 1::int AS lock_acquired FROM (SELECT pg_advisory_xact_lock(hashtextextended(${user.id}, 0))) AS advisory_lock`;
+      const latestUser = await tx.user.findUnique({ where: { id: user.id }, select: { deletionRequestedAt: true } });
+      if (!latestUser || latestUser.deletionRequestedAt) throw new UnauthorizedException("Invalid username or password.");
 
       const activeSessions = await tx.authSession.findMany({
         where: { userId: user.id, revokedAt: null, expiresAt: { gt: now } },
@@ -78,7 +80,7 @@ export class AuthService {
     const outcome = await this.prisma.$transaction(async (tx) => {
       const session = await tx.authSession.findUnique({
         where: { refreshTokenHash: oldHash },
-        select: { id: true, userId: true, revokedAt: true, expiresAt: true },
+        select: { id: true, userId: true, revokedAt: true, expiresAt: true, user: { select: { deletionRequestedAt: true } } },
       });
 
       if (!session) {
@@ -96,7 +98,7 @@ export class AuthService {
         return { kind: "invalid" as const };
       }
 
-      if (session.revokedAt || session.expiresAt <= now) {
+      if (session.revokedAt || session.expiresAt <= now || session.user.deletionRequestedAt) {
         return { kind: "invalid" as const };
       }
 

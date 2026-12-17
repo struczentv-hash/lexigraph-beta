@@ -413,10 +413,69 @@ try {
     throw new Error("ChangeHistory.aiProposalId was not set to NULL after proposal deletion.");
   }
 
+  const calibrationId = id();
+  await client.query(
+    `INSERT INTO "CalibrationExample" ("id", "leftItem", "rightItem", "score", "createdAt", "updatedAt")
+     VALUES ($1, 'shared calibration left', 'shared calibration right', 50, $2, $2)`,
+    [calibrationId, now],
+  );
+  await client.query(
+    `UPDATE "User" SET "deletionRequestedAt" = $1, "deletionScheduledAt" = $2 WHERE "id" = $3`,
+    [now, new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000), userId],
+  );
+  await expectSqlState("23514", () =>
+    client.query(
+      `UPDATE "User" SET "deletionRequestedAt" = $1, "deletionScheduledAt" = $2 WHERE "id" = $3`,
+      [new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000), new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000), userId],
+    ), "deletionScheduledAt before deletionRequestedAt");
+
+  await client.query(
+    `INSERT INTO "AccountDeletionJob" ("id", "userId", "createdAt", "updatedAt") VALUES ($1, $2, $3, $3)`,
+    [id(), userId, now],
+  );
+  const recoveryId = id();
+  await client.query(
+    `INSERT INTO "AccountRecoveryRequest" ("id", "userId", "createdByAdminId", "reason", "expiresAt", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, 'verified recovery audit', $4, $5, $5)`,
+    [recoveryId, userId, adminId, new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000), now],
+  );
+  await expectSqlState("23505", () =>
+    client.query(
+      `INSERT INTO "AccountRecoveryRequest" ("id", "userId", "createdByAdminId", "reason", "expiresAt", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 'duplicate pending recovery audit', $4, $5, $5)`,
+      [id(), userId, adminId, new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000), now],
+    ), "second PENDING recovery request for the same USER");
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "AccountRecoveryRequest" ("id", "userId", "createdByAdminId", "reason", "status", "expiresAt", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 'missing decision timestamp', 'REJECTED', $4, $5, $5)`,
+      [id(), userId, adminId, new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000), now],
+    ), "decided recovery request without decidedAt");
+
+  await expectSqlState("23514", () =>
+    client.query(
+      `UPDATE "User" SET "deletionRequestedAt" = $1, "deletionScheduledAt" = $2 WHERE "id" = $3`,
+      [now, new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000), adminId],
+    ), "ADMIN account deletion schedule");
+
   await client.query('DELETE FROM "User" WHERE "id" = $1', [userId]);
   if (await countRows("ChangeHistory", "userId", userId) !== 0) {
     throw new Error("User deletion did not cascade to owned ChangeHistory.");
   }
+  if (await countRows("AccountDeletionJob", "userId", userId) !== 0) {
+    throw new Error("Account deletion job did not cascade with the deleted USER.");
+  }
+  const recoveryAudit = await client.query('SELECT "status" FROM "AccountRecoveryRequest" WHERE "id" = $1', [recoveryId]);
+  if (recoveryAudit.rows[0]?.status !== "PENDING") {
+    throw new Error("Recovery audit record did not survive account purge.");
+  }
+  const preservedCalibration = await client.query('SELECT "id" FROM "CalibrationExample" WHERE "id" = $1', [calibrationId]);
+  if (preservedCalibration.rowCount !== 1) {
+    throw new Error("Global CalibrationExample was deleted with a USER account.");
+  }
+  const reusedUserId = id();
+  await insertUser(reusedUserId, `constraint-test-${userId}`);
+  await client.query('DELETE FROM "User" WHERE "id" = $1', [reusedUserId]);
 
   console.log("Database constraints, single-ADMIN enforcement, same-user ownership, acyclic Cluster hierarchy, recursive cascades, and ChangeHistory retention verified.");
 } finally {
