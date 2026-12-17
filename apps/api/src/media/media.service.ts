@@ -193,7 +193,6 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   private orphanSweepPrefixIndex = 0;
   private orphanSweepContinuationToken: string | null = null;
   private lastOrphanSweepAt = 0;
-  private readonly publishedSystemUrlCache = new Map<string, { url: string; version: number; expiresAt: number; cacheControl: string }>();
 
   constructor(
     private readonly prisma: PrismaService,
