@@ -1,36 +1,36 @@
 # The Ongoing
 
-**Updated at:** 17 December 2026  
-**Vers:** 1.1  
+**Updated at:** 18 December 2026  
+**Version:** 1.2  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
-Media System provider migration: replace the unconfigured R2-specific storage path with the owner-selected Neon Object Storage provider without changing approved media semantics or violating the no-payment-method policy.
+Neon Object Storage provider migration: complete the provider-neutral storage boundary, Neon adapter, safe read delivery, transfer accounting, isolated live QA, and a justified production rollout path without violating the no-payment-method policy.
 
 ## Current sub-phase
-**N1 — Pre-implementation audit: COMPLETE.** The audit is recorded in [Neon Storage Adapter Audit](technical/03_neon_storage_adapter_audit.md). The next phase is N2 — provider-neutral storage abstraction.
+**N2–N8 implementation review — ACTIVE.** N1 audit is merged. PR #119 is the active implementation review artifact, stacked on the N1 audit branch and awaiting correction of owner review findings.
 
 ## Scope
-- Inventory PUT, GET, DELETE, and ListObjectsV2; HEAD and server-side COPY are not implemented. Verification uses bounded GET; system-library promotion uses GET → verify/sanitize → PUT.
-- Trace dependencies through MediaService, quotas, reservations, deletion queue, account purge/recovery, and rollout tooling.
-- Define Neon endpoint, region, path-style signing, private access, and transfer-limit requirements.
-- Preserve existing user-visible media behavior and database semantics.
+- Keep provider credentials server-side and fail closed on partial configuration.
+- Preserve media ownership, authorization, validation, quota, and deletion semantics.
+- Keep private user media private; cache only media that is explicitly public and versioned.
+- Enforce the internal 1.5 GiB UTC-month media transfer cap while preserving headroom for Neon Postgres and Functions traffic.
+- Do not assume the Free plan permits a second bucket until the Neon Console confirms it without billing changes.
 
 ## Next steps
-1. Resolve owner-side verification tasks in [The Opened](The_Opened.md).
-2. N1 audit is complete; see the audit report linked above.
-3. Implement N2 provider-neutral storage abstraction, retaining the unconfigured R2 adapter as a legacy implementation.
-4. Proceed through N3–N7 in separate, sequential PRs; use bounded server-mediated reads and durable egress accounting before enabling Neon media delivery.
-5. Complete live integration only against an isolated non-production Neon bucket.
-6. N8 production rollout requires separate explicit approval. Implement one PR at a time, run CI on the exact final PR head, and wait for owner merge before starting the next PR.
+1. Correct read-grant replay, browser caching, reservation refunds, and actual-byte reconciliation.
+2. Add a brief cache for published-system grant issuance to reduce public endpoint database writes.
+3. Confirm ACTIVE MediaAsset count using the production database before deciding whether N7 is necessary.
+4. Complete N6 only against a separate private test bucket; a skipped workflow is not a pass.
+5. Reconcile retired R2 files and align technical documentation with AI_Guide.
+6. Run required CI and browser tests on the exact final PR head; report any browser/live QA that remains unrun.
+7. Keep production rollout gated until N6, backup, Render configuration, and any justified inventory prerequisites are verified.
 
 ## Key constraints
-See [Owner Decisions](Owner_Decisions.md) for binding approval and cost boundaries, [Media System](features/07_media_system.md) for provider/transfer requirements, and [The Opened](The_Opened.md) for outstanding verification and operational gates.
+See [Owner Decisions](Owner_Decisions.md) for binding approval and cost boundaries, [Media System](features/07_media_system.md) for media behavior, and [Neon Object Storage Architecture](technical/04_neon_storage_n2_n8_implementation.md) for provider design and operational requirements.
 
 ## Open pull requests
-PR #118 is the current N1 audit documentation review artifact; the owner performs the merge. No subsequent phase PR should be opened until this PR is merged.
-
+- [PR #119](https://github.com/struczentv-hash/lexigraph-beta/pull/119) — N2–N8 implementation and review corrections. Do not merge until the exact final head passes CI and remaining live/browser QA limitations are clearly recorded.
 
 ## Changed History
-
-- **1.1 — 17 December 2026:** Completed N1 repository audit, recorded the Neon adapter constraints and egress risks, authorized sequential N1–N7 implementation, and advanced the next phase to N2. N8 remains separately approval-gated.
+- **1.2 — 18 December 2026:** Advanced current context from the merged N1 audit to the N2–N8 implementation review; recorded required review corrections and production verification gates.

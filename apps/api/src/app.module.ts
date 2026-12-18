@@ -5,7 +5,7 @@ import { AccountLifecycleModule } from "./account-lifecycle/account-lifecycle.mo
 import { DomainModule } from "./domain/domain.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { MediaModule } from "./media/media.module.js";
-import { R2StorageModule } from "./storage/r2-storage.module.js";
+import { ObjectStorageModule } from "./storage/object-storage.module.js";
 import { UsersModule } from "./users/users.module.js";
 
 @Module({
@@ -16,7 +16,7 @@ import { UsersModule } from "./users/users.module.js";
     DomainModule,
     HealthModule,
     MediaModule,
-    R2StorageModule,
+    ObjectStorageModule,
     UsersModule,
   ],
 })
