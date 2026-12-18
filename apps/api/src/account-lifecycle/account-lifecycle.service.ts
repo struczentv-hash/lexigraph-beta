@@ -1,6 +1,6 @@
-import { ConflictException, ForbiddenException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import { ConflictException, ForbiddenException, Inject, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
-import { R2PresignedUrlService } from "../storage/r2-presigned-url.service.js";
+import { MEDIA_OBJECT_STORAGE, type MediaObjectStorage } from "../storage/media-object-storage.js";
 import type { AuthenticatedUser } from "../auth/auth.guard.js";
 
 const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
@@ -13,7 +13,7 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
   private running = false;
   private stopped = false;
   private readonly logger = new Logger(AccountLifecycleService.name);
-  constructor(private readonly prisma: PrismaService, private readonly storage: R2PresignedUrlService) {}
+  constructor(private readonly prisma: PrismaService, @Inject(MEDIA_OBJECT_STORAGE) private readonly storage: MediaObjectStorage) {}
   onModuleInit() { this.schedule(15_000); }
   onModuleDestroy() { this.stopped = true; if (this.timer) clearTimeout(this.timer); }
   private schedule(delay = 60_000) { if (!this.stopped) this.timer = setTimeout(() => void this.tick(), delay); }
@@ -195,7 +195,7 @@ export class AccountLifecycleService implements OnModuleInit, OnModuleDestroy {
             data: { status: "PENDING", availableAt: now },
           });
           await this.prisma.mediaDeletionJob.createMany({ data: pending.map(a => ({ assetId: a.id, status: "PENDING", availableAt: now })), skipDuplicates: true });
-          if (!this.storage.isConfigured()) throw new Error("R2 storage is not configured; media is retained pending object deletion.");
+          if (!this.storage.isConfigured()) throw new Error("Object storage is not configured; media is retained pending object deletion.");
           await this.prisma.accountDeletionJob.updateMany({ where: { id: job.id, status: "PROCESSING", updatedAt: job.leaseUpdatedAt }, data: { status: "PENDING", availableAt: new Date(now.getTime() + 60_000), lastError: null } });
           return;
         }
