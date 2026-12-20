@@ -4,12 +4,14 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   Param,
   Patch,
   Post,
   Put,
   Query,
   Req,
+  Res,
   UseGuards,
 } from "@nestjs/common";
 import type { AuthenticatedUser } from "../auth/auth.guard.js";
@@ -283,8 +285,47 @@ export class PublicSystemMediaController {
     return this.media.listPublishedSystem(category as "AVATAR" | "BACKGROUND" | undefined);
   }
 
+  @Get(":assetId/v:version")
+  async readPublishedSystemAsset(
+    @Param("assetId") assetId: string,
+    @Param("version") rawVersion: string,
+    @Headers("if-none-match") ifNoneMatch: string | undefined,
+    @Res() response: any,
+  ) {
+    const version = Number(rawVersion);
+    if (!Number.isSafeInteger(version) || version < 1) {
+      throw new BadRequestException("Media version must be a positive integer.");
+    }
+    const result = await this.media.readPublishedSystemAsset(requiredUuid(assetId, "assetId"), version);
+    response.setHeader("ETag", result.etag);
+    response.setHeader("Cache-Control", "public, max-age=300, must-revalidate");
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    if (ifNoneMatch?.split(",").map((value) => value.trim()).includes(result.etag)) {
+      return response.status(304).end();
+    }
+    response.setHeader("Content-Type", result.contentType);
+    response.setHeader("Content-Length", String(result.buffer.byteLength));
+    return response.status(200).send(result.buffer);
+  }
+
   @Get(":assetId/read-url")
   getReadUrl(@Param("assetId") assetId: string) {
     return this.media.getPublishedSystemReadUrl(requiredUuid(assetId, "assetId"));
+  }
+}
+
+
+@Controller("media/read")
+export class MediaReadController {
+  constructor(private readonly media: MediaService) {}
+
+  @Get(":token")
+  async read(@Param("token") token: string, @Res() response: any) {
+    const result = await this.media.readMediaGrant(token);
+    response.setHeader("Content-Type", result.contentType);
+    response.setHeader("Content-Length", String(result.buffer.byteLength));
+    response.setHeader("Cache-Control", "private, no-store");
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    return response.status(200).send(result.buffer);
   }
 }

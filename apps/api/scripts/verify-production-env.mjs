@@ -3,10 +3,13 @@ const required = [
   "DATABASE_URL_UNPOOLED",
   "JWT_ACCESS_SECRET",
   "CORS_ALLOWED_ORIGINS",
-  "R2_ACCOUNT_ID",
-  "R2_ACCESS_KEY_ID",
-  "R2_SECRET_ACCESS_KEY",
-  "R2_BUCKET_NAME",
+  "NEON_STORAGE_ENDPOINT",
+  "NEON_STORAGE_REGION",
+  "NEON_STORAGE_ACCESS_KEY_ID",
+  "NEON_STORAGE_SECRET_ACCESS_KEY",
+  "NEON_STORAGE_BUCKET",
+  "NEON_STORAGE_CORS_ORIGIN",
+  "API_PUBLIC_BASE_URL",
   "GEMINI_ENABLED",
 ];
 
@@ -33,32 +36,33 @@ assertPostgresUrl("DATABASE_URL_UNPOOLED");
 if (process.env.JWT_ACCESS_SECRET.trim().length < 32) {
   throw new Error("JWT_ACCESS_SECRET must contain at least 32 characters.");
 }
-if (!/^[a-f0-9]{32}$/i.test(process.env.R2_ACCOUNT_ID.trim())) {
-  throw new Error("R2_ACCOUNT_ID must be a 32-character hexadecimal account ID.");
+const endpoint = new URL(process.env.NEON_STORAGE_ENDPOINT);
+if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password || endpoint.search || endpoint.hash || endpoint.pathname !== "/") {
+  throw new Error("NEON_STORAGE_ENDPOINT must be an origin-only HTTPS endpoint.");
 }
-
-const bucket = process.env.R2_BUCKET_NAME.trim();
+if (process.env.NEON_STORAGE_REGION.trim() !== "ap-southeast-1") {
+  throw new Error("NEON_STORAGE_REGION must match the configured Neon project region ap-southeast-1.");
+}
+const bucket = process.env.NEON_STORAGE_BUCKET.trim();
 if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket)) {
-  throw new Error("R2_BUCKET_NAME is not a valid R2 bucket name.");
+  throw new Error("NEON_STORAGE_BUCKET is not a valid bucket name.");
 }
 if (/(?:^|-)(?:test|testing|sandbox|staging|nonprod|dev)(?:-|$)/i.test(bucket)) {
-  throw new Error("Production R2 configuration must not point to a test/non-production bucket.");
+  throw new Error("Production Neon configuration must not point to a test/non-production bucket.");
 }
-
-const expiry = process.env.R2_PRESIGN_EXPIRES_SECONDS?.trim();
-if (expiry && (!/^\d+$/.test(expiry) || Number(expiry) < 60 || Number(expiry) > 900)) {
-  throw new Error("R2_PRESIGN_EXPIRES_SECONDS must be between 60 and 900.");
+const apiBase = new URL(process.env.API_PUBLIC_BASE_URL);
+if (apiBase.protocol !== "https:" || apiBase.username || apiBase.password || apiBase.search || apiBase.hash || !["", "/"].includes(apiBase.pathname)) {
+  throw new Error("API_PUBLIC_BASE_URL must be an HTTPS origin.");
+}
+if (!/^https:\/\//.test(process.env.NEON_STORAGE_CORS_ORIGIN.trim())) {
+  throw new Error("NEON_STORAGE_CORS_ORIGIN must be an HTTPS frontend origin.");
 }
 
 const origins = process.env.CORS_ALLOWED_ORIGINS.split(",").map((value) => value.trim()).filter(Boolean);
-if (origins.includes("*") || !origins.includes("https://lexigraph-beta.struczentv.workers.dev")) {
+if (origins.includes("*") || !origins.includes("https://lexigraph-beta.struczentv.workers.dev") || !origins.includes(process.env.NEON_STORAGE_CORS_ORIGIN.trim())) {
   throw new Error("CORS_ALLOWED_ORIGINS must be an exact-origin allowlist including the production Cloudflare Worker; wildcards are forbidden.");
 }
 if (process.env.GEMINI_ENABLED.trim().toLowerCase() !== "false") {
   throw new Error("GEMINI_ENABLED must be explicitly set to false for this production rollout.");
 }
-if (process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_ACCOUNT_ID !== process.env.R2_ACCOUNT_ID) {
-  throw new Error("CLOUDFLARE_ACCOUNT_ID must match R2_ACCOUNT_ID for the existing production account.");
-}
-
 console.log("Production environment preflight passed. Secret values were not printed.");

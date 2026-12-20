@@ -1,7 +1,7 @@
 import { ForbiddenException, Logger } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
 import type { PrismaService } from "../prisma/prisma.service.js";
-import type { R2PresignedUrlService } from "../storage/r2-presigned-url.service.js";
+import type { MediaObjectStorage } from "../storage/media-object-storage.js";
 import { AccountLifecycleService } from "./account-lifecycle.service.js";
 
 const user = { id: "user-1", username: "learner", role: "USER" as const, sessionId: "session-1" };
@@ -16,7 +16,7 @@ describe("AccountLifecycleService", () => {
       accountDeletionJob: { upsert: vi.fn().mockResolvedValue({}) },
     };
     const prisma = { $transaction: vi.fn(async (fn: (client: typeof tx) => unknown) => fn(tx)) } as unknown as PrismaService;
-    const storage = { isConfigured: vi.fn(() => false) } as unknown as R2PresignedUrlService;
+    const storage = { isConfigured: vi.fn(() => false) } as unknown as MediaObjectStorage;
     const service = new AccountLifecycleService(prisma, storage);
     const before = Date.now();
     const result = await service.requestOwnDeletion(user);
