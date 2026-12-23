@@ -56,8 +56,6 @@ jobs:
       - name: Generate Prisma Client
         run: npm run api:prisma:generate
 
-      - name: Dependency security audit
-        run: npm audit
 
       - name: Domain unit tests
         run: npm test
@@ -202,3 +200,8 @@ jobs:
           cat /tmp/lexigraph-ready-unreachable-db.json
           echo
           cat /tmp/lexigraph-api-unreachable-db.log
+
+      # Run the security audit after functional checks so unrelated advisory
+      # failures do not prevent regression tests and typechecks from executing.
+      - name: Dependency security audit
+        run: npm audit
