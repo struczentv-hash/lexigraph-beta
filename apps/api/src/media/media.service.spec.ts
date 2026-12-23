@@ -578,6 +578,14 @@ describe("MediaService M3 maintenance hardening", () => {
     // ListObjects requests or consume additional Class A budget.
     await (service as unknown as { sweepOrphanedStagingObjects: () => Promise<void> }).sweepOrphanedStagingObjects();
     expect(storage.createListObjectsUrl).toHaveBeenCalledTimes(2);
+    expect(prisma.$queryRaw).toHaveBeenCalledTimes(2);
+    expect(prisma.mediaUsageMeter.updateMany).toHaveBeenCalledTimes(2);
+    for (const [args] of prisma.mediaUsageMeter.updateMany.mock.calls) {
+      const refunded = args.data.monthlyTransferBytes.decrement;
+      expect(refunded).toBeGreaterThan(0);
+      expect(refunded).toBeLessThan(512 * 1024);
+    }
+    expect(MEDIA_LIMITS.stagingOrphanSweepIntervalMinutes).toBe(24 * 60);
   });
 });
 

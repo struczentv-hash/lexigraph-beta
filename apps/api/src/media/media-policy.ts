@@ -17,7 +17,7 @@ export const MEDIA_LIMITS = {
   // S3-compatible presigned PUTs are capped at 15 minutes; wait 5 additional minutes
   // after LastModified before deleting an unreferenced object.
   stagingOrphanGraceMinutes: 20,
-  stagingOrphanSweepIntervalMinutes: 24 * 60,
+  stagingOrphanSweepIntervalMinutes: 15,
   orphanSweepMaxPagesPerRun: 5,
   deletionGraceHours: 72,
   signedReadSeconds: 180,
