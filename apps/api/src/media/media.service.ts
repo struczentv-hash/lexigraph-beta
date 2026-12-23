@@ -469,8 +469,9 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
       if (!sourceResponse.ok) {
         throw new Error(sourceResponse.status === 404 ? "Uploaded object was not found." : "Unable to verify the uploaded object.");
       }
-      const sourceBuffer = await readResponseBounded(sourceResponse, MEDIA_LIMITS.maxFileBytes);
-      await this.refundTransferBytes(verificationMonth, verificationReservation - sourceBuffer.byteLength);
+      const sourceBuffer = await this.readReservedResponse(
+        sourceResponse, MEDIA_LIMITS.maxFileBytes, verificationReservation, verificationMonth,
+      );
       if (asset.byteSize !== sourceBuffer.byteLength) {
         throw new Error("Uploaded object size does not match the reserved file size.");
       }
@@ -896,6 +897,17 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
+  private async readReservedResponse(
+    response: Response,
+    maxBytes: number,
+    reservedBytes: number,
+    monthStart: Date,
+  ): Promise<Buffer> {
+    const buffer = await readResponseBounded(response, maxBytes);
+    await this.refundTransferBytes(monthStart, reservedBytes - buffer.byteLength);
+    return buffer;
+  }
+
   private async reserveTransferBytes(byteCount: number): Promise<Date> {
     if (!Number.isSafeInteger(byteCount) || byteCount < 1 || byteCount > MEDIA_LIMITS.maxFileBytes + 64 * 1024) {
       throw new ServiceUnavailableException("Media transfer reservation is invalid.");
@@ -1114,8 +1126,9 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
       const sourceUrl = this.storage.createDownloadUrl(source.objectKey, MEDIA_LIMITS.signedReadSeconds);
       const sourceResponse = await fetch(sourceUrl, { signal: AbortSignal.timeout(15_000) });
       if (!sourceResponse.ok) throw new Error("The source image could not be read for system publication.");
-      const sourceBuffer = await readResponseBounded(sourceResponse, MEDIA_LIMITS.maxFileBytes);
-      await this.refundTransferBytes(verificationMonth, verificationReservation - sourceBuffer.byteLength);
+      const sourceBuffer = await this.readReservedResponse(
+        sourceResponse, MEDIA_LIMITS.maxFileBytes, verificationReservation, verificationMonth,
+      );
       if (source.byteSize !== sourceBuffer.byteLength) {
         throw new Error("Source image size does not match its verified metadata.");
       }

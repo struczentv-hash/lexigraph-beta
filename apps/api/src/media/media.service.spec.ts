@@ -603,10 +603,17 @@ describe("MediaService transfer reconciliation", () => {
       { isConfigured: vi.fn(() => true) } as unknown as MediaObjectStorage,
     );
 
-    await (service as unknown as {
-      refundTransferBytes: (month: Date, bytes: number) => Promise<void>;
-    }).refundTransferBytes(monthStart, MEDIA_LIMITS.maxFileBytes + 64 * 1024 - 50 * 1024);
+    const actualPayload = new Uint8Array(50 * 1024);
+    const buffer = await (service as unknown as {
+      readReservedResponse: (response: Response, max: number, reserved: number, month: Date) => Promise<Buffer>;
+    }).readReservedResponse(
+      new Response(actualPayload),
+      MEDIA_LIMITS.maxFileBytes,
+      MEDIA_LIMITS.maxFileBytes + 64 * 1024,
+      monthStart,
+    );
 
+    expect(buffer.byteLength).toBe(50 * 1024);
     expect(updateMany).toHaveBeenCalledWith({
       where: { monthStart },
       data: { monthlyTransferBytes: { decrement: MEDIA_LIMITS.maxFileBytes + 64 * 1024 - 50 * 1024 } },
