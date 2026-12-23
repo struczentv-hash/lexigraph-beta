@@ -30,7 +30,7 @@ See [Owner Decisions](Owner_Decisions.md) for binding approval and cost boundari
 
 ## Open pull requests
 - [PR #119](https://github.com/struczentv-hash/lexigraph-beta/pull/119) — N2–N8 implementation; merged.
-- Current work: [media reliability branch](https://github.com/struczentv-hash/lexigraph-beta/tree/fix/media-transfer-cache-maintenance) — do not merge until exact-head CI and remaining live/browser QA limitations are clearly recorded.
+- [PR #120](https://github.com/struczentv-hash/lexigraph-beta/pull/120) — media reliability fixes; open for exact-head CI/review. Do not merge until CI passes and remaining live/browser QA limitations are clearly recorded.
 
 ## Changed History
 - **1.3 — 23 December 2026:** Recorded PR #119 as merged and advanced current work to media reliability hardening; updated the transfer, browser cache, cleanup, and external QA gates.
