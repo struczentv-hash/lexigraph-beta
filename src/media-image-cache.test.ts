@@ -5,9 +5,11 @@ describe("media object URL cache", () => {
   afterEach(() => {
     clearMediaObjectUrlCache();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("fetches a signed image once and shares the blob URL for concurrent and later consumers", async () => {
+    const now = vi.spyOn(Date, "now").mockReturnValue(1_000);
     const apiRequest = vi.fn().mockResolvedValue({ url: "https://storage.invalid/one-time" });
     const fetchMock = vi.fn().mockResolvedValue(new Response(new Blob(["image"]), { status: 200 }));
     const create = vi.fn(() => "blob:cached-image");
@@ -19,6 +21,7 @@ describe("media object URL cache", () => {
       getMediaObjectUrl(apiRequest, asset),
       getMediaObjectUrl(apiRequest, asset),
     ]);
+    now.mockReturnValue(62_000);
     const later = await getMediaObjectUrl(apiRequest, asset);
 
     expect(first).toBe("blob:cached-image");
@@ -63,6 +66,24 @@ describe("media object URL cache", () => {
       null,
     ])).rejects.toThrow(/HTTP 503/);
     expect(apiRequest).toHaveBeenCalledTimes(2);
+  });
+  it("does not expose a background URL until the replacement image has decoded", async () => {
+    const apiRequest = vi.fn().mockResolvedValue({ url: "https://storage.invalid/background" });
+    const fetchMock = vi.fn().mockResolvedValue(new Response(new Blob(["background"]), { status: 200 }));
+    const create = vi.fn(() => "blob:decoded-background");
+    const decode = vi.fn(async () => {
+      expect(create).not.toHaveBeenCalled();
+      return { close: vi.fn() };
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("createImageBitmap", decode);
+    vi.stubGlobal("URL", { ...URL, createObjectURL: create, revokeObjectURL: vi.fn() });
+
+    const url = await getMediaObjectUrl(apiRequest, { id: "background", version: 4 });
+
+    expect(decode).toHaveBeenCalledOnce();
+    expect(create).toHaveBeenCalledOnce();
+    expect(url).toBe("blob:decoded-background");
   });
 
 });
