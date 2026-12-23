@@ -337,7 +337,7 @@ A retryable object-deletion job associated one-to-one with a MediaAsset. It reco
 
 ### 2.19 MediaUsageMeter
 
-Stores monthly operation counters and Neon transfer accounting keyed by unique `monthStart`: `classAOperations`, `classBOperations`, `monthlyTransferBytes`, nullable `lastOrphanSweepAt`, and `updatedAt`. The byte counter is the application-level UTC-month egress guard. `lastOrphanSweepAt` is an atomic, durable 24-hour cleanup claim that prevents restart loops and concurrent API instances from repeatedly listing object prefixes. Class A/B counters remain operation counters and are not bandwidth measurements.
+Stores monthly operation counters keyed by unique `monthStart`: `classAOperations`, `classBOperations`, and `updatedAt`. These fields reflect the original R2 operation-meter design; they do not measure Neon bandwidth or public network transfer and must not be treated as Neon egress safeguards.
 
 ### 2.20 AccountDeletionJob
 

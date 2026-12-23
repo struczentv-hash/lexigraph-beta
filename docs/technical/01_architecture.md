@@ -1,4 +1,4 @@
-> Neon Object Storage is the owner-selected and implemented media provider. The provider-neutral boundary, Neon S3-compatible adapter, and guarded Neon workflows were merged in PR #119. R2-specific code and workflows are historical/unconfigured. See [Media System](../features/07_media_system.md).
+> Neon Object Storage is the owner-selected media provider. Existing R2-specific code and workflows are historical/unconfigured until a Neon adapter is approved and implemented. See [Media System](../features/07_media_system.md).
 
 # Technical Architecture
 
@@ -44,8 +44,8 @@ The project target is **$0/month within free-tier limits**. Cold starts and free
 - Keep the object-storage bucket private. Store media binaries in object storage and media metadata/references in PostgreSQL.
 - NestJS remains the authorization boundary for upload intent, verification, read-URL issuance, replacement, deletion, publication, and ADMIN overrides.
 - The owner supplied the Neon S3 endpoint and Singapore region. Use path-style addressing and the actual project region for SigV4; do not reuse R2-specific endpoint or signing assumptions.
-- Existing R2-specific code and workflows are historical/unconfigured. The Neon adapter is implemented; do not configure R2 credentials.
-- The 5 GB monthly public network transfer allowance on Neon Free is shared across Postgres, Object Storage, and Functions. The adapter includes durable fail-closed transfer reservations/accounting; URL-issuance counters alone are not hard egress caps.
+- Existing R2-specific code and workflows are historical/unconfigured until a Neon adapter is approved and implemented. Do not configure R2 credentials or assume that media storage is currently available.
+- The 5 GB monthly public network transfer allowance on Neon Free is shared across Postgres, Object Storage, and Functions. The adapter must use conservative fail-closed transfer safeguards; URL-issuance counters alone are not hard egress caps.
 - Product behavior, media ownership, quotas, lifecycle, and provider requirements are specified in [Media System](../features/07_media_system.md). The completed repository audit and adapter design constraints are recorded in [Neon Storage Adapter Audit](03_neon_storage_adapter_audit.md).
 
 ## 3. Multi-user architecture
@@ -229,7 +229,7 @@ Access and Refresh Tokens are held in React memory only, not localStorage or ses
 
 ## 13. Media storage and access architecture
 
-The current provider is Neon Object Storage. The provider-neutral storage boundary and Neon adapter are implemented. Existing R2-specific code and workflows are historical/unconfigured. The owner-selected provider, private-bucket requirement, authorization model, transfer-limit constraints, and approved media behavior are defined in [Media System](../features/07_media_system.md).
+The current provider direction is Neon Object Storage. The owner-selected provider, private-bucket requirement, authorization model, transfer-limit constraints, and approved media behavior are defined in [Media System](../features/07_media_system.md). Existing R2-specific code and workflows are historical/unconfigured pending a separately approved Neon adapter.
 
 The architecture boundary is:
 - Object storage holds image binaries; PostgreSQL holds metadata and references.
@@ -237,4 +237,4 @@ The architecture boundary is:
 - The bucket remains private. Public system assets are selectively served only after checking published database metadata and an allowlisted system-media key.
 - Neon signing must use path-style addressing and the actual project region.
 - Neon Free transfer is shared with Postgres and Functions. A fail-closed transfer guard is required before enabling media operations.
-- The owner configured the Neon production API environment and reported a successful Render API deployment on 23 December 2026. This does not establish that isolated live QA, rendered browser acceptance, or production media rollout has passed. The protected production rollout remains separately gated.
+- No production credentials, migrations, data movement, or deployment are authorized by provider selection alone.
