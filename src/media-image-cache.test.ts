@@ -32,7 +32,7 @@ describe("media object URL cache", () => {
     const apiRequest = vi.fn()
       .mockResolvedValueOnce({ url: "https://storage.invalid/v1" })
       .mockResolvedValueOnce({ url: "https://storage.invalid/v2" });
-    const fetchMock = vi.fn().mockResolvedValue(new Response(new Blob(["image"]), { status: 200 }));
+    const fetchMock = vi.fn(async () => new Response(new Blob(["image"]), { status: 200 }));
     const revoke = vi.fn();
     let index = 0;
     vi.stubGlobal("fetch", fetchMock);

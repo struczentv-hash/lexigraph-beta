@@ -260,7 +260,7 @@ describe("MediaService verified upload completion", () => {
     let transactionIndex = 0;
     const prisma = {
       mediaAsset: { findUnique: vi.fn().mockResolvedValue(asset) },
-      mediaUsageMeter: { upsert: vi.fn() },
+      mediaUsageMeter: { upsert: vi.fn(), updateMany: vi.fn() },
       $queryRaw: vi.fn().mockResolvedValue([{ classBOperations: 1 }]),
       $transaction: vi.fn(async (callback: (client: unknown) => unknown) => {
         transactionIndex += 1;
