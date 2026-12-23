@@ -133,7 +133,9 @@ export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: 
     const unique = [...new Map(assets.map((asset) => [`${asset.id}:${asset.version}`, asset])).values()];
     const results = await Promise.all(unique.map(async (asset) => {
       try {
-        const url = await getMediaObjectUrl(apiRequest, asset);
+        const url = await getMediaObjectUrl(apiRequest, asset, () => {
+          setNotice("Media activity has reached the internal 80% transfer-budget warning threshold. New operations will pause at the safety limit.");
+        });
         return [asset.id, url] as const;
       } catch {
         return [asset.id, ""] as const;
