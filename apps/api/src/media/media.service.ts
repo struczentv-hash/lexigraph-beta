@@ -1432,7 +1432,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
       WHERE "monthStart" = ${monthStart}
         AND (
           "lastOrphanSweepAt" IS NULL
-          OR "lastOrphanSweepAt" <= ${new Date(now.getTime() - 24 * 60 * 60 * 1000)}
+          OR "lastOrphanSweepAt" <= ${new Date(now.getTime() - MEDIA_LIMITS.stagingOrphanSweepIntervalMinutes * 60_000)}
         )
       RETURNING "id"
     `;

@@ -524,12 +524,18 @@ describe("MediaService M3 maintenance hardening", () => {
     const listXml = (contents: string) => `<?xml version="1.0"?><ListBucketResult><IsTruncated>false</IsTruncated>${contents}</ListBucketResult>`;
     const entry = (key: string, lastModified: string) => `<Contents><Key>${key}</Key><LastModified>${lastModified}</LastModified></Contents>`;
     const tx = {
-      mediaUsageMeter: { upsert: vi.fn(), update: vi.fn().mockResolvedValue({ classAOperations: 1, classBOperations: 0 }) },
+      mediaUsageMeter: {
+        upsert: vi.fn(),
+        update: vi.fn().mockResolvedValue({ classAOperations: 1, classBOperations: 0 }),
+        updateMany: vi.fn(),
+      },
       $queryRaw: vi.fn().mockResolvedValue([{ classAOperations: 0, classBOperations: 0 }]),
       mediaAsset: { aggregate: vi.fn().mockResolvedValue({ _sum: { byteSize: 0 } }) },
     };
     const prisma = {
       $transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
+      mediaUsageMeter: { upsert: vi.fn(), updateMany: vi.fn() },
+      $queryRaw: vi.fn().mockResolvedValueOnce([{ id: "meter" }]).mockResolvedValue([]),
       mediaAsset: { findMany: vi.fn().mockResolvedValue([{ objectKey: referencedKey }]) },
     };
     const storage = {
@@ -572,6 +578,28 @@ describe("MediaService M3 maintenance hardening", () => {
     // ListObjects requests or consume additional Class A budget.
     await (service as unknown as { sweepOrphanedStagingObjects: () => Promise<void> }).sweepOrphanedStagingObjects();
     expect(storage.createListObjectsUrl).toHaveBeenCalledTimes(2);
+  });
+});
+
+
+describe("MediaService transfer reconciliation", () => {
+  it("refunds the unused portion of an upload verification reservation", async () => {
+    const monthStart = new Date("2026-12-01T00:00:00.000Z");
+    const updateMany = vi.fn();
+    const prisma = { mediaUsageMeter: { updateMany } };
+    const service = new MediaService(
+      prisma as unknown as PrismaService,
+      { isConfigured: vi.fn(() => true) } as unknown as MediaObjectStorage,
+    );
+
+    await (service as unknown as {
+      refundTransferBytes: (month: Date, bytes: number) => Promise<void>;
+    }).refundTransferBytes(monthStart, MEDIA_LIMITS.maxFileBytes + 64 * 1024 - 50 * 1024);
+
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { monthStart },
+      data: { monthlyTransferBytes: { decrement: MEDIA_LIMITS.maxFileBytes + 64 * 1024 - 50 * 1024 } },
+    });
   });
 });
 
