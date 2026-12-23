@@ -653,8 +653,10 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Summary:** Merged the documentation-only N1 audit and recorded the provider migration constraints, storage operation inventory, and implementation phase boundaries.
 - **PR:** [#118](https://github.com/struczentv-hash/lexigraph-beta/pull/118)
 
-## 2026-12-18 — PR #119: feat(media): implement Neon Object Storage N2–N8
+## 2026-12-20 — PR #119: feat(media): implement Neon Object Storage N2–N8
 
-- **Summary:** Draft implementation PR for the Neon storage transition. Owner review identified required corrections to browser read behavior, transfer accounting, QA workflow semantics, migration gating, retired R2 code, and documentation placement. Corrections are being applied; live Neon QA and production database inventory are not yet verified.
+- **Summary:** Merged the provider-neutral storage boundary, Neon S3-compatible adapter, upload/verification/read/delete/list operations, durable monthly transfer reservations, isolated Neon QA workflow, migration-inventory workflow, and approval-gated production rollout workflow. The obsolete R2 production verification and live-QA workflows were removed.
 - **PR:** [#119](https://github.com/struczentv-hash/lexigraph-beta/pull/119)
-- **Validation:** Do not treat a skipped live Neon QA workflow as a pass. Record exact-head CI and browser/live QA outcomes only after they have run.
+- **Merge:** `6b4cf7b6868510026cba1102d748081d56d0c2df`.
+- **CI:** Exact-head PR checks passed on the PR head; post-merge run [#1609](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/50567652635) passed on the merge commit, including tests, frontend/backend typechecks and builds, Prisma validation/migration sync, PostgreSQL migration/constraint checks, integration API checks, and readiness checks.
+- **External gates:** The isolated Neon live-QA workflow and rendered desktop/mobile media QA have not yet been recorded as passed. The read-only production ACTIVE MediaAsset inventory also remains unverified. Production rollout remains approval-gated.

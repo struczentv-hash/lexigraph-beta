@@ -213,7 +213,6 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   private maintenanceRunning = false;
   private orphanSweepPrefixIndex = 0;
   private orphanSweepContinuationToken: string | null = null;
-  private lastOrphanSweepAt = 0;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -463,13 +462,15 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     let finalObjectKey: string | null = null;
     try {
       await this.consumeOperation("classB");
-      await this.reserveTransferBytes(MEDIA_LIMITS.maxFileBytes + 64 * 1024);
+      const verificationReservation = MEDIA_LIMITS.maxFileBytes + 64 * 1024;
+      const verificationMonth = await this.reserveTransferBytes(verificationReservation);
       const sourceUrl = this.storage.createDownloadUrl(asset.objectKey, MEDIA_LIMITS.signedReadSeconds);
       const sourceResponse = await fetch(sourceUrl, { signal: AbortSignal.timeout(15_000) });
       if (!sourceResponse.ok) {
         throw new Error(sourceResponse.status === 404 ? "Uploaded object was not found." : "Unable to verify the uploaded object.");
       }
       const sourceBuffer = await readResponseBounded(sourceResponse, MEDIA_LIMITS.maxFileBytes);
+      await this.refundTransferBytes(verificationMonth, verificationReservation - sourceBuffer.byteLength);
       if (asset.byteSize !== sourceBuffer.byteLength) {
         throw new Error("Uploaded object size does not match the reserved file size.");
       }
@@ -1108,11 +1109,13 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     let createdDraft = false;
     try {
       await this.consumeOperation("classB");
-      await this.reserveTransferBytes(MEDIA_LIMITS.maxFileBytes);
+      const verificationReservation = MEDIA_LIMITS.maxFileBytes;
+      const verificationMonth = await this.reserveTransferBytes(verificationReservation);
       const sourceUrl = this.storage.createDownloadUrl(source.objectKey, MEDIA_LIMITS.signedReadSeconds);
       const sourceResponse = await fetch(sourceUrl, { signal: AbortSignal.timeout(15_000) });
       if (!sourceResponse.ok) throw new Error("The source image could not be read for system publication.");
       const sourceBuffer = await readResponseBounded(sourceResponse, MEDIA_LIMITS.maxFileBytes);
+      await this.refundTransferBytes(verificationMonth, verificationReservation - sourceBuffer.byteLength);
       if (source.byteSize !== sourceBuffer.byteLength) {
         throw new Error("Source image size does not match its verified metadata.");
       }
@@ -1413,11 +1416,27 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async sweepOrphanedStagingObjects() {
-    const now = Date.now();
-    if (now - this.lastOrphanSweepAt < MEDIA_LIMITS.stagingOrphanSweepIntervalMinutes * 60_000) return;
-    // Throttle failed attempts too; a missing ListBucket permission must not
-    // burn the Class A application budget once per minute.
-    this.lastOrphanSweepAt = now;
+    const now = new Date();
+    const monthStart = utcMonthStart(now);
+    await this.prisma.mediaUsageMeter.upsert({
+      where: { monthStart },
+      create: { monthStart },
+      update: {},
+    });
+    // A conditional DB claim survives restarts and prevents multiple API
+    // instances from launching the daily sweep concurrently. Failed attempts
+    // are throttled too, avoiding repeated Class A requests on bad credentials.
+    const claim = await this.prisma.$queryRaw<Array<{ id: string }>>`
+      UPDATE "MediaUsageMeter"
+      SET "lastOrphanSweepAt" = ${now}
+      WHERE "monthStart" = ${monthStart}
+        AND (
+          "lastOrphanSweepAt" IS NULL
+          OR "lastOrphanSweepAt" <= ${new Date(now.getTime() - MEDIA_LIMITS.stagingOrphanSweepIntervalMinutes * 60_000)}
+        )
+      RETURNING "id"
+    `;
+    if (!claim.length) return;
     const prefixes = ["users/", "system/"] as const;
     // DELETED rows are deliberately excluded: a still-valid staging PUT URL
     // can recreate an object after its deletion job has completed.
@@ -1438,10 +1457,25 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
         1000,
         180,
       );
-      await this.reserveTransferBytes(512 * 1024);
-      const response = await fetch(listUrl, { signal: AbortSignal.timeout(15_000) });
-      if (!response.ok) throw new Error("Object storage orphan listing failed.");
-      const page = parseListObjectsPage(await response.text());
+      const listReservation = 512 * 1024;
+      const listMonth = await this.reserveTransferBytes(listReservation);
+      let listBytesAccounted = false;
+      let page: ListObjectsPage;
+      try {
+        const response = await fetch(listUrl, { signal: AbortSignal.timeout(15_000) });
+        if (!response.ok) throw new Error("Object storage orphan listing failed.");
+        const body = await response.arrayBuffer();
+        const actualBytes = body.byteLength;
+        if (actualBytes > listReservation) {
+          await this.reserveTransferBytes(actualBytes - listReservation);
+        } else {
+          await this.refundTransferBytes(listMonth, listReservation - actualBytes);
+        }
+        listBytesAccounted = true;
+        page = parseListObjectsPage(new TextDecoder().decode(body));
+      } finally {
+        if (!listBytesAccounted) await this.refundTransferBytes(listMonth, listReservation);
+      }
 
       for (const object of page.objects) {
         if (object.lastModified.getTime() > olderThan || referencedKeys.has(object.key)) continue;
