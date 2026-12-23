@@ -21,9 +21,9 @@ The API can start when `DATABASE_URL` is absent or the database is unavailable. 
 
 ## Media storage provider status
 
-The existing application storage implementation is Cloudflare R2-specific and remains unconfigured/historical. The owner selected Neon Object Storage as the target provider under a no-payment-method policy. A Neon adapter has not yet been implemented, so do not configure `R2_*` values or assume media storage is available. See the [Media System specification](../../docs/features/07_media_system.md) and [Media System roadmap](../../docs/roadmap/04_media-system.md).
+The API uses the provider-neutral `MediaObjectStorage` boundary and the Neon S3-compatible Object Storage adapter. Cloudflare R2 is not activated; any remaining R2 references are historical only. Configure the five required `NEON_STORAGE_*` values only in the server environment. The Neon adapter is documented in the [Media System specification](../../docs/features/07_media_system.md) and [Neon Object Storage architecture](../../docs/technical/04_neon_storage_n2_n8_implementation.md).
 
-Do not place credentials in source control, frontend variables, logs, or documentation. Provider selection and owner-created bucket/credential checkpoints do not authorize production secret configuration, migrations, or deployment.
+Do not place credentials in source control, frontend variables, logs, or documentation. Production rollout remains guarded by isolated Neon QA, migration inventory where applicable, a restorable database backup/PITR checkpoint, exact CORS configuration, and explicit workflow confirmations.
 
 For the relational model, migration conventions, and database integrity guidance, see the [Prisma README](src/prisma/README.md).
 
