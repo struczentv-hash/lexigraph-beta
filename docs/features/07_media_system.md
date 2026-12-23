@@ -148,7 +148,7 @@ Inspect the current Prisma schema and persistence conventions before finalizing 
 
 ## 9. Caching and refresh behavior
 
-- **Private avatars and backgrounds:** the browser obtains an API-authorized, short-lived read grant once, fetches the bytes, and stores a Blob-backed object URL in a bounded in-memory cache keyed by `assetId:version`. Concurrent consumers share the same in-flight fetch and cached object URL; the one-time signed URL is never assigned directly to an image element.
+- **Private avatars and backgrounds:** the browser obtains an API-authorized, short-lived read grant once, fetches the bytes, and stores a Blob-backed object URL in an account-scoped in-memory cache keyed by `assetId:version`. Concurrent consumers share the same in-flight fetch and cached object URL; the one-time signed URL is never assigned directly to an image element.
 - The browser cache survives tab visibility changes and lazy image rendering, so returning to a tab or scrolling to an image does not replay an expired read grant or transfer the same asset again.
 - Revoke all cached object URLs and invalidate in-flight loads when the authenticated account changes. New asset versions use a distinct cache entry.
 - Background layers are replaced only after all selected replacement images have loaded successfully. A failed load keeps the last successfully rendered background instead of clearing all layers.
