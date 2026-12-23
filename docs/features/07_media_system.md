@@ -148,10 +148,11 @@ Inspect the current Prisma schema and persistence conventions before finalizing 
 
 ## 9. Caching and refresh behavior
 
-- **Avatars:** use versioned URLs and short cache lifetimes. When an avatar changes, publish a new versioned reference and refresh affected account/profile views promptly.
-- **Backgrounds:** use short-lived signed read URLs and private caching tied to that URL. Never publish user backgrounds to a public CDN/cache.
-- System defaults may use long-lived immutable caching only when served from an explicitly public allowlisted system-media path with versioned keys.
-- Cache behavior must not bypass the authorization matrix. Do not cache a private background response in a shared cache.
+- **Private avatars and backgrounds:** the browser obtains an API-authorized, short-lived read grant once, fetches the bytes, and stores a Blob-backed object URL in a bounded in-memory cache keyed by `assetId:version`. Concurrent consumers share the same in-flight fetch and cached object URL; the one-time signed URL is never assigned directly to an image element.
+- The browser cache survives tab visibility changes and lazy image rendering, so returning to a tab or scrolling to an image does not replay an expired read grant or transfer the same asset again.
+- Revoke all cached object URLs and invalidate in-flight loads when the authenticated account changes. New asset versions use a distinct cache entry.
+- Background layers are replaced only after all selected replacement images have loaded successfully. A failed load keeps the last successfully rendered background instead of clearing all layers.
+- System defaults may use the separately documented stable, versioned public system-media delivery path. Private user media must never enter a shared public cache.
 - If media loading fails, fall back safely without blocking login or workspace rendering.
 
 ## 10. Security and acceptance requirements
