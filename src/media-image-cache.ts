@@ -51,3 +51,15 @@ export function clearMediaObjectUrlCache(): void {
   objectUrls.clear();
   pending.clear();
 }
+
+
+export async function getMediaObjectUrls(
+  apiRequest: ApiRequest,
+  assets: Array<MediaAssetVersion | null>,
+): Promise<Array<string | null>> {
+  // Promise.all makes layer application atomic: callers receive no partial
+  // replacement set if any selected image fails to download or decode.
+  return Promise.all(assets.map((asset) =>
+    asset ? getMediaObjectUrl(apiRequest, asset) : Promise.resolve(null),
+  ));
+}

@@ -5,7 +5,7 @@ import AddVocabularyWorkspace from "./AddVocabularyWorkspace";
 import { getApiErrorMessage } from "./api-errors";
 import AppearanceSettings from "./AppearanceSettings";
 import MediaWorkspace from "./MediaWorkspace";
-import { clearMediaObjectUrlCache, getMediaObjectUrl } from "./media-image-cache";
+import { clearMediaObjectUrlCache, getMediaObjectUrl, getMediaObjectUrls } from "./media-image-cache";
 import { contrastingTextColor, DEFAULT_APPEARANCE, type AppearancePreferences } from "./appearance";
 
 type Role = "ADMIN" | "USER";
@@ -222,10 +222,10 @@ export default function App() {
           : undefined;
         const application = media.preferences.find((item) => item.scope === "APPLICATION");
         const selected = workspace ?? application;
-        const [workspaceUrl, panelUrl, cardUrl] = await Promise.all([
-          selected ? getMediaObjectUrl(apiRequest, selected.mediaAsset) : Promise.resolve(null),
-          panel ? getMediaObjectUrl(apiRequest, panel.mediaAsset) : Promise.resolve(null),
-          card ? getMediaObjectUrl(apiRequest, card.mediaAsset) : Promise.resolve(null),
+        const [workspaceUrl, panelUrl, cardUrl] = await getMediaObjectUrls(apiRequest, [
+          selected?.mediaAsset ?? null,
+          panel?.mediaAsset ?? null,
+          card?.mediaAsset ?? null,
         ]);
         if (!active) return;
         if (selected && workspaceUrl) applyLayer("workspace", workspaceUrl, selected.settings);

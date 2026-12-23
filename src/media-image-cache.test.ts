@@ -46,4 +46,23 @@ describe("media object URL cache", () => {
     expect(revoke).toHaveBeenCalledWith("blob:image-1");
     expect(revoke).toHaveBeenCalledWith("blob:image-2");
   });
+  it("does not return a partial background layer set when one selected image fails", async () => {
+    const apiRequest = vi.fn()
+      .mockResolvedValueOnce({ url: "https://storage.invalid/workspace" })
+      .mockResolvedValueOnce({ url: "https://storage.invalid/panel" });
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(new Blob(["workspace"]), { status: 200 }))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("URL", { ...URL, createObjectURL: vi.fn(() => "blob:workspace"), revokeObjectURL: vi.fn() });
+
+    const { getMediaObjectUrls } = await import("./media-image-cache");
+    await expect(getMediaObjectUrls(apiRequest, [
+      { id: "workspace", version: 1 },
+      { id: "panel", version: 1 },
+      null,
+    ])).rejects.toThrow(/HTTP 503/);
+    expect(apiRequest).toHaveBeenCalledTimes(2);
+  });
+
 });
