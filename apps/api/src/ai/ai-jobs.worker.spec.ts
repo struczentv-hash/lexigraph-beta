@@ -121,6 +121,34 @@ describe("AIJobsWorker queue controls", () => {
     );
   });
 
+  it("suppresses cluster operations when Gemini received a partial graph context", async () => {
+    const jobs = { complete: vi.fn().mockResolvedValue(undefined) };
+    const proposals = {
+      findForJob: vi.fn().mockResolvedValue(null),
+      processBatchAnalysis: vi.fn().mockResolvedValue({ status: "ACTIVATED" }),
+    };
+    const gemini = { generateJson: vi.fn().mockResolvedValue({ clusterOperations: [{ kind: "MERGE" }] }) };
+    const worker = new AIJobsWorker(jobs as never, proposals as never, gemini as never, {} as never);
+    (worker as any).buildInput = vi.fn().mockResolvedValue({
+      schemaVersion: "1.1",
+      incomingItems: [{ itemKey: "i1", headword: "serendipity", lexicalType: "WORD", senses: [{ partOfSpeech: "NOUN", vietnameseMeaning: "sự tình cờ may mắn" }] }],
+      existingGraph: {
+        profiles: Array.from({ length: 500 }, (_, index) => ({
+          id: `profile-${index}`, headword: index === 499 ? "serendipity" : `unrelatedword${index}`,
+          lexicalType: "WORD", senses: [{ id: `sense-${index}`, partOfSpeech: "NOUN", vietnameseMeaning: "nghĩa ".repeat(100) }],
+        })),
+        meaningBonds: [], wordformBonds: [], clusters: [],
+      },
+      calibrationExamples: [],
+    });
+
+    await (worker as any).process({
+      id: "job-partial-clusters", userId: "user-1", jobType: "ANALYZE_IMPORT", payload: {}, leaseToken: "lease-partial",
+    });
+
+    expect(proposals.processBatchAnalysis.mock.calls[0][4]).toEqual({ clusterOperations: [] });
+  });
+
   it("fails an oversized job without pausing or consuming the rest of the queue", async () => {
     const jobs = {
       failPermanently: vi.fn().mockResolvedValue(undefined),
