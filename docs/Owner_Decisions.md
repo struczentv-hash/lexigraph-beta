@@ -26,3 +26,14 @@ This index records decisions explicitly stated or approved by the owner. Detaile
 - **2026-12-17 — Cloudflare R2 activation prohibited.** Do not activate or provision Cloudflare R2. Authoritative specification: [Media System](features/07_media_system.md).
 - **Date unknown — Production operations require separate approval.** No production migrations, production credential changes, resource provisioning, data migration, or deployment without explicit approval. Working rule: [AI Guide](AI_Guide.md).
 - **2026-12-23 — Neon API deployment checkpoint (historical).** The owner-provided Render log confirmed the API deployment after Neon storage configuration. This checkpoint was superseded by the 2026-12-24 owner acceptance of the complete Media System phase; see the approved closure above and [Media System roadmap](roadmap/04_media-system.md).
+
+
+## Lexigraph 2.0 — approved decisions (2026-12-24)
+
+- **Canonical Word Database.** Each User has one canonical Word Database; WordProfiles and SenseNodes are not duplicated per Workspace. One WordProfile spans all POS-specific senses of the same lexical item.
+- **Multi-Workspace membership — Option C.** Adding a WordProfile to a Workspace includes all its SenseNodes by default (ALL); the user may customize the membership to a selected subset (CUSTOM). ALL includes future senses; CUSTOM does not silently include future senses. Removing Workspace membership never deletes canonical vocabulary.
+- **Bulk import unknown words — Option A.** A valid unknown headword is created as a canonical WordProfile with its valid SenseNode(s) on explicit import commit, subject to preview, required-field validation, and duplicate resolution.
+- **Curated Vocabulary Packs — Option 1.** Add to Workspace is the primary pack workflow. Existing canonical records are reused; missing valid records are created in the user's Word Database and referenced by Workspace membership.
+- **Bulk import baseline.** TSV is the first supported format, with one row per SenseNode. Strict mapping works without Gemini; ambiguous matches require user review. No paid AI fallback is permitted.
+
+Authoritative details and implementation boundaries: [Lexigraph 2.0 Architecture and Roadmap](roadmap/05_lexigraph-2.0.md). These approvals do not authorize production migrations, backfills, deployments, or Gemini activation.

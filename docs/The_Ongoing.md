@@ -1,37 +1,40 @@
 # The Ongoing
 
 **Updated at:** 24 December 2026  
-**Version:** 1.8  
+**Version:** 2.0 — architecture planning  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
-No active major phase. The owner declared the Media System major phase complete on 24 December 2026 after testing the official production website and reporting no remaining bugs. See [Media System Roadmap](roadmap/04_media-system.md).
+**Lexigraph 2.0 — IN PROGRESS (architecture baseline).** The owner approved the transition to a canonical personal Word Database organized by multiple Workspaces, bulk TSV import, and a curated Vocabulary Pack Library. The approved target is documented in [Lexigraph 2.0 Architecture and Roadmap](roadmap/05_lexigraph-2.0.md). This is a planning/architecture phase; the production application remains on the pre-2.0 schema until separately implemented and deployed.
 
 ## Current sub-phase
-**AI queue reliability — IN PROGRESS.** Media System documentation closeout PR #122 is merged. The owner approved a separate implementation PR for project-wide Gemini quota/configuration pauses, fair retry accounting, request-size protection, ADMIN queue controls, and Import UI status. Gemini remains disabled; no Render configuration or credentials are to be changed by this work.
+**2.0-A — Architecture baseline documentation.** PR #124 records the approved domain model, hybrid Workspace membership (ALL/CUSTOM), TSV import rules, vocabulary-pack Add to Workspace workflow, migration boundaries, and acceptance gates. Documentation only; no application code or database migration is included.
 
-## Scope
-- Keep provider credentials server-side and fail closed on partial configuration.
-- Preserve media ownership, authorization, validation, quota, and deletion semantics.
-- Keep private user media private. The browser caches API-authorized image bytes as account-scoped Blob object URLs keyed by `assetId:version`, never as reusable signed URLs; Media Workspace requests image bytes only as cards approach the viewport.
-- Enforce the internal 1.5 GiB UTC-month media transfer cap while preserving headroom for Neon Postgres and Functions traffic.
-- Do not assume the Free plan permits a second bucket until the Neon Console confirms it without billing changes.
+## Scope and binding decisions
+- One canonical personal Word Database per User; WordProfiles and SenseNodes are never cloned per Workspace.
+- One WordProfile represents one lexical item across all POS-specific SenseNodes.
+- Workspace membership Option C: adding a WordProfile defaults to ALL senses; users may customize to CUSTOM selected senses. ALL includes future senses; CUSTOM does not silently include them.
+- Removing Workspace membership never deletes canonical vocabulary.
+- Bulk import uses TSV, one row per SenseNode. Unknown valid words are created as canonical WordProfiles/SenseNodes on explicit commit (Option A), after preview and validation.
+- Strict mapping must work without Gemini; ambiguous mappings require review. Do not fabricate missing required Vietnamese meanings or overwrite user-authored data silently.
+- Curated Vocabulary Pack Option 1: Add to Workspace is the primary workflow, reusing canonical records.
+- Gemini remains disabled. No API key, Render setting, production deployment, paid provider, or billing setting may be changed by this work.
+- No production migration, data backfill, destructive operation, or deployment without separate explicit owner approval.
 
 ## Next steps
-1. Review [PR #123](https://github.com/struczentv-hash/lexigraph-beta/pull/123) and request owner approval. Exact-head CI run #1736 passed on implementation head `6440d6b`; a documentation-only follow-up is receiving its own final-head validation. Do not merge without explicit approval.
-2. Keep Gemini disabled and do not change Render environment variables, credentials, or deployment settings.
-3. No further Media System implementation work is currently open. The isolated Neon live-QA and N7 read-only inventory workflows remain available as independent operational tools, not as blockers to the owner's phase acceptance.
+1. Validate PR #124 on its exact final head; review the architecture and documentation diffs. Do not merge without explicit owner approval.
+2. After PR #124 is accepted, prepare a separate 2.0-B schema/migration design PR. Audit current Prisma constraints and production data shape; do not run a production migration.
+3. Implement Multi-Workspace backend and UI before Bulk TSV Import and Vocabulary Packs, preserving the canonical Word Database invariants.
+4. Keep Gemini disabled and preserve the no-payment-method / no-paid-fallback policy.
 
-## Key constraints
-See [Owner Decisions](Owner_Decisions.md) for binding approval and cost boundaries, [Media System](features/07_media_system.md) for media behavior, and [Neon Object Storage Architecture](technical/04_neon_storage_n2_n8_implementation.md) for provider design and operational requirements.
-
-## Open pull requests
-- [PR #123](https://github.com/struczentv-hash/lexigraph-beta/pull/123) — project-wide Gemini quota/configuration pause, fair retry accounting, bounded graph context, daily-quota reset handling, ADMIN queue controls, and Import UI quota state; owner review fixes in progress, Gemini remains disabled.
+## Key references
+- [Lexigraph 2.0 Architecture and Roadmap](roadmap/05_lexigraph-2.0.md)
+- [Owner Decisions](Owner_Decisions.md)
+- [Core Data Model](features/01_core_data_model.md)
+- [Database Schema](technical/02_database_schema.md)
+- [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
-- **1.8 — 24 December 2026:** Recorded the approved AI queue reliability scope, opened PR #123, and preserved the explicit boundary that Gemini stays disabled and Render configuration remains unchanged.
-- **1.7 — 24 December 2026:** Recorded owner acceptance and closure of the Media System major phase after production website testing reported no remaining bugs; recorded PR #121 merge/deployment evidence and clarified the gated AI import-analysis activation status in technical documentation.
-- **1.6 — 24 December 2026:** Recorded PR #120 as merged and documented the two frontend defects discovered during production browser QA: Graph canvas background layering and missing USER avatars in ADMIN User Management. Added the approved fix scope to the media specification and roadmap.
-- **1.5 — 24 December 2026:** Recorded final PR #120 CI success (40/40 test files, 268/268 tests, zero npm audit vulnerabilities) and moved remaining work to Render Auto-Deploy verification, isolated live QA, browser QA, inventory, and backup gates.
-- **1.4 — 24 December 2026:** Refined media reliability work: lazy-load only near-viewport previews, independently apply background layers, reconcile transfer reservations on pre-body failures, remove stale bounded-cache wording, and document migration-before-Render-deploy gating. Removed merged PR #119 from Open pull requests.
-- **1.3 — 23 December 2026:** Recorded PR #119 as merged and advanced current work to media reliability hardening; updated the transfer, browser cache, cleanup, and external QA gates.
+- **2.0 — 24 December 2026:** Opened the Lexigraph 2.0 architecture phase; recorded approved canonical Word Database, Workspace Option C, unknown-word import Option A, and Vocabulary Pack Option 1 decisions. Opened documentation-first PR #124. No code, migration, Gemini, or production changes.
+- **1.8 — 24 December 2026:** Recorded and completed AI queue reliability PR #123 while preserving Gemini-disabled and no-Render-change boundaries.
+- **1.7 — 24 December 2026:** Recorded owner acceptance and closure of the Media System major phase after production website testing reported no remaining bugs; recorded PR #121 merge/deployment evidence and clarified gated AI import-analysis activation status.

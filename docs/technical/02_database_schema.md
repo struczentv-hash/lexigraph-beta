@@ -442,3 +442,29 @@ The unordered-pair rules must be enforced safely in the database/application so 
 | `AccountDeletionJobStatus` | `PENDING`, `PROCESSING`, `COMPLETED`, `FAILED` |
 | `AccountRecoveryStatus` | `PENDING`, `APPROVED`, `REJECTED`, `EXPIRED` |
 
+
+
+## 7. Lexigraph 2.0 target schema — approved direction, not implemented
+
+The ownership model and tables above describe the current pre-2.0 Prisma schema. The approved 2.0 target introduces Workspace membership while preserving one canonical user-owned Word Database. See [Lexigraph 2.0 Architecture and Roadmap](../roadmap/05_lexigraph-2.0.md).
+
+### 7.1 Target entities
+
+- **Workspace:** account-owned container with immutable userId, name, optional description, timestamps, and workspace-local settings.
+- **WorkspaceWordProfile:** unique membership for (workspaceId, wordProfileId), with a selection mode of ALL or CUSTOM.
+- **WorkspaceSenseNode:** explicit SenseNode selection for a CUSTOM WorkspaceWordProfile membership. It must be impossible to select a SenseNode whose wordProfileId differs from the parent WorkspaceWordProfile's wordProfileId.
+
+### 7.2 Target invariants
+
+- Workspace.userId must equal the owner of every included WordProfile.
+- A WorkspaceWordProfile cannot duplicate the same Workspace/WordProfile pair.
+- ALL means all current and future SenseNodes of the linked WordProfile are visible; it requires no per-sense rows.
+- CUSTOM means only explicit WorkspaceSenseNode rows are visible; future senses are excluded until selected.
+- Changing ALL to CUSTOM must transactionally materialize the current included set before applying user edits. CUSTOM to ALL removes explicit rows.
+- Removing a membership or deleting a Workspace cascades only through membership/settings records, never into canonical WordProfiles, SenseNodes, Bonds, Clusters, or examples.
+- Composite foreign keys and/or SQL triggers must enforce owner equality and SenseNode-to-WordProfile consistency, including concurrent operations. Prisma relation declarations alone may not express every invariant.
+- Workspace reads filter canonical MeaningBonds and WordformBonds by included endpoints; they do not create or mutate Bonds.
+
+### 7.3 Migration boundary
+
+No Workspace tables or migration are present in the current Prisma schema. A future implementation PR must define exact indexes, composite constraints, deletion rules, and migration/backfill behavior after auditing the live schema and production record counts. A default Workspace/backfill is a candidate compatibility strategy, not an approved production operation. Production migration, data backfill, and deployment require separate explicit owner approval.

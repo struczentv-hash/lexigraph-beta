@@ -90,3 +90,20 @@ Root/owner-scoped records such as WordProfiles, Clusters, AIProposals, Calibrati
 Automated operations must not silently erase user corrections, historical evidence, or decision history. If AI proposes merging, splitting, moving, or deleting entities, affected Bonds and Cluster Memberships must be checked so that no invalid links remain.
 
 See [10 — Database Schema](../technical/02_database_schema.md) for approved tables, relationships, deletion behavior, and unique constraints.
+
+
+## 7. Lexigraph 2.0 — Workspace membership (approved target)
+
+The current production schema has no Workspace entity. The approved 2.0 target is defined in [Lexigraph 2.0 Architecture and Roadmap](../roadmap/05_lexigraph-2.0.md); this section records its core domain invariants.
+
+- Each User retains one canonical personal Word Database. WordProfiles and SenseNodes are not duplicated per Workspace.
+- One WordProfile represents one lexical item across all its parts of speech. Multiple POS-specific SenseNodes remain children of that same WordProfile.
+- A Workspace references WordProfiles through WorkspaceWordProfile membership.
+- Adding a WordProfile defaults to selection mode ALL: all current and future SenseNodes of that WordProfile are included.
+- A user may switch a membership to CUSTOM, in which case only explicitly selected WorkspaceSenseNode rows are included. Newly created senses do not silently enter a CUSTOM membership.
+- Workspace membership removal never deletes canonical WordProfiles, SenseNodes, examples, Bonds, or Clusters.
+- Workspace graph views are filtered projections. MeaningBonds appear only when both SenseNode endpoints are included; WordformBonds appear only when both WordProfiles are included.
+- Sharing a Workspace or appearing in the same Workspace does not create semantic Bonds or Cluster memberships.
+- Every Workspace and membership operation must enforce same-user ownership and transactional integrity.
+
+The exact target schema, migration sequence, TSV import behavior, and vocabulary-pack workflow are maintained in the linked 2.0 roadmap. The target is not implemented until its migration and application code are separately approved, merged, and deployed.
