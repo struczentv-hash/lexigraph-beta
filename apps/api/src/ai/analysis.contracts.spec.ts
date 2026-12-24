@@ -124,21 +124,21 @@ describe("batch analysis contracts", () => {
       ...partialInput.existingGraph,
       isPartial: true,
       omittedSenseSummaries: [{
-        id: "omitted-hot",
-        headword: "hot",
+        id: "omitted-dark",
+        headword: "dark",
         partOfSpeech: "ADJECTIVE",
         lexicalType: "WORD",
-        meaning: "nóng",
+        meaning: "tối, thiếu ánh sáng",
       }],
     };
     const candidate = structuredClone(validResult);
     candidate.meaningRelationships[0] = {
       left: { kind: "INCOMING_SENSE", itemKey: "batch-1", senseIndex: 0 },
-      right: { kind: "EXISTING_SENSE", senseNodeId: "omitted-hot" },
+      right: { kind: "EXISTING_SENSE", senseNodeId: "omitted-dark" },
       relationship: "ANTONYM",
       antonymMode: "GRADABLE",
       confidence: 0.72,
-      rationale: "The supplied short meanings clearly contrast brightness and heat.",
+      rationale: "The supplied short meanings clearly contrast light and the absence of light.",
     };
 
     expect(parseBatchAnalysisResult(candidate, partialInput).meaningRelationships[0]).toMatchObject({
