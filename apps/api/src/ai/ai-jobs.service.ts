@@ -130,12 +130,16 @@ export class AIJobsService {
         if (result.count !== 1) throw new ConflictException("AIJob lease is no longer valid.");
         return tx.aIJob.findUniqueOrThrow({ where: { id: jobId } });
       }
-      const hasProviderDelay = Boolean(retryAfterMs && Number.isFinite(retryAfterMs) && retryAfterMs > 0);
-      const nextPauseCount = hasProviderDelay ? control.quotaPauseCount : control.quotaPauseCount + 1;
+      // Count every quota event, even when Google supplies a retry hint. A short provider hint
+      // must never defeat the application's escalating project-wide backoff.
+      const nextPauseCount = control.quotaPauseCount + 1;
       const fallbackDelays = [60_000, 5 * 60_000, 30 * 60_000, 6 * 60 * 60_000];
       const fallbackIndex = Math.max(0, Math.min(nextPauseCount - 1, fallbackDelays.length - 1));
       const fallbackDelay = fallbackDelays[fallbackIndex];
-      const delay = hasProviderDelay ? Math.ceil(retryAfterMs!) : fallbackDelay;
+      const providerDelay = retryAfterMs && Number.isFinite(retryAfterMs) && retryAfterMs > 0
+        ? Math.ceil(retryAfterMs)
+        : 0;
+      const delay = Math.max(providerDelay, fallbackDelay);
       const proposedPauseUntil = Date.now() + delay;
       const existingPauseUntil = control.pauseReason === "quota" && control.pausedUntil
         ? control.pausedUntil.getTime()
