@@ -594,6 +594,73 @@ describe("MediaService M3 maintenance hardening", () => {
 
 
 describe("MediaService transfer reconciliation", () => {
+  it("refunds the full verification reservation when fetch fails before receiving a response", async () => {
+    const monthStart = new Date("2026-12-01T00:00:00.000Z");
+    const updateMany = vi.fn();
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network unavailable")));
+    const service = new MediaService(
+      { mediaUsageMeter: { updateMany } } as unknown as PrismaService,
+      { isConfigured: vi.fn(() => true) } as unknown as MediaObjectStorage,
+    );
+
+    await expect((service as unknown as {
+      fetchReservedResponse: (url: string, reserved: number, month: Date, message: string) => Promise<Response>;
+    }).fetchReservedResponse("https://storage.invalid/object", 4 * 1024 * 1024, monthStart, "verification failed"))
+      .rejects.toThrow("network unavailable");
+
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { monthStart },
+      data: { monthlyTransferBytes: { decrement: 4 * 1024 * 1024 } },
+    });
+  });
+
+  it("refunds the full verification reservation when storage rejects before sending a body", async () => {
+    const monthStart = new Date("2026-12-01T00:00:00.000Z");
+    const updateMany = vi.fn();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));
+    const service = new MediaService(
+      { mediaUsageMeter: { updateMany } } as unknown as PrismaService,
+      { isConfigured: vi.fn(() => true) } as unknown as MediaObjectStorage,
+    );
+
+    await expect((service as unknown as {
+      fetchReservedResponse: (url: string, reserved: number, month: Date, message: string) => Promise<Response>;
+    }).fetchReservedResponse("https://storage.invalid/object", 4 * 1024 * 1024, monthStart, "verification failed"))
+      .rejects.toThrow("verification failed");
+
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { monthStart },
+      data: { monthlyTransferBytes: { decrement: 4 * 1024 * 1024 } },
+    });
+  });
+
+  it("refunds unused bytes even when the response stream fails after a partial body", async () => {
+    const monthStart = new Date("2026-12-01T00:00:00.000Z");
+    const reservedBytes = 4 * 1024 * 1024;
+    const receivedBytes = 1024;
+    const updateMany = vi.fn();
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(receivedBytes));
+        controller.error(new Error("stream interrupted"));
+      },
+    });
+    const service = new MediaService(
+      { mediaUsageMeter: { updateMany } } as unknown as PrismaService,
+      { isConfigured: vi.fn(() => true) } as unknown as MediaObjectStorage,
+    );
+
+    await expect((service as unknown as {
+      readReservedResponse: (response: Response, max: number, reserved: number, month: Date) => Promise<Buffer>;
+    }).readReservedResponse(new Response(stream), reservedBytes, reservedBytes, monthStart))
+      .rejects.toThrow("stream interrupted");
+
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { monthStart },
+      data: { monthlyTransferBytes: { decrement: reservedBytes - receivedBytes } },
+    });
+  });
+
   it("refunds the unused portion of an upload verification reservation", async () => {
     const monthStart = new Date("2026-12-01T00:00:00.000Z");
     const updateMany = vi.fn();

@@ -84,3 +84,17 @@ Production rollout requires:
 - Passing tests, typechecks, Prisma validation, builds, migrations, deployment, and production readiness checks.
 
 The production workflow must be dispatched from the approved `main` commit only after all external prerequisites are satisfied. No workflow run by itself proves that Render received the environment values; the runtime must be checked independently.
+
+
+## Render API migration-before-deploy ordering
+
+PR #120 adds Prisma migration `20261223000000_persist_media_orphan_sweep`, which adds `MediaUsageMeter.lastOrphanSweepAt`. The API code that reads and writes this column must not become live before that migration is applied.
+
+The guarded `.github/workflows/production-rollout.yml` sequence is:
+1. Validate the approved main commit, production environment, tests, typechecks, Prisma schema, and builds.
+2. Verify the configured production Neon endpoint and required storage permissions without mutation.
+3. Run `npm run api:prisma:migrate:deploy` against the configured production database.
+4. Only after migration success, trigger the Render API deploy hook.
+5. Verify Render API readiness, then deploy and verify the existing Cloudflare Workers Static Assets frontend.
+
+**Render API Auto-Deploy must be OFF before merging a schema-dependent release.** Otherwise a merge to Render's linked branch can start a deploy independently of the guarded workflow and before step 3. The repository has no `render.yaml`, so the actual Auto-Deploy setting is controlled in the Render Dashboard and cannot be inferred from repository files. Record a Dashboard check confirming Auto-Deploy is OFF before merge. Do not treat the existence of the guarded workflow as proof that the Dashboard setting is correct.

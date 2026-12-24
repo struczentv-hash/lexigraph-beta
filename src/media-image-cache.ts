@@ -62,9 +62,9 @@ export async function getMediaObjectUrls(
   assets: Array<MediaAssetVersion | null>,
   onBudgetWarning?: () => void,
 ): Promise<Array<string | null>> {
-  // Promise.all makes layer application atomic: callers receive no partial
-  // replacement set if any selected image fails to download or decode.
-  return Promise.all(assets.map((asset) =>
+  // Each background layer is independent: one failed image must not prevent
+  // the other selected layers from becoming available.
+  return Promise.allSettled(assets.map((asset) =>
     asset ? getMediaObjectUrl(apiRequest, asset, onBudgetWarning) : Promise.resolve(null),
   ));
 }

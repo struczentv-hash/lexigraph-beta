@@ -222,18 +222,27 @@ export default function App() {
           : undefined;
         const application = media.preferences.find((item) => item.scope === "APPLICATION");
         const selected = workspace ?? application;
-        const [workspaceUrl, panelUrl, cardUrl] = await getMediaObjectUrls(apiRequest, [
+        const [workspaceResult, panelResult, cardResult] = await getMediaObjectUrls(apiRequest, [
           selected?.mediaAsset ?? null,
           panel?.mediaAsset ?? null,
           card?.mediaAsset ?? null,
         ]);
         if (!active) return;
-        if (selected && workspaceUrl) applyLayer("workspace", workspaceUrl, selected.settings);
-        else resetLayer("workspace");
-        if (panel && panelUrl) applyLayer("panel", panelUrl, panel.settings);
-        else resetLayer("panel");
-        if (card && cardUrl) applyLayer("card", cardUrl, card.settings);
-        else resetLayer("card");
+
+        // A rejected layer keeps its previous image; successful layers still
+        // apply independently and an absent preference resets only its own layer.
+        if (workspaceResult.status === "fulfilled") {
+          if (selected && workspaceResult.value) applyLayer("workspace", workspaceResult.value, selected.settings);
+          else resetLayer("workspace");
+        }
+        if (panelResult.status === "fulfilled") {
+          if (panel && panelResult.value) applyLayer("panel", panelResult.value, panel.settings);
+          else resetLayer("panel");
+        }
+        if (cardResult.status === "fulfilled") {
+          if (card && cardResult.value) applyLayer("card", cardResult.value, card.settings);
+          else resetLayer("card");
+        }
       } catch {
         // Keep the last successfully rendered layers; never flash to an empty background.
       }

@@ -60,11 +60,14 @@ describe("media object URL cache", () => {
     vi.stubGlobal("URL", { ...URL, createObjectURL: vi.fn(() => "blob:workspace"), revokeObjectURL: vi.fn() });
 
     const { getMediaObjectUrls } = await import("./media-image-cache");
-    await expect(getMediaObjectUrls(apiRequest, [
+    const results = await getMediaObjectUrls(apiRequest, [
       { id: "workspace", version: 1 },
       { id: "panel", version: 1 },
       null,
-    ])).rejects.toThrow(/HTTP 503/);
+    ]);
+    expect(results[0]).toMatchObject({ status: "fulfilled", value: "blob:workspace" });
+    expect(results[1]).toMatchObject({ status: "rejected" });
+    expect(results[2]).toMatchObject({ status: "fulfilled", value: null });
     expect(apiRequest).toHaveBeenCalledTimes(2);
   });
   it("does not expose a background URL until the replacement image has decoded", async () => {

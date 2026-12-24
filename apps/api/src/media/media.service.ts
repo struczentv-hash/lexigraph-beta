@@ -157,7 +157,11 @@ function parseListObjectsPage(xml: string): ListObjectsPage {
   return { objects, isTruncated, nextContinuationToken };
 }
 
-async function readResponseBounded(response: Response, maxBytes: number): Promise<Buffer> {
+async function readResponseBounded(
+  response: Response,
+  maxBytes: number,
+  onBytesRead?: (totalBytes: number) => void,
+): Promise<Buffer> {
   if (!response.body) throw new Error("Object storage returned an empty response.");
   const declaredLength = Number(response.headers.get("content-length"));
   if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
@@ -174,6 +178,7 @@ async function readResponseBounded(response: Response, maxBytes: number): Promis
       if (done) break;
       if (!value) continue;
       total += value.byteLength;
+      onBytesRead?.(total);
       if (total > maxBytes) {
         await reader.cancel();
         throw new Error("Stored image exceeds the 4 MB file limit.");
@@ -463,12 +468,15 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     try {
       await this.consumeOperation("classB");
       const verificationReservation = MEDIA_LIMITS.maxFileBytes + 64 * 1024;
-      const verificationMonth = await this.reserveTransferBytes(verificationReservation);
       const sourceUrl = this.storage.createDownloadUrl(asset.objectKey, MEDIA_LIMITS.signedReadSeconds);
-      const sourceResponse = await fetch(sourceUrl, { signal: AbortSignal.timeout(15_000) });
-      if (!sourceResponse.ok) {
-        throw new Error(sourceResponse.status === 404 ? "Uploaded object was not found." : "Unable to verify the uploaded object.");
-      }
+      const verificationMonth = await this.reserveTransferBytes(verificationReservation);
+      const sourceResponse = await this.fetchReservedResponse(
+        sourceUrl,
+        verificationReservation,
+        verificationMonth,
+        "Unable to verify the uploaded object.",
+        "Uploaded object was not found.",
+      );
       const sourceBuffer = await this.readReservedResponse(
         sourceResponse, MEDIA_LIMITS.maxFileBytes, verificationReservation, verificationMonth,
       );
@@ -897,15 +905,42 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
+  private async fetchReservedResponse(
+    url: string,
+    reservedBytes: number,
+    monthStart: Date,
+    failureMessage: string,
+    notFoundMessage?: string,
+  ): Promise<Response> {
+    let response: Response;
+    try {
+      response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+    } catch (error) {
+      await this.refundTransferBytes(monthStart, reservedBytes);
+      throw error;
+    }
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => undefined);
+      await this.refundTransferBytes(monthStart, reservedBytes);
+      throw new Error(response.status === 404 && notFoundMessage ? notFoundMessage : failureMessage);
+    }
+    return response;
+  }
+
   private async readReservedResponse(
     response: Response,
     maxBytes: number,
     reservedBytes: number,
     monthStart: Date,
   ): Promise<Buffer> {
-    const buffer = await readResponseBounded(response, maxBytes);
-    await this.refundTransferBytes(monthStart, reservedBytes - buffer.byteLength);
-    return buffer;
+    let bytesRead = 0;
+    try {
+      return await readResponseBounded(response, maxBytes, (totalBytes) => {
+        bytesRead = totalBytes;
+      });
+    } finally {
+      await this.refundTransferBytes(monthStart, reservedBytes - bytesRead);
+    }
   }
 
   private async reserveTransferBytes(byteCount: number): Promise<Date> {
@@ -1122,10 +1157,14 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     try {
       await this.consumeOperation("classB");
       const verificationReservation = MEDIA_LIMITS.maxFileBytes;
-      const verificationMonth = await this.reserveTransferBytes(verificationReservation);
       const sourceUrl = this.storage.createDownloadUrl(source.objectKey, MEDIA_LIMITS.signedReadSeconds);
-      const sourceResponse = await fetch(sourceUrl, { signal: AbortSignal.timeout(15_000) });
-      if (!sourceResponse.ok) throw new Error("The source image could not be read for system publication.");
+      const verificationMonth = await this.reserveTransferBytes(verificationReservation);
+      const sourceResponse = await this.fetchReservedResponse(
+        sourceUrl,
+        verificationReservation,
+        verificationMonth,
+        "The source image could not be read for system publication.",
+      );
       const sourceBuffer = await this.readReservedResponse(
         sourceResponse, MEDIA_LIMITS.maxFileBytes, verificationReservation, verificationMonth,
       );
