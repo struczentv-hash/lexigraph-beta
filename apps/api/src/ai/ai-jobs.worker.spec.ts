@@ -135,7 +135,15 @@ describe("AIJobsWorker queue controls", () => {
       generateJson: vi.fn().mockRejectedValue(new GeminiInputTooLargeError(100_001, 100_000)),
     };
     const worker = new AIJobsWorker(jobs as never, proposals as never, gemini as never, {} as never);
-    (worker as any).buildInput = vi.fn().mockResolvedValue({});
+    (worker as any).buildInput = vi.fn().mockResolvedValue({
+      schemaVersion: "1.1",
+      incomingItems: [{
+        itemKey: "large-item", headword: "large", lexicalType: "WORD",
+        senses: [{ partOfSpeech: "NOUN", vietnameseMeaning: "nội dung lớn" }],
+      }],
+      existingGraph: { profiles: [], meaningBonds: [], wordformBonds: [], clusters: [] },
+      calibrationExamples: [],
+    });
     const job = {
       id: "job-large",
       userId: "user-1",
