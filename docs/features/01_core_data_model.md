@@ -81,7 +81,7 @@ It must not be treated as a Meaning Bond or included in Similarity/Antonym scori
 
 ## 5. User ownership
 
-Personal data is owned directly by `userId`; there is no Workspace entity.
+In the current pre-2.0 production schema, personal data is owned directly by `userId` and there is no Workspace entity. The approved 2.0 target adds Workspace references without moving or duplicating canonical records.
 
 Root/owner-scoped records such as WordProfiles, Clusters, AIProposals, CalibrationExamples, AIJobs, and ChangeHistory carry `userId`. Dependent records inherit ownership through their parent/entity relationships. The backend must verify that every linked object belongs to the same User.
 
@@ -98,7 +98,7 @@ The current production schema has no Workspace entity. The approved 2.0 target i
 
 - Each User retains one canonical personal Word Database. WordProfiles and SenseNodes are not duplicated per Workspace.
 - One WordProfile represents one lexical item across all its parts of speech. Multiple POS-specific SenseNodes remain children of that same WordProfile.
-- A Workspace references WordProfiles through WorkspaceWordProfile membership.
+- Every User has exactly one automatically provisioned Default Workspace; it can be renamed but cannot be deleted while it remains the default.\n- Users may create and rename additional owned Workspaces.\n- A Workspace references WordProfiles through WorkspaceWordProfile membership.
 - Adding a WordProfile defaults to selection mode ALL: all current and future SenseNodes of that WordProfile are included.
 - A user may switch a membership to CUSTOM, in which case only explicitly selected WorkspaceSenseNode rows are included. Newly created senses do not silently enter a CUSTOM membership.
 - Workspace membership removal never deletes canonical WordProfiles, SenseNodes, examples, Bonds, or Clusters.
