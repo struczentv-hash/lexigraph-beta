@@ -9,14 +9,18 @@ export class GeminiRetryableError extends Error {
   }
 }
 export class GeminiQuotaError extends GeminiRetryableError {
-  constructor(retryAfterMs?: number) {
+  constructor(retryAfterMs?: number, readonly dailyQuota = false) {
     super("Gemini quota or rate limit reached.", retryAfterMs);
     this.name = "GeminiQuotaError";
   }
 }
 export class GeminiAuthenticationError extends Error {
-  constructor(readonly status: 401 | 403) {
-    super(`Gemini authentication or permission check failed (HTTP ${status}). The AI queue is paused until an ADMIN resumes it.`);
+  constructor(readonly status: 400 | 401 | 403 | 404, reason: "invalid-key" | "precondition" | "permission" | "model-not-found" | "authentication") {
+    const detail = reason === "invalid-key" ? "The Gemini API key is invalid."
+      : reason === "precondition" ? "The Gemini project or API precondition is not satisfied."
+      : reason === "model-not-found" ? "The configured Gemini model was not found or is no longer available."
+      : "Gemini authentication or permission check failed.";
+    super(`${detail} (HTTP ${status}). The AI queue is paused until an ADMIN corrects the configuration and resumes it.`);
     this.name = "GeminiAuthenticationError";
   }
 }
@@ -28,7 +32,7 @@ export class GeminiPermanentError extends Error {
 }
 export class GeminiInputTooLargeError extends GeminiPermanentError {
   constructor(readonly tokenCount: number, readonly maxTokens: number) {
-    super(`Import request is too large: ${tokenCount.toLocaleString("en-US")} input tokens exceeds the configured limit of ${maxTokens.toLocaleString("en-US")}.`);
+    super(`Import request is too large: estimated request size is ${tokenCount.toLocaleString("en-US")} tokens (including schema and safety margin), above the configured ceiling of ${maxTokens.toLocaleString("en-US")} tokens. Reduce the incoming batch size.`);
     this.name = "GeminiInputTooLargeError";
   }
 }
@@ -41,9 +45,12 @@ export class GeminiConfigurationError extends ServiceUnavailableException {
 type ErrorEnvelope = {
   error?: {
     message?: string;
+    status?: string;
     details?: Array<{
       "@type"?: string;
       retryDelay?: string;
+      reason?: string;
+      metadata?: Record<string, string>;
       violations?: Array<{ quotaId?: string; quotaMetric?: string; description?: string }>;
     }>;
   };
@@ -63,6 +70,65 @@ function isPerRequestTokenLimit(payload: unknown): boolean {
     const identity = `${violation.quotaId ?? ""} ${violation.quotaMetric ?? ""} ${violation.description ?? ""}`;
     return /input[_ -]?tokens?[_ -]?per[_ -]?request|tokens?[_ -]?per[_ -]?request|per[_ -]?request.*tokens?/i.test(identity);
   });
+}
+
+function errorEnvelope(payload: unknown): ErrorEnvelope["error"] | undefined {
+  if (typeof payload !== "object" || payload === null || !("error" in payload)) return undefined;
+  const error = (payload as ErrorEnvelope).error;
+  return typeof error === "object" && error !== null ? error : undefined;
+}
+
+function configurationFailure(
+  status: number,
+  payload: unknown,
+): GeminiAuthenticationError | undefined {
+  const error = errorEnvelope(payload);
+  const reasons = (error?.details ?? [])
+    .map((detail) => [detail.reason, ...Object.values(detail.metadata ?? {})].filter(Boolean).join(" "))
+    .join(" ");
+  const identity = `${error?.status ?? ""} ${reasons} ${error?.message ?? ""}`.toUpperCase();
+  if (status === 404) return new GeminiAuthenticationError(404, "model-not-found");
+  if (status === 401) return new GeminiAuthenticationError(401, "authentication");
+  if (status === 403) return new GeminiAuthenticationError(403, "permission");
+  if (status === 400 && /API_KEY_INVALID|API KEY NOT VALID|INVALID API KEY/.test(identity)) {
+    return new GeminiAuthenticationError(400, "invalid-key");
+  }
+  if (status === 400 && /FAILED_PRECONDITION/.test(identity)) {
+    return new GeminiAuthenticationError(400, "precondition");
+  }
+  return undefined;
+}
+
+function isDailyQuota(payload: unknown): boolean {
+  const error = errorEnvelope(payload);
+  const identity = (error?.details ?? []).flatMap((detail) =>
+    (detail.violations ?? []).flatMap((violation) => [
+      violation.quotaId ?? "", violation.quotaMetric ?? "", violation.description ?? "",
+    ]),
+  ).join(" ").toLowerCase();
+  return /per[_ -]?day|requests?[_ -]?per[_ -]?day|daily/.test(identity);
+}
+
+function millisecondsUntilNextPacificMidnight(now = Date.now()): number {
+  const timeZone = "America/Los_Angeles";
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  });
+  const parts = Object.fromEntries(formatter.formatToParts(new Date(now)).map((part) => [part.type, part.value]));
+  const year = Number(parts.year), month = Number(parts.month), day = Number(parts.day);
+  const nextLocalDate = new Date(Date.UTC(year, month - 1, day + 1));
+  const target = { year: nextLocalDate.getUTCFullYear(), month: nextLocalDate.getUTCMonth() + 1, day: nextLocalDate.getUTCDate() };
+  let candidate = Date.UTC(target.year, target.month - 1, target.day);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const atCandidate = Object.fromEntries(formatter.formatToParts(new Date(candidate)).map((part) => [part.type, part.value]));
+    const representedUtc = Date.UTC(
+      Number(atCandidate.year), Number(atCandidate.month) - 1, Number(atCandidate.day),
+      Number(atCandidate.hour), Number(atCandidate.minute), Number(atCandidate.second),
+    );
+    candidate += Date.UTC(target.year, target.month - 1, target.day) - representedUtc;
+  }
+  return Math.max(1_000, candidate - now);
 }
 
 function parseRetryAfter(value: string | null, now = Date.now()): number | undefined {
@@ -160,16 +226,26 @@ export class GeminiProvider {
         throw new GeminiPermanentError("This import exceeds Gemini's per-request input-token limit. Reduce the batch size; the rest of the queue will continue.");
       }
       const retryAfterMs = parseRetryAfter(response.headers.get("retry-after")) ?? parseRetryDelay(payload);
-      throw new GeminiQuotaError(retryAfterMs);
+      const dailyQuota = isDailyQuota(payload);
+      const effectiveRetryAfterMs = dailyQuota
+        ? Math.max(retryAfterMs ?? 0, millisecondsUntilNextPacificMidnight())
+        : retryAfterMs;
+      throw new GeminiQuotaError(effectiveRetryAfterMs, dailyQuota);
     }
-    if (response.status === 401 || response.status === 403) {
-      throw new GeminiAuthenticationError(response.status);
+    let errorPayload: unknown;
+    if (response.status === 400 || response.status === 404 || response.status === 401 || response.status === 403) {
+      try { errorPayload = await response.json(); } catch { errorPayload = undefined; }
+      const configurationError = configurationFailure(response.status, errorPayload);
+      if (configurationError) throw configurationError;
     }
     if (response.status >= 500 || response.status === 408) {
       throw new GeminiRetryableError(`Gemini service is temporarily unavailable (HTTP ${response.status}).`);
     }
     if (response.status === 400) {
-      throw new GeminiPermanentError("Gemini rejected this import request (HTTP 400). The batch may exceed the supported input/context limit; reduce its size or correct invalid import content.");
+      throw new GeminiPermanentError("Gemini rejected this import request (HTTP 400). Check the import batch content and request format.");
+    }
+    if (response.status === 404) {
+      throw new GeminiPermanentError("Gemini returned HTTP 404 for a resource used by this request.");
     }
     throw new GeminiPermanentError(`Gemini rejected the request (HTTP ${response.status}).`);
   }
