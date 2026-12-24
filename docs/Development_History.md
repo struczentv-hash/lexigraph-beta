@@ -4,6 +4,8 @@ Chronological record of merged pull requests. Each merged PR has one entry. PRs 
 
 ## Pending owner merge
 
+- [PR #122](https://github.com/struczentv-hash/lexigraph-beta/pull/122) — documentation closeout for the owner-accepted Media System phase and AI activation status. This is pending owner review; no merge is implied.
+
 ## 2026-12-17 — PR #117: docs: restructure project documentation
 
 - **Summary:** Reorganized the Markdown documentation into the requested README, overview, feature, technical, roadmap, decision, history, ongoing, opened, and archive structure. Review follow-up restored omitted owner decisions and Media System specification details.
