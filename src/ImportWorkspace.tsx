@@ -189,9 +189,7 @@ export default function ImportWorkspace({ apiRequest, isAdmin = false }: { apiRe
         <p>Submit multiple lexical items and senses in one batch, then inspect job and proposal outcomes.</p>
       </div>
       <div className="entry-actions">
-        {isAdmin && jobs.some((job) => job.status === "PENDING" && job.lastError?.includes("Gemini queue is paused")) && (
-          <button className="secondary-button" type="button" onClick={() => void resumeQueue()}>Resume AI queue</button>
-        )}
+        {isAdmin && <button className="secondary-button" type="button" onClick={() => void resumeQueue()}>Resume AI queue</button>}
         <button className="secondary-button" type="button" onClick={() => void refresh()} disabled={loading}>
           {loading ? "Refreshing…" : "Refresh status"}
         </button>
