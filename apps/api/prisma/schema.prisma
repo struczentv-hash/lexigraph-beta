@@ -55,6 +55,7 @@ enum AIJobStatus {
   PROCESSING
   COMPLETED
   FAILED
+  CANCELLED
 }
 enum ChangeEntityType {
   WORD_PROFILE
@@ -286,6 +287,14 @@ model CalibrationExample {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@index([round, createdAt])
+}
+
+model AIQueueControl {
+  id             Int       @id @default(1)
+  pausedUntil    DateTime?
+  pauseReason    String?
+  quotaPauseCount Int      @default(0)
+  updatedAt      DateTime  @updatedAt
 }
 
 model AIJob {
