@@ -674,6 +674,12 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Production acceptance:** The owner reported that production website testing was complete and no further bugs were found. The supplied Render log confirms the same merge commit was deployed, the API started successfully, and Prisma reported no pending migrations.
 
 
+## 2026-12-24 — PR #122: docs: close Media System phase and clarify AI activation
+
+- **Summary:** Closed the owner-accepted Media System phase in the roadmap and clarified that AI import analysis is implemented behind explicit Gemini runtime gates; production Gemini remains disabled.
+- **PR:** [#122](https://github.com/struczentv-hash/lexigraph-beta/pull/122)
+- **Merge:** `f46b05af8973a33cfa1823a564d6d86b7949a259`.
+
 ## 2026-12-24 — PR #123: fix(ai): pause Gemini queue on quota and auth failures
 
 - **Summary:** Added durable project-wide AI queue pause state, quota deferral that restores the claim-time attempt increment, Retry-After/Google RetryInfo parsing, escalating fallback cooldowns, and separate handling for per-request token-limit responses, HTTP 400, and HTTP 401/403.
@@ -681,7 +687,7 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Request-size guard:** Added countTokens preflight with a configurable internal ceiling (default 100,000), 20% headroom, and a schema-size estimate. countTokens is not treated as a hard upper bound; request-size HTTP 400 or explicitly identified per-request token-limit 429 responses are isolated to the affected job.
 - **PR:** [#123](https://github.com/struczentv-hash/lexigraph-beta/pull/123).
 - **Branch:** `fix/ai-queue-quota-governance`.
-- **Validation:** PR exact-head CI run [#1736](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51531399005) and push run [#1735](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51531396759) passed on implementation head `6440d6b7a763ea91ebe59956f4e3ce522515fa57`: 26 workflow steps, unit tests, frontend/backend typechecks and builds, Prisma validation/migration sync, PostgreSQL migration/integration checks, API readiness, and security audit. A docs-only follow-up requires its own final-head CI. No merge or production deployment authorized.
+- **Validation:** Exact-head CI run [#1801](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51619296432) passed on final PR head `c607d245708a0d66484a2a7221a1745ea62bd2f2`: 298/298 unit tests across 42 files, TypeScript checks, production builds, Prisma/PostgreSQL integration, API readiness checks, and dependency security audit. PR merged at `b50a8320bfbc76545b69d2efee44e2f2b4091588`.
 - **Safety:** Gemini remains disabled. No API key, Render configuration, production deployment, paid provider, or billing setting was changed.
 
 
@@ -692,4 +698,4 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Daily quota:** Daily quota IDs such as `GenerateRequestsPerDayPerProjectPerModel-FreeTier` are recognized and deferred until at least the next midnight Pacific Time. Every 429 increments the shared backoff rung; the effective delay is the greater of provider guidance and the app's escalating 1m/5m/30m/6h backoff.
 - **Configuration example:** Added `GEMINI_MAX_INPUT_TOKENS=100000` to `apps/api/.env.example`.
 - **Tests added:** API_KEY_INVALID, FAILED_PRECONDITION, model 404, daily quota reset horizon, provider hint plus escalating backoff, bounded graph selection, and worker routing/retention of the full validation graph.
-- **Validation:** New exact-head CI is pending. PR remains open; no merge, Gemini activation, Render environment change, or production deployment is authorized.
+- **Validation:** The final implementation was merged as `b50a8320bfbc76545b69d2efee44e2f2b4091588` after exact-head CI run #1801 passed. Gemini remains disabled; no Render environment change or production deployment was performed by the merge.
