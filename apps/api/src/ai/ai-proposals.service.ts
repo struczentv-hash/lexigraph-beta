@@ -67,15 +67,14 @@ export class AIProposalsService {
       },
     });
 
-    if (existing && rawResult !== undefined) {
-      const previousPayload = typeof existing.payload === "object" && existing.payload !== null
-        ? existing.payload as Record<string, unknown>
-        : {};
-      await this.prisma.aIProposal.update({
-        where: { id: proposal.id },
-        data: { payload: json({ ...previousPayload, result: rawResult }) },
-      });
-    }
+    const sanitizedPayload = existing && rawResult !== undefined
+      ? {
+          ...(typeof existing.payload === "object" && existing.payload !== null
+            ? existing.payload as Record<string, unknown>
+            : {}),
+          result: rawResult,
+        }
+      : undefined;
 
     let result: BatchAnalysisResult;
     try {
@@ -89,6 +88,9 @@ export class AIProposalsService {
           jobId, userId, leaseToken, "PROCESSING",
         );
         if (leaseRows.length !== 1) throw new ConflictException("AIJob lease is no longer valid.");
+        if (sanitizedPayload) {
+          await tx.aIProposal.update({ where: { id: proposal.id }, data: { payload: json(sanitizedPayload) } });
+        }
         return tx.aIProposal.update({
           where: { id: proposal.id },
           data: { status: "REJECTED", validationErrors: json([message]) },
@@ -103,6 +105,9 @@ export class AIProposalsService {
           jobId, userId, leaseToken, "PROCESSING",
         );
         if (leaseRows.length !== 1) throw new ConflictException("AIJob lease is no longer valid.");
+        if (sanitizedPayload) {
+          await tx.aIProposal.update({ where: { id: proposal.id }, data: { payload: json(sanitizedPayload) } });
+        }
         await tx.aIProposal.update({ where: { id: proposal.id }, data: { status: "VALIDATED", validationErrors: Prisma.DbNull } });
         const profiles = await this.resolveIncomingProfiles(tx, userId, proposal.id, input);
         const senseIds = await this.activateSenses(tx, userId, proposal.id, result, profiles);
