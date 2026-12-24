@@ -121,6 +121,28 @@ describe("GeminiProvider", () => {
     await expect(new GeminiProvider().generateJson("prompt", {})).rejects.toBeInstanceOf(GeminiAuthenticationError);
   });
 
+
+  it("treats a per-request token-limit 429 as a job failure, not a project quota pause", async () => {
+    process.env.GEMINI_ENABLED = "true";
+    process.env.GEMINI_API_KEY = "server-secret";
+    process.env.GEMINI_FREE_TIER_ONLY = "true";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      error: {
+        code: 429,
+        message: "The input token count exceeds the maximum number of tokens allowed.",
+        status: "RESOURCE_EXHAUSTED",
+        details: [{
+          "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+          violations: [{ quotaId: "GenerateContentInputTokensPerRequest" }],
+        }],
+      },
+    }), { status: 429 })));
+    await expect(new GeminiProvider().generateJson("oversized prompt", {})).rejects.toThrow(
+      "This import exceeds Gemini's per-request input-token limit",
+    );
+    await expect(new GeminiProvider().generateJson("oversized prompt", {})).rejects.not.toBeInstanceOf(GeminiQuotaError);
+  });
+
   it("parses an HTTP-date Retry-After header", async () => {
     process.env.GEMINI_ENABLED = "true";
     process.env.GEMINI_API_KEY = "server-secret";
