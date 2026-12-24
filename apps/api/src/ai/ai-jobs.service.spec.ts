@@ -74,6 +74,22 @@ describe("AIJobsService", () => {
   });
 
 
+
+  it("never shortens an existing project cooldown when another in-flight request reports a shorter delay", async () => {
+    const { service, prisma } = harness();
+    const existingPause = new Date(Date.now() + 10 * 60_000);
+    prisma.$transaction.mockImplementation((callback: (tx: typeof prisma) => unknown) => callback(prisma));
+    prisma.aIQueueControl.upsert.mockResolvedValue({
+      pauseReason: "quota", pausedUntil: existingPause, quotaPauseCount: 1,
+    });
+    prisma.aIJob.findFirst.mockResolvedValue(job());
+    prisma.aIJob.updateMany.mockResolvedValue({ count: 1 });
+    prisma.aIJob.findUniqueOrThrow.mockResolvedValue({ ...job(), status: "PENDING", attemptCount: 0 });
+    await service.deferForQuota("job-1", "lease-1", 1_000);
+    const queueUpdate = prisma.aIQueueControl.update.mock.calls[0][0] as { data: { pausedUntil: Date } };
+    expect(queueUpdate.data.pausedUntil.getTime()).toBeGreaterThanOrEqual(existingPause.getTime());
+  });
+
   it("does not downgrade an existing configuration pause when another in-flight job receives 429", async () => {
     const { service, prisma } = harness();
     prisma.$transaction.mockImplementation((callback: (tx: typeof prisma) => unknown) => callback(prisma));
