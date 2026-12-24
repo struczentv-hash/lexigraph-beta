@@ -40,8 +40,8 @@ describe("UsersService", () => {
       take: 26,
       select: expect.objectContaining({
         avatarMediaAsset: { select: { id: true, version: true } },
+        passwordHash: undefined,
       }),
-      select: expect.not.objectContaining({ passwordHash: true }),
     }));
   });
 
