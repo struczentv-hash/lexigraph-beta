@@ -73,6 +73,23 @@ describe("AIJobsService", () => {
     expect(prisma.aIQueueControl.update).toHaveBeenCalledTimes(7);
   });
 
+
+  it("does not downgrade an existing configuration pause when another in-flight job receives 429", async () => {
+    const { service, prisma } = harness();
+    prisma.$transaction.mockImplementation((callback: (tx: typeof prisma) => unknown) => callback(prisma));
+    prisma.aIQueueControl.upsert.mockResolvedValue({
+      pauseReason: "configuration", pausedUntil: null, quotaPauseCount: 3,
+    });
+    prisma.aIJob.findFirst.mockResolvedValue(job());
+    prisma.aIJob.updateMany.mockResolvedValue({ count: 1 });
+    prisma.aIJob.findUniqueOrThrow.mockResolvedValue({ ...job(), status: "PENDING", attemptCount: 0 });
+    await service.deferForQuota("job-1", "lease-1", 30_000);
+    expect(prisma.aIQueueControl.update).not.toHaveBeenCalled();
+    expect(prisma.aIJob.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ status: "PENDING", attemptCount: { decrement: 1 } }),
+    }));
+  });
+
   it("does not claim a second job or reach the provider during a shared quota cooldown", async () => {
     const { service, prisma } = harness();
     prisma.$transaction.mockImplementation((callback: (tx: typeof prisma) => unknown) => callback(prisma));
