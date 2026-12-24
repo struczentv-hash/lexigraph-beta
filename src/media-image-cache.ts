@@ -61,7 +61,7 @@ export async function getMediaObjectUrls(
   apiRequest: ApiRequest,
   assets: Array<MediaAssetVersion | null>,
   onBudgetWarning?: () => void,
-): Promise<Array<string | null>> {
+): Promise<Array<PromiseSettledResult<string | null>>> {
   // Each background layer is independent: one failed image must not prevent
   // the other selected layers from becoming available.
   return Promise.allSettled(assets.map((asset) =>
