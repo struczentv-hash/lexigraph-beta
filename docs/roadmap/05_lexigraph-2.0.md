@@ -34,7 +34,11 @@ The current implementation has no Workspace table and attaches root vocabulary r
 ### 3.1 Workspace ownership
 
 A Workspace is an account-owned organizational container:
+- Every User has exactly one **Default Workspace**, provisioned automatically as part of account creation. Existing accounts receive one through a reviewed compatibility/backfill migration.
+- Users may create additional Workspaces and rename any Workspace they own.
 - Workspace has an immutable owner userId, a user-defined name, optional description, timestamps, and workspace-specific presentation/settings as separately specified.
+- The Default Workspace may be renamed but cannot be deleted or demoted while it remains the account default. Each User must always retain exactly one Default Workspace; replacing it in the future requires a transactional designation of the replacement first.
+- The initial Default Workspace preserves the pre-2.0 experience by receiving all existing canonical WordProfiles through ALL memberships during backfill.
 - A regular User may read or modify only their own Workspaces.
 - ADMIN access follows the existing administrative authorization policy.
 - A Workspace cannot contain another user's WordProfile or SenseNode.
@@ -87,7 +91,16 @@ Enforce same-owner constraints server-side and, where practical, with database c
 
 Prisma may need explicit SQL constraints/triggers where its relation declarations cannot express composite ownership invariants. The implementation must document and test those constraints.
 
-### 3.5 Default Workspace lifecycle\n\n- Account creation and Default Workspace creation must be atomic, or use a retry-safe provisioning state that prevents a usable account from permanently lacking its Default Workspace.\n- Enforce exactly one default per User with a database constraint/index where supported, plus transactional service logic.\n- Workspace creation and rename are owner-scoped operations; names are validated and unique-name policy must be specified in the schema/API design (case/whitespace normalization included).\n- Default Workspace rename is allowed. Its identity and default status are not changed by rename.\n- A User cannot delete the Default Workspace. A User may delete another Workspace after explicit confirmation; this removes only membership/settings.\n- Account deletion removes all Workspaces owned by that account under the existing account-lifecycle process.\n\n## 4. Bulk TSV Import
+### 3.5 Default Workspace lifecycle
+
+- Account creation and Default Workspace creation must be atomic, or use a retry-safe provisioning state that prevents a usable account from permanently lacking its Default Workspace.
+- Enforce exactly one default per User with a database constraint/index where supported, plus transactional service logic.
+- Workspace creation and rename are owner-scoped operations; names are validated and unique-name policy must be specified in the schema/API design (case/whitespace normalization included).
+- Default Workspace rename is allowed. Its identity and default status are not changed by rename.
+- A User cannot delete the Default Workspace. A User may delete another Workspace after explicit confirmation; this removes only membership/settings.
+- Account deletion removes all Workspaces owned by that account under the existing account-lifecycle process.
+
+## 4. Bulk TSV Import
 
 ### 4.1 Input contract
 
@@ -187,7 +200,8 @@ The order may be refined after each phase's code audit, but the canonical Word D
 The 2.0 architecture is considered implemented only when tests demonstrate:
 - one canonical WordProfile per (userId, headword, lexicalType);
 - multiple POS and distinct senses under one WordProfile;
-- Exactly one Default Workspace exists for every active User; it is created automatically, can be renamed, and cannot be deleted while default; additional Workspaces can be created and renamed;\n- Workspace owner isolation and no cross-account references;
+- Exactly one Default Workspace exists for every active User; it is created automatically, can be renamed, and cannot be deleted while default; additional Workspaces can be created and renamed;
+- Workspace owner isolation and no cross-account references;
 - ALL automatically includes newly created senses, while CUSTOM does not;
 - changing/removing Workspace membership never deletes canonical vocabulary;
 - graph relationships are filtered only when their endpoints are absent;
