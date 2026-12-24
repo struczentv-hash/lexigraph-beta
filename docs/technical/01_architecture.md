@@ -261,7 +261,7 @@ The architecture boundary is:
 The current sections above describe the deployed pre-2.0 architecture. The owner has approved a target evolution to a personal Word Database with multiple Workspaces. This target supersedes the pre-2.0 "no Workspaces table" decision only for the future 2.0 architecture; it does not change the current production schema by itself.
 
 - Each User owns one canonical Word Database containing WordProfiles, SenseNodes, Bonds, Clusters, and examples.
-- A new account-owned Workspace entity organizes references to canonical vocabulary records. It does not own duplicate copies of those records.
+- Each User has exactly one automatically provisioned Default Workspace. Users may create additional Workspaces and rename any Workspace they own. The Default Workspace may be renamed but cannot be deleted while it is the default.\n- A new account-owned Workspace entity organizes references to canonical vocabulary records. It does not own duplicate copies of those records.
 - WorkspaceWordProfile membership defaults to ALL senses. CUSTOM mode uses explicit WorkspaceSenseNode selections.
 - ALL includes future senses added to the canonical WordProfile. CUSTOM remains limited to its explicit selection until the user changes it.
 - Workspace removal/deletion removes membership/settings only, never canonical vocabulary.
@@ -270,4 +270,4 @@ The current sections above describe the deployed pre-2.0 architecture. The owner
 - Bulk TSV import resolves or creates canonical WordProfiles and SenseNodes, previews ambiguous mappings, and is idempotent. Unknown valid words are created on commit (owner-approved Option A).
 - Curated Vocabulary Packs use Add to Workspace as their primary workflow and reuse canonical records rather than creating per-pack duplicates.
 
-The approved target and phased delivery gates are authoritative in [Lexigraph 2.0 Architecture and Roadmap](../roadmap/05_lexigraph-2.0.md). The actual Prisma schema remains pre-2.0 until a separate implementation/migration PR is approved and deployed. No production migration, backfill, or deployment is authorized by this architecture approval.
+The approved target and phased delivery gates are authoritative in [Lexigraph 2.0 Architecture and Roadmap](../roadmap/05_lexigraph-2.0.md). The actual Prisma schema remains pre-2.0 until implementation/migration PRs are merged and a separately approved production migration is deployed. No production migration, backfill, or deployment is authorized by this architecture approval.
