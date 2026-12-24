@@ -72,6 +72,32 @@ describe("selectRelevantGraphContext", () => {
     expect(graph.profiles).toHaveLength(2_000);
   });
 
+  it("prioritizes omitted sense summaries with a matching part of speech", () => {
+    const graph: ExistingGraphContext = {
+      profiles: Array.from({ length: 30 }, (_, index) => ({
+        id: `profile-${index}`,
+        headword: `word${index}`,
+        lexicalType: "WORD" as const,
+        senses: [{
+          id: `sense-${index}`,
+          partOfSpeech: (index === 0 ? "ADJECTIVE" : "NOUN") as "ADJECTIVE" | "NOUN",
+          vietnameseMeaning: `meaning ${index}`,
+        }],
+      })),
+      meaningBonds: [], wordformBonds: [], clusters: [],
+    };
+
+    const selected = selectRelevantGraphContext(graph, incoming, 700);
+
+    expect(selected.isPartial).toBe(true);
+    expect(selected.omittedSenseSummaries?.length).toBeGreaterThan(0);
+    expect(selected.omittedSenseSummaries?.[0]).toMatchObject({
+      id: "sense-1",
+      partOfSpeech: "NOUN",
+      lexicalType: "WORD",
+    });
+  });
+
   it("returns an empty graph context when there are no lexical matches", () => {
     const graph: ExistingGraphContext = {
       profiles: [{
