@@ -254,3 +254,20 @@ The architecture boundary is:
 - Neon signing must use path-style addressing and the actual project region.
 - Neon Free transfer is shared with Postgres and Functions. A fail-closed transfer guard is required before enabling media operations.
 - The owner configured the Neon production API environment and reported a successful Render API deployment on 23 December 2026. This does not establish that isolated live QA, rendered browser acceptance, or production media rollout has passed. The protected production rollout remains separately gated.
+
+
+## 12. Lexigraph 2.0 target architecture — approved, not yet implemented
+
+The current sections above describe the deployed pre-2.0 architecture. The owner has approved a target evolution to a personal Word Database with multiple Workspaces. This target supersedes the pre-2.0 "no Workspaces table" decision only for the future 2.0 architecture; it does not change the current production schema by itself.
+
+- Each User owns one canonical Word Database containing WordProfiles, SenseNodes, Bonds, Clusters, and examples.
+- A new account-owned Workspace entity organizes references to canonical vocabulary records. It does not own duplicate copies of those records.
+- WorkspaceWordProfile membership defaults to ALL senses. CUSTOM mode uses explicit WorkspaceSenseNode selections.
+- ALL includes future senses added to the canonical WordProfile. CUSTOM remains limited to its explicit selection until the user changes it.
+- Workspace removal/deletion removes membership/settings only, never canonical vocabulary.
+- Workspace graph reads are induced filtered views over canonical records; a Bond is visible only when all of its endpoints are included.
+- Workspace owner, WordProfile owner, and selected SenseNode parentage must be checked server-side and protected by database constraints/triggers where needed.
+- Bulk TSV import resolves or creates canonical WordProfiles and SenseNodes, previews ambiguous mappings, and is idempotent. Unknown valid words are created on commit (owner-approved Option A).
+- Curated Vocabulary Packs use Add to Workspace as their primary workflow and reuse canonical records rather than creating per-pack duplicates.
+
+The approved target and phased delivery gates are authoritative in [Lexigraph 2.0 Architecture and Roadmap](../roadmap/05_lexigraph-2.0.md). The actual Prisma schema remains pre-2.0 until a separate implementation/migration PR is approved and deployed. No production migration, backfill, or deployment is authorized by this architecture approval.
