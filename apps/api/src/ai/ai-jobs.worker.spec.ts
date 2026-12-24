@@ -117,7 +117,7 @@ describe("AIJobsWorker queue controls", () => {
     expect(prompt).toContain("profile-499");
     expect(prompt).not.toContain("profile-0");
     expect(proposals.processBatchAnalysis).toHaveBeenCalledWith(
-      "user-1", "job-graph", "lease-graph", fullInput, { result: true },
+      "user-1", "job-graph", "lease-graph", fullInput, { result: true, clusterOperations: [] },
     );
   });
 
