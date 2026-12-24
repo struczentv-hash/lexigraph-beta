@@ -50,6 +50,6 @@ The current approval boundaries and owner-side plans are maintained in [Owner De
 
 ## Lexigraph 2.0 direction
 
-The approved 2.0 target gives each User one canonical personal Word Database and allows multiple Workspaces to organize references to its WordProfiles and SenseNodes. A Workspace includes all senses of a WordProfile by default, with an option to customize inclusion to selected senses. Workspace membership never duplicates or deletes canonical vocabulary.
+The approved 2.0 target gives each User one canonical personal Word Database and allows multiple Workspaces to organize references to its WordProfiles and SenseNodes. Every User has an automatically provisioned Default Workspace and may create additional Workspaces or rename owned Workspaces; the Default Workspace cannot be deleted while it remains the account default. A Workspace includes all senses of a WordProfile by default, with an option to customize inclusion to selected senses. Workspace membership never duplicates or deletes canonical vocabulary.
 
 The approved roadmap also introduces bulk TSV import (one row per SenseNode, with safe match/reuse and creation of valid unknown words on commit) and a curated Vocabulary Pack Library whose primary action is Add to Workspace. These are approved architectural directions, not claims that the features are already implemented. See [Lexigraph 2.0 Architecture and Roadmap](roadmap/05_lexigraph-2.0.md).
