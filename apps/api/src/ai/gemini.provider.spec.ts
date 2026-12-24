@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   GeminiConfigurationError,
+  GeminiInputTooLargeError,
   GeminiProvider,
+  GeminiQuotaError,
   GeminiRetryableError,
 } from "./gemini.provider.js";
 
@@ -52,9 +54,11 @@ describe("GeminiProvider", () => {
     process.env.GEMINI_ENABLED = "true";
     process.env.GEMINI_API_KEY = "server-secret";
     process.env.GEMINI_FREE_TIER_ONLY = "true";
-    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
-      candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }],
-    }), { status: 200 }));
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ totalTokens: 42 }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }],
+      }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
     delete process.env.GEMINI_MODEL;
@@ -64,10 +68,13 @@ describe("GeminiProvider", () => {
       properties: { ok: { type: "BOOLEAN" } },
     })).resolves.toEqual({ ok: true });
 
-    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const [countUrl, countInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(countUrl).toContain(":countTokens");
     expect(url).toContain("/models/gemini-3.5-flash-lite:generateContent");
     expect(url).not.toContain("server-secret");
     expect(new Headers(init.headers).get("x-goog-api-key")).toBe("server-secret");
+    expect(JSON.parse(String(countInit.body)).contents).toBeDefined();
     expect(JSON.parse(String(init.body)).generationConfig.responseMimeType).toBe("application/json");
   });
 
@@ -81,7 +88,7 @@ describe("GeminiProvider", () => {
     })));
 
     await expect(new GeminiProvider().generateJson("prompt", {})).rejects.toMatchObject({
-      constructor: GeminiRetryableError,
+      constructor: GeminiQuotaError,
       retryAfterMs: 12_000,
     });
   });
@@ -96,13 +103,45 @@ describe("GeminiProvider", () => {
     await expect(new GeminiProvider().generateJson("prompt", {})).rejects.not.toThrow("sensitive provider detail");
   });
 
-  it("rejects malformed model JSON", async () => {
+
+  it("reads Google's RetryInfo retryDelay from the 429 error envelope without exposing the body", async () => {
     process.env.GEMINI_ENABLED = "true";
     process.env.GEMINI_API_KEY = "server-secret";
     process.env.GEMINI_FREE_TIER_ONLY = "true";
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
-      candidates: [{ content: { parts: [{ text: "not-json" }] } }],
-    }), { status: 200 })));
+      error: {
+        code: 429,
+        status: "RESOURCE_EXHAUSTED",
+        details: [{ "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "53.5s" }],
+      },
+    }), { status: 429 })));
+    await expect(new GeminiProvider().generateJson("prompt", {})).rejects.toMatchObject({
+      constructor: GeminiQuotaError,
+      retryAfterMs: 53_500,
+    });
+  });
+
+  it("fails an oversized import before calling generateContent", async () => {
+    process.env.GEMINI_ENABLED = "true";
+    process.env.GEMINI_API_KEY = "server-secret";
+    process.env.GEMINI_FREE_TIER_ONLY = "true";
+    process.env.GEMINI_MAX_INPUT_TOKENS = "100";
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ totalTokens: 101 }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(new GeminiProvider().generateJson("large prompt", {})).rejects.toBeInstanceOf(GeminiInputTooLargeError);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toContain(":countTokens");
+  });
+
+  it("rejects malformed model JSON", async () => {
+    process.env.GEMINI_ENABLED = "true";
+    process.env.GEMINI_API_KEY = "server-secret";
+    process.env.GEMINI_FREE_TIER_ONLY = "true";
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ totalTokens: 10 }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        candidates: [{ content: { parts: [{ text: "not-json" }] } }],
+      }), { status: 200 })));
 
     await expect(new GeminiProvider().generateJson("prompt", {})).rejects.toBeInstanceOf(GeminiRetryableError);
   });
