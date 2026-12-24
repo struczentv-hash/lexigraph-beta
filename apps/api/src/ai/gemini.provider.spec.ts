@@ -33,6 +33,7 @@ function restoreEnvironment() {
 afterEach(() => {
   restoreEnvironment();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("GeminiProvider", () => {
@@ -173,6 +174,61 @@ describe("GeminiProvider", () => {
       constructor: GeminiQuotaError,
       retryAfterMs: 53_500,
     });
+  });
+
+
+  it.each([
+    ["invalid API key encoded in HTTP 400 ErrorInfo", 400, {
+      error: { code: 400, status: "INVALID_ARGUMENT", details: [{ "@type": "type.googleapis.com/google.rpc.ErrorInfo", reason: "API_KEY_INVALID" }] },
+    }, 400],
+    ["FAILED_PRECONDITION encoded in HTTP 400", 400, {
+      error: { code: 400, status: "FAILED_PRECONDITION", message: "Project precondition failed." },
+    }, 400],
+    ["unavailable model encoded in HTTP 404", 404, {
+      error: { code: 404, status: "NOT_FOUND", message: "Model was not found." },
+    }, 404],
+  ])("pauses the project queue for %s", async (_label, httpStatus, body, expectedStatus) => {
+    process.env.GEMINI_ENABLED = "true";
+    process.env.GEMINI_API_KEY = "server-secret";
+    process.env.GEMINI_FREE_TIER_ONLY = "true";
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status: httpStatus as number })));
+    await expect(new GeminiProvider().generateJson("prompt", {})).rejects.toMatchObject({
+      name: "GeminiAuthenticationError",
+      status: expectedStatus,
+    });
+  });
+
+  it("recognizes daily project quota and waits for the next Pacific midnight even when RetryInfo is short", async () => {
+    process.env.GEMINI_ENABLED = "true";
+    process.env.GEMINI_API_KEY = "server-secret";
+    process.env.GEMINI_FREE_TIER_ONLY = "true";
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-24T12:00:00.000Z"));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      error: {
+        code: 429,
+        status: "RESOURCE_EXHAUSTED",
+        details: [
+          { "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "1s" },
+          {
+            "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+            violations: [{
+              quotaId: "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+              quotaMetric: "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            }],
+          },
+        ],
+      },
+    }), { status: 429 })));
+    await expect(new GeminiProvider().generateJson("prompt", {})).rejects.toMatchObject({
+      name: "GeminiQuotaError",
+      dailyQuota: true,
+      retryAfterMs: expect.any(Number),
+    });
+    try {
+      await new GeminiProvider().generateJson("prompt", {});
+    } catch (error) {
+      expect((error as { retryAfterMs: number }).retryAfterMs).toBeGreaterThan(19 * 60 * 60 * 1_000);
+    }
   });
 
   it("fails an oversized import before calling generateContent", async () => {
