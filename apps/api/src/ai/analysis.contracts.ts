@@ -73,7 +73,13 @@ export interface ExistingGraphContext {
   /** True when the model received a bounded, incomplete view of the graph. */
   isPartial?: boolean;
   /** Compact index of senses omitted from the detailed graph context. */
-  omittedSenseSummaries?: Array<{ id: string; headword: string; meaning: string }>;
+  omittedSenseSummaries?: Array<{
+    id: string;
+    headword: string;
+    partOfSpeech: AnalysisPartOfSpeech;
+    lexicalType: AnalysisLexicalType;
+    meaning: string;
+  }>;
 }
 
 export interface SharedCalibrationExample {
@@ -287,7 +293,7 @@ export function buildBatchAnalysisPrompt(input: BatchAnalysisInput): string {
     "For each proposed pair, return assessments in the assessments array for every level you can evaluate, including uncertain or unsupported higher-precedence levels. Use Level 4=INFLECTIONAL_FORM, Level 3=ONE_DERIVATIONAL_AFFIX with exactly one differing affix, Level 2=MULTIPLE_AFFIXES_SAME_ROOT with at least two differing affixes, Level 1=SHARED_ROOT, Level 0=UNRELATED. Apply precedence 4,3,2,1,0.",
     "Mark an assessment UNCERTAIN or CONFLICTING whenever evidence is incomplete or conflicting. Mark SUBSTRING_RESEMBLANCE as UNSUPPORTED; spelling resemblance alone must never support a Bond. Leave evidence empty when it is missing rather than inventing it.",
     "The server applies a deterministic consistency verifier. A SUPPORTED model assessment is not independent authentication of an external source; do not claim a source was verified unless the input actually supplies such evidence.",
-    "If existingGraph.isPartial is true, omittedSenseSummaries is only a compact index (Sense ID, headword, short meaning), not full evidence; do not invent relationships or cluster membership from those summaries. ExistingGraph profiles and Bonds are a bounded detail view.",
+    "If existingGraph.isPartial is true, omittedSenseSummaries is a compact index containing Sense ID, headword, part of speech, lexical type, and short Vietnamese meaning; it is not full evidence. You MAY propose a direct SIMILARITY or ANTONYM MeaningBond between an incoming sense and an omitted summary when that short meaning alone makes the relationship clear and unambiguous. Use a conservative confidence and explain the exact meaning contrast or overlap in the rationale. If the summary is vague, broad, or ambiguous, do not propose the relationship. Never infer a relationship between two omitted summaries unless both meanings independently make the direct relation unmistakable. Do not use summaries for duplicate decisions, Wordform Bonds, or Cluster operations. ExistingGraph profiles and Bonds are a bounded detail view.",
     "Cluster grouping is distinct from Similarity: consider direct existing Similarity Bonds first, then other shared semantic properties and topics; shared topic membership does not assert pairwise semantic similarity, and no transitive membership may be inferred.",
     "You may return optional clusterOperations using only CREATE, REPARENT, MOVE, MERGE, or SPLIT. Use exact existing Cluster IDs and exact Sense references supplied in this user graph or incoming items; never invent IDs or userId.",
     "CREATE requires at least four distinct suitable Sense references. REPARENT changes only the parent. MOVE removes selected existing memberships from sourceClusterId and adds them to targetClusterId. MERGE names one targetClusterId and one or more sourceClusterIds; target retains its identity and direct children of each source are reparented to the target. SPLIT keeps sourceClusterId and moves at least four selected memberships to a new Cluster; provide newParentClusterId explicitly, using null for a root.",
@@ -313,7 +319,10 @@ export function parseBatchAnalysisResult(
   }
 
   const incomingByKey = new Map(input.incomingItems.map((item) => [item.itemKey, item]));
-  const existingSenseIds = new Set(input.existingGraph.profiles.flatMap((profile) => profile.senses.map((sense) => sense.id)));
+  const existingSenseIds = new Set([
+    ...input.existingGraph.profiles.flatMap((profile) => profile.senses.map((sense) => sense.id)),
+    ...(input.existingGraph.omittedSenseSummaries ?? []).map((sense) => sense.id),
+  ]);
   const existingProfileIds = new Set(input.existingGraph.profiles.map((profile) => profile.id));
 
   const seenIncomingSenses = new Set<string>();
