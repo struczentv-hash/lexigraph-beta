@@ -9,7 +9,9 @@ export function describeAIJobStatus(status: string, attemptCount: number): strin
     case "COMPLETED":
       return "Processing finished. Check the linked AIProposal for the graph outcome.";
     case "FAILED":
-      return "The job reached its retry limit. Check any linked AIProposal before concluding whether graph changes were applied.";
+      return "The job failed permanently or reached its retry limit. Check any linked AIProposal before concluding whether graph changes were applied.";
+    case "CANCELLED":
+      return "An ADMIN cancelled this queued job before processing.";
     default:
       return "The backend returned an unrecognized job state.";
   }
