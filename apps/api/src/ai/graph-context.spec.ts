@@ -98,7 +98,7 @@ describe("selectRelevantGraphContext", () => {
     });
   });
 
-  it("returns an empty graph context when there are no lexical matches", () => {
+  it("preserves a small graph even when it has no lexical matches", () => {
     const graph: ExistingGraphContext = {
       profiles: [{
         id: "profile-1", headword: "unrelated", lexicalType: "WORD",
@@ -106,8 +106,6 @@ describe("selectRelevantGraphContext", () => {
       }],
       meaningBonds: [], wordformBonds: [], clusters: [],
     };
-    expect(selectRelevantGraphContext(graph, incoming)).toEqual({
-      profiles: [], meaningBonds: [], wordformBonds: [], clusters: [],
-    });
+    expect(selectRelevantGraphContext(graph, incoming)).toEqual(graph);
   });
 });
