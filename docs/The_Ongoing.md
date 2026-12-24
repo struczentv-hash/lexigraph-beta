@@ -28,7 +28,7 @@ Neon Object Storage provider migration: complete the provider-neutral storage bo
 See [Owner Decisions](Owner_Decisions.md) for binding approval and cost boundaries, [Media System](features/07_media_system.md) for media behavior, and [Neon Object Storage Architecture](technical/04_neon_storage_n2_n8_implementation.md) for provider design and operational requirements.
 
 ## Open pull requests
-- No new PR has been opened yet for the graph background and ADMIN avatar fixes.
+- [PR #121](https://github.com/struczentv-hash/lexigraph-beta/pull/121) — graph canvas background and ADMIN User Management avatar fixes; open for CI/review. Do not merge until CI passes on the final head.
 
 ## Changed History
 - **1.6 — 24 December 2026:** Recorded PR #120 as merged and documented the two frontend defects discovered during production browser QA: Graph canvas background layering and missing USER avatars in ADMIN User Management. Added the approved fix scope to the media specification and roadmap.
