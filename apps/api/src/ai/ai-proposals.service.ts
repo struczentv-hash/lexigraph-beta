@@ -56,13 +56,25 @@ export class AIProposalsService {
     const storedResult = existing && typeof existing.payload === "object" && existing.payload !== null && "result" in existing.payload
       ? (existing.payload as { result?: unknown }).result
       : undefined;
-    const analysisResult = existing ? storedResult : rawResult;
+    // The worker may sanitize a previously stored result (for example, by removing
+    // cluster operations when its current graph context is partial). Prefer that
+    // effective result over the stale payload and persist the sanitized version.
+    const analysisResult = rawResult !== undefined ? rawResult : storedResult;
     const proposal = existing ?? await this.prisma.aIProposal.create({
       data: {
         userId, sourceJobId: jobId, type: "BATCH_ANALYSIS", status: "PENDING",
         payload: json({ schemaVersion: input.schemaVersion, input, result: rawResult ?? null }),
       },
     });
+
+    const sanitizedPayload = existing && rawResult !== undefined
+      ? {
+          ...(typeof existing.payload === "object" && existing.payload !== null
+            ? existing.payload as Record<string, unknown>
+            : {}),
+          result: rawResult,
+        }
+      : undefined;
 
     let result: BatchAnalysisResult;
     try {
@@ -76,6 +88,9 @@ export class AIProposalsService {
           jobId, userId, leaseToken, "PROCESSING",
         );
         if (leaseRows.length !== 1) throw new ConflictException("AIJob lease is no longer valid.");
+        if (sanitizedPayload) {
+          await tx.aIProposal.update({ where: { id: proposal.id }, data: { payload: json(sanitizedPayload) } });
+        }
         return tx.aIProposal.update({
           where: { id: proposal.id },
           data: { status: "REJECTED", validationErrors: json([message]) },
@@ -90,6 +105,9 @@ export class AIProposalsService {
           jobId, userId, leaseToken, "PROCESSING",
         );
         if (leaseRows.length !== 1) throw new ConflictException("AIJob lease is no longer valid.");
+        if (sanitizedPayload) {
+          await tx.aIProposal.update({ where: { id: proposal.id }, data: { payload: json(sanitizedPayload) } });
+        }
         await tx.aIProposal.update({ where: { id: proposal.id }, data: { status: "VALIDATED", validationErrors: Prisma.DbNull } });
         const profiles = await this.resolveIncomingProfiles(tx, userId, proposal.id, input);
         const senseIds = await this.activateSenses(tx, userId, proposal.id, result, profiles);

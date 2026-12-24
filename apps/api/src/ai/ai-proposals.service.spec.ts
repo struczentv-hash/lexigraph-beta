@@ -356,6 +356,54 @@ describe("AIProposalsService", () => {
     expect(prisma.aIProposal.update).not.toHaveBeenCalled();
   });
 
+  it("uses and persists the worker-sanitized result when reusing an existing proposal", async () => {
+    const { service, prisma, tx } = harness();
+    const fourItems: BatchAnalysisInput = {
+      ...input,
+      incomingItems: [{
+        itemKey: "item-1", headword: "emotion", lexicalType: "WORD",
+        senses: [
+          { partOfSpeech: "NOUN", vietnameseMeaning: "meaning one" },
+          { partOfSpeech: "NOUN", vietnameseMeaning: "meaning two" },
+          { partOfSpeech: "NOUN", vietnameseMeaning: "meaning three" },
+          { partOfSpeech: "NOUN", vietnameseMeaning: "meaning four" },
+        ],
+      }],
+    };
+    const storedResult: BatchAnalysisResult = {
+      ...result,
+      senseCandidates: fourItems.incomingItems[0].senses.map((sense, sourceSenseIndex) => ({
+        sourceItemKey: "item-1", sourceSenseIndex, sense, resolution: "CREATE" as const,
+        confidence: 0.9, rationale: "A distinct sense.",
+      })),
+      clusterOperations: [{
+        kind: "CREATE", name: "Stored cluster", parentClusterId: null,
+        senseRefs: [0, 1, 2, 3].map(senseIndex => ({ kind: "INCOMING_SENSE" as const, itemKey: "item-1", senseIndex })),
+        rationale: "Previously generated cluster operation.",
+      }],
+    };
+    const sanitizedResult = { ...storedResult, clusterOperations: [] };
+    const existingProposal = {
+      id: "proposal-1", userId: "user-1", status: "PENDING",
+      payload: { schemaVersion: ANALYSIS_SCHEMA_VERSION, input: fourItems, result: storedResult },
+    };
+    prisma.aIProposal.findUnique.mockResolvedValue(existingProposal);
+    tx.wordProfile.create.mockResolvedValue({ id: "profile-1" });
+    tx.senseNode.create.mockImplementation(({ data }: { data: { vietnameseMeaning: string } }) =>
+      Promise.resolve({ id: `sense-${data.vietnameseMeaning}` }),
+    );
+
+    await expect(service.processBatchAnalysis(
+      "user-1", "job-1", "lease-1", fourItems, sanitizedResult,
+    )).resolves.toMatchObject({ status: "ACTIVATED" });
+
+    expect(tx.cluster.create).not.toHaveBeenCalled();
+    expect(tx.aIProposal.update).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: "proposal-1" },
+      data: { payload: expect.objectContaining({ result: sanitizedResult }) },
+    }));
+  });
+
   it("activates the whole batch atomically and links ChangeHistory to its proposal", async () => {
     const { service, prisma, tx } = harness();
     await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", input, result)).resolves.toMatchObject({ status: "ACTIVATED" });

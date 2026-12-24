@@ -122,6 +122,18 @@ Approved proposal statuses: `PENDING`, `VALIDATED`, `ACTIVATED`, and `REJECTED`.
 
 The project selected an **Automatic Fallback** strategy at the strategy level, but no backup provider has been approved. Do not invent or configure a backup provider. Ollama was explicitly rejected. No paid AI provider or paid fallback is approved; if free quota is exhausted or a free service is unavailable, keep affected tasks Pending and resume when free capacity returns.
 
+### AI queue reliability policy (approved; implementation tracked separately)
+- A quota/rate-limit response pauses the **project-wide AI queue**, not just the job that received the response. All queued jobs remain `PENDING`; the worker must not call Gemini for another job during the shared cooldown.
+- Deferring a claimed job is not a processing attempt: atomically return it to `PENDING`, clear its lease, and decrement the claim-time `attemptCount` increment. Repeated quota deferrals must never consume the ordinary failure-attempt budget.
+- Prefer a valid HTTP `Retry-After` header (delta-seconds or HTTP-date), then Google’s `google.rpc.RetryInfo` entry at `error.details[].retryDelay` (duration string such as `53s`). Never log or persist the raw provider response body. If neither delay is present, use a shared escalating cooldown of 1 minute, 5 minutes, 30 minutes, then at most 6 hours.
+- Before `generateContent`, call the model's `countTokens` endpoint and apply the internal request ceiling (default `GEMINI_MAX_INPUT_TOKENS=100000`) with 20% headroom and a conservative response-schema estimate. The worker sends only a bounded, lexically relevant graph slice (including one-hop direct Bond neighbors) to Gemini; the complete graph remains server-side for authoritative proposal validation. The graph slice is budgeted to approximately 20% of the configured ceiling so large personal graphs do not crowd out small import batches. If the combined prompt still exceeds the ceiling, report an **estimated request size** (not an exact input-token count) and tell the user to reduce the incoming batch.
+- A 429 explicitly identified as a per-request token ceiling, or a provider HTTP 400/context-limit rejection, fails only that job; it must not pause the queue.
+- HTTP 401/403 pauses the whole queue. Also pause on HTTP 400 with `API_KEY_INVALID` or `FAILED_PRECONDITION`, and HTTP 404 for the configured model/resource. These are project/provider configuration failures, not per-job import failures. Keep jobs `PENDING` until an ADMIN corrects the configuration and explicitly resumes processing. Other HTTP 400 validation errors remain per-job failures.
+- For quota deferrals, always increment the shared backoff rung, even when Google supplies a retry hint. Cooldown is the greater of provider `Retry-After`/`RetryInfo` and the app's 1 minute → 5 minutes → 30 minutes → 6 hours capped backoff. When the quota ID/metric identifies a daily limit (for example `GenerateRequestsPerDayPerProjectPerModel-FreeTier`), wait at least until the next midnight Pacific Time; a shorter `RetryInfo` must not trigger repeated early requests.
+- ADMIN may cancel a queued `PENDING` job. Cancellation is terminal and visible in the job history.
+- Import status must expose a clear quota-wait state (Vietnamese UI label: **Đang chờ quota**) and a safe, concise reason in `lastError`.
+- These controls do not enable Gemini or alter Render configuration. Provider activation remains a separate owner decision and must independently satisfy the free-tier/billing and applicable account-eligibility requirements.
+
 ## 8. Zero-Cost Protection
 
 **APPROVED:** No external service may incur charges without explicit prior user approval.

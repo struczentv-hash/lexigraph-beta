@@ -427,7 +427,7 @@ export default function App() {
         {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} account={account} />}
         {page === "appearance" && <AppearanceSettings settings={appearance} onPreview={setAppearance} onSave={saveAppearance} />}
         {page === "media" && <MediaWorkspace apiRequest={apiRequest} account={account} onMediaUpdated={handleMediaUpdated} />}
-        {page === "add" && <AddVocabularyWorkspace apiRequest={apiRequest} onModeChange={setAddWorkspaceMode} />}
+        {page === "add" && <AddVocabularyWorkspace apiRequest={apiRequest} isAdmin={account.role === "ADMIN"} onModeChange={setAddWorkspaceMode} />}
         {page === "graph" && <GraphWorkspace apiRequest={apiRequest} />}
         {page === "history" && <HistoryWorkspace apiRequest={apiRequest} isAdmin={account.role === "ADMIN"} />}
       </div>

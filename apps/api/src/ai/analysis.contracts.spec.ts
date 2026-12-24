@@ -77,6 +77,8 @@ describe("batch analysis contracts", () => {
     expect(prompt).toContain("SUBSTRING_RESEMBLANCE");
     expect(prompt).toContain("Level 4=INFLECTIONAL_FORM");
     expect(prompt).toContain("bright");
+    expect(prompt).toContain("You MAY propose a direct SIMILARITY or ANTONYM MeaningBond");
+    expect(prompt).toContain("If the summary is vague, broad, or ambiguous");
     expect(prompt).toContain("Angry");
   });
 
@@ -114,6 +116,58 @@ describe("batch analysis contracts", () => {
       canonicalSenseId: "someone-elses-sense",
     };
     expect(() => parseBatchAnalysisResult(invalid, input)).toThrow("existing canonical sense");
+  });
+
+  it("allows direct meaning relationships to clearly identified omitted sense summaries", () => {
+    const partialInput = structuredClone(input);
+    partialInput.existingGraph = {
+      ...partialInput.existingGraph,
+      isPartial: true,
+      omittedSenseSummaries: [{
+        id: "omitted-dark",
+        headword: "dark",
+        partOfSpeech: "ADJECTIVE",
+        lexicalType: "WORD",
+        meaning: "tối, thiếu ánh sáng",
+      }],
+    };
+    const candidate = structuredClone(validResult);
+    candidate.meaningRelationships[0] = {
+      left: { kind: "INCOMING_SENSE", itemKey: "batch-1", senseIndex: 0 },
+      right: { kind: "EXISTING_SENSE", senseNodeId: "omitted-dark" },
+      relationship: "ANTONYM",
+      antonymMode: "GRADABLE",
+      confidence: 0.72,
+      rationale: "The supplied short meanings clearly contrast light and the absence of light.",
+    };
+
+    expect(parseBatchAnalysisResult(candidate, partialInput).meaningRelationships[0]).toMatchObject({
+      relationship: "ANTONYM",
+      right: { kind: "EXISTING_SENSE", senseNodeId: "omitted-dark" },
+    });
+  });
+
+  it("does not use an omitted summary as canonical duplicate evidence", () => {
+    const partialInput = structuredClone(input);
+    partialInput.existingGraph = {
+      ...partialInput.existingGraph,
+      isPartial: true,
+      omittedSenseSummaries: [{
+        id: "omitted-sense",
+        headword: "bright",
+        partOfSpeech: "ADJECTIVE",
+        lexicalType: "WORD",
+        meaning: "sáng",
+      }],
+    };
+    const candidate = structuredClone(validResult);
+    candidate.senseCandidates[0] = {
+      ...candidate.senseCandidates[0],
+      resolution: "DUPLICATE_EXISTING",
+      canonicalSenseId: "omitted-sense",
+    };
+
+    expect(() => parseBatchAnalysisResult(candidate, partialInput)).toThrow("existing canonical sense");
   });
 
   it("rejects relationships with unknown existing sense IDs", () => {

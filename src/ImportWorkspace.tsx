@@ -48,7 +48,7 @@ function FieldErrors({ issues }: { issues: ImportValidationIssue[] }) {
   return <span className="form-error field-error-list" role="alert">{issues.map((issue, index) => <span key={`${issue.field}-${index}`}>{issue.message}</span>)}</span>;
 }
 
-export default function ImportWorkspace({ apiRequest }: { apiRequest: ApiRequest }) {
+export default function ImportWorkspace({ apiRequest, isAdmin = false }: { apiRequest: ApiRequest; isAdmin?: boolean }) {
   const [items, setItems] = useState<DraftItem[]>(() => [newDraftItem()]);
   const [jobs, setJobs] = useState<AIJob[]>([]);
   const [proposals, setProposals] = useState<AIProposal[]>([]);
@@ -119,6 +119,28 @@ export default function ImportWorkspace({ apiRequest }: { apiRequest: ApiRequest
       : item));
   }
 
+  async function cancelJob(jobId: string) {
+    setError("");
+    try {
+      await apiRequest(`/ai-jobs/${jobId}`, { method: "DELETE" });
+      setNotice("Queued import job cancelled by ADMIN.");
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to cancel this import job.");
+    }
+  }
+
+  async function resumeQueue() {
+    setError("");
+    try {
+      await apiRequest("/ai-jobs/resume", { method: "POST" });
+      setNotice("AI queue resumed by ADMIN. Pending jobs are eligible for processing.");
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to resume the AI queue.");
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitting(true);
@@ -166,9 +188,12 @@ export default function ImportWorkspace({ apiRequest }: { apiRequest: ApiRequest
         <h1>Import & AI review</h1>
         <p>Submit multiple lexical items and senses in one batch, then inspect job and proposal outcomes.</p>
       </div>
-      <button className="secondary-button" type="button" onClick={() => void refresh()} disabled={loading}>
-        {loading ? "Refreshing…" : "Refresh status"}
-      </button>
+      <div className="entry-actions">
+        {isAdmin && <button className="secondary-button" type="button" onClick={() => void resumeQueue()}>Resume AI queue</button>}
+        <button className="secondary-button" type="button" onClick={() => void refresh()} disabled={loading}>
+          {loading ? "Refreshing…" : "Refresh status"}
+        </button>
+      </div>
     </div>
 
     <div className="workspace-grid">
@@ -249,14 +274,15 @@ export default function ImportWorkspace({ apiRequest }: { apiRequest: ApiRequest
         {jobs.length === 0 ? <p className="muted-copy">No import jobs yet.</p> : <div className="entry-list">
           {jobs.map((job) => (
             <article className="entry-card" key={job.id}>
-              <div className="entry-heading"><strong>{job.jobType}</strong><span className="type-pill">{job.status}</span></div>
-              <p className="muted-copy">{describeAIJobStatus(job.status, job.attemptCount)}</p>
+              <div className="entry-heading"><strong>{job.jobType}</strong><span className="type-pill">{job.status === "PENDING" && job.lastError?.toLowerCase().includes("quota") ? "Đang chờ quota" : job.status}</span></div>
+              <p className="muted-copy">{job.status === "PENDING" && job.lastError?.toLowerCase().includes("quota") ? "Đang chờ quota dùng chung của Gemini. Các job khác cũng tạm dừng trong thời gian này." : describeAIJobStatus(job.status, job.attemptCount)}</p>
               <small>Created {dateLabel(job.createdAt) ?? "—"} · attempts {job.attemptCount}/5</small>
               {job.startedAt && <small>Last started {dateLabel(job.startedAt)}</small>}
               {job.availableAt && job.status === "PENDING" && <small>{job.attemptCount > 0 ? "Next eligible retry" : "Available from"}: {dateLabel(job.availableAt) ?? "—"}</small>}
               {job.completedAt && <small>Completed {dateLabel(job.completedAt)}</small>}
               <small>Job {job.id}</small>
               {job.lastError && <p className="form-error">{job.lastError}</p>}
+              {isAdmin && job.status === "PENDING" && <button className="quiet-button" type="button" onClick={() => void cancelJob(job.id)}>Cancel pending job</button>}
               {proposals.filter((proposal) => proposal.sourceJobId === job.id).map((proposal) => (
                 <p className="helper-text" key={proposal.id}>Proposal: {proposal.status} · {proposal.id}</p>
               ))}
@@ -284,7 +310,7 @@ export default function ImportWorkspace({ apiRequest }: { apiRequest: ApiRequest
         </div>}
       </section>
     </div>
-    <p className="muted-copy">AI processing remains gated by backend Gemini/free-tier configuration. Jobs may remain PENDING while the worker is disabled. Retry/backoff is automatic; there is no manual retry control. Valid proposals are activated automatically by the backend after validation—this screen reports outcomes and does not approve or activate proposals.</p>
+    <p className="muted-copy">AI processing remains gated by backend Gemini/free-tier configuration. Jobs may remain PENDING while the worker is disabled or while the project-wide queue is paused. Quota deferrals do not consume attempts. ADMIN can resume a configuration-paused queue after correcting the provider setup, or cancel a queued job. Valid proposals are activated automatically by the backend after validation—this screen reports outcomes and does not approve or activate proposals.</p>
   </div>;
 }
 
