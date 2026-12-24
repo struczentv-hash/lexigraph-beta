@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AIJobsService } from "./ai-jobs.service.js";
 import { AIJobsWorker } from "./ai-jobs.worker.js";
-import { GeminiInputTooLargeError } from "./gemini.provider.js";
+import { GeminiAuthenticationError, GeminiInputTooLargeError } from "./gemini.provider.js";
 
 const env = {
   enabled: process.env.GEMINI_ENABLED,
@@ -47,6 +47,78 @@ describe("AIJobsWorker queue controls", () => {
 
     expect(prisma.$queryRaw).not.toHaveBeenCalled();
     expect(gemini.generateJson).not.toHaveBeenCalled();
+  });
+
+
+  it.each([
+    [400, "invalid-key"],
+    [400, "precondition"],
+    [404, "model-not-found"],
+  ] as const)("keeps jobs pending and pauses the queue for configuration error HTTP %s", async (status, reason) => {
+    const jobs = {
+      failPermanently: vi.fn(),
+      deferForQuota: vi.fn(),
+      pauseForConfiguration: vi.fn().mockResolvedValue(undefined),
+      retryOrFail: vi.fn(),
+      complete: vi.fn(),
+    };
+    const proposals = { findForJob: vi.fn().mockResolvedValue(null) };
+    const gemini = {
+      isEnabled: () => true,
+      generateJson: vi.fn().mockRejectedValue(new GeminiAuthenticationError(status, reason)),
+    };
+    const worker = new AIJobsWorker(jobs as never, proposals as never, gemini as never, {} as never);
+    const input = {
+      incomingItems: [{ itemKey: "i1", headword: "test", lexicalType: "WORD", senses: [{ partOfSpeech: "NOUN", vietnameseMeaning: "thử nghiệm" }] }],
+      existingGraph: { profiles: [], meaningBonds: [], wordformBonds: [], clusters: [] },
+      calibrationExamples: [],
+      schemaVersion: "1.1",
+    };
+    (worker as any).buildInput = vi.fn().mockResolvedValue(input);
+    const job = { id: "job-config", userId: "user-1", jobType: "ANALYZE_IMPORT", payload: {}, leaseToken: "lease-config" };
+
+    await (worker as any).process(job);
+
+    expect(jobs.pauseForConfiguration).toHaveBeenCalledWith("job-config", "lease-config", expect.stringContaining("queue is paused"));
+    expect(jobs.failPermanently).not.toHaveBeenCalled();
+    expect(jobs.retryOrFail).not.toHaveBeenCalled();
+    expect(jobs.deferForQuota).not.toHaveBeenCalled();
+  });
+
+  it("sends a bounded graph slice to Gemini but retains the full graph for backend validation", async () => {
+    const jobs = { complete: vi.fn().mockResolvedValue(undefined) };
+    const proposals = {
+      findForJob: vi.fn().mockResolvedValue(null),
+      processBatchAnalysis: vi.fn().mockResolvedValue({ status: "ACTIVATED" }),
+    };
+    const gemini = { generateJson: vi.fn().mockResolvedValue({ result: true }) };
+    const worker = new AIJobsWorker(jobs as never, proposals as never, gemini as never, {} as never);
+    const incomingItems = [{
+      itemKey: "i1", headword: "serendipity", lexicalType: "WORD",
+      senses: [{ partOfSpeech: "NOUN", vietnameseMeaning: "sự tình cờ may mắn" }],
+    }];
+    const profiles = Array.from({ length: 500 }, (_, index) => ({
+      id: `profile-${index}`,
+      headword: index === 499 ? "serendipity" : `unrelatedword${index}`,
+      lexicalType: "WORD",
+      senses: [{ id: `sense-${index}`, partOfSpeech: "NOUN", vietnameseMeaning: index === 499 ? "sự tình cờ may mắn" : "unrelated definition ".repeat(40) }],
+    }));
+    const fullInput = {
+      schemaVersion: "1.1", incomingItems, calibrationExamples: [],
+      existingGraph: { profiles, meaningBonds: [], wordformBonds: [], clusters: [] },
+    };
+    (worker as any).buildInput = vi.fn().mockResolvedValue(fullInput);
+
+    await (worker as any).process({
+      id: "job-graph", userId: "user-1", jobType: "ANALYZE_IMPORT", payload: {}, leaseToken: "lease-graph",
+    });
+
+    const prompt = gemini.generateJson.mock.calls[0][0] as string;
+    expect(prompt).toContain("profile-499");
+    expect(prompt).not.toContain("profile-0");
+    expect(proposals.processBatchAnalysis).toHaveBeenCalledWith(
+      "user-1", "job-graph", "lease-graph", fullInput, { result: true },
+    );
   });
 
   it("fails an oversized job without pausing or consuming the rest of the queue", async () => {
