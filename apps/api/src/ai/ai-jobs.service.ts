@@ -118,6 +118,19 @@ export class AIJobsService {
       const control = await tx.aIQueueControl.upsert({
         where: { id: 1 }, create: { id: 1 }, update: {},
       });
+      // A configuration pause is stronger than a concurrent quota response and must never be downgraded.
+      if (control.pauseReason === "configuration") {
+        const reason = "Gemini queue is paused after an authentication/configuration error. An ADMIN must resume it after correcting the provider setup.";
+        const result = await tx.aIJob.updateMany({
+          where: { id: jobId, status: "PROCESSING", leaseToken },
+          data: {
+            status: "PENDING", attemptCount: { decrement: 1 }, startedAt: null,
+            completedAt: null, leaseToken: null, lastError: reason,
+          },
+        });
+        if (result.count !== 1) throw new ConflictException("AIJob lease is no longer valid.");
+        return tx.aIJob.findUniqueOrThrow({ where: { id: jobId } });
+      }
       const hasProviderDelay = Boolean(retryAfterMs && Number.isFinite(retryAfterMs) && retryAfterMs > 0);
       const nextPauseCount = hasProviderDelay ? control.quotaPauseCount : control.quotaPauseCount + 1;
       const fallbackDelays = [60_000, 5 * 60_000, 30 * 60_000, 6 * 60 * 60_000];
