@@ -136,7 +136,11 @@ export class AIJobsService {
       const fallbackIndex = Math.max(0, Math.min(nextPauseCount - 1, fallbackDelays.length - 1));
       const fallbackDelay = fallbackDelays[fallbackIndex];
       const delay = hasProviderDelay ? Math.ceil(retryAfterMs!) : fallbackDelay;
-      const pausedUntil = new Date(Date.now() + delay);
+      const proposedPauseUntil = Date.now() + delay;
+      const existingPauseUntil = control.pauseReason === "quota" && control.pausedUntil
+        ? control.pausedUntil.getTime()
+        : 0;
+      const pausedUntil = new Date(Math.max(proposedPauseUntil, existingPauseUntil));
       const reason = "Waiting for Gemini project quota cooldown.";
       await tx.aIQueueControl.update({
         where: { id: 1 },
