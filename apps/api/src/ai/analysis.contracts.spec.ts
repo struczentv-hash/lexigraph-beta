@@ -147,6 +147,29 @@ describe("batch analysis contracts", () => {
     });
   });
 
+  it("does not use an omitted summary as canonical duplicate evidence", () => {
+    const partialInput = structuredClone(input);
+    partialInput.existingGraph = {
+      ...partialInput.existingGraph,
+      isPartial: true,
+      omittedSenseSummaries: [{
+        id: "omitted-sense",
+        headword: "bright",
+        partOfSpeech: "ADJECTIVE",
+        lexicalType: "WORD",
+        meaning: "sáng",
+      }],
+    };
+    const candidate = structuredClone(validResult);
+    candidate.senseCandidates[0] = {
+      ...candidate.senseCandidates[0],
+      resolution: "DUPLICATE_EXISTING",
+      canonicalSenseId: "omitted-sense",
+    };
+
+    expect(() => parseBatchAnalysisResult(candidate, partialInput)).toThrow("existing canonical sense");
+  });
+
   it("rejects relationships with unknown existing sense IDs", () => {
     const invalid = structuredClone(validResult);
     invalid.meaningRelationships[0].right = {
