@@ -165,19 +165,43 @@ export function selectRelevantGraphContext(
     isPartial: true,
     omittedSenseSummaries,
   };
-  for (const profile of graph.profiles) {
-    for (const sense of profile.senses) {
-      if (includedSenseIds.has(sense.id)) continue;
-      const summary = {
-        id: sense.id,
-        headword: truncate(profile.headword, 120) ?? profile.headword,
-        meaning: truncate(sense.vietnameseMeaning, 180) ?? "",
+  const incomingPartsOfSpeech = new Set(incomingItems.flatMap((item) => item.senses.map((sense) => sense.partOfSpeech)));
+  const incomingLexicalTypes = new Set(incomingItems.map((item) => item.lexicalType));
+  const incomingSummaryTokens = new Set(incomingItems.flatMap((item) => [
+    ...tokens(item.headword),
+    ...item.senses.flatMap((sense) => tokens(sense.vietnameseMeaning)),
+  ]));
+  const summaryCandidates = graph.profiles.flatMap((profile) => profile.senses
+    .filter((sense) => !includedSenseIds.has(sense.id))
+    .map((sense) => {
+      const summaryText = [profile.headword, sense.vietnameseMeaning];
+      const overlap = [...tokens(summaryText.join(" "))].filter((token) => incomingSummaryTokens.has(token)).length;
+      const samePartOfSpeech = incomingPartsOfSpeech.has(sense.partOfSpeech);
+      const sameLexicalType = incomingLexicalTypes.has(profile.lexicalType);
+      const exactHeadword = incomingHeadwords.includes(profile.headword.trim().toLocaleLowerCase("en-US"));
+      // POS is a strong and deterministic first signal; lexical type and direct
+      // lexical overlap refine ordering without excluding potentially useful senses.
+      const relevance = (samePartOfSpeech ? 1_000 : 0) +
+        (sameLexicalType ? 100 : 0) + (exactHeadword ? 10_000 : 0) + overlap;
+      return {
+        relevance,
+        summary: {
+          id: sense.id,
+          headword: truncate(profile.headword, 120) ?? profile.headword,
+          partOfSpeech: sense.partOfSpeech,
+          lexicalType: profile.lexicalType,
+          meaning: truncate(sense.vietnameseMeaning, 180) ?? "",
+        },
       };
-      omittedSenseSummaries.push(summary);
-      if (new TextEncoder().encode(JSON.stringify(partialResult)).length > maxGraphCharacters) {
-        omittedSenseSummaries.pop();
-        return partialResult;
-      }
+    }))
+    .sort((a, b) => b.relevance - a.relevance ||
+      a.summary.headword.localeCompare(b.summary.headword) ||
+      a.summary.id.localeCompare(b.summary.id));
+  for (const candidate of summaryCandidates) {
+    omittedSenseSummaries.push(candidate.summary);
+    if (new TextEncoder().encode(JSON.stringify(partialResult)).length > maxGraphCharacters) {
+      omittedSenseSummaries.pop();
+      break;
     }
   }
   return partialResult;
