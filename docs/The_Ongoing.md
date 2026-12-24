@@ -1,14 +1,14 @@
 # The Ongoing
 
 **Updated at:** 24 December 2026  
-**Version:** 1.4  
+**Version:** 1.5  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
 Neon Object Storage provider migration: complete the provider-neutral storage boundary, Neon adapter, safe read delivery, transfer accounting, isolated live QA, and a justified production rollout path without violating the no-payment-method policy.
 
 ## Current sub-phase
-**Media reliability hardening — IN PROGRESS.** PR #119 (N2–N8) was merged on 20 December 2026 at `6b4cf7b`. The current branch `fix/media-transfer-cache-maintenance` addresses transfer refunds on failed verification, daily durable orphan cleanup, viewport-triggered image loading, independent background-layer loading, regression tests, and documentation alignment.
+**Media reliability hardening — REVIEW / ROLLOUT GATES PENDING.** PR #119 (N2–N8) was merged on 20 December 2026 at `6b4cf7b`. PR #120 now includes transfer refunds on failed verification, daily durable orphan cleanup, viewport-triggered image loading, independent background-layer loading, and documentation alignment. Final-head CI at `d18bcad` passed: 40/40 test files, 268/268 tests, and `npm audit` reported 0 vulnerabilities.
 
 ## Scope
 - Keep provider credentials server-side and fail closed on partial configuration.
@@ -18,12 +18,11 @@ Neon Object Storage provider migration: complete the provider-neutral storage bo
 - Do not assume the Free plan permits a second bucket until the Neon Console confirms it without billing changes.
 
 ## Next steps
-1. Finish regression tests for exact-byte refunds including pre-body verification failures, persistent daily orphan-sweep claims, shared Blob URL caching, viewport-triggered previews, account-switch revocation, and independent background-layer loading.
-2. Run all CI checks on the exact final PR head; fix failures before requesting review.
-3. Complete N6 only against the isolated Neon test environment; a skipped workflow is not a pass.
-4. Complete rendered desktop/mobile QA for upload, preview, avatar, background, deletion, and reload.
-5. Run the N7 read-only production inventory and record whether active assets exist.
-6. Before any merge that can reach the Render API branch, verify Render API Auto-Deploy is OFF. The guarded production workflow must apply Prisma migrations before triggering the Render deploy hook; confirm this sequence and a restorable backup/PITR before explicit production approval.
+1. Confirm Render API Auto-Deploy is OFF in the Render Dashboard before merge; this setting is not represented in the repository and remains unverified.
+2. Complete N6 only against the isolated Neon test environment; a skipped workflow is not a pass.
+3. Complete rendered desktop/mobile QA for upload, preview, avatar, background, deletion, and reload.
+4. Run the N7 read-only production inventory and record whether active assets exist.
+5. Confirm a restorable backup/PITR and the protected Render environment, then use the guarded production workflow. It runs `npm run api:prisma:migrate:deploy` before triggering the Render API deploy hook.
 
 ## Key constraints
 See [Owner Decisions](Owner_Decisions.md) for binding approval and cost boundaries, [Media System](features/07_media_system.md) for media behavior, and [Neon Object Storage Architecture](technical/04_neon_storage_n2_n8_implementation.md) for provider design and operational requirements.
@@ -32,5 +31,6 @@ See [Owner Decisions](Owner_Decisions.md) for binding approval and cost boundari
 - [PR #120](https://github.com/struczentv-hash/lexigraph-beta/pull/120) — media reliability fixes; open for review. Squash merge is recommended. Do not merge until Render Auto-Deploy is confirmed OFF, CI passes on the final head, and remaining live/browser QA limitations are clearly recorded.
 
 ## Changed History
+- **1.5 — 24 December 2026:** Recorded final PR #120 CI success (40/40 test files, 268/268 tests, zero npm audit vulnerabilities) and moved remaining work to Render Auto-Deploy verification, isolated live QA, browser QA, inventory, and backup gates.
 - **1.4 — 24 December 2026:** Refined media reliability work: lazy-load only near-viewport previews, independently apply background layers, reconcile transfer reservations on pre-body failures, remove stale bounded-cache wording, and document migration-before-Render-deploy gating. Removed merged PR #119 from Open pull requests.
 - **1.3 — 23 December 2026:** Recorded PR #119 as merged and advanced current work to media reliability hardening; updated the transfer, browser cache, cleanup, and external QA gates.
