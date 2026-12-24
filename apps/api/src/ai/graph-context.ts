@@ -70,6 +70,11 @@ export function selectRelevantGraphContext(
   incomingItems: IncomingWordInput[],
   maxGraphCharacters = 60_000,
 ): ExistingGraphContext {
+  // Preserve the complete graph verbatim whenever it already fits. Lexical overlap is
+  // only a fallback for genuinely oversized graphs; semantic opposites/synonyms need
+  // not share any surface tokens.
+  if (new TextEncoder().encode(JSON.stringify(graph)).length <= maxGraphCharacters) return graph;
+
   const incomingHeadwords = incomingItems.map((item) => item.headword.trim().toLocaleLowerCase("en-US"));
   const incomingTokens = new Set(incomingItems.flatMap((item) => [
     ...tokens(item.headword),
@@ -150,5 +155,30 @@ export function selectRelevantGraphContext(
         .map((cluster) => ({ ...cluster, senseNodeIds: cluster.senseNodeIds.filter((senseId) => keptSenseIds.has(senseId)) })),
     };
   }
-  return result;
+  // Keep a compact index of senses omitted from the detailed graph slice. This gives
+  // the model visibility into the rest of the user's vocabulary without pretending
+  // that those entries have full definitions or relationship context.
+  const omittedSenseSummaries: Array<{ id: string; headword: string; meaning: string }> = [];
+  const includedSenseIds = new Set(result.profiles.flatMap((profile) => profile.senses.map((sense) => sense.id)));
+  const partialResult: ExistingGraphContext = {
+    ...result,
+    isPartial: true,
+    omittedSenseSummaries,
+  };
+  for (const profile of graph.profiles) {
+    for (const sense of profile.senses) {
+      if (includedSenseIds.has(sense.id)) continue;
+      const summary = {
+        id: sense.id,
+        headword: truncate(profile.headword, 120) ?? profile.headword,
+        meaning: truncate(sense.vietnameseMeaning, 180) ?? "",
+      };
+      omittedSenseSummaries.push(summary);
+      if (new TextEncoder().encode(JSON.stringify(partialResult)).length > maxGraphCharacters) {
+        omittedSenseSummaries.pop();
+        return partialResult;
+      }
+    }
+  }
+  return partialResult;
 }
