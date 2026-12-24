@@ -347,7 +347,11 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 .graph-legend span{display:flex;align-items:center;gap:6px}
 .legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%}
 .legend-dot.similarity{background:var(--graph-color-similarity)}.legend-dot.antonym{background:var(--graph-color-antonym)}.legend-dot.wordform{background:var(--graph-color-wordform)}.legend-dot.selected{background:var(--graph-color-selected)}
-.graph-canvas{width:100%;overflow:auto;border:1px solid var(--line);border-radius:12px;background:radial-gradient(circle at 50% 45%,var(--graph-color-canvas-glow),transparent 65%),var(--color-canvas-raised)}
+.graph-canvas{position:relative;isolation:isolate;width:100%;overflow:auto;border:1px solid var(--line);border-radius:12px;background:radial-gradient(circle at 50% 45%,var(--graph-color-canvas-glow),transparent 65%),var(--color-canvas-raised)}
+.graph-canvas::before,.graph-canvas::after{content:"";position:absolute;inset:0;pointer-events:none}
+.graph-canvas::before{z-index:0;background-image:var(--media-workspace-image,none);background-size:var(--media-workspace-fit,cover);background-position:var(--media-workspace-position,center);background-repeat:no-repeat;opacity:var(--media-workspace-opacity,1);filter:blur(var(--media-workspace-blur,0px))}
+.graph-canvas::after{z-index:0;background:color-mix(in srgb,var(--media-workspace-overlay,transparent) 22%,transparent)}
+.graph-canvas>svg{position:relative;z-index:1}
 .graph-canvas svg{display:block;width:100%;min-width:680px;height:auto;min-height:420px}
 .graph-edge{stroke-width:2.2;opacity:.72}
 .similarity-edge{stroke:var(--graph-color-similarity)}.antonym-edge{stroke:var(--graph-color-antonym);stroke-dasharray:6 5}.wordform-edge{stroke:var(--graph-color-wordform);stroke-dasharray:3 6;stroke-width:2;opacity:.6}
@@ -644,6 +648,7 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 .directory-tools input,.directory-tools select { width: 100%; }
 .directory-user { display: inline-flex; align-items: center; gap: 9px; }
 .directory-avatar { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 8px; color: var(--color-accent-foreground); background: var(--color-accent); font-size: 10px; font-weight: 800; }
+.directory-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .directory-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; color: var(--color-text-subtle); font-size: 10px; }
 .directory-empty { display: grid; min-height: 145px; place-content: center; justify-items: center; gap: 7px; color: var(--color-text-secondary); font-size: 11px; text-align: center; }
 .directory-empty strong { color: var(--color-text-primary); font-size: 13px; }

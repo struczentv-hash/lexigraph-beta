@@ -15,6 +15,9 @@ const USER_SELECT = {
   role: true,
   createdAt: true,
   updatedAt: true,
+  // ADMIN-only account directory responses may use this versioned reference
+  // to request an authenticated avatar read through the media API.
+  avatarMediaAsset: { select: { id: true, version: true } },
 } as const;
 
 function isUniqueConstraintError(error: unknown): boolean {

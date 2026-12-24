@@ -31,6 +31,8 @@ Rules:
 - A changed avatar should become visible to other accounts promptly through versioned URLs and short caching.
 - Background library includes a Shuffle action. Each USER may upload up to five personal backgrounds.
 - Backgrounds automatically fill the applicable website/workspace/panel area. Preserve Scope C: application-wide, workspace-specific (Vocabulary, Graph, Import), and individual panel/card overrides.
+- A selected `WORKSPACE / GRAPH` background must render as the direct background of the graph canvas itself, not only behind the surrounding page. Keep graph edges and labels legible and graph nodes visually distinct with appropriately translucent node surfaces; do not let the default opaque canvas fill obscure the selected image.
+- ADMIN User Management must display each USER's selected avatar image when available. If the user has no selected avatar or the authorized image read fails, retain the username-initial fallback. Avatar display in the directory must use the existing authenticated media-read/cache path and must not expose storage credentials or reusable signed URLs.
 - Inheritance order: panel/card → workspace → application → default theme. Reset removes the current override and inherits from the next broader scope.
 - Preview the image before upload. Accepted formats are JPEG, PNG, and WebP only.
 - No duplicate-image detection is required.

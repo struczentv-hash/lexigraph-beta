@@ -29,6 +29,7 @@ Deliver user/system avatars and backgrounds, safe media lifecycle operations, ac
 - **M6:** ADMIN media management and system-media publication.
 - **M7:** Account deletion, retention, and ADMIN-assisted recovery.
 - **M8:** Neon integration harness is implemented; isolated live QA and rendered browser QA remain **PENDING**.
+- **Post-browser-QA fixes:** The production browser review identified two UI gaps: the selected `WORKSPACE / GRAPH` image is obscured by the graph canvas's opaque fill, and ADMIN User Management shows initials instead of selected USER avatars. Track both as frontend fixes; preserve authenticated media delivery and initial-letter fallback.
 - **M9:** Neon-aware protected manual production rollout is implemented but **GATED** on external prerequisites and separate approval.
 
 ## Execution sequence
@@ -36,6 +37,7 @@ Deliver user/system avatars and backgrounds, safe media lifecycle operations, ac
 2. Verify private bucket access, least-privilege credential scope, project identity, Free plan, and shared transfer usage before live integration testing.
 3. Implement N2–N5 in separate, sequential PRs with CI complete on each exact PR head.
 4. Run N6 Neon-specific integration checks against an isolated test bucket and complete rendered USER/ADMIN QA.
+5. Resolve the graph-canvas background layering and ADMIN User Management avatar display gaps found during browser QA, then rerun frontend and regression checks.
 5. Complete N7 migration-readiness review and reversible runbook.
 6. Keep N8 approval-gated; no production configuration, migration, data movement, or deployment without separate approval.
 

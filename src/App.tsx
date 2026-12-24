@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import GraphWorkspace from "./GraphWorkspace";
 import HistoryWorkspace from "./HistoryWorkspace";
 import AddVocabularyWorkspace from "./AddVocabularyWorkspace";
@@ -9,7 +9,7 @@ import { clearMediaObjectUrlCache, getMediaObjectUrl, getMediaObjectUrls } from 
 import { contrastingTextColor, DEFAULT_APPEARANCE, type AppearancePreferences } from "./appearance";
 
 type Role = "ADMIN" | "USER";
-type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string };
+type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string; avatarMediaAsset?: { id: string; version: number } | null };
 type RecoveryRequest = { id: string; userId: string; username: string; reason: string; createdAt: string; expiresAt: string };
 type Tokens = { accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number };
 type Page = "overview" | "users" | "account" | "appearance" | "media" | "add" | "graph" | "history";
@@ -570,7 +570,7 @@ function UserManagement({ apiRequest, loadAccounts, setNotice }: {
         {loading ? <div className="directory-empty"><span className="loading-indicator" />Loading accounts…</div>
           : users.length === 0 ? <div className="directory-empty"><strong>No accounts loaded</strong><span>Refresh the directory to try again.</span></div>
           : visibleUsers.length === 0 ? <div className="directory-empty"><strong>No matching accounts</strong><span>Try a different username or role filter.</span></div>
-          : <div className="table-wrap"><table className="account-table"><thead><tr><th>ACCOUNT</th><th>ROLE</th><th>CREATED</th><th>ACTIONS</th></tr></thead><tbody>{visibleUsers.map(user => <tr key={user.id}><td><span className="directory-user"><span className="directory-avatar">{user.username.slice(0,1).toUpperCase()}</span><strong>{user.username}</strong></span></td><td><span className={user.role === "ADMIN" ? "role-pill admin-pill" : "role-pill"}>{user.role}</span></td><td>{new Date(user.createdAt).toLocaleDateString()}</td><td><div className="table-actions"><button onClick={() => void showDetails(user.id)}>Details</button>{user.role === "USER" && <><button onClick={() => { setResetId(user.id); setResetPassword(""); }}>Reset password</button><button onClick={() => { setRecoveryTarget(user); setRecoveryReason(""); }}>Recovery</button></>}</div></td></tr>)}</tbody></table></div>}
+          : <div className="table-wrap"><table className="account-table"><thead><tr><th>ACCOUNT</th><th>ROLE</th><th>CREATED</th><th>ACTIONS</th></tr></thead><tbody>{visibleUsers.map(user => <tr key={user.id}><td><span className="directory-user"><DirectoryAvatar user={user} apiRequest={apiRequest} /><strong>{user.username}</strong></span></td><td><span className={user.role === "ADMIN" ? "role-pill admin-pill" : "role-pill"}>{user.role}</span></td><td>{new Date(user.createdAt).toLocaleDateString()}</td><td><div className="table-actions"><button onClick={() => void showDetails(user.id)}>Details</button>{user.role === "USER" && <><button onClick={() => { setResetId(user.id); setResetPassword(""); }}>Reset password</button><button onClick={() => { setRecoveryTarget(user); setRecoveryReason(""); }}>Recovery</button></>}</div></td></tr>)}</tbody></table></div>}
         <div className="directory-footer"><span>{visibleUsers.length} shown · {users.length} loaded</span>{nextCursor && <button className="quiet-button" onClick={() => void loadMore()}>Load more accounts ↓</button>}</div>
       </section>
     </div>
@@ -579,6 +579,47 @@ function UserManagement({ apiRequest, loadAccounts, setNotice }: {
     {detail && <section className="content-card detail-card account-detail-card"><div className="card-title-row"><div><p className="eyebrow">ACCOUNT DETAILS</p><h2>{detail.username}</h2></div><button className="quiet-button" onClick={() => setDetail(null)}>Close</button></div><div className="detail-grid"><span>Role<strong>{detail.role}</strong></span><span>Created<strong>{new Date(detail.createdAt).toLocaleString()}</strong></span><span>Last updated<strong>{new Date(detail.updatedAt).toLocaleString()}</strong></span><span>Account ID<strong className="mono">{detail.id}</strong></span></div></section>}
     {resetId && <section className="content-card reset-card account-reset-card"><div className="card-title-row"><div><p className="eyebrow">ACCOUNT SECURITY</p><h2>Reset USER password</h2></div><button className="quiet-button" onClick={() => setResetId("")}>Cancel</button></div><form className="reset-form" onSubmit={resetUser}><label className="field"><span>New password</span><input type="password" autoComplete="new-password" value={resetPassword} onChange={e => setResetPassword(e.target.value)} required minLength={8} maxLength={128} /></label><button className="primary-button" type="submit" disabled={resetting}>{resetting ? "Resetting…" : "Confirm reset"}</button></form><p className="helper-text">Resetting a password immediately revokes all active sessions for the selected account.</p></section>}
   </>;
+}
+
+
+function DirectoryAvatar({ user, apiRequest }: {
+  user: Account;
+  apiRequest: <T,>(path: string, init?: RequestInit) => Promise<T>;
+}) {
+  const [imageUrl, setImageUrl] = useState("");
+  const hostRef = useRef<HTMLSpanElement>(null);
+  const asset = user.avatarMediaAsset;
+
+  useEffect(() => {
+    let cancelled = false;
+    setImageUrl("");
+    if (!asset) return () => { cancelled = true; };
+
+    const load = () => {
+      void getMediaObjectUrl(apiRequest, asset)
+        .then(url => { if (!cancelled) setImageUrl(url); })
+        .catch(() => { if (!cancelled) setImageUrl(""); });
+    };
+    const host = hostRef.current;
+    if (!host || typeof IntersectionObserver === "undefined") {
+      load();
+      return () => { cancelled = true; };
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        load();
+      }
+    }, { rootMargin: "120px" });
+    observer.observe(host);
+    return () => { cancelled = true; observer.disconnect(); };
+  }, [apiRequest, asset?.id, asset?.version]);
+
+  return <span className="directory-avatar" ref={hostRef}>
+    {imageUrl
+      ? <img src={imageUrl} alt="" loading="lazy" decoding="async" />
+      : user.username.slice(0, 1).toUpperCase()}
+  </span>;
 }
 
 function AccountSettings({ apiRequest, onPasswordChanged, account }: { apiRequest: <T,>(path: string, init?: RequestInit) => Promise<T>; onPasswordChanged: () => Promise<void>; account: Account }) {

@@ -38,7 +38,12 @@ describe("UsersService", () => {
     await expect(service.listUsers(25)).resolves.toEqual({ items: [], nextCursor: null });
     expect(prisma.user.findMany).toHaveBeenCalledWith(expect.objectContaining({
       take: 26,
-      select: expect.not.objectContaining({ passwordHash: true }),
+      select: expect.objectContaining({
+        avatarMediaAsset: { select: { id: true, version: true } },
+      }),
+    }));
+    expect(prisma.user.findMany).not.toHaveBeenCalledWith(expect.objectContaining({
+      select: expect.objectContaining({ passwordHash: true }),
     }));
   });
 
