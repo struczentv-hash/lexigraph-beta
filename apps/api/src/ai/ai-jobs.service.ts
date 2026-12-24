@@ -18,11 +18,22 @@ export class AIJobsService {
     const unique = { userId_idempotencyKey: { userId: actor.id, idempotencyKey: input.idempotencyKey } };
     const existing = await this.prisma.aIJob.findUnique({ where: unique });
     if (existing) return this.assertSameRequest(existing, input);
+    const queue = await this.prisma.aIQueueControl.upsert({
+      where: { id: 1 }, create: { id: 1 }, update: {},
+    });
+    const queuePaused = queue.pauseReason === "configuration" || (queue.pauseReason === "quota" && queue.pausedUntil && queue.pausedUntil > new Date());
+    const now = new Date();
     try {
       return await this.prisma.aIJob.create({ data: {
         userId: actor.id, jobType: input.jobType,
         payload: input.payload as Prisma.InputJsonValue,
         idempotencyKey: input.idempotencyKey,
+        ...(queue.pauseReason === "quota" && queue.pausedUntil
+          ? { availableAt: queue.pausedUntil }
+          : {}),
+        ...(queuePaused ? { lastError: queue.pauseReason === "quota"
+          ? "Waiting for Gemini project quota cooldown."
+          : "Gemini queue is paused after an authentication/configuration error; an ADMIN must resume it after correction." } : {}),
       } });
     } catch (error) {
       const raced = await this.prisma.aIJob.findUnique({ where: unique });
@@ -49,14 +60,26 @@ export class AIJobsService {
     return job;
   }
 
-  /** Atomically claims one due job. Replacing its lease token fences off any old worker. */
+  /** Atomically claims one due job only when the project-wide queue is not paused. */
   async claimNext() {
     return this.prisma.$transaction(async (tx) => {
-      const staleBefore = new Date(Date.now() - 5 * 60_000);
+      const now = new Date();
+      const control = await tx.aIQueueControl.upsert({
+        where: { id: 1 }, create: { id: 1 }, update: {},
+      });
+      if (control.pauseReason === "configuration") return null;
+      if (control.pauseReason === "quota" && control.pausedUntil && control.pausedUntil > now) return null;
+      if (control.pauseReason === "quota" && control.pausedUntil && control.pausedUntil <= now) {
+        await tx.aIQueueControl.update({
+          where: { id: 1 }, data: { pauseReason: null, pausedUntil: null },
+        });
+      }
+
+      const staleBefore = new Date(now.getTime() - 5 * 60_000);
       await tx.aIJob.updateMany({
         where: { status: "PROCESSING", startedAt: { lte: staleBefore }, attemptCount: { gte: MAX_ATTEMPTS } },
         data: {
-          status: "FAILED", startedAt: null, completedAt: new Date(), leaseToken: null,
+          status: "FAILED", startedAt: null, completedAt: now, leaseToken: null,
           lastError: "Processing lease expired after the maximum number of attempts.",
         },
       });
@@ -66,7 +89,7 @@ export class AIJobsService {
         WHERE (
           ("status" = 'PENDING'::"AIJobStatus" AND "availableAt" <= NOW())
           OR
-          ("status" = 'PROCESSING'::"AIJobStatus"
+          ("status" = 'PROCESSING'::"AIJobStatus'
             AND "startedAt" IS NOT NULL
             AND "startedAt" <= NOW() - INTERVAL '5 minutes'
             AND "attemptCount" < 5)
@@ -78,9 +101,119 @@ export class AIJobsService {
       if (candidates.length === 0) return null;
       return tx.aIJob.update({ where: { id: candidates[0].id }, data: {
         status: "PROCESSING", attemptCount: { increment: 1 },
-        startedAt: new Date(), completedAt: null, leaseToken: randomUUID(), lastError: null,
+        startedAt: now, completedAt: null, leaseToken: randomUUID(), lastError: null,
       } });
     });
+  }
+
+  /** A quota deferral is not a failed attempt; undo claimNext's increment and pause every queued job. */
+  async deferForQuota(jobId: string, leaseToken: string, retryAfterMs?: number) {
+    return this.prisma.$transaction(async (tx) => {
+      const current = await tx.aIJob.findFirst({ where: { id: jobId, status: "PROCESSING", leaseToken } });
+      if (!current) throw new ConflictException("AIJob lease is no longer valid.");
+      const control = await tx.aIQueueControl.upsert({
+        where: { id: 1 }, create: { id: 1 }, update: {},
+      });
+      const nextPauseCount = control.quotaPauseCount + 1;
+      const fallbackDelays = [60_000, 5 * 60_000, 30 * 60_000, 6 * 60 * 60_000];
+      const fallbackDelay = fallbackDelays[Math.min(nextPauseCount - 1, fallbackDelays.length - 1)];
+      const delay = retryAfterMs && Number.isFinite(retryAfterMs) && retryAfterMs > 0
+        ? Math.ceil(retryAfterMs)
+        : fallbackDelay;
+      const pausedUntil = new Date(Date.now() + delay);
+      const reason = "Waiting for Gemini project quota cooldown.";
+      await tx.aIQueueControl.update({
+        where: { id: 1 },
+        data: { pausedUntil, pauseReason: "quota", quotaPauseCount: nextPauseCount },
+      });
+      await tx.aIJob.updateMany({
+        where: { status: "PENDING" },
+        data: { availableAt: pausedUntil, lastError: reason },
+      });
+      const result = await tx.aIJob.updateMany({
+        where: { id: jobId, status: "PROCESSING", leaseToken },
+        data: {
+          status: "PENDING", attemptCount: { decrement: 1 }, availableAt: pausedUntil,
+          startedAt: null, completedAt: null, leaseToken: null, lastError: reason,
+        },
+      });
+      if (result.count !== 1) throw new ConflictException("AIJob lease is no longer valid.");
+      return tx.aIJob.findUniqueOrThrow({ where: { id: jobId } });
+    });
+  }
+
+  /** Invalid credentials/permissions pause the project queue without consuming a job attempt. */
+  async pauseForConfiguration(jobId: string, leaseToken: string, errorMessage: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const reason = errorMessage.trim().slice(0, 2_000) || "Gemini queue is paused after an authentication/configuration error.";
+      const result = await tx.aIJob.updateMany({
+        where: { id: jobId, status: "PROCESSING", leaseToken },
+        data: {
+          status: "PENDING", attemptCount: { decrement: 1 }, startedAt: null,
+          completedAt: null, leaseToken: null, lastError: reason,
+        },
+      });
+      if (result.count !== 1) throw new ConflictException("AIJob lease is no longer valid.");
+      await tx.aIQueueControl.upsert({
+        where: { id: 1 },
+        create: { id: 1, pauseReason: "configuration" },
+        update: { pauseReason: "configuration", pausedUntil: null },
+      });
+      await tx.aIJob.updateMany({
+        where: { status: "PENDING", id: { not: jobId } },
+        data: { lastError: reason },
+      });
+      return tx.aIJob.findUniqueOrThrow({ where: { id: jobId } });
+    });
+  }
+
+  async failPermanently(jobId: string, leaseToken: string, errorMessage: string) {
+    const now = new Date();
+    const result = await this.prisma.aIJob.updateMany({
+      where: { id: jobId, status: "PROCESSING", leaseToken },
+      data: {
+        status: "FAILED", startedAt: null, completedAt: now, leaseToken: null,
+        lastError: errorMessage.trim().slice(0, 2_000) || "AIJob failed permanently.",
+      },
+    });
+    if (result.count !== 1) throw new ConflictException("AIJob lease is no longer valid.");
+    return this.prisma.aIJob.findUniqueOrThrow({ where: { id: jobId } });
+  }
+
+  async resumeQueue(actor: AuthenticatedUser) {
+    if (actor.role !== "ADMIN") throw new ForbiddenException("Only ADMIN can resume the AI queue.");
+    await this.prisma.aIQueueControl.upsert({
+      where: { id: 1 }, create: { id: 1 }, update: {},
+    });
+    await this.prisma.aIQueueControl.update({
+      where: { id: 1 }, data: { pauseReason: null, pausedUntil: null, quotaPauseCount: 0 },
+    });
+    await this.prisma.aIJob.updateMany({
+      where: {
+        status: "PENDING",
+        OR: [
+          { lastError: { contains: "Waiting for Gemini project quota cooldown" } },
+          { lastError: { contains: "Gemini queue is paused" } },
+        ],
+      },
+      data: { availableAt: new Date(), lastError: null },
+    });
+    return { resumed: true };
+  }
+
+  async cancelPending(actor: AuthenticatedUser, jobId: string) {
+    if (actor.role !== "ADMIN") throw new ForbiddenException("Only ADMIN can cancel queued AIJobs.");
+    const now = new Date();
+    const result = await this.prisma.aIJob.updateMany({
+      where: { id: jobId, status: "PENDING" },
+      data: { status: "CANCELLED", startedAt: null, completedAt: now, leaseToken: null, lastError: "Cancelled by ADMIN." },
+    });
+    if (result.count !== 1) {
+      const existing = await this.prisma.aIJob.findUnique({ where: { id: jobId } });
+      if (!existing) throw new NotFoundException("AIJob not found.");
+      throw new ConflictException("Only a PENDING AIJob can be cancelled.");
+    }
+    return this.prisma.aIJob.findUniqueOrThrow({ where: { id: jobId } });
   }
 
   async complete(jobId: string, leaseToken: string) {
@@ -90,6 +223,10 @@ export class AIJobsService {
       data: { status: "COMPLETED", startedAt: null, completedAt: now, leaseToken: null },
     });
     if (result.count !== 1) throw new ConflictException("AIJob lease is no longer valid.");
+    await this.prisma.aIQueueControl.upsert({
+      where: { id: 1 }, create: { id: 1 }, update: { quotaPauseCount: 0 },
+    });
+    await this.prisma.aIQueueControl.update({ where: { id: 1 }, data: { quotaPauseCount: 0 } });
     return this.prisma.aIJob.findUniqueOrThrow({ where: { id: jobId } });
   }
 
