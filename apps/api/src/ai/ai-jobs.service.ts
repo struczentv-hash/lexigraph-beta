@@ -22,7 +22,6 @@ export class AIJobsService {
       where: { id: 1 }, create: { id: 1 }, update: {},
     });
     const queuePaused = queue.pauseReason === "configuration" || (queue.pauseReason === "quota" && queue.pausedUntil && queue.pausedUntil > new Date());
-    const now = new Date();
     try {
       return await this.prisma.aIJob.create({ data: {
         userId: actor.id, jobType: input.jobType,
