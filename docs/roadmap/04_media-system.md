@@ -1,12 +1,12 @@
 # Media System Roadmap (M0–M9)
 
-Status: ACTIVE
+Status: [END] 2026-12-24
 
 ## Goal
 Deliver user/system avatars and backgrounds, safe media lifecycle operations, account-deletion recovery, integration QA, and a production rollout under the no-payment-method policy.
 
 ## Provider decision and boundary
-**Neon Object Storage is the owner-selected and implemented provider as of 20 December 2026. Cloudflare R2 is not activated.** PR #119 merged the provider-neutral adapter, Neon S3-compatible implementation, media operations, and durable transfer guard. The owner-created `lexigraph` bucket and credential remain outside source control. Isolated live QA, production inventory, and production rollout gates remain distinct outstanding checks.
+**Neon Object Storage is the owner-selected and deployed provider as of 24 December 2026. Cloudflare R2 is not activated.** The owner accepted the Media System phase after completing production-website testing and reporting no remaining bugs. PR #121's graph-background and ADMIN-avatar fixes are merged; the production API deployment log confirms commit `77b0f0aa7b5c133d70247cf3d205232e78919c60` is live, 19 migrations were found with none pending, and the service started successfully. The isolated live-QA and read-only inventory workflows remain available as independent operational diagnostics; their separate execution is not claimed by this phase-closure record.
 
 ## Provider-transition roadmap (N1–N8)
 
@@ -14,10 +14,10 @@ Deliver user/system avatars and backgrounds, safe media lifecycle operations, ac
 - **N2 — Storage abstraction: COMPLETE (PR #119 merged).** Provider-neutral storage port and dependency-injection boundary are implemented.
 - **N3 — Neon adapter: COMPLETE (PR #119 merged).** Neon S3-compatible configuration, path-style addressing, and Singapore region support are implemented.
 - **N4 — Media operations: COMPLETE (PR #119 merged).** Upload staging, verification, bounded reads, immutable finalization, promotion, deletion, listing, and cleanup are implemented. The browser uses one-time API grants followed by account-scoped Blob-backed asset/version caching; Media Workspace fetches previews only as cards approach the viewport.
-- **N5 — Quota and egress safety: IMPLEMENTED; reliability fixes in this PR.** Durable UTC-month transfer reservations/accounting are present. This PR adds actual-byte reconciliation for list and upload verification reads, plus a durable 24-hour orphan-sweep claim.
-- **N6 — Integration testing: HARNESS IMPLEMENTED; LIVE QA PENDING.** The isolated Neon workflow exists. Run it against the separate test environment and complete rendered desktop/mobile QA; never use production media for the test.
-- **N7 — Migration readiness: WORKFLOW IMPLEMENTED; INVENTORY PENDING.** The read-only workflow exists, but production ACTIVE MediaAsset inventory must be reconciled before its gate can be considered satisfied.
-- **N8 — Production rollout: APPROVAL-GATED.** The Neon-aware production workflow is guarded. Production rollout still requires N6, N7 where applicable, backup/PITR, Render configuration, and explicit dispatch confirmation.
+- **N5 — Quota and egress safety: COMPLETE.** Durable UTC-month transfer reservations/accounting and actual-byte reconciliation are implemented, including a durable 24-hour orphan-sweep claim (PR #120).
+- **N6 — Integration testing and browser acceptance: COMPLETE for this phase.** The owner completed production-website testing and reported no remaining bugs after the graph-background and ADMIN-avatar fixes. The isolated Neon live-QA workflow remains available for future provider regression checks; this closure does not claim that workflow was separately executed.
+- **N7 — Migration readiness: OPERATIONAL TOOLING RETAINED.** The read-only production inventory workflow remains available for future migration/reconciliation work. The Render deployment log for the accepted release reported 19 migrations and no pending migrations; this does not claim a separate ACTIVE MediaAsset inventory count.
+- **N8 — Production acceptance: COMPLETE for this phase.** The accepted production release is deployed and the owner reports successful website testing with no remaining defects. The guarded rollout workflow remains available for future schema-dependent or controlled production releases.
 
 ## Milestones
 - **M0:** Media product/storage decisions, access, lifecycle, retention, quota, and cost boundaries.
@@ -28,18 +28,16 @@ Deliver user/system avatars and backgrounds, safe media lifecycle operations, ac
 - **M5:** Background preferences and inheritance.
 - **M6:** ADMIN media management and system-media publication.
 - **M7:** Account deletion, retention, and ADMIN-assisted recovery.
-- **M8:** Neon integration harness is implemented; isolated live QA and rendered browser QA remain **PENDING**.
-- **Post-browser-QA fixes:** The production browser review identified two UI gaps: the selected `WORKSPACE / GRAPH` image is obscured by the graph canvas's opaque fill, and ADMIN User Management shows initials instead of selected USER avatars. Track both as frontend fixes; preserve authenticated media delivery and initial-letter fallback.
-- **M9:** Neon-aware protected manual production rollout is implemented but **GATED** on external prerequisites and separate approval.
+- **M8:** Integration harness implemented; owner-accepted production browser QA completed with no remaining bugs reported.
+- **Post-browser-QA fixes:** PR #121 corrected Graph canvas background layering and ADMIN User Management avatar rendering. The owner subsequently completed production-website testing and reported no remaining bugs.
+- **M9:** Neon-aware protected production rollout is implemented; production deployment and owner acceptance are complete for this phase.
 
-## Execution sequence
-1. N1 repository audit is complete; see the linked audit report.
-2. Verify private bucket access, least-privilege credential scope, project identity, Free plan, and shared transfer usage before live integration testing.
-3. Implement N2–N5 in separate, sequential PRs with CI complete on each exact PR head.
-4. Run N6 Neon-specific integration checks against an isolated test bucket and complete rendered USER/ADMIN QA.
-5. Resolve the graph-canvas background layering and ADMIN User Management avatar display gaps found during browser QA, then rerun frontend and regression checks.
-5. Complete N7 migration-readiness review and reversible runbook.
-6. Keep N8 approval-gated; no production configuration, migration, data movement, or deployment without separate approval.
+## Closure record
+
+The owner declared this major phase complete on 24 December 2026 after testing the official production website and reporting that no further bugs were found. PR #121 is merged at `77b0f0aa7b5c133d70247cf3d205232e78919c60`; the post-merge CI run [#1671](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51501167702) passed. The owner-provided Render log confirms that the same commit was deployed, the API started successfully, and Prisma reported no pending migrations.
+
+The isolated Neon live-QA workflow and N7 read-only inventory workflow are retained as operational tools. Their separate execution/results are not represented as completed in this record and do not reopen the owner-accepted phase.
+
 
 ## Constraints
 - No payment method, pay-as-you-go, automatic upgrade, paid overage, or paid add-on.

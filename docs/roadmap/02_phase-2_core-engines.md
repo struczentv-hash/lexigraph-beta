@@ -17,6 +17,8 @@ Complete the persistent multi-user vocabulary graph, typed relationships, lingui
 ## Current state
 All implementation milestones through Phase 2.6.8 are complete. The roadmap remains ACTIVE only because the owner-approved offline 60-example Similarity benchmark is still outstanding and is planned for when the owner has a laptop available. This is an evaluation/closeout task, not an unfinished Phase 2.7 feature. The owner alone decides when this roadmap may be marked [END]. See [The Opened](../The_Opened.md).
 
+The AI batch-analysis worker is implemented for `ANALYZE_IMPORT`: it can propose incoming Sense Nodes and Meaning/Wordform Bonds, then the backend validates and atomically activates valid proposals. This is an import-triggered workflow, not autonomous background graph enrichment. Production execution remains gated because Gemini is disabled; the exact activation conditions and approval boundary are defined in [Technical Architecture — AI integration and proposal lifecycle](../technical/01_architecture.md#7-ai-integration-and-proposal-lifecycle). No enablement date is committed.
+
 ## Scope boundary
 Phase 2.7 is not approved. Do not begin it until the owner explicitly approves it.
 

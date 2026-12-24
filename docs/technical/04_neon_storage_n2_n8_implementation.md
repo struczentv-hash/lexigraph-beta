@@ -88,7 +88,7 @@ The production workflow must be dispatched from the approved `main` commit only 
 
 ## Render API migration-before-deploy ordering
 
-PR #120 adds Prisma migration `20261223000000_persist_media_orphan_sweep`, which adds `MediaUsageMeter.lastOrphanSweepAt`. The API code that reads and writes this column must not become live before that migration is applied.
+The Prisma migration `20261223000000_persist_media_orphan_sweep` adds `MediaUsageMeter.lastOrphanSweepAt`. The API code that reads and writes this column must not become live before that migration is applied.
 
 The guarded `.github/workflows/production-rollout.yml` sequence is:
 1. Validate the approved main commit, production environment, tests, typechecks, Prisma schema, and builds.

@@ -107,6 +107,10 @@ These are logical modules within the Modular Monolith, not separate services.
 
 Gemini is the approved initial provider. The backend default model is `gemini-3.5-flash-lite`; the server-side `GEMINI_MODEL` environment variable may explicitly override this default. Keep the model setting and API key on the backend; never expose credentials to the frontend. The default model identifier is a compatibility setting, not proof of free-tier availability or zero-cost billing. Production Gemini remains disabled unless the owner explicitly changes that decision and free-tier/billing safety is verified. See [Owner Decisions](../Owner_Decisions.md).
 
+The implemented background worker currently supports the `ANALYZE_IMPORT` job type. It runs only when all three runtime gates are satisfied: `GEMINI_ENABLED=true`, `GEMINI_FREE_TIER_ONLY=true`, and a server-side `GEMINI_API_KEY` is present. It does not continuously scan or rewrite an account's existing graph; it processes an explicitly queued import-analysis job.
+
+For an enabled import-analysis job, the model may propose incoming Sense Nodes, Similarity/Antonym Meaning Bonds, and Wordform Bonds. The backend validates the complete proposal, resolves canonical duplicates and owned endpoints, applies supported Wordform verification, and atomically activates valid operations. Invalid proposals are rejected; AI never bypasses domain validation. The implementation therefore already contains the automatic activation path, but production AI-created records remain unavailable while Gemini is disabled. Enabling the provider requires the owner's explicit decision and verified free-tier/billing safety; no activation date is currently committed.
+
 AI must not write arbitrary domain data directly. The approved lifecycle is:
 1. AI analyzes a request and produces an AIProposal.
 2. The application validates the proposal against business rules and domain invariants.
