@@ -98,7 +98,9 @@ The current production schema has no Workspace entity. The approved 2.0 target i
 
 - Each User retains one canonical personal Word Database. WordProfiles and SenseNodes are not duplicated per Workspace.
 - One WordProfile represents one lexical item across all its parts of speech. Multiple POS-specific SenseNodes remain children of that same WordProfile.
-- Every User has exactly one automatically provisioned Default Workspace; it can be renamed but cannot be deleted while it remains the default.\n- Users may create and rename additional owned Workspaces.\n- A Workspace references WordProfiles through WorkspaceWordProfile membership.
+- Every User has exactly one automatically provisioned Default Workspace; it can be renamed but cannot be deleted while it remains the default.
+- Users may create and rename additional owned Workspaces.
+- A Workspace references WordProfiles through WorkspaceWordProfile membership.
 - Adding a WordProfile defaults to selection mode ALL: all current and future SenseNodes of that WordProfile are included.
 - A user may switch a membership to CUSTOM, in which case only explicitly selected WorkspaceSenseNode rows are included. Newly created senses do not silently enter a CUSTOM membership.
 - Workspace membership removal never deletes canonical WordProfiles, SenseNodes, examples, Bonds, or Clusters.
