@@ -319,8 +319,9 @@ export function parseBatchAnalysisResult(
   }
 
   const incomingByKey = new Map(input.incomingItems.map((item) => [item.itemKey, item]));
+  const detailedExistingSenseIds = new Set(input.existingGraph.profiles.flatMap((profile) => profile.senses.map((sense) => sense.id)));
   const existingSenseIds = new Set([
-    ...input.existingGraph.profiles.flatMap((profile) => profile.senses.map((sense) => sense.id)),
+    ...detailedExistingSenseIds,
     ...(input.existingGraph.omittedSenseSummaries ?? []).map((sense) => sense.id),
   ]);
   const existingProfileIds = new Set(input.existingGraph.profiles.map((profile) => profile.id));
@@ -343,7 +344,7 @@ export function parseBatchAnalysisResult(
       throw new TypeError("Invalid sense resolution.");
     }
     if (candidate.resolution === "DUPLICATE_EXISTING") {
-      if (typeof candidate.canonicalSenseId !== "string" || !existingSenseIds.has(candidate.canonicalSenseId)) {
+      if (typeof candidate.canonicalSenseId !== "string" || !detailedExistingSenseIds.has(candidate.canonicalSenseId)) {
         throw new TypeError("Duplicate candidate must reference an existing canonical sense in this user's graph.");
       }
     } else if (candidate.canonicalSenseId !== undefined) {
