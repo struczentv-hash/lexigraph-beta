@@ -1,9 +1,9 @@
 # Lexigraph 2.0 — Product Architecture and Roadmap
 
 **Status:** APPROVED DIRECTION — DOCUMENTATION BASELINE  
-**Date:** 24 December 2026  
+**Date:** 24 December 2026 (updated after PR #124 merge and Default Workspace decision)  
 **Documented by:** The Grand Prophet  
-**Implementation status:** NOT STARTED. This document approves the target architecture and sequencing; it does not authorize code implementation, database migration, production data migration, deployment, or Gemini activation.
+**Implementation status:** Architecture baseline merged; implementation planning is active at 2.0-B. This document records approved product semantics and the proposed delivery sequence. It does not authorize production migration, production data backfill, deployment, or Gemini activation.
 
 ## 1. Product direction
 
@@ -38,7 +38,7 @@ A Workspace is an account-owned organizational container:
 - A regular User may read or modify only their own Workspaces.
 - ADMIN access follows the existing administrative authorization policy.
 - A Workspace cannot contain another user's WordProfile or SenseNode.
-- Deleting a Workspace removes its membership/settings records only; it must not delete canonical WordProfiles, SenseNodes, Bonds, Examples, or Clusters from the Word Database.
+- Deleting a non-default Workspace removes its membership/settings records only; it must not delete canonical WordProfiles, SenseNodes, Bonds, Examples, or Clusters from the Word Database. The Default Workspace is protected from deletion.
 
 ### 3.2 Membership is hybrid: WordProfile default, SenseNode customization
 
@@ -87,7 +87,7 @@ Enforce same-owner constraints server-side and, where practical, with database c
 
 Prisma may need explicit SQL constraints/triggers where its relation declarations cannot express composite ownership invariants. The implementation must document and test those constraints.
 
-## 4. Bulk TSV Import
+### 3.5 Default Workspace lifecycle\n\n- Account creation and Default Workspace creation must be atomic, or use a retry-safe provisioning state that prevents a usable account from permanently lacking its Default Workspace.\n- Enforce exactly one default per User with a database constraint/index where supported, plus transactional service logic.\n- Workspace creation and rename are owner-scoped operations; names are validated and unique-name policy must be specified in the schema/API design (case/whitespace normalization included).\n- Default Workspace rename is allowed. Its identity and default status are not changed by rename.\n- A User cannot delete the Default Workspace. A User may delete another Workspace after explicit confirmation; this removes only membership/settings.\n- Account deletion removes all Workspaces owned by that account under the existing account-lifecycle process.\n\n## 4. Bulk TSV Import
 
 ### 4.1 Input contract
 
@@ -187,7 +187,7 @@ The order may be refined after each phase's code audit, but the canonical Word D
 The 2.0 architecture is considered implemented only when tests demonstrate:
 - one canonical WordProfile per (userId, headword, lexicalType);
 - multiple POS and distinct senses under one WordProfile;
-- Workspace owner isolation and no cross-account references;
+- Exactly one Default Workspace exists for every active User; it is created automatically, can be renamed, and cannot be deleted while default; additional Workspaces can be created and renamed;\n- Workspace owner isolation and no cross-account references;
 - ALL automatically includes newly created senses, while CUSTOM does not;
 - changing/removing Workspace membership never deletes canonical vocabulary;
 - graph relationships are filtered only when their endpoints are absent;
