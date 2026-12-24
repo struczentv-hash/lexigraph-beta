@@ -456,7 +456,8 @@ The ownership model and tables above describe the current pre-2.0 Prisma schema.
 
 ### 7.2 Target invariants
 
-- Every User has exactly one Default Workspace, including existing accounts after safe backfill.\n- Workspace.userId must equal the owner of every included WordProfile.
+- Every User has exactly one Default Workspace, including existing accounts after safe backfill.
+- Workspace.userId must equal the owner of every included WordProfile.
 - A WorkspaceWordProfile cannot duplicate the same Workspace/WordProfile pair.
 - ALL means all current and future SenseNodes of the linked WordProfile are visible; it requires no per-sense rows.
 - CUSTOM means only explicit WorkspaceSenseNode rows are visible; future senses are excluded until selected.
