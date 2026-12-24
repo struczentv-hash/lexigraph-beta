@@ -398,7 +398,7 @@ describe("AIProposalsService", () => {
     )).resolves.toMatchObject({ status: "ACTIVATED" });
 
     expect(tx.cluster.create).not.toHaveBeenCalled();
-    expect(prisma.aIProposal.update).toHaveBeenCalledWith(expect.objectContaining({
+    expect(tx.aIProposal.update).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: "proposal-1" },
       data: { payload: expect.objectContaining({ result: sanitizedResult }) },
     }));
