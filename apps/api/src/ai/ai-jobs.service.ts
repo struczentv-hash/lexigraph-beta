@@ -114,12 +114,11 @@ export class AIJobsService {
       const control = await tx.aIQueueControl.upsert({
         where: { id: 1 }, create: { id: 1 }, update: {},
       });
-      const nextPauseCount = control.quotaPauseCount + 1;
+      const hasProviderDelay = Boolean(retryAfterMs && Number.isFinite(retryAfterMs) && retryAfterMs > 0);
+      const nextPauseCount = hasProviderDelay ? control.quotaPauseCount : control.quotaPauseCount + 1;
       const fallbackDelays = [60_000, 5 * 60_000, 30 * 60_000, 6 * 60 * 60_000];
       const fallbackDelay = fallbackDelays[Math.min(nextPauseCount - 1, fallbackDelays.length - 1)];
-      const delay = retryAfterMs && Number.isFinite(retryAfterMs) && retryAfterMs > 0
-        ? Math.ceil(retryAfterMs)
-        : fallbackDelay;
+      const delay = hasProviderDelay ? Math.ceil(retryAfterMs!) : fallbackDelay;
       const pausedUntil = new Date(Date.now() + delay);
       const reason = "Waiting for Gemini project quota cooldown.";
       await tx.aIQueueControl.update({
@@ -128,6 +127,7 @@ export class AIJobsService {
       });
       await tx.aIJob.updateMany({
         where: { status: "PENDING" },
+        where: { status: "PENDING", availableAt: { lt: pausedUntil } },
         data: { availableAt: pausedUntil, lastError: reason },
       });
       const result = await tx.aIJob.updateMany({
@@ -145,7 +145,8 @@ export class AIJobsService {
   /** Invalid credentials/permissions pause the project queue without consuming a job attempt. */
   async pauseForConfiguration(jobId: string, leaseToken: string, errorMessage: string) {
     return this.prisma.$transaction(async (tx) => {
-      const reason = errorMessage.trim().slice(0, 2_000) || "Gemini queue is paused after an authentication/configuration error.";
+      const detail = errorMessage.trim().slice(0, 1_800);
+      const reason = `Gemini queue is paused after an authentication/configuration error. ${detail}`;
       const result = await tx.aIJob.updateMany({
         where: { id: jobId, status: "PROCESSING", leaseToken },
         data: {
@@ -223,10 +224,17 @@ export class AIJobsService {
       data: { status: "COMPLETED", startedAt: null, completedAt: now, leaseToken: null },
     });
     if (result.count !== 1) throw new ConflictException("AIJob lease is no longer valid.");
-    await this.prisma.aIQueueControl.upsert({
-      where: { id: 1 }, create: { id: 1 }, update: { quotaPauseCount: 0 },
+    await this.prisma.aIQueueControl.updateMany({
+      where: {
+        id: 1,
+        OR: [
+          { pauseReason: null },
+          { pauseReason: "configuration" },
+          { pausedUntil: { lte: now } },
+        ],
+      },
+      data: { quotaPauseCount: 0 },
     });
-    await this.prisma.aIQueueControl.update({ where: { id: 1 }, data: { quotaPauseCount: 0 } });
     return this.prisma.aIJob.findUniqueOrThrow({ where: { id: jobId } });
   }
 
