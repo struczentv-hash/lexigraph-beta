@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { getMediaObjectUrl } from "./media-image-cache";
 import type { FormEvent, ReactNode } from "react";
 
 type Role = "ADMIN" | "USER";
@@ -58,7 +59,6 @@ type UploadIntent = {
   expiresInSeconds: number;
   budgetWarning: boolean;
 };
-type ReadUrl = { url: string; expiresInSeconds: number; version: number; cacheControl: string; budgetWarning?: boolean };
 type Props = {
   apiRequest: ApiRequest;
   account: Account;
@@ -85,6 +85,105 @@ function scopeLabel(scope: BackgroundScope, key: string): string {
   return `Panel · ${key}`;
 }
 
+function LazyMediaImage({
+  asset,
+  apiRequest,
+  accountId,
+  onBudgetWarning,
+  alt,
+  containerClass,
+  imageClass,
+  placeholder,
+  failedFallback,
+}: {
+  asset: MediaAsset;
+  apiRequest: ApiRequest;
+  accountId: string;
+  onBudgetWarning: () => void;
+  alt: string;
+  containerClass: string;
+  imageClass?: string;
+  placeholder: ReactNode;
+  failedFallback: ReactNode;
+}) {
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
+  const [url, setUrl] = useState("");
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!container) return;
+    let active = true;
+    setUrl("");
+    setFailed(false);
+    const load = () => {
+      void getMediaObjectUrl(apiRequest, asset, onBudgetWarning)
+        .then((nextUrl) => {
+          if (active) setUrl(nextUrl);
+        })
+        .catch(() => {
+          if (active) setFailed(true);
+        });
+    };
+
+    if (typeof IntersectionObserver === "undefined") {
+      load();
+      return () => { active = false; };
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        load();
+      }
+    }, { rootMargin: "200px" });
+    observer.observe(container);
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [apiRequest, asset.id, asset.version, accountId, onBudgetWarning, container]);
+
+  return <div ref={setContainer} className={containerClass}>
+    {url
+      ? <img src={url} alt={alt} className={imageClass} />
+      : failed
+        ? failedFallback
+        : placeholder}
+  </div>;
+}
+
+function MediaAssetCard({
+  asset,
+  apiRequest,
+  accountId,
+  onBudgetWarning,
+  action,
+}: {
+  asset: MediaAsset;
+  apiRequest: ApiRequest;
+  accountId: string;
+  onBudgetWarning: () => void;
+  action?: ReactNode;
+}) {
+  return <article className="media-asset-card" key={asset.id}>
+    <LazyMediaImage
+      asset={asset}
+      apiRequest={apiRequest}
+      accountId={accountId}
+      onBudgetWarning={onBudgetWarning}
+      alt={asset.category === "AVATAR" ? "Avatar preview" : "Background preview"}
+      containerClass="media-asset-preview"
+      placeholder={<span className="media-image-placeholder">Image loads when visible</span>}
+      failedFallback={<span className="media-image-placeholder">Image unavailable</span>}
+    />
+    <div className="media-asset-details">
+      <strong>{asset.source === "SYSTEM" ? "System library" : "Your upload"}</strong>
+      <small>{asset.width && asset.height ? `${asset.width} × ${asset.height} · ` : ""}{asset.byteSize ? formatBytes(asset.byteSize) : "—"}</small>
+    </div>
+    <div className="media-asset-actions">{action}</div>
+  </article>;
+}
+
 export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: Props) {
   const isAdmin = account.role === "ADMIN";
   const [snapshot, setSnapshot] = useState<MediaSnapshot | null>(null);
@@ -93,7 +192,6 @@ export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: 
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [targetUserId, setTargetUserId] = useState("");
   const [targetSnapshot, setTargetSnapshot] = useState<MediaSnapshot | null>(null);
-  const [readUrls, setReadUrls] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -129,49 +227,9 @@ export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: 
     (item) => item.scope === scope && item.scopeKey === (scope === "APPLICATION" ? "" : scopeKey),
   );
 
-  const readUrlCache = useRef(new Map<string, { url: string; expiresAt: number }>());
-  const loadReadUrls = useCallback(async (assets: MediaAsset[]) => {
-    const unique = [...new Map(assets.map((asset) => [`${asset.id}:${asset.version}`, asset])).values()];
-    const results = await Promise.all(unique.map(async (asset) => {
-      const key = `${asset.id}:${asset.version}`;
-      const now = Date.now();
-      const cached = readUrlCache.current.get(key);
-      if (cached && cached.expiresAt > now + 30_000) {
-        return [asset.id, cached.url] as const;
-      }
-      try {
-        const result = await apiRequest<ReadUrl>(`/media/assets/${asset.id}/read-url`);
-        if (result.budgetWarning) {
-          setNotice("Media activity has reached the internal 80% request-budget warning threshold. New operations will pause at the safety limit.");
-        }
-        readUrlCache.current.set(key, {
-          url: result.url,
-          expiresAt: Date.now() + result.expiresInSeconds * 1000,
-        });
-        return [asset.id, result.url] as const;
-      } catch {
-        readUrlCache.current.delete(key);
-        return [asset.id, ""] as const;
-      }
-    }));
-    const now = Date.now();
-    for (const [key, entry] of readUrlCache.current) {
-      if (entry.expiresAt <= now) readUrlCache.current.delete(key);
-    }
-    setReadUrls((current) => {
-      const next = { ...current };
-      for (const [id, url] of results) {
-        if (url) next[id] = url;
-        else delete next[id];
-      }
-      return next;
-    });
-  }, [apiRequest]);
-
-  useEffect(() => {
-    readUrlCache.current.clear();
-    setReadUrls({});
-  }, [account.id]);
+  const handleMediaBudgetWarning = useCallback(() => {
+    setNotice("Media activity has reached the internal 80% transfer-budget warning threshold. New operations will pause at the safety limit.");
+  }, []);
 
   const refresh = useCallback(async () => {
     setError("");
@@ -184,7 +242,6 @@ export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: 
     setSystemAvatars(avatars);
     setSystemBackgrounds(backgrounds);
 
-    let targetAssets: MediaAsset[] = [];
     if (isAdmin) {
       const directory = await apiRequest<{ items: Account[] }>("/users?limit=100");
       const regularUsers = directory.items.filter((item) => item.role === "USER");
@@ -198,10 +255,6 @@ export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: 
             preferences: Preference[];
             quota: MediaSnapshot["quota"];
           }>(`/media/admin/users/${targetUserId}`);
-          targetAssets = [
-            ...userMedia.assets,
-            ...(userMedia.user.avatarMediaAsset ? [userMedia.user.avatarMediaAsset] : []),
-          ];
           setTargetSnapshot({
             username: userMedia.user.username,
             avatar: userMedia.user.avatarMediaAsset ?? null,
@@ -217,15 +270,8 @@ export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: 
       }
     }
 
-    await loadReadUrls([
-      ...mine.assets,
-      ...(mine.avatar ? [mine.avatar] : []),
-      ...avatars,
-      ...backgrounds,
-      ...targetAssets,
-    ]);
     setLoading(false);
-  }, [apiRequest, isAdmin, loadReadUrls, targetUserId]);
+  }, [apiRequest, isAdmin, targetUserId]);
 
   useEffect(() => {
     let active = true;
@@ -250,22 +296,7 @@ export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: 
   }, [file]);
 
 
-  useEffect(() => {
-    const refreshImages = () => {
-      if (document.visibilityState !== "visible") return;
-      const assets = [
-        ...(snapshot?.assets ?? []),
-        ...(snapshot?.avatar ? [snapshot.avatar] : []),
-        ...systemAvatars,
-        ...systemBackgrounds,
-        ...(targetSnapshot?.assets ?? []),
-        ...(targetSnapshot?.avatar ? [targetSnapshot.avatar] : []),
-      ];
-      void loadReadUrls(assets);
-    };
-    document.addEventListener("visibilitychange", refreshImages);
-    return () => document.removeEventListener("visibilitychange", refreshImages);
-  }, [loadReadUrls, snapshot, systemAvatars, systemBackgrounds, targetSnapshot]);
+
 
   useEffect(() => {
     if (!selectedPreference?.settings) {
@@ -499,16 +530,14 @@ export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: 
   }
 
   function assetCard(asset: MediaAsset, action?: ReactNode) {
-    return <article className="media-asset-card" key={asset.id}>
-      <div className="media-asset-preview">
-        {readUrls[asset.id] ? <img src={readUrls[asset.id]} alt={asset.category === "AVATAR" ? "Avatar preview" : "Background preview"} loading="lazy" /> : <span className="media-image-placeholder">Image unavailable</span>}
-      </div>
-      <div className="media-asset-details">
-        <strong>{asset.source === "SYSTEM" ? "System library" : "Your upload"}</strong>
-        <small>{asset.width && asset.height ? `${asset.width} × ${asset.height} · ` : ""}{asset.byteSize ? formatBytes(asset.byteSize) : "—"}</small>
-      </div>
-      <div className="media-asset-actions">{action}</div>
-    </article>;
+    return <MediaAssetCard
+      key={asset.id}
+      asset={asset}
+      apiRequest={apiRequest}
+      accountId={account.id}
+      onBudgetWarning={handleMediaBudgetWarning}
+      action={action}
+    />;
   }
 
   if (loading) return <section className="media-workspace"><div className="page-heading"><div><p className="eyebrow">PROFILE & PERSONALIZATION</p><h1>Media library</h1><p>Loading your secure media library…</p></div></div></section>;
@@ -554,9 +583,18 @@ export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: 
       <section className="content-card media-avatar-section">
         <div className="media-section-heading"><div><p className="eyebrow">PROFILE IMAGE</p><h2>Avatar</h2><p>Shown as a circle. Without a selected image, the first letter of the username is used.</p></div></div>
         <div className="media-current-avatar">
-          <div className="media-avatar-circle">
-            {currentAvatar && readUrls[currentAvatar.id] ? <img src={readUrls[currentAvatar.id]} alt="Current avatar" /> : <span>{activeSnapshot?.avatarInitial ?? account.username.slice(0, 1).toUpperCase()}</span>}
-          </div>
+          {currentAvatar
+            ? <LazyMediaImage
+                asset={currentAvatar}
+                apiRequest={apiRequest}
+                accountId={account.id}
+                onBudgetWarning={handleMediaBudgetWarning}
+                alt="Current avatar"
+                containerClass="media-avatar-circle"
+                placeholder={<span>{activeSnapshot?.avatarInitial ?? account.username.slice(0, 1).toUpperCase()}</span>}
+                failedFallback={<span>{activeSnapshot?.avatarInitial ?? account.username.slice(0, 1).toUpperCase()}</span>}
+              />
+            : <div className="media-avatar-circle"><span>{activeSnapshot?.avatarInitial ?? account.username.slice(0, 1).toUpperCase()}</span></div>}
           <div><strong>{activeSnapshot?.username ?? account.username}</strong><small>{currentAvatar ? "Custom avatar selected" : "Using username initials"}</small></div>
           {currentAvatar && <button className="quiet-button" type="button" disabled={busy} onClick={() => void chooseAvatar(null)}>Remove avatar</button>}
         </div>

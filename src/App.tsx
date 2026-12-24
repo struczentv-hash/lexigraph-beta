@@ -5,6 +5,7 @@ import AddVocabularyWorkspace from "./AddVocabularyWorkspace";
 import { getApiErrorMessage } from "./api-errors";
 import AppearanceSettings from "./AppearanceSettings";
 import MediaWorkspace from "./MediaWorkspace";
+import { clearMediaObjectUrlCache, getMediaObjectUrl, getMediaObjectUrls } from "./media-image-cache";
 import { contrastingTextColor, DEFAULT_APPEARANCE, type AppearancePreferences } from "./appearance";
 
 type Role = "ADMIN" | "USER";
@@ -28,7 +29,6 @@ function apiUrl(path: string): string {
 }
 
 let refreshInFlight: Promise<Tokens> | null = null;
-const mediaReadUrlCache = new Map<string, { url: string; expiresAt: number }>();
 
 async function rotateRefreshToken(refreshToken: string): Promise<Tokens> {
   if (!refreshInFlight) {
@@ -120,26 +120,8 @@ export default function App() {
     return response.status === 204 ? undefined as T : response.json() as Promise<T>;
   }, [tokens]);
 
-  const getMediaReadUrl = useCallback(async (asset: { id: string; version: number }) => {
-    const key = `${asset.id}:${asset.version}`;
-    const now = Date.now();
-    const cached = mediaReadUrlCache.get(key);
-    if (cached && cached.expiresAt > now + 30_000) return cached.url;
-    const signed = await apiRequest<{ url: string; expiresInSeconds: number }>(
-      `/media/assets/${asset.id}/read-url`,
-    );
-    mediaReadUrlCache.set(key, {
-      url: signed.url,
-      expiresAt: Date.now() + signed.expiresInSeconds * 1000,
-    });
-    for (const [cacheKey, entry] of mediaReadUrlCache) {
-      if (entry.expiresAt <= Date.now()) mediaReadUrlCache.delete(cacheKey);
-    }
-    return signed.url;
-  }, [apiRequest]);
-
   useEffect(() => {
-    mediaReadUrlCache.clear();
+    clearMediaObjectUrlCache();
   }, [account?.id]);
 
   const refreshSidebarAvatar = useCallback(async () => {
@@ -154,14 +136,14 @@ export default function App() {
         setAvatarImageUrl("");
         return;
       }
-      const url = await getMediaReadUrl(media.avatar);
+      const url = await getMediaObjectUrl(apiRequest, media.avatar);
       setAvatarImageUrl(url);
     } catch {
       // Media storage may be disabled during rollout; initials remain a safe fallback.
       setAvatarImageUrl("");
       setAvatarInitial(account.username.slice(0, 1).toUpperCase());
     }
-  }, [apiRequest, account, getMediaReadUrl]);
+  }, [apiRequest, account]);
 
   const handleMediaUpdated = useCallback(() => {
     setMediaRefreshVersion((version) => version + 1);
@@ -175,11 +157,6 @@ export default function App() {
       return;
     }
     void refreshSidebarAvatar();
-    const refreshOnVisible = () => {
-      if (document.visibilityState === "visible") void refreshSidebarAvatar();
-    };
-    document.addEventListener("visibilitychange", refreshOnVisible);
-    return () => document.removeEventListener("visibilitychange", refreshOnVisible);
   }, [account, tokens, refreshSidebarAvatar]);
 
   useEffect(() => {
@@ -193,13 +170,10 @@ export default function App() {
       style.setProperty(`--media-${prefix}-blur`, "0px");
       style.setProperty(`--media-${prefix}-overlay`, "transparent");
     };
-    const resetBackground = () => {
+    if (!account || !tokens) {
       resetLayer("workspace");
       resetLayer("panel");
       resetLayer("card");
-    };
-    if (!account || !tokens) {
-      resetBackground();
       return () => { active = false; };
     }
     const applyLayer = (
@@ -236,7 +210,6 @@ export default function App() {
             } | null;
           }>;
         }>("/media/me");
-        if (!active) return;
         const workspaceKey = page === "graph"
           ? "GRAPH"
           : page === "add"
@@ -249,36 +222,34 @@ export default function App() {
           : undefined;
         const application = media.preferences.find((item) => item.scope === "APPLICATION");
         const selected = workspace ?? application;
-        resetBackground();
-        if (selected) {
-          const url = await getMediaReadUrl(selected.mediaAsset);
-          if (!active) return;
-          applyLayer("workspace", url, selected.settings);
+        const [workspaceResult, panelResult, cardResult] = await getMediaObjectUrls(apiRequest, [
+          selected?.mediaAsset ?? null,
+          panel?.mediaAsset ?? null,
+          card?.mediaAsset ?? null,
+        ]);
+        if (!active) return;
+
+        // A rejected layer keeps its previous image; successful layers still
+        // apply independently and an absent preference resets only its own layer.
+        if (workspaceResult.status === "fulfilled") {
+          if (selected && workspaceResult.value) applyLayer("workspace", workspaceResult.value, selected.settings);
+          else resetLayer("workspace");
         }
-        if (panel) {
-          const url = await getMediaReadUrl(panel.mediaAsset);
-          if (!active) return;
-          applyLayer("panel", url, panel.settings);
+        if (panelResult.status === "fulfilled") {
+          if (panel && panelResult.value) applyLayer("panel", panelResult.value, panel.settings);
+          else resetLayer("panel");
         }
-        if (card) {
-          const url = await getMediaReadUrl(card.mediaAsset);
-          if (!active) return;
-          applyLayer("card", url, card.settings);
+        if (cardResult.status === "fulfilled") {
+          if (card && cardResult.value) applyLayer("card", cardResult.value, card.settings);
+          else resetLayer("card");
         }
       } catch {
-        if (active) resetBackground();
+        // Keep the last successfully rendered layers; never flash to an empty background.
       }
     };
     void applyBackground();
-    const refreshOnVisible = () => {
-      if (document.visibilityState === "visible") void applyBackground();
-    };
-    document.addEventListener("visibilitychange", refreshOnVisible);
-    return () => {
-      active = false;
-      document.removeEventListener("visibilitychange", refreshOnVisible);
-    };
-  }, [account, tokens, page, apiRequest, getMediaReadUrl, mediaRefreshVersion, addWorkspaceMode]);
+    return () => { active = false; };
+  }, [account, tokens, page, apiRequest, mediaRefreshVersion, addWorkspaceMode]);
 
   const loadAccounts = useCallback(async (cursor?: string) => {
     const params = new URLSearchParams({ limit: "50" });

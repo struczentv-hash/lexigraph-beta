@@ -35,13 +35,15 @@ Private user media must be authorized by the API before delivery. A read grant i
 
 Published system media is public by product policy and uses a stable, versioned delivery URL with an ETag and a five-minute public cache lifetime. The version component changes whenever the asset bytes change. The API keeps a bounded in-memory cache for published system media and coalesces concurrent cache misses. Private user media is never placed in a shared public cache.
 
-The private-grant response cache is process-local; it does not provide shared caching across multiple API instances or survive a process restart. Multi-instance behavior and real-browser retries, multiple image elements, and reloads must be verified before production rollout.
+The API grant remains a short-lived, single-use bearer URL. The browser fetches its bytes once and caches a Blob-backed object URL by `assetId:version`; multiple image elements and lazy-rendered previews share that URL. The object URL remains valid independently of the grant expiry and is revoked on account change. This browser cache is memory-only and does not survive a full page reload. A reload obtains a fresh grant and performs one new bounded fetch.
 
 ## N5 — Transfer accounting
 
-The monthly transfer meter is a durable UTC-month counter. Each private read grant records its UTC month and reserved byte count. Expired, unused grants are deleted atomically with their reservations refunded. On successful private delivery, the grant records actual bytes and the unused portion of its reservation is refunded. A failed object fetch leaves the grant unconsumed so the caller can retry within its TTL; the reservation remains available for that retry and is refunded if the grant expires unused. Published-system reads reserve only on a cache miss and refund the reservation on a failed fetch. Repeated delivery from an API memory cache must not reserve or fetch the same object again.
+The monthly transfer meter is a durable UTC-month counter. Each private read grant records its UTC month and reserved byte count. Expired, unused grants are deleted atomically with their reservations refunded. On successful private delivery, the grant records actual bytes and the unused portion of its reservation is refunded. A failed object fetch leaves the grant unconsumed so the caller can retry within its TTL; the reservation remains available for that retry and is refunded if the grant expires unused. Published-system reads reserve only on a cache miss and refund the reservation on a failed fetch. Repeated delivery from an API memory cache must not reserve or fetch the same object again. Upload verification and ADMIN system promotion reserve a bounded maximum, then refund the unused portion using the byte length actually read. Orphan-list pages reserve a bounded 512 KiB before the request and reconcile the reservation to the actual response-body byte length; unused reservation is refunded, and an oversized response is additionally accounted.
 
 The counter is currently bounded by the 1.5 GiB policy. If the product ever raises this ceiling above 2 GiB, change the corresponding PostgreSQL integer storage to BIGINT before changing the application cap.
+
+Orphan cleanup is claimed atomically in the durable monthly meter row and runs no more than once per 24 hours, including across API restarts and multiple instances. Failed attempts are also throttled for the interval so missing list permissions cannot repeatedly consume the Class A operation budget.
 
 The meter is an application-level guard, not a provider-side quota API. Neon counts public transfer across Postgres, Object Storage, and Functions together; other Neon traffic therefore consumes part of the same provider allowance.
 
@@ -82,3 +84,17 @@ Production rollout requires:
 - Passing tests, typechecks, Prisma validation, builds, migrations, deployment, and production readiness checks.
 
 The production workflow must be dispatched from the approved `main` commit only after all external prerequisites are satisfied. No workflow run by itself proves that Render received the environment values; the runtime must be checked independently.
+
+
+## Render API migration-before-deploy ordering
+
+PR #120 adds Prisma migration `20261223000000_persist_media_orphan_sweep`, which adds `MediaUsageMeter.lastOrphanSweepAt`. The API code that reads and writes this column must not become live before that migration is applied.
+
+The guarded `.github/workflows/production-rollout.yml` sequence is:
+1. Validate the approved main commit, production environment, tests, typechecks, Prisma schema, and builds.
+2. Verify the configured production Neon endpoint and required storage permissions without mutation.
+3. Run `npm run api:prisma:migrate:deploy` against the configured production database.
+4. Only after migration success, trigger the Render API deploy hook.
+5. Verify Render API readiness, then deploy and verify the existing Cloudflare Workers Static Assets frontend.
+
+**Render API Auto-Deploy must be OFF before merging a schema-dependent release.** Otherwise a merge to Render's linked branch can start a deploy independently of the guarded workflow and before step 3. The repository has no `render.yaml`, so the actual Auto-Deploy setting is controlled in the Render Dashboard and cannot be inferred from repository files. Record a Dashboard check confirming Auto-Deploy is OFF before merge. Do not treat the existence of the guarded workflow as proof that the Dashboard setting is correct.

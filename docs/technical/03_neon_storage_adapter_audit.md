@@ -1,5 +1,7 @@
 # Neon Storage Adapter — N1 Pre-Implementation Audit
 
+> Historical pre-implementation audit completed on 17 December 2026. Its descriptions of the then-current R2 implementation are a snapshot of that audit, not a statement of the current provider implementation. The Neon adapter and guarded workflows were subsequently merged in PR #119.
+
 **Status:** COMPLETE  
 **Audit date:** 17 December 2026  
 **Audited base:** `main` at `9a381c8384605d7028ede2909e0777c53838acb2` (PR #117 merge)  
