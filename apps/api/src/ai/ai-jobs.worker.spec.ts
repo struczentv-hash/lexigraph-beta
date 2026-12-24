@@ -77,7 +77,7 @@ describe("AIJobsWorker queue controls", () => {
     expect(jobs.failPermanently).toHaveBeenCalledWith(
       "job-large",
       "lease-large",
-      expect.stringContaining("exceeds the configured limit"),
+      expect.stringContaining("Reduce the incoming batch size"),
     );
     expect(jobs.deferForQuota).not.toHaveBeenCalled();
     expect(jobs.pauseForConfiguration).not.toHaveBeenCalled();
