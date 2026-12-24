@@ -122,6 +122,16 @@ Approved proposal statuses: `PENDING`, `VALIDATED`, `ACTIVATED`, and `REJECTED`.
 
 The project selected an **Automatic Fallback** strategy at the strategy level, but no backup provider has been approved. Do not invent or configure a backup provider. Ollama was explicitly rejected. No paid AI provider or paid fallback is approved; if free quota is exhausted or a free service is unavailable, keep affected tasks Pending and resume when free capacity returns.
 
+### AI queue reliability policy (approved; implementation tracked separately)
+- A quota/rate-limit response pauses the **project-wide AI queue**, not just the job that received the response. All queued jobs remain `PENDING`; the worker must not call Gemini for another job during the shared cooldown.
+- Deferring a claimed job is not a processing attempt: atomically return it to `PENDING`, clear its lease, and decrement the claim-time `attemptCount` increment. Repeated quota deferrals must never consume the ordinary failure-attempt budget.
+- Prefer a valid HTTP `Retry-After` header (delta-seconds or HTTP-date), then Google’s `google.rpc.RetryInfo` entry at `error.details[].retryDelay` (duration string such as `53s`). Never log or persist the raw provider response body. If neither delay is present, use a shared escalating cooldown of 1 minute, 5 minutes, 30 minutes, then at most 6 hours.
+- A request exceeding the configured input-token ceiling must fail only that job before `generateContent`; it must not pause the queue. HTTP 400 likewise fails only the affected job.
+- HTTP 401/403 pauses the whole queue and leaves jobs `PENDING` until an ADMIN explicitly resumes processing after correcting configuration. Do not cascade the same configuration failure through every queued job.
+- ADMIN may cancel a queued `PENDING` job. Cancellation is terminal and visible in the job history.
+- Import status must expose a clear quota-wait state (Vietnamese UI label: **Đang chờ quota**) and a safe, concise reason in `lastError`.
+- These controls do not enable Gemini or alter Render configuration. Provider activation remains a separate owner decision and must independently satisfy the free-tier/billing and applicable account-eligibility requirements.
+
 ## 8. Zero-Cost Protection
 
 **APPROVED:** No external service may incur charges without explicit prior user approval.
