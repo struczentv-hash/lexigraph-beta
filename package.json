@@ -48,7 +48,7 @@
   },
   "overrides": {
     "effect": "3.22.1",
-    "prisma@7.10.1": {
+    "prisma@^7.10.1": {
       "mysql2": "3.26.1"
     }
   }
