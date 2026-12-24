@@ -40,8 +40,10 @@ describe("UsersService", () => {
       take: 26,
       select: expect.objectContaining({
         avatarMediaAsset: { select: { id: true, version: true } },
-        passwordHash: undefined,
       }),
+    }));
+    expect(prisma.user.findMany).not.toHaveBeenCalledWith(expect.objectContaining({
+      select: expect.objectContaining({ passwordHash: true }),
     }));
   });
 
