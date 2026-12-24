@@ -26,7 +26,7 @@ No active major phase. The owner declared the Media System major phase complete 
 See [Owner Decisions](Owner_Decisions.md) for binding approval and cost boundaries, [Media System](features/07_media_system.md) for media behavior, and [Neon Object Storage Architecture](technical/04_neon_storage_n2_n8_implementation.md) for provider design and operational requirements.
 
 ## Open pull requests
-- Documentation closeout PR for Media System completion and AI activation status: to be opened from this branch.
+- [PR #122](https://github.com/struczentv-hash/lexigraph-beta/pull/122) — documentation closeout for Media System phase completion and AI activation status; awaiting exact-head CI and owner review.
 
 ## Changed History
 - **1.7 — 24 December 2026:** Recorded owner acceptance and closure of the Media System major phase after production website testing reported no remaining bugs; recorded PR #121 merge/deployment evidence and clarified the gated AI import-analysis activation status in technical documentation.
