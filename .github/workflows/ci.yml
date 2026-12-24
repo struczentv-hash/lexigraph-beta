@@ -51,7 +51,9 @@ jobs:
           cache: npm
 
       - name: Install exact dependencies
-        run: npm ci
+        run: |
+          node -e "const lock = require('./package-lock.json'); console.log('Working directory:', process.cwd()); console.log('Lockfile version:', lock.lockfileVersion); if (lock.lockfileVersion < 1) process.exit(1);"
+          npm ci --package-lock=true
 
       - name: Generate Prisma Client
         run: npm run api:prisma:generate
