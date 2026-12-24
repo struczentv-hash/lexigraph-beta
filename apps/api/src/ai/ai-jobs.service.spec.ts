@@ -6,7 +6,12 @@ const userB = { id: "user-b", username: "B", role: "USER" as const, sessionId: "
 const admin = { id: "admin", username: "Admin", role: "ADMIN" as const, sessionId: "s-admin" };
 const input = { jobType: "ANALYZE_IMPORT", payload: { words: ["word"] }, idempotencyKey: "request-1" };
 function harness() {
-  const prisma = { aIJob: { findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), updateMany: vi.fn() }, $transaction: vi.fn() };
+  const prisma = {
+    aIJob: { findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
+    aIQueueControl: { upsert: vi.fn().mockResolvedValue({ pauseReason: null, pausedUntil: null, quotaPauseCount: 0 }), update: vi.fn() },
+    $queryRaw: vi.fn(),
+    $transaction: vi.fn(),
+  };
   return { service: new AIJobsService(prisma as never), prisma };
 }
 const job = (userId = userA.id) => ({ id: "job-1", userId, jobType: input.jobType, payload: input.payload, idempotencyKey: input.idempotencyKey, attemptCount: 1, status: "PROCESSING", leaseToken: "lease-1", availableAt: new Date(), createdAt: new Date() });
@@ -47,6 +52,64 @@ describe("AIJobsService", () => {
     prisma.aIJob.findUniqueOrThrow.mockResolvedValue(job());
     await expect(service.renewLease("job-1", "lease-1")).resolves.toMatchObject({ id: "job-1" });
   });
+
+  it("does not consume attempts across repeated quota deferrals", async () => {
+    const { service, prisma } = harness();
+    prisma.$transaction.mockImplementation((callback: (tx: typeof prisma) => unknown) => callback(prisma));
+    prisma.aIJob.findFirst.mockResolvedValue(job());
+    prisma.aIJob.updateMany.mockResolvedValue({ count: 1 });
+    prisma.aIJob.findUniqueOrThrow.mockResolvedValue({ ...job(), status: "PENDING", attemptCount: 0 });
+    for (let index = 0; index < 7; index += 1) {
+      await service.deferForQuota("job-1", "lease-1");
+    }
+    const jobUpdates = prisma.aIJob.updateMany.mock.calls
+      .map(([args]) => args as { where: { id?: string }; data: Record<string, unknown> })
+      .filter((args) => args.where.id === "job-1");
+    expect(jobUpdates).toHaveLength(7);
+    for (const update of jobUpdates) {
+      expect(update.data.status).toBe("PENDING");
+      expect(update.data.attemptCount).toEqual({ decrement: 1 });
+    }
+    expect(prisma.aIQueueControl.update).toHaveBeenCalledTimes(7);
+  });
+
+  it("does not claim a second job or reach the provider during a shared quota cooldown", async () => {
+    const { service, prisma } = harness();
+    prisma.$transaction.mockImplementation((callback: (tx: typeof prisma) => unknown) => callback(prisma));
+    prisma.aIQueueControl.upsert.mockResolvedValue({
+      pauseReason: "quota", pausedUntil: new Date(Date.now() + 60_000), quotaPauseCount: 1,
+    });
+    await expect(service.claimNext()).resolves.toBeNull();
+    expect(prisma.$queryRaw).not.toHaveBeenCalled();
+  });
+
+  it("pauses the whole queue on authentication errors without consuming an attempt", async () => {
+    const { service, prisma } = harness();
+    prisma.$transaction.mockImplementation((callback: (tx: typeof prisma) => unknown) => callback(prisma));
+    prisma.aIJob.updateMany.mockResolvedValue({ count: 1 });
+    prisma.aIJob.findUniqueOrThrow.mockResolvedValue({ ...job(), status: "PENDING", attemptCount: 0 });
+    await service.pauseForConfiguration("job-1", "lease-1", "Gemini authentication failed (HTTP 403).");
+    expect(prisma.aIJob.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: "job-1", status: "PROCESSING", leaseToken: "lease-1" },
+      data: expect.objectContaining({ status: "PENDING", attemptCount: { decrement: 1 }, leaseToken: null }),
+    }));
+    expect(prisma.aIQueueControl.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      update: { pauseReason: "configuration", pausedUntil: null },
+    }));
+  });
+
+  it("allows only ADMIN to cancel a pending job", async () => {
+    const { service, prisma } = harness();
+    prisma.aIJob.updateMany.mockResolvedValue({ count: 1 });
+    prisma.aIJob.findUniqueOrThrow.mockResolvedValue({ ...job(), status: "CANCELLED" });
+    await expect(service.cancelPending(userA, "job-1")).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(service.cancelPending(admin, "job-1")).resolves.toMatchObject({ status: "CANCELLED" });
+    expect(prisma.aIJob.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: "job-1", status: "PENDING" },
+      data: expect.objectContaining({ status: "CANCELLED" }),
+    }));
+  });
+
   it("schedules retry and marks jobs terminal after the attempt limit", async () => {
     const { service, prisma } = harness(); prisma.aIJob.findFirst.mockResolvedValue(job()); prisma.aIJob.updateMany.mockResolvedValue({ count: 1 }); prisma.aIJob.findUniqueOrThrow.mockResolvedValue({ ...job(), status: "PENDING" });
     await expect(service.retryOrFail("job-1", "lease-1", "temporary failure")).resolves.toMatchObject({ status: "PENDING" });
