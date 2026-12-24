@@ -99,7 +99,12 @@ export class GeminiProvider {
     if (typeof totalTokens !== "number" || !Number.isSafeInteger(totalTokens) || totalTokens < 0) {
       throw new GeminiRetryableError("Gemini token-count response did not contain a valid totalTokens value.");
     }
-    if (totalTokens > maxTokens) throw new GeminiInputTooLargeError(totalTokens, maxTokens);
+    // countTokens does not include responseSchema or all provider framing. Treat it as an estimate,
+    // add a schema-size estimate and 20% headroom, then still classify any generation HTTP 400 per-job.
+    const schemaEstimate = Math.ceil(new TextEncoder().encode(JSON.stringify(responseSchema)).length / 3);
+    const safetyMargin = Math.ceil(maxTokens * 0.2);
+    const estimatedTokens = totalTokens + schemaEstimate + safetyMargin;
+    if (estimatedTokens > maxTokens) throw new GeminiInputTooLargeError(estimatedTokens, maxTokens);
 
     const response = await this.request(`${endpoint}:generateContent`, apiKey, {
       contents,
@@ -140,7 +145,7 @@ export class GeminiProvider {
       throw new GeminiRetryableError(`Gemini service is temporarily unavailable (HTTP ${response.status}).`);
     }
     if (response.status === 400) {
-      throw new GeminiPermanentError("Gemini rejected this import request (HTTP 400). Check the import content and configured input-token limit.");
+      throw new GeminiPermanentError("Gemini rejected this import request (HTTP 400). The batch may exceed the supported input/context limit; reduce its size or correct invalid import content.");
     }
     throw new GeminiPermanentError(`Gemini rejected the request (HTTP ${response.status}).`);
   }
