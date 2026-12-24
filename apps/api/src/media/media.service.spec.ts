@@ -639,10 +639,15 @@ describe("MediaService transfer reconciliation", () => {
     const reservedBytes = 4 * 1024 * 1024;
     const receivedBytes = 1024;
     const updateMany = vi.fn();
+    let chunkSent = false;
     const stream = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(new Uint8Array(receivedBytes));
-        controller.error(new Error("stream interrupted"));
+      pull(controller) {
+        if (!chunkSent) {
+          chunkSent = true;
+          controller.enqueue(new Uint8Array(receivedBytes));
+        } else {
+          controller.error(new Error("stream interrupted"));
+        }
       },
     });
     const service = new MediaService(
