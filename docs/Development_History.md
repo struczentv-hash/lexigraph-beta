@@ -672,3 +672,14 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Merge:** `77b0f0aa7b5c133d70247cf3d205232e78919c60`.
 - **CI:** Post-merge run [#1671](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51501167702) passed on the merge commit.
 - **Production acceptance:** The owner reported that production website testing was complete and no further bugs were found. The supplied Render log confirms the same merge commit was deployed, the API started successfully, and Prisma reported no pending migrations.
+
+
+## 2026-12-24 — PR #123: fix(ai): pause Gemini queue on quota and auth failures
+
+- **Summary:** Added durable project-wide AI queue pause state, quota deferral that restores the claim-time attempt increment, Retry-After/Google RetryInfo parsing, escalating fallback cooldowns, and separate handling for per-request token-limit responses, HTTP 400, and HTTP 401/403.
+- **Additional controls:** Added ADMIN-only cancellation of PENDING jobs and ADMIN-only queue resume after configuration correction. Import UI now displays “Đang chờ quota” and safe wait reasons.
+- **Request-size guard:** Added countTokens preflight with a configurable internal ceiling (default 100,000), 20% headroom, and a schema-size estimate. countTokens is not treated as a hard upper bound; request-size HTTP 400 or explicitly identified per-request token-limit 429 responses are isolated to the affected job.
+- **PR:** [#123](https://github.com/struczentv-hash/lexigraph-beta/pull/123).
+- **Branch:** `fix/ai-queue-quota-governance`.
+- **Validation:** Exact-head CI pending; no merge or production deployment authorized.
+- **Safety:** Gemini remains disabled. No API key, Render configuration, production deployment, paid provider, or billing setting was changed.
