@@ -8,7 +8,7 @@ const input = { jobType: "ANALYZE_IMPORT", payload: { words: ["word"] }, idempot
 function harness() {
   const prisma = {
     aIJob: { findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
-    aIQueueControl: { upsert: vi.fn().mockResolvedValue({ pauseReason: null, pausedUntil: null, quotaPauseCount: 0 }), update: vi.fn() },
+    aIQueueControl: { upsert: vi.fn().mockResolvedValue({ pauseReason: null, pausedUntil: null, quotaPauseCount: 0 }), update: vi.fn(), updateMany: vi.fn() },
     $queryRaw: vi.fn(),
     $transaction: vi.fn(),
   };
