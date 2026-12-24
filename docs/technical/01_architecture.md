@@ -261,7 +261,8 @@ The architecture boundary is:
 The current sections above describe the deployed pre-2.0 architecture. The owner has approved a target evolution to a personal Word Database with multiple Workspaces. This target supersedes the pre-2.0 "no Workspaces table" decision only for the future 2.0 architecture; it does not change the current production schema by itself.
 
 - Each User owns one canonical Word Database containing WordProfiles, SenseNodes, Bonds, Clusters, and examples.
-- Each User has exactly one automatically provisioned Default Workspace. Users may create additional Workspaces and rename any Workspace they own. The Default Workspace may be renamed but cannot be deleted while it is the default.\n- A new account-owned Workspace entity organizes references to canonical vocabulary records. It does not own duplicate copies of those records.
+- Each User has exactly one automatically provisioned Default Workspace. Users may create additional Workspaces and rename any Workspace they own. The Default Workspace may be renamed but cannot be deleted while it is the default.
+- A new account-owned Workspace entity organizes references to canonical vocabulary records. It does not own duplicate copies of those records.
 - WorkspaceWordProfile membership defaults to ALL senses. CUSTOM mode uses explicit WorkspaceSenseNode selections.
 - ALL includes future senses added to the canonical WordProfile. CUSTOM remains limited to its explicit selection until the user changes it.
 - Workspace removal/deletion removes membership/settings only, never canonical vocabulary.
