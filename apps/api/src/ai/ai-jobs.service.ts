@@ -73,6 +73,10 @@ export class AIJobsService {
         await tx.aIQueueControl.update({
           where: { id: 1 }, data: { pauseReason: null, pausedUntil: null },
         });
+        await tx.aIJob.updateMany({
+          where: { status: "PENDING", lastError: { contains: "Waiting for Gemini project quota cooldown" } },
+          data: { lastError: null },
+        });
       }
 
       const staleBefore = new Date(now.getTime() - 5 * 60_000);
@@ -117,7 +121,8 @@ export class AIJobsService {
       const hasProviderDelay = Boolean(retryAfterMs && Number.isFinite(retryAfterMs) && retryAfterMs > 0);
       const nextPauseCount = hasProviderDelay ? control.quotaPauseCount : control.quotaPauseCount + 1;
       const fallbackDelays = [60_000, 5 * 60_000, 30 * 60_000, 6 * 60 * 60_000];
-      const fallbackDelay = fallbackDelays[Math.min(nextPauseCount - 1, fallbackDelays.length - 1)];
+      const fallbackIndex = Math.max(0, Math.min(nextPauseCount - 1, fallbackDelays.length - 1));
+      const fallbackDelay = fallbackDelays[fallbackIndex];
       const delay = hasProviderDelay ? Math.ceil(retryAfterMs!) : fallbackDelay;
       const pausedUntil = new Date(Date.now() + delay);
       const reason = "Waiting for Gemini project quota cooldown.";
@@ -126,8 +131,12 @@ export class AIJobsService {
         data: { pausedUntil, pauseReason: "quota", quotaPauseCount: nextPauseCount },
       });
       await tx.aIJob.updateMany({
+        where: { status: "PENDING" },
+        data: { lastError: reason },
+      });
+      await tx.aIJob.updateMany({
         where: { status: "PENDING", availableAt: { lt: pausedUntil } },
-        data: { availableAt: pausedUntil, lastError: reason },
+        data: { availableAt: pausedUntil },
       });
       const result = await tx.aIJob.updateMany({
         where: { id: jobId, status: "PROCESSING", leaseToken },
