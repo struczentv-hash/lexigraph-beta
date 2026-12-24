@@ -48,7 +48,7 @@ Rules:
 
 ### 4.1 Selected provider
 
-Neon Object Storage is the owner-selected target provider under the binding no-payment-method policy. Cloudflare R2 is not activated; existing R2-specific code and workflows are historical/unconfigured until a Neon adapter is approved and implemented.
+Neon Object Storage is the owner-selected provider under the binding no-payment-method policy. The provider-neutral storage boundary and Neon S3-compatible adapter are implemented; Cloudflare R2 is not activated, and any remaining R2-specific code or workflows are historical/unconfigured.
 
 - Use a private Neon Object Storage bucket. Keep user media private at the object-storage layer, including authenticated-shared avatars.
 - System assets intended for public use are delivered selectively: a backend route may issue a short-lived read URL only after confirming that the referenced database record is a published System Media asset and its key is within an allowlisted system namespace. Do not accept arbitrary keys or user-media prefixes.
