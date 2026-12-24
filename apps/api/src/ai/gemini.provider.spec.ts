@@ -12,6 +12,7 @@ const original = {
   key: process.env.GEMINI_API_KEY,
   freeTier: process.env.GEMINI_FREE_TIER_ONLY,
   model: process.env.GEMINI_MODEL,
+  maxInputTokens: process.env.GEMINI_MAX_INPUT_TOKENS,
 };
 
 function restoreEnvironment() {
@@ -20,6 +21,7 @@ function restoreEnvironment() {
     GEMINI_API_KEY: original.key,
     GEMINI_FREE_TIER_ONLY: original.freeTier,
     GEMINI_MODEL: original.model,
+    GEMINI_MAX_INPUT_TOKENS: original.maxInputTokens,
   })) {
     if (value === undefined) delete process.env[key];
     else process.env[key] = value;
