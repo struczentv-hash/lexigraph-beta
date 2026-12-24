@@ -219,16 +219,18 @@ describe("GeminiProvider", () => {
         ],
       },
     }), { status: 429 })));
-    await expect(new GeminiProvider().generateJson("prompt", {})).rejects.toMatchObject({
+    let caught: unknown;
+    try {
+      await new GeminiProvider().generateJson("prompt", {});
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toMatchObject({
       name: "GeminiQuotaError",
       dailyQuota: true,
       retryAfterMs: expect.any(Number),
     });
-    try {
-      await new GeminiProvider().generateJson("prompt", {});
-    } catch (error) {
-      expect((error as { retryAfterMs: number }).retryAfterMs).toBeGreaterThan(19 * 60 * 60 * 1_000);
-    }
+    expect((caught as { retryAfterMs: number }).retryAfterMs).toBeGreaterThan(19 * 60 * 60 * 1_000);
   });
 
   it("fails an oversized import before calling generateContent", async () => {
