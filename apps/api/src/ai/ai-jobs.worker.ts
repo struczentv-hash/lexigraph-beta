@@ -50,15 +50,18 @@ export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
         const maxInputTokens = Number.isSafeInteger(configuredLimit) && configuredLimit > 0 ? configuredLimit : 100_000;
         // Reserve most of the request budget for incoming items and prompt instructions.
         // The complete graph remains in 'input' for authoritative proposal validation.
-        const modelInput: BatchAnalysisInput = {
-          ...input,
-          existingGraph: selectRelevantGraphContext(
-            input.existingGraph,
-            input.incomingItems,
-            Math.floor(maxInputTokens * 0.6),
-          ),
-        };
+        const modelGraph = selectRelevantGraphContext(
+          input.existingGraph,
+          input.incomingItems,
+          Math.floor(maxInputTokens * 0.6),
+        );
+        const modelInput: BatchAnalysisInput = { ...input, existingGraph: modelGraph };
         rawResult = await this.gemini.generateJson<unknown>(buildBatchAnalysisPrompt(modelInput), BATCH_ANALYSIS_RESPONSE_SCHEMA);
+        // Cluster operations can be destructive and require a complete cluster/member
+        // inventory. Never apply model-suggested cluster edits from a partial graph view.
+        if (modelGraph.isPartial && typeof rawResult === "object" && rawResult !== null && !Array.isArray(rawResult)) {
+          rawResult = { ...(rawResult as Record<string, unknown>), clusterOperations: [] };
+        }
       }
       const proposal = await this.proposals.processBatchAnalysis(job.userId, job.id, job.leaseToken!, input, rawResult);
       if (proposal.status !== "ACTIVATED" && proposal.status !== "REJECTED") throw new Error("AIProposal did not reach a terminal lifecycle state.");
