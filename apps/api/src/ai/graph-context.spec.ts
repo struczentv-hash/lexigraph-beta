@@ -10,6 +10,24 @@ const incoming: IncomingWordInput[] = [{
 }];
 
 describe("selectRelevantGraphContext", () => {
+  it("returns a small graph in full without lexical filtering", () => {
+    const graph: ExistingGraphContext = {
+      profiles: [
+        { id: "hot-profile", headword: "hot", lexicalType: "WORD", senses: [{ id: "hot-sense", partOfSpeech: "ADJECTIVE", vietnameseMeaning: "nóng" }] },
+        { id: "cold-profile", headword: "cold", lexicalType: "WORD", senses: [{ id: "cold-sense", partOfSpeech: "ADJECTIVE", vietnameseMeaning: "lạnh" }] },
+      ],
+      meaningBonds: [{ id: "hot-cold", senseNodeAId: "hot-sense", senseNodeBId: "cold-sense", type: "ANTONYM", strength: 0 }],
+      wordformBonds: [],
+      clusters: [],
+    };
+
+    const selected = selectRelevantGraphContext(graph, incoming, 10_000);
+
+    expect(selected).toEqual(graph);
+    expect(selected.profiles.map((profile) => profile.headword)).toEqual(["hot", "cold"]);
+    expect(selected.meaningBonds.map((bond) => bond.id)).toContain("hot-cold");
+  });
+
   it("filters a large graph to a bounded relevant slice and keeps only valid related edges", () => {
     const profiles = Array.from({ length: 2_000 }, (_, index) => ({
       id: `profile-${index}`,
@@ -40,6 +58,10 @@ describe("selectRelevantGraphContext", () => {
     expect(selected.profiles.length).toBeLessThan(10);
     expect(selected.profiles.map((profile) => profile.id)).toContain("profile-1999");
     expect(selected.profiles.map((profile) => profile.id)).not.toContain("profile-0");
+    expect(selected.isPartial).toBe(true);
+    expect(selected.omittedSenseSummaries).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: "sense-0", headword: "unrelatedword0", meaning: "một nghĩa không liên quan" }),
+    ]));
     expect(selected.meaningBonds.every((bond) =>
       selected.profiles.some((profile) => profile.senses.some((sense) => sense.id === bond.senseNodeAId)) &&
       selected.profiles.some((profile) => profile.senses.some((sense) => sense.id === bond.senseNodeBId)),
