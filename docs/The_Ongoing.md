@@ -18,7 +18,7 @@ No active major phase. The owner declared the Media System major phase complete 
 - Do not assume the Free plan permits a second bucket until the Neon Console confirms it without billing changes.
 
 ## Next steps
-1. Complete the AI queue reliability implementation on `fix/ai-queue-quota-governance`, run exact-head CI, and request owner review. Do not merge without explicit approval.
+1. Review [PR #123](https://github.com/struczentv-hash/lexigraph-beta/pull/123), wait for exact-head CI, and request owner review. Do not merge without explicit approval.
 2. Keep Gemini disabled and do not change Render environment variables, credentials, or deployment settings.
 3. No further Media System implementation work is currently open. The isolated Neon live-QA and N7 read-only inventory workflows remain available as independent operational tools, not as blockers to the owner's phase acceptance.
 
@@ -26,10 +26,10 @@ No active major phase. The owner declared the Media System major phase complete 
 See [Owner Decisions](Owner_Decisions.md) for binding approval and cost boundaries, [Media System](features/07_media_system.md) for media behavior, and [Neon Object Storage Architecture](technical/04_neon_storage_n2_n8_implementation.md) for provider design and operational requirements.
 
 ## Open pull requests
-- AI queue reliability implementation — branch `fix/ai-queue-quota-governance`; PR creation and validation pending.
+- [PR #123](https://github.com/struczentv-hash/lexigraph-beta/pull/123) — project-wide Gemini quota/configuration pause, fair retry accounting, token-size protection, ADMIN queue controls, and Import UI quota state; exact-head CI pending.
 
 ## Changed History
-- **1.8 — 24 December 2026:** Recorded the approved AI queue reliability scope and explicit boundary that Gemini stays disabled and Render configuration remains unchanged.
+- **1.8 — 24 December 2026:** Recorded the approved AI queue reliability scope, opened PR #123, and preserved the explicit boundary that Gemini stays disabled and Render configuration remains unchanged.
 - **1.7 — 24 December 2026:** Recorded owner acceptance and closure of the Media System major phase after production website testing reported no remaining bugs; recorded PR #121 merge/deployment evidence and clarified the gated AI import-analysis activation status in technical documentation.
 - **1.6 — 24 December 2026:** Recorded PR #120 as merged and documented the two frontend defects discovered during production browser QA: Graph canvas background layering and missing USER avatars in ADMIN User Management. Added the approved fix scope to the media specification and roadmap.
 - **1.5 — 24 December 2026:** Recorded final PR #120 CI success (40/40 test files, 268/268 tests, zero npm audit vulnerabilities) and moved remaining work to Render Auto-Deploy verification, isolated live QA, browser QA, inventory, and backup gates.
