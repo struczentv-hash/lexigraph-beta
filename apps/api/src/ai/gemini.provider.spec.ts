@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   GeminiConfigurationError,
+  GeminiAuthenticationError,
   GeminiInputTooLargeError,
+  GeminiPermanentError,
   GeminiProvider,
   GeminiQuotaError,
   GeminiRetryableError,
@@ -101,10 +103,38 @@ describe("GeminiProvider", () => {
     process.env.GEMINI_FREE_TIER_ONLY = "true";
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("sensitive provider detail", { status: 400 })));
 
-    await expect(new GeminiProvider().generateJson("prompt", {})).rejects.toThrow("HTTP 400");
+    await expect(new GeminiProvider().generateJson("prompt", {})).rejects.toBeInstanceOf(GeminiPermanentError);
     await expect(new GeminiProvider().generateJson("prompt", {})).rejects.not.toThrow("sensitive provider detail");
   });
 
+
+
+  it("classifies invalid credentials and permissions separately from per-job request errors", async () => {
+    process.env.GEMINI_ENABLED = "true";
+    process.env.GEMINI_API_KEY = "server-secret";
+    process.env.GEMINI_FREE_TIER_ONLY = "true";
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response("private diagnostic", { status: 401 }))
+      .mockResolvedValueOnce(new Response("private diagnostic", { status: 403 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(new GeminiProvider().generateJson("prompt", {})).rejects.toBeInstanceOf(GeminiAuthenticationError);
+    await expect(new GeminiProvider().generateJson("prompt", {})).rejects.toBeInstanceOf(GeminiAuthenticationError);
+  });
+
+  it("parses an HTTP-date Retry-After header", async () => {
+    process.env.GEMINI_ENABLED = "true";
+    process.env.GEMINI_API_KEY = "server-secret";
+    process.env.GEMINI_FREE_TIER_ONLY = "true";
+    const retryAt = new Date(Date.now() + 15_000);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", {
+      status: 429,
+      headers: { "retry-after": retryAt.toUTCString() },
+    })));
+    await expect(new GeminiProvider().generateJson("prompt", {})).rejects.toMatchObject({
+      constructor: GeminiQuotaError,
+      retryAfterMs: expect.any(Number),
+    });
+  });
 
   it("reads Google's RetryInfo retryDelay from the 429 error envelope without exposing the body", async () => {
     process.env.GEMINI_ENABLED = "true";
