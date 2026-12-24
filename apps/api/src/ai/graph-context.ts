@@ -158,7 +158,7 @@ export function selectRelevantGraphContext(
   // Keep a compact index of senses omitted from the detailed graph slice. This gives
   // the model visibility into the rest of the user's vocabulary without pretending
   // that those entries have full definitions or relationship context.
-  const omittedSenseSummaries: Array<{ id: string; headword: string; meaning: string }> = [];
+  const omittedSenseSummaries: NonNullable<ExistingGraphContext["omittedSenseSummaries"]> = [];
   const includedSenseIds = new Set(result.profiles.flatMap((profile) => profile.senses.map((sense) => sense.id)));
   const partialResult: ExistingGraphContext = {
     ...result,
