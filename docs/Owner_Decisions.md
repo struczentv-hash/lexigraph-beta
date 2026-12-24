@@ -30,6 +30,7 @@ This index records decisions explicitly stated or approved by the owner. Detaile
 
 ## Lexigraph 2.0 — approved decisions (2026-12-24)
 
+- **Default Workspace lifecycle.** Every User has exactly one automatically provisioned Default Workspace. Users may create additional Workspaces and rename any Workspace they own. The Default Workspace may be renamed but cannot be deleted while it remains the account default; each account must always retain exactly one. Deleting a non-default Workspace removes only its membership/settings and never canonical vocabulary.
 - **Canonical Word Database.** Each User has one canonical Word Database; WordProfiles and SenseNodes are not duplicated per Workspace. One WordProfile spans all POS-specific senses of the same lexical item.
 - **Multi-Workspace membership — Option C.** Adding a WordProfile to a Workspace includes all its SenseNodes by default (ALL); the user may customize the membership to a selected subset (CUSTOM). ALL includes future senses; CUSTOM does not silently include future senses. Removing Workspace membership never deletes canonical vocabulary.
 - **Bulk import unknown words — Option A.** A valid unknown headword is created as a canonical WordProfile with its valid SenseNode(s) on explicit import commit, subject to preview, required-field validation, and duplicate resolution.
