@@ -26,7 +26,7 @@ No active major phase. The owner declared the Media System major phase complete 
 See [Owner Decisions](Owner_Decisions.md) for binding approval and cost boundaries, [Media System](features/07_media_system.md) for media behavior, and [Neon Object Storage Architecture](technical/04_neon_storage_n2_n8_implementation.md) for provider design and operational requirements.
 
 ## Open pull requests
-- [PR #123](https://github.com/struczentv-hash/lexigraph-beta/pull/123) — project-wide Gemini quota/configuration pause, fair retry accounting, token-size protection, ADMIN queue controls, and Import UI quota state; implementation CI passed (run #1736), owner review pending.
+- [PR #123](https://github.com/struczentv-hash/lexigraph-beta/pull/123) — project-wide Gemini quota/configuration pause, fair retry accounting, bounded graph context, daily-quota reset handling, ADMIN queue controls, and Import UI quota state; owner review fixes in progress, Gemini remains disabled.
 
 ## Changed History
 - **1.8 — 24 December 2026:** Recorded the approved AI queue reliability scope, opened PR #123, and preserved the explicit boundary that Gemini stays disabled and Render configuration remains unchanged.
