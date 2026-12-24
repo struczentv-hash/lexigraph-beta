@@ -56,13 +56,26 @@ export class AIProposalsService {
     const storedResult = existing && typeof existing.payload === "object" && existing.payload !== null && "result" in existing.payload
       ? (existing.payload as { result?: unknown }).result
       : undefined;
-    const analysisResult = existing ? storedResult : rawResult;
+    // The worker may sanitize a previously stored result (for example, by removing
+    // cluster operations when its current graph context is partial). Prefer that
+    // effective result over the stale payload and persist the sanitized version.
+    const analysisResult = rawResult !== undefined ? rawResult : storedResult;
     const proposal = existing ?? await this.prisma.aIProposal.create({
       data: {
         userId, sourceJobId: jobId, type: "BATCH_ANALYSIS", status: "PENDING",
         payload: json({ schemaVersion: input.schemaVersion, input, result: rawResult ?? null }),
       },
     });
+
+    if (existing && rawResult !== undefined) {
+      const previousPayload = typeof existing.payload === "object" && existing.payload !== null
+        ? existing.payload as Record<string, unknown>
+        : {};
+      await this.prisma.aIProposal.update({
+        where: { id: proposal.id },
+        data: { payload: json({ ...previousPayload, result: rawResult }) },
+      });
+    }
 
     let result: BatchAnalysisResult;
     try {
