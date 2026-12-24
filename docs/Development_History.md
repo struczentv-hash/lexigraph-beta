@@ -681,5 +681,5 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Request-size guard:** Added countTokens preflight with a configurable internal ceiling (default 100,000), 20% headroom, and a schema-size estimate. countTokens is not treated as a hard upper bound; request-size HTTP 400 or explicitly identified per-request token-limit 429 responses are isolated to the affected job.
 - **PR:** [#123](https://github.com/struczentv-hash/lexigraph-beta/pull/123).
 - **Branch:** `fix/ai-queue-quota-governance`.
-- **Validation:** Exact-head CI pending; no merge or production deployment authorized.
+- **Validation:** PR exact-head CI run [#1736](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51531399005) and push run [#1735](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51531396759) passed on implementation head `6440d6b7a763ea91ebe59956f4e3ce522515fa57`: 26 workflow steps, unit tests, frontend/backend typechecks and builds, Prisma validation/migration sync, PostgreSQL migration/integration checks, API readiness, and security audit. A docs-only follow-up requires its own final-head CI. No merge or production deployment authorized.
 - **Safety:** Gemini remains disabled. No API key, Render configuration, production deployment, paid provider, or billing setting was changed.
