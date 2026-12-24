@@ -137,10 +137,10 @@ describe("GeminiProvider", () => {
         }],
       },
     }), { status: 429 })));
-    await expect(new GeminiProvider().generateJson("oversized prompt", {})).rejects.toThrow(
-      "This import exceeds Gemini's per-request input-token limit",
-    );
-    await expect(new GeminiProvider().generateJson("oversized prompt", {})).rejects.not.toBeInstanceOf(GeminiQuotaError);
+    await expect(new GeminiProvider().generateJson("oversized prompt", {})).rejects.toMatchObject({
+      name: "GeminiPermanentError",
+      message: expect.stringContaining("This import exceeds Gemini's per-request input-token limit"),
+    });
   });
 
   it("parses an HTTP-date Retry-After header", async () => {
