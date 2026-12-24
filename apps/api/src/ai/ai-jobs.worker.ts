@@ -3,6 +3,7 @@ import { PrismaService } from "../prisma/prisma.service.js";
 import { AIJobsService } from "./ai-jobs.service.js";
 import { AIProposalsService } from "./ai-proposals.service.js";
 import { ANALYSIS_SCHEMA_VERSION, buildBatchAnalysisPrompt, BATCH_ANALYSIS_RESPONSE_SCHEMA, type BatchAnalysisInput, type IncomingSenseInput, type IncomingWordInput } from "./analysis.contracts.js";
+import { selectRelevantGraphContext } from "./graph-context.js";
 import {
   GeminiAuthenticationError,
   GeminiPermanentError,
@@ -44,7 +45,21 @@ export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
       if (existing?.status === "ACTIVATED" || existing?.status === "REJECTED") { await this.jobs.complete(job.id, job.leaseToken!); return; }
       let rawResult: unknown;
       if (existing && typeof existing.payload === "object" && existing.payload !== null && "result" in existing.payload) rawResult = (existing.payload as { result?: unknown }).result;
-      else rawResult = await this.gemini.generateJson<unknown>(buildBatchAnalysisPrompt(input), BATCH_ANALYSIS_RESPONSE_SCHEMA);
+      else {
+        const configuredLimit = Number(process.env.GEMINI_MAX_INPUT_TOKENS);
+        const maxInputTokens = Number.isSafeInteger(configuredLimit) && configuredLimit > 0 ? configuredLimit : 100_000;
+        // Reserve most of the request budget for incoming items and prompt instructions.
+        // The complete graph remains in 'input' for authoritative proposal validation.
+        const modelInput: BatchAnalysisInput = {
+          ...input,
+          existingGraph: selectRelevantGraphContext(
+            input.existingGraph,
+            input.incomingItems,
+            Math.floor(maxInputTokens * 0.6),
+          ),
+        };
+        rawResult = await this.gemini.generateJson<unknown>(buildBatchAnalysisPrompt(modelInput), BATCH_ANALYSIS_RESPONSE_SCHEMA);
+      }
       const proposal = await this.proposals.processBatchAnalysis(job.userId, job.id, job.leaseToken!, input, rawResult);
       if (proposal.status !== "ACTIVATED" && proposal.status !== "REJECTED") throw new Error("AIProposal did not reach a terminal lifecycle state.");
       await this.jobs.complete(job.id, job.leaseToken!);
