@@ -126,7 +126,6 @@ export class AIJobsService {
         data: { pausedUntil, pauseReason: "quota", quotaPauseCount: nextPauseCount },
       });
       await tx.aIJob.updateMany({
-        where: { status: "PENDING" },
         where: { status: "PENDING", availableAt: { lt: pausedUntil } },
         data: { availableAt: pausedUntil, lastError: reason },
       });
