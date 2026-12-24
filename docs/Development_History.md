@@ -4,12 +4,6 @@ Chronological record of merged pull requests. Each merged PR has one entry. PRs 
 
 ## Pending owner merge
 
-## 2026-12-17 — PR #118: docs(media): complete Neon storage N1 pre-implementation audit
-
-- **Summary:** Record the full R2 dependency/operation audit, Neon adapter constraints, egress risks, and N1–N8 execution gates. Documentation-only; no application code, schema, migration, secret, provider configuration, or deployment changed.
-- **PR:** [#118](https://github.com/struczentv-hash/lexigraph-beta/pull/118) — pending owner review; this entry does not imply merge.
-
-
 ## 2026-12-17 — PR #117: docs: restructure project documentation
 
 - **Summary:** Reorganized the Markdown documentation into the requested README, overview, feature, technical, roadmap, decision, history, ongoing, opened, and archive structure. Review follow-up restored omitted owner decisions and Media System specification details.
@@ -660,3 +654,19 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Merge:** `6b4cf7b6868510026cba1102d748081d56d0c2df`.
 - **CI:** Exact-head PR checks passed on the PR head; post-merge run [#1609](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/50567652635) passed on the merge commit, including tests, frontend/backend typechecks and builds, Prisma validation/migration sync, PostgreSQL migration/constraint checks, integration API checks, and readiness checks.
 - **External gates:** The isolated Neon live-QA workflow and rendered desktop/mobile media QA have not yet been recorded as passed. The read-only production ACTIVE MediaAsset inventory also remains unverified. Production rollout remains approval-gated.
+
+
+## 2026-12-23 — PR #120: fix(media): harden transfer accounting and background/cache maintenance
+
+- **Summary:** Merged media reliability hardening: durable orphan-sweep scheduling migration, migration-before-Render-deploy ordering in the guarded rollout workflow, viewport-triggered image loading, independent background-layer updates, and correct transfer reservation refunds on fetch and partial-stream failures.
+- **PR:** [#120](https://github.com/struczentv-hash/lexigraph-beta/pull/120)
+- **Merge:** `73d591a9fb4362df8de4c4b602b7d443a24f3fbd`.
+- **CI:** Exact final-head run [#1654](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51491707096) passed: 40/40 test files, 268/268 tests, frontend/backend typechecks and builds, Prisma validation and PostgreSQL integration checks, and zero npm audit vulnerabilities.
+
+## 2026-12-24 — PR #121: fix(media): show graph background and admin user avatars
+
+- **Summary:** Rendered the selected Graph workspace image directly within the graph canvas and displayed selected USER avatars in ADMIN User Management using authenticated media reads, lazy loading, and the username-initial fallback.
+- **PR:** [#121](https://github.com/struczentv-hash/lexigraph-beta/pull/121)
+- **Merge:** `77b0f0aa7b5c133d70247cf3d205232e78919c60`.
+- **CI:** Post-merge run [#1671](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51501167702) passed on the merge commit.
+- **Production acceptance:** The owner reported that production website testing was complete and no further bugs were found. The supplied Render log confirms the same merge commit was deployed, the API started successfully, and Prisma reported no pending migrations.
