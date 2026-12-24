@@ -41,27 +41,27 @@ export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
     try {
       if (job.jobType !== "ANALYZE_IMPORT") throw new Error("Unsupported AIJob type.");
       const input = await this.buildInput(job.userId, job.payload);
+      const configuredLimit = Number(process.env.GEMINI_MAX_INPUT_TOKENS);
+      const maxInputTokens = Number.isSafeInteger(configuredLimit) && configuredLimit > 0 ? configuredLimit : 100_000;
+      const modelGraph = selectRelevantGraphContext(
+        input.existingGraph,
+        input.incomingItems,
+        Math.floor(maxInputTokens * 0.6),
+      );
       const existing = await this.proposals.findForJob(job.id);
       if (existing?.status === "ACTIVATED" || existing?.status === "REJECTED") { await this.jobs.complete(job.id, job.leaseToken!); return; }
       let rawResult: unknown;
       if (existing && typeof existing.payload === "object" && existing.payload !== null && "result" in existing.payload) rawResult = (existing.payload as { result?: unknown }).result;
       else {
-        const configuredLimit = Number(process.env.GEMINI_MAX_INPUT_TOKENS);
-        const maxInputTokens = Number.isSafeInteger(configuredLimit) && configuredLimit > 0 ? configuredLimit : 100_000;
         // Reserve most of the request budget for incoming items and prompt instructions.
         // The complete graph remains in 'input' for authoritative proposal validation.
-        const modelGraph = selectRelevantGraphContext(
-          input.existingGraph,
-          input.incomingItems,
-          Math.floor(maxInputTokens * 0.6),
-        );
         const modelInput: BatchAnalysisInput = { ...input, existingGraph: modelGraph };
         rawResult = await this.gemini.generateJson<unknown>(buildBatchAnalysisPrompt(modelInput), BATCH_ANALYSIS_RESPONSE_SCHEMA);
-        // Cluster operations can be destructive and require a complete cluster/member
-        // inventory. Never apply model-suggested cluster edits from a partial graph view.
-        if (modelGraph.isPartial && typeof rawResult === "object" && rawResult !== null && !Array.isArray(rawResult)) {
-          rawResult = { ...(rawResult as Record<string, unknown>), clusterOperations: [] };
-        }
+      }
+      // Cluster operations can be destructive and require a complete cluster/member
+      // inventory. Apply this guard to both fresh and previously stored model results.
+      if (modelGraph.isPartial && typeof rawResult === "object" && rawResult !== null && !Array.isArray(rawResult)) {
+        rawResult = { ...(rawResult as Record<string, unknown>), clusterOperations: [] };
       }
       const proposal = await this.proposals.processBatchAnalysis(job.userId, job.id, job.leaseToken!, input, rawResult);
       if (proposal.status !== "ACTIVATED" && proposal.status !== "REJECTED") throw new Error("AIProposal did not reach a terminal lifecycle state.");
