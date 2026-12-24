@@ -1,5 +1,6 @@
-import { BadRequestException, Body, Controller, Get, Param, Post, Query, Req, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, Param, Post, Query, Req, UseGuards } from "@nestjs/common";
 import { AuthGuard, AuthenticatedUser } from "../auth/auth.guard.js";
+import { Roles } from "../auth/roles.decorator.js";
 import { RolesGuard } from "../auth/roles.guard.js";
 import { AIJobsService } from "./ai-jobs.service.js";
 interface AuthenticatedRequest { user: AuthenticatedUser }
@@ -34,6 +35,16 @@ export class AIJobsController {
   @Get()
   list(@Req() req: AuthenticatedRequest, @Query("userId") userId?: string) {
     return this.jobs.list(req.user, userId ? uuid(userId) : undefined);
+  }
+  @Post("resume")
+  @Roles("ADMIN")
+  resumeQueue(@Req() req: AuthenticatedRequest) {
+    return this.jobs.resumeQueue(req.user);
+  }
+  @Delete(":id")
+  @Roles("ADMIN")
+  cancel(@Req() req: AuthenticatedRequest, @Param("id") id: string) {
+    return this.jobs.cancelPending(req.user, uuid(id));
   }
   @Get(":id")
   get(@Req() req: AuthenticatedRequest, @Param("id") id: string) {
