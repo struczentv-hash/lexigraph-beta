@@ -75,6 +75,36 @@ describe("AIJobsService", () => {
 
 
 
+
+  it("increments the shared backoff even when Google supplies a short Retry-After", async () => {
+    const { service, prisma } = harness();
+    let pauseCount = 0;
+    prisma.$transaction.mockImplementation((callback: (tx: typeof prisma) => unknown) => callback(prisma));
+    prisma.aIQueueControl.upsert.mockImplementation(async () => ({
+      pauseReason: null, pausedUntil: null, quotaPauseCount: pauseCount,
+    }));
+    prisma.aIQueueControl.update.mockImplementation(async (args: { data: { quotaPauseCount: number } }) => {
+      pauseCount = args.data.quotaPauseCount;
+      return {};
+    });
+    prisma.aIJob.findFirst.mockResolvedValue(job());
+    prisma.aIJob.updateMany.mockResolvedValue({ count: 1 });
+    prisma.aIJob.findUniqueOrThrow.mockResolvedValue({ ...job(), status: "PENDING", attemptCount: 0 });
+    const delays: number[] = [];
+    for (let index = 0; index < 5; index += 1) {
+      const before = Date.now();
+      await service.deferForQuota("job-1", "lease-1", 1_000);
+      const update = prisma.aIQueueControl.update.mock.calls[index][0] as { data: { pausedUntil: Date; quotaPauseCount: number } };
+      delays.push(update.data.pausedUntil.getTime() - before);
+      expect(update.data.quotaPauseCount).toBe(index + 1);
+    }
+    expect(delays[0]).toBeGreaterThanOrEqual(60_000);
+    expect(delays[1]).toBeGreaterThanOrEqual(5 * 60_000);
+    expect(delays[2]).toBeGreaterThanOrEqual(30 * 60_000);
+    expect(delays[3]).toBeGreaterThanOrEqual(6 * 60 * 60_000);
+    expect(delays[4]).toBeGreaterThanOrEqual(6 * 60 * 60_000);
+  });
+
   it("never shortens an existing project cooldown when another in-flight request reports a shorter delay", async () => {
     const { service, prisma } = harness();
     const existingPause = new Date(Date.now() + 10 * 60_000);
