@@ -89,7 +89,7 @@ export class AIJobsService {
         WHERE (
           ("status" = 'PENDING'::"AIJobStatus" AND "availableAt" <= NOW())
           OR
-          ("status" = 'PROCESSING'::"AIJobStatus'
+          ("status" = 'PROCESSING'::"AIJobStatus")
             AND "startedAt" IS NOT NULL
             AND "startedAt" <= NOW() - INTERVAL '5 minutes'
             AND "attemptCount" < 5)
