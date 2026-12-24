@@ -80,16 +80,36 @@ export function selectRelevantGraphContext(
     ]),
   ]));
 
-  const ranked = graph.profiles.map((profile) => {
+  const lexicalMatches = graph.profiles.map((profile) => {
     const normalizedHeadword = profile.headword.trim().toLocaleLowerCase("en-US");
     const exact = incomingHeadwords.includes(normalizedHeadword);
     const profileTokens = tokens(profileText(profile));
     let overlap = 0;
     for (const token of profileTokens) if (incomingTokens.has(token)) overlap += 1;
     return { profile, exact, score: (exact ? 10_000 : 0) + overlap };
-  }).filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score || a.profile.id.localeCompare(b.profile.id))
-    .slice(0, 40);
+  }).filter((entry) => entry.score > 0);
+  const lexicalProfileIds = new Set(lexicalMatches.map((entry) => entry.profile.id));
+  const senseToProfileId = new Map<string, string>();
+  for (const profile of graph.profiles) {
+    for (const sense of profile.senses) senseToProfileId.set(sense.id, profile.id);
+  }
+  const neighborProfileIds = new Set<string>();
+  for (const bond of graph.meaningBonds) {
+    const left = senseToProfileId.get(bond.senseNodeAId);
+    const right = senseToProfileId.get(bond.senseNodeBId);
+    if (left && right && lexicalProfileIds.has(left)) neighborProfileIds.add(right);
+    if (left && right && lexicalProfileIds.has(right)) neighborProfileIds.add(left);
+  }
+  for (const bond of graph.wordformBonds) {
+    if (lexicalProfileIds.has(bond.wordProfileAId)) neighborProfileIds.add(bond.wordProfileBId);
+    if (lexicalProfileIds.has(bond.wordProfileBId)) neighborProfileIds.add(bond.wordProfileAId);
+  }
+  const scoreById = new Map(lexicalMatches.map((entry) => [entry.profile.id, entry]));
+  const ranked = graph.profiles.flatMap((profile) => {
+    const lexical = scoreById.get(profile.id);
+    if (lexical) return [lexical];
+    return neighborProfileIds.has(profile.id) ? [{ profile, exact: false, score: 1 }] : [];
+  }).sort((a, b) => b.score - a.score || a.profile.id.localeCompare(b.profile.id)).slice(0, 40);
 
   const selectedProfiles: ExistingProfileContext[] = [];
   for (const entry of ranked) {
