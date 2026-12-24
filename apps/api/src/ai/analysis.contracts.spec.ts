@@ -143,7 +143,7 @@ describe("batch analysis contracts", () => {
 
     expect(parseBatchAnalysisResult(candidate, partialInput).meaningRelationships[0]).toMatchObject({
       relationship: "ANTONYM",
-      right: { kind: "EXISTING_SENSE", senseNodeId: "omitted-hot" },
+      right: { kind: "EXISTING_SENSE", senseNodeId: "omitted-dark" },
     });
   });
 
