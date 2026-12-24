@@ -3,7 +3,12 @@ import { PrismaService } from "../prisma/prisma.service.js";
 import { AIJobsService } from "./ai-jobs.service.js";
 import { AIProposalsService } from "./ai-proposals.service.js";
 import { ANALYSIS_SCHEMA_VERSION, buildBatchAnalysisPrompt, BATCH_ANALYSIS_RESPONSE_SCHEMA, type BatchAnalysisInput, type IncomingSenseInput, type IncomingWordInput } from "./analysis.contracts.js";
-import { GeminiProvider } from "./gemini.provider.js";
+import {
+  GeminiAuthenticationError,
+  GeminiPermanentError,
+  GeminiProvider,
+  GeminiQuotaError,
+} from "./gemini.provider.js";
 
 @Injectable()
 export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
@@ -45,7 +50,17 @@ export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
       await this.jobs.complete(job.id, job.leaseToken!);
     } catch (error) {
       const message = error instanceof Error ? error.message : "AIJob processing failed.";
-      try { await this.jobs.retryOrFail(job.id, job.leaseToken!, message); } catch { /* Stale leases cannot overwrite current worker state. */ }
+      try {
+        if (error instanceof GeminiQuotaError) {
+          await this.jobs.deferForQuota(job.id, job.leaseToken!, error.retryAfterMs);
+        } else if (error instanceof GeminiAuthenticationError) {
+          await this.jobs.pauseForConfiguration(job.id, job.leaseToken!, message);
+        } else if (error instanceof GeminiPermanentError) {
+          await this.jobs.failPermanently(job.id, job.leaseToken!, message);
+        } else {
+          await this.jobs.retryOrFail(job.id, job.leaseToken!, message);
+        }
+      } catch { /* Stale leases cannot overwrite current worker state. */ }
     }
   }
   private async buildInput(userId: string, payload: unknown): Promise<BatchAnalysisInput> {
