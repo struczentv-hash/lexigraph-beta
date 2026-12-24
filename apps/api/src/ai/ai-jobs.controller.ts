@@ -15,7 +15,7 @@ function requiredText(value: unknown, field: string, max: number): string {
   return value.trim();
 }
 function uuid(value: string): string {
-  if (!uuidPattern.test(value)) throw new BadRequestException("userId must be a UUID.");
+  if (!uuidPattern.test(value)) throw new BadRequestException("id must be a UUID.");
   return value;
 }
 @Controller("ai-jobs")
