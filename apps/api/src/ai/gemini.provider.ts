@@ -40,9 +40,30 @@ export class GeminiConfigurationError extends ServiceUnavailableException {
 
 type ErrorEnvelope = {
   error?: {
-    details?: Array<{ "@type"?: string; retryDelay?: string }>;
+    message?: string;
+    details?: Array<{
+      "@type"?: string;
+      retryDelay?: string;
+      violations?: Array<{ quotaId?: string; quotaMetric?: string; description?: string }>;
+    }>;
   };
 };
+
+function isPerRequestTokenLimit(payload: unknown): boolean {
+  if (typeof payload !== "object" || payload === null || !("error" in payload)) return false;
+  const error = (payload as ErrorEnvelope).error;
+  const message = typeof error?.message === "string" ? error.message : "";
+  if (/input token count exceeds the maximum number of tokens allowed|per-request input token limit/i.test(message)) {
+    return true;
+  }
+  const quotaFailure = error?.details?.find((detail) =>
+    typeof detail["@type"] === "string" && detail["@type"].endsWith("google.rpc.QuotaFailure"),
+  );
+  return (quotaFailure?.violations ?? []).some((violation) => {
+    const identity = `${violation.quotaId ?? ""} ${violation.quotaMetric ?? ""} ${violation.description ?? ""}`;
+    return /input[_ -]?tokens?[_ -]?per[_ -]?request|tokens?[_ -]?per[_ -]?request|per[_ -]?request.*tokens?/i.test(identity);
+  });
+}
 
 function parseRetryAfter(value: string | null, now = Date.now()): number | undefined {
   if (!value) return undefined;
@@ -135,6 +156,9 @@ export class GeminiProvider {
     if (response.status === 429) {
       let payload: unknown;
       try { payload = await response.json(); } catch { payload = undefined; }
+      if (isPerRequestTokenLimit(payload)) {
+        throw new GeminiPermanentError("This import exceeds Gemini's per-request input-token limit. Reduce the batch size; the rest of the queue will continue.");
+      }
       const retryAfterMs = parseRetryAfter(response.headers.get("retry-after")) ?? parseRetryDelay(payload);
       throw new GeminiQuotaError(retryAfterMs);
     }
