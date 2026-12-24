@@ -70,6 +70,10 @@ export interface ExistingGraphContext {
   meaningBonds: ExistingMeaningBondContext[];
   wordformBonds: ExistingWordformBondContext[];
   clusters?: ExistingClusterContext[];
+  /** True when the model received a bounded, incomplete view of the graph. */
+  isPartial?: boolean;
+  /** Compact index of senses omitted from the detailed graph context. */
+  omittedSenseSummaries?: Array<{ id: string; headword: string; meaning: string }>;
 }
 
 export interface SharedCalibrationExample {
