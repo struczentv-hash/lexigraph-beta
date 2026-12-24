@@ -231,7 +231,7 @@ export default function MediaWorkspace({ apiRequest, account, onMediaUpdated }: 
     setNotice("Media activity has reached the internal 80% transfer-budget warning threshold. New operations will pause at the safety limit.");
   }, []);
 
-  const refresh = useCallback(async () =>  const refresh = useCallback(async () => {
+  const refresh = useCallback(async () => {
     setError("");
     const [mine, avatars, backgrounds] = await Promise.all([
       apiRequest<MediaSnapshot>("/media/me"),
