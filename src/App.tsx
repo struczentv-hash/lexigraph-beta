@@ -6,6 +6,8 @@ import { getApiErrorMessage } from "./api-errors";
 import AppearanceSettings from "./AppearanceSettings";
 import MediaWorkspace from "./MediaWorkspace";
 import WorkspaceManager from "./WorkspaceManager";
+import VocabularyWorkspace from "./VocabularyWorkspace";
+import { getPrimaryNavigation, isPrimaryNavigationActive, type NavigationPage } from "./navigation";
 import TsvImportWorkspace from "./TsvImportWorkspace";
 import VocabularyPackWorkspace from "./VocabularyPackWorkspace";
 import { clearMediaObjectUrlCache, getMediaObjectUrl, getMediaObjectUrls } from "./media-image-cache";
@@ -15,7 +17,7 @@ type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string; avatarMediaAsset?: { id: string; version: number } | null };
 type RecoveryRequest = { id: string; userId: string; username: string; reason: string; createdAt: string; expiresAt: string };
 type Tokens = { accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number };
-type Page = "overview" | "users" | "account" | "appearance" | "media" | "add" | "graph" | "history" | "workspaces" | "tsv-import" | "packs";
+type Page = NavigationPage;
 type WorkspaceOption = { id: string; name: string; isDefault: boolean; _count?: { wordProfiles: number } };
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
 // Relative /api requests are used only in Vite development, where vite.config.ts
@@ -59,7 +61,7 @@ async function errorMessage(response: Response): Promise<string> {
 export default function App() {
   const [account, setAccount] = useState<Account | null>(null);
   const [tokens, setTokens] = useState<Tokens | null>(null);
-  const [page, setPage] = useState<Page>("overview");
+  const [page, setPage] = useState<Page>("vocabulary");
   const [workspaces, setWorkspaces] = useState<WorkspaceOption[]>([]);
   const [activeWorkspaceId, setActiveWorkspaceId] = useState("");
   const [appearance, setAppearance] = useState<AppearancePreferences>(DEFAULT_APPEARANCE);
@@ -328,7 +330,7 @@ export default function App() {
         appearanceLoadWarning = "We couldn't load your saved appearance preferences. Your saved settings have not been changed. Please refresh and try signing in again.";
       }
       setAppearance(savedAppearance);
-      setAccount(me); setPage(me.role === "ADMIN" ? "overview" : "add"); setPassword("");
+      setAccount(me); setPage("vocabulary"); setPassword("");
       setNotice(appearanceLoadWarning);
     } catch (error) {
       setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE);
@@ -344,7 +346,7 @@ export default function App() {
         body: JSON.stringify({ refreshToken: current.refreshToken }),
       });
     } finally {
-      setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE); setAvatarImageUrl(""); setAvatarInitial(""); setWorkspaces([]); setActiveWorkspaceId(""); setPage("overview"); setNotice(""); setBusy(false);
+      setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE); setAvatarImageUrl(""); setAvatarInitial(""); setWorkspaces([]); setActiveWorkspaceId(""); setPage("vocabulary"); setNotice(""); setBusy(false);
     }
   }
 
@@ -425,31 +427,31 @@ export default function App() {
   return <main className="admin-shell">
     <aside className="sidebar">
       <a className="brand sidebar-brand" href="/"><span className="brand-mark">L</span><span>Lexigraph</span></a>
-      <div className="sidebar-caption">{account.role === "ADMIN" ? "ADMINISTRATION" : "PERSONAL SPACE"}</div>
+      <div className="sidebar-caption">YOUR KNOWLEDGE SPACE</div>
       <nav className="side-nav" aria-label="Main navigation">
-        {account.role === "ADMIN" ? <>
-          <button className={page === "overview" ? "nav-item active" : "nav-item"} onClick={() => { setPage("overview"); setNotice(""); }}><span>◫</span> Overview</button>
-          <button className={page === "users" ? "nav-item active" : "nav-item"} onClick={() => { setPage("users"); setNotice(""); }}><span>♙</span> User management</button>
-        </> : null}
-        <button className={page === "workspaces" ? "nav-item active" : "nav-item"} onClick={() => { setPage("workspaces"); setNotice(""); }}><span>▦</span> Workspaces</button>
-        <button className={page === "add" ? "nav-item active" : "nav-item"} onClick={() => { setPage("add"); setNotice(""); }}><span>＋</span> Add vocabulary</button>
-        <button className={page === "tsv-import" ? "nav-item active" : "nav-item"} onClick={() => { setPage("tsv-import"); setNotice(""); }}><span>⇧</span> TSV import</button>
-        <button className={page === "packs" ? "nav-item active" : "nav-item"} onClick={() => { setPage("packs"); setNotice(""); }}><span>▤</span> Vocabulary Packs</button>
-        <button className={page === "graph" ? "nav-item active" : "nav-item"} onClick={() => { setPage("graph"); setNotice(""); }}><span>⌘</span> Graph workspace</button>
-        <button className={page === "history" ? "nav-item active" : "nav-item"} onClick={() => { setPage("history"); setNotice(""); }}><span>◷</span> Change history</button>
+        {getPrimaryNavigation(account.role).map(item => {
+          const active = isPrimaryNavigationActive(item, page);
+          return <div className="nav-group" key={item.id}>
+            <button type="button" className={active ? "nav-item nav-primary active" : "nav-item nav-primary"} aria-current={page === item.landingPage ? "page" : undefined} aria-expanded={item.children.length > 0 ? active : undefined} onClick={() => { setPage(item.landingPage); setNotice(""); }}>
+              <span aria-hidden="true">{item.icon}</span><span className="nav-label">{item.label}</span>
+              {item.children.length > 0 && <span className="nav-chevron" aria-hidden="true">{active ? "⌄" : "›"}</span>}
+            </button>
+            {active && item.children.length > 0 && <div className="nav-subnav" aria-label={item.label + " pages"}>
+              {item.children.map(child => <button type="button" key={child.page} className={page === child.page ? "nav-subitem active" : "nav-subitem"} aria-current={page === child.page ? "page" : undefined} onClick={() => { setPage(child.page); setNotice(""); }}>{child.label}</button>)}
+            </div>}
+          </div>;
+        })}
       </nav>
       <div className="sidebar-bottom">
         <div className="profile-chip"><span className="avatar">{avatarImageUrl ? <img src={avatarImageUrl} alt="" /> : (avatarInitial || account.username.slice(0,1).toUpperCase())}</span><span className="profile-text"><strong>{account.username}</strong><small>{account.role}</small></span></div>
-        <button className={page === "media" ? "nav-item active" : "nav-item"} onClick={() => { setPage("media"); setNotice(""); }}><span>▧</span> Profile & Media</button>
-        <button className={page === "appearance" ? "nav-item active" : "nav-item"} onClick={() => { setPage("appearance"); setNotice(""); }}><span>◐</span> Appearance</button>
-        <button className={page === "account" ? "nav-item active" : "nav-item"} onClick={() => { setPage("account"); setNotice(""); }}><span>⚙</span> Account settings</button>
-        <button className="nav-item signout" onClick={signOut} disabled={busy}><span>↪</span> Sign out</button>
+        <button type="button" className="signout-control" onClick={signOut} disabled={busy}><span aria-hidden="true">↪</span> Sign out</button>
       </div>
     </aside>
     <section className="workspace-main">
-      <header className="workspace-topbar"><div><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span>{page === "overview" ? "Overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "media" ? "Profile & Media" : page === "graph" ? "Graph workspace" : page === "add" ? "Add vocabulary" : page === "history" ? "Change history" : page === "workspaces" ? "Workspaces" : page === "tsv-import" ? "TSV import" : page === "packs" ? "Vocabulary Packs" : "Workspace"}</div><div className="topbar-user">{workspaces.length > 0 && <label className="topbar-workspace-switcher"><span>Workspace</span><select aria-label="Active Workspace" value={activeWorkspaceId} onChange={event => setActiveWorkspaceId(event.target.value)}>{workspaces.map(item => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? " · Default" : ""}</option>)}</select></label>}<span className="status-dot" /> Signed in as <strong>{account.username}</strong></div></header>
+      <header className="workspace-topbar"><div className="topbar-location"><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span><span>{page === "overview" ? "Admin overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "media" ? "Profile & Media" : page === "graph" ? "Graph workspace" : page === "vocabulary" ? "Vocabulary" : page === "add" ? "Add vocabulary" : page === "history" ? "Change history" : page === "workspaces" ? "Workspaces" : page === "tsv-import" ? "TSV import" : page === "packs" ? "Vocabulary Packs" : "Workspace"}</span></div><div className="topbar-user">{workspaces.length > 0 && <><label className="topbar-workspace-switcher"><span>Workspace</span><select aria-label="Active Workspace" value={activeWorkspaceId} onChange={event => setActiveWorkspaceId(event.target.value)}>{workspaces.map(item => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? " · Default" : ""}</option>)}</select></label><button type="button" className="workspace-manage-link" onClick={() => { setPage("workspaces"); setNotice(""); }}>Manage</button></>}<span className="status-dot" /> <span className="topbar-signed-in">Signed in as</span><strong>{account.username}</strong></div></header>
       <div className="page-content" data-media-panel="page-content">
         {notice && <p className="notice-banner" role="status">{notice}</p>}
+        {page === "vocabulary" && activeWorkspaceId && <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
         {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}
         {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} account={account} />}
