@@ -214,4 +214,4 @@ Existing internal destinations are grouped under the six approved primary destin
 
 ### Scope and validation boundary
 
-PR #134 changes frontend navigation/theme code and the API's default appearance fallback only. It does not change API routes/contracts, database schema/migrations, domain behavior, Workspace membership, Graph behavior, media storage, production configuration, or AI activation. Exact-head CI and responsive/role QA remain acceptance gates; no production deployment is implied.
+PR #134 changes frontend navigation/theme code and the API's default appearance fallback only. It does not change API routes/contracts, database schema/migrations, domain behavior, Workspace membership, Graph behavior, media storage, production configuration, or AI activation. Exact-head CI run [#51771735546](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51771735546) passed on implementation commit `b94a7d589dc47c89d661e131c6c141dc24b41aff`. Manual rendered responsive/role QA and owner review remain acceptance gates; no production deployment is implied.
