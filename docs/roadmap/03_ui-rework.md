@@ -185,3 +185,35 @@ See [Owner Decisions](../Owner_Decisions.md) for the owner's authorship decision
 
 ## End-user Guide
 See [User Guide architecture — approved direction](#user-guide-architecture--approved-direction-12-december-2026) for the single source of truth on authorship and architecture.
+
+
+## 11. Phase A–C implementation record — PR #134
+
+**Status:** Implemented in PR #134; CI/owner acceptance pending.  
+**Branch:** `feat/ui-rework-2.0.1-a-b-c-pr134`.
+
+### 2.0.1-A — Source audit findings
+- The application previously exposed eleven internal page routes: `overview`, `users`, `account`, `appearance`, `media`, `add`, `graph`, `history`, `workspaces`, `tsv-import`, and `packs`.
+- The six approved primary destinations therefore require route grouping, not deletion of existing screens.
+- The complete `VocabularyWorkspace` component already exists, including searchable Word List and selected WordProfile. It was not mounted in the authenticated application shell. Phase C connects it to the approved Từ vựng destination; its detailed visual redesign remains Phase D.
+- The shared CSS already contains semantic Light and Dark token sets. The root/default appearance was Dark-first, while Light used a separate theme override. A second parallel token system is unnecessary.
+- Workspace management is an existing route and remains reachable through the Workspace selector's management action, not as a seventh primary navigation item.
+
+### 2.0.1-B — Design foundation delivered
+- New accounts/default appearance use Light mode and Indigo `#4f46e5`.
+- The Light canvas is a soft neutral `#f7f8fc`, with white primary surfaces and restrained borders.
+- Accent presets use deeper, legible colors. User-selected accent colors remain supported.
+- Existing explicit Dark preferences and the Dark token set remain supported; this change does not rewrite saved per-account preferences or add a database migration.
+- Initial document theme-color metadata now matches the Light-first canvas to avoid a Dark flash before React applies appearance preferences.
+
+### 2.0.1-C — Primary Navigation delivered
+- Replaced the many-item navigation list with the six approved destinations in the approved order.
+- Add routes (`add`, `tsv-import`, `packs`) are grouped under **Thêm từ** with contextual secondary links.
+- Account routes (`account`, `media`, `history`) are grouped under **Tài khoản**.
+- Admin routes (`overview`, `users`) are grouped under **Admin**, which is rendered only for ADMIN accounts. Backend authorization remains authoritative.
+- Workspace management remains accessible from the global Workspace selector area and does not become a seventh navigation destination.
+- The default authenticated destination is **Từ vựng**, and it now mounts the existing `VocabularyWorkspace` using the active Workspace projection.
+- Added unit tests for the six-item order, route grouping, Workspace management placement, and Admin visibility.
+
+### Phase A–C boundaries
+No API, backend, database schema, migration, canonical vocabulary semantics, Workspace membership rules, graph behavior, media storage, Gemini configuration, or production settings are changed. The internal redesign of Word (Phase D), Graph (Phase E), and Integration/QA (Phase F) remains outstanding.
