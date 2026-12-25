@@ -289,3 +289,12 @@ Preserve the approved Light-first neutral + Indigo palette and Dark Mode, existi
 - Search still matches Headword, Vietnamese meaning, and English definition.
 - Verify 320×740, 390×844, 430×932, 768×1024, 1024×768, and 1440×900; test Light and Dark modes.
 - Exact-head CI must pass. Stop for owner review; do not merge or deploy.
+
+
+### Hotfix #138 implementation record
+
+- PR #138: [fix(ui): restructure Vocabulary Workspace around WordProfile](https://github.com/struczentv-hash/lexigraph-beta/pull/138).
+- Documentation baseline commit: `9c17285b4c5c54975294d61adf4efaa5178179b6`.
+- Implementation commits: `1faa7d871d703d85be34ef1b90a00264685b2f44`, `18d8b5857c17951fc6f13146559f1014ae2f6eb9`.
+- Delivered the top-level global Search, permanent two-column Word List/WordProfile layout across mobile, WordProfile-contained Sense accordions, and profile metadata after the Sense list. The heading and profile editor remain in the right-hand column.
+- Exact-head CI and owner review are pending. No merge or deployment.

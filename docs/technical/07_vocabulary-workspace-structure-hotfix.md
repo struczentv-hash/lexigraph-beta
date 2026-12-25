@@ -1,6 +1,6 @@
 # Hotfix #138 — Vocabulary Workspace structural refinement
 
-**Status:** Owner-approved implementation scope; implementation must stop after commit for exact-head CI and owner review.
+**Status:** Implemented in PR #138; exact-head CI pending; stop for owner review.
 **Date:** 25 December 2026
 **Documented by:** The Grand Prophet
 
@@ -36,3 +36,12 @@ Hotfix #137 improved individual visual details but did not fully implement the o
 
 ## Validation and release boundary
 Run frontend tests, typecheck/build, and repository CI on the exact final head. Stop for owner review after CI. Do not merge or deploy. No production test is claimed.
+
+
+## Implementation record
+
+- PR #138: https://github.com/struczentv-hash/lexigraph-beta/pull/138
+- Documentation baseline: `9c17285b4c5c54975294d61adf4efaa5178179b6`
+- Implementation HEAD: `18d8b5857c17951fc6f13146559f1014ae2f6eb9`
+- The page heading, profile editor and WordProfile content are grouped in the right-hand column, so the layout after the top Search row is exactly the left Word List plus the dominant right WordProfile.
+- CI is not yet verified. No merge or deployment.
