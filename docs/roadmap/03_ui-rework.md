@@ -185,3 +185,33 @@ See [Owner Decisions](../Owner_Decisions.md) for the owner's authorship decision
 
 ## End-user Guide
 See [User Guide architecture — approved direction](#user-guide-architecture--approved-direction-12-december-2026) for the single source of truth on authorship and architecture.
+
+
+## 11. Phase A+B+C execution record — PR #134
+
+### Phase A — source audit completed
+
+The source audit confirmed that the product already contains a reusable `VocabularyWorkspace` component with a searchable Word List and WordProfile detail region, but it was not connected to the signed-in application navigation. The main application shell is in `src/App.tsx`; it previously exposed many implementation-level pages as top-level sidebar entries. Workspace selection already exists in the top bar, and Workspace management is a separate page. Appearance preferences are persisted per User through the existing `/users/me/appearance` endpoint; the API stores JSON preferences without requiring a schema migration.
+
+Key files inspected: `src/App.tsx`, `src/VocabularyWorkspace.tsx`, `src/GraphWorkspace.tsx`, `src/styles.css`, `src/appearance.ts`, `apps/api/src/users/appearance.service.ts`, `index.html`, and the existing UI roadmap. The audit identified two concrete gaps: VocabularyWorkspace was unreachable from the app shell, and the default/fallback appearance was Dark despite the approved Light-first direction.
+
+Existing internal destinations are grouped under the six approved primary destinations rather than removed: TSV and Packs under Add; Profile & Media, Account settings, and Change history under Account; Admin overview and User management under the ADMIN-only Admin destination. Workspace management remains accessible from the Workspace selector's adjacent Manage action, so Workspace is not added as a seventh primary navigation item. Sign out remains available in the sidebar footer and is not a primary destination.
+
+### Phase B — design foundation implemented
+
+- Rebased the shared semantic token system so Light is the default root palette and Dark is an explicit `data-theme="dark"` override; the existing Light and Dark role values are retained rather than creating a parallel palette.
+- Set the default/fallback appearance to Light with Indigo `#4f46e5` in both the frontend and existing API appearance service. This changes only the default returned for accounts without saved preferences; explicitly saved per-account Dark mode and accent values remain intact.
+- Kept the existing custom accent mechanism and contrast-derived foreground, and connected the Light accent foreground token to that computed value.
+- Added restrained semantic navigation tokens and responsive/focus/reduced-motion styling. No media/background storage behavior changed.
+
+### Phase C — primary navigation implemented
+
+- Replaced the many top-level implementation routes with exactly six primary destinations: Từ vựng, Đồ thị, Thêm từ, Tài khoản, Giao diện, and Admin.
+- Admin is rendered only for ADMIN accounts; backend authorization remains unchanged and authoritative.
+- Added contextual secondary links to preserve existing destinations: manual/AI entry, TSV, and Packs under Add; Profile & Media, Account settings, and Change history under Account; Overview and User management under Admin.
+- Connected the existing VocabularyWorkspace to the Từ vựng destination and made it the default landing page after sign-in and sign-out reset. This exposes the existing component; field-level Word redesign remains in 2.0.1-D.
+- Moved Workspace management to the Manage action next to the existing Workspace selector. The selector remains contextual and is not a primary navigation destination.
+
+### Scope and validation boundary
+
+PR #134 changes frontend navigation/theme code and the API's default appearance fallback only. It does not change API routes/contracts, database schema/migrations, domain behavior, Workspace membership, Graph behavior, media storage, production configuration, or AI activation. Exact-head CI and responsive/role QA remain acceptance gates; no production deployment is implied.
