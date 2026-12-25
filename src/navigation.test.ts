@@ -15,7 +15,9 @@ describe("primary navigation", () => {
     const add = userNavigation.find(item => item.id === "add");
     const account = userNavigation.find(item => item.id === "account");
     expect(add?.pages).toEqual(["add", "tsv-import", "packs"]);
+    expect(add?.children.map(item => item.page)).toEqual(["tsv-import", "packs"]);
     expect(account?.pages).toEqual(["account", "media", "history"]);
+    expect(account?.children.map(item => item.page)).toEqual(["media", "history"]);
     expect(isPrimaryNavigationActive(add!, "tsv-import")).toBe(true);
     expect(isPrimaryNavigationActive(account!, "media")).toBe(true);
   });
