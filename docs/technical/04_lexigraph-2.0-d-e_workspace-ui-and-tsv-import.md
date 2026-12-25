@@ -16,7 +16,7 @@ PR #130 implements both 2.0-D (Multi-Workspace UI) and 2.0-E (Bulk TSV Import) i
 - Workspace management supports create, rename (including Default), and delete of non-default Workspaces. The Default Workspace cannot be deleted.
 - Membership management lists the account's canonical WordProfiles and the active Workspace's memberships. Users can add/remove WordProfiles and customize a membership to selected SenseNodes or restore ALL.
 - ALL includes current and future senses; CUSTOM includes only explicitly selected senses. Removing membership never deletes canonical vocabulary.
-- Graph reads use `GET /workspaces/:id/graph` and render only included records and induced relationships. Bonds are visible only when both endpoints are included. Cluster membership display is filtered; canonical Cluster records are not rewritten by Workspace navigation.
+- Graph reads use `GET /workspaces/:id/graph` and render only included records and induced relationships. Bonds are visible only when both endpoints are included. Cluster lists and member controls are Workspace-filtered, while create/delete Cluster and add/remove member actions remain available. Cluster membership edits are canonical and therefore affect every Workspace that includes the affected meanings; Workspace navigation itself never rewrites canonical membership.
 - Manual vocabulary creation continues to write canonical records. New WordProfiles are automatically included in Default Workspace by the 2.0-C database trigger; when a non-default Workspace is active, the UI explicitly adds the new WordProfile there without changing any existing CUSTOM membership.
 
 ## 3. TSV input contract
