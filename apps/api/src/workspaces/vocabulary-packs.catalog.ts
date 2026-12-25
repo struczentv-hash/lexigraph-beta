@@ -1,0 +1,45 @@
+export type VocabularyPackEntry = { word: string; pos: "NOUN" | "VERB" | "ADJECTIVE" | "ADVERB"; vietnameseMeaning: string; definition: string; example: string; translation: string; cefrBand: "A1"; lexicalType: "WORD" };
+export type VocabularyPack = { id: string; version: string; title: string; description: string; cefrBand: "A1"; language: "en"; source: string; curation: string; entries: VocabularyPackEntry[] };
+
+// Curated starter set. Pack identity/version is independent from canonical user records.
+export const VOCABULARY_PACKS: VocabularyPack[] = [
+  {
+    id: "en-a1-everyday-foundations", version: "1.0.0", title: "A1 Everyday Foundations",
+    description: "Thirty useful beginner words for everyday life, school, people, and simple communication.",
+    cefrBand: "A1", language: "en",
+    source: "Lexigraph editorial starter list; meanings and examples authored for this pack.",
+    curation: "Reviewed for beginner-level everyday use. English definitions and Vietnamese glosses are pack suggestions, not replacements for user-owned data.",
+    entries: [
+      { word: "apple", pos: "NOUN", vietnameseMeaning: "quả táo", definition: "a round fruit with firm skin and sweet or slightly sour flesh", example: "I eat an apple every day.", translation: "Tôi ăn một quả táo mỗi ngày.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "banana", pos: "NOUN", vietnameseMeaning: "quả chuối", definition: "a long curved fruit with a yellow skin when ripe", example: "She has a banana for breakfast.", translation: "Cô ấy ăn một quả chuối vào bữa sáng.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "bread", pos: "NOUN", vietnameseMeaning: "bánh mì", definition: "a food made from flour, water and usually yeast, baked into a loaf", example: "We need some bread for lunch.", translation: "Chúng ta cần một ít bánh mì cho bữa trưa.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "water", pos: "NOUN", vietnameseMeaning: "nước", definition: "the clear liquid that people drink and that is essential for life", example: "Please drink a glass of water.", translation: "Làm ơn uống một cốc nước.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "milk", pos: "NOUN", vietnameseMeaning: "sữa", definition: "a white liquid produced by cows and other mammals", example: "He drinks milk in the morning.", translation: "Cậu ấy uống sữa vào buổi sáng.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "family", pos: "NOUN", vietnameseMeaning: "gia đình", definition: "a group of people who are related to one another", example: "My family lives in a small house.", translation: "Gia đình tôi sống trong một ngôi nhà nhỏ.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "friend", pos: "NOUN", vietnameseMeaning: "bạn bè; người bạn", definition: "a person whom you know and like", example: "My best friend is very kind.", translation: "Người bạn thân nhất của tôi rất tốt bụng.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "school", pos: "NOUN", vietnameseMeaning: "trường học", definition: "a place where children learn", example: "The school is near my home.", translation: "Trường học ở gần nhà tôi.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "teacher", pos: "NOUN", vietnameseMeaning: "giáo viên", definition: "a person whose job is to teach", example: "Our teacher speaks clearly.", translation: "Giáo viên của chúng tôi nói rõ ràng.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "student", pos: "NOUN", vietnameseMeaning: "học sinh; sinh viên", definition: "a person who studies at a school or college", example: "Every student has a book.", translation: "Mỗi học sinh đều có một quyển sách.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "house", pos: "NOUN", vietnameseMeaning: "ngôi nhà", definition: "a building where people live", example: "Their house has three rooms.", translation: "Ngôi nhà của họ có ba phòng.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "room", pos: "NOUN", vietnameseMeaning: "phòng", definition: "a part of a building separated by walls", example: "My room is clean and bright.", translation: "Phòng của tôi sạch sẽ và sáng sủa.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "table", pos: "NOUN", vietnameseMeaning: "cái bàn", definition: "a piece of furniture with a flat top and legs", example: "The keys are on the table.", translation: "Chìa khóa ở trên bàn.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "chair", pos: "NOUN", vietnameseMeaning: "cái ghế", definition: "a seat for one person, usually with a back", example: "Please sit on this chair.", translation: "Mời bạn ngồi trên chiếc ghế này.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "book", pos: "NOUN", vietnameseMeaning: "quyển sách", definition: "a set of printed pages held together in a cover", example: "I read a book before bed.", translation: "Tôi đọc sách trước khi đi ngủ.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "phone", pos: "NOUN", vietnameseMeaning: "điện thoại", definition: "a device used for speaking to someone who is far away", example: "My phone is in my bag.", translation: "Điện thoại của tôi ở trong túi.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "schoolbag", pos: "NOUN", vietnameseMeaning: "cặp sách", definition: "a bag used by a student to carry books and school things", example: "Her schoolbag is blue.", translation: "Cặp sách của cô ấy màu xanh.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "morning", pos: "NOUN", vietnameseMeaning: "buổi sáng", definition: "the early part of the day", example: "I study English every morning.", translation: "Tôi học tiếng Anh mỗi buổi sáng.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "evening", pos: "NOUN", vietnameseMeaning: "buổi tối", definition: "the part of the day between afternoon and night", example: "We watch TV in the evening.", translation: "Chúng tôi xem TV vào buổi tối.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "today", pos: "ADVERB", vietnameseMeaning: "hôm nay", definition: "on this day", example: "I have an English lesson today.", translation: "Hôm nay tôi có tiết tiếng Anh.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "happy", pos: "ADJECTIVE", vietnameseMeaning: "vui vẻ; hạnh phúc", definition: "feeling pleased or showing pleasure", example: "The children are happy.", translation: "Những đứa trẻ rất vui.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "tired", pos: "ADJECTIVE", vietnameseMeaning: "mệt mỏi", definition: "needing rest or sleep", example: "I am tired after school.", translation: "Tôi mệt sau giờ học.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "small", pos: "ADJECTIVE", vietnameseMeaning: "nhỏ", definition: "little in size or amount", example: "They live in a small flat.", translation: "Họ sống trong một căn hộ nhỏ.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "big", pos: "ADJECTIVE", vietnameseMeaning: "to; lớn", definition: "large in size or amount", example: "That is a big dog.", translation: "Đó là một con chó lớn.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "beautiful", pos: "ADJECTIVE", vietnameseMeaning: "đẹp", definition: "very attractive to look at", example: "The garden is beautiful.", translation: "Khu vườn rất đẹp.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "learn", pos: "VERB", vietnameseMeaning: "học; tiếp thu", definition: "to get knowledge or a new skill", example: "We learn new words at school.", translation: "Chúng tôi học từ mới ở trường.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "read", pos: "VERB", vietnameseMeaning: "đọc", definition: "to look at and understand written words", example: "Please read the first sentence.", translation: "Hãy đọc câu đầu tiên.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "write", pos: "VERB", vietnameseMeaning: "viết", definition: "to use words or letters to communicate", example: "Write your name here.", translation: "Hãy viết tên bạn ở đây.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "listen", pos: "VERB", vietnameseMeaning: "nghe; lắng nghe", definition: "to pay attention to a sound", example: "Listen to the teacher carefully.", translation: "Hãy chú ý lắng nghe giáo viên.", cefrBand: "A1", lexicalType: "WORD" },
+      { word: "speak", pos: "VERB", vietnameseMeaning: "nói", definition: "to say words or express thoughts using your voice", example: "Can you speak English?", translation: "Bạn có thể nói tiếng Anh không?", cefrBand: "A1", lexicalType: "WORD" },
+    ],
+  },
+];

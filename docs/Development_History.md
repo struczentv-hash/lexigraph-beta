@@ -2,6 +2,36 @@
 
 Chronological record of merged pull requests. Each merged PR has one entry. PRs that were closed without merging are omitted. Detailed diffs and any CI evidence are available from the linked pull request. This file never records the SHA or CI run of the commit that contains its own entry.
 
+## 2026-12-25 — PR #130: feat(2.0): implement Workspace UI and bulk TSV import
+
+- **Summary:** Delivered 2.0-D Workspace switching/management, ALL/CUSTOM membership editing and filtered graph rendering; delivered 2.0-E strict TSV mapping, preview, explicit transactional commit, idempotency, and row-level provenance.
+- **PR:** [#130](https://github.com/struczentv-hash/lexigraph-beta/pull/130)
+- **Merge:** `a70c55004f3f973b41a94407fcb435191c1e144a`.
+
+## 2026-12-25 — PR #129: feat(workspaces): implement Lexigraph 2.0-C Multi-Workspace backend
+
+- **Summary:** Added Workspace schema and migration/backfill, atomic Default Workspace provisioning, owner-scoped Workspace APIs, ALL/CUSTOM database invariants, and induced graph projection.
+- **PR:** [#129](https://github.com/struczentv-hash/lexigraph-beta/pull/129)
+- **Merge:** `1d329b4bb180e298f6f0bc20f74c0fa1d58a28b2`.
+
+## 2026-12-25 — PR #128: docs: define Lexigraph 2.0-B Workspace schema and migration design
+
+- **Summary:** Defined Workspace and membership schema, composite ownership constraints, ALL/CUSTOM concurrency, account lifecycle, and legacy backfill strategy.
+- **PR:** [#128](https://github.com/struczentv-hash/lexigraph-beta/pull/128)
+- **Merge:** `10bf2b3327030694a939df19629d255189dca11f`.
+
+## 2026-12-25 — PR #126: fix(ai): keep batches when a proposed MeaningBond already exists
+
+- **Summary:** Preserved valid AI proposal batches when a proposed MeaningBond already exists, skipping duplicate/self-pairs while retaining the existing canonical Bond.
+- **PR:** [#126](https://github.com/struczentv-hash/lexigraph-beta/pull/126)
+- **Merge:** `035f3dbe6a4ffb8b5cfd046df1c9dba733183650`.
+
+## 2026-12-25 — PR #125: docs: finalize Default Workspace lifecycle and Lexigraph 2.0 roadmap
+
+- **Summary:** Finalized the Default Workspace lifecycle and updated the Lexigraph 2.0 roadmap after the architecture baseline.
+- **PR:** [#125](https://github.com/struczentv-hash/lexigraph-beta/pull/125)
+- **Merge:** `9b54ab1566a42d9e461ce37dc3df4351bbd31ace`.
+
 ## 2026-12-24 — PR #124: docs: establish Lexigraph 2.0 architecture and roadmap
 
 - **Summary:** Established the Lexigraph 2.0 architecture baseline: one canonical personal Word Database, hybrid Workspace membership (ALL/CUSTOM), TSV import contract, curated Vocabulary Pack workflow, migration boundaries, and acceptance gates.
