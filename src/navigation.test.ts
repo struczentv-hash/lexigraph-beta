@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest";
+import { getPrimaryNavigation, isPrimaryNavigationActive, PRIMARY_NAVIGATION } from "./navigation";
+describe("primary navigation", () => {
+  it("defines exactly the six approved destinations in order", () => {
+    expect(PRIMARY_NAVIGATION.map(item => item.label)).toEqual(["Từ vựng", "Đồ thị", "Thêm từ", "Tài khoản", "Giao diện", "Admin"]);
+  });
+  it("hides Admin from USER accounts and keeps it for ADMIN accounts", () => {
+    expect(getPrimaryNavigation("USER").map(item => item.id)).not.toContain("admin");
+    expect(getPrimaryNavigation("ADMIN").map(item => item.id)).toContain("admin");
+    expect(getPrimaryNavigation("USER")).toHaveLength(5);
+    expect(getPrimaryNavigation("ADMIN")).toHaveLength(6);
+  });
+  it("keeps existing pages grouped under their approved destination", () => {
+    const userNavigation = getPrimaryNavigation("USER");
+    const add = userNavigation.find(item => item.id === "add");
+    const account = userNavigation.find(item => item.id === "account");
+    expect(add?.pages).toEqual(["add", "tsv-import", "packs"]);
+    expect(account?.pages).toEqual(["account", "media", "history"]);
+    expect(isPrimaryNavigationActive(add!, "tsv-import")).toBe(true);
+    expect(isPrimaryNavigationActive(account!, "media")).toBe(true);
+  });
+});
