@@ -1,14 +1,14 @@
 # The Ongoing
 
 **Updated at:** 25 December 2026  
-**Version:** 2.0 — Multi-Workspace UI and TSV import implementation  
+**Version:** 2.0 — Vocabulary Packs and integration acceptance  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
-**Lexigraph 2.0 — IN PROGRESS.** PR #124 established the architecture baseline, PR #125 finalized the Default Workspace lifecycle, PR #128 approved the schema design, and PR #129 merged the 2.0-C backend at `1d329b4`. PR #130 combines 2.0-D Workspace UI and 2.0-E TSV import. Vocabulary Packs (2.0-F) remain later. Production remains behind separate migration/deployment approval.
+**Lexigraph 2.0 — IN PROGRESS.** PR #124 established the architecture baseline, PR #125 finalized the Default Workspace lifecycle, PR #128 approved the schema design, PR #129 merged the 2.0-C backend, and PR #130 merged 2.0-D Workspace UI plus 2.0-E TSV import at `a70c550`. PR #131 implements 2.0-F Vocabulary Packs and 2.0-G integration/acceptance. Production remains behind separate migration/deployment approval.
 
 ## Current sub-phase
-**2.0-D + 2.0-E — Combined implementation in PR #130.** PR #129 has merged to `main` at `1d329b4bb180e298f6f0bc20f74c0fa1d58a28b2`. PR #130 contains the active Workspace selector/management/membership editor, filtered graph projection integration, and strict TSV preview/validation/idempotent commit with row-level provenance. The implementation passed full exact-head CI run #51729815082 on consolidated head `d216161`. PR #130 is ready for owner review; it has not been merged. Production migration and deployment remain separately gated. The implementation contract and acceptance gates are in [Lexigraph 2.0-D / 2.0-E — Workspace UI and Bulk TSV Import](technical/04_lexigraph-2.0-d-e_workspace-ui-and-tsv-import.md). No production migration or deployment is authorized.
+**2.0-F + 2.0-G — Implementation in PR #131.** PR #130 is merged to `main` at `a70c55004f3f973b41a94407fcb435191c1e144a`; its owner-reported/PR-recorded exact-head CI passed on `c08561a`. PR #131 adds a versioned curated Vocabulary Pack catalog, owner-scoped pack preview and explicit commit through the existing TSV import pipeline, plus pack contract tests and acceptance documentation. PR #131 remains subject to exact-head CI and owner review. Production migration and deployment remain separately gated. See [2.0-D / 2.0-E implementation](technical/04_lexigraph-2.0-d-e_workspace-ui-and-tsv-import.md) and [2.0-F / 2.0-G acceptance](technical/05_lexigraph-2.0-f-g_vocabulary-packs-and-acceptance.md).
 
 ## Scope and binding decisions
 - One canonical personal Word Database per User; WordProfiles and SenseNodes are never cloned per Workspace.
@@ -25,10 +25,9 @@
 - No production migration, data backfill, destructive operation, or deployment without separate explicit owner approval.
 
 ## Next steps
-1. Complete and validate combined 2.0-D + 2.0-E in PR #130.
-2. Implement 2.0-F Vocabulary Pack Library with versioned catalog, preview, and Add to Workspace.
-3. Complete 2.0-G integration, migration tests, security/regression tests, and acceptance gates.
-4. Keep production migration, backfill, and deployment behind explicit owner approval; keep Gemini disabled and preserve the no-payment/no-paid-fallback policy.
+1. Complete exact-head CI and owner review for PR #131 (2.0-F + 2.0-G).
+2. After merge, prepare a separate production-readiness review for the 2.0 migrations/backfill; do not execute it without explicit owner approval.
+3. Keep Gemini disabled and preserve the no-payment/no-paid-fallback policy.
 
 ## Key references
 - [Lexigraph 2.0 Architecture and Roadmap](roadmap/05_lexigraph-2.0.md)
@@ -39,6 +38,7 @@
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
+- **2.0-F + 2.0-G — 25 December 2026:** PR #131 implements a versioned A1 Vocabulary Pack catalog, preview and explicit Add to Workspace through the existing strict TSV import path, plus catalog/service acceptance tests and integration closeout documentation. Pending exact-head CI and owner review; no production migration or deployment.
 - **2.0-D + 2.0-E — 25 December 2026:** Opened combined implementation scope in PR #130. Defined Workspace UI, strict TSV mapping/preview/commit, import provenance, idempotency, acceptance tests, and release boundaries.
 - **2.0-C — 25 December 2026:** PR #129 merged at `1d329b4`. Added Prisma models, compatibility migration/backfill, atomic Default Workspace provisioning, owner-scoped Workspace APIs, ALL/CUSTOM database invariants, and induced graph projection. Production migration/deployment remain separately gated.
 - **2.0-B — 25 December 2026:** Added the Workspace schema and migration design, including the composite Default Workspace pointer, ownership constraints, ALL/CUSTOM concurrency rules, account lifecycle, and backfill strategy. Subsequently approved as the implementation baseline for 2.0-C.

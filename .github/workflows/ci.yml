@@ -60,6 +60,9 @@ jobs:
       - name: Domain unit tests
         run: npm test
 
+      - name: Lexigraph 2.0-F/G Vocabulary Pack acceptance tests
+        run: npm test -- apps/api/src/workspaces/vocabulary-packs.service.spec.ts apps/api/src/workspaces/vocabulary-packs.catalog.spec.ts
+
       - name: Frontend TypeScript check
         run: npm run typecheck
 

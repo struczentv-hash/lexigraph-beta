@@ -7,6 +7,7 @@ import AppearanceSettings from "./AppearanceSettings";
 import MediaWorkspace from "./MediaWorkspace";
 import WorkspaceManager from "./WorkspaceManager";
 import TsvImportWorkspace from "./TsvImportWorkspace";
+import VocabularyPackWorkspace from "./VocabularyPackWorkspace";
 import { clearMediaObjectUrlCache, getMediaObjectUrl, getMediaObjectUrls } from "./media-image-cache";
 import { contrastingTextColor, DEFAULT_APPEARANCE, type AppearancePreferences } from "./appearance";
 
@@ -14,7 +15,7 @@ type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string; avatarMediaAsset?: { id: string; version: number } | null };
 type RecoveryRequest = { id: string; userId: string; username: string; reason: string; createdAt: string; expiresAt: string };
 type Tokens = { accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number };
-type Page = "overview" | "users" | "account" | "appearance" | "media" | "add" | "graph" | "history" | "workspaces" | "tsv-import";
+type Page = "overview" | "users" | "account" | "appearance" | "media" | "add" | "graph" | "history" | "workspaces" | "tsv-import" | "packs";
 type WorkspaceOption = { id: string; name: string; isDefault: boolean; _count?: { wordProfiles: number } };
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
 // Relative /api requests are used only in Vite development, where vite.config.ts
@@ -433,6 +434,7 @@ export default function App() {
         <button className={page === "workspaces" ? "nav-item active" : "nav-item"} onClick={() => { setPage("workspaces"); setNotice(""); }}><span>▦</span> Workspaces</button>
         <button className={page === "add" ? "nav-item active" : "nav-item"} onClick={() => { setPage("add"); setNotice(""); }}><span>＋</span> Add vocabulary</button>
         <button className={page === "tsv-import" ? "nav-item active" : "nav-item"} onClick={() => { setPage("tsv-import"); setNotice(""); }}><span>⇧</span> TSV import</button>
+        <button className={page === "packs" ? "nav-item active" : "nav-item"} onClick={() => { setPage("packs"); setNotice(""); }}><span>▤</span> Vocabulary Packs</button>
         <button className={page === "graph" ? "nav-item active" : "nav-item"} onClick={() => { setPage("graph"); setNotice(""); }}><span>⌘</span> Graph workspace</button>
         <button className={page === "history" ? "nav-item active" : "nav-item"} onClick={() => { setPage("history"); setNotice(""); }}><span>◷</span> Change history</button>
       </nav>
@@ -445,7 +447,7 @@ export default function App() {
       </div>
     </aside>
     <section className="workspace-main">
-      <header className="workspace-topbar"><div><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span>{page === "overview" ? "Overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "media" ? "Profile & Media" : page === "graph" ? "Graph workspace" : page === "add" ? "Add vocabulary" : page === "history" ? "Change history" : page === "workspaces" ? "Workspaces" : page === "tsv-import" ? "TSV import" : "Workspace"}</div><div className="topbar-user">{workspaces.length > 0 && <label className="topbar-workspace-switcher"><span>Workspace</span><select aria-label="Active Workspace" value={activeWorkspaceId} onChange={event => setActiveWorkspaceId(event.target.value)}>{workspaces.map(item => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? " · Default" : ""}</option>)}</select></label>}<span className="status-dot" /> Signed in as <strong>{account.username}</strong></div></header>
+      <header className="workspace-topbar"><div><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span>{page === "overview" ? "Overview" : page === "users" ? "User management" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "media" ? "Profile & Media" : page === "graph" ? "Graph workspace" : page === "add" ? "Add vocabulary" : page === "history" ? "Change history" : page === "workspaces" ? "Workspaces" : page === "tsv-import" ? "TSV import" : page === "packs" ? "Vocabulary Packs" : "Workspace"}</div><div className="topbar-user">{workspaces.length > 0 && <label className="topbar-workspace-switcher"><span>Workspace</span><select aria-label="Active Workspace" value={activeWorkspaceId} onChange={event => setActiveWorkspaceId(event.target.value)}>{workspaces.map(item => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? " · Default" : ""}</option>)}</select></label>}<span className="status-dot" /> Signed in as <strong>{account.username}</strong></div></header>
       <div className="page-content" data-media-panel="page-content">
         {notice && <p className="notice-banner" role="status">{notice}</p>}
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
@@ -456,6 +458,7 @@ export default function App() {
         {page === "workspaces" && activeWorkspaceId && <WorkspaceManager apiRequest={apiRequest} ownerUserId={account.id} workspaceId={activeWorkspaceId} onWorkspaceChange={setActiveWorkspaceId} onWorkspacesChanged={refreshWorkspaces} />}
         {page === "add" && <AddVocabularyWorkspace apiRequest={apiRequest} isAdmin={account.role === "ADMIN"} workspaceId={activeWorkspaceId} onModeChange={setAddWorkspaceMode} />}
         {page === "tsv-import" && activeWorkspaceId && <TsvImportWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} workspaceName={workspaces.find(item => item.id === activeWorkspaceId)?.name ?? "Selected Workspace"} />}
+        {page === "packs" && activeWorkspaceId && <VocabularyPackWorkspace apiRequest={apiRequest} activeWorkspaceId={activeWorkspaceId} />}
         {page === "graph" && activeWorkspaceId && <GraphWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
         {page === "history" && <HistoryWorkspace apiRequest={apiRequest} isAdmin={account.role === "ADMIN"} />}
       </div>
