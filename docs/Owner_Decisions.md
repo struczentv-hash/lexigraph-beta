@@ -80,7 +80,7 @@ Authoritative delivery plan: [UI Rework 2.0.1 roadmap](roadmap/03_ui-rework.md).
 
 ## 2026-12-25 — UI Rework 2.0.1 Phase D+E+F execution approval
 
-- The owner explicitly authorized Phases D, E and F to be implemented continuously in PR #135, with the work stopping after commit while exact-head CI is checked.
+- The owner explicitly authorized Phases D, E and F to be implemented continuously, with the work stopping after commit while exact-head CI is checked. The intended PR #135 was already closed and GitHub rejected reopening it after its branch was force-updated; the implementation is therefore delivered through PR #136.
 - Rename the primary navigation display label **“Đồ thị”** to **“Map từ vựng”**. Preserve the `graph` navigation ID, internal page identifier, Workspace selection and existing graph functionality.
 - All previously approved Word Workspace, Graph Settings Overlay, Focus Mode, canonical data, Workspace filtering, Cluster global-effect warnings, visual direction and security boundaries remain binding.
 - This approval does not authorize merge, production deployment, production migrations, backend/domain/schema changes, Gemini activation or paid services.

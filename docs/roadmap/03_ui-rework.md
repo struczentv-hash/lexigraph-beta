@@ -1,6 +1,6 @@
 # UI Rework — Lexigraph 2.0.1
 
-**Status:** ACTIVE — Phases A–C merged; combined Phase D+E+F implementation authorized in PR #135  
+**Status:** ACTIVE — Phases A–C merged; combined Phase D+E+F implementation authorized in PR #136  
 **Version:** 2.0.1  
 **Date:** 25 December 2026  
 **Documented by:** The Grand Prophet
@@ -217,9 +217,9 @@ Existing internal destinations are grouped under the six approved primary destin
 PR #134 changes frontend navigation/theme code and the API's default appearance fallback only. It does not change API routes/contracts, database schema/migrations, domain behavior, Workspace membership, Graph behavior, media storage, production configuration, or AI activation. Exact-head CI run [#51771735546](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51771735546) passed on implementation commit `b94a7d589dc47c89d661e131c6c141dc24b41aff`. Manual rendered responsive/role QA and owner review remain acceptance gates; no production deployment is implied.
 
 
-## 12. Owner-approved combined implementation — PR #135
+## 12. Owner-approved combined implementation — PR #136 (PR #135 was already closed)
 
-**Approval:** 25 December 2026. The owner explicitly requested Phases D, E and F to be implemented continuously in PR #135, then stopped for exact-head CI verification. This is an explicit grouping exception to the normal separate-PR milestone rule.
+**Approval:** 25 December 2026. The owner explicitly requested Phases D, E and F to be implemented continuously in PR #136, then stopped for exact-head CI verification. This is an explicit grouping exception to the normal separate-PR milestone rule.
 
 ### Phase D — Word Workspace
 - Deliver the approved compact, searchable Word List on the left and selected WordProfile detail on the right.

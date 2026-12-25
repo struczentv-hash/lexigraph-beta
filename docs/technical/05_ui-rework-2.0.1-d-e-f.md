@@ -1,6 +1,6 @@
 # UI Rework 2.0.1 — Phase D/E/F implementation notes
 
-**Status:** Owner-approved implementation scope for PR #135; code implementation pending at documentation commit.
+**Status:** Owner-approved implementation scope for PR #136; code implementation pending at documentation commit.
 **Date:** 25 December 2026
 **Documented by:** The Grand Prophet
 

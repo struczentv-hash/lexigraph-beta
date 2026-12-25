@@ -1,14 +1,14 @@
 # The Ongoing
 
 **Updated at:** 25 December 2026  
-**Version:** 2.0.1 — Phase A–C merged; Phase D+E+F implementation in PR #135; Lexigraph 2.0 A–G complete  
+**Version:** 2.0.1 — Phase A–C merged; Phase D+E+F implementation in PR #136; Lexigraph 2.0 A–G complete  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
 **Lexigraph 2.0 — IMPLEMENTATION COMPLETE (A–G).** PRs #124–#131 delivered the architecture, schema, Multi-Workspace backend/UI, TSV import, Vocabulary Packs, and integration/acceptance coverage. PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`. Production migration/backfill and deployment remain behind separate owner approval.
 
 ## Current sub-phase
-**UI Rework 2.0.1 — Phase A+B+C merged in PR #134 (merge commit `38bf25696bac83d16a58c3b9609ac2ee3685cc83`); exact-head CI passed. PR #135 is the owner-requested combined implementation of Phase D Word Workspace, Phase E Graph Workspace, and Phase F Integration & Acceptance. Navigation label approved: “Đồ thị” → “Map từ vựng”; internal page and route remain `graph`. PR #135 must stop for exact-head CI; no merge or production deployment is implied.
+**UI Rework 2.0.1 — Phase A+B+C merged in PR #134 (merge commit `38bf25696bac83d16a58c3b9609ac2ee3685cc83`); exact-head CI passed. PR #136 is the owner-requested combined implementation of Phase D Word Workspace, Phase E Graph Workspace, and Phase F Integration & Acceptance. Navigation label approved: “Đồ thị” → “Map từ vựng”; internal page and route remain `graph`. PR #136 must stop for exact-head CI; no merge or production deployment is implied.
 
 ## Scope and binding decisions
 - One canonical personal Word Database per User; WordProfiles and SenseNodes are never cloned per Workspace.
@@ -25,7 +25,7 @@
 - No production migration, data backfill, destructive operation, or deployment without separate explicit owner approval.
 
 ## Next steps
-1. Complete the owner-approved combined PR #135 scope: Phase D Word Workspace, Phase E Graph Workspace, Phase F Integration & Acceptance, and rename the navigation label to “Map từ vựng”.
+1. Complete the owner-approved combined PR #136 scope: Phase D Word Workspace, Phase E Graph Workspace, Phase F Integration & Acceptance, and rename the navigation label to “Map từ vựng”.
 2. After commit, wait for exact-head CI and report its result; do not merge without owner approval.
 3. Keep Gemini disabled, preserve the no-payment/no-paid-fallback policy, and keep production migration/deployment behind separate explicit owner approval.
 
@@ -40,7 +40,7 @@
 
 ## Changed History
 - **PR #134 — UI Rework 2.0.1 Phase A+B+C:** Source audit, Light-first semantic theme foundation, and six-destination primary navigation implemented; merged to `main` at `38bf25696bac83d16a58c3b9609ac2ee3685cc83`. Exact-head CI run #51771735546 passed on implementation commit `b94a7d589dc47c89d661e131c6c141dc24b41aff`. No schema/migration or production changes.
-- **PR #135 — UI Rework 2.0.1 Phase D+E+F:** Owner-approved combined scope: Word Workspace refinement, Graph Workspace redesign, integration/acceptance, and navigation label “Đồ thị” → “Map từ vựng”. Documentation-first scope recorded; implementation and exact-head CI pending.
+- **PR #136 — UI Rework 2.0.1 Phase D+E+F:** Owner-approved combined scope: Word Workspace refinement, Graph Workspace redesign, integration/acceptance, and navigation label “Đồ thị” → “Map từ vựng”. Documentation-first scope recorded; implementation and exact-head CI pending.
 - **UI Rework 2.0.1 planning — 25 December 2026:** Recorded the approved six-item left Navigation Bar, compact Word List + selected WordProfile workspace, single Workspace-selected Graph, Graph Settings Overlay with Quit, Focus Mode, and Light-first Hybrid visual direction. Documentation/planning only; implementation has not started.
 - **PR #132 merge reconciliation — 25 December 2026:** PR #132 merged at `0354beeb76ba99a9e6ee2e6564155f09ba40876c`; exact-head CI passed on `454cd15fc123b36a21308b91ef86cda5979cd24a`. Corrected the earlier pending-review status.
 - **2.0-F + 2.0-G — 25 December 2026:** PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`. Added versioned Vocabulary Packs, explicit preview/commit into a selected Workspace, and integration/acceptance coverage.
