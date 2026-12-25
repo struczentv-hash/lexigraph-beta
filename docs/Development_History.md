@@ -6,7 +6,8 @@ Chronological record of merged pull requests. Each merged PR has one entry. PRs 
 
 - **Summary:** Completed source audit, converted the semantic theme foundation to Light-first with Indigo default while retaining saved appearance preferences, and implemented the six-item primary navigation with role-aware Admin and contextual sub-navigation.
 - **Scope:** Frontend navigation/theme plus the existing API appearance fallback default; no schema/migration, domain, Workspace membership, media, or production changes.
-- **Validation:** Exact-head CI is the release gate; record the final implementation commit and CI result after the branch is finalized.
+- **Implementation commit:** `47bca82830b54e50a05b99312eb0202be88eda25` (the history update follows this commit).
+- **Validation:** Exact-head CI is the release gate; result pending at PR creation.
 
 ## 2026-12-25 — PR #132: fix(graph): restore Cluster management in Workspace view
 
