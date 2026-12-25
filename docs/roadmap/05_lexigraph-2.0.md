@@ -1,7 +1,7 @@
 # Lexigraph 2.0 — Product Architecture and Roadmap
 
 **Status:** 2.0-A THROUGH 2.0-E MERGED; 2.0-F + 2.0-G IN PR #131  
-**Date:** 25 December 2026 (updated after PR #129 merge and combined D/E implementation start)  
+**Date:** 25 December 2026 (updated after PR #130 merge and F/G implementation start)  
 **Documented by:** The Grand Prophet  
 **Implementation status:** 2.0-A architecture, 2.0-B schema design, and 2.0-C backend are merged. PR #130 merged 2.0-D Workspace UI and 2.0-E TSV import at `a70c550`. PR #131 implements 2.0-F Vocabulary Packs and 2.0-G integration/acceptance. This document records approved product semantics and delivery sequence; it does not authorize production migration, production data backfill, deployment, or Gemini activation.
 
