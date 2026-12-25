@@ -79,6 +79,8 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [focusMode, setFocusMode] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsCloseRef = useRef<HTMLButtonElement>(null);
   type BondTab = "meaning" | "wordform" | "directional";
   const [activeBondTab, setActiveBondTab] = useState<BondTab>("meaning");
   const bondTabRefs = {
@@ -126,6 +128,25 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to load the graph."); return null; }
     finally { setLoading(false); }
   }, [apiRequest, workspaceId]);
+
+  useEffect(() => {
+    if (!settingsOpen) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    settingsCloseRef.current?.focus();
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") { event.preventDefault(); setSettingsOpen(false); return; }
+      if (event.key !== "Tab") return;
+      const dialog = document.querySelector<HTMLElement>(".graph-settings-overlay");
+      if (!dialog) return;
+      const controls = Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'));
+      if (!controls.length) return;
+      const first = controls[0], last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => { document.removeEventListener("keydown", handleKeyDown); previousFocus?.focus(); };
+  }, [settingsOpen]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -363,36 +384,18 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
 
   return <div className={focusMode ? "graph-workspace graph-focus-mode" : "graph-workspace"}>
     <div className="page-heading">
-      <div><p className="eyebrow">PERSISTENT KNOWLEDGE GRAPH</p><h1>Graph workspace</h1><p>Explore the meanings included in the active Workspace. Bonds are canonical records, so edits affect every Workspace that includes their endpoints.</p></div>
+      <div><p className="eyebrow">PERSISTENT KNOWLEDGE GRAPH</p><h1>Map từ vựng</h1><p>Explore the meanings included in the active Workspace. Bonds are canonical records, so edits affect every Workspace that includes their endpoints.</p></div>
       <div className="graph-heading-actions">
-        <button className="quiet-button" onClick={() => void refresh()} disabled={loading || saving}>↻ Refresh graph</button>
-        <button type="button" className="primary-button graph-focus-toggle" onClick={() => setFocusMode(value => !value)} aria-pressed={focusMode}>{focusMode ? "Exit focus mode" : "Focus graph"}</button>
+        <button type="button" className="quiet-button graph-settings-toggle" onClick={() => { setFocusMode(false); setSettingsOpen(true); }} aria-haspopup="dialog" aria-expanded={settingsOpen}>⚙ Settings</button>
+        <button type="button" className="primary-button graph-focus-toggle" onClick={() => { setSettingsOpen(false); setFocusMode(value => !value); }} aria-pressed={focusMode}>{focusMode ? "Exit focus mode" : "Focus graph"}</button>
       </div>
     </div>
     {notice && <p className="notice-banner" role="status">{notice}</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
-    <section className="graph-stats">
-      <div className="stat-card"><span className="stat-label">WORD PROFILES</span><strong>{profiles.length}</strong></div>
-      <div className="stat-card"><span className="stat-label">MEANINGS</span><strong>{nodeList.length}</strong></div>
-      <div className="stat-card"><span className="stat-label">MEANING BONDS</span><strong>{meaningBonds.length}</strong></div>
-      <div className="stat-card"><span className="stat-label">CLUSTERS</span><strong>{clusters.length}</strong></div>
-    </section>
     <section className="content-card graph-card">
       <div className="card-title-row graph-toolbar">
         <div><p className="eyebrow">VISUAL EXPLORER</p><h2>Meaning network</h2></div>
-        <div className="graph-toggles">
-          <label><input type="checkbox" checked={showAntonyms} onChange={e => setShowAntonyms(e.target.checked)} /> Antonym Filter</label>
-          <label><input type="checkbox" checked={showWordforms} onChange={e => setShowWordforms(e.target.checked)} /> Wordform Bonds</label>
-        </div>
-      </div>
-      <div className="graph-band-filters">
-        <label className="field"><span>CEFR Filter</span><select value={bandFilterMode} onChange={e => setBandFilterMode(e.target.value as "OFF" | "STANDARD" | "CUSTOM")}><option value="OFF">Off — show all bands</option><option value="STANDARD">Standard — selected bands</option><option value="CUSTOM">Custom — one-hop expansion</option></select></label>
-        {bandFilterMode === "STANDARD" && <div className="graph-band-options"><span>Show bands:</span>{CEFR_BANDS.map(band => <label key={band}><input type="checkbox" checked={selectedBands.includes(band)} onChange={e => setSelectedBands(current => e.target.checked ? [...current, band] : current.filter(value => value !== band))} /> {band}</label>)}</div>}
-        {bandFilterMode === "CUSTOM" && <>
-          <label className="field"><span>Primary band</span><select value={primaryBand} onChange={e => setPrimaryBand(e.target.value as CEFRBand)}>{CEFR_BANDS.map(band => <option key={band} value={band}>{band}</option>)}</select></label>
-          <div className="graph-band-options"><span>Allow direct neighbors from:</span>{CEFR_BANDS.filter(band => band !== primaryBand).map(band => <label key={band}><input type="checkbox" checked={customAllowedBands.includes(band)} onChange={e => setCustomAllowedBands(current => e.target.checked ? [...current, band] : current.filter(value => value !== band))} /> {band}</label>)}</div>
-          <p className="helper-text graph-band-help">Shows every {primaryBand} word plus directly connected words from the allowed bands. Expansion stops after one Bond; it does not continue through neighboring words.</p>
-        </>}
+
       </div>
       {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>{allNodeList.length === 0 ? "Your graph is ready for its first meaning." : "No words match the current CEFR filter."}</h3><p>{allNodeList.length === 0 ? "Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically." : "Try selecting another band, or turn the CEFR Filter off to show all entries."}</p></div> : <>
         <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span><i className="legend-dot selected" /> Selected meaning</span></div>
@@ -425,6 +428,34 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         <label className="graph-select-check"><input type="checkbox" checked={selectedSenseIds.includes(selectedNode.sense.id)} onChange={() => toggleSenseSelection(selectedNode.sense.id)} /> Include in new Cluster</label>
       </div>}
     </section>
+    {settingsOpen && <div className="graph-settings-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSettingsOpen(false); }}>
+      <section className="graph-settings-overlay" role="dialog" aria-modal="true" aria-labelledby="graph-settings-title">
+        <header className="graph-settings-header">
+          <div><p className="eyebrow">MAP TỪ VỰNG / SETTINGS</p><h2 id="graph-settings-title">Graph settings & management</h2><p>Manage display filters and canonical relationships for the active Workspace.</p></div>
+          <div className="graph-settings-header-actions">
+            <button type="button" className="quiet-button" onClick={() => void refresh()} disabled={loading || saving}>↻ Refresh graph</button>
+            <button ref={settingsCloseRef} type="button" className="primary-button" onClick={() => setSettingsOpen(false)}>Quit settings ✕</button>
+          </div>
+        </header>
+      <div className="graph-settings-controls">
+        <div className="graph-settings-section">
+          <div><p className="eyebrow">GRAPH DISPLAY</p><h3>Filters & visibility</h3></div>
+          <div className="graph-toggles">
+            <label><input type="checkbox" checked={showAntonyms} onChange={e => setShowAntonyms(e.target.checked)} /> Antonym Filter</label>
+            <label><input type="checkbox" checked={showWordforms} onChange={e => setShowWordforms(e.target.checked)} /> Wordform Bonds</label>
+          </div>
+        </div>
+      <div className="graph-band-filters">
+        <label className="field"><span>CEFR Filter</span><select value={bandFilterMode} onChange={e => setBandFilterMode(e.target.value as "OFF" | "STANDARD" | "CUSTOM")}><option value="OFF">Off — show all bands</option><option value="STANDARD">Standard — selected bands</option><option value="CUSTOM">Custom — one-hop expansion</option></select></label>
+        {bandFilterMode === "STANDARD" && <div className="graph-band-options"><span>Show bands:</span>{CEFR_BANDS.map(band => <label key={band}><input type="checkbox" checked={selectedBands.includes(band)} onChange={e => setSelectedBands(current => e.target.checked ? [...current, band] : current.filter(value => value !== band))} /> {band}</label>)}</div>}
+        {bandFilterMode === "CUSTOM" && <>
+          <label className="field"><span>Primary band</span><select value={primaryBand} onChange={e => setPrimaryBand(e.target.value as CEFRBand)}>{CEFR_BANDS.map(band => <option key={band} value={band}>{band}</option>)}</select></label>
+          <div className="graph-band-options"><span>Allow direct neighbors from:</span>{CEFR_BANDS.filter(band => band !== primaryBand).map(band => <label key={band}><input type="checkbox" checked={customAllowedBands.includes(band)} onChange={e => setCustomAllowedBands(current => e.target.checked ? [...current, band] : current.filter(value => value !== band))} /> {band}</label>)}</div>
+          <p className="helper-text graph-band-help">Shows every {primaryBand} word plus directly connected words from the allowed bands. Expansion stops after one Bond; it does not continue through neighboring words.</p>
+        </>}
+      </div>
+
+      </div>
     <section className="bond-management" aria-labelledby="bond-management-title">
       <div className="bond-management-heading">
         <div><p className="eyebrow">STRUCTURED RELATIONSHIP RECORDS</p><h2 id="bond-management-title">Bond Management</h2><p>Manage saved relationships separately from graph exploration.</p></div>
@@ -496,6 +527,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         <label className="field cluster-add-member"><span>Add an existing meaning</span><select defaultValue="" onChange={e => { if (e.target.value) void addToCluster(selectedCluster.id, e.target.value); }}><option value="">Choose a meaning</option>{allNodeList.filter(n => !selectedCluster.memberships.some(m => m.senseNodeId === n.sense.id)).map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
       </div>}
     </section>
+    </section></div>}
   </div>;
 }
 

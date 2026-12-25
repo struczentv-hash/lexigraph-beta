@@ -1086,3 +1086,46 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 @media (prefers-reduced-motion: no-preference) {
   .nav-item, .nav-subitem, .workspace-manage-link { transition: color .14s ease, background-color .14s ease, border-color .14s ease; }
 }
+
+
+/* UI Rework 2.0.1-D/E/F — compact Word workspace and full Graph settings overlay */
+.vocab-layout { grid-template-columns: minmax(210px, 250px) minmax(0, 1fr); gap: clamp(14px, 2vw, 22px); }
+.vocab-library { padding: 17px; }
+.vocab-detail { min-width: 0; }
+.vocab-profile-card, .workspace-sense { border-color: var(--color-border); }
+.vocab-list-item { min-height: 54px; }
+.vocab-list-item:focus-visible, .graph-settings-toggle:focus-visible, .graph-settings-overlay button:focus-visible, .graph-settings-overlay input:focus-visible, .graph-settings-overlay select:focus-visible { outline: 2px solid var(--color-accent-focus); outline-offset: 2px; }
+.vocab-list-item strong, .workspace-meaning, .workspace-definition { overflow-wrap: anywhere; }
+.vocab-empty { display: grid; place-content: center; justify-items: center; }
+.graph-workspace { gap: 14px; }
+.graph-workspace > .page-heading { align-items: center; margin-bottom: 4px; }
+.graph-workspace > .page-heading h1 { margin: 0; }
+.graph-card { padding: clamp(14px, 2vw, 24px); }
+.graph-card .graph-canvas { min-height: min(68vh, 760px); }
+.graph-settings-toggle { white-space: nowrap; }
+.graph-settings-backdrop { position: fixed; z-index: 1100; inset: 0; display: grid; place-items: center; padding: clamp(8px, 2vw, 28px); background: rgba(12, 20, 36, .58); backdrop-filter: blur(5px); }
+.graph-settings-overlay { display: grid; align-content: start; gap: 18px; width: min(1240px, 100%); max-height: min(94dvh, 1100px); overflow: auto; padding: clamp(16px, 2.4vw, 30px); border: 1px solid var(--color-border); border-radius: 18px; color: var(--color-text-primary); background: var(--color-surface-strong); box-shadow: 0 28px 90px rgba(0,0,0,.28); }
+.graph-settings-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--color-border); }
+.graph-settings-header h2 { margin: 0; font-family: Manrope,sans-serif; font-size: clamp(21px, 2.5vw, 30px); letter-spacing: -.035em; }
+.graph-settings-header p:not(.eyebrow) { margin: 7px 0 0; color: var(--color-text-secondary); font-size: 12px; line-height: 1.5; }
+.graph-settings-header-actions { display: flex; align-items: center; gap: 8px; }
+.graph-settings-controls { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface-overlay); }
+.graph-settings-section { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.graph-settings-section h3 { margin: 0; font-size: 16px; }
+.graph-settings-controls .graph-band-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px; }
+.graph-settings-controls .graph-band-filters > .field { min-width: 190px; max-width: 260px; }
+.graph-settings-overlay .bond-management { margin-top: 0; }
+.graph-settings-overlay .graph-clusters { margin: 0; }
+.graph-settings-overlay .graph-settings-header-actions .primary-button { width: auto; }
+.graph-focus-mode .graph-settings-backdrop { z-index: 1200; }
+@media (max-width: 900px) { .vocab-layout { grid-template-columns: minmax(190px, 230px) minmax(0,1fr); } }
+@media (max-width: 760px) {
+  .vocab-layout { grid-template-columns: minmax(0,1fr); }
+  .vocab-library { position: static; max-height: 300px; }
+  .vocab-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .graph-settings-header, .graph-settings-section { align-items: stretch; flex-direction: column; }
+  .graph-settings-header-actions { width: 100%; }
+  .graph-settings-header-actions button { flex: 1; }
+  .graph-settings-controls .graph-band-filters > .field { max-width: none; width: 100%; }
+}
+@media (max-width: 560px) { .vocab-list { grid-template-columns: minmax(0,1fr); } .graph-settings-overlay { border-radius: 12px; } }

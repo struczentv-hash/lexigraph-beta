@@ -15,7 +15,7 @@ export type PrimaryNavigationItem = {
 };
 export const PRIMARY_NAVIGATION: readonly PrimaryNavigationItem[] = [
   { id: "vocabulary", label: "Từ vựng", icon: "Aa", landingPage: "vocabulary", pages: ["vocabulary"], children: [] },
-  { id: "graph", label: "Đồ thị", icon: "⌘", landingPage: "graph", pages: ["graph"], children: [] },
+  { id: "graph", label: "Map từ vựng", icon: "⌘", landingPage: "graph", pages: ["graph"], children: [] },
   { id: "add", label: "Thêm từ", icon: "+", landingPage: "add", pages: ["add", "tsv-import", "packs"], children: [
     { page: "tsv-import", label: "Nhập TSV" },
     { page: "packs", label: "Vocabulary Packs" },

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { CEFRBand, LexicalType, PartOfSpeech, SenseExample, SenseNode, WordProfile } from "./domain/types";
 
 type ProfileSummary = WordProfile & { senses: SenseNode[]; inclusionMode?: "ALL" | "CUSTOM"; includedSenseIds?: string[] };
@@ -15,6 +15,8 @@ const POS_LABEL: Record<PartOfSpeech, string> = {
 export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRequest: ApiRequest; workspaceId?: string }) {
   const [profiles, setProfiles] = useState<ProfileSummary[]>([]);
   const [selectedId, setSelectedId] = useState("");
+  const selectionRequestRef = useRef(0);
+  const [detailLoading, setDetailLoading] = useState(false);
   const [detail, setDetail] = useState<ProfileDetail | null>(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -42,21 +44,27 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
   const refreshProfiles = useCallback(async (preferredId?: string) => {
     setLoading(true);
     setError("");
+    const requestId = ++selectionRequestRef.current;
     try {
       const data = await apiRequest<ProfileSummary[]>(workspaceId ? `/workspaces/${workspaceId}/word-profiles` : "/word-profiles");
+      if (requestId !== selectionRequestRef.current) return;
       setProfiles(data);
       const nextId = preferredId && data.some(item => item.id === preferredId) ? preferredId : data[0]?.id ?? "";
       setSelectedId(nextId);
       if (nextId) {
+        setDetailLoading(true);
         const selected = await apiRequest<ProfileDetail>(`/word-profiles/${nextId}`);
+        if (requestId !== selectionRequestRef.current) return;
         const summary = data.find(item => item.id === nextId);
         setDetail(summary?.inclusionMode === "CUSTOM"
           ? { ...selected, senses: selected.senses.filter(sense => summary.includedSenseIds?.includes(sense.id)) }
           : selected);
-      } else setDetail(null);
+      } else { setDetail(null); setDetailLoading(false); }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to load your vocabulary.");
-    } finally { setLoading(false); }
+      if (requestId === selectionRequestRef.current) setError(e instanceof Error ? e.message : "Unable to load your vocabulary.");
+    } finally {
+      if (requestId === selectionRequestRef.current) { setLoading(false); setDetailLoading(false); }
+    }
   }, [apiRequest, workspaceId]);
 
   useEffect(() => { void refreshProfiles(); }, [refreshProfiles]);
@@ -64,19 +72,26 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
   const filteredProfiles = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     if (!query) return profiles;
-    return profiles.filter(item => item.headword.toLocaleLowerCase().includes(query));
+    return profiles.filter(item => item.headword.toLocaleLowerCase().includes(query) || item.senses.some(sense => [sense.vietnameseMeaning, sense.definition ?? ""].some(value => value.toLocaleLowerCase().includes(query))));
   }, [profiles, search]);
 
   async function selectProfile(id: string) {
+    const requestId = ++selectionRequestRef.current;
     setSelectedId(id);
+    setDetailLoading(true);
     setError("");
     try {
       const selected = await apiRequest<ProfileDetail>(`/word-profiles/${id}`);
+      if (requestId !== selectionRequestRef.current) return;
       const summary = profiles.find(item => item.id === id);
       setDetail(summary?.inclusionMode === "CUSTOM"
         ? { ...selected, senses: selected.senses.filter(sense => summary.includedSenseIds?.includes(sense.id)) }
         : selected);
-    } catch (e) { setError(e instanceof Error ? e.message : "Unable to open this entry."); }
+    } catch (e) {
+      if (requestId === selectionRequestRef.current) setError(e instanceof Error ? e.message : "Unable to open this entry.");
+    } finally {
+      if (requestId === selectionRequestRef.current) setDetailLoading(false);
+    }
   }
 
   function resetSenseForm() {
@@ -210,13 +225,13 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
         <div className="card-title-row"><div><p className="eyebrow">YOUR LIBRARY</p><h2>Entries <span className="count-badge">{profiles.length}</span></h2></div><button className="quiet-button" onClick={() => void refreshProfiles()}>Refresh</button></div>
         <label className="field vocab-search"><span className="sr-only">Search vocabulary</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search entries…" /></label>
         {loading ? <p className="helper-text">Loading your library…</p> : filteredProfiles.length === 0 ? <div className="empty-state"><div className="empty-icon">＋</div><h3>{profiles.length ? "No matches" : "Your library is empty"}</h3><p>{profiles.length ? "Try another search term." : "Add your first word, phrase, or idiom to begin."}</p></div> :
-          <div className="vocab-list">{filteredProfiles.map(profile => <button key={profile.id} className={selectedId === profile.id ? "vocab-list-item selected" : "vocab-list-item"} onClick={() => void selectProfile(profile.id)}>
+          <div className="vocab-list">{filteredProfiles.map(profile => <button key={profile.id} className={selectedId === profile.id ? "vocab-list-item selected" : "vocab-list-item"} aria-current={selectedId === profile.id ? "true" : undefined} onClick={() => void selectProfile(profile.id)}>
             <span><strong>{profile.headword}</strong><small>{profile.senses?.length ?? 0} {(profile.senses?.length ?? 0) === 1 ? "meaning" : "meanings"}</small></span><span className="vocab-chevron">›</span>
           </button>)}</div>}
       </aside>
 
       <section className="vocab-detail">
-        {!detail ? <div className="content-card empty-state vocab-empty"><div className="empty-icon">⌘</div><h3>Select an entry</h3><p>Choose a saved item or create a new one.</p></div> : <>
+        {detailLoading && !detail ? <div className="content-card empty-state vocab-empty" role="status"><span className="loading-indicator" /><p>Loading selected entry…</p></div> : !detail ? <div className="content-card empty-state vocab-empty"><div className="empty-icon">⌘</div><h3>Select an entry</h3><p>Choose a saved item or create a new one.</p></div> : <>
           <section className="content-card vocab-profile-card">
             <div className="vocab-profile-top"><div><p className="eyebrow">WORD PROFILE</p><h2>{detail.headword}</h2><p className="vocab-pronunciation">{detail.pronunciation || "Pronunciation not added"}</p></div><span className="type-pill">{detail.lexicalType}{detail.cefrBand ? ` · ${detail.cefrBand}` : ""}</span></div>
             <div className="vocab-profile-actions"><button className="quiet-button" onClick={startEditProfile}>Edit entry</button><button className="quiet-button danger-text" onClick={() => void deleteProfile()} disabled={saving}>Delete entry</button></div>

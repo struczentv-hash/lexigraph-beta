@@ -1,6 +1,6 @@
 # UI Rework — Lexigraph 2.0.1
 
-**Status:** ACTIVE — documentation baseline and planning  
+**Status:** ACTIVE — Phases A–C merged; combined Phase D+E+F implementation authorized in PR #136  
 **Version:** 2.0.1  
 **Date:** 25 December 2026  
 **Documented by:** The Grand Prophet
@@ -35,7 +35,7 @@ Use one primary application sidebar on the **left**.
 | Order | Destination | Intended responsibility |
 |---|---|---|
 | 1 | **Từ vựng** | Main vocabulary workspace; default destination after sign-in |
-| 2 | **Đồ thị** | The graph for the currently selected Workspace |
+| 2 | **Map từ vựng** | The graph for the currently selected Workspace |
 | 3 | **Thêm từ** | Entry point for manual entry, TSV, Vocabulary Packs, and AI workflows |
 | 4 | **Tài khoản** | Account-related destination; internal redesign deferred |
 | 5 | **Giao diện** | Appearance-related destination; internal redesign deferred |
@@ -215,3 +215,37 @@ Existing internal destinations are grouped under the six approved primary destin
 ### Scope and validation boundary
 
 PR #134 changes frontend navigation/theme code and the API's default appearance fallback only. It does not change API routes/contracts, database schema/migrations, domain behavior, Workspace membership, Graph behavior, media storage, production configuration, or AI activation. Exact-head CI run [#51771735546](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51771735546) passed on implementation commit `b94a7d589dc47c89d661e131c6c141dc24b41aff`. Manual rendered responsive/role QA and owner review remain acceptance gates; no production deployment is implied.
+
+
+## 12. Owner-approved combined implementation — PR #136 (PR #135 was already closed)
+
+**Approval:** 25 December 2026. The owner explicitly requested Phases D, E and F to be implemented continuously in PR #136, then stopped for exact-head CI verification. This is an explicit grouping exception to the normal separate-PR milestone rule.
+
+### Phase D — Word Workspace
+- Deliver the approved compact, searchable Word List on the left and selected WordProfile detail on the right.
+- Keep search above the list, constrain sidebar width, and let profile content use the remaining width.
+- Preserve current create/edit/delete profile and SenseNode actions, examples, ALL/CUSTOM filtering, and canonical data semantics.
+- Cover loading, load failure, no selection, empty library, no search matches, and long/multiple senses.
+- Prevent stale asynchronous selection responses from replacing the latest selected profile.
+
+### Phase E — Graph Workspace
+- Keep one graph determined by the active Workspace.
+- Keep the Workspace selector in the application top bar; do not add a second graph selector.
+- Main Graph screen exposes a Settings button and one Focus Mode button alongside the graph.
+- Move graph filters, relationship toggles, Meaning Bonds, Wordform Bonds, Directional Attributes, and Cluster management into a complete overlay that covers the Graph. It is not a drawer. Include a visible Quit/close button and Escape-key dismissal.
+- Preserve graph selection, selected Workspace and viewport/context as practical when opening and closing settings.
+- Focus Mode must maximize the graph area and retain a visible exit button.
+- Keep existing endpoint-filtered graph projection and shared canonical Cluster warning/confirmation behavior.
+
+### Navigation label
+- Rename only the primary navigation display label from **Đồ thị** to **Map từ vựng**. Preserve navigation ID `graph`, page identifier `graph`, route behavior, Workspace context and existing page title unless the UI design naturally updates its user-facing heading. No data or API change.
+
+### Phase F — Integration & Acceptance
+- Integrate the Word and Graph experiences with the six-item navigation and shared Light-first/Dark-compatible design foundation.
+- Verify supported viewports: 320×740, 390×844, 430×932, 768×1024, 1024×768, 1440×900.
+- Verify keyboard operation, visible focus, dialog semantics, Escape/close behavior, reduced motion, contrast and responsive overflow.
+- Preserve USER/ADMIN navigation visibility, Workspace isolation, ALL/CUSTOM semantics, graph projection and existing actions.
+- Run frontend/backend checks and CI; stop after the final commit and wait for exact-head CI result. No merge or production deployment in this task.
+
+### Boundaries
+No backend/API/schema/migration/domain changes, production operations, Gemini activation, paid services, payment or billing changes. Do not redesign the internal Add, Account, Appearance or Admin pages.
