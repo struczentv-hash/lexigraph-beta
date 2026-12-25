@@ -137,12 +137,20 @@ try {
     await client.query('SET CONSTRAINTS "User_defaultWorkspace_owner_fkey" IMMEDIATE');
   }, "deletion of the Default Workspace");
 
-  const membershipId = id();
-  await client.query(
-    `INSERT INTO "WorkspaceWordProfile" ("id", "workspaceId", "userId", "wordProfileId", "inclusionMode", "createdAt", "updatedAt")
-     VALUES ($1, $2, $3, $4, 'ALL', $5, $5)`,
-    [membershipId, defaultWorkspaceId, userId, profileA, now],
+  const membershipResult = await client.query(
+    'SELECT "id", "inclusionMode" FROM "WorkspaceWordProfile" WHERE "workspaceId" = $1 AND "wordProfileId" = $2',
+    [defaultWorkspaceId, profileA],
   );
+  const membershipId = membershipResult.rows[0]?.id;
+  if (!membershipId || membershipResult.rows[0]?.inclusionMode !== "ALL") {
+    throw new Error("A new canonical WordProfile was not automatically added to Default Workspace in ALL mode.");
+  }
+  await expectSqlState("23505", () =>
+    client.query(
+      `INSERT INTO "WorkspaceWordProfile" ("id", "workspaceId", "userId", "wordProfileId", "inclusionMode", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, $4, 'ALL', $5, $5)`,
+      [id(), defaultWorkspaceId, userId, profileA, now],
+    ), "duplicate Workspace membership");
   await expectSqlState("23514", () =>
     client.query(
       `INSERT INTO "WorkspaceSenseNode" ("id", "workspaceId", "userId", "wordProfileId", "senseNodeId")
