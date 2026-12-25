@@ -8,7 +8,7 @@
 **Lexigraph 2.0 — IMPLEMENTATION COMPLETE (A–G).** PRs #124–#131 delivered the architecture, schema, Multi-Workspace backend/UI, TSV import, Vocabulary Packs, and integration/acceptance coverage. PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`. Production migration/backfill and deployment remain behind separate owner approval.
 
 ## Current sub-phase
-**UI Rework 2.0.1 — Phase A+B+C implemented in PR #134; waiting for exact-head CI.** Phase A source audit connected the existing VocabularyWorkspace and inventoried the legacy routes. Phase B made Light-first/Indigo the default while preserving saved per-account Dark mode and custom accents. Phase C implemented the six primary navigation destinations, role-aware Admin visibility, contextual sub-navigation, and Workspace management access. Phase D Word workspace refinement and Phase E Graph redesign remain next; no production deployment is implied. PR #132's Graph Cluster management fix is merged at `0354beeb76ba99a9e6ee2e6564155f09ba40876c`; exact-head CI passed on `454cd15fc123b36a21308b91ef86cda5979cd24a` (run #51756180813). Production migration and deployment remain separately gated.
+**UI Rework 2.0.1 — Phase A+B+C implemented in PR #134; exact-head CI passed.** Phase A source audit connected the existing VocabularyWorkspace and inventoried the legacy routes. Phase B made Light-first/Indigo the default while preserving saved per-account Dark mode and custom accents. Phase C implemented the six primary navigation destinations, role-aware Admin visibility, contextual sub-navigation, and Workspace management access. Phase D Word workspace refinement and Phase E Graph redesign remain next. Exact-head CI run #51771735546 passed on implementation commit `b94a7d589dc47c89d661e131c6c141dc24b41aff`; manual rendered responsive/role QA and owner review remain. No production deployment is implied. PR #132's Graph Cluster management fix is merged at `0354beeb76ba99a9e6ee2e6564155f09ba40876c`; exact-head CI passed on `454cd15fc123b36a21308b91ef86cda5979cd24a` (run #51756180813). Production migration and deployment remain separately gated.
 
 ## Scope and binding decisions
 - One canonical personal Word Database per User; WordProfiles and SenseNodes are never cloned per Workspace.
@@ -25,7 +25,7 @@
 - No production migration, data backfill, destructive operation, or deployment without separate explicit owner approval.
 
 ## Next steps
-1. Wait for PR #134 exact-head CI to pass; resolve any failures before owner review.
+1. Review PR #134; exact-head CI has passed. Do not merge without owner approval.
 2. After owner review/merge, proceed to Phase 2.0.1-D — Word workspace refinement.
 3. Then prepare Phase 2.0.1-E — Graph workspace redesign.
 4. Keep Gemini disabled, preserve the no-payment/no-paid-fallback policy, and keep production migration/deployment behind separate explicit owner approval.
@@ -40,7 +40,7 @@
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
-- **PR #134 — UI Rework 2.0.1 Phase A+B+C:** Source audit, Light-first semantic theme foundation, and six-destination primary navigation implemented; exact-head CI pending. No schema/migration or production changes.
+- **PR #134 — UI Rework 2.0.1 Phase A+B+C:** Source audit, Light-first semantic theme foundation, and six-destination primary navigation implemented; exact-head CI run #51771735546 passed on `b94a7d589dc47c89d661e131c6c141dc24b41aff`. No schema/migration or production changes.
 - **UI Rework 2.0.1 planning — 25 December 2026:** Recorded the approved six-item left Navigation Bar, compact Word List + selected WordProfile workspace, single Workspace-selected Graph, Graph Settings Overlay with Quit, Focus Mode, and Light-first Hybrid visual direction. Documentation/planning only; implementation has not started.
 - **PR #132 merge reconciliation — 25 December 2026:** PR #132 merged at `0354beeb76ba99a9e6ee2e6564155f09ba40876c`; exact-head CI passed on `454cd15fc123b36a21308b91ef86cda5979cd24a`. Corrected the earlier pending-review status.
 - **2.0-F + 2.0-G — 25 December 2026:** PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`. Added versioned Vocabulary Packs, explicit preview/commit into a selected Workspace, and integration/acceptance coverage.
