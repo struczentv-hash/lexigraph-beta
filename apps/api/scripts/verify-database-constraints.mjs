@@ -134,7 +134,7 @@ try {
     "Default Workspace reassignment");
   await expectSqlState("23503", async () => {
     await client.query('DELETE FROM "Workspace" WHERE "id" = $1', [defaultWorkspaceId]);
-    await client.query('SET CONSTRAINTS "User_defaultWorkspace_owner_fkey" IMMEDIATE');
+    await client.query('SET CONSTRAINTS "User_defaultWorkspaceId_id_fkey" IMMEDIATE');
   }, "deletion of the Default Workspace");
 
   const membershipResult = await client.query(
