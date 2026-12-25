@@ -258,3 +258,34 @@ The owner supplied a mobile reference showing a compact **Word List** sidebar an
 Scope: improve the list sidebar, search presentation, selected word state, Word Profile hierarchy, POS metadata derived from Workspace-visible SenseNodes, and individual Meaning cards. Preserve existing search, CRUD actions, loading/error/empty states, selection race protection, ALL/CUSTOM filtering, canonical data semantics, and the approved Light-first neutral + Indigo / Dark Mode system.
 
 No backend/API/schema/migration/domain/Graph/navigation/AI/media/production changes. Verify responsive viewports and exact-head CI; stop for owner review without merge or deployment.
+
+
+## 14. Vocabulary Workspace structural hotfix — PR #138
+
+**Owner direction:** 25 December 2026. This hotfix corrects the overall page composition; it is not merely a card-style or spacing adjustment.
+
+### Required page hierarchy
+1. A single global Search bar is the first row at the top of the Vocabulary Workspace. It filters the Word List using Headword, Vietnamese meaning, and English definition.
+2. Below Search, the page is a persistent two-column workspace: Word List on the left; the selected WordProfile occupies the remaining area and is the dominant/largest region.
+3. The Word List contains its heading, count, refresh action, and selectable entries. It does not contain a second Search field.
+4. WordProfile is the parent content area. Its headword is the primary heading; its Senses are child sections within that profile, not sibling pages or independent peer workspaces.
+5. Each Sense is displayed as an accordion. The accordion summary exposes its sequence number, POS, English definition when available, and Vietnamese meaning; expanded content exposes its attributes, examples, and existing edit/delete actions.
+6. WordProfile-level information (pronunciation, lexical type, CEFR band, and profile actions) is presented after the complete Sense list, not mixed into the top header.
+7. Add/edit forms and empty/loading/error states remain available without changing existing API/domain behavior.
+
+### Responsive behavior
+- Keep Word List on the left and WordProfile on the right at desktop, tablet, and mobile widths; do not stack the Word List above or below the profile.
+- At narrow widths, use a compact, scrollable Word List column and allocate the majority of available width to WordProfile. Keep controls and text readable; avoid forcing a full-page horizontal scroll where a responsive minmax layout can fit.
+- The global Search row spans the workspace width above both columns.
+
+### Preservation and exclusions
+Preserve the approved Light-first neutral + Indigo palette and Dark Mode, existing search semantics, CRUD actions, loading/error/empty states, asynchronous selection protection, Workspace ALL/CUSTOM filtering, canonical WordProfile/SenseNode semantics, and all API contracts. No backend/API/schema/migration/domain, Graph, navigation, AI/Gemini, media/storage, payment/billing, production configuration, or deployment changes.
+
+### Acceptance
+- Visual order is unambiguous: Search (top) → Word List (left) + WordProfile (right).
+- WordProfile visibly dominates the available workspace area.
+- Every Sense is an accessible accordion; keyboard operation and aria-expanded/aria-controls are correct.
+- Profile-level metadata appears after the Sense list.
+- Search still matches Headword, Vietnamese meaning, and English definition.
+- Verify 320×740, 390×844, 430×932, 768×1024, 1024×768, and 1440×900; test Light and Dark modes.
+- Exact-head CI must pass. Stop for owner review; do not merge or deploy.
