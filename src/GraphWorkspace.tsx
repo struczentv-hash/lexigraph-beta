@@ -314,6 +314,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }
 
   async function removeFromCluster(membershipId: string, clusterId: string) {
+    if (workspaceId && !window.confirm("Remove this meaning from the canonical Cluster? It will disappear from this Cluster in every Workspace.")) return;
     setSaving(true); setError("");
     try {
       await apiRequest(`/cluster-memberships/${membershipId}`, { method: "DELETE" });
@@ -323,7 +324,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }
 
   async function deleteCluster(clusterId: string) {
-    if (!window.confirm("Delete this Cluster? Its meanings will remain in the vocabulary workspace.")) return;
+    if (!window.confirm(workspaceId ? "Delete this canonical Cluster and all its membership links? It will disappear from every Workspace. Vocabulary meanings will remain." : "Delete this Cluster? Its meanings will remain in the vocabulary workspace.")) return;
     setSaving(true); setError("");
     try {
       await apiRequest(`/clusters/${clusterId}`, { method: "DELETE" });
@@ -469,21 +470,22 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     </section>
     <section className="content-card graph-clusters">
       <div className="card-title-row"><div><p className="eyebrow">CONCEPTUAL GROUPS</p><h2>Clusters</h2></div><span className="role-tag">{workspaceId ? "Filtered Workspace view" : selectedSenseIds.length + " meanings selected"}</span></div>
-      {workspaceId && <p className="helper-text">Only Cluster members included in this Workspace are shown. This view does not change canonical Cluster membership.</p>}
-      {!workspaceId && <form className="cluster-create-form" onSubmit={createCluster}>
+      {workspaceId && <p className="helper-text">Only meanings included in this Workspace are listed below. Cluster membership is canonical: creating or editing a Cluster changes the shared Cluster and may affect its appearance in other Workspaces.</p>}
+      <form className="cluster-create-form" onSubmit={createCluster}>
         <label className="field"><span>Cluster name</span><input value={clusterName} onChange={e => setClusterName(e.target.value)} required maxLength={256} placeholder="e.g. Movement and motion" /></label>
         <label className="field"><span>Description (optional)</span><input value={clusterDescription} onChange={e => setClusterDescription(e.target.value)} maxLength={10000} placeholder="What unites these meanings?" /></label>
         <label className="field"><span>Parent Cluster (optional)</span><select value={parentClusterId} onChange={e => setParentClusterId(e.target.value)}><option value="">Root Cluster</option>{clusters.map(cluster => <option key={cluster.id} value={cluster.id}>{cluster.name}</option>)}</select></label>
         <button className="primary-button" type="submit" disabled={saving || selectedSenseIds.length < 4}>Create Cluster ({selectedSenseIds.length}/4 minimum)</button>
-      </form>}
-      {clusters.length === 0 ? <p className="helper-text">No Clusters created yet. Select at least four meanings in the graph to create one.</p> : <div className="cluster-list">{clusters.map(cluster => <button key={cluster.id} className={cluster.id === selectedClusterId ? "cluster-list-item active" : "cluster-list-item"} onClick={() => void openCluster(cluster.id)}><strong>{cluster.name}</strong><small>{cluster._count?.memberships ?? 0} meanings · {cluster._count?.children ?? 0} subclusters</small></button>)}</div>}
+      </form>
+      {clusters.length === 0 ? <p className="helper-text">No Clusters with visible members in this Workspace yet. Select at least four meanings in the graph to create one.</p> : <div className="cluster-list">{clusters.map(cluster => <button key={cluster.id} className={cluster.id === selectedClusterId ? "cluster-list-item active" : "cluster-list-item"} onClick={() => void openCluster(cluster.id)}><strong>{cluster.name}</strong><small>{cluster._count?.memberships ?? 0} {workspaceId ? "visible meanings" : "meanings"} · {cluster._count?.children ?? 0} {workspaceId ? "visible subclusters" : "subclusters"}</small></button>)}</div>}
       {selectedCluster && <div className="cluster-detail">
-        <div className="card-title-row"><div><p className="eyebrow">SELECTED CLUSTER</p><h3>{selectedCluster.name}</h3></div>{!workspaceId && <button className="text-button danger-text" onClick={() => void deleteCluster(selectedCluster.id)} disabled={saving}>Delete Cluster</button>}</div>
+        <div className="card-title-row"><div><p className="eyebrow">SELECTED CLUSTER</p><h3>{selectedCluster.name}</h3></div><button className="text-button danger-text" onClick={() => void deleteCluster(selectedCluster.id)} disabled={saving}>Delete Cluster</button></div>
         {selectedCluster.description && <p className="helper-text">{selectedCluster.description}</p>}
+        {workspaceId && <p className="helper-text">The member list below is filtered to this Workspace. Adding or removing a member changes the canonical Cluster membership for all Workspaces.</p>}
         <div className="cluster-members">
-          {selectedCluster.memberships.map(m => <div className="graph-record" key={m.id}><div><strong>{m.senseNode.wordProfile.headword}</strong><small>{m.senseNode.vietnameseMeaning}</small></div>{!workspaceId && <button className="text-button danger-text" onClick={() => void removeFromCluster(m.id, selectedCluster.id)} disabled={saving}>Remove</button>}</div>)}
+          {selectedCluster.memberships.map(m => <div className="graph-record" key={m.id}><div><strong>{m.senseNode.wordProfile.headword}</strong><small>{m.senseNode.vietnameseMeaning}</small></div><button className="text-button danger-text" onClick={() => void removeFromCluster(m.id, selectedCluster.id)} disabled={saving}>Remove</button></div>)}
         </div>
-        {!workspaceId && <label className="field cluster-add-member"><span>Add an existing meaning</span><select defaultValue="" onChange={e => { if (e.target.value) void addToCluster(selectedCluster.id, e.target.value); }}><option value="">Choose a meaning</option>{allNodeList.filter(n => !selectedCluster.memberships.some(m => m.senseNodeId === n.sense.id)).map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>}
+        <label className="field cluster-add-member"><span>Add an existing meaning</span><select defaultValue="" onChange={e => { if (e.target.value) void addToCluster(selectedCluster.id, e.target.value); }}><option value="">Choose a meaning</option>{allNodeList.filter(n => !selectedCluster.memberships.some(m => m.senseNodeId === n.sense.id)).map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
       </div>}
     </section>
   </div>;
