@@ -6,9 +6,8 @@ import { UsersService } from "./users.service.js";
 
 function harness() {
   const tx = {
-    user: { create: vi.fn() },
+    user: { create: vi.fn(), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
     workspace: { create: vi.fn().mockResolvedValue({ id: "workspace-id" }) },
-    userUpdate: {},
     authSession: { updateMany: vi.fn().mockResolvedValue({ count: 3 }) },
   };
   const prisma = {
