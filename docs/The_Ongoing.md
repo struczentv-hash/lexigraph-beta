@@ -1,20 +1,20 @@
 # The Ongoing
 
-**Updated at:** 24 December 2026  
-**Version:** 2.0 — implementation planning  
+**Updated at:** 25 December 2026  
+**Version:** 2.0 — schema design review  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
-**Lexigraph 2.0 — IN PROGRESS.** PR #124 merged the architecture baseline. The owner has now confirmed that every User has a Default Workspace and may create additional Workspaces and rename Workspaces. The approved target includes Multi-Workspace, bulk TSV import, and the curated Vocabulary Pack Library. The production application remains on the pre-2.0 schema until implementation and separately approved deployment.
+**Lexigraph 2.0 — IN PROGRESS.** PR #124 established the architecture baseline and PR #125 finalized the Default Workspace lifecycle. The approved target includes Multi-Workspace, bulk TSV import, and the curated Vocabulary Pack Library. Production remains on the pre-2.0 schema until implementation and separately approved deployment.
 
 ## Current sub-phase
-**2.0-B — Schema and migration design.** The next work is to audit the actual Prisma schema, migrations, ownership constraints, and production data shape; finalize Workspace, membership, Default Workspace lifecycle, and safe backfill design. No production migration or backfill is authorized by this planning update.
+**2.0-B — Schema and migration design documented; owner review pending.** The repository audit is reflected in [Lexigraph 2.0-B — Workspace Schema and Migration Design](technical/03_lexigraph-2.0-b_schema-design.md). The proposal defines Workspace and membership constraints, a composite Default Workspace pointer, ALL/CUSTOM transaction semantics, account lifecycle integration, legacy backfill, rollback boundaries, and implementation acceptance tests. This is a documentation proposal, not an implementation authorization.
 
 ## Scope and binding decisions
 - One canonical personal Word Database per User; WordProfiles and SenseNodes are never cloned per Workspace.
 - Every User has exactly one Default Workspace. It is created automatically as part of account creation or a safe compatibility/backfill path for existing accounts.
 - Users may create additional Workspaces and rename Workspaces they own. Workspace ownership is immutable.
-- A User must always retain a Default Workspace; deleting or converting the Default Workspace is not allowed unless a future explicit owner decision defines a safe replacement operation.
+- A User must always retain a Default Workspace; deleting the current Default Workspace is not allowed.
 - One WordProfile represents one lexical item across all POS-specific SenseNodes.
 - Workspace membership Option C: adding a WordProfile defaults to ALL senses; users may customize to CUSTOM selected senses. ALL includes future senses; CUSTOM does not silently include them.
 - Removing Workspace membership or deleting a non-default Workspace never deletes canonical vocabulary.
@@ -25,8 +25,8 @@
 - No production migration, data backfill, destructive operation, or deployment without separate explicit owner approval.
 
 ## Next steps
-1. Complete 2.0-B schema/migration design: audit current Prisma/SQL and define Workspace, WorkspaceWordProfile, WorkspaceSenseNode, Default Workspace lifecycle, constraints, indexes, backfill, and rollback.
-2. Implement 2.0-C Multi-Workspace backend: CRUD (create/rename), membership ALL/CUSTOM, ownership enforcement, and induced-subgraph reads.
+1. Review and resolve the proposed 2.0-B schema/migration design before implementation.
+2. After owner acceptance, plan 2.0-C Multi-Workspace backend: CRUD, membership ALL/CUSTOM, ownership enforcement, and induced-subgraph reads.
 3. Implement 2.0-D UI: Workspace switcher, Default Workspace handling, create/rename, membership editor, and safe removal.
 4. Implement 2.0-E TSV Import with mapping, preview, validation, canonical reuse/create, provenance, and idempotent commit.
 5. Implement 2.0-F Vocabulary Pack Library with versioned catalog, preview, and Add to Workspace.
@@ -35,12 +35,14 @@
 
 ## Key references
 - [Lexigraph 2.0 Architecture and Roadmap](roadmap/05_lexigraph-2.0.md)
+- [2.0-B Schema and Migration Design](technical/03_lexigraph-2.0-b_schema-design.md)
 - [Owner Decisions](Owner_Decisions.md)
 - [Core Data Model](features/01_core_data_model.md)
 - [Database Schema](technical/02_database_schema.md)
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
-- **2.0 — 24 December 2026:** PR #124 merged; architecture baseline accepted. Owner confirmed one automatically provisioned Default Workspace per User, with create/rename support for owned Workspaces. Started 2.0-B planning; no schema, code, migration, Gemini, or production changes in this documentation update.
+- **2.0-B — 25 December 2026:** Added the proposed Workspace schema and migration design, including the composite Default Workspace pointer, ownership constraints, ALL/CUSTOM concurrency rules, account lifecycle, and backfill strategy. Documentation only; owner review pending. No Prisma schema, code, migration, production data, deployment, or Gemini configuration changed.
+- **2.0 — 24 December 2026:** PR #124 merged; architecture baseline accepted. PR #125 finalized the automatically provisioned Default Workspace lifecycle. Started 2.0-B planning; no schema, code, migration, Gemini, or production changes.
 - **1.8 — 24 December 2026:** Recorded and completed AI queue reliability PR #123 while preserving Gemini-disabled and no-Render-change boundaries.
 - **1.7 — 24 December 2026:** Recorded owner acceptance and closure of the Media System major phase after production website testing reported no remaining bugs; recorded PR #121 merge/deployment evidence and clarified gated AI import-analysis activation status.
