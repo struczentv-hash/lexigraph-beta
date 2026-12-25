@@ -785,3 +785,11 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Commits:** documentation baseline `9c17285b4c5c54975294d61adf4efaa5178179b6`; implementation commits `1faa7d871d703d85be34ef1b90a00264685b2f44` and `18d8b5857c17951fc6f13146559f1014ae2f6eb9`.
 - **Preservation:** existing search matching, Workspace filtering, canonical records, API contracts and CRUD actions remain unchanged. No backend/schema/migration/production/Gemini/payment changes.
 - **Validation:** implementation pushed; exact-head CI pending. No merge or deployment.
+
+
+## 2026-12-25 — Hotfix #137 merged: Vocabulary Workspace visual refinement
+
+- **Merge:** `a25453aa44bef701e022ec9cee0b8a5b986cbd85`.
+- **Exact-head CI:** run #51814633574 passed on `a06897f41044d597cf8bd91fc8d65970cf1c440a`.
+- **Scope:** visual refinement of Word List, WordProfile header/POS metadata and Meaning cards. No backend/API/schema/migration/domain changes.
+- **Follow-up:** owner clarified the full page structure, leading to Hotfix #138.

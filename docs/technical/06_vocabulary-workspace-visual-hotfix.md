@@ -1,6 +1,6 @@
 # Hotfix #137 — Vocabulary Workspace visual refinement
 
-**Status:** Owner-approved implementation; exact-head CI pending.
+**Status:** Merged into main at `a25453aa44bef701e022ec9cee0b8a5b986cbd85`; exact-head CI run #51814633574 passed.
 **Date:** 25 December 2026
 **Documented by:** The Grand Prophet
 
@@ -29,3 +29,8 @@ No API/backend/schema/migration/domain changes; no changes to canonical WordProf
 - Verify responsive behavior at 320×740, 390×844, 430×932, 768×1024, 1024×768 and 1440×900.
 - Preserve keyboard focus, screen-reader labels and existing actions.
 - Exact-head CI must pass. Stop for owner review; do not merge or deploy.
+
+
+## Closure record
+
+Hotfix #137 was merged on 25 December 2026 after exact-head CI passed on implementation commit `a06897f41044d597cf8bd91fc8d65970cf1c440a` (run #51814633574). The owner subsequently clarified that the global page hierarchy still needed correction; Hotfix #138 records and implements those additional requirements.
