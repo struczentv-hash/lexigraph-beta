@@ -1,6 +1,6 @@
 export type AppearanceMode = "dark" | "light";
 export type AppearancePreferences = { mode: AppearanceMode; accentColor: string };
-export const DEFAULT_APPEARANCE: AppearancePreferences = { mode: "dark", accentColor: "#a5b4fc" };
+export const DEFAULT_APPEARANCE: AppearancePreferences = { mode: "light", accentColor: "#4f46e5" };
 export const ACCENT_PRESETS = [
   { name: "Indigo", value: "#a5b4fc" },
   { name: "Ocean", value: "#38bdf8" },
@@ -21,7 +21,7 @@ export function normalizeAppearance(value: unknown): AppearancePreferences {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return DEFAULT_APPEARANCE;
   const candidate = value as Record<string, unknown>;
   return {
-    mode: candidate.mode === "light" ? "light" : "dark",
+    mode: candidate.mode === "dark" ? "dark" : "light",
     accentColor: typeof candidate.accentColor === "string" && isHexColor(candidate.accentColor)
       ? candidate.accentColor.toLowerCase() : DEFAULT_APPEARANCE.accentColor,
   };
