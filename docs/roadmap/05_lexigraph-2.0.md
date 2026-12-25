@@ -3,7 +3,7 @@
 **Status:** APPROVED DIRECTION — DOCUMENTATION BASELINE  
 **Date:** 24 December 2026 (updated after PR #124 merge and Default Workspace decision)  
 **Documented by:** The Grand Prophet  
-**Implementation status:** Architecture baseline merged; implementation planning is active at 2.0-B. This document records approved product semantics and the proposed delivery sequence. It does not authorize production migration, production data backfill, deployment, or Gemini activation.
+**Implementation status:** Architecture and schema design merged; 2.0-C backend implementation is in progress. This document records approved product semantics and the delivery sequence. It does not authorize production migration, production data backfill, deployment, or Gemini activation.
 
 ## 1. Product direction
 
