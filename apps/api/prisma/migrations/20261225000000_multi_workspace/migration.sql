@@ -114,3 +114,20 @@ $$;
 CREATE TRIGGER "WorkspaceSenseNode_custom_only_guard"
 BEFORE INSERT OR UPDATE ON "WorkspaceSenseNode"
 FOR EACH ROW EXECUTE FUNCTION "enforce_workspace_sense_mode"();
+
+
+-- Serialize every SenseNode creation/move with ALL -> CUSTOM conversion by
+-- locking the parent WordProfile. This covers API, imports, and background jobs.
+CREATE OR REPLACE FUNCTION "lock_workspace_parent_for_sense_mutation"()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM 1 FROM "WordProfile"
+  WHERE "id" = NEW."wordProfileId"
+  FOR UPDATE;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "SenseNode_workspace_parent_lock"
+BEFORE INSERT OR UPDATE OF "wordProfileId" ON "SenseNode"
+FOR EACH ROW EXECUTE FUNCTION "lock_workspace_parent_for_sense_mutation"();
