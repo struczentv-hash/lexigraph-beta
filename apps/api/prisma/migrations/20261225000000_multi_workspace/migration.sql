@@ -1,0 +1,116 @@
+-- Lexigraph 2.0-C: create account-owned Workspaces and preserve the legacy
+-- single-database experience by backfilling one ALL-mode Default Workspace.
+CREATE TYPE "WorkspaceInclusionMode" AS ENUM ('ALL', 'CUSTOM');
+
+ALTER TABLE "User" ADD COLUMN "defaultWorkspaceId" UUID;
+
+CREATE TABLE "Workspace" (
+  "id" UUID NOT NULL,
+  "userId" UUID NOT NULL,
+  "name" TEXT NOT NULL,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP(3) NOT NULL,
+  CONSTRAINT "Workspace_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE "WorkspaceWordProfile" (
+  "id" UUID NOT NULL,
+  "workspaceId" UUID NOT NULL,
+  "userId" UUID NOT NULL,
+  "wordProfileId" UUID NOT NULL,
+  "inclusionMode" "WorkspaceInclusionMode" NOT NULL DEFAULT 'ALL',
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP(3) NOT NULL,
+  CONSTRAINT "WorkspaceWordProfile_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE "WorkspaceSenseNode" (
+  "id" UUID NOT NULL,
+  "workspaceId" UUID NOT NULL,
+  "userId" UUID NOT NULL,
+  "wordProfileId" UUID NOT NULL,
+  "senseNodeId" UUID NOT NULL,
+  CONSTRAINT "WorkspaceSenseNode_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX "Workspace_id_userId_key" ON "Workspace"("id", "userId");
+CREATE INDEX "Workspace_userId_createdAt_idx" ON "Workspace"("userId", "createdAt");
+CREATE UNIQUE INDEX "WorkspaceWordProfile_workspaceId_wordProfileId_key" ON "WorkspaceWordProfile"("workspaceId", "wordProfileId");
+CREATE UNIQUE INDEX "WorkspaceWordProfile_workspaceId_userId_wordProfileId_key" ON "WorkspaceWordProfile"("workspaceId", "userId", "wordProfileId");
+CREATE INDEX "WorkspaceWordProfile_userId_wordProfileId_idx" ON "WorkspaceWordProfile"("userId", "wordProfileId");
+CREATE UNIQUE INDEX "WorkspaceSenseNode_workspaceId_senseNodeId_key" ON "WorkspaceSenseNode"("workspaceId", "senseNodeId");
+CREATE INDEX "WorkspaceSenseNode_workspaceId_wordProfileId_idx" ON "WorkspaceSenseNode"("workspaceId", "wordProfileId");
+CREATE INDEX "WorkspaceSenseNode_senseNodeId_idx" ON "WorkspaceSenseNode"("senseNodeId");
+
+ALTER TABLE "Workspace"
+  ADD CONSTRAINT "Workspace_userId_fkey"
+  FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Stable, resumable-in-transaction backfill: exactly one default per existing user.
+INSERT INTO "Workspace" ("id", "userId", "name", "updatedAt")
+SELECT gen_random_uuid(), u."id", 'My Workspace', CURRENT_TIMESTAMP
+FROM "User" u
+WHERE u."defaultWorkspaceId" IS NULL;
+
+INSERT INTO "WorkspaceWordProfile"
+  ("id", "workspaceId", "userId", "wordProfileId", "inclusionMode", "updatedAt")
+SELECT gen_random_uuid(), w."id", w."userId", wp."id", 'ALL'::"WorkspaceInclusionMode", CURRENT_TIMESTAMP
+FROM "Workspace" w
+JOIN "WordProfile" wp ON wp."userId" = w."userId";
+
+UPDATE "User" u
+SET "defaultWorkspaceId" = w."id"
+FROM "Workspace" w
+WHERE w."userId" = u."id"
+  AND u."defaultWorkspaceId" IS NULL;
+
+ALTER TABLE "WorkspaceWordProfile"
+  ADD CONSTRAINT "WorkspaceWordProfile_workspace_owner_fkey"
+  FOREIGN KEY ("workspaceId", "userId")
+  REFERENCES "Workspace"("id", "userId") ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT "WorkspaceWordProfile_profile_owner_fkey"
+  FOREIGN KEY ("wordProfileId", "userId")
+  REFERENCES "WordProfile"("id", "userId") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "WorkspaceSenseNode"
+  ADD CONSTRAINT "WorkspaceSenseNode_membership_fkey"
+  FOREIGN KEY ("workspaceId", "userId", "wordProfileId")
+  REFERENCES "WorkspaceWordProfile"("workspaceId", "userId", "wordProfileId")
+  ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT "WorkspaceSenseNode_sense_profile_fkey"
+  FOREIGN KEY ("senseNodeId", "wordProfileId")
+  REFERENCES "SenseNode"("id", "wordProfileId")
+  ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- The cyclic pointer is deferred so account creation can insert User first and
+-- Workspace second in one transaction. User deletion removes both rows before
+-- the deferred check is evaluated at commit.
+ALTER TABLE "User"
+  ALTER COLUMN "defaultWorkspaceId" SET NOT NULL,
+  ADD CONSTRAINT "User_defaultWorkspace_owner_fkey"
+  FOREIGN KEY ("defaultWorkspaceId", "id")
+  REFERENCES "Workspace"("id", "userId")
+  ON DELETE NO ACTION ON UPDATE NO ACTION
+  DEFERRABLE INITIALLY DEFERRED;
+
+-- A Workspace can never contain explicit SenseNode rows for an ALL membership.
+CREATE OR REPLACE FUNCTION "enforce_workspace_sense_mode"()
+RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE mode "WorkspaceInclusionMode";
+BEGIN
+  SELECT "inclusionMode" INTO mode
+  FROM "WorkspaceWordProfile"
+  WHERE "workspaceId" = NEW."workspaceId"
+    AND "userId" = NEW."userId"
+    AND "wordProfileId" = NEW."wordProfileId";
+  IF mode IS DISTINCT FROM 'CUSTOM'::"WorkspaceInclusionMode" THEN
+    RAISE EXCEPTION 'Explicit SenseNode selections require CUSTOM inclusion mode'
+      USING ERRCODE = '23514', CONSTRAINT = 'WorkspaceSenseNode_custom_only_check';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "WorkspaceSenseNode_custom_only_guard"
+BEFORE INSERT OR UPDATE ON "WorkspaceSenseNode"
+FOR EACH ROW EXECUTE FUNCTION "enforce_workspace_sense_mode"();
