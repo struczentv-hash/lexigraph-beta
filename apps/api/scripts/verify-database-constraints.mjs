@@ -184,6 +184,33 @@ try {
     throw new Error("Workspace membership operations changed canonical WordProfile data.");
   }
 
+  const additionalWorkspaceId = id();
+  await client.query(
+    `INSERT INTO "Workspace" ("id", "userId", "name", "createdAt", "updatedAt")
+     VALUES ($1, $2, 'Temporary Workspace', $3, $3)`,
+    [additionalWorkspaceId, userId, now],
+  );
+  await client.query(
+    `INSERT INTO "WorkspaceWordProfile" ("id", "workspaceId", "userId", "wordProfileId", "inclusionMode", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, $4, 'ALL', $5, $5)`,
+    [id(), additionalWorkspaceId, userId, profileA, now],
+  );
+  await client.query('DELETE FROM "Workspace" WHERE "id" = $1', [additionalWorkspaceId]);
+  if (await countRows("WordProfile", "id", profileA) !== 1) {
+    throw new Error("Deleting a non-default Workspace deleted canonical vocabulary.");
+  }
+
+  const deletionUserId = id();
+  await insertUser(deletionUserId, `workspace-delete-${deletionUserId}`);
+  const deletionWorkspace = await client.query(
+    'SELECT "defaultWorkspaceId" FROM "User" WHERE "id" = $1',
+    [deletionUserId],
+  );
+  await client.query('DELETE FROM "User" WHERE "id" = $1', [deletionUserId]);
+  if (await countRows("Workspace", "id", deletionWorkspace.rows[0].defaultWorkspaceId) !== 0) {
+    throw new Error("Deleting an account did not cascade through its Default Workspace.");
+  }
+
   await expectSqlState("23514", () =>
     client.query('UPDATE "WordProfile" SET "userId" = $1 WHERE "id" = $2', [otherUserId, profileA]),
     "WordProfile owner change");
