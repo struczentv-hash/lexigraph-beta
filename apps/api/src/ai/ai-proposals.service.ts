@@ -268,6 +268,16 @@ export class AIProposalsService {
         tx.senseNode.findFirst({ where: { id: senseNodeBId, wordProfile: { is: { userId } } }, select: { id: true } }),
       ]);
       if (!a || !b) throw new ProposalValidationError("A MeaningBond endpoint is no longer owned by this user.");
+      // A SenseNode pair holds at most one MeaningBond. The model does not see every
+      // existing Bond (partial graphs), so keep the existing one instead of letting a
+      // unique violation reject the whole batch. Two incoming senses may also resolve
+      // to the same canonical SenseNode, which cannot be bonded to itself.
+      if (senseNodeAId === senseNodeBId) continue;
+      const bonded = await tx.meaningBond.findFirst({
+        where: { OR: [{ senseNodeAId, senseNodeBId }, { senseNodeAId: senseNodeBId, senseNodeBId: senseNodeAId }] },
+        select: { id: true },
+      });
+      if (bonded) continue;
       const bond = await tx.meaningBond.create({
         data: {
           senseNodeAId, senseNodeBId,
