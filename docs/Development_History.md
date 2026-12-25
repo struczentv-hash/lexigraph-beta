@@ -2,6 +2,14 @@
 
 Chronological record of merged pull requests. Each merged PR has one entry. PRs that were closed without merging are omitted. Detailed diffs and any CI evidence are available from the linked pull request. This file never records the SHA or CI run of the commit that contains its own entry.
 
+## 2026-12-25 — PR #132: fix(graph): restore Cluster management in Workspace view
+
+- **Summary:** Restored Cluster create/delete and member add/remove controls in Workspace-filtered Graph, retained Workspace-filtered visibility, added warnings for canonical/shared Cluster edits, and fixed stale Cluster selection after create/add/remove.
+- **PR:** [#132](https://github.com/struczentv-hash/lexigraph-beta/pull/132)
+- **Branch head:** `454cd15fc123b36a21308b91ef86cda5979cd24a`.
+- **Merge:** `0354beeb76ba99a9e6ee2e6564155f09ba40876c`.
+- **Validation:** Exact-head CI run [#51756180813](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51756180813) passed. No API, schema, migration, or Workspace membership semantics changed.
+
 ## 2026-12-25 — PR #130: feat(2.0): implement Workspace UI and bulk TSV import
 
 - **Summary:** Delivered 2.0-D Workspace switching/management, ALL/CUSTOM membership editing and filtered graph rendering; delivered 2.0-E strict TSV mapping, preview, explicit transactional commit, idempotency, and row-level provenance.
