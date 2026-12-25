@@ -7,6 +7,13 @@ const prisma = new PrismaService();
 const clusters = new ClusterService(prisma);
 const userAId = randomUUID();
 const userBId = randomUUID();
+const createUser = async (id, username) => {
+  const workspaceId = randomUUID();
+  await prisma.$transaction(async (tx) => {
+    await tx.user.create({ data: { id, username, passwordHash: "ci-only-hash", defaultWorkspaceId: workspaceId } });
+    await tx.workspace.create({ data: { id: workspaceId, userId: id, name: "CI Workspace" } });
+  });
+};
 const actor = (id, role = "USER") => ({ id, username: `ci-${id}`, role, sessionId: randomUUID() });
 const expectError = async (operation, ErrorType, label) => {
   try { await operation(); }
@@ -19,10 +26,8 @@ const expectError = async (operation, ErrorType, label) => {
 
 try {
   await prisma.$connect();
-  await prisma.user.createMany({ data: [
-    { id: userAId, username: `cluster-ci-a-${userAId}`, passwordHash: "ci-only-hash" },
-    { id: userBId, username: `cluster-ci-b-${userBId}`, passwordHash: "ci-only-hash" },
-  ] });
+  await createUser(userAId, `cluster-ci-a-${userAId}`);
+  await createUser(userBId, `cluster-ci-b-${userBId}`);
   const userA = actor(userAId);
   const userB = actor(userBId);
   const admin = actor(randomUUID(), "ADMIN");
