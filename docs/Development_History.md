@@ -715,3 +715,18 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **PR:** [#127](https://github.com/struczentv-hash/lexigraph-beta/pull/127).
 - **Branch:** `fix/ai-bond-activation-status`.
 - **Safety:** Gemini remains disabled. No production migration, deployment, configuration, or billing change.
+
+
+## 2026-12-25 — PR #129 merged: Lexigraph 2.0-C Multi-Workspace backend
+
+- **Summary:** Added the Workspace, WorkspaceWordProfile, and WorkspaceSenseNode schema foundation; safe legacy backfill; atomic Default Workspace provisioning for USER and ADMIN creation; owner-scoped Workspace CRUD and membership APIs; ALL/CUSTOM selection invariants; and filtered graph projection.
+- **Merge:** `1d329b4bb180e298f6f0bc20f74c0fa1d58a28b2`.
+- **Safety:** CI migration and PostgreSQL constraint checks used isolated test databases. No production migration, backfill, or deployment was performed.
+
+## 2026-12-25 — PR #130 opened: combined Lexigraph 2.0-D Workspace UI and 2.0-E TSV import
+
+- **Summary:** One PR implements the active Workspace switcher and management UI, WordProfile membership and ALL/CUSTOM SenseNode controls, Workspace-filtered graph rendering, and strict TSV column mapping, preview, row validation, canonical reuse/create, explicit commit, idempotency, and ImportBatch/ImportBatchRow provenance.
+- **Data integrity:** Canonical vocabulary remains user-owned and shared across Workspaces. Preview does not create canonical records; invalid rows are retained as invalid and skipped at commit. Missing Vietnamese meanings are never fabricated, existing user data is not overwritten, and AI is not required.
+- **Documentation:** Added `docs/technical/04_lexigraph-2.0-d-e_workspace-ui-and-tsv-import.md` and updated the roadmap and ongoing status.
+- **Validation:** Full exact-head CI run #51729815082 passed on consolidated head `d216161`, including unit tests, frontend/backend typechecks and builds, Prisma validation/migration synchronization, PostgreSQL migrations/constraints/integration, readiness checks, and security audit. PR #130 is Ready for Review; owner review and merge are pending. Vocabulary Packs (2.0-F) remain out of scope.
+- **Safety:** Gemini remains disabled. No production migration, production backfill, deployment, provider configuration, payment, or billing changes.

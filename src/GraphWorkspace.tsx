@@ -36,6 +36,7 @@ type Membership = { id: string; senseNodeId: string; senseNode: SenseNode & { wo
 type ClusterRecord = {
   id: string; name: string; description: string | null; parentClusterId: string | null;
   _count?: { memberships: number; children: number };
+  memberships?: Membership[];
 };
 type ClusterDetail = ClusterRecord & { memberships: Membership[]; children: ClusterRecord[] };
 type GraphNode = { sense: SenseNode; profile: Profile; x: number; y: number };
@@ -47,7 +48,7 @@ const POS_LABEL: Record<PartOfSpeech, string> = {
   DETERMINER: "Determiner", PREPOSITION: "Preposition", CONJUNCTION: "Conjunction", INTERJECTION: "Interjection",
 };
 
-export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest }) {
+export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest: ApiRequest; workspaceId?: string }) {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [meaningBonds, setMeaningBonds] = useState<MeaningBondRecord[]>([]);
   const [wordformBonds, setWordformBonds] = useState<WordformBondRecord[]>([]);
@@ -91,19 +92,38 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
   const refresh = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const [nextProfiles, nextMeaning, nextWordforms, nextClusters] = await Promise.all([
-        apiRequest<Profile[]>("/word-profiles"),
-        apiRequest<MeaningBondRecord[]>("/meaning-bonds"),
-        apiRequest<WordformBondRecord[]>("/wordform-bonds"),
-        apiRequest<ClusterRecord[]>("/clusters"),
-      ]);
+      let nextProfiles: Profile[];
+      let nextMeaning: MeaningBondRecord[];
+      let nextWordforms: WordformBondRecord[];
+      let nextClusters: ClusterRecord[];
+      if (workspaceId) {
+        const projection = await apiRequest<{
+          wordProfiles: Profile[]; meaningBonds: MeaningBondRecord[];
+          wordformBonds: WordformBondRecord[]; clusters: ClusterRecord[];
+        }>(`/workspaces/${workspaceId}/graph`);
+        nextProfiles = projection.wordProfiles; nextMeaning = projection.meaningBonds;
+        nextWordforms = projection.wordformBonds; nextClusters = projection.clusters;
+      } else {
+        [nextProfiles, nextMeaning, nextWordforms, nextClusters] = await Promise.all([
+          apiRequest<Profile[]>("/word-profiles"),
+          apiRequest<MeaningBondRecord[]>("/meaning-bonds"),
+          apiRequest<WordformBondRecord[]>("/wordform-bonds"),
+          apiRequest<ClusterRecord[]>("/clusters"),
+        ]);
+      }
       setProfiles(nextProfiles); setMeaningBonds(nextMeaning); setWordformBonds(nextWordforms); setClusters(nextClusters);
       setSelectedNodeId(current => current && nextProfiles.some(p => p.senses.some(s => s.id === current)) ? current : nextProfiles.find(p => p.senses.length)?.senses[0]?.id ?? "");
       setSelectedSenseIds(current => current.filter(id => nextProfiles.some(p => p.senses.some(s => s.id === id))));
+      setSelectedClusterId(current => nextClusters.some(cluster => cluster.id === current) ? current : "");
+      setClusterDetail(current => {
+        if (!current) return null;
+        const projected = nextClusters.find(cluster => cluster.id === current.id);
+        return projected?.memberships ? { ...current, ...projected, memberships: projected.memberships, children: [] } : null;
+      });
       if (!nextProfiles.some(p => p.senses.length)) setSelectedNodeId("");
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to load the graph."); }
     finally { setLoading(false); }
-  }, [apiRequest]);
+  }, [apiRequest, workspaceId]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
@@ -259,6 +279,12 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
 
   async function openCluster(id: string) {
     setSelectedClusterId(id); setError("");
+    if (workspaceId) {
+      const cluster = clusters.find(item => item.id === id);
+      if (!cluster?.memberships) { setError("This Cluster has no visible members in the selected Workspace."); return; }
+      setClusterDetail({ ...cluster, memberships: cluster.memberships, children: [] });
+      return;
+    }
     try { setClusterDetail(await apiRequest<ClusterDetail>(`/clusters/${id}`)); }
     catch (e) { setError(e instanceof Error ? e.message : "Unable to open this Cluster."); }
   }
@@ -328,7 +354,7 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
 
   return <div className={focusMode ? "graph-workspace graph-focus-mode" : "graph-workspace"}>
     <div className="page-heading">
-      <div><p className="eyebrow">PERSISTENT KNOWLEDGE GRAPH</p><h1>Graph workspace</h1><p>Explore your saved meanings and manage their semantic, wordform, and Cluster relationships.</p></div>
+      <div><p className="eyebrow">PERSISTENT KNOWLEDGE GRAPH</p><h1>Graph workspace</h1><p>Explore the meanings included in the active Workspace. Bonds are canonical records, so edits affect every Workspace that includes their endpoints.</p></div>
       <div className="graph-heading-actions">
         <button className="quiet-button" onClick={() => void refresh()} disabled={loading || saving}>↻ Refresh graph</button>
         <button type="button" className="primary-button graph-focus-toggle" onClick={() => setFocusMode(value => !value)} aria-pressed={focusMode}>{focusMode ? "Exit focus mode" : "Focus graph"}</button>
@@ -442,21 +468,22 @@ export default function GraphWorkspace({ apiRequest }: { apiRequest: ApiRequest 
       </section>}
     </section>
     <section className="content-card graph-clusters">
-      <div className="card-title-row"><div><p className="eyebrow">CONCEPTUAL GROUPS</p><h2>Clusters</h2></div><span className="role-tag">{selectedSenseIds.length} meanings selected</span></div>
-      <form className="cluster-create-form" onSubmit={createCluster}>
+      <div className="card-title-row"><div><p className="eyebrow">CONCEPTUAL GROUPS</p><h2>Clusters</h2></div><span className="role-tag">{workspaceId ? "Filtered Workspace view" : selectedSenseIds.length + " meanings selected"}</span></div>
+      {workspaceId && <p className="helper-text">Only Cluster members included in this Workspace are shown. This view does not change canonical Cluster membership.</p>}
+      {!workspaceId && <form className="cluster-create-form" onSubmit={createCluster}>
         <label className="field"><span>Cluster name</span><input value={clusterName} onChange={e => setClusterName(e.target.value)} required maxLength={256} placeholder="e.g. Movement and motion" /></label>
         <label className="field"><span>Description (optional)</span><input value={clusterDescription} onChange={e => setClusterDescription(e.target.value)} maxLength={10000} placeholder="What unites these meanings?" /></label>
         <label className="field"><span>Parent Cluster (optional)</span><select value={parentClusterId} onChange={e => setParentClusterId(e.target.value)}><option value="">Root Cluster</option>{clusters.map(cluster => <option key={cluster.id} value={cluster.id}>{cluster.name}</option>)}</select></label>
         <button className="primary-button" type="submit" disabled={saving || selectedSenseIds.length < 4}>Create Cluster ({selectedSenseIds.length}/4 minimum)</button>
-      </form>
+      </form>}
       {clusters.length === 0 ? <p className="helper-text">No Clusters created yet. Select at least four meanings in the graph to create one.</p> : <div className="cluster-list">{clusters.map(cluster => <button key={cluster.id} className={cluster.id === selectedClusterId ? "cluster-list-item active" : "cluster-list-item"} onClick={() => void openCluster(cluster.id)}><strong>{cluster.name}</strong><small>{cluster._count?.memberships ?? 0} meanings · {cluster._count?.children ?? 0} subclusters</small></button>)}</div>}
       {selectedCluster && <div className="cluster-detail">
-        <div className="card-title-row"><div><p className="eyebrow">SELECTED CLUSTER</p><h3>{selectedCluster.name}</h3></div><button className="text-button danger-text" onClick={() => void deleteCluster(selectedCluster.id)} disabled={saving}>Delete Cluster</button></div>
+        <div className="card-title-row"><div><p className="eyebrow">SELECTED CLUSTER</p><h3>{selectedCluster.name}</h3></div>{!workspaceId && <button className="text-button danger-text" onClick={() => void deleteCluster(selectedCluster.id)} disabled={saving}>Delete Cluster</button>}</div>
         {selectedCluster.description && <p className="helper-text">{selectedCluster.description}</p>}
         <div className="cluster-members">
-          {selectedCluster.memberships.map(m => <div className="graph-record" key={m.id}><div><strong>{m.senseNode.wordProfile.headword}</strong><small>{m.senseNode.vietnameseMeaning}</small></div><button className="text-button danger-text" onClick={() => void removeFromCluster(m.id, selectedCluster.id)} disabled={saving}>Remove</button></div>)}
+          {selectedCluster.memberships.map(m => <div className="graph-record" key={m.id}><div><strong>{m.senseNode.wordProfile.headword}</strong><small>{m.senseNode.vietnameseMeaning}</small></div>{!workspaceId && <button className="text-button danger-text" onClick={() => void removeFromCluster(m.id, selectedCluster.id)} disabled={saving}>Remove</button>}</div>)}
         </div>
-        <label className="field cluster-add-member"><span>Add an existing meaning</span><select defaultValue="" onChange={e => { if (e.target.value) void addToCluster(selectedCluster.id, e.target.value); }}><option value="">Choose a meaning</option>{allNodeList.filter(n => !selectedCluster.memberships.some(m => m.senseNodeId === n.sense.id)).map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>
+        {!workspaceId && <label className="field cluster-add-member"><span>Add an existing meaning</span><select defaultValue="" onChange={e => { if (e.target.value) void addToCluster(selectedCluster.id, e.target.value); }}><option value="">Choose a meaning</option>{allNodeList.filter(n => !selectedCluster.memberships.some(m => m.senseNodeId === n.sense.id)).map(n => <option key={n.sense.id} value={n.sense.id}>{n.profile.headword} — {n.sense.vietnameseMeaning}</option>)}</select></label>}
       </div>}
     </section>
   </div>;

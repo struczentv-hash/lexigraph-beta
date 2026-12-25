@@ -844,3 +844,64 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
   .media-current-avatar > button { width: 100%; }
   .media-asset-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+
+
+/* Lexigraph 2.0-D: active Workspace selector in the application top bar. */
+.topbar-user {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+}
+.topbar-workspace-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+.topbar-workspace-switcher select {
+  max-width: min(260px, 32vw);
+  min-width: 130px;
+  padding: 7px 30px 7px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  font: inherit;
+}
+.workspace-manager .cluster-list-item {
+  width: 100%;
+  text-align: left;
+}
+.workspace-manager .field-row {
+  align-items: center;
+}
+.workspace-manager .field-row input[type="checkbox"] {
+  width: 18px;
+  min-width: 18px;
+}
+.tsv-import-workspace .graph-stats {
+  margin: 18px 0;
+}
+.tsv-import-workspace .graph-stats .stat-card strong {
+  font-size: 22px;
+}
+@media (max-width: 760px) {
+  .workspace-topbar {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .topbar-user {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .topbar-workspace-switcher {
+    width: 100%;
+  }
+  .topbar-workspace-switcher select {
+    max-width: 100%;
+  }
+}

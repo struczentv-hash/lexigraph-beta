@@ -137,6 +137,18 @@ enum WorkspaceInclusionMode {
   CUSTOM
 }
 
+enum ImportBatchStatus {
+  PREVIEWED
+  COMMITTED
+}
+
+enum ImportRowStatus {
+  READY
+  INVALID
+  CREATED
+  REUSED
+}
+
 model User {
   id            String         @id @default(uuid()) @db.Uuid
   username      String         @unique
@@ -164,6 +176,7 @@ model User {
   defaultWorkspaceId  String           @db.Uuid
   defaultWorkspace    Workspace        @relation("UserDefaultWorkspace", fields: [defaultWorkspaceId, id], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
   ownedWorkspaces     Workspace[]      @relation("WorkspaceOwner")
+  importBatches       ImportBatch[]
 }
 
 model WordProfile {
@@ -180,6 +193,7 @@ model WordProfile {
   workspaceMemberships WorkspaceWordProfile[]
   wordformA      WordformBond[]  @relation("WordformA")
   wordformB      WordformBond[]  @relation("WordformB")
+  importRows     ImportBatchRow[] @relation("ImportRowWordProfile")
   @@unique([userId, headword, lexicalType])
   @@unique([id, userId])
 }
@@ -202,6 +216,7 @@ model SenseNode {
   meaningB              MeaningBond[]      @relation("MeaningB")
   memberships           ClusterMembership[]
   workspaceSelections   WorkspaceSenseNode[]
+  importRows            ImportBatchRow[] @relation("ImportRowSenseNode")
   @@unique([id, wordProfileId])
 }
 
@@ -518,6 +533,7 @@ model Workspace {
   owner       User     @relation("WorkspaceOwner", fields: [userId], references: [id], onDelete: Cascade)
   defaultFor  User[]   @relation("UserDefaultWorkspace")
   wordProfiles WorkspaceWordProfile[]
+  importBatches ImportBatch[]
   @@unique([id, userId])
   @@index([userId, createdAt])
 }
@@ -548,5 +564,52 @@ model WorkspaceSenseNode {
   senseNode     SenseNode @relation(fields: [senseNodeId, wordProfileId], references: [id, wordProfileId], onDelete: Cascade)
   @@unique([workspaceId, senseNodeId])
   @@index([workspaceId, wordProfileId])
+  @@index([senseNodeId])
+}
+
+model ImportBatch {
+  id             String            @id @default(uuid()) @db.Uuid
+  userId         String            @db.Uuid
+  workspaceId    String            @db.Uuid
+  sourceFilename String?
+  fingerprint    String
+  idempotencyKey String
+  status         ImportBatchStatus @default(PREVIEWED)
+  totalRows      Int               @default(0)
+  readyRows      Int               @default(0)
+  invalidRows    Int               @default(0)
+  createdProfiles Int              @default(0)
+  reusedProfiles Int               @default(0)
+  createdSenses  Int               @default(0)
+  reusedSenses   Int               @default(0)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  committedAt    DateTime?
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace      Workspace         @relation(fields: [workspaceId, userId], references: [id, userId], onDelete: Cascade)
+  rows           ImportBatchRow[]
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([workspaceId, createdAt])
+}
+
+model ImportBatchRow {
+  id             String          @id @default(uuid()) @db.Uuid
+  batchId        String          @db.Uuid
+  rowNumber      Int
+  normalizedInput Json           @db.JsonB
+  status         ImportRowStatus @default(READY)
+  error          String?         @db.Text
+  outcome        Json?           @db.JsonB
+  wordProfileId  String?         @db.Uuid
+  senseNodeId    String?         @db.Uuid
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  batch          ImportBatch     @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  wordProfile    WordProfile?    @relation("ImportRowWordProfile", fields: [wordProfileId], references: [id], onDelete: SetNull)
+  senseNode      SenseNode?      @relation("ImportRowSenseNode", fields: [senseNodeId], references: [id], onDelete: SetNull)
+  @@unique([batchId, rowNumber])
+  @@index([batchId, status])
+  @@index([wordProfileId])
   @@index([senseNodeId])
 }

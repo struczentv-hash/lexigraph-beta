@@ -1,9 +1,9 @@
 # Lexigraph 2.0 — Product Architecture and Roadmap
 
-**Status:** APPROVED DIRECTION — DOCUMENTATION BASELINE  
-**Date:** 24 December 2026 (updated after PR #124 merge and Default Workspace decision)  
+**Status:** APPROVED DIRECTION — 2.0-C MERGED; 2.0-D + 2.0-E IN PR #130  
+**Date:** 25 December 2026 (updated after PR #129 merge and combined D/E implementation start)  
 **Documented by:** The Grand Prophet  
-**Implementation status:** Architecture and schema design merged; 2.0-C backend implementation is submitted in PR #129; exact-head CI passed and owner review/merge is pending. This document records approved product semantics and the delivery sequence. It does not authorize production migration, production data backfill, deployment, or Gemini activation.
+**Implementation status:** 2.0-A architecture, 2.0-B schema design, and 2.0-C backend are merged. PR #130 combines 2.0-D Workspace UI and 2.0-E TSV import. This document records approved product semantics and delivery sequence; it does not authorize production migration, production data backfill, deployment, or Gemini activation.
 
 ## 1. Product direction
 
@@ -27,7 +27,7 @@ A WordProfile represents one lexical item (WORD, PHRASE, or IDIOM). A WordProfil
 
 For a given user, the existing canonical identity constraint remains (userId, headword, lexicalType). Importing the same headword again must resolve to the existing WordProfile rather than create a duplicate. Different senses of the same headword/POS remain distinct when their meanings differ.
 
-The current implementation has no Workspace table and attaches root vocabulary records directly to userId. That describes the pre-2.0 implementation, not the approved 2.0 target. No existing ownership or isolation invariant is relaxed.
+The pre-2.0 implementation had no Workspace table and attached root vocabulary records directly to userId. PR #129 has added the Workspace foundation; the remaining UI/import work builds on that schema. No existing ownership or isolation invariant is relaxed.
 
 ## 3. Multi-Workspace model
 
@@ -99,6 +99,12 @@ Prisma may need explicit SQL constraints/triggers where its relation declaration
 - Default Workspace rename is allowed. Its identity and default status are not changed by rename.
 - A User cannot delete the Default Workspace. A User may delete another Workspace after explicit confirmation; this removes only membership/settings.
 - Account deletion removes all Workspaces owned by that account under the existing account-lifecycle process.
+
+### 3.6 Workspace UI delivery (2.0-D)
+
+The authenticated app exposes a global Workspace switcher that defaults to the account Default Workspace. A Workspace management screen supports create, rename (including Default), and delete of non-default Workspaces. Membership management supports adding/removing canonical WordProfiles and switching each membership between ALL and CUSTOM selected SenseNodes. Graph reads use the owner-scoped Workspace projection and show only included endpoints; Cluster membership display is filtered without mutating canonical ClusterMemberships.
+
+Manual creation of a new canonical WordProfile continues to add it to Default Workspace automatically; when a non-default Workspace is active, the UI adds the new profile to that Workspace as well. Existing CUSTOM membership is never widened implicitly.
 
 ## 4. Bulk TSV Import
 
