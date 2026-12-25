@@ -1,9 +1,9 @@
 # Lexigraph 2.0 — Product Architecture and Roadmap
 
-**Status:** 2.0-A THROUGH 2.0-E MERGED; 2.0-F + 2.0-G IN PR #131  
-**Date:** 25 December 2026 (updated after PR #130 merge and F/G implementation start)  
+**Status:** 2.0-A THROUGH 2.0-G IMPLEMENTATION COMPLETE  
+**Date:** 25 December 2026 (reconciled after PR #131 merge)  
 **Documented by:** The Grand Prophet  
-**Implementation status:** 2.0-A architecture, 2.0-B schema design, and 2.0-C backend are merged. PR #130 merged 2.0-D Workspace UI and 2.0-E TSV import at `a70c550`. PR #131 implements 2.0-F Vocabulary Packs and 2.0-G integration/acceptance. This document records approved product semantics and delivery sequence; it does not authorize production migration, production data backfill, deployment, or Gemini activation.
+**Implementation status:** 2.0-A through 2.0-G are complete and merged. PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`, completing Vocabulary Packs and integration/acceptance. PR #132 subsequently restored Cluster management in Workspace-filtered Graph and fixed stale post-mutation selection; it merged at `0354beeb76ba99a9e6ee2e6564155f09ba40876c`. This document records approved product semantics and delivery history; it does not authorize production migration, production data backfill, deployment, or Gemini activation.
 
 ## 1. Product direction
 
@@ -187,7 +187,7 @@ This is a documentation/architecture approval, not permission to run a productio
 4. **2.0-D — Multi-Workspace UI:** Workspace switching, creation, selection editor, and clear membership-removal behavior.
 5. **2.0-E — Bulk TSV Import:** parser, column mapping, preview, strict matching, create/reuse, row outcomes, idempotency, and Workspace commit.
 6. **2.0-F — Curated Pack Library:** implemented in PR #131 with a versioned A1 starter pack, catalog/detail APIs, Workspace target selection, preview, explicit Add to Workspace, canonical reuse, and ImportBatch provenance.
-7. **2.0-G — Integration and acceptance:** PR #131 adds pack catalog/flow acceptance tests and records the full CI regression gate covering cross-account isolation, migrations/constraints, Workspace membership, import retry/deduplication, and existing API/domain regressions. Exact-head CI and owner review remain required before acceptance.
+7. **2.0-G — Integration and acceptance:** Completed in PR #131. The exact-head CI/acceptance gate covered pack catalog/flow, cross-account isolation, migrations/constraints, Workspace membership, import retry/deduplication, and existing API/domain regressions.
 
 The order may be refined after each phase's code audit, but the canonical Word Database and Workspace membership invariants may not be weakened. PR #131 does not authorize production migration, backfill, deployment, or Gemini activation.
 
