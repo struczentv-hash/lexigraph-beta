@@ -1,0 +1,108 @@
+import { ConflictException, ForbiddenException, NotFoundException } from "@nestjs/common";
+import { describe, expect, it, vi } from "vitest";
+import { PrismaService } from "../prisma/prisma.service.js";
+import { WorkspacesService } from "./workspaces.service.js";
+
+const actor = { id: "user-1", username: "learner", role: "USER" as const, sessionId: "session-1" };
+
+function harness() {
+  const tx = {
+    $queryRaw: vi.fn(),
+    workspaceWordProfile: {
+      findFirst: vi.fn(),
+      update: vi.fn(),
+    },
+    senseNode: { findMany: vi.fn() },
+    workspaceSenseNode: {
+      deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+      createMany: vi.fn().mockResolvedValue({ count: 1 }),
+    },
+  };
+  const prisma = {
+    workspace: {
+      findFirst: vi.fn(),
+      findMany: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
+    },
+    user: { findUnique: vi.fn() },
+    wordProfile: { findFirst: vi.fn() },
+    workspaceWordProfile: {
+      findMany: vi.fn(),
+      findFirst: vi.fn(),
+      create: vi.fn(),
+      deleteMany: vi.fn(),
+    },
+    meaningBond: { findMany: vi.fn() },
+    wordformBond: { findMany: vi.fn() },
+    cluster: { findMany: vi.fn() },
+    $transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
+  } as unknown as PrismaService;
+  return { service: new WorkspacesService(prisma), prisma, tx };
+}
+
+describe("WorkspacesService", () => {
+  it("never allows deletion of the account Default Workspace", async () => {
+    const { service, prisma } = harness();
+    (prisma.workspace.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "workspace-1", userId: actor.id });
+    (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({ defaultWorkspaceId: "workspace-1" });
+    await expect(service.remove(actor, "workspace-1")).rejects.toBeInstanceOf(ConflictException);
+    expect(prisma.workspace.delete).not.toHaveBeenCalled();
+  });
+
+  it("hides Workspaces owned by another account", async () => {
+    const { service, prisma } = harness();
+    (prisma.workspace.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+    await expect(service.rename(actor, "foreign-workspace", "Renamed")).rejects.toBeInstanceOf(NotFoundException);
+    expect(prisma.workspace.update).not.toHaveBeenCalled();
+  });
+
+  it("rejects adding another user's canonical WordProfile", async () => {
+    const { service, prisma } = harness();
+    (prisma.workspace.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "workspace-1", userId: actor.id });
+    (prisma.wordProfile.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+    await expect(service.addWordProfile(actor, "workspace-1", "foreign-profile")).rejects.toBeInstanceOf(NotFoundException);
+    expect(prisma.workspaceWordProfile.create).not.toHaveBeenCalled();
+  });
+
+  it("serializes ALL-to-CUSTOM and stores only selected senses", async () => {
+    const { service, prisma, tx } = harness();
+    (prisma.workspace.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "workspace-1", userId: actor.id });
+    tx.workspaceWordProfile.findFirst.mockResolvedValue({ id: "membership-1", inclusionMode: "ALL" });
+    tx.senseNode.findMany.mockResolvedValue([{ id: "sense-1" }, { id: "sense-2" }]);
+    await expect(service.setCustomSenses(actor, "workspace-1", "profile-1", ["sense-1", "sense-2"]))
+      .resolves.toEqual({ inclusionMode: "CUSTOM", includedSenseIds: ["sense-1", "sense-2"] });
+    expect(tx.$queryRaw).toHaveBeenCalledOnce();
+    expect(tx.workspaceWordProfile.update).toHaveBeenCalledWith({
+      where: { id: "membership-1" }, data: { inclusionMode: "CUSTOM" },
+    });
+    expect(tx.workspaceSenseNode.createMany).toHaveBeenCalledWith({
+      data: [
+        { workspaceId: "workspace-1", userId: actor.id, wordProfileId: "profile-1", senseNodeId: "sense-1" },
+        { workspaceId: "workspace-1", userId: actor.id, wordProfileId: "profile-1", senseNodeId: "sense-2" },
+      ],
+    });
+  });
+
+  it("rejects selected senses that do not belong to the requested WordProfile", async () => {
+    const { service, prisma, tx } = harness();
+    (prisma.workspace.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "workspace-1", userId: actor.id });
+    tx.workspaceWordProfile.findFirst.mockResolvedValue({ id: "membership-1" });
+    tx.senseNode.findMany.mockResolvedValue([]);
+    await expect(service.setCustomSenses(actor, "workspace-1", "profile-1", ["foreign-sense"]))
+      .rejects.toBeInstanceOf(ForbiddenException);
+    expect(tx.workspaceSenseNode.createMany).not.toHaveBeenCalled();
+  });
+
+  it("removes explicit selections before restoring ALL mode", async () => {
+    const { service, prisma, tx } = harness();
+    (prisma.workspace.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "workspace-1", userId: actor.id });
+    tx.workspaceWordProfile.findFirst.mockResolvedValue({ id: "membership-1" });
+    await expect(service.setAllSenses(actor, "workspace-1", "profile-1")).resolves.toEqual({ inclusionMode: "ALL" });
+    expect(tx.workspaceSenseNode.deleteMany).toHaveBeenCalledOnce();
+    expect(tx.workspaceWordProfile.update).toHaveBeenCalledWith({
+      where: { id: "membership-1" }, data: { inclusionMode: "ALL" },
+    });
+  });
+});
