@@ -1,39 +1,174 @@
-# UI Rework
+# UI Rework — Lexigraph 2.0.1
 
-Status: ACTIVE
+**Status:** ACTIVE — documentation baseline and planning  
+**Version:** 2.0.1  
+**Date:** 25 December 2026  
+**Documented by:** The Grand Prophet
 
-## Goal
-Improve navigation, vocabulary entry, graph exploration, relationship management, responsive layouts, and per-account appearance while preserving approved product semantics.
+## 1. Purpose
 
-## Approved UI decisions
+Lexigraph UI Rework 2.0.1 is a focused visual and interaction redesign. Its goal is to reduce visual clutter, clarify hierarchy, and give the two primary knowledge-work areas—Word and Graph—more usable space.
 
-- **Theme and design system:** use semantic design tokens; support Dark and Light modes, accent presets, validated custom HEX colors, live preview/reset, and per-account persistence.
-- **Navigation:** remove the retired Import Prototype entry. Use one unified Add Vocabulary area rather than separate Vocabulary and Import navigation destinations.
-- **Vocabulary workspace:** compact library rows show the English headword and meaning count; the full Word Profile and its CRUD/details remain available in the selected profile view.
-- **Add Vocabulary:** integrate vocabulary import into the larger unified entry workflow.
-- **Graph Focus Mode — Option A:** collapse the main navigation sidebar and nonessential surrounding panels so the graph canvas occupies most of the viewport. Keep graph controls and selections accessible. Show a clear, visible **Exit focus mode** control for the entire time focus mode is active; the only exit route must never be hidden. This is a layout mode, not browser Fullscreen API by default.
-- **Bond Management — Option B:** keep Meaning Bonds, Wordform Bonds, and Directional Attributes in separate management tabs.
-- **Account and ADMIN UI:** retain role-aware account management and settings surfaces.
-- **Background customization:** approved scope is Option C — application-wide, workspace-specific (Vocabulary, Graph, Import), and individual panel/card overrides. This remains a separately gated media-storage workstream; do not assume a provider is available until the selected Neon adapter is implemented and approved.
-- **End-user Guide:** see [User Guide architecture — approved direction](#user-guide-architecture--approved-direction-12-december-2026).
+The approved visual direction is **D — Hybrid**:
+- **Minimalist:** remove low-value decoration, redundant borders, nested cards, and repeated labels.
+- **Modern SaaS:** consistent navigation, predictable controls, and clear page structure.
+- **Editorial:** strong typography and content-first presentation.
 
-## Milestones
-- **UI-1.0:** Design system, Dark/Light theme, appearance settings/persistence, and responsive/accessibility/visual QA.
-- **UI-1.1:** Navigation cleanup.
-- **UI-1.2:** Vocabulary workspace redesign.
-- **UI-1.3:** Unified import experience.
-- **UI-1.4:** Graph Focus Mode Option A, with the navigation sidebar/nonessential panels collapsed, the graph canvas expanded, and a visible exit control retained.
-- **UI-1.5:** Separate Bond management areas.
-- **UI-1.6:** Account and ADMIN UI.
-- **UI-1.7:** Final QA and documentation.
+This is a UI project. It must preserve existing domain semantics, data ownership, APIs, Workspace membership behavior, and AI safety gates unless a separate owner-approved change explicitly says otherwise.
 
-## Current state
-UI-1.0 through UI-1.6 implementation milestones are present. The owner confirmed Dark/Light persistence across Save, Reload, and Logout → Login, and reported a general production smoke check without visible errors. These checks do not close the remaining viewport, accessibility, composited contrast, cross-account isolation, visual regression, or deployment-identity gates.
+## 2. Approved scope and boundaries
 
-## Reusable QA method
-Test relevant workspaces at 320×740, 390×844, 430×932, 768×1024, 1024×768, and 1440×900. Inspect horizontal overflow, clipping, control reachability, navigation, visible focus, and workspace-specific interactions. Run keyboard-only and assistive-technology checks; measure contrast on composited rendered states; retain screenshots for visual regression. A source breakpoint or successful build is not proof of rendered behavior. Track open gates in [The Opened](../The_Opened.md).
-Historical UI-1.0 QA reference (not a statement of current canonical tokens): the initial Dark Navy theme used `#0b1020`; an audited text color `#8a97ad` measured 5.88:1 against `#111a2d`. Re-run contrast measurements against the actual composited rendered state rather than assuming these historical values satisfy every current context.
+Only the following three areas are approved for the 2.0.1 redesign:
 
+1. The six-item primary Navigation Bar.
+2. The internal **Word** workspace.
+3. The internal **Graph** workspace.
+
+The remaining destinations—Add Word, Account, Appearance, and Admin—are named in the approved navigation structure, but their internal layouts and workflows are **not** approved for redesign in this phase. Do not use this roadmap as authorization to redesign those areas.
+
+A shared visual foundation (tokens, typography, spacing, surfaces, and responsive rules) may be introduced where required to implement the approved Navigation, Word, and Graph scope. Do not expand that into a redesign of unapproved screens.
+
+## 3. Approved primary Navigation Bar
+
+Use one primary application sidebar on the **left**.
+
+| Order | Destination | Intended responsibility |
+|---|---|---|
+| 1 | **Từ vựng** | Main vocabulary workspace; default destination after sign-in |
+| 2 | **Đồ thị** | The graph for the currently selected Workspace |
+| 3 | **Thêm từ** | Entry point for manual entry, TSV, Vocabulary Packs, and AI workflows |
+| 4 | **Tài khoản** | Account-related destination; internal redesign deferred |
+| 5 | **Giao diện** | Appearance-related destination; internal redesign deferred |
+| 6 | **Admin** | Admin overview and user management; visible only to ADMIN |
+
+Navigation rules:
+- USER accounts must not see the Admin destination. Backend authorization remains authoritative; hiding a navigation item is not a security boundary.
+- Workspace is a selector/context control, not a seventh navigation destination.
+- Bond Management, Cluster Management, and individual import methods are not top-level navigation destinations.
+- Do not add new primary destinations during this phase without owner approval.
+- Desktop uses the left sidebar as the persistent primary navigation. Responsive behavior must preserve access to all six destinations on narrow screens; exact mobile presentation is part of the design/QA work.
+
+## 4. Approved Word workspace
+
+Selecting **Từ vựng** opens one main workspace divided into two regions.
+
+### 4.1 Compact Word List on the left
+- A dedicated, relatively narrow sidebar contains the vocabulary list.
+- The search field is at the top of this sidebar.
+- The list displays the user's words and a clear selected state.
+- The list must not consume excessive horizontal space; its width should be tuned against real WordProfile content and tested at supported viewport sizes.
+- Selecting a word updates the profile area without navigating to a separate page.
+
+### 4.2 WordProfile area on the right
+- The remaining, larger area displays a reasonably complete WordProfile for the selected word.
+- It should use the available width for meaningful lexical information rather than surrounding the content with unnecessary nested cards.
+- The selected WordProfile changes when the user selects another item in the left list.
+- The redesign must preserve the canonical WordProfile/SenseNode model: one WordProfile may contain multiple POS-specific SenseNodes. Do not split profiles by POS or change domain identity rules as a visual shortcut.
+
+The exact ordering, grouping, and presentation of detailed WordProfile fields remain subject to the source audit and a later design specification. This approval establishes the two-region layout, not every field-level design decision.
+
+## 5. Approved Graph workspace
+
+The Graph workspace contains **one large graph**, determined by the currently selected Workspace. There is no separate collection of independent graphs within this page.
+
+### 5.1 Main Graph controls
+
+The primary Graph surface has three controls:
+1. **Workspace selector:** selects the Workspace whose filtered graph is displayed.
+2. **Settings button:** opens the Graph Settings Overlay described below.
+3. **Focus Mode button:** enters the graph-focused layout.
+
+The graph canvas is the dominant content area. Avoid persistent side panels that compete with it on the default Graph screen.
+
+### 5.2 Graph Settings Overlay
+
+The Settings button opens a complete settings/management interface as an **overlay covering the Graph**, not a Drawer, slide-out sidebar, or small dialog.
+
+The overlay contains management areas for:
+- Meaning Bonds
+- Wordform Bonds
+- Directional Attributes
+- Clusters
+
+Detailed management views remain inside this overlay; opening a section must not navigate to a new primary application destination. The overlay must provide a clearly visible **Quit** control that closes it and returns to the same Graph and Workspace context.
+
+Opening and closing the overlay should preserve the graph's current interaction context where technically practical, including selected Workspace and graph selection/viewport state. Any state that cannot be preserved must be identified during implementation review rather than silently discarded.
+
+Existing data semantics remain binding. In particular, Workspace graph visibility is filtered by included endpoints; canonical Cluster edits are shared and may affect other Workspaces. UI copy and confirmations must make global effects clear.
+
+### 5.3 Focus Mode
+
+Focus Mode gives the graph canvas the maximum practical viewport space by collapsing the primary navigation and nonessential surrounding UI. A visible, reliable exit control must remain available throughout Focus Mode. This is a layout mode, not a browser Fullscreen API requirement.
+
+## 6. Visual foundation — approved direction
+
+### 6.1 Light-first palette
+
+The primary visual direction changes from Dark-first to **Light-first**:
+- Neutral foundation for canvas, surfaces, borders, and text.
+- Indigo as the proposed primary accent family.
+- Semantic status colors used consistently and sparingly.
+- Graph relationship colors remain distinguishable and must not be conflated with generic UI status colors.
+
+This is a palette direction, not approval of fixed HEX values. Final tokens must be selected after inspecting the existing token inventory, checking real foreground/background pairings, and testing rendered states. Keep Dark Mode fully supported and preserve existing per-account appearance preferences and accent customization unless a separately approved change is required.
+
+### 6.2 Visual hierarchy
+
+- Prefer spacing, typography, alignment, and restrained surface contrast over repeated borders and nested cards.
+- Remove visual elements only when they do not carry meaningful information or affordance.
+- Keep primary actions, selected states, errors, and destructive actions unambiguous.
+- Do not use color as the only way to communicate status or selection.
+- Background images must not reduce text/control legibility. This phase may redesign the existing background controls only if needed for the approved shared visual foundation; it must not change storage quotas, retention, media providers, or incur new costs.
+
+### 6.3 External design references
+
+Use these references as principles, not as templates to copy:
+- [Material Design 3 — Color roles](https://m3.material.io/styles/color/roles): semantic color roles and coordinated light/dark schemes.
+- [Apple Human Interface Guidelines — Color](https://developer.apple.com/design/human-interface-guidelines/color/): consistent meaning for color and restrained use of accent colors.
+- [Apple Human Interface Guidelines — Design principles](https://developer.apple.com/design/human-interface-guidelines/design-principles/): simplicity, useful hierarchy, and keeping important actions close.
+- [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/): contrast, use of color, keyboard access, and other accessibility requirements.
+- [Nielsen Norman Group — Aesthetic and Minimalist Design](https://www.nngroup.com/articles/aesthetic-minimalist-design/): keep information with meaningful value and avoid irrelevant interface elements.
+
+Accessibility targets include WCAG 2.2 AA text contrast (normally 4.5:1 for regular text and 3:1 for large text), non-text contrast where applicable, visible keyboard focus, and ensuring color is not the only information cue. Verify actual composited/rendered states, including selected, hover, disabled, overlay, and background-image states.
+
+## 7. Delivery roadmap — 2.0.1
+
+| Milestone | Scope | Exit criteria |
+|---|---|---|
+| **2.0.1-A — Documentation and source audit** | Reconcile approved decisions, inspect current navigation/Word/Graph implementation and shared styles, identify regressions and scope boundaries | Owner-reviewed documentation; source inventory and audit findings recorded; no code changes in the documentation PR |
+| **2.0.1-B — Design foundation** | Define semantic Light-first/Dark tokens, typography, spacing, surface hierarchy, accent behavior, and responsive foundations for approved areas | Token map and visual specification reviewed; contrast checks documented; no unapproved screen redesign |
+| **2.0.1-C — Primary Navigation** | Implement the six-item left navigation and role-aware Admin visibility | USER/ADMIN navigation verified; Workspace remains context selector; responsive navigation verified |
+| **2.0.1-D — Word workspace** | Implement compact searchable Word List at left and selected WordProfile in the larger right region | Selection, search, loading/empty/error states, long content, and existing WordProfile actions work without domain/API changes |
+| **2.0.1-E — Graph workspace** | Implement single Workspace-selected Graph, three primary controls, full Graph Settings Overlay with Quit, and Focus Mode | Workspace filtering, Bond/Cluster management, overlay return context, focus entry/exit, and canonical/shared Cluster warnings verified |
+| **2.0.1-F — Integration and acceptance** | Cross-area visual consistency, responsive/accessibility checks, regression testing, and owner acceptance | Exact-head CI passes; visual QA evidence covers supported viewports and USER/ADMIN roles; no regressions in existing data semantics |
+
+Milestones are sequential review gates. Each implementation milestone is a separate PR unless the owner explicitly approves a different grouping. Documentation is updated before the corresponding code change. No PR is merged without owner approval.
+
+## 8. Initial source observations and audit limits
+
+A preliminary source inspection on the current mainline found:
+- `src/App.tsx` currently models multiple internal page destinations (including overview, users, account, appearance, media, add, graph, history, workspace management, TSV import, and packs). The approved six-item navigation therefore requires a navigation/route grouping plan, not merely relabeling six existing buttons.
+- `src/styles.css` currently defines a large semantic token inventory with a Dark-first root and a separate Light theme override. The redesign should audit and consolidate roles rather than append another parallel set of one-off colors.
+- `src/GraphWorkspace.tsx` currently owns graph relationship and Cluster management UI. The new overlay should reorganize this existing functionality without changing API or domain behavior.
+
+These are source-level observations, not a complete visual audit. The current document PR does not claim that rendered UI, all components, responsive behavior, accessibility, or production behavior have been fully audited. Those checks remain in 2.0.1-A and the relevant implementation acceptance gates.
+
+## 9. Non-goals and safety boundaries
+
+- No backend/API/schema/domain redesign.
+- No change to canonical WordProfile, SenseNode, Bond, or Cluster semantics.
+- No change to Workspace ownership, ALL/CUSTOM membership, or graph projection rules.
+- No production migration, data backfill, deployment, or destructive operation.
+- No Gemini activation, provider change, paid AI fallback, payment method, or billing change.
+- No new storage provider, quota, retention policy, or media cost.
+- No redesign of the internal Add Word, Account, Appearance, or Admin screens in this phase.
+- Do not author the end-user Guide articles; the owner retains that responsibility.
+
+## 10. Reusable QA method
+
+Test relevant areas at 320×740, 390×844, 430×932, 768×1024, 1024×768, and 1440×900. Inspect horizontal overflow, clipping, control reachability, selected states, keyboard navigation, visible focus, and Workspace-specific interactions. Run keyboard-only and assistive-technology checks; measure contrast on composited rendered states; retain screenshots for visual regression. A source breakpoint or successful build is not proof of rendered behavior. Track open production and acceptance gates in [The Opened](../The_Opened.md).
+
+Historical UI-1.0 reference only: the initial Dark Navy theme used `#0b1020`; a prior audited text color `#8a97ad` measured 5.88:1 against `#111a2d`. These are not approved 2.0.1 palette values and must not be reused without remeasurement.
 
 ### User Guide architecture — approved direction (12 December 2026)
 
