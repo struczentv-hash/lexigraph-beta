@@ -162,7 +162,7 @@ model User {
   changeHistory       ChangeHistory[]
   authSessions        AuthSession[]
   defaultWorkspaceId  String           @db.Uuid
-  defaultWorkspace    Workspace?       @relation("UserDefaultWorkspace", fields: [defaultWorkspaceId, id], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
+  defaultWorkspace    Workspace        @relation("UserDefaultWorkspace", fields: [defaultWorkspaceId, id], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
   ownedWorkspaces     Workspace[]      @relation("WorkspaceOwner")
 }
 
