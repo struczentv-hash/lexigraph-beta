@@ -10,7 +10,7 @@ describe("VocabularyPacksService — Lexigraph 2.0-F/G acceptance", () => {
     expect(new Set(VOCABULARY_PACKS.map(pack => pack.id)).size).toBe(VOCABULARY_PACKS.length);
     for (const pack of VOCABULARY_PACKS) {
       expect(pack.id).toMatch(/^[a-z0-9-]+$/);
-      expect(pack.version).toMatch(/^\\d+\\.\\d+\\.\\d+$/);
+      expect(pack.version).toMatch(/^\d+\.\d+\.\d+$/);
       expect(pack.entries.length).toBeGreaterThan(0);
       for (const entry of pack.entries) {
         expect(entry.word.trim()).not.toBe("");
@@ -42,7 +42,7 @@ describe("VocabularyPacksService — Lexigraph 2.0-F/G acceptance", () => {
     const input = captured!;
     expect(input.filename).toContain(VOCABULARY_PACKS[0]!.id);
     expect(input.mapping).toMatchObject({ word: "word", pos: "pos", vietnameseMeaning: "vietnameseMeaning" });
-    expect(input.tsv.split("\\n")).toHaveLength(VOCABULARY_PACKS[0]!.entries.length + 1);
+    expect(input.tsv.split("\n")).toHaveLength(VOCABULARY_PACKS[0]!.entries.length + 1);
     expect(input.idempotencyKey).toContain(VOCABULARY_PACKS[0]!.version);
     await expect(service.commit(user, "batch-1")).resolves.toEqual({ id: "batch-1", status: "COMMITTED" });
     expect(imports.commit).toHaveBeenCalledWith(user, "batch-1");
