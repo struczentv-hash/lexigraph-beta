@@ -17,18 +17,15 @@ export const PRIMARY_NAVIGATION: readonly PrimaryNavigationItem[] = [
   { id: "vocabulary", label: "Từ vựng", icon: "Aa", landingPage: "vocabulary", pages: ["vocabulary"], children: [] },
   { id: "graph", label: "Đồ thị", icon: "⌘", landingPage: "graph", pages: ["graph"], children: [] },
   { id: "add", label: "Thêm từ", icon: "+", landingPage: "add", pages: ["add", "tsv-import", "packs"], children: [
-    { page: "add", label: "Nhập thủ công / AI" },
     { page: "tsv-import", label: "Nhập TSV" },
     { page: "packs", label: "Vocabulary Packs" },
   ] },
   { id: "account", label: "Tài khoản", icon: "◉", landingPage: "account", pages: ["account", "media", "history"], children: [
     { page: "media", label: "Ảnh đại diện & hồ sơ" },
-    { page: "account", label: "Mật khẩu & xóa tài khoản" },
     { page: "history", label: "Lịch sử thay đổi" },
   ] },
   { id: "appearance", label: "Giao diện", icon: "◐", landingPage: "appearance", pages: ["appearance"], children: [] },
   { id: "admin", label: "Admin", icon: "⌑", landingPage: "overview", pages: ["overview", "users"], children: [
-    { page: "overview", label: "Tổng quan" },
     { page: "users", label: "Quản lý người dùng" },
   ], adminOnly: true },
 ] as const;
