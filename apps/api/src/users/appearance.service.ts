@@ -3,7 +3,7 @@ import { Prisma } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 
 export type AppearancePreferences = { mode: "dark" | "light"; accentColor: string };
-export const DEFAULT_APPEARANCE: AppearancePreferences = { mode: "dark", accentColor: "#a5b4fc" };
+export const DEFAULT_APPEARANCE: AppearancePreferences = { mode: "light", accentColor: "#4f46e5" };
 
 @Injectable()
 export class AppearanceService {
@@ -23,7 +23,7 @@ export class AppearanceService {
     if (typeof value !== "object" || value === null || Array.isArray(value)) return DEFAULT_APPEARANCE;
     const candidate = value as Record<string, Prisma.JsonValue>;
     return {
-      mode: candidate.mode === "light" ? "light" : "dark",
+      mode: candidate.mode === "dark" ? "dark" : "light",
       accentColor: typeof candidate.accentColor === "string" && /^#[0-9a-fA-F]{6}$/.test(candidate.accentColor)
         ? candidate.accentColor.toLowerCase() : DEFAULT_APPEARANCE.accentColor,
     };

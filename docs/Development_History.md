@@ -2,6 +2,13 @@
 
 Chronological record of merged pull requests. Each merged PR has one entry. PRs that were closed without merging are omitted. Detailed diffs and any CI evidence are available from the linked pull request. This file never records the SHA or CI run of the commit that contains its own entry.
 
+## 2026-12-25 — PR #134: feat(ui): implement UI Rework 2.0.1 phases A–C
+
+- **Summary:** Completed source audit, converted the semantic theme foundation to Light-first with Indigo default while retaining saved appearance preferences, and implemented the six-item primary navigation with role-aware Admin and contextual sub-navigation.
+- **Scope:** Frontend navigation/theme plus the existing API appearance fallback default; no schema/migration, domain, Workspace membership, media, or production changes.
+- **Implementation commit:** `47bca82830b54e50a05b99312eb0202be88eda25` (the history update follows this commit).
+- **Validation:** Initial CI run [#51771582895](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51771582895) exposed an outdated test expectation for the former Dark default. Updated the expectation and added explicit Light-default/Dark-preference regression coverage. Exact-head rerun [#51771735546](https://github.com/struczentv-hash/lexigraph-beta/actions/runs/51771735546) passed on implementation commit `b94a7d589dc47c89d661e131c6c141dc24b41aff`.
+
 ## 2026-12-25 — PR #132: fix(graph): restore Cluster management in Workspace view
 
 - **Summary:** Restored Cluster create/delete and member add/remove controls in Workspace-filtered Graph, retained Workspace-filtered visibility, added warnings for canonical/shared Cluster edits, and fixed stale Cluster selection after create/add/remove.
