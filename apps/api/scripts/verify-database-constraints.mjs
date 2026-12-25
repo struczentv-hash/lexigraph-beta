@@ -578,8 +578,44 @@ try {
   await insertUser(reusedUserId, `constraint-test-${userId}`);
   await client.query('DELETE FROM "User" WHERE "id" = $1', [reusedUserId]);
 
-  console.log("Database constraints, single-ADMIN enforcement, same-user ownership, acyclic Cluster hierarchy, recursive cascades, and ChangeHistory retention verified.");
+  const importUserId = id();
+  await insertUser(importUserId, `import-test-${importUserId}`);
+  const importWorkspaceResult = await client.query('SELECT "defaultWorkspaceId" FROM "User" WHERE "id" = $1', [importUserId]);
+  const importWorkspaceId = importWorkspaceResult.rows[0].defaultWorkspaceId;
+  const importBatchId = id();
+  await client.query(
+    `INSERT INTO "ImportBatch" ("id", "userId", "workspaceId", "fingerprint", "idempotencyKey", "totalRows", "readyRows", "invalidRows", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, 'test-fingerprint', 'test-import-key', 1, 1, 0, $4, $4)`,
+    [importBatchId, importUserId, importWorkspaceId, now],
+  );
+  const importRowId = id();
+  await client.query(
+    `INSERT INTO "ImportBatchRow" ("id", "batchId", "rowNumber", "normalizedInput", "status", "createdAt", "updatedAt")
+     VALUES ($1, $2, 2, $3::jsonb, 'READY', $4, $4)`,
+    [importRowId, importBatchId, JSON.stringify({ headword: "imported", partOfSpeech: "NOUN", vietnameseMeaning: "được nhập" }), now],
+  );
+  await expectSqlState("23505", () =>
+    client.query(
+      `INSERT INTO "ImportBatch" ("id", "userId", "workspaceId", "fingerprint", "idempotencyKey", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 'another-fingerprint', 'test-import-key', $4, $4)`,
+      [id(), importUserId, importWorkspaceId, now],
+    ), "duplicate import idempotency key");
+  const otherDefaultWorkspace = await client.query('SELECT "defaultWorkspaceId" FROM "User" WHERE "id" = $1', [otherUserId]);
+  await expectSqlState("23503", () =>
+    client.query(
+      `INSERT INTO "ImportBatch" ("id", "userId", "workspaceId", "fingerprint", "idempotencyKey", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, 'foreign-workspace', 'foreign-key-test', $4, $4)`,
+      [id(), importUserId, otherDefaultWorkspace.rows[0].defaultWorkspaceId, now],
+    ), "cross-user import Workspace");
+  if (await countRows("ImportBatchRow", "id", importRowId) !== 1) {
+    throw new Error("Import preview provenance row was not persisted.");
+  }
+
+
+  console.log("Database constraints, single-ADMIN enforcement, same-user ownership, acyclic Cluster hierarchy, recursive cascades, ChangeHistory retention, and TSV import provenance verified.");
 } finally {
+
+
   await client.query("ROLLBACK");
   await client.end();
 }

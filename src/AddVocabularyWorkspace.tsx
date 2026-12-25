@@ -8,10 +8,12 @@ type Mode = "manual" | "ai";
 export default function AddVocabularyWorkspace({
   apiRequest,
   isAdmin = false,
+  workspaceId,
   onModeChange,
 }: {
   apiRequest: ApiRequest;
   isAdmin?: boolean;
+  workspaceId?: string;
   onModeChange?: (mode: Mode) => void;
 }) {
   const [mode, setMode] = useState<Mode>("manual");
@@ -39,7 +41,7 @@ export default function AddVocabularyWorkspace({
       </button>
     </div>
     {mode === "manual"
-      ? <section id="manual-entry-panel" role="tabpanel" aria-labelledby="manual-entry-tab"><VocabularyWorkspace apiRequest={apiRequest} /></section>
+      ? <section id="manual-entry-panel" role="tabpanel" aria-labelledby="manual-entry-tab"><VocabularyWorkspace apiRequest={apiRequest} workspaceId={workspaceId} /></section>
       : <section id="ai-batch-panel" role="tabpanel" aria-labelledby="ai-batch-tab"><ImportWorkspace apiRequest={apiRequest} isAdmin={isAdmin} /></section>}
   </div>;
 }

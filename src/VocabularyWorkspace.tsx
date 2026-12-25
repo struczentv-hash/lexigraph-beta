@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import type { CEFRBand, LexicalType, PartOfSpeech, SenseExample, SenseNode, WordProfile } from "./domain/types";
 
-type ProfileSummary = WordProfile & { senses: SenseNode[] };
+type ProfileSummary = WordProfile & { senses: SenseNode[]; inclusionMode?: "ALL" | "CUSTOM"; includedSenseIds?: string[] };
 type ProfileDetail = WordProfile & { senses: Array<SenseNode & { examples: SenseExample[] }> };
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 
@@ -12,7 +12,7 @@ const POS_LABEL: Record<PartOfSpeech, string> = {
   DETERMINER: "Determiner", PREPOSITION: "Preposition", CONJUNCTION: "Conjunction", INTERJECTION: "Interjection",
 };
 
-export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiRequest }) {
+export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRequest: ApiRequest; workspaceId?: string }) {
   const [profiles, setProfiles] = useState<ProfileSummary[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [detail, setDetail] = useState<ProfileDetail | null>(null);
@@ -43,18 +43,21 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
     setLoading(true);
     setError("");
     try {
-      const data = await apiRequest<ProfileSummary[]>("/word-profiles");
+      const data = await apiRequest<ProfileSummary[]>(workspaceId ? `/workspaces/${workspaceId}/word-profiles` : "/word-profiles");
       setProfiles(data);
       const nextId = preferredId && data.some(item => item.id === preferredId) ? preferredId : data[0]?.id ?? "";
       setSelectedId(nextId);
       if (nextId) {
         const selected = await apiRequest<ProfileDetail>(`/word-profiles/${nextId}`);
-        setDetail(selected);
+        const summary = data.find(item => item.id === nextId);
+        setDetail(summary?.inclusionMode === "CUSTOM"
+          ? { ...selected, senses: selected.senses.filter(sense => summary.includedSenseIds?.includes(sense.id)) }
+          : selected);
       } else setDetail(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Unable to load your vocabulary.");
     } finally { setLoading(false); }
-  }, [apiRequest]);
+  }, [apiRequest, workspaceId]);
 
   useEffect(() => { void refreshProfiles(); }, [refreshProfiles]);
 
@@ -67,8 +70,13 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
   async function selectProfile(id: string) {
     setSelectedId(id);
     setError("");
-    try { setDetail(await apiRequest<ProfileDetail>(`/word-profiles/${id}`)); }
-    catch (e) { setError(e instanceof Error ? e.message : "Unable to open this entry."); }
+    try {
+      const selected = await apiRequest<ProfileDetail>(`/word-profiles/${id}`);
+      const summary = profiles.find(item => item.id === id);
+      setDetail(summary?.inclusionMode === "CUSTOM"
+        ? { ...selected, senses: selected.senses.filter(sense => summary.includedSenseIds?.includes(sense.id)) }
+        : selected);
+    } catch (e) { setError(e instanceof Error ? e.message : "Unable to open this entry."); }
   }
 
   function resetSenseForm() {
@@ -99,6 +107,12 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
         const created = await apiRequest<WordProfile>("/word-profiles", { method: "POST", body: JSON.stringify({
           headword: headword.trim(), lexicalType, pronunciation: pronunciation.trim() || null, cefrBand: cefrBand || null,
         }) });
+        if (workspaceId) {
+          const memberships = await apiRequest<Array<{ id: string }>>(`/workspaces/${workspaceId}/word-profiles`);
+          if (!memberships.some(item => item.id === created.id)) {
+            await apiRequest(`/workspaces/${workspaceId}/word-profiles`, { method: "POST", body: JSON.stringify({ wordProfileId: created.id }) });
+          }
+        }
         setHeadword(""); setPronunciation(""); setCefrBand(""); setLexicalType("WORD"); setShowCreate(false);
         setNotice("Entry created. Add one or more meanings to complete it.");
         await refreshProfiles(created.id);
@@ -152,7 +166,12 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
         });
       }
       resetSenseForm();
-      setNotice(editingSenseId ? "Meaning updated." : "Meaning added.");
+      const customMembership = profiles.find(profile => profile.id === detail.id)?.inclusionMode === "CUSTOM";
+      setNotice(editingSenseId
+        ? "Meaning updated in the canonical Word Database."
+        : customMembership
+          ? "Meaning added to the canonical Word Database. This Workspace is CUSTOM, so the new meaning is not included automatically; add it from Workspace management."
+          : "Meaning added.");
       await refreshProfiles(detail.id);
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to save this meaning."); }
     finally { setSaving(false); }
@@ -170,7 +189,7 @@ export default function VocabularyWorkspace({ apiRequest }: { apiRequest: ApiReq
 
   return <div className="vocab-workspace">
     <div className="page-heading">
-      <div><p className="eyebrow">PERSONAL KNOWLEDGE GRAPH</p><h1>Vocabulary workspace</h1><p>Your saved words, phrases, idioms, and their individual meanings.</p></div>
+      <div><p className="eyebrow">PERSONAL KNOWLEDGE GRAPH</p><h1>Vocabulary workspace</h1><p>Your saved words, phrases, idioms, and their individual meanings. Changes apply to canonical records shared by every Workspace that includes them.</p></div>
       <button className="primary-button" onClick={startCreate}>＋ Add entry</button>
     </div>
     {notice && <p className="notice-banner" role="status">{notice}</p>}

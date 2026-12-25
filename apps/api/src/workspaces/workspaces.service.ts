@@ -60,6 +60,7 @@ export class WorkspacesService {
         : item.selectedSenses.map(sense => sense.senseNodeId),
     })).map(({ senses, ...profile }) => ({
       ...profile,
+      allSenses: senses,
       senses: senses.filter(sense => profile.inclusionMode === "ALL" || profile.includedSenseIds.includes(sense.id)),
     }));
   }
@@ -126,18 +127,36 @@ export class WorkspacesService {
     const profileIds = profiles.map(profile => profile.id);
     const senseIds = profiles.flatMap(profile => profile.senses.map((sense: { id: string }) => sense.id));
     const [meaningBonds, wordformBonds, clusters] = await Promise.all([
-      this.prisma.meaningBond.findMany({ where: { senseNodeAId: { in: senseIds }, senseNodeBId: { in: senseIds } } }),
-      this.prisma.wordformBond.findMany({ where: { wordProfileAId: { in: profileIds }, wordProfileBId: { in: profileIds } } }),
-      this.prisma.cluster.findMany({ where: { userId: user.id }, include: { memberships: true } }),
+      this.prisma.meaningBond.findMany({
+        where: { senseNodeAId: { in: senseIds }, senseNodeBId: { in: senseIds } },
+        include: { senseNodeA: { include: { wordProfile: true } }, senseNodeB: { include: { wordProfile: true } } },
+      }),
+      this.prisma.wordformBond.findMany({
+        where: { wordProfileAId: { in: profileIds }, wordProfileBId: { in: profileIds } },
+        include: { wordProfileA: true, wordProfileB: true },
+      }),
+      this.prisma.cluster.findMany({
+        where: { userId: user.id, memberships: { some: { senseNodeId: { in: senseIds } } } },
+        include: {
+          memberships: { where: { senseNodeId: { in: senseIds } }, include: { senseNode: { include: { wordProfile: true } } } },
+          children: { where: { memberships: { some: { senseNodeId: { in: senseIds } } } }, select: { id: true } },
+        },
+      }),
     ]);
+    const graphProfiles = profiles.map(profile => {
+      const { allSenses, ...graphProfile } = profile;
+      void allSenses;
+      return graphProfile;
+    });
     return {
-      wordProfiles: profiles,
+      // Do not expose excluded canonical senses through the graph projection.
+      wordProfiles: graphProfiles,
       meaningBonds,
       wordformBonds,
       clusters: clusters.map(cluster => ({
         ...cluster,
-        memberships: cluster.memberships.filter(item => senseIds.includes(item.senseNodeId)),
-      })).filter(cluster => cluster.memberships.length > 0),
+        _count: { memberships: cluster.memberships.length, children: cluster.children.length },
+      })),
     };
   }
 

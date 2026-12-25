@@ -95,6 +95,31 @@ describe("WorkspacesService", () => {
     expect(tx.workspaceSenseNode.createMany).not.toHaveBeenCalled();
   });
 
+  it("returns only included senses and filters Bonds to included endpoints", async () => {
+    const { service, prisma } = harness();
+    (prisma.workspace.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "workspace-1", userId: actor.id });
+    (prisma.workspaceWordProfile.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([{
+      id: "membership-1", inclusionMode: "CUSTOM", selectedSenses: [{ senseNodeId: "sense-included" }],
+      wordProfile: {
+        id: "profile-1", headword: "bank", lexicalType: "WORD",
+        senses: [{ id: "sense-included", partOfSpeech: "NOUN" }, { id: "sense-excluded", partOfSpeech: "VERB" }],
+      },
+    }]);
+    (prisma.meaningBond.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
+    (prisma.wordformBond.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
+    (prisma.cluster.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
+
+    const graph = await service.graph(actor, "workspace-1");
+    expect(graph.wordProfiles[0].senses.map(sense => sense.id)).toEqual(["sense-included"]);
+    expect(graph.wordProfiles[0]).not.toHaveProperty("allSenses");
+    expect(prisma.meaningBond.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { senseNodeAId: { in: ["sense-included"] }, senseNodeBId: { in: ["sense-included"] } },
+    }));
+    expect(prisma.cluster.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { userId: actor.id, memberships: { some: { senseNodeId: { in: ["sense-included"] } } } },
+    }));
+  });
+
   it("removes explicit selections before restoring ALL mode", async () => {
     const { service, prisma, tx } = harness();
     (prisma.workspace.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "workspace-1", userId: actor.id });
