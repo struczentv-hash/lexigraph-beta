@@ -32,10 +32,16 @@ async function expectSqlState(expectedCode, operation, label) {
 }
 
 async function insertUser(userId, username, role = "USER") {
+  const workspaceId = id();
   await client.query(
-    `INSERT INTO "User" ("id", "username", "passwordHash", "role", "createdAt", "updatedAt")
-     VALUES ($1, $2, 'test-only-hash', $4, $3, $3)`,
-    [userId, username, now, role],
+    `INSERT INTO "User" ("id", "username", "passwordHash", "role", "createdAt", "updatedAt", "defaultWorkspaceId")
+     VALUES ($1, $2, 'test-only-hash', $4, $3, $3, $5)`,
+    [userId, username, now, role, workspaceId],
+  );
+  await client.query(
+    `INSERT INTO "Workspace" ("id", "userId", "name", "createdAt", "updatedAt")
+     VALUES ($1, $2, 'Constraint Test Workspace', $3, $3)`,
+    [workspaceId, userId, now],
   );
 }
 
