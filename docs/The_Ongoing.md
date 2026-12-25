@@ -1,14 +1,14 @@
 # The Ongoing
 
 **Updated at:** 25 December 2026  
-**Version:** 2.0 — Vocabulary Packs and integration acceptance  
+**Version:** 2.0 — A–G implementation complete; Graph Cluster follow-up  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
-**Lexigraph 2.0 — IN PROGRESS.** PR #124 established the architecture baseline, PR #125 finalized the Default Workspace lifecycle, PR #128 approved the schema design, PR #129 merged the 2.0-C backend, and PR #130 merged 2.0-D Workspace UI plus 2.0-E TSV import at `a70c550`. PR #131 implements 2.0-F Vocabulary Packs and 2.0-G integration/acceptance. Production remains behind separate migration/deployment approval.
+**Lexigraph 2.0 — IMPLEMENTATION COMPLETE (A–G).** PRs #124–#131 delivered the architecture, schema, Multi-Workspace backend/UI, TSV import, Vocabulary Packs, and integration/acceptance coverage. PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`. Production migration/backfill and deployment remain behind separate owner approval.
 
 ## Current sub-phase
-**2.0-F + 2.0-G — Implementation in PR #131.** PR #130 is merged to `main` at `a70c55004f3f973b41a94407fcb435191c1e144a`; its owner-reported/PR-recorded exact-head CI passed on `c08561a`. PR #131 adds a versioned curated Vocabulary Pack catalog, owner-scoped pack preview and explicit commit through the existing TSV import pipeline, plus pack contract tests and acceptance documentation. PR #131 remains subject to exact-head CI and owner review. Production migration and deployment remain separately gated. See [2.0-D / 2.0-E implementation](technical/04_lexigraph-2.0-d-e_workspace-ui-and-tsv-import.md) and [2.0-F / 2.0-G acceptance](technical/05_lexigraph-2.0-f-g_vocabulary-packs-and-acceptance.md).
+**Post-2.0 follow-up — Graph Cluster management fix in PR #132.** PR #131 merged 2.0-F Vocabulary Packs and 2.0-G integration/acceptance at `8078ff192c005d01076797262fd05c32c360051c`. PR #132 restores Cluster creation/deletion and member add/remove controls in Workspace-filtered Graph while retaining Workspace-scoped visibility. The changes are canonical Cluster edits, so the UI warns that they affect all Workspaces. PR #132 is awaiting exact-head CI and owner review. Production migration and deployment remain separately gated.
 
 ## Scope and binding decisions
 - One canonical personal Word Database per User; WordProfiles and SenseNodes are never cloned per Workspace.
@@ -25,7 +25,7 @@
 - No production migration, data backfill, destructive operation, or deployment without separate explicit owner approval.
 
 ## Next steps
-1. Complete exact-head CI and owner review for PR #131 (2.0-F + 2.0-G).
+1. Complete exact-head CI and owner review for PR #132, the Graph Cluster management regression fix.
 2. After merge, prepare a separate production-readiness review for the 2.0 migrations/backfill; do not execute it without explicit owner approval.
 3. Keep Gemini disabled and preserve the no-payment/no-paid-fallback policy.
 
@@ -38,6 +38,8 @@
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
+- **Post-2.0 Graph follow-up — 25 December 2026:** PR #132 restores Cluster management controls in Workspace-filtered Graph. Visibility remains Workspace-filtered; Cluster edits remain canonical/shared. Pending exact-head CI and owner review.
+- **2.0-F + 2.0-G — 25 December 2026:** PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`. Added versioned Vocabulary Packs, explicit preview/commit into a selected Workspace, and integration/acceptance coverage.
 - **2.0-F + 2.0-G — 25 December 2026:** PR #131 implements a versioned A1 Vocabulary Pack catalog, preview and explicit Add to Workspace through the existing strict TSV import path, plus catalog/service acceptance tests and integration closeout documentation. Pending exact-head CI and owner review; no production migration or deployment.
 - **2.0-D + 2.0-E — 25 December 2026:** PR #130 merged at `a70c55004f3f973b41a94407fcb435191c1e144a`. Delivered the Workspace selector/management/membership UI, filtered graph projection, and strict TSV mapping/preview/commit with durable row provenance and idempotency.
 - **2.0-C — 25 December 2026:** PR #129 merged at `1d329b4`. Added Prisma models, compatibility migration/backfill, atomic Default Workspace provisioning, owner-scoped Workspace APIs, ALL/CUSTOM database invariants, and induced graph projection. Production migration/deployment remain separately gated.

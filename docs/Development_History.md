@@ -1,12 +1,5 @@
 # Development History
 
-## 2026-12-25 — PR #132: fix Cluster management in Workspace-filtered Graph
-
-- **Summary:** Restore Cluster creation/deletion and member add/remove controls when GraphWorkspace receives an active Workspace ID. Keep the graph endpoint's Workspace-filtered Cluster/member projection; only currently included SenseNodes are offered for new membership. Explain that Cluster membership is canonical and edits affect every Workspace that includes the affected meanings.
-- **PR:** [#132](https://github.com/struczentv-hash/lexigraph-beta/pull/132)
-- **Status:** Implementation submitted for owner review; no production deployment or data migration.
-
-
 Chronological record of merged pull requests. Each merged PR has one entry. PRs that were closed without merging are omitted. Detailed diffs and any CI evidence are available from the linked pull request. This file never records the SHA or CI run of the commit that contains its own entry.
 
 ## 2026-12-25 — PR #130: feat(2.0): implement Workspace UI and bulk TSV import
