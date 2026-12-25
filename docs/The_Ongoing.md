@@ -8,7 +8,7 @@
 **Lexigraph 2.0 — IMPLEMENTATION COMPLETE (A–G).** PRs #124–#131 delivered the architecture, schema, Multi-Workspace backend/UI, TSV import, Vocabulary Packs, and integration/acceptance coverage. PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`. Production migration/backfill and deployment remain behind separate owner approval.
 
 ## Current sub-phase
-**Post-2.0 follow-up — Graph Cluster management fix in PR #132.** PR #131 merged 2.0-F Vocabulary Packs and 2.0-G integration/acceptance at `8078ff192c005d01076797262fd05c32c360051c`. PR #132 restores Cluster creation/deletion and member add/remove controls in Workspace-filtered Graph while retaining Workspace-scoped visibility. The changes are canonical Cluster edits, so the UI warns that they affect all Workspaces. PR #132 is awaiting exact-head CI and owner review. Production migration and deployment remain separately gated.
+**Post-2.0 follow-up — Graph Cluster management fix in PR #132.** PR #131 merged 2.0-F Vocabulary Packs and 2.0-G integration/acceptance at `8078ff192c005d01076797262fd05c32c360051c`. PR #132 restores Cluster creation/deletion and member add/remove controls in Workspace-filtered Graph while retaining Workspace-scoped visibility. The changes are canonical Cluster edits, so the UI warns that they affect all Workspaces. PR #132 exact-head CI passed on `beb8fe451e38c72bee5703d645b664d45766b351`; owner review remains pending. Production migration and deployment remain separately gated.
 
 ## Scope and binding decisions
 - One canonical personal Word Database per User; WordProfiles and SenseNodes are never cloned per Workspace.
@@ -38,7 +38,7 @@
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
-- **Post-2.0 Graph follow-up — 25 December 2026:** PR #132 restores Cluster management controls in Workspace-filtered Graph. Visibility remains Workspace-filtered; Cluster edits remain canonical/shared. Pending exact-head CI and owner review.
+- **Post-2.0 Graph follow-up — 25 December 2026:** PR #132 restores Cluster management controls in Workspace-filtered Graph. Visibility remains Workspace-filtered; Cluster edits remain canonical/shared. Exact-head CI passed on `beb8fe451e38c72bee5703d645b664d45766b351`; owner review remains pending.
 - **2.0-F + 2.0-G — 25 December 2026:** PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`. Added versioned Vocabulary Packs, explicit preview/commit into a selected Workspace, and integration/acceptance coverage.
 - **2.0-F + 2.0-G — 25 December 2026:** PR #131 implements a versioned A1 Vocabulary Pack catalog, preview and explicit Add to Workspace through the existing strict TSV import path, plus catalog/service acceptance tests and integration closeout documentation. Pending exact-head CI and owner review; no production migration or deployment.
 - **2.0-D + 2.0-E — 25 December 2026:** PR #130 merged at `a70c55004f3f973b41a94407fcb435191c1e144a`. Delivered the Workspace selector/management/membership UI, filtered graph projection, and strict TSV mapping/preview/commit with durable row provenance and idempotency.
