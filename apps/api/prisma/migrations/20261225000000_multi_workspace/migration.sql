@@ -131,3 +131,48 @@ $$;
 CREATE TRIGGER "SenseNode_workspace_parent_lock"
 BEFORE INSERT OR UPDATE OF "wordProfileId" ON "SenseNode"
 FOR EACH ROW EXECUTE FUNCTION "lock_workspace_parent_for_sense_mutation"();
+
+
+-- Prevent changing the account's designated Default Workspace after creation.
+CREATE OR REPLACE FUNCTION "prevent_default_workspace_reassignment"()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW."defaultWorkspaceId" IS DISTINCT FROM OLD."defaultWorkspaceId" THEN
+    RAISE EXCEPTION 'Default Workspace cannot be reassigned'
+      USING ERRCODE = '23514', CONSTRAINT = 'User_default_workspace_immutable_check';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "User_default_workspace_immutable"
+BEFORE UPDATE OF "defaultWorkspaceId" ON "User"
+FOR EACH ROW EXECUTE FUNCTION "prevent_default_workspace_reassignment"();
+
+CREATE TRIGGER "Workspace_owner_immutable"
+BEFORE UPDATE OF "userId" ON "Workspace"
+FOR EACH ROW EXECUTE FUNCTION "prevent_user_owner_change"();
+
+-- A CUSTOM -> ALL transition must remove explicit rows first. This closes the
+-- direct-SQL path that could otherwise leave stale selections under ALL mode.
+CREATE OR REPLACE FUNCTION "guard_workspace_inclusion_mode_change"()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW."inclusionMode" = 'ALL'::"WorkspaceInclusionMode"
+     AND OLD."inclusionMode" = 'CUSTOM'::"WorkspaceInclusionMode"
+     AND EXISTS (
+       SELECT 1 FROM "WorkspaceSenseNode" s
+       WHERE s."workspaceId" = OLD."workspaceId"
+         AND s."userId" = OLD."userId"
+         AND s."wordProfileId" = OLD."wordProfileId"
+     ) THEN
+    RAISE EXCEPTION 'Explicit SenseNode selections must be removed before switching to ALL'
+      USING ERRCODE = '23514', CONSTRAINT = 'WorkspaceWordProfile_all_without_selections_check';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "WorkspaceWordProfile_mode_guard"
+BEFORE UPDATE OF "inclusionMode" ON "WorkspaceWordProfile"
+FOR EACH ROW EXECUTE FUNCTION "guard_workspace_inclusion_mode_change"();
