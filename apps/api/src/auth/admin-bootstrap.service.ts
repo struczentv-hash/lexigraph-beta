@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   BadRequestException,
   ConflictException,
@@ -72,11 +73,15 @@ export class AdminBootstrapService {
           );
         }
 
+        const adminId = randomUUID();
+        const workspaceId = randomUUID();
         const admin = await tx.user.create({
           data: {
+            id: adminId,
             username: normalizedUsername,
             passwordHash,
             role: "ADMIN",
+            defaultWorkspaceId: workspaceId,
           },
           select: {
             id: true,
@@ -84,6 +89,10 @@ export class AdminBootstrapService {
             role: true,
             createdAt: true,
           },
+        });
+
+        await tx.workspace.create({
+          data: { id: workspaceId, userId: adminId, name: "My Workspace" },
         });
 
         // Prisma exposes the enum union; this creation path explicitly sets ADMIN.
