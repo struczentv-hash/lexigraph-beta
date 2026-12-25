@@ -38,3 +38,41 @@ This index records decisions explicitly stated or approved by the owner. Detaile
 - **Bulk import baseline.** TSV is the first supported format, with one row per SenseNode. Strict mapping works without Gemini; ambiguous matches require user review. No paid AI fallback is permitted.
 
 Authoritative details and implementation boundaries: [Lexigraph 2.0 Architecture and Roadmap](roadmap/05_lexigraph-2.0.md). These approvals do not authorize production migrations, backfills, deployments, or Gemini activation.
+
+
+## 2026-12-25 — UI Rework 2.0.1 approved scope
+
+The owner approved a focused UI redesign, versioned as **2.0.1**, with the **D — Hybrid** visual direction (Minimalist + Modern SaaS + Editorial).
+
+### Primary Navigation Bar
+- Six top-level destinations in a left-side application sidebar: **Từ vựng**, **Đồ thị**, **Thêm từ**, **Tài khoản**, **Giao diện**, and **Admin**.
+- Từ vựng is the default destination after sign-in.
+- Admin is visible only to ADMIN; backend authorization remains the security boundary.
+- Workspace is a context selector, not a seventh navigation destination.
+- Internal redesign of Add Word, Account, Appearance, and Admin is deferred for later discussion.
+
+### Word workspace
+- One main workspace with a compact, relatively narrow Word List sidebar on the left.
+- Search field at the top of the Word List.
+- The larger right-hand region displays a reasonably complete WordProfile for the selected word.
+- Selecting another word updates the profile in place; it does not navigate to a separate page.
+- This is a presentation decision only; canonical WordProfile/SenseNode semantics remain unchanged.
+
+### Graph workspace
+- Exactly one large Graph is displayed, determined by the selected Workspace.
+- The three primary controls are Workspace selector, Settings button, and Focus Mode button.
+- Settings opens a complete overlay covering the Graph. It is not a Drawer, slide-out panel, or small dialog.
+- The overlay contains Meaning Bonds, Wordform Bonds, Directional Attributes, and Clusters management, with deeper management views kept inside the overlay.
+- A visible **Quit** control closes the overlay and returns to the same Graph/Workspace context.
+- Focus Mode maximizes the graph canvas, collapses navigation/nonessential UI, and always retains a visible exit control.
+
+### Visual direction
+- Adopt a **Light-first** palette with a neutral foundation and Indigo as the proposed accent family.
+- Continue supporting Dark Mode and existing per-account appearance/accent preferences.
+- Exact HEX values and final semantic tokens are not yet approved; they require source audit, design-system research, and contrast testing.
+- Keep existing background functionality, but do not change media quotas, storage providers, retention, or incur new costs.
+
+### Scope boundary
+Only the Navigation Bar, Word workspace, Graph workspace, and the shared visual foundation strictly required for those areas are approved in 2.0.1. The internal design of Add Word, Account, Appearance, and Admin remains deferred. No backend/domain/schema changes, production operations, Gemini activation, paid services, or billing changes are authorized by this decision.
+
+Authoritative delivery plan: [UI Rework 2.0.1 roadmap](roadmap/03_ui-rework.md).
