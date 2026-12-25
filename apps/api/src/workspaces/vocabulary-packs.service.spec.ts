@@ -31,11 +31,15 @@ describe("VocabularyPacksService — Lexigraph 2.0-F/G acceptance", () => {
   });
 
   it("routes pack acquisition through strict TSV preview and explicit commit", async () => {
-    const imports = { preview: vi.fn().mockResolvedValue({ id: "batch-1", status: "PREVIEWED" }), commit: vi.fn().mockResolvedValue({ id: "batch-1", status: "COMMITTED" }) };
+    let captured: { filename?: string; tsv: string; mapping: import("./tsv-import.js").ImportMapping; idempotencyKey: string } | undefined;
+    const imports = {
+      preview: vi.fn(async (_user: AuthenticatedUser, _workspaceId: string, input: { filename?: string; tsv: string; mapping: import("./tsv-import.js").ImportMapping; idempotencyKey: string }) => { captured = input; return { id: "batch-1", status: "PREVIEWED" }; }),
+      commit: vi.fn(async (_user: AuthenticatedUser, _batchId: string) => ({ id: "batch-1", status: "COMMITTED" })),
+    };
     const service = new VocabularyPacksService(imports as never);
     const preview = await service.preview(user, "workspace-1", VOCABULARY_PACKS[0]!.id, "request-123456");
     expect(preview).toEqual({ id: "batch-1", status: "PREVIEWED" });
-    const input = imports.preview.mock.calls[0]![2];
+    const input = captured!;
     expect(input.filename).toContain(VOCABULARY_PACKS[0]!.id);
     expect(input.mapping).toMatchObject({ word: "word", pos: "pos", vietnameseMeaning: "vietnameseMeaning" });
     expect(input.tsv.split("\\n")).toHaveLength(VOCABULARY_PACKS[0]!.entries.length + 1);

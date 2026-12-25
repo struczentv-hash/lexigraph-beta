@@ -4,7 +4,7 @@ import { TsvImportService } from "./tsv-import.service.js";
 import { VOCABULARY_PACKS, type VocabularyPack, type VocabularyPackEntry } from "./vocabulary-packs.catalog.js";
 
 const IMPORT_MAPPING = { word: "word", pos: "pos", vietnameseMeaning: "vietnameseMeaning", definition: "definition", example: "example", translation: "translation", cefrBand: "cefrBand", lexicalType: "lexicalType" } as const;
-function tsvCell(value: string): string { return `"${value.replace(/"/g, '""')} "`.replace(/" $/, '"'); }
+function tsvCell(value: string): string { return `"${value.replace(/"/g, '""')}"`; }
 function packTsv(entries: VocabularyPackEntry[]): string {
   const fields = ["word", "pos", "vietnameseMeaning", "definition", "example", "translation", "cefrBand", "lexicalType"] as const;
   return [fields.join("\t"), ...entries.map(entry => fields.map(field => tsvCell(entry[field])).join("\t"))].join("\n");
@@ -26,7 +26,7 @@ export class VocabularyPacksService {
 
   async preview(user: AuthenticatedUser, workspaceId: string, packId: string, idempotencyKey: string) {
     const pack = this.get(packId);
-    if (typeof idempotencyKey !== "string" || !/^[a-zA-Z0-9:_-]{8,80}$/.test(idempotencyKey)) {
+    if (typeof idempotencyKey !== "string" || !/^[a-zA-Z0-9:_-]{8,50}$/.test(idempotencyKey)) {
       throw new BadRequestException("A valid pack import idempotencyKey is required.");
     }
     return this.imports.preview(user, workspaceId, {
