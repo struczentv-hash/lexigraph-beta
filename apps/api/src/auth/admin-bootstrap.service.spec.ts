@@ -67,11 +67,14 @@ describe("AdminBootstrapService", () => {
       where: { role: "ADMIN" },
       select: { id: true },
     });
+    expect(tx.workspace.create).toHaveBeenCalledWith({ data: { id: expect.any(String), userId: expect.any(String), name: "My Workspace" } });
     expect(tx.user.create).toHaveBeenCalledWith({
       data: {
+        id: expect.any(String),
         username: "root",
         passwordHash: "$argon2id$test-hash",
         role: "ADMIN",
+        defaultWorkspaceId: expect.any(String),
       },
       select: {
         id: true,
