@@ -701,3 +701,10 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Configuration example:** Added `GEMINI_MAX_INPUT_TOKENS=100000` to `apps/api/.env.example`.
 - **Tests added:** API_KEY_INVALID, FAILED_PRECONDITION, model 404, daily quota reset horizon, provider hint plus escalating backoff, bounded graph selection, and worker routing/retention of the full validation graph.
 - **Validation:** The final implementation was merged as `b50a8320bfbc76545b69d2efee44e2f2b4091588` after exact-head CI run #1801 passed. Gemini remains disabled; no Render environment change or production deployment was performed by the merge.
+
+## 2026-12-25 — PR #126: fix(ai): keep batches when a proposed MeaningBond already exists
+
+- **Summary:** Activation now keeps an existing MeaningBond unchanged instead of rejecting the whole batch when a proposal repeats its SenseNode pair. Existing-to-existing relationships that rely on omitted sense summaries are discarded. The large graph-context test has a longer timeout, and the partial-graph visibility limit is documented.
+- **PR:** [#126](https://github.com/struczentv-hash/lexigraph-beta/pull/126).
+- **Branch:** `fix/ai-duplicate-bond-batch-rejection`.
+- **Safety:** Gemini remains disabled. No production migration, deployment, configuration, or billing change.
