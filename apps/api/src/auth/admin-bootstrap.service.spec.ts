@@ -7,6 +7,7 @@ import { AdminBootstrapService } from "./admin-bootstrap.service.js";
 function createHarness(existingAdmin: { id: string } | null = null) {
   const tx = {
     $queryRaw: vi.fn(),
+    workspace: { create: vi.fn().mockResolvedValue({ id: "workspace-id" }) },
     user: {
       findFirst: vi.fn().mockResolvedValue(existingAdmin),
       create: vi.fn().mockResolvedValue({
