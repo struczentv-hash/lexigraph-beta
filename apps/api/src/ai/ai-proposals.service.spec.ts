@@ -38,7 +38,7 @@ function harness() {
       findFirst: vi.fn().mockImplementation(({ where }) => Promise.resolve({ id: where.id })),
     },
     senseExample: { create: vi.fn() },
-    meaningBond: { create: vi.fn(), update: vi.fn(), delete: vi.fn() },
+    meaningBond: { findFirst: vi.fn().mockResolvedValue(null), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     cluster: { findMany: vi.fn().mockResolvedValue([]), findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     clusterMembership: { findMany: vi.fn().mockResolvedValue([]), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     wordformBond: { create: vi.fn() },
@@ -343,6 +343,36 @@ describe("AIProposalsService", () => {
     expect(tx.clusterMembership.findMany).not.toHaveBeenCalled();
     expect(tx.clusterMembership.update).not.toHaveBeenCalled();
     expect(tx.clusterMembership.delete).not.toHaveBeenCalled();
+  });
+
+  it("keeps the existing Bond and still activates the batch when a proposed pair is already bonded", async () => {
+    const { service, tx } = harness();
+    tx.meaningBond.findFirst.mockResolvedValue({ id: "existing-bond" });
+    tx.senseNode.create.mockResolvedValue({ id: "new-sense" });
+    const bonded: BatchAnalysisInput = {
+      ...input,
+      existingGraph: {
+        profiles: [{
+          id: "profile-existing", headword: "dim", lexicalType: "WORD",
+          senses: [{ id: "existing-sense", partOfSpeech: "ADJECTIVE", vietnameseMeaning: "mờ" }],
+        }],
+        meaningBonds: [], wordformBonds: [],
+      },
+    };
+    tx.wordProfile.findMany.mockResolvedValue([{ id: "profile-existing", senses: [{ id: "existing-sense" }] }]);
+    const withBond: BatchAnalysisResult = {
+      ...result,
+      meaningRelationships: [{
+        left: { kind: "INCOMING_SENSE", itemKey: "item-1", senseIndex: 0 },
+        right: { kind: "EXISTING_SENSE", senseNodeId: "existing-sense" },
+        relationship: "ANTONYM", antonymMode: "GRADABLE", confidence: 0.8, rationale: "Direct contrast.",
+      }],
+    };
+
+    await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", bonded, withBond))
+      .resolves.toMatchObject({ status: "ACTIVATED" });
+    expect(tx.senseNode.create).toHaveBeenCalledOnce();
+    expect(tx.meaningBond.create).not.toHaveBeenCalled();
   });
 
   it("does not reject an invalid analysis when the worker lease is stale", async () => {

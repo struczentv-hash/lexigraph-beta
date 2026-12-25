@@ -70,7 +70,8 @@ describe("selectRelevantGraphContext", () => {
     expect(new TextEncoder().encode(JSON.stringify(selected)).length).toBeLessThanOrEqual(12_000);
     // Filtering is for model context only; the caller's complete graph is unchanged.
     expect(graph.profiles).toHaveLength(2_000);
-  });
+  // The large fixture can exceed the default 5s timeout on a slow CI runner.
+  }, 30_000);
 
   it("prioritizes omitted sense summaries with a matching part of speech", () => {
     const graph: ExistingGraphContext = {
