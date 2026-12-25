@@ -123,6 +123,59 @@ try {
   await insertProfile(otherProfile, otherUserId, "other-user-word");
   await insertSense(otherSense, otherProfile);
 
+  const defaultWorkspaceResult = await client.query(
+    'SELECT "defaultWorkspaceId" FROM "User" WHERE "id" = $1',
+    [userId],
+  );
+  const defaultWorkspaceId = defaultWorkspaceResult.rows[0]?.defaultWorkspaceId;
+  if (!defaultWorkspaceId) throw new Error("User was not provisioned with a Default Workspace.");
+  await expectSqlState("23514", () =>
+    client.query('UPDATE "User" SET "defaultWorkspaceId" = $1 WHERE "id" = $2', [id(), userId]),
+    "Default Workspace reassignment");
+  await expectSqlState("23503", async () => {
+    await client.query('DELETE FROM "Workspace" WHERE "id" = $1', [defaultWorkspaceId]);
+    await client.query('SET CONSTRAINTS "User_defaultWorkspace_owner_fkey" IMMEDIATE');
+  }, "deletion of the Default Workspace");
+
+  const membershipId = id();
+  await client.query(
+    `INSERT INTO "WorkspaceWordProfile" ("id", "workspaceId", "userId", "wordProfileId", "inclusionMode", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, $4, 'ALL', $5, $5)`,
+    [membershipId, defaultWorkspaceId, userId, profileA, now],
+  );
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "WorkspaceSenseNode" ("id", "workspaceId", "userId", "wordProfileId", "senseNodeId")
+       VALUES ($1, $2, $3, $4, $5)`,
+      [id(), defaultWorkspaceId, userId, profileA, senseA],
+    ), "explicit selection under ALL mode");
+  await client.query('UPDATE "WorkspaceWordProfile" SET "inclusionMode" = \'CUSTOM\' WHERE "id" = $1', [membershipId]);
+  await client.query(
+    `INSERT INTO "WorkspaceSenseNode" ("id", "workspaceId", "userId", "wordProfileId", "senseNodeId")
+     VALUES ($1, $2, $3, $4, $5)`,
+    [id(), defaultWorkspaceId, userId, profileA, senseA],
+  );
+  await expectSqlState("23503", () =>
+    client.query(
+      `INSERT INTO "WorkspaceSenseNode" ("id", "workspaceId", "userId", "wordProfileId", "senseNodeId")
+       VALUES ($1, $2, $3, $4, $5)`,
+      [id(), defaultWorkspaceId, userId, profileA, senseB],
+    ), "SenseNode selected under the wrong WordProfile");
+  await expectSqlState("23503", () =>
+    client.query(
+      `INSERT INTO "WorkspaceWordProfile" ("id", "workspaceId", "userId", "wordProfileId", "inclusionMode", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, $4, 'ALL', $5, $5)`,
+      [id(), defaultWorkspaceId, userId, otherProfile, now],
+    ), "cross-user Workspace membership");
+  await expectSqlState("23514", () =>
+    client.query('UPDATE "WorkspaceWordProfile" SET "inclusionMode" = \'ALL\' WHERE "id" = $1', [membershipId]),
+    "CUSTOM to ALL while explicit selections remain");
+  await client.query('DELETE FROM "WorkspaceSenseNode" WHERE "workspaceId" = $1 AND "wordProfileId" = $2', [defaultWorkspaceId, profileA]);
+  await client.query('UPDATE "WorkspaceWordProfile" SET "inclusionMode" = \'ALL\' WHERE "id" = $1', [membershipId]);
+  if (await countRows("WordProfile", "id", profileA) !== 1) {
+    throw new Error("Workspace membership operations changed canonical WordProfile data.");
+  }
+
   await expectSqlState("23514", () =>
     client.query('UPDATE "WordProfile" SET "userId" = $1 WHERE "id" = $2', [otherUserId, profileA]),
     "WordProfile owner change");
