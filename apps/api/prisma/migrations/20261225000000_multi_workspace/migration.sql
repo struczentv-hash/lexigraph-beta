@@ -176,3 +176,30 @@ $$;
 CREATE TRIGGER "WorkspaceWordProfile_mode_guard"
 BEFORE UPDATE OF "inclusionMode" ON "WorkspaceWordProfile"
 FOR EACH ROW EXECUTE FUNCTION "guard_workspace_inclusion_mode_change"();
+
+
+-- Every newly created canonical WordProfile joins its owner's Default Workspace
+-- in ALL mode. This preserves the pre-2.0 single-list experience across every
+-- creation path, including future import and AI activation services.
+CREATE OR REPLACE FUNCTION "include_new_word_profile_in_default_workspace"()
+RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE default_workspace UUID;
+BEGIN
+  SELECT "defaultWorkspaceId" INTO default_workspace
+  FROM "User" WHERE "id" = NEW."userId";
+  IF default_workspace IS NULL THEN
+    RAISE EXCEPTION 'User must have a Default Workspace before creating vocabulary'
+      USING ERRCODE = '23514', CONSTRAINT = 'WordProfile_default_workspace_required_check';
+  END IF;
+  INSERT INTO "WorkspaceWordProfile"
+    ("id", "workspaceId", "userId", "wordProfileId", "inclusionMode", "createdAt", "updatedAt")
+  VALUES
+    (gen_random_uuid(), default_workspace, NEW."userId", NEW."id", 'ALL'::"WorkspaceInclusionMode", CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+  ON CONFLICT ("workspaceId", "wordProfileId") DO NOTHING;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "WordProfile_default_workspace_membership"
+AFTER INSERT ON "WordProfile"
+FOR EACH ROW EXECUTE FUNCTION "include_new_word_profile_in_default_workspace"();
