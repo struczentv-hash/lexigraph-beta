@@ -355,6 +355,7 @@ function ProposalReview({ payload }: { payload: unknown }) {
           <p>{item.left} ↔ {item.right}</p>
           {item.relationship === "SIMILARITY" && item.strength !== null && <small>Similarity Strength: {item.strength}/100</small>}
           {item.antonymMode && <small>Antonym subtype: {item.antonymMode}</small>}
+          {item.status && <small>Activation: {item.status}</small>}
           {item.confidence !== null && <small>AI confidence: {Math.round(item.confidence * 100)}%</small>}
           {item.rationale && <p className="muted-copy">{item.rationale}</p>}
         </article>

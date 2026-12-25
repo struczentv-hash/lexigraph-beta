@@ -4,6 +4,7 @@ import {
   parseBatchAnalysisResult,
   type BatchAnalysisInput,
   type BatchAnalysisResult,
+  type ExistingGraphContext,
   type ProfileReference,
   type SenseReference,
 } from "./analysis.contracts.js";
@@ -22,6 +23,9 @@ function json(value: unknown): Prisma.InputJsonValue {
   return value as Prisma.InputJsonValue;
 }
 type Tx = Prisma.TransactionClient;
+type MeaningBondStatus = "CREATED" | "SKIPPED_ALREADY_EXISTS" | "SKIPPED_SELF_REFERENCE" | "SKIPPED_OMITTED_SUMMARY";
+/** `index` points into the stored payload's result.meaningRelationships. */
+type MeaningBondOutcome = { index: number; status: MeaningBondStatus };
 
 @Injectable()
 export class AIProposalsService {
@@ -50,7 +54,7 @@ export class AIProposalsService {
     return this.prisma.aIProposal.findUnique({ where: { sourceJobId: jobId } });
   }
 
-  async processBatchAnalysis(userId: string, jobId: string, leaseToken: string, input: BatchAnalysisInput, rawResult: unknown) {
+  async processBatchAnalysis(userId: string, jobId: string, leaseToken: string, input: BatchAnalysisInput, rawResult: unknown, modelGraph?: ExistingGraphContext) {
     const existing = await this.findForJob(jobId);
     if (existing?.status === "ACTIVATED" || existing?.status === "REJECTED") return existing;
     const storedResult = existing && typeof existing.payload === "object" && existing.payload !== null && "result" in existing.payload
@@ -111,12 +115,18 @@ export class AIProposalsService {
         await tx.aIProposal.update({ where: { id: proposal.id }, data: { status: "VALIDATED", validationErrors: Prisma.DbNull } });
         const profiles = await this.resolveIncomingProfiles(tx, userId, proposal.id, input);
         const senseIds = await this.activateSenses(tx, userId, proposal.id, result, profiles);
-        await this.activateMeaningBonds(tx, userId, proposal.id, result, senseIds);
+        const meaningBonds = await this.activateMeaningBonds(tx, userId, proposal.id, result, senseIds, modelGraph);
         await this.activateWordformBonds(tx, userId, proposal.id, result, profiles);
         await this.activateClusterOperations(tx, userId, proposal.id, result.clusterOperations ?? [], senseIds, input);
         return tx.aIProposal.update({
           where: { id: proposal.id },
-          data: { status: "ACTIVATED", validationErrors: Prisma.DbNull },
+          data: {
+            status: "ACTIVATED", validationErrors: Prisma.DbNull,
+            payload: json({
+              ...((sanitizedPayload ?? proposal.payload ?? {}) as Record<string, unknown>),
+              activation: { meaningBonds },
+            }),
+          },
         });
       });
     } catch (error) {
@@ -258,9 +268,20 @@ export class AIProposalsService {
 
   private async activateMeaningBonds(
     tx: Tx, userId: string, proposalId: string,
-    result: BatchAnalysisResult, senseIds: Map<string, string>,
-  ) {
-    for (const candidate of result.meaningRelationships) {
+    result: BatchAnalysisResult, senseIds: Map<string, string>, modelGraph?: ExistingGraphContext,
+  ): Promise<MeaningBondOutcome[]> {
+    // On a partial graph the model saw only summaries of some senses, and none of their Bonds.
+    const detailedSenseIds = modelGraph?.isPartial
+      ? new Set(modelGraph.profiles.flatMap((profile) => profile.senses.map((sense) => sense.id)))
+      : undefined;
+    const outcomes: MeaningBondOutcome[] = [];
+    for (const [index, candidate] of result.meaningRelationships.entries()) {
+      const { left, right } = candidate;
+      if (detailedSenseIds && left.kind === "EXISTING_SENSE" && right.kind === "EXISTING_SENSE"
+        && !(detailedSenseIds.has(left.senseNodeId) && detailedSenseIds.has(right.senseNodeId))) {
+        outcomes.push({ index, status: "SKIPPED_OMITTED_SUMMARY" });
+        continue;
+      }
       const senseNodeAId = this.resolveSense(candidate.left, senseIds);
       const senseNodeBId = this.resolveSense(candidate.right, senseIds);
       const [a, b] = await Promise.all([
@@ -268,26 +289,30 @@ export class AIProposalsService {
         tx.senseNode.findFirst({ where: { id: senseNodeBId, wordProfile: { is: { userId } } }, select: { id: true } }),
       ]);
       if (!a || !b) throw new ProposalValidationError("A MeaningBond endpoint is no longer owned by this user.");
-      // A SenseNode pair holds at most one MeaningBond. The model does not see every
-      // existing Bond (partial graphs), so keep the existing one instead of letting a
-      // unique violation reject the whole batch. Two incoming senses may also resolve
-      // to the same canonical SenseNode, which cannot be bonded to itself.
-      if (senseNodeAId === senseNodeBId) continue;
-      const bonded = await tx.meaningBond.findFirst({
-        where: { OR: [{ senseNodeAId, senseNodeBId }, { senseNodeAId: senseNodeBId, senseNodeBId: senseNodeAId }] },
-        select: { id: true },
-      });
-      if (bonded) continue;
-      const bond = await tx.meaningBond.create({
-        data: {
+      // Two incoming senses may resolve to one canonical SenseNode, which cannot bond to itself.
+      if (senseNodeAId === senseNodeBId) {
+        outcomes.push({ index, status: "SKIPPED_SELF_REFERENCE" });
+        continue;
+      }
+      // A pair holds at most one MeaningBond. ON CONFLICT DO NOTHING keeps the existing one,
+      // also when it is created concurrently, instead of rejecting the whole batch.
+      const [bond] = await tx.meaningBond.createManyAndReturn({
+        data: [{
           senseNodeAId, senseNodeBId,
           type: candidate.relationship,
           strength: candidate.relationship === "ANTONYM" ? 0 : candidate.strength!,
           antonymMode: candidate.relationship === "ANTONYM" ? candidate.antonymMode! : null,
-        },
+        }],
+        skipDuplicates: true,
       });
+      if (!bond) {
+        outcomes.push({ index, status: "SKIPPED_ALREADY_EXISTS" });
+        continue;
+      }
       await this.history(tx, userId, "MEANING_BOND", bond.id, "CREATED", bond, candidate.rationale, proposalId);
+      outcomes.push({ index, status: "CREATED" });
     }
+    return outcomes;
   }
 
   private resolveProfile(ref: ProfileReference, profiles: { incomingProfiles: Map<string, string> }): string {
