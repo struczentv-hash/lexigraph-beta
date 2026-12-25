@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getPrimaryNavigation, isPrimaryNavigationActive, PRIMARY_NAVIGATION } from "./navigation";
 describe("primary navigation", () => {
   it("defines exactly the six approved destinations in order", () => {
-    expect(PRIMARY_NAVIGATION.map(item => item.label)).toEqual(["Từ vựng", "Đồ thị", "Thêm từ", "Tài khoản", "Giao diện", "Admin"]);
+    expect(PRIMARY_NAVIGATION.map(item => item.label)).toEqual(["Từ vựng", "Map từ vựng", "Thêm từ", "Tài khoản", "Giao diện", "Admin"]);
   });
   it("hides Admin from USER accounts and keeps it for ADMIN accounts", () => {
     expect(getPrimaryNavigation("USER").map(item => item.id)).not.toContain("admin");
