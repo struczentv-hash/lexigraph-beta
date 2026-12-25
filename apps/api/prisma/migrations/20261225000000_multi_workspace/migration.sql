@@ -65,19 +65,19 @@ WHERE w."userId" = u."id"
   AND u."defaultWorkspaceId" IS NULL;
 
 ALTER TABLE "WorkspaceWordProfile"
-  ADD CONSTRAINT "WorkspaceWordProfile_workspace_owner_fkey"
+  ADD CONSTRAINT "WorkspaceWordProfile_workspaceId_userId_fkey"
   FOREIGN KEY ("workspaceId", "userId")
   REFERENCES "Workspace"("id", "userId") ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT "WorkspaceWordProfile_profile_owner_fkey"
+  ADD CONSTRAINT "WorkspaceWordProfile_wordProfileId_userId_fkey"
   FOREIGN KEY ("wordProfileId", "userId")
   REFERENCES "WordProfile"("id", "userId") ON DELETE CASCADE ON UPDATE CASCADE;
 
 ALTER TABLE "WorkspaceSenseNode"
-  ADD CONSTRAINT "WorkspaceSenseNode_membership_fkey"
+  ADD CONSTRAINT "WorkspaceSenseNode_workspaceId_userId_wordProfileId_fkey"
   FOREIGN KEY ("workspaceId", "userId", "wordProfileId")
   REFERENCES "WorkspaceWordProfile"("workspaceId", "userId", "wordProfileId")
   ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT "WorkspaceSenseNode_sense_profile_fkey"
+  ADD CONSTRAINT "WorkspaceSenseNode_senseNodeId_wordProfileId_fkey"
   FOREIGN KEY ("senseNodeId", "wordProfileId")
   REFERENCES "SenseNode"("id", "wordProfileId")
   ON DELETE CASCADE ON UPDATE CASCADE;
@@ -87,7 +87,7 @@ ALTER TABLE "WorkspaceSenseNode"
 -- the deferred check is evaluated at commit.
 ALTER TABLE "User"
   ALTER COLUMN "defaultWorkspaceId" SET NOT NULL,
-  ADD CONSTRAINT "User_defaultWorkspace_owner_fkey"
+  ADD CONSTRAINT "User_defaultWorkspaceId_id_fkey"
   FOREIGN KEY ("defaultWorkspaceId", "id")
   REFERENCES "Workspace"("id", "userId")
   ON DELETE NO ACTION ON UPDATE NO ACTION
