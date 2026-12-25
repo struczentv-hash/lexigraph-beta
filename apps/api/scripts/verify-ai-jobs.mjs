@@ -9,12 +9,17 @@ const expectError = async (operation, ErrorType, label) => {
   throw new Error(`${label}: expected ${ErrorType.name} but operation succeeded`);
 };
 const userAId=randomUUID(), userBId=randomUUID();
+const createUser = async (id, username) => {
+  const workspaceId = randomUUID();
+  await prisma.$transaction(async (tx) => {
+    await tx.user.create({ data: { id, username, passwordHash: "ci-only", defaultWorkspaceId: workspaceId } });
+    await tx.workspace.create({ data: { id: workspaceId, userId: id, name: "CI Workspace" } });
+  });
+};
 try {
   await prisma.$connect();
-  await prisma.user.createMany({data:[
-    {id:userAId,username:`queue-ci-a-${userAId}`,passwordHash:"ci-only"},
-    {id:userBId,username:`queue-ci-b-${userBId}`,passwordHash:"ci-only"},
-  ]});
+  await createUser(userAId, `queue-ci-a-${userAId}`);
+  await createUser(userBId, `queue-ci-b-${userBId}`);
   const userA=actor(userAId), userB=actor(userBId), admin=actor(randomUUID(),"ADMIN");
   const input={jobType:"ANALYZE_IMPORT",payload:{items:["alpha","beta"]},idempotencyKey:"ci-idempotency"};
   const first=await service.enqueue(userA,input), duplicate=await service.enqueue(userA,input);
