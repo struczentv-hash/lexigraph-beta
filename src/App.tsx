@@ -499,7 +499,7 @@ export default function App() {
         {page === "history" && <HistoryWorkspace apiRequest={apiRequest} isAdmin={account.role === "ADMIN"} />}
       </div>
     </section>
-  </main>;;
+  </main>;
 }
 
 function AdminOverview({ onUsers, loadAccounts }: { onUsers: () => void; loadAccounts: () => Promise<{items: Account[]; nextCursor: string | null}> }) {
