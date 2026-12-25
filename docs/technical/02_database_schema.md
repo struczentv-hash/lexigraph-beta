@@ -450,12 +450,13 @@ The ownership model and tables above describe the current pre-2.0 Prisma schema.
 
 ### 7.1 Target entities
 
-- **Workspace:** account-owned container with immutable userId, name, optional description, timestamps, and workspace-local settings.
+- **Workspace:** account-owned container with immutable userId, name, optional description, timestamps, workspace-local settings, and a default designation (or an equivalent normalized per-user default pointer). Exactly one Default Workspace must exist per User. It is automatically provisioned, may be renamed, and may not be deleted while default. Additional Workspaces may be created and renamed.
 - **WorkspaceWordProfile:** unique membership for (workspaceId, wordProfileId), with a selection mode of ALL or CUSTOM.
 - **WorkspaceSenseNode:** explicit SenseNode selection for a CUSTOM WorkspaceWordProfile membership. It must be impossible to select a SenseNode whose wordProfileId differs from the parent WorkspaceWordProfile's wordProfileId.
 
 ### 7.2 Target invariants
 
+- Every User has exactly one Default Workspace, including existing accounts after safe backfill.
 - Workspace.userId must equal the owner of every included WordProfile.
 - A WorkspaceWordProfile cannot duplicate the same Workspace/WordProfile pair.
 - ALL means all current and future SenseNodes of the linked WordProfile are visible; it requires no per-sense rows.

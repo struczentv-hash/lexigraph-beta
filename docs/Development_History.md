@@ -2,9 +2,11 @@
 
 Chronological record of merged pull requests. Each merged PR has one entry. PRs that were closed without merging are omitted. Detailed diffs and any CI evidence are available from the linked pull request. This file never records the SHA or CI run of the commit that contains its own entry.
 
-## Pending owner merge
+## 2026-12-24 — PR #124: docs: establish Lexigraph 2.0 architecture and roadmap
 
-- [PR #124](https://github.com/struczentv-hash/lexigraph-beta/pull/124) — Lexigraph 2.0 architecture baseline documentation. Awaiting owner review; no merge is implied.
+- **Summary:** Established the Lexigraph 2.0 architecture baseline: one canonical personal Word Database, hybrid Workspace membership (ALL/CUSTOM), TSV import contract, curated Vocabulary Pack workflow, migration boundaries, and acceptance gates.
+- **PR:** [#124](https://github.com/struczentv-hash/lexigraph-beta/pull/124)
+- **Merge:** `b9696928fbf0a3a912f7c33b52e409168eb968cb`.
 
 ## 2026-12-17 — PR #117: docs: restructure project documentation
 
