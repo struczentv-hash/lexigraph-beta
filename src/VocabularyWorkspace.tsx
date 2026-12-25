@@ -214,6 +214,16 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
         </div>
       </label>
     </div>
+    <div className="vocab-layout">
+      <aside className="content-card vocab-library">
+        <div className="card-title-row"><div><p className="eyebrow">YOUR VOCABULARY</p><h2>Word List <span className="count-badge">{profiles.length}</span></h2></div><button className="quiet-button" onClick={() => void refreshProfiles()}>Refresh</button></div>
+        {loading ? <p className="helper-text">Loading your library…</p> : filteredProfiles.length === 0 ? <div className="empty-state"><div className="empty-icon">＋</div><h3>{profiles.length ? "No matches" : "Your library is empty"}</h3><p>{profiles.length ? "Try another search term." : "Add your first word, phrase, or idiom to begin."}</p></div> :
+          <div className="vocab-list">{filteredProfiles.map(profile => <button key={profile.id} className={selectedId === profile.id ? "vocab-list-item selected" : "vocab-list-item"} aria-current={selectedId === profile.id ? "true" : undefined} onClick={() => void selectProfile(profile.id)}>
+            <span><strong>{profile.headword}</strong><small>{profile.senses?.length ?? 0} {(profile.senses?.length ?? 0) === 1 ? "meaning" : "meanings"}</small></span><span className="vocab-chevron">›</span>
+          </button>)}</div>}
+      </aside>
+
+      <section className="vocab-detail">
     <div className="page-heading">
       <div><p className="eyebrow">PERSONAL KNOWLEDGE GRAPH</p><h1>Vocabulary workspace</h1><p>Your saved words, phrases, idioms, and their individual meanings. Changes apply to canonical records shared by every Workspace that includes them.</p></div>
       <button className="primary-button" onClick={startCreate}>＋ Add entry</button>
@@ -231,16 +241,6 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
       </form>
     </section>}
 
-    <div className="vocab-layout">
-      <aside className="content-card vocab-library">
-        <div className="card-title-row"><div><p className="eyebrow">YOUR VOCABULARY</p><h2>Word List <span className="count-badge">{profiles.length}</span></h2></div><button className="quiet-button" onClick={() => void refreshProfiles()}>Refresh</button></div>
-        {loading ? <p className="helper-text">Loading your library…</p> : filteredProfiles.length === 0 ? <div className="empty-state"><div className="empty-icon">＋</div><h3>{profiles.length ? "No matches" : "Your library is empty"}</h3><p>{profiles.length ? "Try another search term." : "Add your first word, phrase, or idiom to begin."}</p></div> :
-          <div className="vocab-list">{filteredProfiles.map(profile => <button key={profile.id} className={selectedId === profile.id ? "vocab-list-item selected" : "vocab-list-item"} aria-current={selectedId === profile.id ? "true" : undefined} onClick={() => void selectProfile(profile.id)}>
-            <span><strong>{profile.headword}</strong><small>{profile.senses?.length ?? 0} {(profile.senses?.length ?? 0) === 1 ? "meaning" : "meanings"}</small></span><span className="vocab-chevron">›</span>
-          </button>)}</div>}
-      </aside>
-
-      <section className="vocab-detail">
         {detailLoading && !detail ? <div className="content-card empty-state vocab-empty" role="status"><span className="loading-indicator" /><p>Loading selected entry…</p></div> : !detail ? <div className="content-card empty-state vocab-empty"><div className="empty-icon">⌘</div><h3>Select an entry</h3><p>Choose a saved item or create a new one.</p></div> : <>
           <section className="content-card vocab-profile-shell" aria-labelledby="vocab-profile-heading">
             <header className="vocab-profile-heading">

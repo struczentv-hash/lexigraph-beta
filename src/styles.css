@@ -1285,3 +1285,16 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 @media (prefers-reduced-motion: reduce) {
   .sense-accordion-trigger { transition: none; }
 }
+
+
+/* Keep the workspace heading and entry editor inside the dominant WordProfile column. */
+.vocab-detail > .page-heading { align-items: flex-start; margin-bottom: 12px; }
+.vocab-detail > .page-heading > div { min-width: 0; }
+.vocab-detail > .page-heading h1 { font-size: clamp(20px, 2.3vw, 28px); }
+.vocab-detail > .page-heading p:not(.eyebrow) { max-width: 660px; font-size: 11px; }
+.vocab-detail > .vocab-editor { margin-bottom: 14px; }
+@media (max-width: 560px) {
+  .vocab-detail > .page-heading { gap: 8px; }
+  .vocab-detail > .page-heading > div > p:not(.eyebrow) { display: none; }
+  .vocab-detail > .page-heading .primary-button { min-height: 34px; padding: 7px 9px; font-size: 10px; }
+}
