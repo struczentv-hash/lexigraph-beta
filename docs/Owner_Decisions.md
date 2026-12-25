@@ -85,3 +85,10 @@ Authoritative delivery plan: [UI Rework 2.0.1 roadmap](roadmap/03_ui-rework.md).
 - All previously approved Word Workspace, Graph Settings Overlay, Focus Mode, canonical data, Workspace filtering, Cluster global-effect warnings, visual direction and security boundaries remain binding.
 - This approval does not authorize merge, production deployment, production migrations, backend/domain/schema changes, Gemini activation or paid services.
 - Authoritative implementation scope: [UI Rework roadmap](roadmap/03_ui-rework.md#12-owner-approved-combined-implementation--pr-135).
+
+
+## 2026-12-25 — Vocabulary Workspace visual reference and Hotfix #137
+
+The owner supplied a mobile screenshot as the structural reference for the Vocabulary page: compact Word List and search on the left, selected Word Profile on the right, and a distinct Meanings section with individually scannable meaning cards. The owner authorized a focused visual hotfix after judging the current post-PR #136 page visually poor.
+
+This is a presentation-only refinement. Preserve Light-first neutral + Indigo, Dark Mode, existing lexical data semantics, Workspace filtering, search and all existing actions. No backend/API/schema/migration/domain or production change is authorized. Authoritative scope: [Hotfix #137 technical note](technical/06_vocabulary-workspace-visual-hotfix.md).
