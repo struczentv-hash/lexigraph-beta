@@ -132,6 +132,11 @@ enum AccountDeletionJobStatus {
   FAILED
 }
 
+enum WorkspaceInclusionMode {
+  ALL
+  CUSTOM
+}
+
 model User {
   id            String         @id @default(uuid()) @db.Uuid
   username      String         @unique
@@ -156,6 +161,9 @@ model User {
   aiJobs              AIJob[]
   changeHistory       ChangeHistory[]
   authSessions        AuthSession[]
+  defaultWorkspaceId  String           @db.Uuid
+  defaultWorkspace    Workspace        @relation("UserDefaultWorkspace", fields: [defaultWorkspaceId, id], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
+  ownedWorkspaces     Workspace[]      @relation("WorkspaceOwner")
 }
 
 model WordProfile {
@@ -169,6 +177,7 @@ model WordProfile {
   updatedAt      DateTime        @updatedAt
   user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   senses         SenseNode[]
+  workspaceMemberships WorkspaceWordProfile[]
   wordformA      WordformBond[]  @relation("WordformA")
   wordformB      WordformBond[]  @relation("WordformB")
   @@unique([userId, headword, lexicalType])
@@ -192,6 +201,7 @@ model SenseNode {
   meaningA              MeaningBond[]      @relation("MeaningA")
   meaningB              MeaningBond[]      @relation("MeaningB")
   memberships           ClusterMembership[]
+  workspaceSelections   WorkspaceSenseNode[]
   @@unique([id, wordProfileId])
 }
 
@@ -496,4 +506,47 @@ model AccountRecoveryRequest {
   @@index([userId, status, expiresAt])
   @@index([createdByAdminId, createdAt])
   @@index([decidedByAdminId, decidedAt])
+}
+
+
+model Workspace {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  name        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  owner       User     @relation("WorkspaceOwner", fields: [userId], references: [id], onDelete: Cascade)
+  defaultFor  User[]   @relation("UserDefaultWorkspace")
+  wordProfiles WorkspaceWordProfile[]
+  @@unique([id, userId])
+  @@index([userId, createdAt])
+}
+
+model WorkspaceWordProfile {
+  id            String                 @id @default(uuid()) @db.Uuid
+  workspaceId   String                 @db.Uuid
+  userId        String                 @db.Uuid
+  wordProfileId String                 @db.Uuid
+  inclusionMode WorkspaceInclusionMode @default(ALL)
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  workspace     Workspace              @relation(fields: [workspaceId, userId], references: [id, userId], onDelete: Cascade)
+  wordProfile   WordProfile            @relation(fields: [wordProfileId, userId], references: [id, userId], onDelete: Cascade)
+  selectedSenses WorkspaceSenseNode[]
+  @@unique([workspaceId, wordProfileId])
+  @@unique([workspaceId, userId, wordProfileId])
+  @@index([userId, wordProfileId])
+}
+
+model WorkspaceSenseNode {
+  id            String @id @default(uuid()) @db.Uuid
+  workspaceId   String @db.Uuid
+  userId        String @db.Uuid
+  wordProfileId String @db.Uuid
+  senseNodeId   String @db.Uuid
+  membership    WorkspaceWordProfile @relation(fields: [workspaceId, userId, wordProfileId], references: [workspaceId, userId, wordProfileId], onDelete: Cascade)
+  senseNode     SenseNode @relation(fields: [senseNodeId, wordProfileId], references: [id, wordProfileId], onDelete: Cascade)
+  @@unique([workspaceId, senseNodeId])
+  @@index([workspaceId, wordProfileId])
+  @@index([senseNodeId])
 }

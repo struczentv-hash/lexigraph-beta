@@ -1,0 +1,149 @@
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service.js";
+import type { AuthenticatedUser } from "../auth/auth.guard.js";
+
+const NAME_MAX = 80;
+
+@Injectable()
+export class WorkspacesService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  private async owned(user: AuthenticatedUser, workspaceId: string) {
+    const workspace = await this.prisma.workspace.findFirst({ where: { id: workspaceId, userId: user.id } });
+    if (!workspace) throw new NotFoundException("Workspace not found.");
+    return workspace;
+  }
+
+  async list(user: AuthenticatedUser) {
+    return this.prisma.workspace.findMany({
+      where: { userId: user.id },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      include: { _count: { select: { wordProfiles: true } } },
+    }).then(async rows => {
+      const account = await this.prisma.user.findUnique({ where: { id: user.id }, select: { defaultWorkspaceId: true } });
+      return rows.map(row => ({ ...row, isDefault: row.id === account?.defaultWorkspaceId }));
+    });
+  }
+
+  async create(user: AuthenticatedUser, name: string) {
+    const normalized = this.validateName(name);
+    return this.prisma.workspace.create({ data: { userId: user.id, name: normalized } });
+  }
+
+  async rename(user: AuthenticatedUser, workspaceId: string, name: string) {
+    await this.owned(user, workspaceId);
+    return this.prisma.workspace.update({ where: { id: workspaceId }, data: { name: this.validateName(name) } });
+  }
+
+  async remove(user: AuthenticatedUser, workspaceId: string) {
+    const workspace = await this.owned(user, workspaceId);
+    const account = await this.prisma.user.findUnique({ where: { id: user.id }, select: { defaultWorkspaceId: true } });
+    if (account?.defaultWorkspaceId === workspace.id) {
+      throw new ConflictException("The Default Workspace cannot be deleted.");
+    }
+    await this.prisma.workspace.delete({ where: { id: workspace.id } });
+    return { success: true as const };
+  }
+
+  async listWordProfiles(user: AuthenticatedUser, workspaceId: string) {
+    await this.owned(user, workspaceId);
+    const memberships = await this.prisma.workspaceWordProfile.findMany({
+      where: { workspaceId, userId: user.id },
+      orderBy: [{ createdAt: "asc" }, { wordProfileId: "asc" }],
+      include: { wordProfile: { include: { senses: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] } }, }, selectedSenses: true },
+    });
+    return memberships.map(item => ({
+      ...item.wordProfile,
+      inclusionMode: item.inclusionMode,
+      includedSenseIds: item.inclusionMode === "ALL"
+        ? item.wordProfile.senses.map(sense => sense.id)
+        : item.selectedSenses.map(sense => sense.senseNodeId),
+    })).map(({ senses, ...profile }) => ({
+      ...profile,
+      senses: senses.filter(sense => profile.inclusionMode === "ALL" || profile.includedSenseIds.includes(sense.id)),
+    }));
+  }
+
+  async addWordProfile(user: AuthenticatedUser, workspaceId: string, wordProfileId: string) {
+    await this.owned(user, workspaceId);
+    const profile = await this.prisma.wordProfile.findFirst({ where: { id: wordProfileId, userId: user.id }, select: { id: true } });
+    if (!profile) throw new NotFoundException("WordProfile not found.");
+    try {
+      return await this.prisma.workspaceWordProfile.create({
+        data: { workspaceId, userId: user.id, wordProfileId, inclusionMode: "ALL" },
+      });
+    } catch (error) {
+      if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
+        throw new ConflictException("This WordProfile is already included in the Workspace.");
+      }
+      throw error;
+    }
+  }
+
+  async removeWordProfile(user: AuthenticatedUser, workspaceId: string, wordProfileId: string) {
+    await this.owned(user, workspaceId);
+    const result = await this.prisma.workspaceWordProfile.deleteMany({ where: { workspaceId, userId: user.id, wordProfileId } });
+    if (result.count !== 1) throw new NotFoundException("Workspace membership not found.");
+    return { success: true as const };
+  }
+
+  async setCustomSenses(user: AuthenticatedUser, workspaceId: string, wordProfileId: string, senseNodeIds: string[]) {
+    await this.owned(user, workspaceId);
+    if (new Set(senseNodeIds).size !== senseNodeIds.length || senseNodeIds.length > 500) {
+      throw new ConflictException("Sense selection must contain unique IDs and no more than 500 senses.");
+    }
+    return this.prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT "id" FROM "WordProfile" WHERE "id" = ${wordProfileId}::uuid AND "userId" = ${user.id}::uuid FOR UPDATE`;
+      const membership = await tx.workspaceWordProfile.findFirst({ where: { workspaceId, userId: user.id, wordProfileId } });
+      if (!membership) throw new NotFoundException("Workspace membership not found.");
+      const senses = await tx.senseNode.findMany({ where: { wordProfileId, id: { in: senseNodeIds } }, select: { id: true } });
+      if (senses.length !== senseNodeIds.length) throw new ForbiddenException("Every selected SenseNode must belong to this WordProfile.");
+      await tx.workspaceWordProfile.update({ where: { id: membership.id }, data: { inclusionMode: "CUSTOM" } });
+      await tx.workspaceSenseNode.deleteMany({ where: { workspaceId, userId: user.id, wordProfileId } });
+      if (senseNodeIds.length) {
+        await tx.workspaceSenseNode.createMany({
+          data: senseNodeIds.map(senseNodeId => ({ workspaceId, userId: user.id, wordProfileId, senseNodeId })),
+        });
+      }
+      return { inclusionMode: "CUSTOM" as const, includedSenseIds: senseNodeIds };
+    });
+  }
+
+  async setAllSenses(user: AuthenticatedUser, workspaceId: string, wordProfileId: string) {
+    await this.owned(user, workspaceId);
+    return this.prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT "id" FROM "WordProfile" WHERE "id" = ${wordProfileId}::uuid AND "userId" = ${user.id}::uuid FOR UPDATE`;
+      const membership = await tx.workspaceWordProfile.findFirst({ where: { workspaceId, userId: user.id, wordProfileId } });
+      if (!membership) throw new NotFoundException("Workspace membership not found.");
+      await tx.workspaceSenseNode.deleteMany({ where: { workspaceId, userId: user.id, wordProfileId } });
+      await tx.workspaceWordProfile.update({ where: { id: membership.id }, data: { inclusionMode: "ALL" } });
+      return { inclusionMode: "ALL" as const };
+    });
+  }
+
+  async graph(user: AuthenticatedUser, workspaceId: string) {
+    const profiles = await this.listWordProfiles(user, workspaceId);
+    const profileIds = profiles.map(profile => profile.id);
+    const senseIds = profiles.flatMap(profile => profile.senses.map((sense: { id: string }) => sense.id));
+    const [meaningBonds, wordformBonds, clusters] = await Promise.all([
+      this.prisma.meaningBond.findMany({ where: { senseNodeAId: { in: senseIds }, senseNodeBId: { in: senseIds } } }),
+      this.prisma.wordformBond.findMany({ where: { wordProfileAId: { in: profileIds }, wordProfileBId: { in: profileIds } } }),
+      this.prisma.cluster.findMany({ where: { userId: user.id }, include: { memberships: true } }),
+    ]);
+    return {
+      wordProfiles: profiles,
+      meaningBonds,
+      wordformBonds,
+      clusters: clusters.map(cluster => ({
+        ...cluster,
+        memberships: cluster.memberships.filter(item => senseIds.includes(item.senseNodeId)),
+      })).filter(cluster => cluster.memberships.length > 0),
+    };
+  }
+
+  private validateName(value: string): string {
+    const name = value.trim().normalize("NFC");
+    if (!name || name.length > NAME_MAX) throw new ConflictException(`Workspace name must contain 1–${NAME_MAX} characters.`);
+    return name;
+  }
+}

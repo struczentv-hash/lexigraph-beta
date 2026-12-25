@@ -32,10 +32,16 @@ async function expectSqlState(expectedCode, operation, label) {
 }
 
 async function insertUser(userId, username, role = "USER") {
+  const workspaceId = id();
   await client.query(
-    `INSERT INTO "User" ("id", "username", "passwordHash", "role", "createdAt", "updatedAt")
-     VALUES ($1, $2, 'test-only-hash', $4, $3, $3)`,
-    [userId, username, now, role],
+    `INSERT INTO "User" ("id", "username", "passwordHash", "role", "createdAt", "updatedAt", "defaultWorkspaceId")
+     VALUES ($1, $2, 'test-only-hash', $4, $3, $3, $5)`,
+    [userId, username, now, role, workspaceId],
+  );
+  await client.query(
+    `INSERT INTO "Workspace" ("id", "userId", "name", "createdAt", "updatedAt")
+     VALUES ($1, $2, 'Constraint Test Workspace', $3, $3)`,
+    [workspaceId, userId, now],
   );
 }
 
@@ -116,6 +122,94 @@ try {
   const otherSense = id();
   await insertProfile(otherProfile, otherUserId, "other-user-word");
   await insertSense(otherSense, otherProfile);
+
+  const defaultWorkspaceResult = await client.query(
+    'SELECT "defaultWorkspaceId" FROM "User" WHERE "id" = $1',
+    [userId],
+  );
+  const defaultWorkspaceId = defaultWorkspaceResult.rows[0]?.defaultWorkspaceId;
+  if (!defaultWorkspaceId) throw new Error("User was not provisioned with a Default Workspace.");
+  await expectSqlState("23514", () =>
+    client.query('UPDATE "User" SET "defaultWorkspaceId" = $1 WHERE "id" = $2', [id(), userId]),
+    "Default Workspace reassignment");
+  await expectSqlState("23503", async () => {
+    await client.query('DELETE FROM "Workspace" WHERE "id" = $1', [defaultWorkspaceId]);
+    await client.query('SET CONSTRAINTS "User_defaultWorkspaceId_id_fkey" IMMEDIATE');
+  }, "deletion of the Default Workspace");
+
+  const membershipResult = await client.query(
+    'SELECT "id", "inclusionMode" FROM "WorkspaceWordProfile" WHERE "workspaceId" = $1 AND "wordProfileId" = $2',
+    [defaultWorkspaceId, profileA],
+  );
+  const membershipId = membershipResult.rows[0]?.id;
+  if (!membershipId || membershipResult.rows[0]?.inclusionMode !== "ALL") {
+    throw new Error("A new canonical WordProfile was not automatically added to Default Workspace in ALL mode.");
+  }
+  await expectSqlState("23505", () =>
+    client.query(
+      `INSERT INTO "WorkspaceWordProfile" ("id", "workspaceId", "userId", "wordProfileId", "inclusionMode", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, $4, 'ALL', $5, $5)`,
+      [id(), defaultWorkspaceId, userId, profileA, now],
+    ), "duplicate Workspace membership");
+  await expectSqlState("23514", () =>
+    client.query(
+      `INSERT INTO "WorkspaceSenseNode" ("id", "workspaceId", "userId", "wordProfileId", "senseNodeId")
+       VALUES ($1, $2, $3, $4, $5)`,
+      [id(), defaultWorkspaceId, userId, profileA, senseA],
+    ), "explicit selection under ALL mode");
+  await client.query('UPDATE "WorkspaceWordProfile" SET "inclusionMode" = \'CUSTOM\' WHERE "id" = $1', [membershipId]);
+  await client.query(
+    `INSERT INTO "WorkspaceSenseNode" ("id", "workspaceId", "userId", "wordProfileId", "senseNodeId")
+     VALUES ($1, $2, $3, $4, $5)`,
+    [id(), defaultWorkspaceId, userId, profileA, senseA],
+  );
+  await expectSqlState("23503", () =>
+    client.query(
+      `INSERT INTO "WorkspaceSenseNode" ("id", "workspaceId", "userId", "wordProfileId", "senseNodeId")
+       VALUES ($1, $2, $3, $4, $5)`,
+      [id(), defaultWorkspaceId, userId, profileA, senseB],
+    ), "SenseNode selected under the wrong WordProfile");
+  await expectSqlState("23503", () =>
+    client.query(
+      `INSERT INTO "WorkspaceWordProfile" ("id", "workspaceId", "userId", "wordProfileId", "inclusionMode", "createdAt", "updatedAt")
+       VALUES ($1, $2, $3, $4, 'ALL', $5, $5)`,
+      [id(), defaultWorkspaceId, userId, otherProfile, now],
+    ), "cross-user Workspace membership");
+  await expectSqlState("23514", () =>
+    client.query('UPDATE "WorkspaceWordProfile" SET "inclusionMode" = \'ALL\' WHERE "id" = $1', [membershipId]),
+    "CUSTOM to ALL while explicit selections remain");
+  await client.query('DELETE FROM "WorkspaceSenseNode" WHERE "workspaceId" = $1 AND "wordProfileId" = $2', [defaultWorkspaceId, profileA]);
+  await client.query('UPDATE "WorkspaceWordProfile" SET "inclusionMode" = \'ALL\' WHERE "id" = $1', [membershipId]);
+  if (await countRows("WordProfile", "id", profileA) !== 1) {
+    throw new Error("Workspace membership operations changed canonical WordProfile data.");
+  }
+
+  const additionalWorkspaceId = id();
+  await client.query(
+    `INSERT INTO "Workspace" ("id", "userId", "name", "createdAt", "updatedAt")
+     VALUES ($1, $2, 'Temporary Workspace', $3, $3)`,
+    [additionalWorkspaceId, userId, now],
+  );
+  await client.query(
+    `INSERT INTO "WorkspaceWordProfile" ("id", "workspaceId", "userId", "wordProfileId", "inclusionMode", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, $4, 'ALL', $5, $5)`,
+    [id(), additionalWorkspaceId, userId, profileA, now],
+  );
+  await client.query('DELETE FROM "Workspace" WHERE "id" = $1', [additionalWorkspaceId]);
+  if (await countRows("WordProfile", "id", profileA) !== 1) {
+    throw new Error("Deleting a non-default Workspace deleted canonical vocabulary.");
+  }
+
+  const deletionUserId = id();
+  await insertUser(deletionUserId, `workspace-delete-${deletionUserId}`);
+  const deletionWorkspace = await client.query(
+    'SELECT "defaultWorkspaceId" FROM "User" WHERE "id" = $1',
+    [deletionUserId],
+  );
+  await client.query('DELETE FROM "User" WHERE "id" = $1', [deletionUserId]);
+  if (await countRows("Workspace", "id", deletionWorkspace.rows[0].defaultWorkspaceId) !== 0) {
+    throw new Error("Deleting an account did not cascade through its Default Workspace.");
+  }
 
   await expectSqlState("23514", () =>
     client.query('UPDATE "WordProfile" SET "userId" = $1 WHERE "id" = $2', [otherUserId, profileA]),

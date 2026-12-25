@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   BadRequestException,
   ConflictException,
@@ -38,9 +39,23 @@ export class UsersService {
     const passwordHash = await this.passwordHasher.hash(password);
 
     try {
-      return await this.prisma.user.create({
-        data: { username: normalizedUsername, passwordHash, role: "USER" },
-        select: USER_SELECT,
+      const userId = randomUUID();
+      const workspaceId = randomUUID();
+      return await this.prisma.$transaction(async tx => {
+        const created = await tx.user.create({
+          data: {
+            id: userId,
+            username: normalizedUsername,
+            passwordHash,
+            role: "USER",
+            defaultWorkspaceId: workspaceId,
+          },
+          select: USER_SELECT,
+        });
+        await tx.workspace.create({
+          data: { id: workspaceId, userId, name: "My Workspace" },
+        });
+        return created;
       });
     } catch (error) {
       if (isUniqueConstraintError(error)) {

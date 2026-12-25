@@ -1,6 +1,6 @@
 # Lexigraph 2.0-B — Workspace Schema and Migration Design
 
-**Status:** PROPOSED TECHNICAL DESIGN — OWNER REVIEW REQUIRED  
+**Status:** APPROVED FOR IMPLEMENTATION — 2.0-C  
 **Date:** 25 December 2026  
 **Documented by:** The Grand Prophet  
 **Scope:** Documentation only. No Prisma schema, application code, migration, production database, or deployment is changed.
@@ -72,6 +72,8 @@ Constraints:
 - Composite FK (wordProfileId, userId) → WordProfile(id, userId).
 
 Carrying userId on this membership row lets the database enforce same-owner references rather than relying solely on API checks.
+
+- Preserve the pre-2.0 default-library behavior after rollout: every newly created canonical WordProfile is automatically added to the account's Default Workspace in ALL mode. Additional Workspaces remain opt-in. Implement this for every creation path at the database boundary so future import/background services cannot bypass it.
 
 ### 2.4 WorkspaceSenseNode
 

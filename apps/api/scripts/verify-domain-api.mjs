@@ -22,11 +22,18 @@ const userAId = randomUUID();
 const userBId = randomUUID();
 const usernameA = `domain-ci-a-${userAId}`;
 const usernameB = `domain-ci-b-${userBId}`;
+const createUser = async (id, username) => {
+  const workspaceId = randomUUID();
+  await prisma.$transaction(async (tx) => {
+    await tx.user.create({ data: { id, username, passwordHash: "ci-only-hash", defaultWorkspaceId: workspaceId } });
+    await tx.workspace.create({ data: { id: workspaceId, userId: id, name: "CI Workspace" } });
+  });
+};
 
 try {
   await prisma.$connect();
-  await prisma.user.create({ data: { id: userAId, username: usernameA, passwordHash: "ci-only-hash" } });
-  await prisma.user.create({ data: { id: userBId, username: usernameB, passwordHash: "ci-only-hash" } });
+  await createUser(userAId, usernameA);
+  await createUser(userBId, usernameB);
   const userA = actor(userAId);
   const userB = actor(userBId);
   const admin = actor(randomUUID(), "ADMIN");
