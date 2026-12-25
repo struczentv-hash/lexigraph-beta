@@ -768,3 +768,12 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Documentation:** Added `docs/technical/04_lexigraph-2.0-d-e_workspace-ui-and-tsv-import.md` and updated the roadmap and ongoing status.
 - **Validation:** Full exact-head CI run #51729815082 passed on consolidated head `d216161`, including unit tests, frontend/backend typechecks and builds, Prisma validation/migration synchronization, PostgreSQL migrations/constraints/integration, readiness checks, and security audit. PR #130 is Ready for Review; owner review and merge are pending. Vocabulary Packs (2.0-F) remain out of scope.
 - **Safety:** Gemini remains disabled. No production migration, production backfill, deployment, provider configuration, payment, or billing changes.
+
+
+## 2026-12-25 — PR #134: feat(ui): implement UI Rework 2.0.1 phases A–C
+
+- **Summary:** Source audit; Light-first Neutral + Indigo defaults; six-item left Navigation Bar with grouped existing routes; ADMIN-only navigation; Workspace management access through the Workspace control; existing VocabularyWorkspace connected as the default landing page.
+- **PR:** [#134](https://github.com/struczentv-hash/lexigraph-beta/pull/134)
+- **Branch:** `feat/ui-rework-2.0.1-a-b-c-pr134`.
+- **Validation:** Navigation route-grouping unit tests added. Exact-head CI is pending; do not merge until all required checks pass and the owner approves.
+- **Scope:** No API, database, migration, production, Gemini, media-storage, or billing changes.
