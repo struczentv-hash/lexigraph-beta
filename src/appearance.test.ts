@@ -11,7 +11,7 @@ describe("appearance preferences", () => {
 
   it("returns an immediate normalized preview for valid custom HEX input", () => {
     expect(getAppearancePreviewForAccent(DEFAULT_APPEARANCE, "#38BDF8")).toEqual({
-      mode: "dark", accentColor: "#38bdf8",
+      mode: "light", accentColor: "#38bdf8",
     });
   });
 
@@ -20,9 +20,16 @@ describe("appearance preferences", () => {
     expect(getAppearancePreviewForAccent(DEFAULT_APPEARANCE, "red")).toBeNull();
   });
 
-  it("normalizes invalid or missing preferences to the Dark Navy default", () => {
+  it("uses Light + Indigo as the default when no preference is saved", () => {
+    expect(DEFAULT_APPEARANCE).toEqual({ mode: "light", accentColor: "#4f46e5" });
     expect(normalizeAppearance(null)).toEqual(DEFAULT_APPEARANCE);
     expect(normalizeAppearance({ mode: "sepia", accentColor: "red" })).toEqual(DEFAULT_APPEARANCE);
+  });
+
+  it("preserves an explicitly saved Dark appearance", () => {
+    expect(normalizeAppearance({ mode: "dark", accentColor: "#A5B4FC" })).toEqual({
+      mode: "dark", accentColor: "#a5b4fc",
+    });
   });
 
   it("normalizes supported values and lowercases the accent", () => {
