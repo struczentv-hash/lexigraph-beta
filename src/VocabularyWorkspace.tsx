@@ -222,8 +222,8 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
 
     <div className="vocab-layout">
       <aside className="content-card vocab-library">
-        <div className="card-title-row"><div><p className="eyebrow">YOUR LIBRARY</p><h2>Entries <span className="count-badge">{profiles.length}</span></h2></div><button className="quiet-button" onClick={() => void refreshProfiles()}>Refresh</button></div>
-        <label className="field vocab-search"><span className="sr-only">Search vocabulary</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search entries…" /></label>
+        <div className="card-title-row"><div><p className="eyebrow">YOUR VOCABULARY</p><h2>Word List <span className="count-badge">{profiles.length}</span></h2></div><button className="quiet-button" onClick={() => void refreshProfiles()}>Refresh</button></div>
+        <label className="field vocab-search"><span className="sr-only">Search vocabulary</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search..." /></label>
         {loading ? <p className="helper-text">Loading your library…</p> : filteredProfiles.length === 0 ? <div className="empty-state"><div className="empty-icon">＋</div><h3>{profiles.length ? "No matches" : "Your library is empty"}</h3><p>{profiles.length ? "Try another search term." : "Add your first word, phrase, or idiom to begin."}</p></div> :
           <div className="vocab-list">{filteredProfiles.map(profile => <button key={profile.id} className={selectedId === profile.id ? "vocab-list-item selected" : "vocab-list-item"} aria-current={selectedId === profile.id ? "true" : undefined} onClick={() => void selectProfile(profile.id)}>
             <span><strong>{profile.headword}</strong><small>{profile.senses?.length ?? 0} {(profile.senses?.length ?? 0) === 1 ? "meaning" : "meanings"}</small></span><span className="vocab-chevron">›</span>
@@ -233,10 +233,10 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
       <section className="vocab-detail">
         {detailLoading && !detail ? <div className="content-card empty-state vocab-empty" role="status"><span className="loading-indicator" /><p>Loading selected entry…</p></div> : !detail ? <div className="content-card empty-state vocab-empty"><div className="empty-icon">⌘</div><h3>Select an entry</h3><p>Choose a saved item or create a new one.</p></div> : <>
           <section className="content-card vocab-profile-card">
-            <div className="vocab-profile-top"><div><p className="eyebrow">WORD PROFILE</p><h2>{detail.headword}</h2><p className="vocab-pronunciation">{detail.pronunciation || "Pronunciation not added"}</p></div><span className="type-pill">{detail.lexicalType}{detail.cefrBand ? ` · ${detail.cefrBand}` : ""}</span></div>
+            <div className="vocab-profile-top"><div><p className="eyebrow">WORD PROFILE</p><h2>{detail.headword}</h2>{detail.pronunciation && <p className="vocab-pronunciation">{detail.pronunciation}</p>}<div className="vocab-profile-meta">{Array.from(new Set(detail.senses.map(sense => POS_LABEL[sense.partOfSpeech]))).map(label => <span className="vocab-pos-pill" key={label}>{label}</span>)}<span className="vocab-type-meta">{detail.lexicalType}{detail.cefrBand ? ` · ${detail.cefrBand}` : ""}</span></div></div></div>
             <div className="vocab-profile-actions"><button className="quiet-button" onClick={startEditProfile}>Edit entry</button><button className="quiet-button danger-text" onClick={() => void deleteProfile()} disabled={saving}>Delete entry</button></div>
           </section>
-          <div className="vocab-section-heading"><div><p className="eyebrow">MEANING LAYER</p><h2>Sense nodes <span className="count-badge">{detail.senses.length}</span></h2></div><button className="primary-button" onClick={() => { resetSenseForm(); setSenseForm(true); }}>＋ Add meaning</button></div>
+          <div className="vocab-section-heading"><div><p className="eyebrow">WORD MEANINGS</p><h2>Meanings <span className="count-badge">{detail.senses.length}</span></h2></div><button className="primary-button" onClick={() => { resetSenseForm(); setSenseForm(true); }}>＋ Add meaning</button></div>
           {senseForm && <section className="content-card vocab-editor">
             <div className="card-title-row"><div><p className="eyebrow">{editingSenseId ? "EDIT MEANING" : "NEW MEANING"}</p><h2>{editingSenseId ? "Edit sense" : "Add a sense"}</h2></div><button className="quiet-button" onClick={resetSenseForm}>Cancel</button></div>
             <form className="vocab-form-grid" onSubmit={submitSense}>
@@ -252,8 +252,8 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
             </form>
           </section>}
           {detail.senses.length === 0 ? <div className="content-card empty-state"><div className="empty-icon">＋</div><h3>No meanings yet</h3><p>Add a Sense Node to record one specific meaning of this item.</p></div> :
-            <div className="sense-node-list">{detail.senses.map((sense, index) => <article className="content-card workspace-sense" key={sense.id}>
-              <div className="sense-node-top"><span className="sense-index">SENSE {index + 1}</span><span className="pos-tag">{POS_LABEL[sense.partOfSpeech]}</span></div>
+            <div className="sense-node-list">{detail.senses.map((sense, index) => <article className="workspace-sense" key={sense.id}>
+              <div className="sense-node-top"><span className="sense-index">{String(index + 1).padStart(2, "0")}</span><span className="pos-tag">{POS_LABEL[sense.partOfSpeech]}</span></div>
               {sense.definition && <p className="workspace-definition">{sense.definition}</p>}
               <p className="workspace-meaning">{sense.vietnameseMeaning}</p>
               {(sense.context || sense.register || sense.connotation || sense.intensity) && <div className="sense-attributes">{sense.context && <span>Context: {sense.context}</span>}{sense.register && <span>Register: {sense.register}</span>}{sense.connotation && <span>Connotation: {sense.connotation}</span>}{sense.intensity && <span>Intensity: {sense.intensity}</span>}</div>}

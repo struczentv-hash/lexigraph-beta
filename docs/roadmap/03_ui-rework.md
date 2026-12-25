@@ -249,3 +249,12 @@ PR #134 changes frontend navigation/theme code and the API's default appearance 
 
 ### Boundaries
 No backend/API/schema/migration/domain changes, production operations, Gemini activation, paid services, payment or billing changes. Do not redesign the internal Add, Account, Appearance or Admin pages.
+
+
+## 13. Vocabulary Workspace visual hotfix — PR #137
+
+The owner supplied a mobile reference showing a compact **Word List** sidebar and a larger **Word Profile** panel with a distinct **Meanings** section. The owner identified the current post-PR #136 Vocabulary page as visually poor and authorized a focused hotfix.
+
+Scope: improve the list sidebar, search presentation, selected word state, Word Profile hierarchy, POS metadata derived from Workspace-visible SenseNodes, and individual Meaning cards. Preserve existing search, CRUD actions, loading/error/empty states, selection race protection, ALL/CUSTOM filtering, canonical data semantics, and the approved Light-first neutral + Indigo / Dark Mode system.
+
+No backend/API/schema/migration/domain/Graph/navigation/AI/media/production changes. Verify responsive viewports and exact-head CI; stop for owner review without merge or deployment.
