@@ -192,6 +192,13 @@ try {
        VALUES ($1, $2, $3, 'SIMILARITY', 65, $4, $4)`,
       [id(), senseB, senseA, now],
     ), "reversed MeaningBond pair");
+  // AI activation relies on ON CONFLICT DO NOTHING covering the unordered-pair index.
+  const skipped = await client.query(
+    `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, 'SIMILARITY', 10, NOW(), NOW()) ON CONFLICT DO NOTHING RETURNING "id"`,
+    [id(), senseB, senseA],
+  );
+  if (skipped.rowCount !== 0) throw new Error("Duplicate MeaningBond pair was not skipped.");
   await expectSqlState("23514", () =>
     client.query(
       `INSERT INTO "MeaningBond" ("id", "senseNodeAId", "senseNodeBId", "type", "strength", "createdAt", "updatedAt")

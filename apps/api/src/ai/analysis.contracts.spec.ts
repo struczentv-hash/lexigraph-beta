@@ -147,26 +147,6 @@ describe("batch analysis contracts", () => {
     });
   });
 
-  it("drops relationships between existing senses that rely on an omitted summary", () => {
-    const partialInput = structuredClone(input);
-    partialInput.existingGraph = {
-      ...partialInput.existingGraph,
-      isPartial: true,
-      omittedSenseSummaries: [{
-        id: "omitted-dark", headword: "dark", partOfSpeech: "ADJECTIVE", lexicalType: "WORD", meaning: "tối",
-      }],
-    };
-    const candidate = structuredClone(validResult);
-    candidate.meaningRelationships.push({
-      left: { kind: "EXISTING_SENSE", senseNodeId: "sense-1" },
-      right: { kind: "EXISTING_SENSE", senseNodeId: "omitted-dark" },
-      relationship: "SIMILARITY", strength: 40, confidence: 0.5, rationale: "Existing pair.",
-    });
-
-    expect(parseBatchAnalysisResult(candidate, partialInput).meaningRelationships)
-      .toEqual(validResult.meaningRelationships);
-  });
-
   it("does not use an omitted summary as canonical duplicate evidence", () => {
     const partialInput = structuredClone(input);
     partialInput.existingGraph = {

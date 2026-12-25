@@ -63,7 +63,7 @@ export class AIJobsWorker implements OnModuleInit, OnModuleDestroy {
       if (modelGraph.isPartial && typeof rawResult === "object" && rawResult !== null && !Array.isArray(rawResult)) {
         rawResult = { ...(rawResult as Record<string, unknown>), clusterOperations: [] };
       }
-      const proposal = await this.proposals.processBatchAnalysis(job.userId, job.id, job.leaseToken!, input, rawResult);
+      const proposal = await this.proposals.processBatchAnalysis(job.userId, job.id, job.leaseToken!, input, rawResult, modelGraph);
       if (proposal.status !== "ACTIVATED" && proposal.status !== "REJECTED") throw new Error("AIProposal did not reach a terminal lifecycle state.");
       await this.jobs.complete(job.id, job.leaseToken!);
     } catch (error) {

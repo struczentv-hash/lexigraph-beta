@@ -393,14 +393,6 @@ export function parseBatchAnalysisResult(
     });
   }
 
-  // Bonds between two existing senses that rest on an omitted summary are dropped, not
-  // rejected: the model cannot see their existing Bonds, and the rest of the batch is valid.
-  result.meaningRelationships = result.meaningRelationships.filter((candidate) => {
-    const { left, right } = candidate;
-    if (left.kind !== "EXISTING_SENSE" || right.kind !== "EXISTING_SENSE") return true;
-    return detailedExistingSenseIds.has(left.senseNodeId) && detailedExistingSenseIds.has(right.senseNodeId);
-  });
-
   result.clusterOperations = validateClusterOperations(result.clusterOperations, input);
   return result;
 }

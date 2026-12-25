@@ -708,3 +708,10 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **PR:** [#126](https://github.com/struczentv-hash/lexigraph-beta/pull/126).
 - **Branch:** `fix/ai-duplicate-bond-batch-rejection`.
 - **Safety:** Gemini remains disabled. No production migration, deployment, configuration, or billing change.
+
+## 2026-12-25 — PR #127: fix(ai): record MeaningBond activation status and close the duplicate race
+
+- **Summary:** MeaningBonds are created with conflict skipping, closing the concurrent-activation race. The proposal payload and review screen show each Meaning relationship's activation status. The omitted-summary rule moved from the parser, where it did not run for worker jobs, to activation.
+- **PR:** [#127](https://github.com/struczentv-hash/lexigraph-beta/pull/127).
+- **Branch:** `fix/ai-bond-activation-status`.
+- **Safety:** Gemini remains disabled. No production migration, deployment, configuration, or billing change.

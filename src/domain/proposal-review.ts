@@ -27,6 +27,8 @@ export interface ProposalMeaningReview {
   antonymMode: string | null;
   confidence: number | null;
   rationale: string;
+  /** Activation outcome; absent for proposals activated before it was recorded. */
+  status?: string;
 }
 
 export interface ProposalWordformReview {
@@ -180,6 +182,8 @@ export function extractProposalReview(payload: unknown): ProposalReview | null {
   });
 
   const meaningRelationships: ProposalMeaningReview[] = records(result.meaningRelationships).flatMap((candidate, index) => {
+    const activation = isRecord(payload.activation) ? payload.activation : {};
+    const outcome = records(activation.meaningBonds).find((entry) => entry.index === index);
     if (candidate.relationship !== "SIMILARITY" && candidate.relationship !== "ANTONYM") return [];
     return [{
       index,
@@ -190,6 +194,7 @@ export function extractProposalReview(payload: unknown): ProposalReview | null {
       antonymMode: typeof candidate.antonymMode === "string" ? candidate.antonymMode : null,
       confidence: finiteNumber(candidate.confidence),
       rationale: stringValue(candidate.rationale),
+      status: typeof outcome?.status === "string" ? outcome.status : undefined,
     }];
   });
 

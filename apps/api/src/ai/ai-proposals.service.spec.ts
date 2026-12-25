@@ -38,7 +38,7 @@ function harness() {
       findFirst: vi.fn().mockImplementation(({ where }) => Promise.resolve({ id: where.id })),
     },
     senseExample: { create: vi.fn() },
-    meaningBond: { findFirst: vi.fn().mockResolvedValue(null), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
+    meaningBond: { createManyAndReturn: vi.fn().mockResolvedValue([{ id: "bond-1" }]), update: vi.fn(), delete: vi.fn() },
     cluster: { findMany: vi.fn().mockResolvedValue([]), findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     clusterMembership: { findMany: vi.fn().mockResolvedValue([]), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     wordformBond: { create: vi.fn() },
@@ -165,15 +165,15 @@ describe("AIProposalsService", () => {
       };
       tx.wordProfile.create.mockResolvedValueOnce({ id: "profile-a" }).mockResolvedValueOnce({ id: "profile-b" });
       tx.senseNode.create.mockResolvedValueOnce({ id: "sense-a" }).mockResolvedValueOnce({ id: "sense-b" });
-      tx.meaningBond.create.mockResolvedValue({ id: "antonym-bond" });
+      tx.meaningBond.createManyAndReturn.mockResolvedValue([{ id: "antonym-bond" }]);
 
       await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", twoItems, twoResult))
         .resolves.toMatchObject({ status: "ACTIVATED" });
-      expect(tx.meaningBond.create).toHaveBeenCalledWith(expect.objectContaining({
-        data: expect.objectContaining({
+      expect(tx.meaningBond.createManyAndReturn).toHaveBeenCalledWith(expect.objectContaining({
+        data: [expect.objectContaining({
           senseNodeAId: "sense-a", senseNodeBId: "sense-b",
           type: "ANTONYM", strength: 0, antonymMode,
-        }),
+        })],
       }));
     },
   );
@@ -197,7 +197,7 @@ describe("AIProposalsService", () => {
     }, invalid)).resolves.toMatchObject({ status: "REJECTED" });
     expect(tx.wordProfile.create).not.toHaveBeenCalled();
     expect(tx.senseNode.create).not.toHaveBeenCalled();
-    expect(tx.meaningBond.create).not.toHaveBeenCalled();
+    expect(tx.meaningBond.createManyAndReturn).not.toHaveBeenCalled();
   });
 
   it("activates only the highest-precedence verified Wordform level", async () => {
@@ -329,14 +329,14 @@ describe("AIProposalsService", () => {
     }]);
     tx.senseNode.findMany.mockResolvedValue([{ id: "canonical-sense" }]);
     tx.senseNode.create.mockResolvedValue({ id: "new-sense" });
-    tx.meaningBond.create.mockResolvedValue({ id: "new-bond" });
 
     await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", twoItems, twoResult))
       .resolves.toMatchObject({ status: "ACTIVATED" });
 
     expect(tx.senseNode.create).toHaveBeenCalledOnce();
-    expect(tx.meaningBond.create).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ senseNodeAId: "new-sense", senseNodeBId: "canonical-sense" }),
+    expect(tx.meaningBond.createManyAndReturn).toHaveBeenCalledWith(expect.objectContaining({
+      data: [expect.objectContaining({ senseNodeAId: "new-sense", senseNodeBId: "canonical-sense" })],
+      skipDuplicates: true,
     }));
     expect(tx.meaningBond.update).not.toHaveBeenCalled();
     expect(tx.meaningBond.delete).not.toHaveBeenCalled();
@@ -347,7 +347,7 @@ describe("AIProposalsService", () => {
 
   it("keeps the existing Bond and still activates the batch when a proposed pair is already bonded", async () => {
     const { service, tx } = harness();
-    tx.meaningBond.findFirst.mockResolvedValue({ id: "existing-bond" });
+    tx.meaningBond.createManyAndReturn.mockResolvedValue([]);
     tx.senseNode.create.mockResolvedValue({ id: "new-sense" });
     const bonded: BatchAnalysisInput = {
       ...input,
@@ -372,7 +372,47 @@ describe("AIProposalsService", () => {
     await expect(service.processBatchAnalysis("user-1", "job-1", "lease-1", bonded, withBond))
       .resolves.toMatchObject({ status: "ACTIVATED" });
     expect(tx.senseNode.create).toHaveBeenCalledOnce();
-    expect(tx.meaningBond.create).not.toHaveBeenCalled();
+    expect(tx.changeHistory.create).not.toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ entityType: "MEANING_BOND" }),
+    }));
+    expect(tx.aIProposal.update).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        status: "ACTIVATED",
+        payload: { activation: { meaningBonds: [{ index: 0, status: "SKIPPED_ALREADY_EXISTS" }] } },
+      }),
+    }));
+  });
+
+  it("skips and records relationships between existing senses the model saw only as summaries", async () => {
+    const { service, tx } = harness();
+    const existingGraph: BatchAnalysisInput["existingGraph"] = {
+      profiles: [{
+        id: "profile-existing", headword: "dim", lexicalType: "WORD",
+        senses: [
+          { id: "sense-a", partOfSpeech: "ADJECTIVE", vietnameseMeaning: "mờ" },
+          { id: "sense-b", partOfSpeech: "ADJECTIVE", vietnameseMeaning: "nhạt" },
+        ],
+      }],
+      meaningBonds: [], wordformBonds: [],
+    };
+    tx.wordProfile.findMany.mockResolvedValue([{ id: "profile-existing", senses: [{ id: "sense-a" }, { id: "sense-b" }] }]);
+    const proposed: BatchAnalysisResult = {
+      ...result,
+      meaningRelationships: [{
+        left: { kind: "EXISTING_SENSE", senseNodeId: "sense-a" },
+        right: { kind: "EXISTING_SENSE", senseNodeId: "sense-b" },
+        relationship: "SIMILARITY", strength: 50, confidence: 0.6, rationale: "Existing pair.",
+      }],
+    };
+
+    await expect(service.processBatchAnalysis(
+      "user-1", "job-1", "lease-1", { ...input, existingGraph }, proposed,
+      { ...existingGraph, profiles: [], isPartial: true },
+    )).resolves.toMatchObject({
+      status: "ACTIVATED",
+      payload: { activation: { meaningBonds: [{ index: 0, status: "SKIPPED_OMITTED_SUMMARY" }] } },
+    });
+    expect(tx.meaningBond.createManyAndReturn).not.toHaveBeenCalled();
   });
 
   it("does not reject an invalid analysis when the worker lease is stale", async () => {
