@@ -1,25 +1,28 @@
 # The Ongoing
 
 **Updated at:** 26 December 2026  
-**Version:** 2.0.1 — Phases A–F and Hotfixes #137–#138 merged; Vocabulary Profile refinements #139 merged; Sense editorial layout #141 merged; Graph Focus Mode refinement #142 in progress; Lexigraph 2.0 A–G complete  
+**Version:** 2.0.2 — Spatial Workspace roadmap and architecture proposal; UI Rework 2.0.1 complete; Lexigraph 2.0 A–G complete  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
-**Lexigraph 2.0 — IMPLEMENTATION COMPLETE (A–G).** PRs #124–#131 delivered the architecture, schema, Multi-Workspace backend/UI, TSV import, Vocabulary Packs, and integration/acceptance coverage. PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`. Production migration/backfill and deployment remain behind separate owner approval.
+**Lexigraph 2.0 core — IMPLEMENTATION COMPLETE (A–G).** Multi-Workspace, TSV import, Vocabulary Packs and integration/acceptance are implemented and merged. Production migration/backfill and deployment remain separately approval-gated.
+
+**UI Rework 2.0.1 — COMPLETE.** Phases A–F and Hotfixes #137–#142 are merged. PR #142 merged at 7cac9cb304eea6fedee92ce6a23d304a072ec7b7, closing the approved UI Rework scope. No further UI Rework work is active.
 
 ## Current sub-phase
-PR #141 has been merged. The next owner-directed refinement is Graph Focus Mode: cover the full application including the navigation rail, retain only a persistent Exit Focus Mode control, and remove the current Selected Meaning / Same Word Connection panel pending a separate redesign. Tracked in Hotfix #142.
+**Lexigraph 2.0.2 — Spatial Workspace.** The owner officially opened version 2.0.2 on 26 December 2026 and approved a documentation-first PR to establish the roadmap and architecture proposal.
 
+The product direction is a Workspace-scoped spatial canvas where Meaning Nodes and Clusters can be freely positioned, related elements respond through a hybrid relationship/physics system, motion settles and sleeps when stable, and each Workspace restores its own saved layout.
 
-Hotfix #140 has been merged. The owner's next direction is a more editorial Sense layout: standalone Vietnamese meaning, metadata aligned at the far right, and stronger structural separators/borders. Tracked in Hotfix #141.
+Six owner-approved behavior decisions are binding:
+1. Hybrid relationship-based + physics-based automatic repositioning.
+2. Hybrid Cluster dragging.
+3. Unrelated Nodes remain fixed unless collision risk requires movement.
+4. Physics runs during interaction/settling and sleeps after stability.
+5. Persist periodically during simulation and save the final state, with debouncing and safe flushes.
+6. A manually dragged object becomes a fixed anchor after drop.
 
-
-Hotfix #139 was merged by the owner; exact-head CI and Workers build passed. The current owner review targets remaining vertical whitespace and uneven/undersized Sense content, tracked in Hotfix #140.
-
-
-UI Rework 2.0.1 Phases A–F have been merged (PRs #134 and #136). Hotfix #137 merged at `a25453aa44bef701e022ec9cee0b8a5b986cbd85`; Hotfix #138 merged at `3780af893f799f66e650363450c47c4e9b47d99a`. Exact-head CI for PR #138 passed. The owner requested a focused refinement: remove the duplicate bottom Profile Information panel, move pronunciation and CEFR into the WordProfile header, keep POS exclusively on each Sense, and emphasize Vietnamese meaning.
-
-**UI Rework 2.0.1 — Phase A+B+C merged in PR #134 (merge commit `38bf25696bac83d16a58c3b9609ac2ee3685cc83`); exact-head CI passed. Phases D+E+F were delivered in PR #136, merged by the owner on 25 December 2026. Navigation label: “Map từ vựng”; internal page and route remain `graph`. Hotfix #137 and #138 are follow-up refinements of the Vocabulary Workspace only.
+The authoritative 2.0.2 documents are the [Spatial Workspace roadmap](roadmap/06_spatial-workspace.md) and [Spatial Workspace architecture proposal](technical/12_spatial-workspace-architecture.md). Implementation phases remain proposed until the owner reviews and approves the architecture.
 
 ## Scope and binding decisions
 - One canonical personal Word Database per User; WordProfiles and SenseNodes are never cloned per Workspace.
@@ -36,12 +39,14 @@ UI Rework 2.0.1 Phases A–F have been merged (PRs #134 and #136). Hotfix #137 m
 - No production migration, data backfill, destructive operation, or deployment without separate explicit owner approval.
 
 ## Next steps
-1. Complete Hotfix #141 Sense editorial layout and hierarchy; wait for exact-head CI.
-2. Stop for owner review; do not merge or deploy without separate explicit approval.
-3. Keep Gemini disabled, preserve the no-payment/no-paid-fallback policy, and keep production migration/deployment behind separate explicit owner approval.
+1. Review PR #143, which updates documentation only for Lexigraph 2.0.2.
+2. After the documentation PR is merged, review and explicitly approve or revise the Spatial Workspace architecture before implementation.
+3. Keep production migrations, data backfills, deployments, paid services, payment/billing changes, and Gemini activation behind their existing separate owner approvals.
 
 ## Key references
 - [Lexigraph 2.0 Architecture and Roadmap](roadmap/05_lexigraph-2.0.md)
+- [Lexigraph 2.0.2 Spatial Workspace Roadmap](roadmap/06_spatial-workspace.md)
+- [Spatial Workspace Architecture Proposal](technical/12_spatial-workspace-architecture.md)
 - [UI Rework 2.0.1 Roadmap](roadmap/03_ui-rework.md)
 - [2.0-B Schema and Migration Design](technical/03_lexigraph-2.0-b_schema-design.md)
 - [Owner Decisions](Owner_Decisions.md)
@@ -50,7 +55,8 @@ UI Rework 2.0.1 Phases A–F have been merged (PRs #134 and #136). Hotfix #137 m
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
-- **Hotfix #142 — Graph Focus Mode takeover:** Full-viewport graph overlay including navigation/topbar; only Exit Focus Mode remains visible; remove the current Selected Meaning / Same Word Connection panel pending owner-led redesign. Documentation-first; implementation pending.
+- **PR #142 — Graph Focus Mode takeover:** Merged at 7cac9cb304eea6fedee92ce6a23d304a072ec7b7. Focus Mode takes over the full viewport; only Exit Focus Mode remains visible; Selected Meaning / Same Word Connection and graph-selection Cluster creation controls are temporarily removed. Existing Cluster records and membership management remain.
+- **Lexigraph 2.0.2 opened — 26 December 2026:** Owner approved the Spatial Workspace milestone and its six core behavior decisions. PR #143 is documentation-only: roadmap, architecture proposal, owner decision index, ongoing status, and UI Rework closure reconciliation.
 
 
 - **Hotfix #141 — Sense editorial layout:** Vietnamese meaning stands alone in a larger editorial typeface, separated from right-aligned POS/Pronunciation/CEFR metadata; strengthen the WordProfile/Sense divider and Sense card border. Implemented on branch `hotfix/sense-editorial-layout-pr141`; implementation commit `112e483e520072a253dcd975559b43b33af81666`; exact-head CI pending.

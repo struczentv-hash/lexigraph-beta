@@ -155,3 +155,21 @@ Presentation-only. Exact-head CI required. Stop before merge/deployment.
 - Use Literata for Vietnamese Sense meaning typography.
 - Temporarily remove the Graph Selected Meaning / Same Word Connection panel and the `Include in new Cluster` checkbox.
 - Temporarily disable creating Clusters by graph selection; preserve existing Cluster records and management of existing memberships. No canonical data deletion.
+
+
+## 2026-12-26 — Lexigraph 2.0.2 Spatial Workspace approved
+
+The owner officially opened **Lexigraph 2.0.2 — Spatial Workspace** and approved the following behavior decisions for its architecture and roadmap:
+
+1. **Automatic repositioning — Option C (hybrid):** combine relationship-based placement with physics-based movement.
+2. **Cluster dragging — Option C (hybrid):** support group movement while allowing controlled internal adjustment.
+3. **Unrelated Nodes — Option 2:** keep unrelated Nodes fixed unless collision risk requires movement.
+4. **Physics activity — Option C:** activate physics during dragging and settling, then sleep once the layout is stable.
+5. **Persistence — Option C:** save periodically during simulation and save the final state, using debouncing and safe flush behavior.
+6. **Dragged-position authority — Option A:** an object manually positioned by the owner becomes a fixed anchor after drop.
+
+**Data boundary:** Spatial positions and anchor state are presentation metadata scoped independently to each Workspace. Spatial operations must not mutate canonical WordProfiles, SenseNodes, MeaningBonds, WordformBonds, ClusterMemberships, or other semantic relationships.
+
+**Approval boundary:** This approves the 2.0.2 milestone and the six behavior principles, and authorizes the documentation-first roadmap/architecture PR. It does not approve a specific database schema, API contract, physics constants/algorithm implementation, new dependency, production migration, data backfill, deployment, paid service, payment/billing change, or Gemini activation. Those require architecture review and any applicable separate owner approval.
+
+Authoritative proposal: [Spatial Workspace Roadmap](roadmap/06_spatial-workspace.md) and [Spatial Workspace Architecture](technical/12_spatial-workspace-architecture.md).

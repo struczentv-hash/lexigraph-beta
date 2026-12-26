@@ -1,0 +1,220 @@
+# Lexigraph 2.0.2 — Spatial Workspace Roadmap
+
+**Status:** APPROVED MILESTONE / ROADMAP PROPOSAL — architecture review required before implementation  
+**Version:** 2.0.2  
+**Date:** 26 December 2026  
+**Documented by:** The Grand Prophet
+
+## 1. Purpose and product vision
+
+Lexigraph 2.0.2 introduces a spatial interaction model for the existing Workspace-filtered vocabulary Graph. Users can position Meaning Nodes and Clusters on a two-dimensional canvas. Related elements respond through a hybrid relationship-aware and physics-based layout engine, while unrelated elements remain stable unless collision avoidance requires movement.
+
+The canvas should feel responsive and physical without becoming unpredictable: dragging is direct, movement settles smoothly, manually placed objects become fixed anchors, and physics sleeps when the layout is stable. Each Workspace owns an independent saved layout that is restored when the user returns to that Workspace.
+
+Spatial Workspace is a presentation and interaction layer over the canonical vocabulary graph. It does not create a second vocabulary database.
+
+## 2. Version boundary
+
+### Included in 2.0.2
+
+- Workspace-scoped positions for Meaning Nodes and Clusters.
+- Free drag positioning on a two-dimensional spatial canvas.
+- Workspace-specific restore and initial placement for newly visible objects.
+- Hybrid relationship-based and physics-based automatic repositioning.
+- Hybrid Cluster group movement with controlled internal adjustment.
+- Collision avoidance while preserving unrelated Nodes where possible.
+- Fixed manual anchors after drop.
+- Smooth settling animation, damping, and a restrained bounce/overshoot feel.
+- Physics activity only during interaction and settling, followed by sleep.
+- Periodic, debounced persistence during simulation and a final save.
+- Integration and regression coverage proving canonical semantic data is unchanged by layout operations.
+
+### Explicitly excluded unless separately approved
+
+- Shared layouts across different users.
+- Real-time collaborative editing.
+- A general-purpose layout-template marketplace or multiple named layouts per Workspace.
+- Automatic rewriting or optimization of canonical semantic relationships.
+- AI-generated spatial layouts.
+- Undo/redo history for every physics frame.
+- New paid services, payment-required services, or paid dependencies.
+- Production migration, data backfill, or deployment authorization.
+
+## 3. Owner-approved behavior principles
+
+These six decisions are binding inputs to the architecture:
+
+| Area | Approved choice | Required behavior |
+|---|---|---|
+| Automatic repositioning | C — Hybrid | Combine semantic relationship signals and physical constraints. |
+| Cluster dragging | C — Hybrid | Move a Cluster as a group while allowing controlled internal adjustment. |
+| Unrelated Nodes | Option 2 | Keep them fixed unless collision risk requires movement. |
+| Physics lifecycle | C — Active then sleep | Run during dragging/settling; stop when stable. |
+| Persistence | C — Periodic + final | Debounced periodic saves plus final-state save and safe flushes. |
+| Dragged position | A — Fixed anchor | A manually dropped object becomes a fixed anchor. |
+
+## 4. Delivery phases
+
+The phase sequence below is proposed. The owner has approved the 2.0.2 milestone and six behavior principles, but implementation must wait for review and approval of the architecture proposal.
+
+### Phase A — Architecture and documentation
+
+**This documentation PR**
+
+- Audit the current Graph renderer, data projection, Workspace lifecycle, and existing graph interactions.
+- Define the coordinate-space model and the boundary between screen coordinates and world coordinates.
+- Specify Node, Cluster, physics, animation, and persistence responsibilities.
+- Compare persistence schema options without silently selecting an unapproved database design.
+- Define data ownership, deletion lifecycle, concurrency, failure handling, performance, accessibility, and acceptance tests.
+- Record the six owner decisions and identify unresolved design choices.
+
+**Exit criteria:** Owner reviews and approves the architecture baseline. No implementation is included in Phase A.
+
+### Phase B — Workspace Layout Persistence
+
+- Implement a durable layout representation scoped to one User and one Workspace.
+- Persist Meaning Node and Cluster positions independently.
+- Persist manual-anchor state so a user-positioned object remains anchored after reload.
+- Restore a Workspace's saved layout when it is opened.
+- Give new visible objects a deterministic initial position without overwriting existing positions.
+- Clean up layout records when the owning Workspace or canonical entity is deleted.
+- Enforce authenticated ownership and Workspace isolation in the backend and database.
+- Make writes idempotent and resilient to out-of-order or repeated saves.
+
+**Exit criteria:** Persistence, restore, ownership, deletion lifecycle, and Workspace-isolation tests pass. Production rollout remains separately gated.
+
+### Phase C — Spatial Canvas
+
+- Introduce a two-dimensional world coordinate system.
+- Support pan, zoom, pointer/touch dragging, and keyboard-accessible alternatives where practical.
+- Render Meaning Nodes and Cluster spatial representations from Workspace-filtered graph data.
+- Keep screen-space transforms separate from stored world coordinates.
+- Support initial placement for newly included Nodes and Clusters.
+- Preserve existing Graph filters, Workspace selection, bonds, and Cluster management behavior.
+
+**Exit criteria:** Users can position and navigate the graph spatially, and saved coordinates remain stable across viewport sizes and zoom levels.
+
+### Phase D — Relationship and Physics Engine
+
+- Combine relationship-aware attraction with physical constraints.
+- Add collision detection and collision avoidance.
+- Keep unrelated Nodes stationary unless collision risk requires movement.
+- Implement hybrid Cluster movement, preserving group intent while allowing controlled internal spacing.
+- Treat manually dropped objects as fixed anchors.
+- Ensure physics changes positions only; it must never create, delete, or edit semantic relationships.
+
+**Exit criteria:** Deterministic unit/integration coverage for attraction, collisions, anchors, Cluster movement, and unrelated-Node stability.
+
+### Phase E — Animation and Performance
+
+- Animate movement smoothly with damping and restrained bounce/settling.
+- Keep the engine active during drag and settling only.
+- Sleep the engine after stability and resume it on relevant interactions.
+- Avoid unnecessary React renders and persistence writes for every animation frame.
+- Coalesce layout updates and persist at controlled intervals.
+- Handle large graphs through profiling and measured optimization rather than arbitrary early thresholds.
+- Respect reduced-motion preferences and maintain usable touch/keyboard interactions.
+
+**Exit criteria:** Motion is smooth and predictable; the engine sleeps when idle; performance and reduced-motion checks pass on agreed test graph sizes/devices.
+
+### Phase F — Integration and Acceptance
+
+- Integrate the Spatial Canvas and engines into the existing Map từ vựng page.
+- Verify Workspace switching and independent layout restoration.
+- Verify new Node/Cluster placement and deletion cleanup.
+- Verify save interruption, retry, stale responses, and final-save behavior.
+- Verify that canonical WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters, and ClusterMemberships are unchanged by layout operations.
+- Run frontend/backend tests, typechecks, builds, database tests, and exact-head CI.
+- Perform desktop, tablet, mobile/touch, keyboard, accessibility, Light/Navy theme, and reduced-motion checks.
+
+**Exit criteria:** All acceptance gates pass; owner reviews the result before merge and separately approves any production rollout.
+
+## 5. Core data and behavior invariants
+
+1. One canonical personal Word Database remains authoritative.
+2. A Workspace layout is scoped to that Workspace and its owner.
+3. Layout coordinates are presentation metadata, not lexical or semantic data.
+4. A Meaning Node represents the existing graph projection of a SenseNode; layout must not duplicate or re-identify the SenseNode.
+5. A Cluster's spatial representation does not change its canonical membership or hierarchy.
+6. A Workspace-filtered graph may display only its included records; layout operations cannot bypass Workspace filtering.
+7. A manually positioned anchor is not moved by automatic physics. If two fixed anchors overlap, the engine must not silently violate either anchor; it should resolve surrounding movable objects or expose a non-destructive overlap state.
+8. Physics may move unanchored objects to resolve collision risk, including unrelated Nodes only when necessary.
+9. Saving or restoring layout must never create, update, or delete MeaningBonds, WordformBonds, or ClusterMemberships.
+10. Deleting a Workspace removes only that Workspace's layout metadata and existing Workspace-scoped data; canonical vocabulary remains governed by existing lifecycle rules.
+
+## 6. Persistence and reliability requirements
+
+- Store world coordinates, not viewport-relative pixel positions.
+- Store layout independently for each Workspace.
+- Preserve manual-anchor state across reloads.
+- Use debounced periodic writes while the simulation is active and a final save after settling or user interaction.
+- Do not rely only on browser unload events for durability; periodic persistence is the primary protection against abrupt closure.
+- Use a monotonic revision/version or equivalent concurrency guard so late responses cannot overwrite a newer layout.
+- Make retries safe and idempotent.
+- Keep a local in-memory/current-session state responsive while saving; surface recoverable save errors without discarding the visible layout.
+- Define exact cleanup behavior for deleted SenseNodes, Clusters, Workspaces, and Users in the approved schema design.
+
+## 7. Security, cost, and platform constraints
+
+- Backend authorization must validate the authenticated User and Workspace ownership for every read/write.
+- Database constraints should enforce ownership wherever practical; frontend filtering is not a security boundary.
+- Preserve the Modular Monolith architecture, React/TypeScript frontend, NestJS API, Prisma/PostgreSQL persistence, and Cloudflare Workers Static Assets production hosting.
+- Do not move production hosting to Cloudflare Pages.
+- Prefer existing dependencies and free-tier-compatible approaches. No mandatory payment card, automatic billing, pay-as-you-go, paid upgrade, or paid fallback.
+- Do not enable Gemini or change AI provider settings as part of Spatial Workspace.
+- Production migration, backfill, resource provisioning, credential changes, and deployment require separate explicit owner approval.
+
+## 8. Testing and acceptance matrix
+
+| Area | Required evidence |
+|---|---|
+| Workspace isolation | Two Workspaces retain different positions for the same canonical Node. |
+| Restore | Reopening a Workspace restores its own positions and anchors. |
+| Initial placement | Newly visible Nodes receive positions without moving existing anchors. |
+| Manual anchor | A dropped Node/Cluster remains fixed during later physics settling. |
+| Relationships | Related Nodes respond according to the approved hybrid model. |
+| Unrelated Nodes | Remain fixed except when collision risk requires movement. |
+| Collision | Movable objects resolve overlaps without silently moving fixed anchors. |
+| Cluster | Group dragging preserves canonical membership and supports controlled internal adjustment. |
+| Physics lifecycle | Engine runs during interaction/settling and sleeps after stability. |
+| Persistence | Periodic/final saves survive reload; retry and stale-save protections work. |
+| Deletion | Removed Workspace/entity layout metadata is cleaned without deleting unrelated canonical data. |
+| Semantic safety | Before/after canonical relationship snapshots are identical for pure layout operations. |
+| Security | Cross-user and cross-Workspace layout access is rejected. |
+| Accessibility | Touch, keyboard alternatives, visible focus, and reduced motion are checked. |
+| Performance | Profiling is performed on owner-agreed graph sizes and representative devices. |
+
+## 9. Open architecture decisions — must be resolved before implementation
+
+The architecture proposal identifies, but does not silently decide, the following:
+
+- Exact persistence schema: separate typed position tables versus another normalized representation.
+- Whether viewport pan/zoom is persisted per Workspace alongside world coordinates.
+- Exact Cluster visual representation and behavior for nested or overlapping Cluster memberships.
+- Relationship force weighting and how different Bond types influence attraction.
+- Collision bounds, damping, settling thresholds, and bounce parameters.
+- Conflict behavior when the same Workspace layout is edited in multiple tabs/devices.
+- Agreed performance test sizes and measurable frame/save budgets.
+- Whether the existing renderer can support the required interactions or needs a reviewed renderer change.
+
+The owner must approve material schema, API, dependency, and product behavior choices before implementation.
+
+## 10. Proposed PR sequence
+
+| PR | Proposed scope | Gate |
+|---|---|---|
+| #143 | Documentation: 2.0.2 roadmap and architecture proposal | Owner architecture review |
+| #144 | Workspace Layout Persistence | Approved schema/API and exact-head CI |
+| #145 | Spatial Canvas | Canvas interaction and accessibility review |
+| #146 | Relationship and Physics Engine | Deterministic physics and semantic-safety tests |
+| #147 | Animation and Performance | Profiling and reduced-motion review |
+| #148 | Integration and Acceptance | Full acceptance and owner review |
+
+Numbers after #143 are planning placeholders and must be checked against GitHub before creating each PR. Work remains one PR at a time.
+
+## 11. Current implementation status
+
+- Version 2.0.2 has been opened by the owner.
+- The six core behavior decisions are approved.
+- This roadmap is a proposal for phased delivery.
+- No Spatial Workspace implementation, schema change, migration, production data operation, or deployment is authorized by this document alone.
