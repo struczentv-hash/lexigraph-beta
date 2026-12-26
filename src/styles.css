@@ -1438,3 +1438,22 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
   .sense-accordion-meta { gap: 6px 9px; }
 }
 :root[data-theme="dark"] .workspace-sense { border-color: rgba(190,205,235,.34); }
+
+
+/* Hotfix #142 — full-viewport graph focus takeover and Literata Sense typography */
+@import url("https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600;7..72,700&display=swap");
+.sense-accordion-meaning { font-family: "Literata", Georgia, "Times New Roman", serif; }
+.graph-focus-mode { position: fixed !important; inset: 0 !important; z-index: 100000 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; max-width: none !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; gap: 0 !important; background: var(--color-canvas, #f5f6fa) !important; }
+.graph-focus-mode > .page-heading { display: contents !important; }
+.graph-focus-mode > .page-heading > :first-child { display: none !important; }
+.graph-focus-mode .graph-heading-actions { display: contents !important; }
+.graph-focus-mode .graph-settings-toggle { display: none !important; }
+.graph-focus-mode .graph-focus-toggle { position: fixed !important; z-index: 100003 !important; top: max(12px, env(safe-area-inset-top)) !important; right: max(12px, env(safe-area-inset-right)) !important; display: inline-flex !important; min-height: 42px !important; padding: 10px 16px !important; box-shadow: 0 4px 18px rgba(0,0,0,.2) !important; }
+.graph-focus-mode > .notice-banner, .graph-focus-mode > .form-error, .graph-focus-mode > .graph-settings-backdrop, .graph-focus-mode > .graph-clusters { display: none !important; }
+.graph-focus-mode > .graph-card { flex: 1 1 auto !important; width: 100% !important; height: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 18px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; }
+.graph-focus-mode .graph-toolbar, .graph-focus-mode .graph-legend { display: none !important; }
+.graph-focus-mode .graph-canvas { flex: 1 1 auto !important; width: 100% !important; min-height: 0 !important; height: 100% !important; overflow: auto !important; }
+.graph-focus-mode .graph-canvas svg { width: 100% !important; height: 100% !important; min-height: 100% !important; }
+.graph-focus-mode .graph-selected { display: none !important; }
+@media (max-width: 760px) { .graph-focus-mode > .graph-card { padding: 8px !important; padding-top: 62px !important; } .graph-focus-mode .graph-focus-toggle { top: max(8px, env(safe-area-inset-top)) !important; right: max(8px, env(safe-area-inset-right)) !important; } }
+:root[data-theme="dark"] .graph-focus-mode { background: var(--color-canvas, #0d1424) !important; }

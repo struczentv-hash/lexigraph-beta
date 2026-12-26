@@ -859,3 +859,10 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - Owner reviewed Graph Focus Mode and requested a true application takeover: graph overlays the navigation rail and topbar; only the Exit Focus Mode control remains visible.
 - Owner also requested removal of the existing Selected Meaning / Same Word Connection panel. Its functionality is not to be redesigned in this change; the owner will provide a separate direction later.
 - Hotfix #142 is presentation/UI-only. No data, API, schema, migration or graph relationship changes.
+
+
+## 2026-12-26 — Hotfix #142 owner decisions applied
+
+- Owner selected **Literata** for Vietnamese Sense meanings.
+- Owner confirmed the Selected Meaning / Same Word Connection panel and `Include in new Cluster` checkbox should be temporarily removed. Creating Clusters from graph selections is temporarily unavailable; existing Cluster records and membership management remain.
+- Full-viewport Focus Mode leaves only Exit Focus Mode visible. Exact-head CI and owner review required; no merge/deploy.

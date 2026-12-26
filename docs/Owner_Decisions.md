@@ -148,3 +148,10 @@ Owner direction based on the supplied Graph screenshots:
 - No graph relationship semantics, selection data model, cluster data or API behavior changes.
 
 Presentation-only. Exact-head CI required. Stop before merge/deployment.
+
+
+## 2026-12-26 — Literata and temporary Graph selection UI removal
+
+- Use Literata for Vietnamese Sense meaning typography.
+- Temporarily remove the Graph Selected Meaning / Same Word Connection panel and the `Include in new Cluster` checkbox.
+- Temporarily disable creating Clusters by graph selection; preserve existing Cluster records and management of existing memberships. No canonical data deletion.
