@@ -230,3 +230,15 @@ This authorization is limited to tests, integration fixes, and documentation nee
 - Graph backgrounds and all Node/Cluster positions remain presentation metadata. No operation may mutate canonical WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters, or ClusterMemberships.
 
 **Implementation boundary:** This authorizes the bounded hotfix branch/PR and its tests. It does not authorize merge, production migration/data operations, or production deployment. The existing Media System and Spatial Workspace architecture remain authoritative for their respective invariants.
+
+
+## 2026-12-26 — Graph custom-background and pointer-drag corrective hotfix #148
+
+**Approved for implementation as a bounded regression fix:**
+- Make **Custom Background** an explicit, easy-to-find section in Graph Settings, separate from the system Background Library. Retain personal image upload through the existing Media System and its JPEG/PNG/WebP, 4 MB, quota, verification, signed-read and ownership safeguards.
+- Ensure Node and Cluster pointer gestures continue to be tracked reliably after the pointer leaves the SVG element, including touch/pointer capture scenarios. A Node must remain directly draggable; existing live relationship physics continues while dragging and settles after release.
+- Keep canvas pan distinct from Node/Cluster drag. Use correct SVG viewBox coordinate conversion so mobile scaling/scrolling does not distort pointer movement.
+- Preserve Workspace-scoped position persistence, manual anchors, unrelated-Node stability, collision behavior, reduced-motion support, and the canonical vocabulary/relationship data boundary.
+- No schema migration, new storage provider, paid service, billing change, Gemini activation, production migration, or production deployment.
+
+This authorization covers the corrective implementation, tests and documentation in one hotfix PR. Merge and production deployment remain separately owner-controlled.
