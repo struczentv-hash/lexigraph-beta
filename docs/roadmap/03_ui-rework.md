@@ -356,3 +356,15 @@ All Hotfix #139 decisions, global Search, left Word List, dominant WordProfile, 
 
 ### Preserve and acceptance
 Preserve prior #139/#140 changes, Search, Word List, mobile Option C, Light/Navy, filtering and data/API contracts. No backend/schema/migration/domain changes. Check desktop/tablet/mobile, long meanings, missing metadata, both themes, keyboard focus and accordion accessibility. Exact-head CI must pass. Stop for owner review; do not merge/deploy.
+
+
+## 18. Graph Focus Mode takeover — Hotfix #142
+
+### Required behavior
+1. Focus Mode takes over the full viewport, including the left navigation rail and topbar; the graph must not be constrained to the page-content column.
+2. Only the **Exit Focus Mode** control remains visible as application chrome. Hide the page heading, Settings, graph toolbar/title, legend and all other surrounding controls while focused.
+3. Keep the graph canvas full-screen and interactive. The exit control is fixed at the top-right, keyboard accessible, and restores the standard application shell on activation.
+4. Remove the current Selected Meaning / Same Word Connection panel from the normal Graph page and Focus Mode. Do not replace it in this hotfix; redesign is deferred to a future owner instruction.
+
+### Preserve / acceptance
+Preserve graph rendering, filters/settings outside Focus Mode, bonds, cluster management, Workspace projection, navigation routes and canonical data. Removing the Selected Meaning panel must not delete or mutate records. Verify desktop/mobile, focus enter/exit, keyboard use, and no navigation/topbar leakage. No backend/API/schema/migration/domain changes. Exact-head CI required; no merge/deployment without owner approval.

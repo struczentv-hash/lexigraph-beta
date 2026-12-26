@@ -54,10 +54,8 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const [meaningBonds, setMeaningBonds] = useState<MeaningBondRecord[]>([]);
   const [wordformBonds, setWordformBonds] = useState<WordformBondRecord[]>([]);
   const [clusters, setClusters] = useState<ClusterRecord[]>([]);
-  const [selectedNodeId, setSelectedNodeId] = useState("");
   const [selectedClusterId, setSelectedClusterId] = useState("");
   const [clusterDetail, setClusterDetail] = useState<ClusterDetail | null>(null);
-  const [selectedSenseIds, setSelectedSenseIds] = useState<string[]>([]);
   const [showAntonyms, setShowAntonyms] = useState(false);
   const [showWordforms, setShowWordforms] = useState(true);
   const [bandFilterMode, setBandFilterMode] = useState<"OFF" | "STANDARD" | "CUSTOM">("OFF");
@@ -71,9 +69,6 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const [wordformB, setWordformB] = useState("");
   const [wordformLevel, setWordformLevel] = useState(2);
   const [wordformEvidence, setWordformEvidence] = useState("");
-  const [clusterName, setClusterName] = useState("");
-  const [clusterDescription, setClusterDescription] = useState("");
-  const [parentClusterId, setParentClusterId] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -115,15 +110,12 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         ]);
       }
       setProfiles(nextProfiles); setMeaningBonds(nextMeaning); setWordformBonds(nextWordforms); setClusters(nextClusters);
-      setSelectedNodeId(current => current && nextProfiles.some(p => p.senses.some(s => s.id === current)) ? current : nextProfiles.find(p => p.senses.length)?.senses[0]?.id ?? "");
-      setSelectedSenseIds(current => current.filter(id => nextProfiles.some(p => p.senses.some(s => s.id === id))));
       setSelectedClusterId(current => nextClusters.some(cluster => cluster.id === current) ? current : "");
       setClusterDetail(current => {
         if (!current) return null;
         const projected = nextClusters.find(cluster => cluster.id === current.id);
         return projected?.memberships ? { ...current, ...projected, memberships: projected.memberships, children: [] } : null;
       });
-      if (!nextProfiles.some(p => p.senses.length)) setSelectedNodeId("");
       return nextClusters;
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to load the graph."); return null; }
     finally { setLoading(false); }
@@ -215,7 +207,6 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     () => showWordforms ? wordformBonds.filter(bond => visibleProfileIds.has(bond.wordProfileAId) && visibleProfileIds.has(bond.wordProfileBId)) : [],
     [wordformBonds, showWordforms, visibleProfileIds],
   );
-  const selectedNode = nodeList.find(node => node.sense.id === selectedNodeId) ?? null;
   const selectedCluster = clusterDetail;
 
   async function createMeaningBond(event: FormEvent<HTMLFormElement>) {
@@ -312,23 +303,6 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     catch (e) { setError(e instanceof Error ? e.message : "Unable to open this Cluster."); }
   }
 
-  async function createCluster(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (selectedSenseIds.length < 4) { setError("Select at least four meanings to create a Cluster."); return; }
-    setSaving(true); setError(""); setNotice("");
-    try {
-      const created = await apiRequest<ClusterRecord>("/clusters", { method: "POST", body: JSON.stringify({
-        name: clusterName.trim(), description: clusterDescription.trim() || null,
-        parentClusterId: parentClusterId || null, senseNodeIds: selectedSenseIds,
-      }) });
-      setClusterName(""); setClusterDescription(""); setParentClusterId(""); setSelectedSenseIds([]);
-      setNotice("Cluster created.");
-      const refreshedClusters = await refresh();
-      if (refreshedClusters) await openCluster(created.id, refreshedClusters);
-    } catch (e) { setError(e instanceof Error ? e.message : "Unable to create the Cluster."); }
-    finally { setSaving(false); }
-  }
-
   async function addToCluster(clusterId: string, senseNodeId: string) {
     setSaving(true); setError("");
     try {
@@ -378,16 +352,12 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     }
   }
 
-  function toggleSenseSelection(id: string) {
-    setSelectedSenseIds(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
-  }
-
   return <div className={focusMode ? "graph-workspace graph-focus-mode" : "graph-workspace"}>
     <div className="page-heading">
       <div><p className="eyebrow">PERSISTENT KNOWLEDGE GRAPH</p><h1>Map từ vựng</h1><p>Explore the meanings included in the active Workspace. Bonds are canonical records, so edits affect every Workspace that includes their endpoints.</p></div>
       <div className="graph-heading-actions">
         <button type="button" className="quiet-button graph-settings-toggle" onClick={() => { setFocusMode(false); setSettingsOpen(true); }} aria-haspopup="dialog" aria-expanded={settingsOpen}>⚙ Settings</button>
-        <button type="button" className="primary-button graph-focus-toggle" onClick={() => { setSettingsOpen(false); setFocusMode(value => !value); }} aria-pressed={focusMode}>{focusMode ? "Exit focus mode" : "Focus graph"}</button>
+        <button type="button" className="primary-button graph-focus-toggle" onClick={() => { setSettingsOpen(false); setFocusMode(value => !value); }} aria-pressed={focusMode}>{focusMode ? "Exit Focus Mode" : "Focus graph"}</button>
       </div>
     </div>
     {notice && <p className="notice-banner" role="status">{notice}</p>}
@@ -398,9 +368,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
 
       </div>
       {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>{allNodeList.length === 0 ? "Your graph is ready for its first meaning." : "No words match the current CEFR filter."}</h3><p>{allNodeList.length === 0 ? "Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically." : "Try selecting another band, or turn the CEFR Filter off to show all entries."}</p></div> : <>
-        <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span><i className="legend-dot selected" /> Selected meaning</span></div>
+        <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span></div>
         <div className="graph-canvas">
-          <svg role="group" aria-label="Interactive semantic graph. Select a meaning node to inspect it." viewBox={`0 0 900 ${Math.max(420, Math.ceil(allNodeList.length / Math.max(1, Math.min(4, Math.ceil(Math.sqrt(allNodeList.length * 1.45))))) * 128 + 60)}`} preserveAspectRatio="xMidYMid meet">
+          <svg role="group" aria-label="Interactive semantic graph" viewBox={`0 0 900 ${Math.max(420, Math.ceil(allNodeList.length / Math.max(1, Math.min(4, Math.ceil(Math.sqrt(allNodeList.length * 1.45))))) * 128 + 60)}`} preserveAspectRatio="xMidYMid meet">
             {visibleMeaningBonds.map(bond => {
               const a = nodeById.get(bond.senseNodeAId), b = nodeById.get(bond.senseNodeBId);
               if (!a || !b) return null;
@@ -411,22 +381,14 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
               if (!a || !b) return null;
               return <line key={bond.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="graph-edge wordform-edge" />;
             })}
-            {nodeList.map(node => <g key={node.sense.id} className="graph-node" onClick={() => setSelectedNodeId(node.sense.id)} role="button" aria-label={`${node.profile.headword}, ${POS_LABEL[node.sense.partOfSpeech]}, ${node.sense.vietnameseMeaning}`} tabIndex={0} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedNodeId(node.sense.id); } }}>
-              <rect x={node.x - 75} y={node.y - 31} width="150" height="62" rx="11" className={node.sense.id === selectedNodeId ? "graph-node-box active" : "graph-node-box"} />
+            {nodeList.map(node => <g key={node.sense.id} className="graph-node" role="img" aria-label={`${node.profile.headword}, ${POS_LABEL[node.sense.partOfSpeech]}, ${node.sense.vietnameseMeaning}`}>
+              <rect x={node.x - 75} y={node.y - 31} width="150" height="62" rx="11" className="graph-node-box" />
               <text x={node.x} y={node.y - 5} className="graph-node-title" textAnchor="middle">{node.profile.headword.length > 19 ? node.profile.headword.slice(0, 17) + "…" : node.profile.headword}</text>
               <text x={node.x} y={node.y + 13} className="graph-node-subtitle" textAnchor="middle">{node.profile.cefrBand ? `${node.profile.cefrBand} · ` : ""}{POS_LABEL[node.sense.partOfSpeech]} · {node.sense.vietnameseMeaning.length > 17 ? node.sense.vietnameseMeaning.slice(0, 15) + "…" : node.sense.vietnameseMeaning}</text>
             </g>)}
           </svg>
         </div>
       </>}
-      {selectedNode && <div className="graph-selected">
-        <div><p className="eyebrow">SELECTED MEANING</p><h3>{selectedNode.profile.headword} <span>· {POS_LABEL[selectedNode.sense.partOfSpeech]} · {selectedNode.profile.cefrBand ?? "No CEFR band"}</span></h3><p>{selectedNode.sense.vietnameseMeaning}</p>{selectedNode.sense.definition && <small>{selectedNode.sense.definition}</small>}
-          <div className="same-word-connection"><p className="eyebrow">SAME WORD CONNECTION</p><strong>{selectedNode.profile.headword}</strong><p className="helper-text">These meanings belong to the same WordProfile. This is a structural connection, not a semantic Bond.</p>
-            {selectedNode.profile.senses.length > 1 ? selectedNode.profile.senses.map(sense => <button key={sense.id} type="button" className={sense.id === selectedNode.sense.id ? "text-button active" : "text-button"} onClick={() => setSelectedNodeId(sense.id)} aria-current={sense.id === selectedNode.sense.id ? "true" : undefined}>{POS_LABEL[sense.partOfSpeech]} · {sense.vietnameseMeaning}</button>) : <small>This WordProfile currently has one meaning.</small>}
-          </div>
-        </div>
-        <label className="graph-select-check"><input type="checkbox" checked={selectedSenseIds.includes(selectedNode.sense.id)} onChange={() => toggleSenseSelection(selectedNode.sense.id)} /> Include in new Cluster</label>
-      </div>}
     </section>
     {settingsOpen && <div className="graph-settings-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setSettingsOpen(false); }}>
       <section className="graph-settings-overlay" role="dialog" aria-modal="true" aria-labelledby="graph-settings-title">
@@ -508,15 +470,10 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       </section>}
     </section>
     <section className="content-card graph-clusters">
-      <div className="card-title-row"><div><p className="eyebrow">CONCEPTUAL GROUPS</p><h2>Clusters</h2></div><span className="role-tag">{workspaceId ? "Filtered Workspace view" : selectedSenseIds.length + " meanings selected"}</span></div>
+      <div className="card-title-row"><div><p className="eyebrow">CONCEPTUAL GROUPS</p><h2>Clusters</h2></div><span className="role-tag">{workspaceId ? "Filtered Workspace view" : "Canonical Cluster management"}</span></div>
       {workspaceId && <p className="helper-text">Only meanings included in this Workspace are listed below. Cluster membership is canonical: creating or editing a Cluster changes the shared Cluster and may affect its appearance in other Workspaces.</p>}
-      <form className="cluster-create-form" onSubmit={createCluster}>
-        <label className="field"><span>Cluster name</span><input value={clusterName} onChange={e => setClusterName(e.target.value)} required maxLength={256} placeholder="e.g. Movement and motion" /></label>
-        <label className="field"><span>Description (optional)</span><input value={clusterDescription} onChange={e => setClusterDescription(e.target.value)} maxLength={10000} placeholder="What unites these meanings?" /></label>
-        <label className="field"><span>Parent Cluster (optional)</span><select value={parentClusterId} onChange={e => setParentClusterId(e.target.value)}><option value="">Root Cluster</option>{clusters.map(cluster => <option key={cluster.id} value={cluster.id}>{cluster.name}</option>)}</select></label>
-        <button className="primary-button" type="submit" disabled={saving || selectedSenseIds.length < 4}>Create Cluster ({selectedSenseIds.length}/4 minimum)</button>
-      </form>
-      {clusters.length === 0 ? <p className="helper-text">No {workspaceId ? "Clusters with visible members in this Workspace" : "Clusters"} yet. Select at least four meanings in the graph to create one.</p> : <div className="cluster-list">{clusters.map(cluster => <button key={cluster.id} className={cluster.id === selectedClusterId ? "cluster-list-item active" : "cluster-list-item"} onClick={() => void openCluster(cluster.id)}><strong>{cluster.name}</strong><small>{cluster._count?.memberships ?? 0} {workspaceId ? "visible meanings" : "meanings"} · {cluster._count?.children ?? 0} {workspaceId ? "visible subclusters" : "subclusters"}</small></button>)}</div>}
+      <p className="helper-text">Creating a new Cluster from graph selections is temporarily unavailable while this panel is being redesigned. Existing Cluster management remains available below.</p>
+      {clusters.length === 0 ? <p className="helper-text">No {workspaceId ? "Clusters with visible members in this Workspace" : "Clusters"} yet.</p> : <div className="cluster-list">{clusters.map(cluster => <button key={cluster.id} className={cluster.id === selectedClusterId ? "cluster-list-item active" : "cluster-list-item"} onClick={() => void openCluster(cluster.id)}><strong>{cluster.name}</strong><small>{cluster._count?.memberships ?? 0} {workspaceId ? "visible meanings" : "meanings"} · {cluster._count?.children ?? 0} {workspaceId ? "visible subclusters" : "subclusters"}</small></button>)}</div>}
       {selectedCluster && <div className="cluster-detail">
         <div className="card-title-row"><div><p className="eyebrow">SELECTED CLUSTER</p><h3>{selectedCluster.name}</h3></div><button className="text-button danger-text" onClick={() => void deleteCluster(selectedCluster.id)} disabled={saving}>Delete Cluster</button></div>
         {selectedCluster.description && <p className="helper-text">{selectedCluster.description}</p>}
