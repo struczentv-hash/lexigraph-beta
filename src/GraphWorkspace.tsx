@@ -255,6 +255,18 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
 
   const flushWorkspaceLayout = useCallback((targetWorkspaceId: string) => {
     if (!layoutLoadedRef.current) return;
+    const session = physicsSessionRef.current;
+    if (session) {
+      const latestNodes = { ...layoutRef.current.nodes };
+      for (const body of session.bodies) {
+        const previous = latestNodes[body.id];
+        latestNodes[body.id] = {
+          x: body.x, y: body.y, isAnchor: body.isAnchor,
+          revision: (previous?.revision ?? 0) + 1,
+        };
+      }
+      layoutRef.current = { ...layoutRef.current, nodes: latestNodes };
+    }
     const current = layoutRef.current;
     const nodes = Object.entries(current.nodes).map(([id, position]) => ({
       id, ...position, revision: Math.max(1, position.revision),
@@ -516,6 +528,23 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }
 
   function startSpatialPhysics(activeDragNodeId?: string) {
+    const existingSession = physicsSessionRef.current;
+    if (existingSession && activeDragNodeId) {
+      const activeBody = existingSession.bodies.find(body => body.id === activeDragNodeId);
+      if (activeBody) {
+        activeBody.isAnchor = true;
+        activeBody.vx = 0; activeBody.vy = 0;
+        existingSession.dragActive = true;
+        existingSession.draggedNodeId = activeDragNodeId;
+        setLayoutDragging(true);
+        return;
+      }
+    }
+    if (existingSession) {
+      if (physicsFrameRef.current !== null) cancelAnimationFrame(physicsFrameRef.current);
+      commitPhysicsPositions(existingSession.bodies, existingSession.base);
+      physicsSessionRef.current = null;
+    }
     const visibleIds = new Set(nodeList.map(node => node.sense.id));
     const base = new Map<string, { x: number; y: number }>();
     let bodies: SpatialBody[] = nodeList.map(node => {
