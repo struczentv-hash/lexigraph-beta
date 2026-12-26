@@ -18,9 +18,9 @@ export type SpatialLink = {
 
 export const SPATIAL_PHYSICS = {
   preferredDistance: 230,
-  similaritySpring: 1.35,
-  wordformSpring: 0.22,
-  collisionStrength: 5.5,
+  similaritySpring: 3.2,
+  wordformSpring: 0.45,
+  collisionStrength: 80,
   dampingPerFrame: 0.86,
   maxSpeed: 420,
   stableSpeed: 4,
@@ -38,7 +38,7 @@ export function buildSpatialLinks(
 ): SpatialLink[] {
   const links: SpatialLink[] = meaningBonds
     .filter(bond => bond.type === "SIMILARITY" && visibleNodeIds.has(bond.senseNodeAId) && visibleNodeIds.has(bond.senseNodeBId))
-    .map(bond => ({ sourceId: bond.senseNodeAId, targetId: bond.senseNodeBId, kind: "similarity", strength: bond.strength }));
+    .map(bond => ({ sourceId: bond.senseNodeAId, targetId: bond.senseNodeBId, kind: "similarity" as const, strength: bond.strength }));
   if (includeWordforms) {
     for (const bond of wordformBonds) {
       const sourceId = firstNodeByProfile.get(bond.wordProfileAId);
