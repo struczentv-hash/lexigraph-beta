@@ -41,6 +41,9 @@ type ClusterRecord = {
 };
 type ClusterDetail = ClusterRecord & { memberships: Membership[]; children: ClusterRecord[] };
 type GraphNode = { sense: SenseNode; profile: Profile; x: number; y: number };
+type SpatialPosition = { x: number; y: number; isAnchor: boolean; revision: number };
+type SpatialLayoutResponse = { nodes: Array<{ senseNodeId: string; x: number; y: number; isAnchor: boolean; revision: number }>; clusters: Array<{ clusterId: string; x: number; y: number; isAnchor: boolean; revision: number }> };
+type CanvasDrag = { kind: "pan" | "node" | "cluster"; id?: string; lastX: number; lastY: number; memberIds?: string[] };
 
 const CEFR_BANDS: CEFRBand[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
@@ -54,6 +57,11 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const [meaningBonds, setMeaningBonds] = useState<MeaningBondRecord[]>([]);
   const [wordformBonds, setWordformBonds] = useState<WordformBondRecord[]>([]);
   const [clusters, setClusters] = useState<ClusterRecord[]>([]);
+  const [nodeLayout, setNodeLayout] = useState<Record<string, SpatialPosition>>({});
+  const [clusterLayout, setClusterLayout] = useState<Record<string, SpatialPosition>>({});
+  const [layoutLoaded, setLayoutLoaded] = useState(false);
+  const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 });
+  const canvasDragRef = useRef<CanvasDrag | null>(null);
   const [selectedClusterId, setSelectedClusterId] = useState("");
   const [clusterDetail, setClusterDetail] = useState<ClusterDetail | null>(null);
   const [showAntonyms, setShowAntonyms] = useState(false);
@@ -143,6 +151,44 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   useEffect(() => { void refresh(); }, [refresh]);
 
   useEffect(() => {
+    let active = true;
+    setLayoutLoaded(false);
+    setCamera({ x: 0, y: 0, scale: 1 });
+    if (!workspaceId) {
+      setNodeLayout({}); setClusterLayout({}); setLayoutLoaded(true);
+      return () => { active = false; };
+    }
+    void apiRequest<SpatialLayoutResponse>(`/workspaces/${workspaceId}/layout`).then(layout => {
+      if (!active) return;
+      setNodeLayout(Object.fromEntries(layout.nodes.map(item => [item.senseNodeId, {
+        x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+      }])));
+      setClusterLayout(Object.fromEntries(layout.clusters.map(item => [item.clusterId, {
+        x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+      }])));
+    }).catch(e => { if (active) setError(e instanceof Error ? e.message : "Unable to restore this Workspace layout."); })
+      .finally(() => { if (active) setLayoutLoaded(true); });
+    return () => { active = false; };
+  }, [apiRequest, workspaceId]);
+
+  useEffect(() => {
+    if (!workspaceId || !layoutLoaded) return;
+    const timer = window.setTimeout(() => {
+      const nodes = Object.entries(nodeLayout).map(([id, position]) => ({
+        id, ...position, revision: Math.max(1, position.revision),
+      }));
+      const clusterItems = Object.entries(clusterLayout).map(([id, position]) => ({
+        id, ...position, revision: Math.max(1, position.revision),
+      }));
+      if (!nodes.length && !clusterItems.length) return;
+      void apiRequest<SpatialLayoutResponse>(`/workspaces/${workspaceId}/layout`, {
+        method: "PUT", body: JSON.stringify({ nodes, clusters: clusterItems }),
+      }).catch(e => setError(e instanceof Error ? e.message : "Unable to save this Workspace layout."));
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [apiRequest, workspaceId, layoutLoaded, nodeLayout, clusterLayout]);
+
+  useEffect(() => {
     const refreshWhenVisible = () => {
       if (document.visibilityState === "visible") void refresh();
     };
@@ -159,12 +205,15 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     const columns = Math.max(1, Math.min(4, Math.ceil(Math.sqrt(senses.length * 1.45))));
     const rows = Math.max(1, Math.ceil(senses.length / columns));
     const width = 900, height = Math.max(420, rows * 128 + 60);
-    return senses.map(({ sense, profile }, index): GraphNode => ({
-      sense, profile,
-      x: 115 + (index % columns) * ((width - 230) / Math.max(1, columns - 1)),
-      y: 65 + Math.floor(index / columns) * ((height - 130) / Math.max(1, rows - 1)),
-    }));
-  }, [profiles]);
+    return senses.map(({ sense, profile }, index): GraphNode => {
+      const fallback = {
+        x: 115 + (index % columns) * ((width - 230) / Math.max(1, columns - 1)),
+        y: 65 + Math.floor(index / columns) * ((height - 130) / Math.max(1, rows - 1)),
+      };
+      const saved = nodeLayout[sense.id];
+      return { sense, profile, x: saved?.x ?? fallback.x, y: saved?.y ?? fallback.y };
+    });
+  }, [profiles, nodeLayout]);
   const activeMeaningType = showAntonyms ? "ANTONYM" : "SIMILARITY";
   const visibleProfileIds = useMemo(() => {
     if (bandFilterMode === "OFF") return new Set(profiles.map(profile => profile.id));
@@ -208,6 +257,85 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     [wordformBonds, showWordforms, visibleProfileIds],
   );
   const selectedCluster = clusterDetail;
+  const canvasHeight = Math.max(420, Math.ceil(allNodeList.length / Math.max(1, Math.min(4, Math.ceil(Math.sqrt(allNodeList.length * 1.45))))) * 128 + 60);
+  const clusterCanvasItems = useMemo(() => clusters.flatMap(cluster => {
+    const members = (cluster.memberships ?? []).map(item => allNodeList.find(node => node.sense.id === item.senseNodeId)).filter((node): node is GraphNode => Boolean(node));
+    if (!members.length) return [];
+    const fallback = { x: members.reduce((sum, node) => sum + node.x, 0) / members.length, y: members.reduce((sum, node) => sum + node.y, 0) / members.length };
+    const saved = clusterLayout[cluster.id];
+    return [{ cluster, members, x: saved?.x ?? fallback.x, y: saved?.y ?? fallback.y }];
+  }), [clusters, allNodeList, clusterLayout]);
+
+  function canvasPoint(event: React.PointerEvent<SVGSVGElement> | React.WheelEvent<SVGSVGElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return { x: (event.clientX - rect.left) * 900 / rect.width, y: (event.clientY - rect.top) * canvasHeight / rect.height };
+  }
+  function beginCanvasPan(event: React.PointerEvent<SVGSVGElement>) {
+    if (event.target !== event.currentTarget) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const point = canvasPoint(event);
+    canvasDragRef.current = { kind: "pan", lastX: point.x, lastY: point.y };
+  }
+  function beginNodeDrag(event: React.PointerEvent<SVGGElement>, node: GraphNode) {
+    event.stopPropagation(); event.preventDefault();
+    const svg = event.currentTarget.ownerSVGElement;
+    if (svg) svg.setPointerCapture(event.pointerId);
+    const point = canvasPoint({ currentTarget: svg!, clientX: event.clientX, clientY: event.clientY } as React.PointerEvent<SVGSVGElement>);
+    canvasDragRef.current = { kind: "node", id: node.sense.id, lastX: (point.x - camera.x) / camera.scale, lastY: (point.y - camera.y) / camera.scale };
+  }
+  function beginClusterDrag(event: React.PointerEvent<SVGGElement>, item: (typeof clusterCanvasItems)[number]) {
+    event.stopPropagation(); event.preventDefault();
+    const svg = event.currentTarget.ownerSVGElement;
+    if (svg) svg.setPointerCapture(event.pointerId);
+    const point = canvasPoint({ currentTarget: svg!, clientX: event.clientX, clientY: event.clientY } as React.PointerEvent<SVGSVGElement>);
+    canvasDragRef.current = { kind: "cluster", id: item.cluster.id, lastX: (point.x - camera.x) / camera.scale, lastY: (point.y - camera.y) / camera.scale, memberIds: item.members.map(node => node.sense.id) };
+  }
+  function moveCanvas(event: React.PointerEvent<SVGSVGElement>) {
+    const drag = canvasDragRef.current;
+    if (!drag) return;
+    const point = canvasPoint(event);
+    if (drag.kind === "pan") {
+      setCamera(current => ({ ...current, x: current.x + point.x - drag.lastX, y: current.y + point.y - drag.lastY }));
+      drag.lastX = point.x; drag.lastY = point.y;
+      return;
+    }
+    const world = { x: (point.x - camera.x) / camera.scale, y: (point.y - camera.y) / camera.scale };
+    const dx = world.x - drag.lastX, dy = world.y - drag.lastY;
+    if (drag.kind === "node" && drag.id) {
+      setNodeLayout(current => ({ ...current, [drag.id!]: { x: world.x, y: world.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: current[drag.id!]?.revision ?? 0 } }));
+    } else if (drag.kind === "cluster" && drag.id) {
+      setClusterLayout(current => ({ ...current, [drag.id!]: { x: world.x, y: world.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: current[drag.id!]?.revision ?? 0 } }));
+      setNodeLayout(current => {
+        const next = { ...current };
+        for (const id of drag.memberIds ?? []) {
+          if (next[id]?.isAnchor) continue;
+          const node = allNodeList.find(item => item.sense.id === id);
+          next[id] = { x: (next[id]?.x ?? node?.x ?? world.x) + dx, y: (next[id]?.y ?? node?.y ?? world.y) + dy, isAnchor: false, revision: next[id]?.revision ?? 0 };
+        }
+        return next;
+      });
+    }
+    drag.lastX = world.x; drag.lastY = world.y;
+  }
+  function finishCanvasDrag() {
+    const drag = canvasDragRef.current;
+    canvasDragRef.current = null;
+    if (!drag || drag.kind === "pan") return;
+    if (drag.kind === "node" && drag.id) {
+      setNodeLayout(current => ({ ...current, [drag.id!]: { ...current[drag.id!]!, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 } }));
+    }
+    if (drag.kind === "cluster" && drag.id) {
+      setClusterLayout(current => ({ ...current, [drag.id!]: { ...current[drag.id!]!, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 } }));
+    }
+  }
+  function zoomCanvas(event: React.WheelEvent<SVGSVGElement>) {
+    event.preventDefault();
+    const point = canvasPoint(event);
+    setCamera(current => {
+      const scale = Math.min(3, Math.max(0.45, current.scale * (event.deltaY < 0 ? 1.12 : 0.89)));
+      return { scale, x: point.x - ((point.x - current.x) / current.scale) * scale, y: point.y - ((point.y - current.y) / current.scale) * scale };
+    });
+  }
 
   async function createMeaningBond(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -368,9 +496,13 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
 
       </div>
       {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>{allNodeList.length === 0 ? "Your graph is ready for its first meaning." : "No words match the current CEFR filter."}</h3><p>{allNodeList.length === 0 ? "Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically." : "Try selecting another band, or turn the CEFR Filter off to show all entries."}</p></div> : <>
-        <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span></div>
+        <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span>Drag nodes or Cluster labels · Wheel to zoom · Drag empty canvas to pan</span><button type="button" className="text-button" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })}>Reset camera</button></div>
         <div className="graph-canvas">
-          <svg role="group" aria-label="Interactive semantic graph" viewBox={`0 0 900 ${Math.max(420, Math.ceil(allNodeList.length / Math.max(1, Math.min(4, Math.ceil(Math.sqrt(allNodeList.length * 1.45))))) * 128 + 60)}`} preserveAspectRatio="xMidYMid meet">
+          <svg role="group" aria-label="Interactive semantic graph. Drag nodes and Cluster labels; drag the background to pan; use the mouse wheel to zoom." viewBox={`0 0 900 ${canvasHeight}`} preserveAspectRatio="xMidYMid meet" onPointerDown={beginCanvasPan} onPointerMove={moveCanvas} onPointerUp={finishCanvasDrag} onPointerCancel={finishCanvasDrag} onWheel={zoomCanvas} style={{ touchAction: "none", cursor: canvasDragRef.current?.kind === "pan" ? "grabbing" : "grab" }}><g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
+            {clusterCanvasItems.map(item => <g key={item.cluster.id} className="spatial-cluster" role="group" aria-label={`Cluster ${item.cluster.name}`} onPointerDown={event => beginClusterDrag(event, item)}>
+              <rect x={item.x - 66} y={item.y - 18} width="132" height="36" rx="18" className="spatial-cluster-pill" />
+              <text x={item.x} y={item.y + 4} textAnchor="middle" className="spatial-cluster-label">{item.cluster.name.length > 18 ? item.cluster.name.slice(0, 16) + "…" : item.cluster.name}</text>
+            </g>)}
             {visibleMeaningBonds.map(bond => {
               const a = nodeById.get(bond.senseNodeAId), b = nodeById.get(bond.senseNodeBId);
               if (!a || !b) return null;
@@ -381,11 +513,12 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
               if (!a || !b) return null;
               return <line key={bond.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="graph-edge wordform-edge" />;
             })}
-            {nodeList.map(node => <g key={node.sense.id} className="graph-node" role="img" aria-label={`${node.profile.headword}, ${POS_LABEL[node.sense.partOfSpeech]}, ${node.sense.vietnameseMeaning}`}>
+            {nodeList.map(node => <g key={node.sense.id} className="graph-node spatial-draggable-node" role="img" tabIndex={0} aria-label={`${node.profile.headword}, ${POS_LABEL[node.sense.partOfSpeech]}, ${node.sense.vietnameseMeaning}. Draggable.`} onPointerDown={event => beginNodeDrag(event, node)} onKeyDown={event => { if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) { event.preventDefault(); const delta = event.shiftKey ? 20 : 5; const dx = event.key === "ArrowLeft" ? -delta : event.key === "ArrowRight" ? delta : 0; const dy = event.key === "ArrowUp" ? -delta : event.key === "ArrowDown" ? delta : 0; setNodeLayout(current => ({ ...current, [node.sense.id]: { x: node.x + dx, y: node.y + dy, isAnchor: true, revision: (current[node.sense.id]?.revision ?? 0) + 1 } })); } }}>
               <rect x={node.x - 75} y={node.y - 31} width="150" height="62" rx="11" className="graph-node-box" />
               <text x={node.x} y={node.y - 5} className="graph-node-title" textAnchor="middle">{node.profile.headword.length > 19 ? node.profile.headword.slice(0, 17) + "…" : node.profile.headword}</text>
               <text x={node.x} y={node.y + 13} className="graph-node-subtitle" textAnchor="middle">{node.profile.cefrBand ? `${node.profile.cefrBand} · ` : ""}{POS_LABEL[node.sense.partOfSpeech]} · {node.sense.vietnameseMeaning.length > 17 ? node.sense.vietnameseMeaning.slice(0, 15) + "…" : node.sense.vietnameseMeaning}</text>
             </g>)}
+            </g>
           </svg>
         </div>
       </>}
