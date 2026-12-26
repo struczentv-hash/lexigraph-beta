@@ -16,6 +16,7 @@ function createService(overrides: {
 } = {}) {
   const prisma = {
     user: { findUnique: vi.fn() },
+    workspace: { findFirst: vi.fn().mockResolvedValue({ id: "11111111-1111-4111-8111-111111111111" }) },
     mediaAsset: { findUnique: vi.fn() },
     ...overrides.prisma,
   } as unknown as PrismaService;
@@ -105,6 +106,22 @@ describe("MediaService authorization and input guards", () => {
     await expect(service.completeUpload(user, "asset-a")).rejects.toBeInstanceOf(ForbiddenException);
     expect(storage.isConfigured).not.toHaveBeenCalled();
     expect(prisma.mediaAsset.findUnique).toHaveBeenCalledOnce();
+  });
+
+  it("rejects a Graph canvas override for a Workspace not owned by the target account", async () => {
+    const workspaceId = "22222222-2222-4222-8222-222222222222";
+    const { service, prisma } = createService({
+      prisma: {
+        user: { findUnique: vi.fn().mockResolvedValue({ id: user.id, role: "USER" }) },
+        workspace: { findFirst: vi.fn().mockResolvedValue(null) },
+      },
+    });
+    await expect(service.upsertBackgroundPreference(user, user.id, {
+      scope: "WORKSPACE",
+      scopeKey: `GRAPH_CANVAS:${workspaceId}`,
+      mediaAssetId: "asset-a",
+    })).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.mediaAsset.findUnique).not.toHaveBeenCalled();
   });
 
   it("rejects unregistered panel keys before reading the selected asset", async () => {
