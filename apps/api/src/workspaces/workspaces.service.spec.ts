@@ -12,6 +12,8 @@ function harness() {
       findFirst: vi.fn(),
       update: vi.fn(),
     },
+    backgroundPreference: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
+    workspace: { delete: vi.fn() },
     senseNode: { findMany: vi.fn() },
     workspaceSenseNode: {
       deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
@@ -49,6 +51,17 @@ describe("WorkspacesService", () => {
     (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({ defaultWorkspaceId: "workspace-1" });
     await expect(service.remove(actor, "workspace-1")).rejects.toBeInstanceOf(ConflictException);
     expect(prisma.workspace.delete).not.toHaveBeenCalled();
+  });
+
+  it("removes a Workspace-specific Graph background override atomically with Workspace deletion", async () => {
+    const { service, prisma, tx } = harness();
+    (prisma.workspace.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "workspace-2", userId: actor.id });
+    (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({ defaultWorkspaceId: "workspace-default" });
+    await expect(service.remove(actor, "workspace-2")).resolves.toEqual({ success: true });
+    expect(tx.backgroundPreference.deleteMany).toHaveBeenCalledWith({
+      where: { userId: actor.id, scope: "WORKSPACE", scopeKey: "GRAPH_CANVAS:workspace-2" },
+    });
+    expect(tx.workspace.delete).toHaveBeenCalledWith({ where: { id: "workspace-2" } });
   });
 
   it("hides Workspaces owned by another account", async () => {

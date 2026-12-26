@@ -40,6 +40,10 @@ describe("media access and preference policy", () => {
   it("enforces background inheritance scope keys and settings bounds", () => {
     expect(getBackgroundScopeKey("APPLICATION")).toBe("");
     expect(getBackgroundScopeKey("WORKSPACE", "GRAPH")).toBe("GRAPH");
+    expect(getBackgroundScopeKey("WORKSPACE", "GRAPH_CANVAS")).toBe("GRAPH_CANVAS");
+    expect(getBackgroundScopeKey("WORKSPACE", "GRAPH_CANVAS:11111111-1111-4111-8111-111111111111"))
+      .toBe("GRAPH_CANVAS:11111111-1111-4111-8111-111111111111");
+    expect(() => getBackgroundScopeKey("WORKSPACE", "GRAPH_CANVAS:not-a-workspace")).toThrow(BadRequestException);
     expect(() => getBackgroundScopeKey("WORKSPACE", "SETTINGS")).toThrow(BadRequestException);
     expect(getBackgroundScopeKey("PANEL", "page-content")).toBe("page-content");
     expect(getBackgroundScopeKey("PANEL", "content-card")).toBe("content-card");

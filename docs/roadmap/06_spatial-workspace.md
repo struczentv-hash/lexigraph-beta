@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Roadmap
 
-**Status:** Phase A–E implemented and merged; Phase F authorized for PR #146  
+**Status:** Phases A–F implemented and merged in PRs #143–#146; Graph interaction/background hotfix #147 implemented; exact-head CI passed; PR open  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet
@@ -123,7 +123,7 @@ The owner approved the specific Phase B + C architecture choices on 26 December 
 
 ### Phase F — Integration and Acceptance
 
-**Status:** Implemented in PR #146; exact-head pull-request CI run #51960732820 passed on `8eb001ca88250b34929eadbb2a88123cc533b88e`. Awaiting owner review/merge.
+**Status:** Implemented and merged in PR #146 at `de5c39e64a3e9298d9e47cda5672ee64a578f844`; exact-head CI passed on `7ec7857415d1fc8c2f2dd84fa8a39a86ac236a17`.
 
 - Integrate the Spatial Canvas and engines into the existing Map từ vựng page.
 - Verify Workspace switching and independent layout restoration.
@@ -221,7 +221,7 @@ Numbers after #143 are planning placeholders and must be checked against GitHub 
 - Phase A documentation baseline: PR #143 merged.
 - Phase B + C: PR #144 merged at `835e41e844260d381484b35b49af3a6f92b4553d`; exact-head CI passed.
 - Phase D + E: PR #145 merged at `2de0d3acfdc3effdc4ce5b5112c38266efb03e28`; exact-head CI passed on `42838c4b01b9298bfb16dcca2835bf1ae9cf8697`.
-- Phase F: implemented in PR #146; exact-head CI passed. Awaiting owner review/merge.
+- Phase F: PR #146 merged at de5c39e64a3e9298d9e47cda5672ee64a578f844; exact-head CI passed before merge.
 
 - Version 2.0.2 and the six core behavior decisions are owner-approved.
 - PR #144 is authorized to implement Phase B + C using the approved two-table schema, existing inline SVG renderer, and transient camera Pan/Zoom.
@@ -242,3 +242,39 @@ The owner approved a combined Phase D + E implementation in PR #145 with these r
 - prefers-reduced-motion disables bounce/animated settling while preserving the final spatial result.
 
 Initial physical constants must be centralized, documented as tunable implementation defaults, and covered by deterministic tests; they must not be scattered through the renderer. This approval does not include Phase F full integration/acceptance, production migration/deployment, or production rollout.
+
+
+## 8. Post-Phase-F hotfix — Graph interaction and background (#147)
+
+**Status:** Implemented in PR #147; exact-head CI passed; awaiting owner review.
+
+### 8.1 Canvas navigation
+- Provide a reliable, explicit background-pan gesture independent of Node/Cluster dragging.
+- Camera movement remains ephemeral and must never rewrite Workspace world coordinates.
+- Keep the complete graph reachable after objects move beyond the initial viewport; use pan/zoom rather than silently clipping or resetting saved Node positions.
+- Preserve pointer capture, touch support, keyboard alternatives, and Focus Mode behavior.
+
+### 8.2 Live relationship movement during Node drag
+- Start/wake the physics simulation when a Sense Node drag begins, not only after pointer release.
+- The dragged Node follows the pointer as a direct fixed target for the duration of the gesture.
+- Visible SIMILARITY-connected Nodes respond continuously while the pointer moves. Wordform attraction remains weaker and follows the existing engine rules.
+- ANTONYM remains display-only. Unrelated Nodes remain stationary unless collision risk requires movement.
+- Animate Node and edge movement through the existing bounded requestAnimationFrame lifecycle; do not run an unbounded loop or persist every frame.
+- On pointer release, preserve the dragged Node as an anchor, allow connected unanchored Nodes to settle, then perform periodic/final Workspace layout saves. Respect reduced-motion settings.
+
+### 8.3 Graph Background
+- Add a Graph Background section in the existing Graph Settings overlay.
+- Reuse the existing Media System's published BACKGROUND library and personal uploads; retain JPEG/PNG/WebP validation, 4 MB per-image limit, account quota, signed read delivery and transfer-budget protections.
+- Scope key GRAPH_CANVAS is the shared default for all Workspaces. A Workspace-specific `GRAPH_CANVAS:<workspaceId>` preference is an override for one owned Workspace.
+- Resolve the selected Workspace override first, then fall back to shared GRAPH_CANVAS. Removing the Workspace override restores inheritance.
+- Apply the image only to the Graph canvas surface; do not alter vocabulary page/panel backgrounds.
+- No new MediaAsset table, storage provider, paid service, or production migration is intended. Validate Workspace ownership server-side when reading/writing a Workspace-specific preference.
+
+### 8.4 Acceptance
+- Pan can be initiated reliably from empty canvas space without accidentally dragging a Node/Cluster; Nodes can be brought back into view after being moved far away.
+- While dragging Node A, a visible movable Node B connected by SIMILARITY visibly begins moving before A is released; B settles smoothly afterward.
+- Existing fixed anchors remain fixed; unrelated Nodes remain fixed except collision handling; ANTONYM does not drive motion.
+- Shared Graph background appears in every Workspace unless that Workspace has its own override; removing the override falls back to shared background.
+- Library selection and personal upload both work; unauthorized Workspace IDs and foreign media assets are rejected.
+- Layout and background changes preserve canonical lexical records and relationships.
+- Exact-head CI must pass before owner review. Merge and production deployment remain owner-controlled and separately gated.

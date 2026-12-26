@@ -50,10 +50,9 @@ export function getBackgroundScopeKey(scope: BackgroundScope, rawKey?: string): 
     return "";
   }
   if (scope === "WORKSPACE") {
-    if (!["VOCABULARY", "GRAPH", "IMPORT"].includes(key)) {
-      throw new BadRequestException("Workspace scope key must be VOCABULARY, GRAPH, or IMPORT.");
-    }
-    return key;
+    if (["VOCABULARY", "GRAPH", "IMPORT", "GRAPH_CANVAS"].includes(key)) return key;
+    if (/^GRAPH_CANVAS:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key)) return key;
+    throw new BadRequestException("Workspace scope key must be VOCABULARY, GRAPH, IMPORT, GRAPH_CANVAS, or a Graph Canvas Workspace override.");
   }
   if (!(PANEL_BACKGROUND_KEYS as readonly string[]).includes(key)) {
     throw new BadRequestException("Panel scope key must be page-content or content-card.");

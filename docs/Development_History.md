@@ -2,6 +2,31 @@
 
 Chronological record of merged pull requests. Each merged PR has one entry. PRs that were closed without merging are omitted. Detailed diffs and any CI evidence are available from the linked pull request. This file never records the SHA or CI run of the commit that contains its own entry.
 
+## 2026-12-26 — PR #146: test(spatial): complete Phase F integration and acceptance
+
+- **Summary:** Added PostgreSQL-backed HTTP acceptance for Workspace layout isolation, ownership/projection validation, stale revisions, deletion cleanup, and canonical semantic non-mutation; added a best-effort layout flush on Workspace switch/unmount.
+- **PR:** [#146](https://github.com/struczentv-hash/lexigraph-beta/pull/146)
+- **Merge:** de5c39e64a3e9298d9e47cda5672ee64a578f844.
+- **Implementation head:** 7ec7857415d1fc8c2f2dd84fa8a39a86ac236a17; exact-head PR and push CI passed.
+
+## 2026-12-26 — PR #145: feat(spatial): implement relationship physics and animation performance
+
+- **Summary:** Implemented the hybrid relationship/physics engine, anchor-safe collision response, bounded animation lifecycle, periodic/final persistence, and reduced-motion behavior.
+- **PR:** [#145](https://github.com/struczentv-hash/lexigraph-beta/pull/145)
+- **Merge:** 2de0d3acfdc3effdc4ce5b5112c38266efb03e28.
+
+## 2026-12-26 — PR #144: feat(spatial): implement Workspace layout persistence and canvas
+
+- **Summary:** Added Workspace-scoped Node/Cluster position persistence and the inline-SVG spatial canvas with drag, pan, zoom, and keyboard movement.
+- **PR:** [#144](https://github.com/struczentv-hash/lexigraph-beta/pull/144)
+- **Merge:** 835e41e844260d381484b35b49af3a6f92b4553d.
+
+## 2026-12-26 — PR #143: docs(spatial): establish Lexigraph 2.0.2 roadmap and architecture
+
+- **Summary:** Established the Spatial Workspace roadmap/architecture and recorded the six owner-approved behavior principles.
+- **PR:** [#143](https://github.com/struczentv-hash/lexigraph-beta/pull/143)
+- **Merge:** 97c42438e4f468378f360057fb9742a2b8691a2b.
+
 ## 2026-12-26 — PR #142: fix(graph): make Focus Mode full-screen and remove selection panel
 
 - **Summary:** Delivered full-viewport Graph Focus Mode, retaining only the Exit Focus Mode control, and removed the Selected Meaning / Same Word Connection panel plus graph-selection-based Cluster creation controls temporarily. Existing Cluster records and membership management remain available.
