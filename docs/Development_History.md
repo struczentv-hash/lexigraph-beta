@@ -835,3 +835,10 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Implementation commit:** `80aa1eaa0f470d65077140d8e95940e22cdb7a0a`.
 - **Changes:** tightened page-heading/profile spacing and internal WordProfile gaps; centered Sense index, POS, Vietnamese meaning and accordion control on one row; increased supporting text/action sizes; grouped the empty-example state and expanded content with the Sense.
 - **Validation:** committed; exact-head CI pending. No merge/deployment.
+
+
+## 2026-12-26 — Hotfix #140 merged; Hotfix #141 scoped
+
+- PR #140 merged by the owner after exact-head CI passed. It tightened WordProfile spacing and balanced the Sense row.
+- Owner's next direction: remove the pill/bubble treatment around Vietnamese meaning; present it as the standalone visual headline in a larger editorial/custom-feeling typeface. Arrange each Sense as number → meaning, with POS, Pronunciation and CEFR Band grouped at the far right, separate from meaning. Strengthen the divider between WordProfile title and Sense section and strengthen the Sense card border.
+- Hotfix #141 is presentation-only. No API/schema/migration/domain changes. Wait for exact-head CI and owner review; no merge/deployment without approval.

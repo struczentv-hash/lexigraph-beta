@@ -122,3 +122,16 @@ Owner review of the latest WordProfile screenshots identified three issues: exce
 - Preserve all prior Hotfix #139 decisions: no duplicate Profile Information panel; optional pronunciation/CEFR only when populated; POS per Sense; highlighted Vietnamese meaning; existing actions, global Search, left Word List, mobile Option C, both themes, canonical data and Workspace filtering.
 
 Presentation-only. No backend/API/schema/migration/domain/Graph/navigation/AI/media/storage/payment or production changes. Documentation first; exact-head CI required; stop before merge/deployment.
+
+
+## 2026-12-26 — Sense editorial hierarchy (Hotfix #141)
+
+The owner approved the following visual direction from supplied screenshots:
+
+- Sense row reading order: numbered component, standalone Vietnamese meaning, then a distinct right-aligned metadata group containing POS, Pronunciation and CEFR Band.
+- Vietnamese meaning must not be enclosed in a pill/bubble. It should be the dominant text, larger, using an editorial/custom-feeling typeface while remaining highly legible and supporting Vietnamese glyphs.
+- POS, Pronunciation and CEFR Band are visually separate from the meaning and aligned to the far right. Pronunciation and CEFR values are sourced from the existing WordProfile fields and repeated in the Sense metadata presentation; absent values are omitted.
+- Strengthen the horizontal divider between WordProfile title and Sense layer and strengthen the Sense card outline so structural boundaries are clearer.
+- Keep expanded details (English definition, attributes, examples and actions) readable and visually connected.
+
+No data model or semantic changes. Presentation-only; exact-head CI and owner review required before merge/deploy.
