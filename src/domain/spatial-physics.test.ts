@@ -1,11 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, type SpatialBody } from "./spatial-physics";
+import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, type SpatialBody } from "./spatial-physics";
 
 const body = (id: string, x: number, isAnchor = false): SpatialBody => ({
   id, x, y: 100, vx: 0, vy: 0, isAnchor, width: 150, height: 62,
 });
 
 describe("spatial physics", () => {
+
+  it("keeps Antonym display-only and includes only visible Similarity endpoints", () => {
+    const links = buildSpatialLinks([
+      { type: "ANTONYM", senseNodeAId: "a", senseNodeBId: "b", strength: 0 },
+      { type: "SIMILARITY", senseNodeAId: "a", senseNodeBId: "b", strength: 80 },
+      { type: "SIMILARITY", senseNodeAId: "a", senseNodeBId: "hidden", strength: 90 },
+    ], [], new Set(["a", "b"]), new Map(), true);
+    expect(links).toEqual([{ sourceId: "a", targetId: "b", kind: "similarity", strength: 80 }]);
+  });
+
   it("uses Similarity Strength to scale attraction", () => {
     const low = stepSpatialPhysics([body("a", 100, true), body("b", 500)], [
       { sourceId: "a", targetId: "b", kind: "similarity", strength: 10 },
