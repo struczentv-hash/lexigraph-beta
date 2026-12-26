@@ -292,7 +292,7 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
                     </button>
                     <div className="sense-accordion-panel" id={panelId} hidden={!isExpanded}>
                       {(sense.context || sense.register || sense.connotation || sense.intensity) && <div className="sense-attributes">{sense.context && <span>Context: {sense.context}</span>}{sense.register && <span>Register: {sense.register}</span>}{sense.connotation && <span>Connotation: {sense.connotation}</span>}{sense.intensity && <span>Intensity: {sense.intensity}</span>}</div>}
-                      {sense.examples?.length ? <ul className="workspace-examples">{sense.examples.map(example => <li key={example.id}><span>{example.sentence}</span>{example.translation && <small>{example.translation}</small>}</li>)}</ul> : <p className="sense-no-examples">No examples added.</p>}
+                      {sense.examples?.length ? <ul className="workspace-examples">{sense.examples.map(example => <li key={example.id}><span>{example.sentence}</span>{example.translation && <small>{example.translation}</small>}</li>)}</ul> : <p className="sense-no-examples">No examples added yet</p>}
                       <div className="vocab-profile-actions"><button className="quiet-button" onClick={() => beginEditSense(sense)}>Edit sense</button><button className="quiet-button danger-text" onClick={() => void deleteSense(sense)} disabled={saving}>Delete sense</button></div>
                     </div>
                   </article>;
