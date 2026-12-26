@@ -364,6 +364,8 @@ Production migration application, backfill, deployment, paid services/billing ch
 
 ## 17. Owner-approved Graph interaction/background hotfix #147
 
+**Status:** Implemented in PR #147; exact-head CI passed; awaiting owner review. No merge, production migration, or deployment has occurred.
+
 ### 17.1 Canvas navigation
 
 The Canvas exposes a dedicated empty-surface pan gesture. Pointer capture belongs to the SVG viewport, while Node and Cluster handlers stop propagation and own their independent drag gestures. Camera transform remains ephemeral. Panning must not change stored world coordinates, anchor flags, or revisions. The viewport must allow users to recover Nodes that are outside the currently visible region through pan/zoom; do not mutate Node coordinates merely to fit the viewport.
