@@ -873,3 +873,10 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - Owner selected **Literata** for Vietnamese Sense meanings.
 - Owner confirmed the Selected Meaning / Same Word Connection panel and `Include in new Cluster` checkbox should be temporarily removed. Creating Clusters from graph selections is temporarily unavailable; existing Cluster records and membership management remain.
 - Full-viewport Focus Mode leaves only Exit Focus Mode visible. Exact-head CI and owner review required; no merge/deploy.
+
+
+## 2026-12-26 — PR #144 merged; PR #145 Phase D+E approved
+
+- PR #144 merged to main at 835e41e844260d381484b35b49af3a6f92b4553d. It delivered Workspace-scoped Node/Cluster layout persistence and the interactive inline-SVG Spatial Canvas. Exact-head CI passed on 25ad9dc24e7c120325f6628c5bbd30ec4dd3ef2e; production migration and deployment were not performed.
+- Owner approved PR #145 combining Spatial Workspace Phase D (Relationship and Physics Engine) and Phase E (Animation and Performance). Approved behavior: Similarity-strength attraction; weaker WordformBond attraction; Antonym Bonds display-only; collision response may move only unanchored objects; anchored members stay fixed during Cluster movement; nested Clusters remain distinct; bounded/damped rAF simulation sleeps when stable; no per-frame React state updates; batched layout persistence; reduced-motion support.
+- Phase F integration/acceptance remains separate. No merge, production migration, deployment, paid service/billing change or Gemini activation is authorized.
