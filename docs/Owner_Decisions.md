@@ -173,3 +173,16 @@ The owner officially opened **Lexigraph 2.0.2 — Spatial Workspace** and approv
 **Approval boundary:** This approves the 2.0.2 milestone and the six behavior principles, and authorizes the documentation-first roadmap/architecture PR. It does not approve a specific database schema, API contract, physics constants/algorithm implementation, new dependency, production migration, data backfill, deployment, paid service, payment/billing change, or Gemini activation. Those require architecture review and any applicable separate owner approval.
 
 Authoritative proposal: [Spatial Workspace Roadmap](roadmap/06_spatial-workspace.md) and [Spatial Workspace Architecture](technical/12_spatial-workspace-architecture.md).
+
+
+## 2026-12-26 — Spatial Workspace PR #144 implementation approval
+
+The owner approved the following specific architecture choices for the combined Phase B + C implementation:
+
+- **Persistence schema — Option A:** two typed tables, `WorkspaceNodePosition` and `WorkspaceClusterPosition`, storing Workspace-scoped world coordinates and fixed-anchor state. The same canonical Node or Cluster may therefore have independent positions in different Workspaces.
+- **Renderer:** extend the existing React/TypeScript inline SVG implementation in `src/GraphWorkspace.tsx`. Do not switch to Cytoscape or add a dependency; Cytoscape being present in `package.json` does not make it the active renderer.
+- **Camera:** implement interactive Pan/Zoom as transient client-side viewport state only. Do not persist camera transform in this PR.
+- **API:** Workspace-scoped layout read and batch upsert; derive User identity from authentication, validate Workspace and entity ownership server-side, reject invalid coordinates and foreign references, and protect writes against stale revisions.
+- **Scope:** combine roadmap Phase B (Workspace Layout Persistence) and Phase C (Spatial Canvas) in PR #144. Keep relationship/physics engine, animation/performance work, and full integration acceptance in later phases.
+
+This approval authorizes code and a Prisma migration to be proposed in PR #144. It does not authorize applying any migration to production, backfilling production data, deploying, merging the PR, changing billing/services, or enabling Gemini. Layout operations must never mutate canonical lexical records, Bonds, Clusters, or ClusterMemberships.

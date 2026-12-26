@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Roadmap
 
-**Status:** APPROVED MILESTONE / ROADMAP PROPOSAL — architecture review required before implementation  
+**Status:** APPROVED MILESTONE — Phase B + C implementation authorized for PR #144  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet
@@ -55,7 +55,7 @@ These six decisions are binding inputs to the architecture:
 
 ## 4. Delivery phases
 
-The phase sequence below is proposed. The owner has approved the 2.0.2 milestone and six behavior principles, but implementation must wait for review and approval of the architecture proposal.
+The owner approved the specific Phase B + C architecture choices on 26 December 2026. PR #144 is authorized to implement those phases together. Later phases remain separately scoped.
 
 ### Phase A — Architecture and documentation
 
@@ -184,27 +184,27 @@ The phase sequence below is proposed. The owner has approved the 2.0.2 milestone
 | Accessibility | Touch, keyboard alternatives, visible focus, and reduced motion are checked. |
 | Performance | Profiling is performed on owner-agreed graph sizes and representative devices. |
 
-## 9. Open architecture decisions — must be resolved before implementation
+## 9. Remaining architecture decisions — later phases
 
 The architecture proposal identifies, but does not silently decide, the following:
 
-- Exact persistence schema: separate typed position tables versus another normalized representation.
-- Whether viewport pan/zoom is persisted per Workspace alongside world coordinates.
+- Cluster visual representation and behavior for nested or overlapping Cluster memberships.
+- Whether anchor release/reset interaction is included in a later phase.
 - Exact Cluster visual representation and behavior for nested or overlapping Cluster memberships.
 - Relationship force weighting and how different Bond types influence attraction.
 - Collision bounds, damping, settling thresholds, and bounce parameters.
 - Conflict behavior when the same Workspace layout is edited in multiple tabs/devices.
 - Agreed performance test sizes and measurable frame/save budgets.
-- Whether the existing renderer can support the required interactions or needs a reviewed renderer change.
+- Exact interaction/accessibility details and performance budgets after the canvas baseline is implemented.
 
-The owner must approve material schema, API, dependency, and product behavior choices before implementation.
+The owner has resolved the PR #144 choices listed below. Remaining items are deferred to their corresponding later phases and must be resolved before those phases implement them.
 
 ## 10. Proposed PR sequence
 
 | PR | Proposed scope | Gate |
 |---|---|---|
 | #143 | Documentation: 2.0.2 roadmap and architecture proposal | Owner architecture review |
-| #144 | Workspace Layout Persistence | Approved schema/API and exact-head CI |
+| #144 | Phase B + C: Workspace Layout Persistence + Spatial Canvas | Owner-approved schema/renderer/camera decisions and exact-head CI |
 | #145 | Spatial Canvas | Canvas interaction and accessibility review |
 | #146 | Relationship and Physics Engine | Deterministic physics and semantic-safety tests |
 | #147 | Animation and Performance | Profiling and reduced-motion review |
@@ -214,7 +214,7 @@ Numbers after #143 are planning placeholders and must be checked against GitHub 
 
 ## 11. Current implementation status
 
-- Version 2.0.2 has been opened by the owner.
-- The six core behavior decisions are approved.
-- This roadmap is a proposal for phased delivery.
-- No Spatial Workspace implementation, schema change, migration, production data operation, or deployment is authorized by this document alone.
+- Version 2.0.2 and the six core behavior decisions are owner-approved.
+- PR #144 is authorized to implement Phase B + C using the approved two-table schema, existing inline SVG renderer, and transient camera Pan/Zoom.
+- A migration may be included in the PR but must not be applied to production without separate explicit approval.
+- No merge, deployment, production data operation, paid service, billing change, or Gemini activation is authorized.

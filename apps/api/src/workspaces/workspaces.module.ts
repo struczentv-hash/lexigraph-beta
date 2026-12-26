@@ -7,10 +7,12 @@ import { TsvImportController } from "./tsv-import.controller.js";
 import { TsvImportService } from "./tsv-import.service.js";
 import { VocabularyPacksController } from "./vocabulary-packs.controller.js";
 import { VocabularyPacksService } from "./vocabulary-packs.service.js";
+import { SpatialLayoutController } from "./spatial-layout.controller.js";
+import { SpatialLayoutService } from "./spatial-layout.service.js";
 
 @Module({
   imports: [AuthModule, PrismaModule],
-  controllers: [WorkspacesController, TsvImportController, VocabularyPacksController],
-  providers: [WorkspacesService, TsvImportService, VocabularyPacksService],
+  controllers: [WorkspacesController, TsvImportController, VocabularyPacksController, SpatialLayoutController],
+  providers: [WorkspacesService, TsvImportService, VocabularyPacksService, SpatialLayoutService],
 })
 export class WorkspacesModule {}

@@ -1,10 +1,10 @@
 # Lexigraph 2.0.2 — Spatial Workspace Architecture Proposal
 
-**Status:** PROPOSED — owner architecture review required  
+**Status:** APPROVED FOR PR #144 — Phase B + C implementation decisions  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet  
-**Scope:** Architecture proposal only. No code, Prisma schema, API, migration, production database, or deployment is changed.
+**Scope:** Approved implementation baseline for PR #144 Phase B + C. This approval does not authorize production migration, deployment, or merge.
 
 ## 1. Architectural objective
 
@@ -27,7 +27,7 @@ Preserve the current approved platform:
 - Backend: NestJS modular monolith.
 - Persistence: PostgreSQL on Neon, managed through Prisma Migrate.
 - Production frontend: Cloudflare Workers Static Assets.
-- Renderer baseline requires explicit reconciliation before implementation: the root package.json declares cytoscape ^3.33.1, but the current src/GraphWorkspace.tsx renders the graph with inline SVG and does not import Cytoscape. The dependency's presence does not mean it is the active renderer. Phase A must audit the actual rendering path, existing graph interactions, and dependency usage before deciding whether to extend SVG or adopt the already-declared Cytoscape package. Do not add or replace a dependency without owner review.
+- Renderer decision for PR #144: extend the existing React/TypeScript inline SVG implementation in `src/GraphWorkspace.tsx`. The root package declares Cytoscape, but the current graph does not use it; do not switch to Cytoscape or add dependencies in this PR.
 
 Do not introduce microservices, paid infrastructure, a payment-required dependency, Cloudflare Pages, R2, or a paid AI fallback.
 
@@ -137,9 +137,9 @@ Use persistent **world coordinates**, independent of viewport dimensions.
 
 This avoids layouts shifting merely because a user opens the same Workspace on a different screen size.
 
-### Still requiring owner decision
+### Owner decision for PR #144
 
-Whether viewport pan/zoom should also be persisted per Workspace is not yet approved. It can be treated as separate presentation metadata if the owner wants the camera position restored, but it must not be conflated with Node/Cluster coordinates.
+Camera Pan/Zoom is interactive but ephemeral client-side state. Do not persist viewport transform in the database in this PR. World coordinates remain independent of viewport size and camera transform.
 
 ## 6. Owner-approved movement and physics behavior
 
@@ -189,7 +189,7 @@ After a user completes a drag, the dragged Meaning Node or Cluster becomes a fix
 - No continuous idle animation or unnecessary frame loop should remain active.
 - New Nodes, changed graph projections, or user interactions may wake the engine when necessary.
 
-## 7. Persistence model — options, not yet selected
+## 7. Persistence model — owner-approved Option A for PR #144
 
 A normalized relational representation is recommended for strong ownership and cleanup guarantees, but the exact schema is intentionally left undecided pending owner review.
 
@@ -220,7 +220,7 @@ Advantages: simple whole-layout load/save and easy document versioning.
 
 Trade-offs: weaker per-item foreign keys, larger write units, more difficult concurrent partial updates, and more complicated cleanup when individual canonical entities are deleted.
 
-**Recommendation:** evaluate Option A first. Do not implement it until the owner approves the schema design and migration strategy.
+**Owner decision (26 December 2026):** Option A is approved for PR #144. Implement two typed tables: `WorkspaceNodePosition` and `WorkspaceClusterPosition`. Each row belongs to one Workspace and its owner and stores world-space x/y coordinates, fixed-anchor state, and a monotonic revision/timestamp. Enforce owner/entity consistency through composite foreign keys where supported by the existing schema. A migration may be committed in the PR; production application remains separately gated.
 
 ## 8. Save lifecycle and concurrency
 
@@ -250,7 +250,7 @@ A revision number, sequence token, or equivalent optimistic concurrency mechanis
 
 ## 10. API and authorization boundary
 
-Potential API responsibilities (route names and payloads are not approved):
+Approved API responsibilities for PR #144 (exact route names may follow existing project conventions):
 - Read layout for the active Workspace.
 - Upsert a batch of Node/Cluster positions and anchor states.
 - Flush/save a final layout revision.
@@ -265,7 +265,7 @@ Every operation must:
 - Use transactional writes for batch consistency where appropriate.
 - Never accept Bond, membership, WordProfile, or SenseNode mutations through layout endpoints.
 
-No API route or request/response contract is approved by this proposal.
+The API contract must provide a Workspace-scoped layout read and batch upsert. Authenticated User identity is derived from the access token; client-supplied owner IDs are never trusted. Every submitted Node/Cluster ID must belong to that User and be valid for the active Workspace projection. Batch writes are transactional and guarded by monotonic per-item revisions so stale updates cannot overwrite newer state. No endpoint may mutate canonical graph records or relationships.
 
 ## 11. Performance and accessibility
 
@@ -305,24 +305,20 @@ Take canonical snapshots before and after layout-only operations and prove no ch
 - MeaningBonds and WordformBonds.
 - Clusters and ClusterMemberships.
 
-## 13. Decisions still required before implementation
+## 13. Decisions deferred to later phases
 
-1. Final persistence schema and migration design.
-2. Whether camera/viewport state is persisted per Workspace.
-3. Cluster group behavior for nested and overlapping memberships.
-4. Anchor release/reset interaction.
-5. Exact relationship weighting and physics model.
-6. Multiple-tab/device conflict policy.
-7. Performance targets and test graph sizes.
-8. Renderer/dependency decision after source audit.
+1. Cluster group behavior for nested and overlapping memberships.
+2. Anchor release/reset interaction.
+3. Exact relationship weighting and physics model for Phase D.
+4. Multiple-tab/device conflict policy beyond per-item stale-revision rejection.
+5. Performance targets and test graph sizes for Phases E/F.
 
 The owner-approved six movement/persistence principles remain binding. These unresolved decisions must be documented and approved before their corresponding implementation work begins.
 
 ## 14. Scope and release gates
 
-This document does not authorize:
-- Frontend or backend implementation.
-- Prisma schema changes or migrations.
+This document authorizes the bounded Phase B + C implementation in PR #144, including frontend/backend code, Prisma schema changes, and a migration file on the feature branch. It does not authorize:
+- Applying migrations to production or backfilling production data.
 - Production migration/backfill, resource provisioning, or deployment.
 - New paid services, payment methods, billing, or paid upgrades.
 - Gemini activation or provider configuration changes.
