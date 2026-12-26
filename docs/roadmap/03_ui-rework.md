@@ -321,3 +321,25 @@ Global Search at the top; Word List at left; WordProfile as the largest right-ha
 - Vietnamese meaning is clearly the dominant text in collapsed and expanded Sense views; English definition is subordinate.
 - Profile edit/delete actions remain available in the header.
 - No backend/schema/migration/domain changes; exact-head CI must pass; stop before merge/deployment.
+
+
+## 16. WordProfile spacing and Sense alignment — Hotfix #140
+
+**Owner direction:** 26 December 2026, based on the two supplied screenshots.
+
+### Required changes
+1. Reduce excessive vertical whitespace above the WordProfile and between its header, Meaning Layer heading and Sense list. Move the WordProfile upward by tightening the page-heading-to-profile gap and internal vertical rhythm; retain clear hierarchy.
+2. Rebalance the Sense accordion summary. Sense number, POS and Vietnamese meaning should align around one shared vertical centerline with consistent spacing and balanced proportions. Avoid the current staggered/asymmetrical appearance, especially when the Vietnamese meaning wraps.
+3. Vietnamese meaning remains the primary, highlighted element. Increase the scale and visual grounding of supporting Sense content: POS tag, English definition when present, example text/empty state, attributes, and edit/delete actions. They must feel grouped and attached to the Sense, not tiny or floating.
+4. Expanded Sense content should use deliberate spacing and readable type sizes; empty-example messaging should not look detached from the content/action row.
+
+### Preserve
+All Hotfix #139 decisions, global Search, left Word List, dominant WordProfile, mobile Option C, Light and Navy themes, search/filtering, CRUD behavior and canonical data semantics.
+
+### Acceptance
+- No large unnecessary blank band above WordProfile or between its internal sections.
+- Sense index, POS and meaning are visually balanced and centered in the collapsed summary.
+- Meaning remains dominant; POS and English definition are clearly readable and aligned.
+- Expanded examples, empty state and actions are grouped with balanced spacing and readable sizes.
+- Verify narrow and wide layouts in Light and Navy modes; no horizontal overflow or clipped controls.
+- Exact-head CI passes. Stop for owner review; do not merge or deploy.
