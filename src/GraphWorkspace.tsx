@@ -66,6 +66,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const canvasDragRef = useRef<CanvasDrag | null>(null);
   const canvasSvgRef = useRef<SVGSVGElement | null>(null);
   const physicsFrameRef = useRef<number | null>(null);
+  const graphInitializedRef = useRef(false);
   const layoutRef = useRef({ nodes: nodeLayout, clusters: clusterLayout });
   const [selectedClusterId, setSelectedClusterId] = useState("");
   const [clusterDetail, setClusterDetail] = useState<ClusterDetail | null>(null);
@@ -391,7 +392,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
 
     const firstNodeByProfile = new Map<string, string>();
     for (const node of nodeList) if (!firstNodeByProfile.has(node.profile.id)) firstNodeByProfile.set(node.profile.id, node.sense.id);
-    const links = buildSpatialLinks(meaningBonds, wordformBonds, visibleIds, firstNodeByProfile, showWordforms);
+    const links = buildSpatialLinks(showAntonyms ? [] : meaningBonds, wordformBonds, visibleIds, firstNodeByProfile, showWordforms);
     if (!links.length && bodies.every(body => body.isAnchor)) { setLayoutDragging(false); return; }
 
     if (physicsFrameRef.current !== null) cancelAnimationFrame(physicsFrameRef.current);
@@ -454,6 +455,14 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     }
     window.requestAnimationFrame(() => startSpatialPhysics());
   }
+
+  useEffect(() => {
+    if (!layoutLoaded || loading || !profiles.length) return;
+    if (!graphInitializedRef.current) { graphInitializedRef.current = true; return; }
+    setLayoutDragging(true);
+    window.requestAnimationFrame(() => startSpatialPhysics());
+  }, [profiles, meaningBonds, wordformBonds, layoutLoaded, loading]);
+
   function zoomCanvas(event: React.WheelEvent<SVGSVGElement>) {
     event.preventDefault();
     const point = canvasPoint(event.currentTarget, event.clientX, event.clientY);
