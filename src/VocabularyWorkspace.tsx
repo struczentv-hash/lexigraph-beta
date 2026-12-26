@@ -18,6 +18,7 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
   const selectionRequestRef = useRef(0);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detail, setDetail] = useState<ProfileDetail | null>(null);
+  const [expandedSenseId, setExpandedSenseId] = useState("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -68,6 +69,7 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
   }, [apiRequest, workspaceId]);
 
   useEffect(() => { void refreshProfiles(); }, [refreshProfiles]);
+  useEffect(() => { setExpandedSenseId(detail?.senses[0]?.id ?? ""); }, [detail?.id, detail?.senses]);
 
   const filteredProfiles = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -203,6 +205,25 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
   }
 
   return <div className="vocab-workspace">
+    <div className="vocab-global-search">
+      <label className="field">
+        <span>Search vocabulary</span>
+        <div className="vocab-global-search-control">
+          <span aria-hidden="true">⌕</span>
+          <input aria-label="Search headwords, Vietnamese meanings, and English definitions" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search words, meanings, and definitions..." />
+        </div>
+      </label>
+    </div>
+    <div className="vocab-layout">
+      <aside className="content-card vocab-library">
+        <div className="card-title-row"><div><p className="eyebrow">YOUR VOCABULARY</p><h2>Word List <span className="count-badge">{profiles.length}</span></h2></div><button className="quiet-button" onClick={() => void refreshProfiles()}>Refresh</button></div>
+        {loading ? <p className="helper-text">Loading your library…</p> : filteredProfiles.length === 0 ? <div className="empty-state"><div className="empty-icon">＋</div><h3>{profiles.length ? "No matches" : "Your library is empty"}</h3><p>{profiles.length ? "Try another search term." : "Add your first word, phrase, or idiom to begin."}</p></div> :
+          <div className="vocab-list">{filteredProfiles.map(profile => <button key={profile.id} className={selectedId === profile.id ? "vocab-list-item selected" : "vocab-list-item"} aria-current={selectedId === profile.id ? "true" : undefined} onClick={() => void selectProfile(profile.id)}>
+            <span><strong>{profile.headword}</strong><small>{profile.senses?.length ?? 0} {(profile.senses?.length ?? 0) === 1 ? "meaning" : "meanings"}</small></span><span className="vocab-chevron">›</span>
+          </button>)}</div>}
+      </aside>
+
+      <section className="vocab-detail">
     <div className="page-heading">
       <div><p className="eyebrow">PERSONAL KNOWLEDGE GRAPH</p><h1>Vocabulary workspace</h1><p>Your saved words, phrases, idioms, and their individual meanings. Changes apply to canonical records shared by every Workspace that includes them.</p></div>
       <button className="primary-button" onClick={startCreate}>＋ Add entry</button>
@@ -220,46 +241,64 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
       </form>
     </section>}
 
-    <div className="vocab-layout">
-      <aside className="content-card vocab-library">
-        <div className="card-title-row"><div><p className="eyebrow">YOUR VOCABULARY</p><h2>Word List <span className="count-badge">{profiles.length}</span></h2></div><button className="quiet-button" onClick={() => void refreshProfiles()}>Refresh</button></div>
-        <label className="field vocab-search"><span className="sr-only">Search vocabulary</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search..." /></label>
-        {loading ? <p className="helper-text">Loading your library…</p> : filteredProfiles.length === 0 ? <div className="empty-state"><div className="empty-icon">＋</div><h3>{profiles.length ? "No matches" : "Your library is empty"}</h3><p>{profiles.length ? "Try another search term." : "Add your first word, phrase, or idiom to begin."}</p></div> :
-          <div className="vocab-list">{filteredProfiles.map(profile => <button key={profile.id} className={selectedId === profile.id ? "vocab-list-item selected" : "vocab-list-item"} aria-current={selectedId === profile.id ? "true" : undefined} onClick={() => void selectProfile(profile.id)}>
-            <span><strong>{profile.headword}</strong><small>{profile.senses?.length ?? 0} {(profile.senses?.length ?? 0) === 1 ? "meaning" : "meanings"}</small></span><span className="vocab-chevron">›</span>
-          </button>)}</div>}
-      </aside>
-
-      <section className="vocab-detail">
         {detailLoading && !detail ? <div className="content-card empty-state vocab-empty" role="status"><span className="loading-indicator" /><p>Loading selected entry…</p></div> : !detail ? <div className="content-card empty-state vocab-empty"><div className="empty-icon">⌘</div><h3>Select an entry</h3><p>Choose a saved item or create a new one.</p></div> : <>
-          <section className="content-card vocab-profile-card">
-            <div className="vocab-profile-top"><div><p className="eyebrow">WORD PROFILE</p><h2>{detail.headword}</h2>{detail.pronunciation && <p className="vocab-pronunciation">{detail.pronunciation}</p>}<div className="vocab-profile-meta">{Array.from(new Set(detail.senses.map(sense => POS_LABEL[sense.partOfSpeech]))).map(label => <span className="vocab-pos-pill" key={label}>{label}</span>)}<span className="vocab-type-meta">{detail.lexicalType}{detail.cefrBand ? ` · ${detail.cefrBand}` : ""}</span></div></div></div>
-            <div className="vocab-profile-actions"><button className="quiet-button" onClick={startEditProfile}>Edit entry</button><button className="quiet-button danger-text" onClick={() => void deleteProfile()} disabled={saving}>Delete entry</button></div>
+          <section className="content-card vocab-profile-shell" aria-labelledby="vocab-profile-heading">
+            <header className="vocab-profile-heading">
+              <p className="eyebrow">WORD PROFILE</p>
+              <h2 id="vocab-profile-heading">{detail.headword}</h2>
+            </header>
+            <div className="vocab-section-heading">
+              <div><p className="eyebrow">MEANING LAYER</p><h2>Senses <span className="count-badge">{detail.senses.length}</span></h2></div>
+              <button className="primary-button" onClick={() => { resetSenseForm(); setSenseForm(true); }}>＋ Add sense</button>
+            </div>
+            {senseForm && <section className="content-card vocab-editor">
+              <div className="card-title-row"><div><p className="eyebrow">{editingSenseId ? "EDIT SENSE" : "NEW SENSE"}</p><h2>{editingSenseId ? "Edit sense" : "Add a sense"}</h2></div><button className="quiet-button" onClick={resetSenseForm}>Cancel</button></div>
+              <form className="vocab-form-grid" onSubmit={submitSense}>
+                <label className="field"><span>Part of speech</span><select value={pos} onChange={e => setPos(e.target.value as PartOfSpeech)}>{POS_OPTIONS.map(value => <option key={value} value={value}>{POS_LABEL[value]}</option>)}</select></label>
+                <label className="field"><span>Vietnamese meaning</span><input value={meaning} onChange={e => setMeaning(e.target.value)} required maxLength={10000} placeholder="nghĩa tiếng Việt" /></label>
+                <label className="field vocab-wide"><span>English definition <small>optional</small></span><textarea rows={2} value={definition} onChange={e => setDefinition(e.target.value)} placeholder="A concise explanation in English" /></label>
+                <label className="field"><span>Context <small>optional</small></span><input value={context} onChange={e => setContext(e.target.value)} /></label>
+                <label className="field"><span>Register <small>optional</small></span><input value={registerValue} onChange={e => setRegisterValue(e.target.value)} /></label>
+                <label className="field"><span>Connotation <small>optional</small></span><input value={connotation} onChange={e => setConnotation(e.target.value)} /></label>
+                <label className="field"><span>Intensity <small>optional</small></span><input value={intensity} onChange={e => setIntensity(e.target.value)} /></label>
+                {!editingSenseId && <><label className="field vocab-wide"><span>Example sentence <small>optional</small></span><textarea rows={2} value={exampleSentence} onChange={e => setExampleSentence(e.target.value)} /></label><label className="field vocab-wide"><span>Example translation <small>optional</small></span><input value={exampleTranslation} onChange={e => setExampleTranslation(e.target.value)} /></label></>}
+                <div className="vocab-wide vocab-actions"><button className="primary-button" disabled={saving}>{saving ? "Saving…" : editingSenseId ? "Save sense" : "Add sense"}</button></div>
+              </form>
+            </section>}
+            {detail.senses.length === 0 ? <div className="content-card empty-state"><div className="empty-icon">＋</div><h3>No senses yet</h3><p>Add a Sense Node to record one specific meaning of this item.</p></div> :
+              <div className="sense-node-list">
+                {detail.senses.map((sense, index) => {
+                  const isExpanded = expandedSenseId === sense.id;
+                  const panelId = `sense-panel-${sense.id}`;
+                  return <article className={isExpanded ? "workspace-sense is-expanded" : "workspace-sense"} key={sense.id}>
+                    <button type="button" className="sense-accordion-trigger" aria-expanded={isExpanded} aria-controls={panelId} onClick={() => setExpandedSenseId(current => current === sense.id ? "" : sense.id)}>
+                      <span className="sense-accordion-index">{String(index + 1).padStart(2, "0")}</span>
+                      <span className="pos-tag">{POS_LABEL[sense.partOfSpeech]}</span>
+                      <span className="sense-accordion-copy">
+                        {sense.definition && <span className="sense-accordion-definition">{sense.definition}</span>}
+                        <span className="sense-accordion-meaning">{sense.vietnameseMeaning}</span>
+                      </span>
+                      <span className="sense-accordion-indicator" aria-hidden="true">{isExpanded ? "−" : "+"}</span>
+                    </button>
+                    <div className="sense-accordion-panel" id={panelId} hidden={!isExpanded}>
+                      {(sense.context || sense.register || sense.connotation || sense.intensity) && <div className="sense-attributes">{sense.context && <span>Context: {sense.context}</span>}{sense.register && <span>Register: {sense.register}</span>}{sense.connotation && <span>Connotation: {sense.connotation}</span>}{sense.intensity && <span>Intensity: {sense.intensity}</span>}</div>}
+                      {sense.examples?.length ? <ul className="workspace-examples">{sense.examples.map(example => <li key={example.id}><span>{example.sentence}</span>{example.translation && <small>{example.translation}</small>}</li>)}</ul> : <p className="sense-no-examples">No examples added.</p>}
+                      <div className="vocab-profile-actions"><button className="quiet-button" onClick={() => beginEditSense(sense)}>Edit sense</button><button className="quiet-button danger-text" onClick={() => void deleteSense(sense)} disabled={saving}>Delete sense</button></div>
+                    </div>
+                  </article>;
+                })}
+              </div>}
+            <section className="vocab-profile-information" aria-labelledby="vocab-profile-information-heading">
+              <div className="vocab-profile-information-heading"><p className="eyebrow">WORD PROFILE</p><h3 id="vocab-profile-information-heading">Profile information</h3></div>
+              <div className="vocab-profile-info-grid">
+                <div><span>Pronunciation</span><strong>{detail.pronunciation || "Not added"}</strong></div>
+                <div><span>Lexical type</span><strong>{detail.lexicalType}</strong></div>
+                <div><span>CEFR band</span><strong>{detail.cefrBand || "Not assigned"}</strong></div>
+                <div><span>Parts of speech</span><div className="vocab-profile-meta">{Array.from(new Set(detail.senses.map(sense => POS_LABEL[sense.partOfSpeech]))).map(label => <span className="vocab-pos-pill" key={label}>{label}</span>)}</div></div>
+              </div>
+              <div className="vocab-profile-actions"><button className="quiet-button" onClick={startEditProfile}>Edit WordProfile</button><button className="quiet-button danger-text" onClick={() => void deleteProfile()} disabled={saving}>Delete WordProfile</button></div>
+            </section>
           </section>
-          <div className="vocab-section-heading"><div><p className="eyebrow">WORD MEANINGS</p><h2>Meanings <span className="count-badge">{detail.senses.length}</span></h2></div><button className="primary-button" onClick={() => { resetSenseForm(); setSenseForm(true); }}>＋ Add meaning</button></div>
-          {senseForm && <section className="content-card vocab-editor">
-            <div className="card-title-row"><div><p className="eyebrow">{editingSenseId ? "EDIT MEANING" : "NEW MEANING"}</p><h2>{editingSenseId ? "Edit sense" : "Add a sense"}</h2></div><button className="quiet-button" onClick={resetSenseForm}>Cancel</button></div>
-            <form className="vocab-form-grid" onSubmit={submitSense}>
-              <label className="field"><span>Part of speech</span><select value={pos} onChange={e => setPos(e.target.value as PartOfSpeech)}>{POS_OPTIONS.map(value => <option key={value} value={value}>{POS_LABEL[value]}</option>)}</select></label>
-              <label className="field"><span>Vietnamese meaning</span><input value={meaning} onChange={e => setMeaning(e.target.value)} required maxLength={10000} placeholder="nghĩa tiếng Việt" /></label>
-              <label className="field vocab-wide"><span>English definition <small>optional</small></span><textarea rows={2} value={definition} onChange={e => setDefinition(e.target.value)} placeholder="A concise explanation in English" /></label>
-              <label className="field"><span>Context <small>optional</small></span><input value={context} onChange={e => setContext(e.target.value)} /></label>
-              <label className="field"><span>Register <small>optional</small></span><input value={registerValue} onChange={e => setRegisterValue(e.target.value)} /></label>
-              <label className="field"><span>Connotation <small>optional</small></span><input value={connotation} onChange={e => setConnotation(e.target.value)} /></label>
-              <label className="field"><span>Intensity <small>optional</small></span><input value={intensity} onChange={e => setIntensity(e.target.value)} /></label>
-              {!editingSenseId && <><label className="field vocab-wide"><span>Example sentence <small>optional</small></span><textarea rows={2} value={exampleSentence} onChange={e => setExampleSentence(e.target.value)} /></label><label className="field vocab-wide"><span>Example translation <small>optional</small></span><input value={exampleTranslation} onChange={e => setExampleTranslation(e.target.value)} /></label></>}
-              <div className="vocab-wide vocab-actions"><button className="primary-button" disabled={saving}>{saving ? "Saving…" : editingSenseId ? "Save meaning" : "Add meaning"}</button></div>
-            </form>
-          </section>}
-          {detail.senses.length === 0 ? <div className="content-card empty-state"><div className="empty-icon">＋</div><h3>No meanings yet</h3><p>Add a Sense Node to record one specific meaning of this item.</p></div> :
-            <div className="sense-node-list">{detail.senses.map((sense, index) => <article className="workspace-sense" key={sense.id}>
-              <div className="sense-node-top"><span className="sense-index">{String(index + 1).padStart(2, "0")}</span><span className="pos-tag">{POS_LABEL[sense.partOfSpeech]}</span></div>
-              {sense.definition && <p className="workspace-definition">{sense.definition}</p>}
-              <p className="workspace-meaning">{sense.vietnameseMeaning}</p>
-              {(sense.context || sense.register || sense.connotation || sense.intensity) && <div className="sense-attributes">{sense.context && <span>Context: {sense.context}</span>}{sense.register && <span>Register: {sense.register}</span>}{sense.connotation && <span>Connotation: {sense.connotation}</span>}{sense.intensity && <span>Intensity: {sense.intensity}</span>}</div>}
-              {sense.examples?.length ? <ul className="workspace-examples">{sense.examples.map(example => <li key={example.id}><span>{example.sentence}</span>{example.translation && <small>{example.translation}</small>}</li>)}</ul> : null}
-              <div className="vocab-profile-actions"><button className="quiet-button" onClick={() => beginEditSense(sense)}>Edit meaning</button><button className="quiet-button danger-text" onClick={() => void deleteSense(sense)} disabled={saving}>Delete meaning</button></div>
-            </article>)}</div>}
         </>}
       </section>
     </div>

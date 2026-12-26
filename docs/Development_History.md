@@ -775,3 +775,21 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Documentation:** Added `docs/technical/04_lexigraph-2.0-d-e_workspace-ui-and-tsv-import.md` and updated the roadmap and ongoing status.
 - **Validation:** Full exact-head CI run #51729815082 passed on consolidated head `d216161`, including unit tests, frontend/backend typechecks and builds, Prisma validation/migration synchronization, PostgreSQL migrations/constraints/integration, readiness checks, and security audit. PR #130 is Ready for Review; owner review and merge are pending. Vocabulary Packs (2.0-F) remain out of scope.
 - **Safety:** Gemini remains disabled. No production migration, production backfill, deployment, provider configuration, payment, or billing changes.
+
+
+## 2026-12-25 — Hotfix #138: restructure Vocabulary Workspace around WordProfile
+
+- **PR:** [#138](https://github.com/struczentv-hash/lexigraph-beta/pull/138), branch `hotfix/vocabulary-workspace-structure-pr138`.
+- **Documentation-first:** recorded the approved page hierarchy and responsive/accessibility acceptance in `docs/The_Ongoing.md`, `docs/Owner_Decisions.md`, `docs/roadmap/03_ui-rework.md`, and `docs/technical/07_vocabulary-workspace-structure-hotfix.md` before implementation.
+- **Implementation:** global Search moved to the top row; Word List remains the left column with no duplicate search field; page heading, editor and dominant WordProfile occupy the right column; SenseNodes are accessible single-open accordions; WordProfile-level pronunciation, lexical type, CEFR and POS summary appear after the Sense list. Mobile preserves both columns.
+- **Commits:** documentation baseline `9c17285b4c5c54975294d61adf4efaa5178179b6`; implementation commits `1faa7d871d703d85be34ef1b90a00264685b2f44` and `18d8b5857c17951fc6f13146559f1014ae2f6eb9`.
+- **Preservation:** existing search matching, Workspace filtering, canonical records, API contracts and CRUD actions remain unchanged. No backend/schema/migration/production/Gemini/payment changes.
+- **Validation:** implementation pushed; exact-head CI pending. No merge or deployment.
+
+
+## 2026-12-25 — Hotfix #137 merged: Vocabulary Workspace visual refinement
+
+- **Merge:** `a25453aa44bef701e022ec9cee0b8a5b986cbd85`.
+- **Exact-head CI:** run #51814633574 passed on `a06897f41044d597cf8bd91fc8d65970cf1c440a`.
+- **Scope:** visual refinement of Word List, WordProfile header/POS metadata and Meaning cards. No backend/API/schema/migration/domain changes.
+- **Follow-up:** owner clarified the full page structure, leading to Hotfix #138.

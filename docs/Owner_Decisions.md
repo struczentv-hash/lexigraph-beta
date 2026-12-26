@@ -92,3 +92,10 @@ Authoritative delivery plan: [UI Rework 2.0.1 roadmap](roadmap/03_ui-rework.md).
 The owner supplied a mobile screenshot as the structural reference for the Vocabulary page: compact Word List and search on the left, selected Word Profile on the right, and a distinct Meanings section with individually scannable meaning cards. The owner authorized a focused visual hotfix after judging the current post-PR #136 page visually poor.
 
 This is a presentation-only refinement. Preserve Light-first neutral + Indigo, Dark Mode, existing lexical data semantics, Workspace filtering, search and all existing actions. No backend/API/schema/migration/domain or production change is authorized. Authoritative scope: [Hotfix #137 technical note](technical/06_vocabulary-workspace-visual-hotfix.md).
+
+
+## 2026-12-25 — Vocabulary Workspace structure and interaction decisions (Hotfix #138)
+
+The owner clarified the required Vocabulary page hierarchy and selected the following design: global Search at the top; Word List in the left column; the largest region belongs to the selected WordProfile; each Sense uses an accordion; WordProfile-level information is placed below the Sense list; Search covers Headword, Vietnamese meaning, and English definition. On mobile, keep Word List on the left and WordProfile on the right (two-column Option C), rather than stacking or collapsing the list.
+
+These are presentation/interaction decisions only. Preserve canonical vocabulary semantics, Workspace filtering, existing actions/API contracts, Light-first neutral + Indigo, and Dark Mode. No backend/schema/migration/production changes, merge, or deployment are authorized by this design decision. Authoritative scope: [Hotfix #138 technical note](technical/07_vocabulary-workspace-structure-hotfix.md).

@@ -1,16 +1,16 @@
 # The Ongoing
 
 **Updated at:** 25 December 2026  
-**Version:** 2.0.1 — Phases A–F merged; Vocabulary Workspace visual hotfix #137 in progress; Lexigraph 2.0 A–G complete  
+**Version:** 2.0.1 — Phases A–F merged; Hotfix #137 merged; Vocabulary Workspace structural hotfix #138 in progress; Lexigraph 2.0 A–G complete  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
 **Lexigraph 2.0 — IMPLEMENTATION COMPLETE (A–G).** PRs #124–#131 delivered the architecture, schema, Multi-Workspace backend/UI, TSV import, Vocabulary Packs, and integration/acceptance coverage. PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`. Production migration/backfill and deployment remain behind separate owner approval.
 
 ## Current sub-phase
-UI Rework 2.0.1 Phases A–F have been merged (PRs #134 and #136). PR #136 delivered the compact Word List + WordProfile layout and Graph Settings overlay. The owner-provided mobile reference identified a visual-quality gap in the Word page; Hotfix #137 refines the Vocabulary Workspace hierarchy, list sidebar, and Meaning cards only. It must stop for exact-head CI and owner review; no merge or production deployment is implied.
+UI Rework 2.0.1 Phases A–F have been merged (PRs #134 and #136). Hotfix #137 was merged at `a25453aa44bef701e022ec9cee0b8a5b986cbd85`; exact-head CI run #51814633574 passed. The owner then clarified the required structural hierarchy: one global search bar at the top, Word List in the left column, and the dominant WordProfile in the remaining area. Hotfix #138 implementation is committed on PR #138 at `18d8b5857c17951fc6f13146559f1014ae2f6eb9`. It moves Search to a global top row, keeps Word List on the left at every viewport, places the page heading and dominant WordProfile in the right column, uses Sense accordions, and moves profile-level information below the Sense list. Exact-head CI is pending; stop for owner review and do not merge or deploy.
 
-**UI Rework 2.0.1 — Phase A+B+C merged in PR #134 (merge commit `38bf25696bac83d16a58c3b9609ac2ee3685cc83`); exact-head CI passed. PR #136 is the owner-requested combined implementation of Phase D Word Workspace, Phase E Graph Workspace, and Phase F Integration & Acceptance. Navigation label approved: “Đồ thị” → “Map từ vựng”; internal page and route remain `graph`. PR #136 must stop for exact-head CI; no merge or production deployment is implied.
+**UI Rework 2.0.1 — Phase A+B+C merged in PR #134 (merge commit `38bf25696bac83d16a58c3b9609ac2ee3685cc83`); exact-head CI passed. Phases D+E+F were delivered in PR #136, merged by the owner on 25 December 2026. Navigation label: “Map từ vựng”; internal page and route remain `graph`. Hotfix #137 and #138 are follow-up refinements of the Vocabulary Workspace only.
 
 ## Scope and binding decisions
 - One canonical personal Word Database per User; WordProfiles and SenseNodes are never cloned per Workspace.
@@ -27,8 +27,8 @@ UI Rework 2.0.1 Phases A–F have been merged (PRs #134 and #136). PR #136 deliv
 - No production migration, data backfill, destructive operation, or deployment without separate explicit owner approval.
 
 ## Next steps
-1. Complete Hotfix #137: refine the Vocabulary Workspace to match the owner-provided Word List + Word Profile reference, with clearer Meaning cards and responsive behavior.
-2. After commit, wait for exact-head CI and report its result; do not merge without owner approval.
+1. Wait for exact-head CI on PR #138 and report the result.
+2. After CI, stop for owner review; do not merge or deploy without separate explicit approval.
 3. Keep Gemini disabled, preserve the no-payment/no-paid-fallback policy, and keep production migration/deployment behind separate explicit owner approval.
 
 ## Key references
@@ -41,10 +41,11 @@ UI Rework 2.0.1 Phases A–F have been merged (PRs #134 and #136). PR #136 deliv
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
-- **Hotfix #137 — Vocabulary Workspace visual refinement:** Owner supplied a mobile reference and identified the current Vocabulary page as visually poor. Scope: improve the Word List sidebar, Word Profile hierarchy, POS metadata and Meaning cards; preserve all existing vocabulary actions, search behavior, Workspace filtering, and canonical data semantics. Implementation pending exact-head CI.
+- **Hotfix #138 — Vocabulary Workspace structural refinement:** Correct the page hierarchy after owner feedback: global Search at the top; Word List as the left column; WordProfile as the largest right-hand region; individual Sense accordions inside WordProfile; profile-level metadata below all Senses. Keep the two-column layout on mobile and preserve existing actions, search matching, Workspace filtering, and canonical data semantics. Implementation commit `18d8b5857c17951fc6f13146559f1014ae2f6eb9` pushed to PR #138; exact-head CI pending. Owner review required.
+- **Hotfix #137 — Vocabulary Workspace visual refinement:** Merged at `a25453aa44bef701e022ec9cee0b8a5b986cbd85`; exact-head CI run #51814633574 passed. This first visual refinement was superseded by the owner's more precise structural requirements in Hotfix #138.
 - **PR #136 — UI Rework 2.0.1 Phase D+E+F:** Merged by owner on 25 December 2026. Delivered Word Workspace, Graph Settings overlay, Focus Mode integration, and “Map từ vựng” navigation label. Hotfix #137 is a follow-up visual refinement, not a replacement.
 - **PR #134 — UI Rework 2.0.1 Phase A+B+C:** Source audit, Light-first semantic theme foundation, and six-destination primary navigation implemented; merged to `main` at `38bf25696bac83d16a58c3b9609ac2ee3685cc83`. Exact-head CI run #51771735546 passed on implementation commit `b94a7d589dc47c89d661e131c6c141dc24b41aff`. No schema/migration or production changes.
-- **PR #136 — UI Rework 2.0.1 Phase D+E+F:** Owner-approved combined scope: Word Workspace refinement, Graph Workspace redesign, integration/acceptance, and navigation label “Đồ thị” → “Map từ vựng”. Documentation-first scope recorded; implementation and exact-head CI pending.
+- **PR #136 — UI Rework 2.0.1 Phase D+E+F:** Merged by the owner on 25 December 2026. Delivered the Word Workspace, Graph Settings overlay, Focus Mode integration, and navigation label “Map từ vựng”.
 - **UI Rework 2.0.1 planning — 25 December 2026:** Recorded the approved six-item left Navigation Bar, compact Word List + selected WordProfile workspace, single Workspace-selected Graph, Graph Settings Overlay with Quit, Focus Mode, and Light-first Hybrid visual direction. Documentation/planning only; implementation has not started.
 - **PR #132 merge reconciliation — 25 December 2026:** PR #132 merged at `0354beeb76ba99a9e6ee2e6564155f09ba40876c`; exact-head CI passed on `454cd15fc123b36a21308b91ef86cda5979cd24a`. Corrected the earlier pending-review status.
 - **2.0-F + 2.0-G — 25 December 2026:** PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`. Added versioned Vocabulary Packs, explicit preview/commit into a selected Workspace, and integration/acceptance coverage.
