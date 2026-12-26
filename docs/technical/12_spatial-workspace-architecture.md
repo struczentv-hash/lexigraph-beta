@@ -357,7 +357,7 @@ Acceptance work implemented in PR #146 (exact-head CI passed on `8eb001ca88250b3
 6. Run all frontend/backend tests, typechecks, builds, Prisma validation/migration diff/deploy against ephemeral CI PostgreSQL, existing database/API E2E, and dependency audit.
 7. Record any acceptance defect and fix only within the approved Phase F boundary. New product or architecture decisions require separate owner approval.
 
-**Current gate:** PR #146 is open and unmerged, awaiting owner review. CI success does not imply browser/device production testing or deployment.
+**Current gate:** PR #146 merged at de5c39e64a3e9298d9e47cda5672ee64a578f844 after exact-head CI passed. CI success does not imply browser/device production testing or deployment.
 
 Production migration application, backfill, deployment, paid services/billing changes and Gemini activation remain separately approval-gated.
 
@@ -377,8 +377,8 @@ On pointer release, the dragged Node becomes the persisted manual anchor and the
 ### 17.3 Graph background preference model
 
 Reuse MediaAsset and BackgroundPreference; no schema migration or second storage system is required. Existing BackgroundScope.WORKSPACE accepts:
-- scopeKey GRAPH: shared Graph background inherited by all Workspaces.
-- scopeKey GRAPH:<workspaceId>: Workspace-specific Graph override.
+- scopeKey GRAPH_CANVAS: shared Graph background inherited by all Workspaces.
+- scopeKey GRAPH_CANVAS:<workspaceId>: Workspace-specific Graph override.
 
 The backend validates that a Workspace-specific key contains a valid Workspace ID owned by the target User for every write, delete, or shuffle operation. MediaAsset ownership/visibility validation remains unchanged. The Graph resolves the active preference by preferring its Workspace override and falling back to shared GRAPH.
 
