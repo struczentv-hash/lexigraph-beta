@@ -110,15 +110,12 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         ]);
       }
       setProfiles(nextProfiles); setMeaningBonds(nextMeaning); setWordformBonds(nextWordforms); setClusters(nextClusters);
-      setSelectedNodeId(current => current && nextProfiles.some(p => p.senses.some(s => s.id === current)) ? current : nextProfiles.find(p => p.senses.length)?.senses[0]?.id ?? "");
-      setSelectedSenseIds(current => current.filter(id => nextProfiles.some(p => p.senses.some(s => s.id === id))));
       setSelectedClusterId(current => nextClusters.some(cluster => cluster.id === current) ? current : "");
       setClusterDetail(current => {
         if (!current) return null;
         const projected = nextClusters.find(cluster => cluster.id === current.id);
         return projected?.memberships ? { ...current, ...projected, memberships: projected.memberships, children: [] } : null;
       });
-      if (!nextProfiles.some(p => p.senses.length)) setSelectedNodeId("");
       return nextClusters;
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to load the graph."); return null; }
     finally { setLoading(false); }
