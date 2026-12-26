@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600;7..72,700&display=swap");
 
 :root {
   --color-canvas: #f4f6fb;
@@ -1441,7 +1442,6 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 
 
 /* Hotfix #142 — full-viewport graph focus takeover and Literata Sense typography */
-@import url("https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600;7..72,700&display=swap");
 .sense-accordion-meaning { font-family: "Literata", Georgia, "Times New Roman", serif; }
 .graph-focus-mode { position: fixed !important; inset: 0 !important; z-index: 100000 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; max-width: none !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; gap: 0 !important; background: var(--color-canvas, #f5f6fa) !important; }
 .graph-focus-mode > .page-heading { display: contents !important; }
