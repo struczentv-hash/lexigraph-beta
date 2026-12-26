@@ -2,6 +2,13 @@
 
 Chronological record of merged pull requests. Each merged PR has one entry. PRs that were closed without merging are omitted. Detailed diffs and any CI evidence are available from the linked pull request. This file never records the SHA or CI run of the commit that contains its own entry.
 
+## 2026-12-26 — PR #142: fix(graph): make Focus Mode full-screen and remove selection panel
+
+- **Summary:** Delivered full-viewport Graph Focus Mode, retaining only the Exit Focus Mode control, and removed the Selected Meaning / Same Word Connection panel plus graph-selection-based Cluster creation controls temporarily. Existing Cluster records and membership management remain available.
+- **PR:** [#142](https://github.com/struczentv-hash/lexigraph-beta/pull/142)
+- **Merge:** 7cac9cb304eea6fedee92ce6a23d304a072ec7b7.
+- **Scope:** Frontend/UI and presentation only. No canonical vocabulary, semantic relationship, API, schema, migration, or production configuration changes.
+
 ## 2026-12-25 — PR #134: feat(ui): implement UI Rework 2.0.1 phases A–C
 
 - **Summary:** Completed source audit, converted the semantic theme foundation to Light-first with Indigo default while retaining saved appearance preferences, and implemented the six-item primary navigation with role-aware Admin and contextual sub-navigation.
