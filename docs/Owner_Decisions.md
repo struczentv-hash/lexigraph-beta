@@ -135,3 +135,16 @@ The owner approved the following visual direction from supplied screenshots:
 - Keep expanded details (English definition, attributes, examples and actions) readable and visually connected.
 
 No data model or semantic changes. Presentation-only; exact-head CI and owner review required before merge/deploy.
+
+
+## 2026-12-26 — Graph Focus Mode takeover (Hotfix #142)
+
+Owner direction based on the supplied Graph screenshots:
+
+- When Focus Mode is active, the graph must cover the entire application viewport, including the left navigation rail and topbar. They must not remain visible above, beside or behind the graph.
+- The only visible application control in Focus Mode is **Exit Focus Mode**. Hide the page title/subtitle, Settings, normal graph toolbar/title, legend and other page chrome while focused. Keep the graph itself fully usable.
+- Exit control remains fixed, visible, keyboard accessible and high contrast; exiting restores the normal application layout and navigation.
+- Remove the current Selected Meaning / Same Word Connection panel from the Graph page entirely for now. Do not replace or redesign it; owner will provide future requirements. This is a UI removal only, not deletion of graph data or canonical relationships.
+- No graph relationship semantics, selection data model, cluster data or API behavior changes.
+
+Presentation-only. Exact-head CI required. Stop before merge/deployment.

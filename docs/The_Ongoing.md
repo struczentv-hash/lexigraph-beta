@@ -1,13 +1,16 @@
 # The Ongoing
 
 **Updated at:** 26 December 2026  
-**Version:** 2.0.1 — Phases A–F and Hotfixes #137–#138 merged; Vocabulary Profile refinements #139 merged; spacing and Sense alignment refinement #140 in progress; Lexigraph 2.0 A–G complete  
+**Version:** 2.0.1 — Phases A–F and Hotfixes #137–#138 merged; Vocabulary Profile refinements #139 merged; Sense editorial layout #141 merged; Graph Focus Mode refinement #142 in progress; Lexigraph 2.0 A–G complete  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
 **Lexigraph 2.0 — IMPLEMENTATION COMPLETE (A–G).** PRs #124–#131 delivered the architecture, schema, Multi-Workspace backend/UI, TSV import, Vocabulary Packs, and integration/acceptance coverage. PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`. Production migration/backfill and deployment remain behind separate owner approval.
 
 ## Current sub-phase
+PR #141 has been merged. The next owner-directed refinement is Graph Focus Mode: cover the full application including the navigation rail, retain only a persistent Exit Focus Mode control, and remove the current Selected Meaning / Same Word Connection panel pending a separate redesign. Tracked in Hotfix #142.
+
+
 Hotfix #140 has been merged. The owner's next direction is a more editorial Sense layout: standalone Vietnamese meaning, metadata aligned at the far right, and stronger structural separators/borders. Tracked in Hotfix #141.
 
 
@@ -47,6 +50,9 @@ UI Rework 2.0.1 Phases A–F have been merged (PRs #134 and #136). Hotfix #137 m
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
+- **Hotfix #142 — Graph Focus Mode takeover:** Full-viewport graph overlay including navigation/topbar; only Exit Focus Mode remains visible; remove the current Selected Meaning / Same Word Connection panel pending owner-led redesign. Documentation-first; implementation pending.
+
+
 - **Hotfix #141 — Sense editorial layout:** Vietnamese meaning stands alone in a larger editorial typeface, separated from right-aligned POS/Pronunciation/CEFR metadata; strengthen the WordProfile/Sense divider and Sense card border. Implemented on branch `hotfix/sense-editorial-layout-pr141`; implementation commit `112e483e520072a253dcd975559b43b33af81666`; exact-head CI pending.
 - **Hotfix #140 — WordProfile spacing and Sense alignment:** Reduce excessive vertical whitespace above/between WordProfile sections; align Sense index, POS and Vietnamese meaning into one balanced row; strengthen supporting Sense details and expanded content so they are readable and visually anchored. Implemented on branch `hotfix/vocabulary-workspace-spacing-sense-alignment-pr140`; implementation commit `80aa1eaa0f470d65077140d8e95940e22cdb7a0a`; exact-head CI pending.
 - **Hotfix #139 — WordProfile header and Sense hierarchy refinement:** Implemented on branch `hotfix/vocabulary-profile-header-senses-pr139`; bottom Profile Information panel removed, pronunciation/CEFR moved into the top header, POS retained per Sense, Vietnamese meaning promoted above English definition with larger/highlighted styling. Implementation commit `883f139d3c8516299fab1dbe8a050c04bfe2c085`; exact-head CI pending.
