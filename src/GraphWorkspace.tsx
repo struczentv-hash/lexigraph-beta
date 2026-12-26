@@ -196,8 +196,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     void apiRequestRef.current(`/workspaces/${targetWorkspaceId}/layout`, {
       method: "PUT", body: JSON.stringify({ nodes, clusters }),
     }).catch(() => {
-      // Keep the in-memory layout intact; the normal periodic/debounced save
-      // path will surface and retry recoverable failures while the view remains mounted.
+      // Cleanup must not throw during Workspace switching or component unmount.
     });
   }, []);
 
