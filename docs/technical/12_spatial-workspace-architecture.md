@@ -380,7 +380,7 @@ Reuse MediaAsset and BackgroundPreference; no schema migration or second storage
 - scopeKey `GRAPH_CANVAS`: shared Graph background inherited by all Workspaces.
 - scopeKey `GRAPH_CANVAS:<workspaceId>`: Workspace-specific Graph override.
 
-The backend validates that a Workspace-specific key contains a valid Workspace ID owned by the target User for every write, delete, or shuffle operation. MediaAsset ownership/visibility validation remains unchanged. The Graph resolves the active preference by preferring its Workspace override and falling back to shared GRAPH.
+The backend validates that a Workspace-specific key contains a valid Workspace ID owned by the target User for every write, delete, or shuffle operation. MediaAsset ownership/visibility validation remains unchanged. The Graph resolves the active preference by preferring its Workspace override and falling back to shared GRAPH_CANVAS.
 
 The Graph background is rendered within the Graph canvas only. It must not modify the global application background or the existing Vocabulary/Import backgrounds. Use existing upload intent, direct object-storage upload, verification, private read-grant delivery, system-library listing, account quota and transfer-budget controls. The browser must not persist object-storage credentials or bypass the API's media authorization.
 
