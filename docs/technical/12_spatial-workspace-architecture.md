@@ -27,7 +27,7 @@ Preserve the current approved platform:
 - Backend: NestJS modular monolith.
 - Persistence: PostgreSQL on Neon, managed through Prisma Migrate.
 - Production frontend: Cloudflare Workers Static Assets.
-- Existing Graph visualization dependency and implementation must be audited before choosing whether to extend or replace the renderer. The architecture baseline names Cytoscape.js, while the current Graph component and implementation history must be checked at the actual main revision before any dependency decision.
+- Renderer baseline requires explicit reconciliation before implementation: the root package.json declares cytoscape ^3.33.1, but the current src/GraphWorkspace.tsx renders the graph with inline SVG and does not import Cytoscape. The dependency's presence does not mean it is the active renderer. Phase A must audit the actual rendering path, existing graph interactions, and dependency usage before deciding whether to extend SVG or adopt the already-declared Cytoscape package. Do not add or replace a dependency without owner review.
 
 Do not introduce microservices, paid infrastructure, a payment-required dependency, Cloudflare Pages, R2, or a paid AI fallback.
 
