@@ -221,7 +221,7 @@ Numbers after #143 are planning placeholders and must be checked against GitHub 
 - Phase A documentation baseline: PR #143 merged.
 - Phase B + C: PR #144 merged at `835e41e844260d381484b35b49af3a6f92b4553d`; exact-head CI passed.
 - Phase D + E: PR #145 merged at `2de0d3acfdc3effdc4ce5b5112c38266efb03e28`; exact-head CI passed on `42838c4b01b9298bfb16dcca2835bf1ae9cf8697`.
-- Phase F: implemented in PR #146; exact-head CI passed. Awaiting owner review/merge.
+- Phase F: PR #146 merged at de5c39e64a3e9298d9e47cda5672ee64a578f844; exact-head CI passed before merge.
 
 - Version 2.0.2 and the six core behavior decisions are owner-approved.
 - PR #144 is authorized to implement Phase B + C using the approved two-table schema, existing inline SVG renderer, and transient camera Pan/Zoom.
@@ -265,7 +265,7 @@ Initial physical constants must be centralized, documented as tunable implementa
 ### 8.3 Graph Background
 - Add a Graph Background section in the existing Graph Settings overlay.
 - Reuse the existing Media System's published BACKGROUND library and personal uploads; retain JPEG/PNG/WebP validation, 4 MB per-image limit, account quota, signed read delivery and transfer-budget protections.
-- Scope key GRAPH is the shared default for all Workspaces. A Workspace-specific GRAPH plus colon plus workspaceId preference is an override for one owned Workspace.
+- Scope key GRAPH_CANVAS is the shared default for all Workspaces. A Workspace-specific GRAPH_CANVAS:<workspaceId> preference is an override for one owned Workspace.
 - Resolve the selected Workspace override first, then fall back to shared GRAPH. Removing the Workspace override restores inheritance.
 - Apply the image only to the Graph canvas surface; do not alter vocabulary page/panel backgrounds.
 - No new MediaAsset table, storage provider, paid service, or production migration is intended. Validate Workspace ownership server-side when reading/writing a Workspace-specific preference.
