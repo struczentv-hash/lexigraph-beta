@@ -41,7 +41,12 @@ export class WorkspacesService {
     if (account?.defaultWorkspaceId === workspace.id) {
       throw new ConflictException("The Default Workspace cannot be deleted.");
     }
-    await this.prisma.workspace.delete({ where: { id: workspace.id } });
+    await this.prisma.$transaction(async tx => {
+      await tx.backgroundPreference.deleteMany({
+        where: { userId: user.id, scope: "WORKSPACE", scopeKey: `GRAPH_CANVAS:${workspace.id}` },
+      });
+      await tx.workspace.delete({ where: { id: workspace.id } });
+    });
     return { success: true as const };
   }
 
