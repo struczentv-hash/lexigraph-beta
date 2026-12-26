@@ -2,6 +2,15 @@
 
 Chronological record of merged pull requests. Each merged PR has one entry. PRs that were closed without merging are omitted. Detailed diffs and any CI evidence are available from the linked pull request. This file never records the SHA or CI run of the commit that contains its own entry.
 
+## 2026-12-26 — PR #147: fix(graph): improve live spatial interaction and Graph backgrounds
+
+- **Summary:** Added Graph Canvas pan, live relationship physics during Sense Node drag, shared/Workspace-specific Graph backgrounds, system-library selection and user uploads using the existing Media System.
+- **PR:** [#147](https://github.com/struczentv-hash/lexigraph-beta/pull/147)
+- **Merge:** c50934f857fcf609dff4e61fb07755ce13b01590.
+- **Implementation head:** 8508e4147012f3cfbaf390a6e3d2dfcef5c62365; exact-head PR and push CI passed.
+- **Deployment:** Cloudflare PR preview was reported deployed. Production deployment was not established by that preview notification.
+
+
 ## 2026-12-26 — PR #146: test(spatial): complete Phase F integration and acceptance
 
 - **Summary:** Added PostgreSQL-backed HTTP acceptance for Workspace layout isolation, ownership/projection validation, stale revisions, deletion cleanup, and canonical semantic non-mutation; added a best-effort layout flush on Workspace switch/unmount.
