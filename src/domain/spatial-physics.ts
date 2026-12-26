@@ -1,0 +1,98 @@
+export type SpatialBody = {
+  id: string;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  isAnchor: boolean;
+  width: number;
+  height: number;
+};
+
+export type SpatialLink = {
+  sourceId: string;
+  targetId: string;
+  kind: "similarity" | "wordform";
+  strength?: number;
+};
+
+export const SPATIAL_PHYSICS = {
+  preferredDistance: 230,
+  similaritySpring: 1.35,
+  wordformSpring: 0.22,
+  collisionStrength: 5.5,
+  dampingPerFrame: 0.86,
+  maxSpeed: 420,
+  stableSpeed: 4,
+  maxStepMs: 32,
+  stableFrames: 12,
+  maxSimulationMs: 8000,
+} as const;
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+/** One deterministic, bounded physics step. It mutates no canonical graph data. */
+export function stepSpatialPhysics(
+  input: SpatialBody[],
+  links: SpatialLink[],
+  elapsedMs: number,
+): SpatialBody[] {
+  const dt = clamp(elapsedMs, 1, SPATIAL_PHYSICS.maxStepMs) / 1000;
+  const bodies = input.map(body => ({ ...body }));
+  const byId = new Map(bodies.map(body => [body.id, body]));
+  const ax = new Map<string, number>();
+  const ay = new Map<string, number>();
+  for (const body of bodies) { ax.set(body.id, 0); ay.set(body.id, 0); }
+
+  for (const link of links) {
+    const a = byId.get(link.sourceId), b = byId.get(link.targetId);
+    if (!a || !b || a.id === b.id) continue;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const distance = Math.max(1, Math.hypot(dx, dy));
+    const weight = link.kind === "similarity"
+      ? 0.25 + clamp(link.strength ?? 0, 0, 100) / 100 * 0.75
+      : 0.16;
+    const spring = link.kind === "similarity" ? SPATIAL_PHYSICS.similaritySpring : SPATIAL_PHYSICS.wordformSpring;
+    const acceleration = (distance - SPATIAL_PHYSICS.preferredDistance) * spring * weight;
+    const fx = dx / distance * acceleration;
+    const fy = dy / distance * acceleration;
+    if (!a.isAnchor) { ax.set(a.id, ax.get(a.id)! + fx); ay.set(a.id, ay.get(a.id)! + fy); }
+    if (!b.isAnchor) { ax.set(b.id, ax.get(b.id)! - fx); ay.set(b.id, ay.get(b.id)! - fy); }
+  }
+
+  // Axis-aligned collision resolution. Anchors are immutable constraints.
+  for (let i = 0; i < bodies.length; i++) {
+    for (let j = i + 1; j < bodies.length; j++) {
+      const a = bodies[i], b = bodies[j];
+      const overlapX = (a.width + b.width) / 2 + 14 - Math.abs(b.x - a.x);
+      const overlapY = (a.height + b.height) / 2 + 14 - Math.abs(b.y - a.y);
+      if (overlapX <= 0 || overlapY <= 0) continue;
+      const horizontal = overlapX < overlapY;
+      const direction = horizontal ? Math.sign(b.x - a.x || 1) : Math.sign(b.y - a.y || 1);
+      const amount = Math.min(horizontal ? overlapX : overlapY, 90) * SPATIAL_PHYSICS.collisionStrength;
+      const component = horizontal ? ax : ay;
+      if (!a.isAnchor && !b.isAnchor) {
+        component.set(a.id, component.get(a.id)! - direction * amount * 0.5);
+        component.set(b.id, component.get(b.id)! + direction * amount * 0.5);
+      } else if (!a.isAnchor) {
+        component.set(a.id, component.get(a.id)! - direction * amount);
+      } else if (!b.isAnchor) {
+        component.set(b.id, component.get(b.id)! + direction * amount);
+      }
+    }
+  }
+
+  const damping = Math.pow(SPATIAL_PHYSICS.dampingPerFrame, dt * 60);
+  return bodies.map(body => {
+    if (body.isAnchor) return { ...body, vx: 0, vy: 0 };
+    const vx = clamp((body.vx + ax.get(body.id)! * dt) * damping, -SPATIAL_PHYSICS.maxSpeed, SPATIAL_PHYSICS.maxSpeed);
+    const vy = clamp((body.vy + ay.get(body.id)! * dt) * damping, -SPATIAL_PHYSICS.maxSpeed, SPATIAL_PHYSICS.maxSpeed);
+    return { ...body, x: body.x + vx * dt, y: body.y + vy * dt, vx, vy };
+  });
+}
+
+export function isSpatialPhysicsStable(bodies: SpatialBody[]) {
+  return bodies.every(body => body.isAnchor || Math.hypot(body.vx, body.vy) < SPATIAL_PHYSICS.stableSpeed);
+}
