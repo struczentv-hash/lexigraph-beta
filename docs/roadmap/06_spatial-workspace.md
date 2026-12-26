@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Roadmap
 
-**Status:** APPROVED MILESTONE — Phase B + C implementation authorized for PR #144  
+**Status:** Phase A–E implemented and merged; Phase F authorized for PR #146  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet
@@ -96,7 +96,7 @@ The owner approved the specific Phase B + C architecture choices on 26 December 
 
 ### Phase D — Relationship and Physics Engine
 
-**Status:** Implemented in PR #145 (combined with Phase E); exact-head CI passed on commit bbe3ec7e6d709c689f6fc7a16c8ac133e94f9846. Awaiting owner review/merge.
+**Status:** Implemented and merged in PR #145 at `2de0d3acfdc3effdc4ce5b5112c38266efb03e28`; exact-head CI passed.
 
 - Combine relationship-aware attraction with physical constraints.
 - Add collision detection and collision avoidance.
@@ -109,7 +109,7 @@ The owner approved the specific Phase B + C architecture choices on 26 December 
 
 ### Phase E — Animation and Performance
 
-**Status:** Implemented in PR #145 (combined with Phase D); exact-head CI passed on commit bbe3ec7e6d709c689f6fc7a16c8ac133e94f9846. Awaiting owner review/merge.
+**Status:** Implemented and merged in PR #145 at `2de0d3acfdc3effdc4ce5b5112c38266efb03e28`; exact-head CI passed.
 
 - Animate movement smoothly with damping and restrained bounce/settling.
 - Keep the engine active during drag and settling only.
@@ -210,11 +210,16 @@ The owner has resolved the PR #144 choices listed below. Remaining items are def
 | #143 | Documentation: 2.0.2 roadmap and architecture proposal | Owner architecture review |
 | #144 | Phase B + C: Workspace Layout Persistence + Spatial Canvas | Owner-approved schema/renderer/camera decisions and exact-head CI |
 | #145 | Phase D + E: Relationship/Physics Engine + Animation/Performance | Deterministic physics, anchor safety, frame lifecycle and reduced-motion checks |
-| #146 | Phase F: Integration and Acceptance | Full acceptance and owner review |
+| #146 | Phase F: Integration and Acceptance | PostgreSQL-backed HTTP acceptance, semantic non-mutation, regression matrix and owner review |
 
 Numbers after #143 are planning placeholders and must be checked against GitHub before creating each PR. Work remains one PR at a time.
 
 ## 11. Current implementation status
+
+- Phase A documentation baseline: PR #143 merged.
+- Phase B + C: PR #144 merged at `835e41e844260d381484b35b49af3a6f92b4553d`; exact-head CI passed.
+- Phase D + E: PR #145 merged at `2de0d3acfdc3effdc4ce5b5112c38266efb03e28`; exact-head CI passed on `42838c4b01b9298bfb16dcca2835bf1ae9cf8697`.
+- Phase F: authorized for PR #146; implementation and acceptance testing in progress.
 
 - Version 2.0.2 and the six core behavior decisions are owner-approved.
 - PR #144 is authorized to implement Phase B + C using the approved two-table schema, existing inline SVG renderer, and transient camera Pan/Zoom.
