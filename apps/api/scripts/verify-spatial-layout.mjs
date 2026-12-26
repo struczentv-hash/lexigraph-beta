@@ -170,9 +170,10 @@ try {
 
   const snapshotBefore = await semanticSnapshot(userA.id);
   const nodeA = { id: senses[0].id, x: 120, y: 240, isAnchor: true, revision: 1 };
+  const nodeASecondSense = { id: senses[1].id, x: 180, y: 280, isAnchor: false, revision: 1 };
   const clusterA = { id: cluster.id, x: 360, y: 480, isAnchor: true, revision: 1 };
   await request(`/workspaces/${workspaceA.id}/layout`, {
-    method: "PUT", token: tokenA, body: { nodes: [nodeA], clusters: [clusterA] },
+    method: "PUT", token: tokenA, body: { nodes: [nodeA, nodeASecondSense], clusters: [clusterA] },
   });
   await request(`/workspaces/${workspaceB.id}/layout`, {
     method: "PUT", token: tokenA,
@@ -186,6 +187,8 @@ try {
   const layoutB = await request(`/workspaces/${workspaceB.id}/layout`, { token: tokenA });
   assert(layoutA.nodes.some(item => item.senseNodeId === senses[0].id && item.x === 120 && item.isAnchor),
     "Workspace A did not restore its Node position and anchor.");
+  assert(layoutA.nodes.some(item => item.senseNodeId === senses[1].id && item.x === 180),
+    "ALL Workspace projection did not retain positions for all senses in the WordProfile.");
   assert(layoutB.nodes.some(item => item.senseNodeId === senses[0].id && item.x === 920 && !item.isAnchor),
     "Workspace B did not retain an independent Node position.");
   assert(layoutA.clusters.some(item => item.clusterId === cluster.id && item.x === 360),
@@ -210,6 +213,15 @@ try {
   const customLayout = await request(`/workspaces/${workspaceCustom.id}/layout`, { token: tokenA });
   assert(customLayout.nodes.every(item => item.senseNodeId !== senses[1].id && item.senseNodeId !== senses[2].id),
     "CUSTOM Workspace layout GET exposed excluded SenseNodes.");
+  await request(`/workspaces/${workspaceCustom.id}/layout`, {
+    method: "PUT", token: tokenA,
+    body: { nodes: [{ id: senses[0].id, x: 40, y: 50, isAnchor: true, revision: 1 }], clusters: [{ id: cluster.id, x: 60, y: 70, isAnchor: false, revision: 1 }] },
+  });
+  const customAfterSave = await request(`/workspaces/${workspaceCustom.id}/layout`, { token: tokenA });
+  assert(customAfterSave.nodes.length === 1 && customAfterSave.nodes[0].senseNodeId === senses[0].id,
+    "CUSTOM Workspace did not persist only its explicitly selected SenseNode.");
+  assert(customAfterSave.clusters.some(item => item.clusterId === cluster.id),
+    "A Cluster with a visible member was not available in the CUSTOM Workspace.");
   await request(`/workspaces/${workspaceCustom.id}/layout`, {
     method: "PUT", token: tokenA,
     body: { nodes: [{ id: senses[1].id, x: 1, y: 2, isAnchor: false, revision: 1 }], clusters: [] },
