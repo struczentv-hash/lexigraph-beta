@@ -123,7 +123,7 @@ The owner approved the specific Phase B + C architecture choices on 26 December 
 
 ### Phase F — Integration and Acceptance
 
-**Status:** Implemented in PR #146; exact-head pull-request CI run #51960732820 passed on `8eb001ca88250b34929eadbb2a88123cc533b88e`. Awaiting owner review/merge.
+**Status:** Implemented and merged in PR #146 at `de5c39e64a3e9298d9e47cda5672ee64a578f844`; exact-head CI passed on `7ec7857415d1fc8c2f2dd84fa8a39a86ac236a17`.
 
 - Integrate the Spatial Canvas and engines into the existing Map từ vựng page.
 - Verify Workspace switching and independent layout restoration.
@@ -265,7 +265,7 @@ Initial physical constants must be centralized, documented as tunable implementa
 ### 8.3 Graph Background
 - Add a Graph Background section in the existing Graph Settings overlay.
 - Reuse the existing Media System's published BACKGROUND library and personal uploads; retain JPEG/PNG/WebP validation, 4 MB per-image limit, account quota, signed read delivery and transfer-budget protections.
-- Scope key GRAPH_CANVAS is the shared default for all Workspaces. A Workspace-specific GRAPH_CANVAS:<workspaceId> preference is an override for one owned Workspace.
+- Scope key GRAPH_CANVAS is the shared default for all Workspaces. A Workspace-specific `GRAPH_CANVAS:<workspaceId>` preference is an override for one owned Workspace.
 - Resolve the selected Workspace override first, then fall back to shared GRAPH. Removing the Workspace override restores inheritance.
 - Apply the image only to the Graph canvas surface; do not alter vocabulary page/panel backgrounds.
 - No new MediaAsset table, storage provider, paid service, or production migration is intended. Validate Workspace ownership server-side when reading/writing a Workspace-specific preference.
