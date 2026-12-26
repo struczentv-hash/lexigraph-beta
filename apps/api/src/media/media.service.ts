@@ -1007,6 +1007,25 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     return { avatar: publicAsset(asset as unknown as Record<string, unknown>) };
   }
 
+  private async resolveBackgroundScopeKey(
+    targetUserId: string,
+    scope: BackgroundScope,
+    rawScopeKey?: string,
+  ): Promise<string> {
+    const scopeKey = await this.resolveBackgroundScopeKey(targetUserId, scope, rawScopeKey);
+    const match = scopeKey.match(/^GRAPH_CANVAS:([0-9a-f-]{36})$/i);
+    if (match) {
+      const workspace = await this.prisma.workspace.findFirst({
+        where: { id: match[1], userId: targetUserId },
+        select: { id: true },
+      });
+      if (!workspace) {
+        throw new BadRequestException("The selected Graph background Workspace is invalid or is not owned by this account.");
+      }
+    }
+    return scopeKey;
+  }
+
   async upsertBackgroundPreference(
     actor: AuthenticatedUser,
     targetUserId: string,
@@ -1026,7 +1045,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     if (target.role === "ADMIN" && target.id !== actor.id) {
       throw new ForbiddenException("The ADMIN account's media cannot be changed by another account.");
     }
-    const scopeKey = getBackgroundScopeKey(input.scope, input.scopeKey);
+    const scopeKey = await this.resolveBackgroundScopeKey(targetUserId, input.scope, input.scopeKey);
     const settings = parseBackgroundSettings(input.settings);
     const asset = await this.prisma.mediaAsset.findUnique({ where: { id: input.mediaAssetId } });
     if (!asset || asset.category !== "BACKGROUND" || asset.status !== "ACTIVE") {
