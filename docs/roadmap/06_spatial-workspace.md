@@ -282,7 +282,7 @@ Initial physical constants must be centralized, documented as tunable implementa
 
 ## 9. Corrective hotfix #148 — Custom Background visibility and pointer drag reliability
 
-**Owner-approved scope; implementation in progress.**
+**Implemented in PR #148; exact-head PR and push CI passed; awaiting owner review.**
 
 - Present **Custom Background** as a distinct, explicit section in Graph Settings, separate from the system Background Library. The upload control must be immediately visible and clearly named.
 - Make library and personal-upload loading states/errors visible rather than leaving an empty/ambiguous gallery.
