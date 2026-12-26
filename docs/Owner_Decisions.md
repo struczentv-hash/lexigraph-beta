@@ -186,3 +186,18 @@ The owner approved the following specific architecture choices for the combined 
 - **Scope:** combine roadmap Phase B (Workspace Layout Persistence) and Phase C (Spatial Canvas) in PR #144. Keep relationship/physics engine, animation/performance work, and full integration acceptance in later phases.
 
 This approval authorizes code and a Prisma migration to be proposed in PR #144. It does not authorize applying any migration to production, backfilling production data, deploying, merging the PR, changing billing/services, or enabling Gemini. Layout operations must never mutate canonical lexical records, Bonds, Clusters, or ClusterMemberships.
+
+
+## 2026-12-26 — Spatial Workspace Phase D+E implementation approval (PR #145)
+
+The owner approved the combined Phase D (Relationship and Physics Engine) + Phase E (Animation and Performance) implementation in PR #145, building on the merged Phase B+C baseline in PR #144.
+
+- **Similarity attraction:** only visible SIMILARITY MeaningBonds contribute attraction; their Strength (0–100) scales the attraction. ANTONYM Bonds remain visual/display relationships only and exert no force.
+- **Wordform attraction:** visible WordformBonds may contribute a deliberately weaker attraction than Similarity Bonds; they never change canonical records.
+- **Collision response:** detect overlapping spatial Node bounds and move only unanchored objects. Prefer moving the non-anchor object; if both are anchors, preserve both and tolerate/report the overlap rather than violating user placement.
+- **Cluster behavior:** preserve group movement intent. Keep nested Clusters as distinct spatial objects; overlapping membership is allowed and must not be collapsed into exclusive membership. Existing anchored members remain fixed during group movement and simulation.
+- **Physics lifecycle:** activate on drag/settling, use bounded time steps, velocity damping and speed limits, and sleep after stable frames. No continuous idle animation.
+- **Animation/performance:** use requestAnimationFrame; do not update React state for every simulation frame. Coalesce layout state commits and use the existing Workspace layout batch API for persistence. Respect prefers-reduced-motion by disabling bounce/settling animation while retaining correct final positions.
+- **Data boundary:** the engine may update only Workspace-scoped layout coordinates/anchor metadata. It must not create, delete, or edit WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters or ClusterMemberships.
+
+This approval authorizes implementation and tests in PR #145. It does not authorize production migration application, production data operations, deployment, merge, paid services/billing changes, or Gemini activation. Phase F integration and acceptance remains a later separate PR.
