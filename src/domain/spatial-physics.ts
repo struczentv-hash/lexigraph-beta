@@ -29,6 +29,26 @@ export const SPATIAL_PHYSICS = {
   maxSimulationMs: 8000,
 } as const;
 
+export function buildSpatialLinks(
+  meaningBonds: Array<{ type: "SIMILARITY" | "ANTONYM"; senseNodeAId: string; senseNodeBId: string; strength: number }>,
+  wordformBonds: Array<{ wordProfileAId: string; wordProfileBId: string }>,
+  visibleNodeIds: Set<string>,
+  firstNodeByProfile: Map<string, string>,
+  includeWordforms: boolean,
+): SpatialLink[] {
+  const links: SpatialLink[] = meaningBonds
+    .filter(bond => bond.type === "SIMILARITY" && visibleNodeIds.has(bond.senseNodeAId) && visibleNodeIds.has(bond.senseNodeBId))
+    .map(bond => ({ sourceId: bond.senseNodeAId, targetId: bond.senseNodeBId, kind: "similarity", strength: bond.strength }));
+  if (includeWordforms) {
+    for (const bond of wordformBonds) {
+      const sourceId = firstNodeByProfile.get(bond.wordProfileAId);
+      const targetId = firstNodeByProfile.get(bond.wordProfileBId);
+      if (sourceId && targetId && sourceId !== targetId) links.push({ sourceId, targetId, kind: "wordform" });
+    }
+  }
+  return links;
+}
+
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
@@ -62,24 +82,40 @@ export function stepSpatialPhysics(
     if (!b.isAnchor) { ax.set(b.id, ax.get(b.id)! - fx); ay.set(b.id, ay.get(b.id)! - fy); }
   }
 
-  // Axis-aligned collision resolution. Anchors are immutable constraints.
-  for (let i = 0; i < bodies.length; i++) {
-    for (let j = i + 1; j < bodies.length; j++) {
-      const a = bodies[i], b = bodies[j];
-      const overlapX = (a.width + b.width) / 2 + 14 - Math.abs(b.x - a.x);
-      const overlapY = (a.height + b.height) / 2 + 14 - Math.abs(b.y - a.y);
-      if (overlapX <= 0 || overlapY <= 0) continue;
-      const horizontal = overlapX < overlapY;
-      const direction = horizontal ? Math.sign(b.x - a.x || 1) : Math.sign(b.y - a.y || 1);
-      const amount = Math.min(horizontal ? overlapX : overlapY, 90) * SPATIAL_PHYSICS.collisionStrength;
-      const component = horizontal ? ax : ay;
-      if (!a.isAnchor && !b.isAnchor) {
-        component.set(a.id, component.get(a.id)! - direction * amount * 0.5);
-        component.set(b.id, component.get(b.id)! + direction * amount * 0.5);
-      } else if (!a.isAnchor) {
-        component.set(a.id, component.get(a.id)! - direction * amount);
-      } else if (!b.isAnchor) {
-        component.set(b.id, component.get(b.id)! + direction * amount);
+  // Spatial hashing keeps collision checks near-linear for large canvases.
+  const cellSize = 200;
+  const grid = new Map<string, SpatialBody[]>();
+  const cellKey = (x: number, y: number) => `${x}:${y}`;
+  for (const body of bodies) {
+    const cellX = Math.floor(body.x / cellSize), cellY = Math.floor(body.y / cellSize);
+    const key = cellKey(cellX, cellY);
+    const bucket = grid.get(key) ?? [];
+    bucket.push(body); grid.set(key, bucket);
+  }
+  const checked = new Set<string>();
+  for (const a of bodies) {
+    const cellX = Math.floor(a.x / cellSize), cellY = Math.floor(a.y / cellSize);
+    for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
+      for (const b of grid.get(cellKey(cellX + ox, cellY + oy)) ?? []) {
+        if (a.id === b.id) continue;
+        const pairKey = a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`;
+        if (checked.has(pairKey)) continue;
+        checked.add(pairKey);
+        const overlapX = (a.width + b.width) / 2 + 14 - Math.abs(b.x - a.x);
+        const overlapY = (a.height + b.height) / 2 + 14 - Math.abs(b.y - a.y);
+        if (overlapX <= 0 || overlapY <= 0) continue;
+        const horizontal = overlapX < overlapY;
+        const direction = horizontal ? Math.sign(b.x - a.x || 1) : Math.sign(b.y - a.y || 1);
+        const amount = Math.min(horizontal ? overlapX : overlapY, 90) * SPATIAL_PHYSICS.collisionStrength;
+        const component = horizontal ? ax : ay;
+        if (!a.isAnchor && !b.isAnchor) {
+          component.set(a.id, component.get(a.id)! - direction * amount * 0.5);
+          component.set(b.id, component.get(b.id)! + direction * amount * 0.5);
+        } else if (!a.isAnchor) {
+          component.set(a.id, component.get(a.id)! - direction * amount);
+        } else if (!b.isAnchor) {
+          component.set(b.id, component.get(b.id)! + direction * amount);
+        }
       }
     }
   }
