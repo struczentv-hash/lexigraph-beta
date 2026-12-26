@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Roadmap
 
-**Status:** Phases A–F implemented and merged in PRs #143–#146; Graph interaction/background hotfix #147 in progress  
+**Status:** Phases A–F implemented and merged in PRs #143–#146; Graph interaction/background hotfix #147 implemented; exact-head CI passed; PR open  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet
@@ -246,7 +246,7 @@ Initial physical constants must be centralized, documented as tunable implementa
 
 ## 8. Post-Phase-F hotfix — Graph interaction and background (#147)
 
-**Status:** Owner-approved; implementation in progress.
+**Status:** Implemented in PR #147; exact-head CI passed; awaiting owner review.
 
 ### 8.1 Canvas navigation
 - Provide a reliable, explicit background-pan gesture independent of Node/Cluster dragging.
