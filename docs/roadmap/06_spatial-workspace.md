@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Roadmap
 
-**Status:** Phases A–F implemented and merged in PRs #143–#146; Graph interaction/background hotfix #147 implemented; exact-head CI passed; PR open  
+**Status:** Phases A–F and Graph interaction/background hotfix #147 merged; corrective hotfix #148 in progress  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet
