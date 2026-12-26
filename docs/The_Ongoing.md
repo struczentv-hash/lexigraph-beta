@@ -40,8 +40,8 @@ The authoritative 2.0.2 documents are the [Spatial Workspace roadmap](roadmap/06
 
 ## Next steps
 1. PR #144 (Phase B + C) is merged at 835e41e844260d381484b35b49af3a6f92b4553d; Workspace-scoped Node/Cluster layout persistence and the interactive inline-SVG canvas are on main.
-2. Implement PR #145 (Phase D + E): relationship/physics engine, animation lifecycle, performance safeguards and reduced-motion behavior.
-3. Keep Phase F integration/acceptance as a separate follow-up PR after D+E review.
+2. PR #145 (Phase D + E) is implemented and open for owner review; exact-head CI passed on implementation commit bbe3ec7e6d709c689f6fc7a16c8ac133e94f9846 (run #51958193468).
+3. Keep Phase F integration/acceptance as a separate follow-up PR after D+E review and merge.
 4. Keep production migrations, data backfills, deployments, paid services, payment/billing changes, and Gemini activation behind their existing separate owner approvals.
 
 ## Key references
@@ -83,3 +83,5 @@ The authoritative 2.0.2 documents are the [Spatial Workspace roadmap](roadmap/06
 
 - **PR #144 — Phase B + C merged (26 December 2026):** merge commit 835e41e844260d381484b35b49af3a6f92b4553d; exact-head CI passed on 25ad9dc24e7c120325f6628c5bbd30ec4dd3ef2e. Production migration/deployment remain unperformed.
 - **PR #145 — Phase D + E approved (26 December 2026):** owner approved Similarity-strength attraction, weaker WordformBond attraction, display-only Antonym Bonds, anchor-safe collision response, distinct nested Clusters, bounded/damped sleeping simulation, rAF animation without per-frame React state updates, batched layout persistence, and reduced-motion support. Implementation is proposed on branch feat/spatial-relationship-physics-animation-pr145; no merge/deployment/production operation is authorized.
+
+- **PR #145 — Phase D + E implemented (26 December 2026):** branch feat/spatial-relationship-physics-animation-pr145; implementation commit bbe3ec7e6d709c689f6fc7a16c8ac133e94f9846; exact-head GitHub Actions run #51958193468 passed. PR remains open for owner review; no merge, production operation or deployment has occurred.
