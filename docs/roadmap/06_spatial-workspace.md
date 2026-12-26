@@ -123,6 +123,8 @@ The owner approved the specific Phase B + C architecture choices on 26 December 
 
 ### Phase F — Integration and Acceptance
 
+**Status:** Implemented in PR #146; exact-head pull-request CI run #51960732820 passed on `8eb001ca88250b34929eadbb2a88123cc533b88e`. Awaiting owner review/merge.
+
 - Integrate the Spatial Canvas and engines into the existing Map từ vựng page.
 - Verify Workspace switching and independent layout restoration.
 - Verify new Node/Cluster placement and deletion cleanup.
@@ -219,7 +221,7 @@ Numbers after #143 are planning placeholders and must be checked against GitHub 
 - Phase A documentation baseline: PR #143 merged.
 - Phase B + C: PR #144 merged at `835e41e844260d381484b35b49af3a6f92b4553d`; exact-head CI passed.
 - Phase D + E: PR #145 merged at `2de0d3acfdc3effdc4ce5b5112c38266efb03e28`; exact-head CI passed on `42838c4b01b9298bfb16dcca2835bf1ae9cf8697`.
-- Phase F: authorized for PR #146; implementation and acceptance testing in progress.
+- Phase F: implemented in PR #146; exact-head CI passed. Awaiting owner review/merge.
 
 - Version 2.0.2 and the six core behavior decisions are owner-approved.
 - PR #144 is authorized to implement Phase B + C using the approved two-table schema, existing inline SVG renderer, and transient camera Pan/Zoom.
