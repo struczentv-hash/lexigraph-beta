@@ -22,7 +22,7 @@ Six owner-approved behavior decisions are binding:
 5. Persist periodically during simulation and save the final state, with debouncing and safe flushes.
 6. A manually dragged object becomes a fixed anchor after drop.
 
-The authoritative 2.0.2 documents are the [Spatial Workspace roadmap](roadmap/06_spatial-workspace.md) and [Spatial Workspace architecture proposal](technical/12_spatial-workspace-architecture.md). Implementation phases remain proposed until the owner reviews and approves the architecture.
+The authoritative 2.0.2 documents are the [Spatial Workspace roadmap](roadmap/06_spatial-workspace.md) and [Spatial Workspace architecture](technical/12_spatial-workspace-architecture.md). On 26 December 2026, the owner approved the PR #144 implementation decisions for typed per-Workspace position tables, extension of the existing inline SVG renderer, and non-persistent camera Pan/Zoom. PR #144 combines Phase B (Workspace Layout Persistence) and Phase C (Spatial Canvas).
 
 ## Scope and binding decisions
 - One canonical personal Word Database per User; WordProfiles and SenseNodes are never cloned per Workspace.
@@ -39,9 +39,10 @@ The authoritative 2.0.2 documents are the [Spatial Workspace roadmap](roadmap/06
 - No production migration, data backfill, destructive operation, or deployment without separate explicit owner approval.
 
 ## Next steps
-1. Review PR #143, which updates documentation only for Lexigraph 2.0.2.
-2. After the documentation PR is merged, review and explicitly approve or revise the Spatial Workspace architecture before implementation.
-3. Keep production migrations, data backfills, deployments, paid services, payment/billing changes, and Gemini activation behind their existing separate owner approvals.
+1. Complete PR #144 (Phase B + C): Workspace-scoped Node/Cluster position persistence and the interactive inline-SVG spatial canvas.
+2. Validate exact-head CI and obtain owner review before merge.
+3. Continue with Phase D only in a separate PR after the Phase B+C implementation is reviewed.
+4. Keep production migrations, data backfills, deployments, paid services, payment/billing changes, and Gemini activation behind their existing separate owner approvals.
 
 ## Key references
 - [Lexigraph 2.0 Architecture and Roadmap](roadmap/05_lexigraph-2.0.md)
@@ -55,6 +56,7 @@ The authoritative 2.0.2 documents are the [Spatial Workspace roadmap](roadmap/06
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
+- **PR #144 — Phase B + C implementation authorized (26 December 2026):** Owner approved separate `WorkspaceNodePosition` and `WorkspaceClusterPosition` tables, extension of the existing inline SVG renderer, and ephemeral (non-persisted) camera Pan/Zoom. Authorization covers implementation and a migration file in the PR only; it does not authorize production migration, deployment, or merge.
 - **PR #142 — Graph Focus Mode takeover:** Merged at 7cac9cb304eea6fedee92ce6a23d304a072ec7b7. Focus Mode takes over the full viewport; only Exit Focus Mode remains visible; Selected Meaning / Same Word Connection and graph-selection Cluster creation controls are temporarily removed. Existing Cluster records and membership management remain.
 - **Lexigraph 2.0.2 opened — 26 December 2026:** Owner approved the Spatial Workspace milestone and its six core behavior decisions. PR #143 is documentation-only: roadmap, architecture proposal, owner decision index, ongoing status, and UI Rework closure reconciliation.
 
