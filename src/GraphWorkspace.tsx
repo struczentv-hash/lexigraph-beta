@@ -242,11 +242,6 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     return () => { active = false; };
   }, [apiRequest, graphBackgroundPreference?.mediaAsset.id, graphBackgroundPreference?.mediaAsset.version]);
 
-  const allGraphBackgroundAssets = useMemo(
-    () => [...graphMediaAssets, ...systemBackgroundAssets],
-    [graphMediaAssets, systemBackgroundAssets],
-  );
-
   useEffect(() => {
     let active = true;
     setLayoutLoaded(false);
