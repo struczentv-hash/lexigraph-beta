@@ -191,6 +191,7 @@ model WordProfile {
   user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   senses         SenseNode[]
   workspaceMemberships WorkspaceWordProfile[]
+  spatialPositions WorkspaceNodePosition[]
   wordformA      WordformBond[]  @relation("WordformA")
   wordformB      WordformBond[]  @relation("WordformB")
   importRows     ImportBatchRow[] @relation("ImportRowWordProfile")
@@ -216,6 +217,7 @@ model SenseNode {
   meaningB              MeaningBond[]      @relation("MeaningB")
   memberships           ClusterMembership[]
   workspaceSelections   WorkspaceSenseNode[]
+  spatialPositions      WorkspaceNodePosition[]
   importRows            ImportBatchRow[] @relation("ImportRowSenseNode")
   @@unique([id, wordProfileId])
 }
@@ -271,6 +273,7 @@ model Cluster {
   parent          Cluster?            @relation("ClusterTree", fields: [parentClusterId, userId], references: [id, userId], onDelete: Cascade)
   children        Cluster[]           @relation("ClusterTree")
   memberships     ClusterMembership[]
+  spatialPositions WorkspaceClusterPosition[]
   @@unique([id, userId])
   @@index([parentClusterId])
 }
@@ -533,6 +536,8 @@ model Workspace {
   owner       User     @relation("WorkspaceOwner", fields: [userId], references: [id], onDelete: Cascade)
   defaultFor  User[]   @relation("UserDefaultWorkspace")
   wordProfiles WorkspaceWordProfile[]
+  nodePositions WorkspaceNodePosition[]
+  clusterPositions WorkspaceClusterPosition[]
   importBatches ImportBatch[]
   @@unique([id, userId])
   @@index([userId, createdAt])
@@ -612,4 +617,41 @@ model ImportBatchRow {
   @@index([batchId, status])
   @@index([wordProfileId])
   @@index([senseNodeId])
+}
+
+
+model WorkspaceNodePosition {
+  id            String      @id @default(uuid()) @db.Uuid
+  workspaceId   String      @db.Uuid
+  userId        String      @db.Uuid
+  wordProfileId String      @db.Uuid
+  senseNodeId   String      @db.Uuid
+  x             Float
+  y             Float
+  isAnchor      Boolean     @default(false)
+  revision      Int         @default(1)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  workspace     Workspace   @relation(fields: [workspaceId, userId], references: [id, userId], onDelete: Cascade)
+  wordProfile   WordProfile @relation(fields: [wordProfileId, userId], references: [id, userId], onDelete: Cascade)
+  senseNode     SenseNode   @relation(fields: [senseNodeId, wordProfileId], references: [id, wordProfileId], onDelete: Cascade)
+  @@unique([workspaceId, senseNodeId])
+  @@index([userId, workspaceId])
+}
+
+model WorkspaceClusterPosition {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @db.Uuid
+  userId      String    @db.Uuid
+  clusterId   String    @db.Uuid
+  x           Float
+  y           Float
+  isAnchor    Boolean   @default(false)
+  revision    Int       @default(1)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId, userId], references: [id, userId], onDelete: Cascade)
+  cluster     Cluster   @relation(fields: [clusterId, userId], references: [id, userId], onDelete: Cascade)
+  @@unique([workspaceId, clusterId])
+  @@index([userId, workspaceId])
 }
