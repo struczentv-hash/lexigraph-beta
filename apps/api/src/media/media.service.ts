@@ -1107,7 +1107,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     rawScopeKey?: string,
   ) {
     assertCanManageMedia(actor, targetUserId);
-    const scopeKey = getBackgroundScopeKey(scope, rawScopeKey);
+    const scopeKey = await this.resolveBackgroundScopeKey(targetUserId, scope, rawScopeKey);
     const [owned, system] = await Promise.all([
       this.prisma.mediaAsset.findMany({
         where: { ownerUserId: targetUserId, source: "USER_UPLOAD", category: "BACKGROUND", status: "ACTIVE" },
