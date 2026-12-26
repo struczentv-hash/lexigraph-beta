@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { CEFRBand, PartOfSpeech, SenseNode, WordProfile } from "./domain/types";
 import { findWorkspaceCluster } from "./domain/workspace-cluster";
-import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, type SpatialBody } from "./domain/spatial-physics";
+import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
+import { getMediaObjectUrl } from "./media-image-cache";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Profile = WordProfile & { senses: SenseNode[] };
@@ -45,6 +46,22 @@ type GraphNode = { sense: SenseNode; profile: Profile; x: number; y: number };
 type SpatialPosition = { x: number; y: number; isAnchor: boolean; revision: number };
 type SpatialLayoutResponse = { nodes: Array<{ senseNodeId: string; x: number; y: number; isAnchor: boolean; revision: number }>; clusters: Array<{ clusterId: string; x: number; y: number; isAnchor: boolean; revision: number }> };
 type CanvasDrag = { kind: "pan" | "node" | "cluster"; id?: string; lastX: number; lastY: number; memberIds?: string[] };
+type GraphMediaAsset = { id: string; category: "AVATAR" | "BACKGROUND"; source: "USER_UPLOAD" | "SYSTEM"; version: number; width: number | null; height: number | null; byteSize: number | null };
+type GraphBackgroundPreference = {
+  scope: "WORKSPACE";
+  scopeKey: string;
+  mediaAsset: GraphMediaAsset;
+  settings: { fit?: "cover" | "contain"; opacity?: number; blur?: number } | null;
+};
+type GraphMediaSnapshot = { assets: GraphMediaAsset[]; preferences: GraphBackgroundPreference[] };
+type GraphPhysicsSession = {
+  bodies: SpatialBody[];
+  base: Map<string, { x: number; y: number }>;
+  links: SpatialLink[];
+  dragActive: boolean;
+  draggedNodeId?: string;
+};
+type GraphUploadIntent = { assetId: string; url: string; method: "PUT"; headers: Record<string, string> };
 
 const CEFR_BANDS: CEFRBand[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
@@ -66,6 +83,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const canvasDragRef = useRef<CanvasDrag | null>(null);
   const canvasSvgRef = useRef<SVGSVGElement | null>(null);
   const physicsFrameRef = useRef<number | null>(null);
+  const physicsSessionRef = useRef<GraphPhysicsSession | null>(null);
   const graphInitializedRef = useRef(false);
   const layoutRef = useRef({ nodes: nodeLayout, clusters: clusterLayout });
   const apiRequestRef = useRef(apiRequest);
@@ -91,6 +109,12 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const [notice, setNotice] = useState("");
   const [focusMode, setFocusMode] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [graphMediaAssets, setGraphMediaAssets] = useState<GraphMediaAsset[]>([]);
+  const [systemBackgroundAssets, setSystemBackgroundAssets] = useState<GraphMediaAsset[]>([]);
+  const [backgroundPreferences, setBackgroundPreferences] = useState<GraphBackgroundPreference[]>([]);
+  const [graphBackgroundUrl, setGraphBackgroundUrl] = useState("");
+  const [backgroundScope, setBackgroundScope] = useState<"ALL" | "WORKSPACE">("ALL");
+  const [backgroundBusy, setBackgroundBusy] = useState(false);
   const settingsCloseRef = useRef<HTMLButtonElement>(null);
   type BondTab = "meaning" | "wordform" | "directional";
   const [activeBondTab, setActiveBondTab] = useState<BondTab>("meaning");
@@ -157,6 +181,50 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }, [settingsOpen]);
 
   useEffect(() => { void refresh(); }, [refresh]);
+
+  const refreshGraphBackgrounds = useCallback(async () => {
+    const [mine, system] = await Promise.all([
+      apiRequest<GraphMediaSnapshot>("/media/me"),
+      apiRequest<GraphMediaAsset[]>("/media/system?category=BACKGROUND"),
+    ]);
+    setGraphMediaAssets(mine.assets.filter(asset => asset.category === "BACKGROUND"));
+    setBackgroundPreferences(mine.preferences);
+    setSystemBackgroundAssets(system.filter(asset => asset.category === "BACKGROUND"));
+  }, [apiRequest]);
+
+  useEffect(() => {
+    let active = true;
+    void refreshGraphBackgrounds().catch(e => {
+      if (active) setError(e instanceof Error ? e.message : "Unable to load Graph backgrounds.");
+    });
+    return () => { active = false; };
+  }, [refreshGraphBackgrounds]);
+
+  useEffect(() => {
+    setBackgroundScope(workspaceId ? "WORKSPACE" : "ALL");
+  }, [workspaceId]);
+
+  const workspaceBackgroundKey = workspaceId ? `GRAPH_CANVAS:${workspaceId}` : "";
+  const graphBackgroundPreference = backgroundPreferences.find(item =>
+    item.scopeKey === workspaceBackgroundKey && Boolean(workspaceBackgroundKey),
+  ) ?? backgroundPreferences.find(item => item.scopeKey === "GRAPH_CANVAS");
+
+  useEffect(() => {
+    let active = true;
+    if (!graphBackgroundPreference) {
+      setGraphBackgroundUrl("");
+      return () => { active = false; };
+    }
+    void getMediaObjectUrl(apiRequest, graphBackgroundPreference.mediaAsset)
+      .then(url => { if (active) setGraphBackgroundUrl(url); })
+      .catch(() => { if (active) setGraphBackgroundUrl(""); });
+    return () => { active = false; };
+  }, [apiRequest, graphBackgroundPreference?.mediaAsset.id, graphBackgroundPreference?.mediaAsset.version]);
+
+  const allGraphBackgroundAssets = useMemo(
+    () => [...graphMediaAssets, ...systemBackgroundAssets],
+    [graphMediaAssets, systemBackgroundAssets],
+  );
 
   useEffect(() => {
     let active = true;
@@ -320,7 +388,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     return { x: (clientX - rect.left) * 900 / rect.width, y: (clientY - rect.top) * canvasHeight / rect.height };
   }
   function beginCanvasPan(event: React.PointerEvent<SVGSVGElement>) {
-    if (event.target !== event.currentTarget) return;
+    const target = event.target as Element;
+    if (target !== event.currentTarget && !target.classList.contains("graph-canvas-hit-area")) return;
+    event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     const point = canvasPoint(event.currentTarget, event.clientX, event.clientY);
     canvasDragRef.current = { kind: "pan", lastX: point.x, lastY: point.y };
@@ -332,6 +402,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     const point = canvasPoint(svg!, event.clientX, event.clientY);
     setLayoutDragging(true);
     canvasDragRef.current = { kind: "node", id: node.sense.id, lastX: (point.x - camera.x) / camera.scale, lastY: (point.y - camera.y) / camera.scale };
+    startSpatialPhysics(node.sense.id);
   }
   function beginClusterDrag(event: React.PointerEvent<SVGGElement>, item: (typeof clusterCanvasItems)[number]) {
     event.stopPropagation(); event.preventDefault();
@@ -353,7 +424,23 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     const world = { x: (point.x - camera.x) / camera.scale, y: (point.y - camera.y) / camera.scale };
     const dx = world.x - drag.lastX, dy = world.y - drag.lastY;
     if (drag.kind === "node" && drag.id) {
-      setNodeLayout(current => ({ ...current, [drag.id!]: { x: world.x, y: world.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: (current[drag.id!]?.revision ?? 0) + 1 } }));
+      const session = physicsSessionRef.current;
+      const activeBody = session?.draggedNodeId === drag.id
+        ? session.bodies.find(body => body.id === drag.id)
+        : undefined;
+      if (activeBody) {
+        activeBody.x = world.x; activeBody.y = world.y;
+        activeBody.vx = 0; activeBody.vy = 0;
+        applyPhysicsFrame(session!.bodies, session!.base);
+      } else {
+        setNodeLayout(current => ({
+          ...current,
+          [drag.id!]: { x: world.x, y: world.y, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 },
+        }));
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+          window.requestAnimationFrame(() => startSpatialPhysics());
+        }
+      }
     } else if (drag.kind === "cluster" && drag.id) {
       setClusterLayout(current => ({ ...current, [drag.id!]: { x: world.x, y: world.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: (current[drag.id!]?.revision ?? 0) + 1 } }));
       setNodeLayout(current => {
@@ -399,7 +486,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     setNodeLayout(next);
   }
 
-  function startSpatialPhysics() {
+  function startSpatialPhysics(activeDragNodeId?: string) {
     const visibleIds = new Set(nodeList.map(node => node.sense.id));
     const base = new Map<string, { x: number; y: number }>();
     let bodies: SpatialBody[] = nodeList.map(node => {
@@ -408,7 +495,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       base.set(node.sense.id, { x, y });
       return {
         id: node.sense.id, x, y, vx: 0, vy: 0,
-        isAnchor: saved?.isAnchor ?? false, width: 150, height: 62,
+        isAnchor: saved?.isAnchor === true || node.sense.id === activeDragNodeId, width: 150, height: 62,
       };
     });
     if (bodies.length < 2) { setLayoutDragging(false); return; }
@@ -416,36 +503,53 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     const firstNodeByProfile = new Map<string, string>();
     for (const node of nodeList) if (!firstNodeByProfile.has(node.profile.id)) firstNodeByProfile.set(node.profile.id, node.sense.id);
     const links = buildSpatialLinks(showAntonyms ? [] : meaningBonds, wordformBonds, visibleIds, firstNodeByProfile, showWordforms);
-    if (!links.length && bodies.every(body => body.isAnchor)) { setLayoutDragging(false); return; }
+    if (!links.length && bodies.every(body => body.isAnchor)) {
+      physicsSessionRef.current = null;
+      setLayoutDragging(false);
+      return;
+    }
 
     if (physicsFrameRef.current !== null) cancelAnimationFrame(physicsFrameRef.current);
     let previousTime = 0, elapsed = 0, lastCommit = 0, stableFrames = 0;
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-
-    const commit = () => commitPhysicsPositions(bodies, base);
+    if (reducedMotion && activeDragNodeId) {
+      physicsSessionRef.current = null;
+      setLayoutDragging(true);
+      return;
+    }
+    const session: GraphPhysicsSession = {
+      bodies, base, links, dragActive: Boolean(activeDragNodeId), draggedNodeId: activeDragNodeId,
+    };
+    physicsSessionRef.current = session;
+    const commit = () => commitPhysicsPositions(session.bodies, session.base);
     if (reducedMotion) {
       for (let i = 0; i < Math.ceil(SPATIAL_PHYSICS.maxSimulationMs / 16); i++) {
-        bodies = stepSpatialPhysics(bodies, links, 16);
-        if (isSpatialPhysicsStable(bodies)) { stableFrames++; if (stableFrames >= SPATIAL_PHYSICS.stableFrames) break; }
+        session.bodies = stepSpatialPhysics(session.bodies, links, 16);
+        if (isSpatialPhysicsStable(session.bodies)) { stableFrames++; if (stableFrames >= SPATIAL_PHYSICS.stableFrames) break; }
         else stableFrames = 0;
       }
-      applyPhysicsFrame(bodies, base);
+      applyPhysicsFrame(session.bodies, base);
       commit();
+      physicsSessionRef.current = null;
       setLayoutDragging(false);
       return;
     }
 
     const tick = (time: number) => {
       const delta = previousTime ? Math.min(time - previousTime, SPATIAL_PHYSICS.maxStepMs) : 16;
-      previousTime = time; elapsed += delta;
-      bodies = stepSpatialPhysics(bodies, links, delta);
-      applyPhysicsFrame(bodies, base);
-      if (isSpatialPhysicsStable(bodies)) stableFrames++; else stableFrames = 0;
+      previousTime = time;
+      if (!session.dragActive) elapsed += delta;
+      session.bodies = stepSpatialPhysics(session.bodies, links, delta);
+      applyPhysicsFrame(session.bodies, base);
+      if (session.dragActive) stableFrames = 0;
+      else if (isSpatialPhysicsStable(session.bodies)) stableFrames++;
+      else stableFrames = 0;
       if (time - lastCommit >= 1400) { commit(); lastCommit = time; }
-      if (stableFrames >= SPATIAL_PHYSICS.stableFrames || elapsed >= SPATIAL_PHYSICS.maxSimulationMs) {
-        applyPhysicsFrame(bodies, base);
+      if (!session.dragActive && (stableFrames >= SPATIAL_PHYSICS.stableFrames || elapsed >= SPATIAL_PHYSICS.maxSimulationMs)) {
+        applyPhysicsFrame(session.bodies, base);
         commit();
         physicsFrameRef.current = null;
+        physicsSessionRef.current = null;
         setLayoutDragging(false);
         return;
       }
@@ -463,6 +567,13 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     canvasDragRef.current = null;
     if (!drag || drag.kind === "pan") { setLayoutDragging(false); return; }
     if (drag.kind === "node" && drag.id) {
+      const session = physicsSessionRef.current;
+      if (session?.draggedNodeId === drag.id) {
+        session.dragActive = false;
+        const body = session.bodies.find(item => item.id === drag.id);
+        if (body) body.isAnchor = true;
+        return;
+      }
       setNodeLayout(current => {
         const next = { ...current, [drag.id!]: { ...current[drag.id!]!, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 } };
         layoutRef.current = { ...layoutRef.current, nodes: next };
@@ -493,6 +604,81 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       const scale = Math.min(3, Math.max(0.45, current.scale * (event.deltaY < 0 ? 1.12 : 0.89)));
       return { scale, x: point.x - ((point.x - current.x) / current.scale) * scale, y: point.y - ((point.y - current.y) / current.scale) * scale };
     });
+  }
+
+  async function applyGraphBackground(assetId: string) {
+    const scopeKey = backgroundScope === "WORKSPACE" && workspaceId
+      ? `GRAPH_CANVAS:${workspaceId}`
+      : "GRAPH_CANVAS";
+    if (backgroundScope === "WORKSPACE" && !workspaceId) {
+      setError("Select a Workspace before applying a Workspace-specific background.");
+      return;
+    }
+    setBackgroundBusy(true); setError("");
+    try {
+      await apiRequest("/media/me/background-preferences", {
+        method: "PUT",
+        body: JSON.stringify({
+          scope: "WORKSPACE", scopeKey, mediaAssetId: assetId,
+          settings: { fit: "cover", position: "center", opacity: 0.58, blur: 0, overlayColor: null },
+        }),
+      });
+      await refreshGraphBackgrounds();
+      setNotice(backgroundScope === "WORKSPACE" ? "Graph background applied to this Workspace." : "Graph background applied to all Workspaces.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to apply this Graph background.");
+    } finally { setBackgroundBusy(false); }
+  }
+
+  async function resetGraphBackground() {
+    const scopeKey = backgroundScope === "WORKSPACE" && workspaceId
+      ? `GRAPH_CANVAS:${workspaceId}`
+      : "GRAPH_CANVAS";
+    if (backgroundScope === "WORKSPACE" && !workspaceId) return;
+    setBackgroundBusy(true); setError("");
+    try {
+      const params = new URLSearchParams({ scope: "WORKSPACE", scopeKey });
+      await apiRequest(`/media/me/background-preferences?${params.toString()}`, { method: "DELETE" });
+      await refreshGraphBackgrounds();
+      setNotice(backgroundScope === "WORKSPACE"
+        ? "Workspace override removed; the shared Graph background is inherited."
+        : "Shared Graph background removed.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to reset this Graph background.");
+    } finally { setBackgroundBusy(false); }
+  }
+
+  async function uploadGraphBackground(file: File) {
+    setBackgroundBusy(true); setError("");
+    try {
+      if (file.size < 1 || file.size > 4 * 1024 * 1024) throw new Error("Choose an image no larger than 4 MB.");
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Choose a JPEG, PNG, or WebP image.");
+      const intent = await apiRequest<GraphUploadIntent>("/media/uploads", {
+        method: "POST",
+        body: JSON.stringify({ category: "BACKGROUND", contentType: file.type, byteSize: file.size }),
+      });
+      const response = await fetch(intent.url, { method: intent.method, headers: intent.headers, body: file });
+      if (!response.ok) {
+        await apiRequest(`/media/uploads/${intent.assetId}/cancel`, { method: "POST" }).catch(() => undefined);
+        throw new Error(`Object storage rejected the upload (HTTP ${response.status}).`);
+      }
+      await apiRequest(`/media/uploads/${intent.assetId}/complete`, { method: "POST" });
+      const scopeKey = backgroundScope === "WORKSPACE" && workspaceId
+        ? `GRAPH_CANVAS:${workspaceId}`
+        : "GRAPH_CANVAS";
+      if (backgroundScope === "WORKSPACE" && !workspaceId) throw new Error("Select a Workspace before uploading a Workspace-specific background.");
+      await apiRequest("/media/me/background-preferences", {
+        method: "PUT",
+        body: JSON.stringify({
+          scope: "WORKSPACE", scopeKey, mediaAssetId: intent.assetId,
+          settings: { fit: "cover", position: "center", opacity: 0.58, blur: 0, overlayColor: null },
+        }),
+      });
+      await refreshGraphBackgrounds();
+      setNotice("Image uploaded, verified, and applied as the Graph background.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to upload this Graph background.");
+    } finally { setBackgroundBusy(false); }
   }
 
   async function createMeaningBond(event: FormEvent<HTMLFormElement>) {
@@ -656,7 +842,10 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>{allNodeList.length === 0 ? "Your graph is ready for its first meaning." : "No words match the current CEFR filter."}</h3><p>{allNodeList.length === 0 ? "Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically." : "Try selecting another band, or turn the CEFR Filter off to show all entries."}</p></div> : <>
         <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span>Drag nodes or Cluster labels · Wheel to zoom · Drag empty canvas to pan</span><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.min(3, current.scale * 1.2) }))} aria-label="Zoom in">+</button><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.max(0.45, current.scale / 1.2) }))} aria-label="Zoom out">−</button><button type="button" className="text-button" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })}>Reset camera</button></div>
         <div className="graph-canvas">
-          <svg ref={canvasSvgRef} role="group" aria-label="Interactive semantic graph. Drag nodes and Cluster labels; drag the background to pan; use the mouse wheel to zoom. Similarity Bonds guide layout; Antonym Bonds are display-only." viewBox={`0 0 900 ${canvasHeight}`} preserveAspectRatio="xMidYMid meet" onPointerDown={beginCanvasPan} onPointerMove={moveCanvas} onPointerUp={finishCanvasDrag} onPointerCancel={finishCanvasDrag} onWheel={zoomCanvas} style={{ touchAction: "none", cursor: canvasDragRef.current?.kind === "pan" ? "grabbing" : "grab" }}><g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
+          <svg ref={canvasSvgRef} role="group" aria-label="Interactive semantic graph. Drag a Node or Cluster to reposition it; drag empty canvas space to pan; use the mouse wheel to zoom. Similarity Bonds guide live movement; Antonym Bonds are display-only." viewBox={`0 0 900 ${canvasHeight}`} preserveAspectRatio="xMidYMid meet" onPointerDown={beginCanvasPan} onPointerMove={moveCanvas} onPointerUp={finishCanvasDrag} onPointerCancel={finishCanvasDrag} onWheel={zoomCanvas} style={{ touchAction: "none", cursor: canvasDragRef.current?.kind === "pan" ? "grabbing" : "grab" }}>
+            <rect className="graph-canvas-hit-area" x="0" y="0" width="900" height={canvasHeight} fill="transparent" />
+            {graphBackgroundUrl && <image className="graph-canvas-background-image" href={graphBackgroundUrl} x="0" y="0" width="900" height={canvasHeight} preserveAspectRatio="xMidYMid slice" opacity={graphBackgroundPreference?.settings?.opacity ?? 0.58} pointerEvents="none" />}
+            <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
             {clusterCanvasItems.map(item => <g key={item.cluster.id} className="spatial-cluster" role="group" aria-label={`Cluster ${item.cluster.name}`} onPointerDown={event => beginClusterDrag(event, item)}>
               <rect x={item.x - 66} y={item.y - 18} width="132" height="36" rx="18" className="spatial-cluster-pill" />
               <text x={item.x} y={item.y + 4} textAnchor="middle" className="spatial-cluster-label">{item.cluster.name.length > 18 ? item.cluster.name.slice(0, 16) + "…" : item.cluster.name}</text>
@@ -691,6 +880,19 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
           </div>
         </header>
       <div className="graph-settings-controls">
+        <section className="graph-settings-section graph-background-settings" aria-labelledby="graph-background-title">
+          <div><p className="eyebrow">CANVAS APPEARANCE</p><h3 id="graph-background-title">Graph Background</h3><p className="helper-text">Choose a background for every Workspace or override only the selected Workspace.</p></div>
+          <label className="field graph-background-scope"><span>Apply to</span><select value={backgroundScope} onChange={event => setBackgroundScope(event.target.value as "ALL" | "WORKSPACE")}><option value="ALL">All Workspaces</option><option value="WORKSPACE" disabled={!workspaceId}>Selected Workspace</option></select></label>
+          <div className="graph-background-gallery" aria-label="Available background images">
+            {allGraphBackgroundAssets.map(asset => <GraphBackgroundOption key={asset.id} asset={asset} apiRequest={apiRequest} selected={graphBackgroundPreference?.mediaAsset.id === asset.id} onSelect={() => void applyGraphBackground(asset.id)} />)}
+            {allGraphBackgroundAssets.length === 0 && <p className="helper-text">No background images yet. Choose an image from the system library when available, or upload your own.</p>}
+          </div>
+          <div className="graph-background-upload">
+            <label className="field"><span>Upload your own image</span><input type="file" accept="image/jpeg,image/png,image/webp" disabled={backgroundBusy || (backgroundScope === "WORKSPACE" && !workspaceId)} onChange={event => { const file = event.target.files?.[0] ?? null; event.currentTarget.value = ""; if (file) void uploadGraphBackground(file); }} /></label>
+            <button type="button" className="quiet-button" onClick={() => void resetGraphBackground()} disabled={backgroundBusy || (backgroundScope === "WORKSPACE" && !workspaceId)}>Reset this scope</button>
+          </div>
+          <p className="helper-text">{backgroundScope === "WORKSPACE" ? "This Workspace's image overrides the shared Graph background. Resetting it restores the shared image." : "This image is the shared Graph background for all Workspaces that do not have their own override."}</p>
+        </section>
         <div className="graph-settings-section">
           <div><p className="eyebrow">GRAPH DISPLAY</p><h3>Filters & visibility</h3></div>
           <div className="graph-toggles">
