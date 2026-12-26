@@ -304,7 +304,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     if (drag.kind === "node" && drag.id) {
       setNodeLayout(current => ({ ...current, [drag.id!]: { x: world.x, y: world.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: (current[drag.id!]?.revision ?? 0) + 1 } }));
     } else if (drag.kind === "cluster" && drag.id) {
-      setClusterLayout(current => ({ ...current, [drag.id!]: { x: world.x, y: world.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: current[drag.id!]?.revision ?? 0 } }));
+      setClusterLayout(current => ({ ...current, [drag.id!]: { x: world.x, y: world.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: (current[drag.id!]?.revision ?? 0) + 1 } }));
       setNodeLayout(current => {
         const next = { ...current };
         for (const id of drag.memberIds ?? []) {
@@ -330,7 +330,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }
   function zoomCanvas(event: React.WheelEvent<SVGSVGElement>) {
     event.preventDefault();
-    const point = canvasPoint(event);
+    const point = canvasPoint(event.currentTarget, event.clientX, event.clientY);
     setCamera(current => {
       const scale = Math.min(3, Math.max(0.45, current.scale * (event.deltaY < 0 ? 1.12 : 0.89)));
       return { scale, x: point.x - ((point.x - current.x) / current.scale) * scale, y: point.y - ((point.y - current.y) / current.scale) * scale };
