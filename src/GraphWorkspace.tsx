@@ -981,6 +981,48 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   </div>;
 }
 
+function GraphBackgroundOption({
+  asset, apiRequest, selected, onSelect,
+}: {
+  asset: GraphMediaAsset;
+  apiRequest: ApiRequest;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const [element, setElement] = useState<HTMLButtonElement | null>(null);
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    if (!element) return;
+    let active = true;
+    const load = () => {
+      void getMediaObjectUrl(apiRequest, asset)
+        .then(next => { if (active) setUrl(next); })
+        .catch(() => { if (active) setUrl(""); });
+    };
+    if (typeof IntersectionObserver === "undefined") {
+      load();
+      return () => { active = false; };
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect();
+        load();
+      }
+    }, { rootMargin: "120px" });
+    observer.observe(element);
+    return () => { active = false; observer.disconnect(); };
+  }, [apiRequest, asset.id, asset.version, element]);
+  return <button ref={setElement} type="button"
+    className={selected ? "graph-background-choice selected" : "graph-background-choice"}
+    onClick={onSelect} aria-pressed={selected}>
+    {url ? <img src={url} alt="" loading="lazy" /> : <span className="graph-background-choice-placeholder">Preview</span>}
+    <span className="graph-background-choice-caption">
+      <strong>{asset.source === "SYSTEM" ? "Library" : "Your upload"}</strong>
+      <small>{asset.width && asset.height ? `${asset.width} × ${asset.height}` : "Image"}{asset.byteSize ? ` · ${(asset.byteSize / 1024 / 1024).toFixed(1)} MB` : ""}</small>
+    </span>
+  </button>;
+}
+
 function MeaningRecord({ bond, disabled, onSave, onDelete }: {
   bond: MeaningBondRecord; disabled: boolean;
   onSave: (bond: MeaningBondRecord, value: number) => void;
