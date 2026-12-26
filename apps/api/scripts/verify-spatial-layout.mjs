@@ -2,10 +2,12 @@ import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { PrismaService } from "../dist/prisma/prisma.service.js";
+import { PasswordHasher } from "../dist/auth/password-hasher.service.js";
 
 const port = 3188;
 const baseUrl = `http://127.0.0.1:${port}/api`;
 const prisma = new PrismaService();
+const passwordHasher = new PasswordHasher();
 const child = spawn(process.execPath, ["apps/api/dist/main.js"], {
   cwd: process.cwd(),
   env: {
@@ -68,25 +70,20 @@ try {
   await prisma.$connect();
   await waitForServer();
 
-  const adminPassword = "ci-spatial-admin-password";
-  const admin = await request("/auth/bootstrap-admin", {
-    method: "POST",
-    body: { username: `spatial-admin-${randomUUID()}`, password: adminPassword },
-    expected: 201,
-  });
-  const adminToken = await login(admin.username, adminPassword);
-
-  const userA = await request("/users", {
-    method: "POST", token: adminToken,
-    body: { username: `spatial-a-${randomUUID()}`, password: "spatial-user-a-password" },
-    expected: 201,
-  });
-  const userB = await request("/users", {
-    method: "POST", token: adminToken,
-    body: { username: `spatial-b-${randomUUID()}`, password: "spatial-user-b-password" },
-    expected: 201,
-  });
-  createdUserIds.push(userA.id, userB.id);
+  async function createTestUser(label, password) {
+    const id = randomUUID();
+    const username = `spatial-${label}-${randomUUID()}`;
+    const workspaceId = randomUUID();
+    const passwordHash = await passwordHasher.hash(password);
+    await prisma.$transaction(async tx => {
+      await tx.user.create({ data: { id, username, passwordHash, defaultWorkspaceId: workspaceId } });
+      await tx.workspace.create({ data: { id: workspaceId, userId: id, name: "Default Workspace" } });
+    });
+    createdUserIds.push(id);
+    return { id, username };
+  }
+  const userA = await createTestUser("a", "spatial-user-a-password");
+  const userB = await createTestUser("b", "spatial-user-b-password");
   const tokenA = await login(userA.username, "spatial-user-a-password");
   const tokenB = await login(userB.username, "spatial-user-b-password");
 
