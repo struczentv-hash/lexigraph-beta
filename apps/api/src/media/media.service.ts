@@ -1012,7 +1012,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     scope: BackgroundScope,
     rawScopeKey?: string,
   ): Promise<string> {
-    const scopeKey = await this.resolveBackgroundScopeKey(targetUserId, scope, rawScopeKey);
+    const scopeKey = getBackgroundScopeKey(scope, rawScopeKey);
     const match = scopeKey.match(/^GRAPH_CANVAS:([0-9a-f-]{36})$/i);
     if (match) {
       const workspace = await this.prisma.workspace.findFirst({
@@ -1093,7 +1093,7 @@ export class MediaService implements OnModuleInit, OnModuleDestroy {
     if (target.role === "ADMIN" && target.id !== actor.id) {
       throw new ForbiddenException("The ADMIN account's media cannot be changed by another account.");
     }
-    const scopeKey = getBackgroundScopeKey(scope, rawScopeKey);
+    const scopeKey = await this.resolveBackgroundScopeKey(targetUserId, scope, rawScopeKey);
     await this.prisma.backgroundPreference.deleteMany({
       where: { userId: targetUserId, scope, scopeKey },
     });
