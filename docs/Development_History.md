@@ -802,3 +802,13 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Merge:** `3780af893f799f66e650363450c47c4e9b47d99a`.
 - **Validation:** Exact-head CI on `9cb7b500fd3e80e37accab753f813c0358427354` passed; Workers build succeeded.
 - **Follow-up:** Owner requested removal of the duplicate bottom Profile Information panel, moving pronunciation/CEFR to the WordProfile header, POS only per Sense, and stronger Vietnamese meaning typography. Tracked in Hotfix #139.
+
+
+## 2026-12-26 — Hotfix #139 implementation: WordProfile header and Sense hierarchy
+
+- **Branch:** `hotfix/vocabulary-profile-header-senses-pr139`.
+- **Documentation-first commit:** `9d79fcb860dd070d4ae7a20fc192058284292120`.
+- **Implementation commit:** `883f139d3c8516299fab1dbe8a050c04bfe2c085`.
+- **Changes:** removed the duplicate bottom Profile Information panel; moved pronunciation and CEFR Band into the top WordProfile header; moved WordProfile edit/delete actions into that header; kept POS per Sense; reordered each Sense summary so Vietnamese meaning comes first and receives larger, heavier, highlighted styling, with English definition secondary.
+- **Preservation:** no backend/API/schema/migration/domain changes; existing Search, Workspace filtering, canonical data, Sense accordions and CRUD actions retained.
+- **Validation:** implementation committed; PR/CI status pending at time of this documentation update. No merge or deployment.

@@ -31,3 +31,12 @@ No backend/API/schema/migration/domain, Graph/navigation, AI/Gemini, media/stora
 4. Vietnamese meaning is visibly dominant over English definition.
 5. Profile edit/delete and Sense edit/delete actions remain available.
 6. Exact-head CI passes. Stop for owner review; do not merge or deploy.
+
+
+## Implementation record
+
+- Branch: `hotfix/vocabulary-profile-header-senses-pr139`.
+- Documentation commit: `9d79fcb860dd070d4ae7a20fc192058284292120`.
+- Implementation commit: `883f139d3c8516299fab1dbe8a050c04bfe2c085`.
+- Removed duplicate bottom panel, moved profile actions plus pronunciation/CEFR to the top header, retained POS per Sense, and made Vietnamese meaning the first and visually dominant text in each Sense summary.
+- Exact-head CI pending; no merge or deployment.

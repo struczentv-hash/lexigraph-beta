@@ -27,7 +27,7 @@ UI Rework 2.0.1 Phases A–F have been merged (PRs #134 and #136). Hotfix #137 m
 - No production migration, data backfill, destructive operation, or deployment without separate explicit owner approval.
 
 ## Next steps
-1. Complete Hotfix #139 presentation refinement and wait for exact-head CI.
+1. Wait for exact-head CI on Hotfix #139.
 2. Stop for owner review; do not merge or deploy without separate explicit approval.
 3. Keep Gemini disabled, preserve the no-payment/no-paid-fallback policy, and keep production migration/deployment behind separate explicit owner approval.
 
@@ -41,7 +41,7 @@ UI Rework 2.0.1 Phases A–F have been merged (PRs #134 and #136). Hotfix #137 m
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
-- **Hotfix #139 — WordProfile header and Sense hierarchy refinement:** Remove the duplicate bottom Profile Information panel; integrate pronunciation and CEFR Band into the top WordProfile header; keep POS on individual Senses; make Vietnamese meanings larger and visually prominent. Preserve global Search, the left Word List, dominant WordProfile, mobile Option C, canonical data and existing actions. Documentation-first; implementation and exact-head CI pending.
+- **Hotfix #139 — WordProfile header and Sense hierarchy refinement:** Implemented on branch `hotfix/vocabulary-profile-header-senses-pr139`; bottom Profile Information panel removed, pronunciation/CEFR moved into the top header, POS retained per Sense, Vietnamese meaning promoted above English definition with larger/highlighted styling. Implementation commit `883f139d3c8516299fab1dbe8a050c04bfe2c085`; exact-head CI pending.
 - **Hotfix #137 — Vocabulary Workspace visual refinement:** Merged at `a25453aa44bef701e022ec9cee0b8a5b986cbd85`; exact-head CI run #51814633574 passed. This first visual refinement was superseded by the owner's more precise structural requirements in Hotfix #138.
 - **PR #136 — UI Rework 2.0.1 Phase D+E+F:** Merged by owner on 25 December 2026. Delivered Word Workspace, Graph Settings overlay, Focus Mode integration, and “Map từ vựng” navigation label. Hotfix #137 is a follow-up visual refinement, not a replacement.
 - **PR #134 — UI Rework 2.0.1 Phase A+B+C:** Source audit, Light-first semantic theme foundation, and six-destination primary navigation implemented; merged to `main` at `38bf25696bac83d16a58c3b9609ac2ee3685cc83`. Exact-head CI run #51771735546 passed on implementation commit `b94a7d589dc47c89d661e131c6c141dc24b41aff`. No schema/migration or production changes.
