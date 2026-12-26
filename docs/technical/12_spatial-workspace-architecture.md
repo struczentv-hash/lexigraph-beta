@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Architecture Proposal
 
-**Status:** Phases B–F implemented and merged in PRs #144–#146  
+**Status:** Phases B–F implemented and merged in PRs #144–#146; Graph interaction/background hotfix #147 merged; corrective hotfix #148 in progress  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet  
