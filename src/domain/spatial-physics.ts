@@ -9,6 +9,27 @@ export type SpatialBody = {
   height: number;
 };
 
+export type SpatialLayoutPosition = { x: number; y: number; isAnchor: boolean; revision: number };
+
+export function translateClusterMembers(
+  current: Record<string, SpatialLayoutPosition>,
+  memberIds: string[],
+  delta: { x: number; y: number },
+  fallback: Map<string, { x: number; y: number }>,
+): Record<string, SpatialLayoutPosition> {
+  const next = { ...current };
+  for (const id of memberIds) {
+    if (next[id]?.isAnchor) continue;
+    const origin = next[id] ?? fallback.get(id);
+    if (!origin) continue;
+    next[id] = {
+      x: origin.x + delta.x, y: origin.y + delta.y,
+      isAnchor: false, revision: (next[id]?.revision ?? 0) + 1,
+    };
+  }
+  return next;
+}
+
 export type SpatialLink = {
   sourceId: string;
   targetId: string;
