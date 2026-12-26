@@ -244,8 +244,18 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
         {detailLoading && !detail ? <div className="content-card empty-state vocab-empty" role="status"><span className="loading-indicator" /><p>Loading selected entry…</p></div> : !detail ? <div className="content-card empty-state vocab-empty"><div className="empty-icon">⌘</div><h3>Select an entry</h3><p>Choose a saved item or create a new one.</p></div> : <>
           <section className="content-card vocab-profile-shell" aria-labelledby="vocab-profile-heading">
             <header className="vocab-profile-heading">
-              <p className="eyebrow">WORD PROFILE</p>
-              <h2 id="vocab-profile-heading">{detail.headword}</h2>
+              <div className="vocab-profile-heading-main">
+                <p className="eyebrow">WORD PROFILE</p>
+                <h2 id="vocab-profile-heading">{detail.headword}</h2>
+                <div className="vocab-profile-header-meta" aria-label="Word profile details">
+                  <span><small>PRONUNCIATION</small><strong>{detail.pronunciation || "Not added"}</strong></span>
+                  <span><small>CEFR BAND</small><strong>{detail.cefrBand || "Not assigned"}</strong></span>
+                </div>
+              </div>
+              <div className="vocab-profile-header-actions">
+                <button className="quiet-button" onClick={startEditProfile}>Edit WordProfile</button>
+                <button className="quiet-button danger-text" onClick={() => void deleteProfile()} disabled={saving}>Delete WordProfile</button>
+              </div>
             </header>
             <div className="vocab-section-heading">
               <div><p className="eyebrow">MEANING LAYER</p><h2>Senses <span className="count-badge">{detail.senses.length}</span></h2></div>
@@ -275,8 +285,8 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
                       <span className="sense-accordion-index">{String(index + 1).padStart(2, "0")}</span>
                       <span className="pos-tag">{POS_LABEL[sense.partOfSpeech]}</span>
                       <span className="sense-accordion-copy">
-                        {sense.definition && <span className="sense-accordion-definition">{sense.definition}</span>}
                         <span className="sense-accordion-meaning">{sense.vietnameseMeaning}</span>
+                        {sense.definition && <span className="sense-accordion-definition">{sense.definition}</span>}
                       </span>
                       <span className="sense-accordion-indicator" aria-hidden="true">{isExpanded ? "−" : "+"}</span>
                     </button>
@@ -288,16 +298,6 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
                   </article>;
                 })}
               </div>}
-            <section className="vocab-profile-information" aria-labelledby="vocab-profile-information-heading">
-              <div className="vocab-profile-information-heading"><p className="eyebrow">WORD PROFILE</p><h3 id="vocab-profile-information-heading">Profile information</h3></div>
-              <div className="vocab-profile-info-grid">
-                <div><span>Pronunciation</span><strong>{detail.pronunciation || "Not added"}</strong></div>
-                <div><span>Lexical type</span><strong>{detail.lexicalType}</strong></div>
-                <div><span>CEFR band</span><strong>{detail.cefrBand || "Not assigned"}</strong></div>
-                <div><span>Parts of speech</span><div className="vocab-profile-meta">{Array.from(new Set(detail.senses.map(sense => POS_LABEL[sense.partOfSpeech]))).map(label => <span className="vocab-pos-pill" key={label}>{label}</span>)}</div></div>
-              </div>
-              <div className="vocab-profile-actions"><button className="quiet-button" onClick={startEditProfile}>Edit WordProfile</button><button className="quiet-button danger-text" onClick={() => void deleteProfile()} disabled={saving}>Delete WordProfile</button></div>
-            </section>
           </section>
         </>}
       </section>
