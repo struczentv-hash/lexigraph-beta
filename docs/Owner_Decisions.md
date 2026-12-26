@@ -217,3 +217,16 @@ Scope is integration and acceptance of the already merged Phase B+C and Phase D+
 - Frontend/backend unit tests, typechecks, production builds, Prisma migration verification, existing E2E and dependency security audit.
 
 This authorization is limited to tests, integration fixes, and documentation needed to meet these acceptance criteria. It does not authorize production migration application, production data operations, deployment, merge, paid services/billing changes, or Gemini activation. Any material product/architecture expansion discovered during acceptance must return to the owner for approval.
+
+
+## Spatial Workspace — Graph interaction and background hotfix #147 (2026-12-26)
+
+**Approved for implementation:**
+- The Graph canvas must support intuitive pan of the visible graph viewport independently of dragging a Sense Node or Cluster. Panning changes only ephemeral camera state.
+- During a Sense Node drag, visible SIMILARITY-related movable Nodes must begin responding continuously before pointer release. Motion must be animated through the existing bounded simulation and respect fixed anchors, collision rules, unrelated-Node stability, and reduced-motion preferences.
+- Add Graph Background controls inside Graph settings. Users may select a published system-library background or upload a personal background using the existing Media System.
+- Provide a shared Graph background applying to all Workspaces and an optional override for the currently selected Workspace. The selected-Workspace override takes precedence and can be removed to inherit the shared Graph background.
+- Reuse existing MediaAsset, BackgroundPreference, object storage, upload verification, ownership checks, quota and transfer safeguards. No new storage provider, paid service, billing change, or Gemini activation.
+- Graph backgrounds and all Node/Cluster positions remain presentation metadata. No operation may mutate canonical WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters, or ClusterMemberships.
+
+**Implementation boundary:** This authorizes the bounded hotfix branch/PR and its tests. It does not authorize merge, production migration/data operations, or production deployment. The existing Media System and Spatial Workspace architecture remain authoritative for their respective invariants.
