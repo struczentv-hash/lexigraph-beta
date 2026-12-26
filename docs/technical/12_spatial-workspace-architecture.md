@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Architecture Proposal
 
-**Status:** APPROVED FOR PR #144 — Phase B + C implementation decisions  
+**Status:** Phase B+C implemented in merged PR #144; Phase D+E implementation baseline approved and implemented in open PR #145  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet  
@@ -307,11 +307,11 @@ Take canonical snapshots before and after layout-only operations and prove no ch
 
 ## 13. Decisions deferred to later phases
 
-1. Cluster group behavior for nested and overlapping memberships.
-2. Anchor release/reset interaction.
-3. Exact relationship weighting and physics model for Phase D.
-4. Multiple-tab/device conflict policy beyond per-item stale-revision rejection.
-5. Performance targets and test graph sizes for Phases E/F.
+1. Anchor release/reset interaction.
+2. Multiple-tab/device conflict policy beyond per-item stale-revision rejection.
+3. Agreed performance test sizes and measurable frame/save budgets for Phase E/F.
+4. Exact visual treatment and hit-testing policy for nested/overlapping Cluster labels.
+5. Production rollout and migration timing, which remain separately approval-gated.
 
 The owner-approved six movement/persistence principles remain binding. These unresolved decisions must be documented and approved before their corresponding implementation work begins.
 
@@ -324,3 +324,20 @@ This document authorizes the bounded Phase B + C implementation in PR #144, incl
 - Gemini activation or provider configuration changes.
 
 The implementation sequence is tracked in [Lexigraph 2.0.2 Spatial Workspace Roadmap](../roadmap/06_spatial-workspace.md). Proceed one PR at a time, with documentation synchronized before implementation, exact-head CI, owner review, and separate production approval where applicable.
+
+
+## 15. Owner-approved Phase D + E implementation baseline — PR #145
+
+The owner approved the following combined Phase D (Relationship and Physics Engine) + Phase E (Animation and Performance) behavior for PR #145:
+
+1. **Relationship inputs:** only visible SIMILARITY MeaningBonds attract endpoints; attraction weight derives from Strength (0–100). ANTONYM Bonds are rendered only and never exert force. Visible WordformBonds add a secondary, weaker attraction.
+2. **Collision constraints:** use Node geometry to detect overlap. Move unanchored objects only; prefer moving non-anchor objects. Two overlapping anchors remain fixed; do not silently violate either anchor.
+3. **Cluster movement:** preserve the group's translation intent while allowing controlled adjustment among movable members. Anchored members stay fixed. Nested Clusters remain distinct visual objects; overlapping memberships are supported and are not converted to exclusive membership.
+4. **Simulation:** bounded time-step integration, velocity damping and speed caps; activate on interaction/settling; sleep after a deterministic stable-frame threshold; wake on relevant graph/layout changes.
+5. **Animation:** use requestAnimationFrame, update SVG transforms without React state updates per frame, and commit the final/coalesced positions to React/layout state after settling.
+6. **Persistence:** use the existing Workspace-scoped batch layout endpoint; no write per animation frame. Preserve revision guards and debounced/periodic/final save behavior from Phase B.
+7. **Accessibility:** respect prefers-reduced-motion by disabling bounce/animated settling while preserving correct final coordinates and keyboard/touch access.
+
+Physical constants are centralized in the engine module as tunable defaults and covered by deterministic tests. They are implementation parameters, not new product-level semantics. The engine is presentation-only and must never mutate canonical lexical records, Bonds, Clusters or memberships.
+
+**Scope boundary:** PR #145 combines only Phases D+E. Phase F full integration/acceptance remains separate. This approval does not authorize production migration application, production data operations, deployment, merge, paid services/billing changes or Gemini activation.

@@ -96,6 +96,8 @@ The owner approved the specific Phase B + C architecture choices on 26 December 
 
 ### Phase D — Relationship and Physics Engine
 
+**Status:** Implemented in PR #145 (combined with Phase E); exact-head CI passed on commit bbe3ec7e6d709c689f6fc7a16c8ac133e94f9846. Awaiting owner review/merge.
+
 - Combine relationship-aware attraction with physical constraints.
 - Add collision detection and collision avoidance.
 - Keep unrelated Nodes stationary unless collision risk requires movement.
@@ -106,6 +108,8 @@ The owner approved the specific Phase B + C architecture choices on 26 December 
 **Exit criteria:** Deterministic unit/integration coverage for attraction, collisions, anchors, Cluster movement, and unrelated-Node stability.
 
 ### Phase E — Animation and Performance
+
+**Status:** Implemented in PR #145 (combined with Phase D); exact-head CI passed on commit bbe3ec7e6d709c689f6fc7a16c8ac133e94f9846. Awaiting owner review/merge.
 
 - Animate movement smoothly with damping and restrained bounce/settling.
 - Keep the engine active during drag and settling only.
@@ -205,10 +209,8 @@ The owner has resolved the PR #144 choices listed below. Remaining items are def
 |---|---|---|
 | #143 | Documentation: 2.0.2 roadmap and architecture proposal | Owner architecture review |
 | #144 | Phase B + C: Workspace Layout Persistence + Spatial Canvas | Owner-approved schema/renderer/camera decisions and exact-head CI |
-| #145 | Spatial Canvas | Canvas interaction and accessibility review |
-| #146 | Relationship and Physics Engine | Deterministic physics and semantic-safety tests |
-| #147 | Animation and Performance | Profiling and reduced-motion review |
-| #148 | Integration and Acceptance | Full acceptance and owner review |
+| #145 | Phase D + E: Relationship/Physics Engine + Animation/Performance | Deterministic physics, anchor safety, frame lifecycle and reduced-motion checks |
+| #146 | Phase F: Integration and Acceptance | Full acceptance and owner review |
 
 Numbers after #143 are planning placeholders and must be checked against GitHub before creating each PR. Work remains one PR at a time.
 
@@ -218,3 +220,18 @@ Numbers after #143 are planning placeholders and must be checked against GitHub 
 - PR #144 is authorized to implement Phase B + C using the approved two-table schema, existing inline SVG renderer, and transient camera Pan/Zoom.
 - A migration may be included in the PR but must not be applied to production without separate explicit approval.
 - No merge, deployment, production data operation, paid service, billing change, or Gemini activation is authorized.
+
+
+### Phase D+E implementation decisions — owner approved for PR #145
+
+The owner approved a combined Phase D + E implementation in PR #145 with these rules:
+
+- SIMILARITY MeaningBonds attract visible endpoints, scaled by the existing 0–100 Strength value. ANTONYM Bonds are display-only and never contribute physics forces.
+- Visible WordformBonds provide a weaker secondary attraction than SIMILARITY Bonds.
+- Collision avoidance operates on visible Node bounds. Only unanchored objects may be displaced; fixed anchors remain authoritative even when two anchors overlap.
+- Cluster group intent is preserved; already-anchored members do not move. Nested Clusters remain distinct and overlapping memberships remain valid.
+- The simulation uses bounded requestAnimationFrame steps, damping and velocity limits, and sleeps after stable frames. It wakes only for relevant interaction or graph changes.
+- React state is not updated for every physics frame. Visual transforms are updated imperatively during animation, then committed/coalesced for layout persistence. Existing batch layout API remains the only persistence path.
+- prefers-reduced-motion disables bounce/animated settling while preserving the final spatial result.
+
+Initial physical constants must be centralized, documented as tunable implementation defaults, and covered by deterministic tests; they must not be scattered through the renderer. This approval does not include Phase F full integration/acceptance, production migration/deployment, or production rollout.
