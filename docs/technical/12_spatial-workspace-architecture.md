@@ -360,3 +360,30 @@ Acceptance work implemented in PR #146 (exact-head CI passed on `8eb001ca88250b3
 **Current gate:** PR #146 is open and unmerged, awaiting owner review. CI success does not imply browser/device production testing or deployment.
 
 Production migration application, backfill, deployment, paid services/billing changes and Gemini activation remain separately approval-gated.
+
+
+## 17. Owner-approved Graph interaction/background hotfix #147
+
+### 17.1 Canvas navigation
+
+The Canvas exposes a dedicated empty-surface pan gesture. Pointer capture belongs to the SVG viewport, while Node and Cluster handlers stop propagation and own their independent drag gestures. Camera transform remains ephemeral. Panning must not change stored world coordinates, anchor flags, or revisions. The viewport must allow users to recover Nodes that are outside the currently visible region through pan/zoom; do not mutate Node coordinates merely to fit the viewport.
+
+### 17.2 Live drag-coupled physics
+
+The physics lifecycle begins when a Node drag begins. The actively dragged Node is represented as a kinematic/fixed target whose world position is updated from pointer movement. Each animation frame advances the remaining movable bodies using the existing stepSpatialPhysics rules and applies SVG transforms/edge endpoints without requiring a React render per frame. The dragged target must not be displaced by physics or collision response. Existing anchors remain fixed; visible SIMILARITY bonds drive the existing weighted attraction; WordformBonds remain weaker; ANTONYM remains display-only; unrelated Nodes remain still unless collision constraints require movement.
+
+On pointer release, the dragged Node becomes the persisted manual anchor and the same bounded simulation continues until stable or its configured maximum duration. Periodic/final saves continue through the existing Workspace layout API; no database write occurs per animation frame. Reduced-motion mode must produce the correct final layout without animated settling.
+
+### 17.3 Graph background preference model
+
+Reuse MediaAsset and BackgroundPreference; no schema migration or second storage system is required. Existing BackgroundScope.WORKSPACE accepts:
+- scopeKey GRAPH: shared Graph background inherited by all Workspaces.
+- scopeKey GRAPH:<workspaceId>: Workspace-specific Graph override.
+
+The backend validates that a Workspace-specific key contains a valid Workspace ID owned by the target User for every write, delete, or shuffle operation. MediaAsset ownership/visibility validation remains unchanged. The Graph resolves the active preference by preferring its Workspace override and falling back to shared GRAPH.
+
+The Graph background is rendered within the Graph canvas only. It must not modify the global application background or the existing Vocabulary/Import backgrounds. Use existing upload intent, direct object-storage upload, verification, private read-grant delivery, system-library listing, account quota and transfer-budget controls. The browser must not persist object-storage credentials or bypass the API's media authorization.
+
+### 17.4 Data invariants and rollout
+
+Node positions, anchor state, camera state and background preferences are presentation metadata. These operations must not mutate canonical WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters, or ClusterMemberships. No production migration, backfill, deployment, paid service, billing change, R2 activation, or Gemini activation is authorized by this hotfix.
