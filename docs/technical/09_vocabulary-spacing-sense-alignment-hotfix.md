@@ -27,3 +27,11 @@ No backend/API/schema/migration/domain/Graph/navigation/AI/Gemini/media/storage/
 4. Expanded content and action row are grouped and proportionate.
 5. No responsive overflow or clipped controls; Light and Navy remain usable.
 6. Exact-head CI passes. Stop for owner review; do not merge/deploy.
+
+
+## Implementation record
+
+- Documentation-first commit: `2cf1646d4a6c9a23439bff782395b0c88fae385e`.
+- Implementation commit: `80aa1eaa0f470d65077140d8e95940e22cdb7a0a`.
+- Reduced excess vertical spacing, centered Sense index/POS/meaning/expand control, increased supporting content readability, and visually grouped empty examples and action buttons.
+- Exact-head CI pending; no merge or deployment.
