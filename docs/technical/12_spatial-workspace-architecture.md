@@ -393,7 +393,7 @@ Node positions, anchor state, camera state and background preferences are presen
 
 ## 18. Corrective hotfix #148 — Custom Background and pointer gesture reliability
 
-The owner reported two regressions after PR #147: the Custom Background option is not discoverable in Graph Settings, and Sense Nodes cannot be moved.
+The owner reported two regressions after PR #147: the Custom Background option was not discoverable in Graph Settings, and Sense Nodes could not be moved. PR #148 implements the corrective UI and pointer-gesture changes; exact-head PR and push CI passed on a19bd700c2aea9c5fc9f24905d7641c14b65fe32. PR #148 remains open and unmerged.
 
 ### 18.1 Explicit Custom Background control
 
