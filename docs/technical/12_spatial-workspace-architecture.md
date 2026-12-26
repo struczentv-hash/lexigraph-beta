@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Architecture Proposal
 
-**Status:** Phases B–E implemented and merged in PRs #144–#145; Phase F authorized for PR #146  
+**Status:** Phases B–F implemented and merged in PRs #144–#146  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet  
@@ -377,8 +377,8 @@ On pointer release, the dragged Node becomes the persisted manual anchor and the
 ### 17.3 Graph background preference model
 
 Reuse MediaAsset and BackgroundPreference; no schema migration or second storage system is required. Existing BackgroundScope.WORKSPACE accepts:
-- scopeKey GRAPH_CANVAS: shared Graph background inherited by all Workspaces.
-- scopeKey GRAPH_CANVAS:<workspaceId>: Workspace-specific Graph override.
+- scopeKey `GRAPH_CANVAS`: shared Graph background inherited by all Workspaces.
+- scopeKey `GRAPH_CANVAS:<workspaceId>`: Workspace-specific Graph override.
 
 The backend validates that a Workspace-specific key contains a valid Workspace ID owned by the target User for every write, delete, or shuffle operation. MediaAsset ownership/visibility validation remains unchanged. The Graph resolves the active preference by preferring its Workspace override and falling back to shared GRAPH.
 
