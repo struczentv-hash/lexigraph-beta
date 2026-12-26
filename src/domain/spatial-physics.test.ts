@@ -1,11 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, type SpatialBody } from "./spatial-physics";
+import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, type SpatialBody } from "./spatial-physics";
 
 const body = (id: string, x: number, isAnchor = false): SpatialBody => ({
   id, x, y: 100, vx: 0, vy: 0, isAnchor, width: 150, height: 62,
 });
 
 describe("spatial physics", () => {
+
+
+  it("preserves anchored members during Cluster group translation", () => {
+    const next = translateClusterMembers({
+      fixed: { x: 10, y: 20, isAnchor: true, revision: 3 },
+      movable: { x: 30, y: 40, isAnchor: false, revision: 2 },
+    }, ["fixed", "movable", "new"], { x: 15, y: -5 }, new Map([["new", { x: 50, y: 60 }]]));
+    expect(next.fixed).toEqual({ x: 10, y: 20, isAnchor: true, revision: 3 });
+    expect(next.movable).toEqual({ x: 45, y: 35, isAnchor: false, revision: 3 });
+    expect(next.new).toEqual({ x: 65, y: 55, isAnchor: false, revision: 1 });
+  });
 
   it("keeps Antonym display-only and includes only visible Similarity endpoints", () => {
     const links = buildSpatialLinks([
