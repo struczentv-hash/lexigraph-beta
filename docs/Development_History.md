@@ -819,3 +819,19 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - Light Appearance: slightly darker outer canvas to increase separation from white Word List, Search and WordProfile surfaces.
 - Navy Appearance: brighten Search, Word List and WordProfile interiors for clearer hierarchy against the dark canvas.
 - Hide absent pronunciation and CEFR metadata entirely; do not render placeholder labels or “Not added” / “Not assigned”.
+
+
+## 2026-12-26 — Hotfix #139 merged and Hotfix #140 scoped
+
+- PR #139 merged by the owner after exact-head CI passed. The merged refinement removed duplicate Profile Information, moved optional pronunciation/CEFR into the header, retained POS per Sense, and emphasized Vietnamese meaning.
+- Owner's next visual review identified excess whitespace above the WordProfile, asymmetrical Sense title alignment, and supporting Sense details (POS, examples, actions) appearing too small and visually detached.
+- Hotfix #140 is scoped as a presentation-only refinement: compact vertical rhythm, balanced single-row Sense heading, and better scale/grouping for supporting content. No backend/API/schema/migration/domain changes.
+
+
+### Hotfix #140 implementation — 26 December 2026
+
+- **Branch:** `hotfix/vocabulary-workspace-spacing-sense-alignment-pr140`.
+- **Documentation-first commit:** `2cf1646d4a6c9a23439bff782395b0c88fae385e`.
+- **Implementation commit:** `80aa1eaa0f470d65077140d8e95940e22cdb7a0a`.
+- **Changes:** tightened page-heading/profile spacing and internal WordProfile gaps; centered Sense index, POS, Vietnamese meaning and accordion control on one row; increased supporting text/action sizes; grouped the empty-example state and expanded content with the Sense.
+- **Validation:** committed; exact-head CI pending. No merge/deployment.

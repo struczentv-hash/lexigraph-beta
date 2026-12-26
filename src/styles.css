@@ -1354,3 +1354,53 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 :root[data-theme="dark"] .vocab-profile-shell {
   border-color: rgba(165,180,252,.18);
 }
+
+
+/* Hotfix #140 — compact vertical rhythm and balanced Sense composition */
+.vocab-detail { gap: 8px; }
+.vocab-detail > .page-heading { margin: 0 0 3px; padding-block: 0; }
+.vocab-detail > .page-heading h1 { margin-top: 0; margin-bottom: 4px; }
+.vocab-detail > .page-heading p:not(.eyebrow) { margin-top: 4px; margin-bottom: 0; line-height: 1.45; }
+.vocab-profile-shell { gap: 12px; min-height: 0; }
+.vocab-profile-heading { padding-bottom: 10px; }
+.vocab-profile-shell > .vocab-section-heading { padding-block: 0; }
+.sense-node-list { gap: 9px; }
+.sense-accordion-trigger { align-items: center; grid-template-columns: 34px auto minmax(0,1fr) 28px; gap: 10px; padding: 13px 16px; }
+.sense-accordion-index { min-width: 32px; min-height: 32px; font-size: 12px; }
+.sense-accordion-trigger > .pos-tag { align-self: center; padding: 6px 11px; font-size: 12px; line-height: 1.25; }
+.sense-accordion-copy { align-self: center; align-content: center; justify-items: start; gap: 6px; }
+.sense-accordion-meaning { padding: 7px 12px; font-size: 16px; line-height: 1.45; }
+.sense-accordion-definition { font-size: 13px; line-height: 1.45; }
+.sense-accordion-indicator { align-self: center; width: 28px; height: 28px; }
+.sense-accordion-panel { padding: 0 16px 13px 60px; }
+.sense-no-examples { display: block; margin: 7px 0 0; padding: 9px 11px; border-radius: 8px; color: var(--color-text-secondary); background: var(--color-surface-overlay); font-size: 12px; line-height: 1.45; }
+.sense-accordion-panel .workspace-examples { gap: 9px; margin: 8px 0 0; padding: 10px 0 0; }
+.sense-accordion-panel .workspace-examples li { padding-left: 12px; font-size: 13px; line-height: 1.55; }
+.sense-accordion-panel .workspace-examples small { margin-top: 3px; font-size: 12px; }
+.sense-accordion-panel .vocab-profile-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; padding-top: 10px; }
+.sense-accordion-panel .vocab-profile-actions .quiet-button { min-height: 34px; padding: 7px 12px; font-size: 12px; }
+@media (max-width: 760px) {
+  .vocab-detail { gap: 6px; }
+  .vocab-detail > .page-heading { margin-bottom: 0; }
+  .vocab-profile-shell { gap: 10px; min-height: 0; }
+  .sense-accordion-trigger { grid-template-columns: 27px auto minmax(0,1fr) 24px; align-items: center; gap: 6px; padding: 10px 8px; }
+  .sense-accordion-index { grid-column: auto; grid-row: auto; min-width: 26px; min-height: 27px; font-size: 11px; }
+  .sense-accordion-trigger > .pos-tag { grid-column: auto; grid-row: auto; justify-self: start; padding: 5px 8px; font-size: 11px; }
+  .sense-accordion-copy { grid-column: auto; grid-row: auto; gap: 5px; }
+  .sense-accordion-meaning { padding: 6px 8px; font-size: 14px; line-height: 1.4; }
+  .sense-accordion-definition { font-size: 11px; }
+  .sense-accordion-indicator { grid-column: auto; grid-row: auto; width: 24px; height: 24px; }
+  .sense-accordion-panel { padding: 0 9px 11px 41px; }
+  .sense-no-examples { margin-top: 6px; padding: 8px 9px; font-size: 11px; }
+  .sense-accordion-panel .workspace-examples li { font-size: 12px; }
+  .sense-accordion-panel .workspace-examples small { font-size: 11px; }
+  .sense-accordion-panel .vocab-profile-actions { justify-content: flex-start; flex-wrap: wrap; gap: 6px; margin-top: 9px; padding-top: 9px; }
+  .sense-accordion-panel .vocab-profile-actions .quiet-button { min-height: 32px; padding: 6px 9px; font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .sense-accordion-trigger { grid-template-columns: 24px auto minmax(0,1fr) 22px; gap: 5px; padding: 9px 6px; }
+  .sense-accordion-index { min-width: 23px; min-height: 24px; font-size: 10px; }
+  .sense-accordion-trigger > .pos-tag { padding: 4px 6px; font-size: 10px; }
+  .sense-accordion-meaning { padding: 5px 7px; font-size: 13px; }
+  .sense-accordion-panel { padding-left: 35px; }
+}

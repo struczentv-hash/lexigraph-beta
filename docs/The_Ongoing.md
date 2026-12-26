@@ -1,13 +1,16 @@
 # The Ongoing
 
 **Updated at:** 26 December 2026  
-**Version:** 2.0.1 — Phases A–F and Hotfixes #137–#138 merged; Vocabulary Profile refinement #139 in progress; Lexigraph 2.0 A–G complete  
+**Version:** 2.0.1 — Phases A–F and Hotfixes #137–#138 merged; Vocabulary Profile refinements #139 merged; spacing and Sense alignment refinement #140 in progress; Lexigraph 2.0 A–G complete  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
 **Lexigraph 2.0 — IMPLEMENTATION COMPLETE (A–G).** PRs #124–#131 delivered the architecture, schema, Multi-Workspace backend/UI, TSV import, Vocabulary Packs, and integration/acceptance coverage. PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`. Production migration/backfill and deployment remain behind separate owner approval.
 
 ## Current sub-phase
+Hotfix #139 was merged by the owner; exact-head CI and Workers build passed. The current owner review targets remaining vertical whitespace and uneven/undersized Sense content, tracked in Hotfix #140.
+
+
 UI Rework 2.0.1 Phases A–F have been merged (PRs #134 and #136). Hotfix #137 merged at `a25453aa44bef701e022ec9cee0b8a5b986cbd85`; Hotfix #138 merged at `3780af893f799f66e650363450c47c4e9b47d99a`. Exact-head CI for PR #138 passed. The owner requested a focused refinement: remove the duplicate bottom Profile Information panel, move pronunciation and CEFR into the WordProfile header, keep POS exclusively on each Sense, and emphasize Vietnamese meaning.
 
 **UI Rework 2.0.1 — Phase A+B+C merged in PR #134 (merge commit `38bf25696bac83d16a58c3b9609ac2ee3685cc83`); exact-head CI passed. Phases D+E+F were delivered in PR #136, merged by the owner on 25 December 2026. Navigation label: “Map từ vựng”; internal page and route remain `graph`. Hotfix #137 and #138 are follow-up refinements of the Vocabulary Workspace only.
@@ -27,7 +30,7 @@ UI Rework 2.0.1 Phases A–F have been merged (PRs #134 and #136). Hotfix #137 m
 - No production migration, data backfill, destructive operation, or deployment without separate explicit owner approval.
 
 ## Next steps
-1. Wait for exact-head CI on Hotfix #139.
+1. Complete Hotfix #140 visual spacing and Sense alignment refinement; wait for exact-head CI.
 2. Stop for owner review; do not merge or deploy without separate explicit approval.
 3. Keep Gemini disabled, preserve the no-payment/no-paid-fallback policy, and keep production migration/deployment behind separate explicit owner approval.
 
@@ -41,6 +44,7 @@ UI Rework 2.0.1 Phases A–F have been merged (PRs #134 and #136). Hotfix #137 m
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
+- **Hotfix #140 — WordProfile spacing and Sense alignment:** Reduce excessive vertical whitespace above/between WordProfile sections; align Sense index, POS and Vietnamese meaning into one balanced row; strengthen supporting Sense details and expanded content so they are readable and visually anchored. Implemented on branch `hotfix/vocabulary-workspace-spacing-sense-alignment-pr140`; implementation commit `80aa1eaa0f470d65077140d8e95940e22cdb7a0a`; exact-head CI pending.
 - **Hotfix #139 — WordProfile header and Sense hierarchy refinement:** Implemented on branch `hotfix/vocabulary-profile-header-senses-pr139`; bottom Profile Information panel removed, pronunciation/CEFR moved into the top header, POS retained per Sense, Vietnamese meaning promoted above English definition with larger/highlighted styling. Implementation commit `883f139d3c8516299fab1dbe8a050c04bfe2c085`; exact-head CI pending.
 - **Hotfix #137 — Vocabulary Workspace visual refinement:** Merged at `a25453aa44bef701e022ec9cee0b8a5b986cbd85`; exact-head CI run #51814633574 passed. This first visual refinement was superseded by the owner's more precise structural requirements in Hotfix #138.
 - **PR #136 — UI Rework 2.0.1 Phase D+E+F:** Merged by owner on 25 December 2026. Delivered Word Workspace, Graph Settings overlay, Focus Mode integration, and “Map từ vựng” navigation label. Hotfix #137 is a follow-up visual refinement, not a replacement.

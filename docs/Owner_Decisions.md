@@ -110,3 +110,15 @@ These are presentation/interaction decisions only. Preserve canonical vocabulary
 - Preserve global Search, left-side Word List, dominant WordProfile, mobile two-column Option C, existing actions, canonical data and Workspace filtering.
 
 Presentation-only. No API, schema, migration, domain, AI, media, storage, payment, or production changes.
+
+
+## 2026-12-26 — Vocabulary Workspace spacing and Sense alignment (Hotfix #140)
+
+Owner review of the latest WordProfile screenshots identified three issues: excessive empty vertical space above the WordProfile / between its sections; an asymmetrical Sense summary row; and supporting content (POS, example state/content, and actions) too small and visually afloat. The next refinement must:
+
+- Reduce unnecessary vertical gaps so the WordProfile moves upward and its header, Meaning Layer and Sense list read as one connected composition. Preserve the global page hierarchy and avoid clipping/overlap.
+- Align Sense number, POS and Vietnamese meaning on a shared visual centerline with consistent sizing, spacing and responsive wrapping. The Vietnamese meaning remains the strongest element.
+- Increase and anchor supporting details (POS, English definition if present, examples/empty state, attributes and actions) so they are readable and visually connected to the Sense rather than floating in excess whitespace.
+- Preserve all prior Hotfix #139 decisions: no duplicate Profile Information panel; optional pronunciation/CEFR only when populated; POS per Sense; highlighted Vietnamese meaning; existing actions, global Search, left Word List, mobile Option C, both themes, canonical data and Workspace filtering.
+
+Presentation-only. No backend/API/schema/migration/domain/Graph/navigation/AI/media/storage/payment or production changes. Documentation first; exact-head CI required; stop before merge/deployment.
