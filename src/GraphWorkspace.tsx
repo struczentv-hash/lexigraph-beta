@@ -3,6 +3,7 @@ import type { CEFRBand, PartOfSpeech, SenseNode, WordProfile } from "./domain/ty
 import { findWorkspaceCluster } from "./domain/workspace-cluster";
 import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
 import { getMediaObjectUrl } from "./media-image-cache";
+import { clientToSvgPoint, isMatchingPointerId } from "./domain/graph-pointer-gesture";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Profile = WordProfile & { senses: SenseNode[] };
@@ -416,31 +417,19 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }), [clusters, nodeList, clusterLayout]);
 
   function canvasPoint(svg: SVGSVGElement, clientX: number, clientY: number) {
-    const matrix = svg.getScreenCTM();
-    if (matrix) {
-      const point = svg.createSVGPoint();
-      point.x = clientX;
-      point.y = clientY;
-      const local = point.matrixTransform(matrix.inverse());
-      return { x: local.x, y: local.y };
-    }
-    const rect = svg.getBoundingClientRect();
-    return {
-      x: (clientX - rect.left) * 900 / Math.max(1, rect.width),
-      y: (clientY - rect.top) * canvasHeight / Math.max(1, rect.height),
-    };
+    return clientToSvgPoint(svg, clientX, clientY, canvasHeight);
   }
   function startPointerTracking(pointerId: number) {
     pointerCleanupRef.current?.();
     const handleMove = (event: PointerEvent) => {
-      if (event.pointerId !== pointerId) return;
+      if (!isMatchingPointerId(pointerId, event.pointerId)) return;
       const svg = canvasSvgRef.current;
       if (!svg) return;
       event.preventDefault();
       moveCanvasAt(svg, event.clientX, event.clientY, pointerId);
     };
     const handleEnd = (event: PointerEvent) => {
-      if (event.pointerId === pointerId) finishCanvasDrag(pointerId);
+      if (isMatchingPointerId(pointerId, event.pointerId)) finishCanvasDrag(pointerId);
     };
     window.addEventListener("pointermove", handleMove, { passive: false });
     window.addEventListener("pointerup", handleEnd);
@@ -494,7 +483,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }
   function moveCanvasAt(svg: SVGSVGElement, clientX: number, clientY: number, pointerId: number) {
     const drag = canvasDragRef.current;
-    if (!drag || drag.pointerId !== pointerId) return;
+    if (!drag || !isMatchingPointerId(drag.pointerId, pointerId)) return;
     const point = canvasPoint(svg, clientX, clientY);
     if (drag.kind === "pan") {
       setCamera(current => ({ ...current, x: current.x + point.x - drag.lastX, y: current.y + point.y - drag.lastY }));
@@ -690,7 +679,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
 
   function finishCanvasDrag(pointerId?: number) {
     const drag = canvasDragRef.current;
-    if (drag && pointerId !== undefined && drag.pointerId !== pointerId) return;
+    if (drag && pointerId !== undefined && !isMatchingPointerId(drag.pointerId, pointerId)) return;
     canvasDragRef.current = null;
     pointerCleanupRef.current?.();
     pointerCleanupRef.current = null;
