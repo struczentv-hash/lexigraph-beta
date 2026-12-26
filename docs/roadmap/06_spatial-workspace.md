@@ -218,3 +218,18 @@ Numbers after #143 are planning placeholders and must be checked against GitHub 
 - PR #144 is authorized to implement Phase B + C using the approved two-table schema, existing inline SVG renderer, and transient camera Pan/Zoom.
 - A migration may be included in the PR but must not be applied to production without separate explicit approval.
 - No merge, deployment, production data operation, paid service, billing change, or Gemini activation is authorized.
+
+
+### Phase D+E implementation decisions — owner approved for PR #145
+
+The owner approved a combined Phase D + E implementation in PR #145 with these rules:
+
+- SIMILARITY MeaningBonds attract visible endpoints, scaled by the existing 0–100 Strength value. ANTONYM Bonds are display-only and never contribute physics forces.
+- Visible WordformBonds provide a weaker secondary attraction than SIMILARITY Bonds.
+- Collision avoidance operates on visible Node bounds. Only unanchored objects may be displaced; fixed anchors remain authoritative even when two anchors overlap.
+- Cluster group intent is preserved; already-anchored members do not move. Nested Clusters remain distinct and overlapping memberships remain valid.
+- The simulation uses bounded requestAnimationFrame steps, damping and velocity limits, and sleeps after stable frames. It wakes only for relevant interaction or graph changes.
+- React state is not updated for every physics frame. Visual transforms are updated imperatively during animation, then committed/coalesced for layout persistence. Existing batch layout API remains the only persistence path.
+- prefers-reduced-motion disables bounce/animated settling while preserving the final spatial result.
+
+Initial physical constants must be centralized, documented as tunable implementation defaults, and covered by deterministic tests; they must not be scattered through the renderer. This approval does not include Phase F full integration/acceptance, production migration/deployment, or production rollout.
