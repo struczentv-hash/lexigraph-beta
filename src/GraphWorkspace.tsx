@@ -259,28 +259,28 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const selectedCluster = clusterDetail;
   const canvasHeight = Math.max(420, Math.ceil(allNodeList.length / Math.max(1, Math.min(4, Math.ceil(Math.sqrt(allNodeList.length * 1.45))))) * 128 + 60);
   const clusterCanvasItems = useMemo(() => clusters.flatMap(cluster => {
-    const members = (cluster.memberships ?? []).map(item => allNodeList.find(node => node.sense.id === item.senseNodeId)).filter((node): node is GraphNode => Boolean(node));
+    const members = (cluster.memberships ?? []).map(item => nodeList.find(node => node.sense.id === item.senseNodeId)).filter((node): node is GraphNode => Boolean(node));
     if (!members.length) return [];
     const fallback = { x: members.reduce((sum, node) => sum + node.x, 0) / members.length, y: members.reduce((sum, node) => sum + node.y, 0) / members.length };
     const saved = clusterLayout[cluster.id];
     return [{ cluster, members, x: saved?.x ?? fallback.x, y: saved?.y ?? fallback.y }];
-  }), [clusters, allNodeList, clusterLayout]);
+  }), [clusters, nodeList, clusterLayout]);
 
-  function canvasPoint(event: React.PointerEvent<SVGSVGElement> | React.WheelEvent<SVGSVGElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    return { x: (event.clientX - rect.left) * 900 / rect.width, y: (event.clientY - rect.top) * canvasHeight / rect.height };
+  function canvasPoint(svg: SVGSVGElement, clientX: number, clientY: number) {
+    const rect = svg.getBoundingClientRect();
+    return { x: (clientX - rect.left) * 900 / rect.width, y: (clientY - rect.top) * canvasHeight / rect.height };
   }
   function beginCanvasPan(event: React.PointerEvent<SVGSVGElement>) {
     if (event.target !== event.currentTarget) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    const point = canvasPoint(event);
+    const point = canvasPoint(event.currentTarget, event.clientX, event.clientY);
     canvasDragRef.current = { kind: "pan", lastX: point.x, lastY: point.y };
   }
   function beginNodeDrag(event: React.PointerEvent<SVGGElement>, node: GraphNode) {
     event.stopPropagation(); event.preventDefault();
     const svg = event.currentTarget.ownerSVGElement;
     if (svg) svg.setPointerCapture(event.pointerId);
-    const point = canvasPoint({ currentTarget: svg!, clientX: event.clientX, clientY: event.clientY } as React.PointerEvent<SVGSVGElement>);
+    const point = canvasPoint(svg!, event.clientX, event.clientY);
     canvasDragRef.current = { kind: "node", id: node.sense.id, lastX: (point.x - camera.x) / camera.scale, lastY: (point.y - camera.y) / camera.scale };
   }
   function beginClusterDrag(event: React.PointerEvent<SVGGElement>, item: (typeof clusterCanvasItems)[number]) {
