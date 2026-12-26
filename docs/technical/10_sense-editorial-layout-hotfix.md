@@ -32,3 +32,11 @@ No backend/API/schema/migration/domain/Graph/navigation/AI/Gemini/media/storage/
 - Missing pronunciation/CEFR are omitted; long meaning and narrow screens wrap cleanly.
 - Expanded details/actions remain readable and accessible.
 - Exact-head CI passes. Stop for owner review; do not merge/deploy.
+
+
+## Implementation record
+
+- Documentation-first commit: `f042a2b4152d170f3a4d53c957f0d77a3cc8643c`.
+- Implementation commit: `112e483e520072a253dcd975559b43b33af81666`.
+- Vietnamese meaning is rendered without a bubble using a larger editorial serif stack; POS/Pronunciation/CEFR are grouped at the far right on wide screens and grouped beneath the meaning on narrow screens. WordProfile divider and Sense card outline are stronger.
+- Exact-head CI pending; no merge or deployment.

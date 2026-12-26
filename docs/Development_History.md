@@ -842,3 +842,12 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - PR #140 merged by the owner after exact-head CI passed. It tightened WordProfile spacing and balanced the Sense row.
 - Owner's next direction: remove the pill/bubble treatment around Vietnamese meaning; present it as the standalone visual headline in a larger editorial/custom-feeling typeface. Arrange each Sense as number → meaning, with POS, Pronunciation and CEFR Band grouped at the far right, separate from meaning. Strengthen the divider between WordProfile title and Sense section and strengthen the Sense card border.
 - Hotfix #141 is presentation-only. No API/schema/migration/domain changes. Wait for exact-head CI and owner review; no merge/deployment without approval.
+
+
+### Hotfix #141 implementation — 26 December 2026
+
+- **Branch:** `hotfix/sense-editorial-layout-pr141`.
+- **Documentation-first commit:** `f042a2b4152d170f3a4d53c957f0d77a3cc8643c`.
+- **Implementation commit:** `112e483e520072a253dcd975559b43b33af81666`.
+- **Changes:** Vietnamese meaning is standalone, larger and editorially typeset; POS, pronunciation and CEFR form a separate right-aligned metadata group; strengthened WordProfile divider and Sense border; responsive mobile metadata placement.
+- **Validation:** implementation committed; exact-head CI pending. No merge/deployment.
