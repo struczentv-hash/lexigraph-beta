@@ -266,7 +266,7 @@ Initial physical constants must be centralized, documented as tunable implementa
 - Add a Graph Background section in the existing Graph Settings overlay.
 - Reuse the existing Media System's published BACKGROUND library and personal uploads; retain JPEG/PNG/WebP validation, 4 MB per-image limit, account quota, signed read delivery and transfer-budget protections.
 - Scope key GRAPH_CANVAS is the shared default for all Workspaces. A Workspace-specific `GRAPH_CANVAS:<workspaceId>` preference is an override for one owned Workspace.
-- Resolve the selected Workspace override first, then fall back to shared GRAPH. Removing the Workspace override restores inheritance.
+- Resolve the selected Workspace override first, then fall back to shared GRAPH_CANVAS. Removing the Workspace override restores inheritance.
 - Apply the image only to the Graph canvas surface; do not alter vocabulary page/panel backgrounds.
 - No new MediaAsset table, storage provider, paid service, or production migration is intended. Validate Workspace ownership server-side when reading/writing a Workspace-specific preference.
 
