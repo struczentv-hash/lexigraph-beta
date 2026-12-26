@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Roadmap
 
-**Status:** Phase A–E implemented and merged; Phase F authorized for PR #146  
+**Status:** Phases A–F implemented and merged in PRs #143–#146; Graph interaction/background hotfix #147 in progress  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet
@@ -242,3 +242,39 @@ The owner approved a combined Phase D + E implementation in PR #145 with these r
 - prefers-reduced-motion disables bounce/animated settling while preserving the final spatial result.
 
 Initial physical constants must be centralized, documented as tunable implementation defaults, and covered by deterministic tests; they must not be scattered through the renderer. This approval does not include Phase F full integration/acceptance, production migration/deployment, or production rollout.
+
+
+## 8. Post-Phase-F hotfix — Graph interaction and background (#147)
+
+**Status:** Owner-approved; implementation in progress.
+
+### 8.1 Canvas navigation
+- Provide a reliable, explicit background-pan gesture independent of Node/Cluster dragging.
+- Camera movement remains ephemeral and must never rewrite Workspace world coordinates.
+- Keep the complete graph reachable after objects move beyond the initial viewport; use pan/zoom rather than silently clipping or resetting saved Node positions.
+- Preserve pointer capture, touch support, keyboard alternatives, and Focus Mode behavior.
+
+### 8.2 Live relationship movement during Node drag
+- Start/wake the physics simulation when a Sense Node drag begins, not only after pointer release.
+- The dragged Node follows the pointer as a direct fixed target for the duration of the gesture.
+- Visible SIMILARITY-connected Nodes respond continuously while the pointer moves. Wordform attraction remains weaker and follows the existing engine rules.
+- ANTONYM remains display-only. Unrelated Nodes remain stationary unless collision risk requires movement.
+- Animate Node and edge movement through the existing bounded requestAnimationFrame lifecycle; do not run an unbounded loop or persist every frame.
+- On pointer release, preserve the dragged Node as an anchor, allow connected unanchored Nodes to settle, then perform periodic/final Workspace layout saves. Respect reduced-motion settings.
+
+### 8.3 Graph Background
+- Add a Graph Background section in the existing Graph Settings overlay.
+- Reuse the existing Media System's published BACKGROUND library and personal uploads; retain JPEG/PNG/WebP validation, 4 MB per-image limit, account quota, signed read delivery and transfer-budget protections.
+- Scope key GRAPH is the shared default for all Workspaces. A Workspace-specific GRAPH plus colon plus workspaceId preference is an override for one owned Workspace.
+- Resolve the selected Workspace override first, then fall back to shared GRAPH. Removing the Workspace override restores inheritance.
+- Apply the image only to the Graph canvas surface; do not alter vocabulary page/panel backgrounds.
+- No new MediaAsset table, storage provider, paid service, or production migration is intended. Validate Workspace ownership server-side when reading/writing a Workspace-specific preference.
+
+### 8.4 Acceptance
+- Pan can be initiated reliably from empty canvas space without accidentally dragging a Node/Cluster; Nodes can be brought back into view after being moved far away.
+- While dragging Node A, a visible movable Node B connected by SIMILARITY visibly begins moving before A is released; B settles smoothly afterward.
+- Existing fixed anchors remain fixed; unrelated Nodes remain fixed except collision handling; ANTONYM does not drive motion.
+- Shared Graph background appears in every Workspace unless that Workspace has its own override; removing the override falls back to shared background.
+- Library selection and personal upload both work; unauthorized Workspace IDs and foreign media assets are rejected.
+- Layout and background changes preserve canonical lexical records and relationships.
+- Exact-head CI must pass before owner review. Merge and production deployment remain owner-controlled and separately gated.
