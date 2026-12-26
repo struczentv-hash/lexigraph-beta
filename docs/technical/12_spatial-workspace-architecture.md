@@ -343,11 +343,11 @@ Physical constants are centralized in the engine module as tunable defaults and 
 **Scope boundary:** PR #145 combines only Phases D+E. Phase F full integration/acceptance remains separate. This approval does not authorize production migration application, production data operations, deployment, merge, paid services/billing changes or Gemini activation.
 
 
-## 16. Phase F integration and acceptance — owner authorized for PR #146
+## 16. Phase F integration and acceptance — implemented in PR #146
 
 Phase F integrates and validates the merged Phase B+C persistence/canvas baseline with the merged Phase D+E relationship/physics and animation engines. It is not authorization to introduce new product behavior or to roll out production data changes.
 
-Acceptance work in PR #146:
+Acceptance work implemented in PR #146 (exact-head CI passed on `8eb001ca88250b34929eadbb2a88123cc533b88e`):
 
 1. Run the authenticated NestJS HTTP API against the CI PostgreSQL database and prove the same canonical SenseNode and Cluster can retain independent layout coordinates/anchor state in separate Workspaces.
 2. Verify cross-User Workspace access, foreign Node/Cluster IDs, and IDs excluded from CUSTOM Workspace projection are rejected.
@@ -356,5 +356,7 @@ Acceptance work in PR #146:
 5. Snapshot WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters and ClusterMemberships before/after layout-only operations and assert byte-equivalent logical records.
 6. Run all frontend/backend tests, typechecks, builds, Prisma validation/migration diff/deploy against ephemeral CI PostgreSQL, existing database/API E2E, and dependency audit.
 7. Record any acceptance defect and fix only within the approved Phase F boundary. New product or architecture decisions require separate owner approval.
+
+**Current gate:** PR #146 is open and unmerged, awaiting owner review. CI success does not imply browser/device production testing or deployment.
 
 Production migration application, backfill, deployment, paid services/billing changes and Gemini activation remain separately approval-gated.
