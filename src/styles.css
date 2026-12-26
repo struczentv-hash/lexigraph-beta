@@ -1404,3 +1404,37 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
   .sense-accordion-meaning { padding: 5px 7px; font-size: 13px; }
   .sense-accordion-panel { padding-left: 35px; }
 }
+
+
+/* Hotfix #141 — editorial Vietnamese meaning and right-aligned metadata */
+.vocab-profile-heading { padding-bottom: 14px; border-bottom: 2px solid color-mix(in srgb, var(--color-text-heading) 32%, var(--color-border)); }
+.workspace-sense { border: 1.5px solid color-mix(in srgb, var(--color-text-heading) 22%, var(--color-border)); }
+.sense-accordion-trigger { grid-template-columns: 34px minmax(0,1fr) auto 28px; align-items: center; gap: 15px; }
+.sense-accordion-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 7px; }
+.sense-accordion-meaning { display: block; padding: 0; border: 0; border-radius: 0; color: var(--color-text-heading); background: transparent; font-family: Georgia, "Times New Roman", "Noto Serif", serif; font-size: clamp(21px, 2.1vw, 27px); font-weight: 700; line-height: 1.3; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.sense-accordion-definition { color: var(--color-text-secondary); font-size: 14px; font-weight: 500; line-height: 1.5; }
+.sense-accordion-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
+.sense-accordion-meta .pos-tag { align-self: center; padding: 7px 11px; font-size: 12px; white-space: nowrap; }
+.sense-meta-value { display: grid; gap: 3px; min-width: 0; text-align: right; }
+.sense-meta-value small { color: var(--color-text-muted); font-size: 8px; font-weight: 800; letter-spacing: .075em; }
+.sense-meta-value strong { color: var(--color-text-primary); font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.sense-accordion-indicator { align-self: center; }
+@media (max-width: 760px) {
+  .vocab-profile-heading { border-bottom-width: 2px; }
+  .sense-accordion-trigger { grid-template-columns: 27px minmax(0,1fr) 24px; align-items: start; gap: 8px; }
+  .sense-accordion-copy { grid-column: 2; grid-row: 1; gap: 5px; }
+  .sense-accordion-meaning { font-size: clamp(18px, 4.5vw, 23px); line-height: 1.32; }
+  .sense-accordion-definition { font-size: 12px; }
+  .sense-accordion-meta { grid-column: 2; grid-row: 2; justify-content: flex-start; justify-self: stretch; gap: 7px 12px; padding-top: 2px; }
+  .sense-accordion-meta .pos-tag { padding: 5px 9px; font-size: 11px; }
+  .sense-meta-value { text-align: left; }
+  .sense-meta-value small { font-size: 7px; }
+  .sense-meta-value strong { font-size: 11px; }
+  .sense-accordion-indicator { grid-column: 3; grid-row: 1; }
+}
+@media (max-width: 380px) {
+  .sense-accordion-trigger { grid-template-columns: 24px minmax(0,1fr) 22px; gap: 6px; }
+  .sense-accordion-meaning { font-size: 18px; }
+  .sense-accordion-meta { gap: 6px 9px; }
+}
+:root[data-theme="dark"] .workspace-sense { border-color: rgba(190,205,235,.34); }
