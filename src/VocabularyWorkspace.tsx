@@ -283,10 +283,14 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
                   return <article className={isExpanded ? "workspace-sense is-expanded" : "workspace-sense"} key={sense.id}>
                     <button type="button" className="sense-accordion-trigger" aria-expanded={isExpanded} aria-controls={panelId} onClick={() => setExpandedSenseId(current => current === sense.id ? "" : sense.id)}>
                       <span className="sense-accordion-index">{String(index + 1).padStart(2, "0")}</span>
-                      <span className="pos-tag">{POS_LABEL[sense.partOfSpeech]}</span>
                       <span className="sense-accordion-copy">
                         <span className="sense-accordion-meaning">{sense.vietnameseMeaning}</span>
                         {sense.definition && <span className="sense-accordion-definition">{sense.definition}</span>}
+                      </span>
+                      <span className="sense-accordion-meta" aria-label="Sense metadata">
+                        <span className="pos-tag">{POS_LABEL[sense.partOfSpeech]}</span>
+                        {detail.pronunciation && <span className="sense-meta-value"><small>PRONUNCIATION</small><strong>{detail.pronunciation}</strong></span>}
+                        {detail.cefrBand && <span className="sense-meta-value"><small>CEFR</small><strong>{detail.cefrBand}</strong></span>}
                       </span>
                       <span className="sense-accordion-indicator" aria-hidden="true">{isExpanded ? "−" : "+"}</span>
                     </button>

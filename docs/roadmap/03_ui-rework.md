@@ -343,3 +343,16 @@ All Hotfix #139 decisions, global Search, left Word List, dominant WordProfile, 
 - Expanded examples, empty state and actions are grouped with balanced spacing and readable sizes.
 - Verify narrow and wide layouts in Light and Navy modes; no horizontal overflow or clipped controls.
 - Exact-head CI passes. Stop for owner review; do not merge or deploy.
+
+
+## 17. Sense editorial hierarchy — Hotfix #141
+
+### Required presentation
+1. Sense summary order: numbered component → standalone Vietnamese meaning → right-aligned metadata group.
+2. Vietnamese meaning has no pill/bubble background or enclosing border. Use a larger editorial typeface (e.g. a suitable serif stack with Vietnamese fallback), stronger weight and clear line-height. The text remains the visual anchor.
+3. Group POS, WordProfile Pronunciation and WordProfile CEFR Band together at the far right, visually distinct from the meaning. Omit unavailable metadata rather than showing placeholders. Keep the metadata readable and responsive.
+4. Strengthen the horizontal divider separating the WordProfile heading from the Meaning Layer and strengthen the Sense card border.
+5. Keep English definition secondary and integrated below the Vietnamese meaning; preserve expanded attributes, examples and CRUD actions.
+
+### Preserve and acceptance
+Preserve prior #139/#140 changes, Search, Word List, mobile Option C, Light/Navy, filtering and data/API contracts. No backend/schema/migration/domain changes. Check desktop/tablet/mobile, long meanings, missing metadata, both themes, keyboard focus and accordion accessibility. Exact-head CI must pass. Stop for owner review; do not merge/deploy.
