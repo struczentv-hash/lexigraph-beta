@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 26 December 2026  
-**Version:** 2.0.2 — Spatial Workspace Phases A–F implemented and merged; Graph interaction/background hotfix #147 in progress  
+**Version:** 2.0.2 — Spatial Workspace Phases A–F merged; Graph interaction/background hotfix #147 implemented, exact-head CI passed, awaiting owner review  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
@@ -40,7 +40,7 @@ The authoritative 2.0.2 documents are the [Spatial Workspace roadmap](roadmap/06
 
 ## Current hotfix — Graph interactions and background
 
-**Hotfix #147 — IMPLEMENTATION IN PROGRESS.** Owner-approved scope:
+**Hotfix #147 — IMPLEMENTED; EXACT-HEAD CI PASSED; PR #147 OPEN FOR OWNER REVIEW.** Owner-approved scope:
 - Make canvas panning reliable and keep Nodes recoverable within the navigable viewport; pan changes only the ephemeral camera transform.
 - Run relationship physics continuously while a Sense Node is being dragged, so connected movable Nodes respond before pointer release. Keep the dragged Node under direct pointer control, preserve anchors, leave unrelated Nodes fixed except for collision resolution, and animate through the existing bounded frame loop.
 - Add Graph Background settings with system-library selection and user upload, reusing the existing Media System and its quotas/read-delivery safeguards.
@@ -61,7 +61,7 @@ The existing BackgroundPreference records and MediaAsset storage are reused; no 
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
-- **Hotfix #147 — Graph interaction and background (26 December 2026):** Owner authorized implementation of reliable canvas pan, live relationship movement during Node drag with animation, and Graph background selection/upload with all-Workspace and selected-Workspace scopes. Implementation is in progress; no merge or deployment is implied.
+- **Hotfix #147 — Graph interaction and background (26 December 2026):** Owner authorized implementation of reliable canvas pan, live relationship movement during Node drag with animation, and Graph background selection/upload with all-Workspace and selected-Workspace scopes. Implementation and exact-head CI are complete; PR #147 remains unmerged and undeployed.
 - **PR #144 — Phase B + C implementation authorized (26 December 2026):** Owner approved separate `WorkspaceNodePosition` and `WorkspaceClusterPosition` tables, extension of the existing inline SVG renderer, and ephemeral (non-persisted) camera Pan/Zoom. Authorization covers implementation and a migration file in the PR only; it does not authorize production migration, deployment, or merge.
 - **PR #142 — Graph Focus Mode takeover:** Merged at 7cac9cb304eea6fedee92ce6a23d304a072ec7b7. Focus Mode takes over the full viewport; only Exit Focus Mode remains visible; Selected Meaning / Same Word Connection and graph-selection Cluster creation controls are temporarily removed. Existing Cluster records and membership management remain.
 - **Lexigraph 2.0.2 opened — 26 December 2026:** Owner approved the Spatial Workspace milestone and its six core behavior decisions. PR #143 is documentation-only: roadmap, architecture proposal, owner decision index, ongoing status, and UI Rework closure reconciliation.
