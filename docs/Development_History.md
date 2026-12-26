@@ -812,3 +812,10 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Changes:** removed the duplicate bottom Profile Information panel; moved pronunciation and CEFR Band into the top WordProfile header; moved WordProfile edit/delete actions into that header; kept POS per Sense; reordered each Sense summary so Vietnamese meaning comes first and receives larger, heavier, highlighted styling, with English definition secondary.
 - **Preservation:** no backend/API/schema/migration/domain changes; existing Search, Workspace filtering, canonical data, Sense accordions and CRUD actions retained.
 - **Validation:** implementation committed; PR/CI status pending at time of this documentation update. No merge or deployment.
+
+
+### Hotfix #139 visual follow-up — 26 December 2026
+
+- Light Appearance: slightly darker outer canvas to increase separation from white Word List, Search and WordProfile surfaces.
+- Navy Appearance: brighten Search, Word List and WordProfile interiors for clearer hierarchy against the dark canvas.
+- Hide absent pronunciation and CEFR metadata entirely; do not render placeholder labels or “Not added” / “Not assigned”.

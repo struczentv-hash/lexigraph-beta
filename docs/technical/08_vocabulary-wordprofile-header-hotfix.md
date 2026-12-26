@@ -40,3 +40,10 @@ No backend/API/schema/migration/domain, Graph/navigation, AI/Gemini, media/stora
 - Implementation commit: `883f139d3c8516299fab1dbe8a050c04bfe2c085`.
 - Removed duplicate bottom panel, moved profile actions plus pronunciation/CEFR to the top header, retained POS per Sense, and made Vietnamese meaning the first and visually dominant text in each Sense summary.
 - Exact-head CI pending; no merge or deployment.
+
+
+## Owner visual follow-up — 26 December 2026
+
+- **Light Appearance:** darken the area outside the white panels slightly so Word List and WordProfile stand out more clearly.
+- **Navy Appearance:** brighten the inner Search, Word List and WordProfile surfaces against the navy canvas.
+- **Optional metadata:** if pronunciation or CEFR Band is absent, omit that metadata item entirely. If both are absent, render no metadata row. Never show “Not added” or “Not assigned” in the WordProfile header.

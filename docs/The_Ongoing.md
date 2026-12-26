@@ -55,3 +55,6 @@ UI Rework 2.0.1 Phases A–F have been merged (PRs #134 and #136). Hotfix #137 m
 - **2.0 — 24 December 2026:** PR #124 merged; architecture baseline accepted. PR #125 finalized the automatically provisioned Default Workspace lifecycle. Started 2.0-B planning; no schema, code, migration, Gemini, or production changes.
 - **1.8 — 24 December 2026:** Recorded and completed AI queue reliability PR #123 while preserving Gemini-disabled and no-Render-change boundaries.
 - **1.7 — 24 December 2026:** Recorded owner acceptance and closure of the Media System major phase after production website testing reported no remaining bugs; recorded PR #121 merge/deployment evidence and clarified gated AI import-analysis activation status.
+
+
+**Hotfix #139 visual follow-up:** Refined light Appearance canvas to be slightly darker than the white Word List/WordProfile surfaces; brightened the inner Search, Word List and WordProfile surfaces in Navy mode. Pronunciation and CEFR metadata now render only when values exist; empty metadata is omitted instead of showing “Not added” / “Not assigned”.

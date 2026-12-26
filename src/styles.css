@@ -1328,3 +1328,29 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
   .vocab-profile-header-actions .quiet-button { padding: 6px 7px; font-size: 9px; }
   .sense-accordion-meaning { font-size: 13px; }
 }
+
+
+/* Hotfix #139 follow-up — strengthen page/surface separation in both themes. */
+:root[data-theme="light"]:has(.vocab-workspace) {
+  --color-canvas: #edf0f6;
+  --color-canvas-raised: #e7ebf3;
+}
+:root[data-theme="dark"] .vocab-global-search-control,
+:root[data-theme="dark"] .vocab-library,
+:root[data-theme="dark"] .vocab-profile-shell {
+  background: #17233a;
+}
+:root[data-theme="dark"] .workspace-sense {
+  background: #1b2942;
+}
+:root[data-theme="dark"] .sense-accordion-trigger:hover,
+:root[data-theme="dark"] .workspace-sense.is-expanded .sense-accordion-trigger {
+  background: #22314c;
+}
+:root[data-theme="dark"] .vocab-global-search-control {
+  border-color: rgba(165,180,252,.2);
+}
+:root[data-theme="dark"] .vocab-library,
+:root[data-theme="dark"] .vocab-profile-shell {
+  border-color: rgba(165,180,252,.18);
+}

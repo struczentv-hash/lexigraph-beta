@@ -247,10 +247,10 @@ export default function VocabularyWorkspace({ apiRequest, workspaceId }: { apiRe
               <div className="vocab-profile-heading-main">
                 <p className="eyebrow">WORD PROFILE</p>
                 <h2 id="vocab-profile-heading">{detail.headword}</h2>
-                <div className="vocab-profile-header-meta" aria-label="Word profile details">
-                  <span><small>PRONUNCIATION</small><strong>{detail.pronunciation || "Not added"}</strong></span>
-                  <span><small>CEFR BAND</small><strong>{detail.cefrBand || "Not assigned"}</strong></span>
-                </div>
+                {(detail.pronunciation || detail.cefrBand) && <div className="vocab-profile-header-meta" aria-label="Word profile details">
+                  {detail.pronunciation && <span><small>PRONUNCIATION</small><strong>{detail.pronunciation}</strong></span>}
+                  {detail.cefrBand && <span><small>CEFR BAND</small><strong>{detail.cefrBand}</strong></span>}
+                </div>}
               </div>
               <div className="vocab-profile-header-actions">
                 <button className="quiet-button" onClick={startEditProfile}>Edit WordProfile</button>
