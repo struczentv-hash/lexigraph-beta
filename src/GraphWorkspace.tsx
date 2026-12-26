@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { CEFRBand, PartOfSpeech, SenseNode, WordProfile } from "./domain/types";
 import { findWorkspaceCluster } from "./domain/workspace-cluster";
-import { isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
+import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, type SpatialBody } from "./domain/spatial-physics";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Profile = WordProfile & { senses: SenseNode[] };
@@ -370,6 +370,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       };
     }
     layoutRef.current = { ...layoutRef.current, nodes: next };
+    for (const element of Array.from(canvasSvgRef.current?.querySelectorAll<SVGGElement>("[data-spatial-node-id]") ?? [])) element.removeAttribute("transform");
     setNodeLayout(next);
   }
 
@@ -387,18 +388,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     });
     if (bodies.length < 2) { setLayoutDragging(false); return; }
 
-    const links: SpatialLink[] = meaningBonds
-      .filter(bond => bond.type === "SIMILARITY" && visibleIds.has(bond.senseNodeAId) && visibleIds.has(bond.senseNodeBId))
-      .map(bond => ({ sourceId: bond.senseNodeAId, targetId: bond.senseNodeBId, kind: "similarity", strength: bond.strength }));
-    if (showWordforms) {
-      const firstNodeByProfile = new Map<string, string>();
-      for (const node of nodeList) if (!firstNodeByProfile.has(node.profile.id)) firstNodeByProfile.set(node.profile.id, node.sense.id);
-      for (const bond of wordformBonds) {
-        const sourceId = firstNodeByProfile.get(bond.wordProfileAId);
-        const targetId = firstNodeByProfile.get(bond.wordProfileBId);
-        if (sourceId && targetId && sourceId !== targetId) links.push({ sourceId, targetId, kind: "wordform" });
-      }
-    }
+    const firstNodeByProfile = new Map<string, string>();
+    for (const node of nodeList) if (!firstNodeByProfile.has(node.profile.id)) firstNodeByProfile.set(node.profile.id, node.sense.id);
+    const links = buildSpatialLinks(meaningBonds, wordformBonds, visibleIds, firstNodeByProfile, showWordforms);
     if (!links.length && bodies.every(body => body.isAnchor)) { setLayoutDragging(false); return; }
 
     if (physicsFrameRef.current !== null) cancelAnimationFrame(physicsFrameRef.current);
@@ -613,7 +605,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     }
   }
 
-  return <div className={focusMode ? "graph-workspace graph-focus-mode" : "graph-workspace"}>
+  return <div className={[focusMode ? "graph-workspace graph-focus-mode" : "graph-workspace", layoutDragging ? "spatial-simulating" : ""].filter(Boolean).join(" ")}>
     <div className="page-heading">
       <div><p className="eyebrow">PERSISTENT KNOWLEDGE GRAPH</p><h1>Map từ vựng</h1><p>Explore the meanings included in the active Workspace. Bonds are canonical records, so edits affect every Workspace that includes their endpoints.</p></div>
       <div className="graph-heading-actions">
