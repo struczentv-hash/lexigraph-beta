@@ -74,7 +74,6 @@ try {
     body: { username: `spatial-admin-${randomUUID()}`, password: adminPassword },
     expected: 201,
   });
-  createdUserIds.push(admin.id);
   const adminToken = await login(admin.username, adminPassword);
 
   const userA = await request("/users", {
