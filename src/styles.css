@@ -1298,3 +1298,59 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
   .vocab-detail > .page-heading > div > p:not(.eyebrow) { display: none; }
   .vocab-detail > .page-heading .primary-button { min-height: 34px; padding: 7px 9px; font-size: 10px; }
 }
+
+
+/* Hotfix #139 — one WordProfile identity; prominent Vietnamese Sense meanings */
+.vocab-profile-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding-bottom: 17px; }
+.vocab-profile-heading-main { min-width: 0; }
+.vocab-profile-heading-main > .eyebrow { margin-bottom: 5px; }
+.vocab-profile-heading h2 { margin: 0; }
+.vocab-profile-header-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 22px; margin-top: 13px; }
+.vocab-profile-header-meta > span { display: grid; gap: 3px; min-width: 0; }
+.vocab-profile-header-meta small { color: var(--color-text-muted); font-size: 9px; font-weight: 800; letter-spacing: .075em; }
+.vocab-profile-header-meta strong { color: var(--color-text-primary); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.vocab-profile-header-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 7px; }
+.vocab-profile-header-actions .quiet-button { font-size: 10px; }
+.sense-accordion-copy { justify-items: start; gap: 8px; }
+.sense-accordion-meaning { display: inline-block; max-width: 100%; padding: 7px 11px; border: 1px solid color-mix(in srgb, var(--color-accent) 22%, var(--color-border)); border-radius: 9px; color: var(--color-text-heading); background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface-strong)); font-size: 16px; font-weight: 750; line-height: 1.55; letter-spacing: -.012em; overflow-wrap: anywhere; }
+.sense-accordion-definition { color: var(--color-text-secondary); font-size: 12px; font-weight: 500; line-height: 1.5; }
+@media (max-width: 760px) {
+  .vocab-profile-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .vocab-profile-header-actions { justify-content: flex-start; }
+  .vocab-profile-header-meta { gap: 8px 15px; margin-top: 10px; }
+  .vocab-profile-header-meta strong { font-size: 11px; }
+  .sense-accordion-copy { gap: 6px; }
+  .sense-accordion-meaning { padding: 6px 8px; font-size: 14px; line-height: 1.5; }
+  .sense-accordion-definition { font-size: 10px; }
+}
+@media (max-width: 380px) {
+  .vocab-profile-header-actions { width: 100%; }
+  .vocab-profile-header-actions .quiet-button { padding: 6px 7px; font-size: 9px; }
+  .sense-accordion-meaning { font-size: 13px; }
+}
+
+
+/* Hotfix #139 follow-up — strengthen page/surface separation in both themes. */
+:root[data-theme="light"]:has(.vocab-workspace) {
+  --color-canvas: #edf0f6;
+  --color-canvas-raised: #e7ebf3;
+}
+:root[data-theme="dark"] .vocab-global-search-control,
+:root[data-theme="dark"] .vocab-library,
+:root[data-theme="dark"] .vocab-profile-shell {
+  background: #17233a;
+}
+:root[data-theme="dark"] .workspace-sense {
+  background: #1b2942;
+}
+:root[data-theme="dark"] .sense-accordion-trigger:hover,
+:root[data-theme="dark"] .workspace-sense.is-expanded .sense-accordion-trigger {
+  background: #22314c;
+}
+:root[data-theme="dark"] .vocab-global-search-control {
+  border-color: rgba(165,180,252,.2);
+}
+:root[data-theme="dark"] .vocab-library,
+:root[data-theme="dark"] .vocab-profile-shell {
+  border-color: rgba(165,180,252,.18);
+}

@@ -793,3 +793,29 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Exact-head CI:** run #51814633574 passed on `a06897f41044d597cf8bd91fc8d65970cf1c440a`.
 - **Scope:** visual refinement of Word List, WordProfile header/POS metadata and Meaning cards. No backend/API/schema/migration/domain changes.
 - **Follow-up:** owner clarified the full page structure, leading to Hotfix #138.
+
+
+## 2026-12-26 — PR #138 merged: fix(ui): restructure Vocabulary Workspace around WordProfile
+
+- **Summary:** Moved Search to a global top row, retained the Word List on the left and made the selected WordProfile the dominant right-hand area. SenseNodes are displayed as accessible accordions; the mobile layout keeps both columns.
+- **PR:** [#138](https://github.com/struczentv-hash/lexigraph-beta/pull/138)
+- **Merge:** `3780af893f799f66e650363450c47c4e9b47d99a`.
+- **Validation:** Exact-head CI on `9cb7b500fd3e80e37accab753f813c0358427354` passed; Workers build succeeded.
+- **Follow-up:** Owner requested removal of the duplicate bottom Profile Information panel, moving pronunciation/CEFR to the WordProfile header, POS only per Sense, and stronger Vietnamese meaning typography. Tracked in Hotfix #139.
+
+
+## 2026-12-26 — Hotfix #139 implementation: WordProfile header and Sense hierarchy
+
+- **Branch:** `hotfix/vocabulary-profile-header-senses-pr139`.
+- **Documentation-first commit:** `9d79fcb860dd070d4ae7a20fc192058284292120`.
+- **Implementation commit:** `883f139d3c8516299fab1dbe8a050c04bfe2c085`.
+- **Changes:** removed the duplicate bottom Profile Information panel; moved pronunciation and CEFR Band into the top WordProfile header; moved WordProfile edit/delete actions into that header; kept POS per Sense; reordered each Sense summary so Vietnamese meaning comes first and receives larger, heavier, highlighted styling, with English definition secondary.
+- **Preservation:** no backend/API/schema/migration/domain changes; existing Search, Workspace filtering, canonical data, Sense accordions and CRUD actions retained.
+- **Validation:** implementation committed; PR/CI status pending at time of this documentation update. No merge or deployment.
+
+
+### Hotfix #139 visual follow-up — 26 December 2026
+
+- Light Appearance: slightly darker outer canvas to increase separation from white Word List, Search and WordProfile surfaces.
+- Navy Appearance: brighten Search, Word List and WordProfile interiors for clearer hierarchy against the dark canvas.
+- Hide absent pronunciation and CEFR metadata entirely; do not render placeholder labels or “Not added” / “Not assigned”.

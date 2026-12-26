@@ -99,3 +99,14 @@ This is a presentation-only refinement. Preserve Light-first neutral + Indigo, D
 The owner clarified the required Vocabulary page hierarchy and selected the following design: global Search at the top; Word List in the left column; the largest region belongs to the selected WordProfile; each Sense uses an accordion; WordProfile-level information is placed below the Sense list; Search covers Headword, Vietnamese meaning, and English definition. On mobile, keep Word List on the left and WordProfile on the right (two-column Option C), rather than stacking or collapsing the list.
 
 These are presentation/interaction decisions only. Preserve canonical vocabulary semantics, Workspace filtering, existing actions/API contracts, Light-first neutral + Indigo, and Dark Mode. No backend/schema/migration/production changes, merge, or deployment are authorized by this design decision. Authoritative scope: [Hotfix #138 technical note](technical/07_vocabulary-workspace-structure-hotfix.md).
+
+
+## 2026-12-26 — Vocabulary WordProfile header and Sense hierarchy refinement (Hotfix #139)
+
+- Remove the bottom **Profile information** panel completely; there must be only one WordProfile presentation.
+- Combine **Headword**, **Pronunciation**, and **CEFR Band** in the top WordProfile header.
+- Show **POS only within each individual Sense**; do not aggregate POS at WordProfile level.
+- Increase Vietnamese meaning font size, weight and contrast/emphasis in each Sense. Vietnamese meaning is primary; English definition is supporting content.
+- Preserve global Search, left-side Word List, dominant WordProfile, mobile two-column Option C, existing actions, canonical data and Workspace filtering.
+
+Presentation-only. No API, schema, migration, domain, AI, media, storage, payment, or production changes.
