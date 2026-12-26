@@ -432,14 +432,40 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         activeBody.x = world.x; activeBody.y = world.y;
         activeBody.vx = 0; activeBody.vy = 0;
         applyPhysicsFrame(session!.bodies, session!.base);
+      } else if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        const visibleIds = new Set(nodeList.map(node => node.sense.id));
+        const firstNodeByProfile = new Map<string, string>();
+        for (const node of nodeList) if (!firstNodeByProfile.has(node.profile.id)) firstNodeByProfile.set(node.profile.id, node.sense.id);
+        const links = buildSpatialLinks(showAntonyms ? [] : meaningBonds, wordformBonds, visibleIds, firstNodeByProfile, showWordforms);
+        setNodeLayout(current => {
+          const bodies = nodeList.map(node => {
+            const saved = current[node.sense.id] ?? layoutRef.current.nodes[node.sense.id];
+            return {
+              id: node.sense.id,
+              x: node.sense.id === drag.id ? world.x : saved?.x ?? node.x,
+              y: node.sense.id === drag.id ? world.y : saved?.y ?? node.y,
+              vx: 0, vy: 0,
+              isAnchor: node.sense.id === drag.id || saved?.isAnchor === true,
+              width: 150, height: 62,
+            };
+          });
+          const stepped = stepSpatialPhysics(bodies, links, 16);
+          const next = { ...current };
+          for (const body of stepped) {
+            const previous = next[body.id];
+            next[body.id] = {
+              x: body.x, y: body.y, isAnchor: body.isAnchor,
+              revision: (previous?.revision ?? 0) + 1,
+            };
+          }
+          layoutRef.current = { ...layoutRef.current, nodes: next };
+          return next;
+        });
       } else {
         setNodeLayout(current => ({
           ...current,
           [drag.id!]: { x: world.x, y: world.y, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 },
         }));
-        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-          window.requestAnimationFrame(() => startSpatialPhysics());
-        }
       }
     } else if (drag.kind === "cluster" && drag.id) {
       setClusterLayout(current => ({ ...current, [drag.id!]: { x: world.x, y: world.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: (current[drag.id!]?.revision ?? 0) + 1 } }));
@@ -560,6 +586,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
 
   useEffect(() => () => {
     if (physicsFrameRef.current !== null) cancelAnimationFrame(physicsFrameRef.current);
+    physicsSessionRef.current = null;
   }, []);
 
   function finishCanvasDrag() {
