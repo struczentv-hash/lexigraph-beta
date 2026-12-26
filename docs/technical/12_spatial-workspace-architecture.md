@@ -1,0 +1,330 @@
+# Lexigraph 2.0.2 — Spatial Workspace Architecture Proposal
+
+**Status:** PROPOSED — owner architecture review required  
+**Version:** 2.0.2  
+**Date:** 26 December 2026  
+**Documented by:** The Grand Prophet  
+**Scope:** Architecture proposal only. No code, Prisma schema, API, migration, production database, or deployment is changed.
+
+## 1. Architectural objective
+
+Introduce a Workspace-scoped spatial presentation layer over the existing canonical vocabulary graph. Users can move Meaning Nodes and Clusters freely, while a hybrid relationship/physics engine adjusts nearby movable elements and preserves user-defined anchors.
+
+The architecture must separate four concerns:
+
+1. **Canonical graph data:** WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters, and ClusterMemberships.
+2. **Workspace graph projection:** the existing Workspace-filtered view of canonical graph records.
+3. **Spatial layout metadata:** positions, anchor state, and potentially viewport state, scoped to a Workspace.
+4. **Runtime simulation state:** transient forces, velocities, collision calculations, animation frames, and settling state.
+
+Only the third and fourth concerns are owned by the Spatial Workspace feature. Spatial operations must not mutate the first concern.
+
+## 2. Existing platform and integration boundary
+
+Preserve the current approved platform:
+
+- Frontend: React + TypeScript + Vite.
+- Backend: NestJS modular monolith.
+- Persistence: PostgreSQL on Neon, managed through Prisma Migrate.
+- Production frontend: Cloudflare Workers Static Assets.
+- Existing Graph visualization dependency and implementation must be audited before choosing whether to extend or replace the renderer. The architecture baseline names Cytoscape.js, while the current Graph component and implementation history must be checked at the actual main revision before any dependency decision.
+
+Do not introduce microservices, paid infrastructure, a payment-required dependency, Cloudflare Pages, R2, or a paid AI fallback.
+
+## 3. Logical architecture
+
+### 3.1 Spatial Canvas
+
+Responsibilities:
+- Own the visible two-dimensional viewport.
+- Convert pointer/touch positions from screen space into world coordinates.
+- Handle pan, zoom, hit testing, selection, and drag gestures.
+- Render the Workspace-filtered Nodes, Bonds, and Cluster representations.
+- Read positions from the layout state and submit user intent to the interaction/controller layer.
+
+The Canvas must not write canonical graph relationships.
+
+### 3.2 Node Engine
+
+Responsibilities:
+- Map each visible Meaning Node to its canonical SenseNode identity.
+- Maintain transient position, velocity, bounds, and anchor state for the active simulation.
+- Apply user drag intent.
+- Mark a manually dropped Node as a fixed anchor.
+- Supply geometry and movement constraints to the physics layer.
+
+A Node's spatial identity is its existing SenseNode ID within the active Workspace projection. Do not create a duplicate lexical record or a second semantic identity.
+
+### 3.3 Cluster Engine
+
+Responsibilities:
+- Represent existing canonical Clusters in the spatial view.
+- Resolve the currently visible members from the active Workspace projection.
+- Support hybrid group dragging: preserve the user's group movement intent while allowing controlled internal adjustment to avoid collisions and maintain usable spacing.
+- Keep nested Cluster and overlapping-membership handling explicit; do not infer that a SenseNode can belong to only one Cluster.
+- Treat the Cluster's visual position/bounds as presentation state, not a replacement for canonical membership.
+
+Cluster movement must never call canonical membership mutation endpoints merely because the user dragged a Cluster.
+
+### 3.4 Relationship Engine
+
+Responsibilities:
+- Read existing visible MeaningBonds and WordformBonds from the Workspace graph projection.
+- Produce relationship-aware layout signals for the Physics Engine.
+- Respect the existing direction/type semantics; do not create or reinterpret Bonds.
+- Ignore relationships whose endpoints are not both visible in the active Workspace projection.
+
+The owner-approved hybrid model requires relationship-aware attraction combined with physical constraints. Exact force weights and Bond-type weighting remain open design decisions.
+
+### 3.5 Physics Engine
+
+Responsibilities:
+- Calculate movement for unanchored objects.
+- Combine relationship attraction with collision avoidance and other approved physical constraints.
+- Keep unrelated Nodes stationary unless collision risk requires movement.
+- Preserve fixed anchors after drag completion.
+- Support controlled Cluster internal adjustment.
+- Expose a stable/settled condition so the engine can sleep.
+
+The Physics Engine operates only on a transient spatial state. It must not call canonical vocabulary or relationship mutation APIs.
+
+### 3.6 Animation Engine
+
+Responsibilities:
+- Interpolate the transient simulation state into smooth visual movement.
+- Apply damping and a restrained bounce/settling feel.
+- Run only during active dragging and settling.
+- Stop scheduling simulation work when stable; resume when a relevant interaction or graph change occurs.
+- Respect reduced-motion preferences.
+
+The animation layer must not become the persistence authority and should not trigger a database write for every rendered frame.
+
+### 3.7 Layout Persistence
+
+Responsibilities:
+- Load and save durable layout metadata for the active Workspace.
+- Persist world coordinates and manual-anchor state.
+- Coalesce periodic saves while the simulation is active.
+- Save the final settled state.
+- Reject stale/out-of-order updates.
+- Clean up layout metadata when its Workspace or referenced canonical object is deleted.
+
+Layout Persistence must validate authenticated User ownership and Workspace ownership on every operation.
+
+## 4. Data ownership and isolation invariants
+
+- Every layout belongs to exactly one Workspace and its owner.
+- The same canonical SenseNode may have different coordinates in different Workspaces.
+- A Cluster may have different spatial placement in different Workspaces.
+- Switching Workspace loads a different layout namespace; it must not carry the previous Workspace's positions into the new one.
+- Workspace filtering remains authoritative for which Nodes, Bonds, and Cluster members are visible.
+- A Workspace layout is not a clone of WordProfiles, SenseNodes, Bonds, Clusters, or memberships.
+- Deleting a Workspace removes only its layout metadata and Workspace-scoped records according to the existing Workspace lifecycle.
+- Deleting a canonical SenseNode or Cluster cleans up only layout metadata that references that entity.
+- Deleting a User cleans up that User's layout metadata through the account lifecycle.
+
+## 5. Coordinate-space model
+
+### Proposed model
+
+Use persistent **world coordinates**, independent of viewport dimensions.
+
+- Each spatial object has a world-space position, typically a two-dimensional (x, y) pair.
+- The viewport has a transform that maps world coordinates to screen coordinates.
+- Pan and zoom change the viewport transform, not the stored object positions.
+- Dragging converts the pointer location from screen space into world space before updating the object's transient position.
+- Resizing the browser or changing device orientation must not rewrite world coordinates.
+
+This avoids layouts shifting merely because a user opens the same Workspace on a different screen size.
+
+### Still requiring owner decision
+
+Whether viewport pan/zoom should also be persisted per Workspace is not yet approved. It can be treated as separate presentation metadata if the owner wants the camera position restored, but it must not be conflated with Node/Cluster coordinates.
+
+## 6. Owner-approved movement and physics behavior
+
+### 6.1 Hybrid automatic repositioning
+
+The engine combines:
+- Relationship-aware attraction for visible, semantically connected objects.
+- Physical collision constraints to prevent unacceptable overlap.
+- Controlled repulsion/spacing where needed to keep the canvas readable.
+- Anchor constraints that preserve manual placements.
+
+Exact force functions, weighting, damping, thresholds, and simulation constants must be chosen through an implementation proposal and tested against representative graphs. This document does not silently prescribe numerical constants.
+
+### 6.2 Hybrid Cluster dragging
+
+When a user drags a Cluster:
+- The Cluster's visual group movement intent is preserved.
+- Visible members initially follow the group movement as a coherent unit.
+- The physics layer may make controlled internal adjustments to resolve collisions and maintain spacing.
+- Existing Cluster hierarchy and membership remain unchanged.
+- Any member that is already a fixed manual anchor must not be moved automatically; the exact visual feedback for a group drag constrained by fixed anchors requires a focused interaction design.
+
+The handling of nested Clusters and members appearing in multiple Clusters requires explicit testing and final design before implementation.
+
+### 6.3 Unrelated Nodes and collision handling
+
+- Unrelated Nodes do not participate in relationship attraction.
+- They remain stationary during ordinary movement.
+- They may move only when necessary to resolve collision risk.
+- Prefer moving unanchored objects over fixed anchors.
+- If fixed anchors overlap, do not silently violate either anchor. Resolve surrounding movable objects where possible and otherwise preserve the overlap with a non-destructive warning/visual state.
+
+### 6.4 Manual anchors
+
+After a user completes a drag, the dragged Meaning Node or Cluster becomes a fixed anchor.
+
+- Physics must not subsequently reposition that object automatically.
+- Anchor state must persist across reload and Workspace switching.
+- A future explicit user action may be designed to release/reset an anchor, but that interaction is not yet specified or approved.
+- Group dragging must respect pre-existing anchors among the Cluster's members.
+
+### 6.5 Physics lifecycle
+
+- Physics becomes active during a drag and while the graph is settling.
+- It may continue briefly after pointer release to resolve movement and collisions.
+- Once the layout is stable, the simulation sleeps.
+- No continuous idle animation or unnecessary frame loop should remain active.
+- New Nodes, changed graph projections, or user interactions may wake the engine when necessary.
+
+## 7. Persistence model — options, not yet selected
+
+A normalized relational representation is recommended for strong ownership and cleanup guarantees, but the exact schema is intentionally left undecided pending owner review.
+
+### Option A — Separate typed position tables (recommended for evaluation)
+
+- WorkspaceNodePosition: Workspace/User/SenseNode identity, world coordinates, manual-anchor state, timestamps/revision.
+- WorkspaceClusterPosition: Workspace/User/Cluster identity, world coordinates, manual-anchor state, timestamps/revision.
+- Composite ownership constraints can prove the Workspace belongs to the same User as the referenced canonical entity.
+- Foreign keys can provide explicit cleanup behavior.
+
+Advantages: stronger referential integrity, typed constraints, clear indexes, and simpler cleanup.
+
+Trade-offs: more tables and migration work; Cluster ownership and Workspace visibility constraints require careful composite-key design.
+
+### Option B — One polymorphic layout-item table
+
+- One WorkspaceLayoutItem table with an item type, canonical entity ID, coordinates, and anchor state.
+
+Advantages: one common read/write path and a compact model.
+
+Trade-offs: ordinary foreign keys cannot validate a polymorphic entity ID against both SenseNode and Cluster tables without additional constraints/triggers; deletion and ownership checks are more complex.
+
+### Option C — Workspace-scoped JSON document
+
+- Store a versioned layout document on a Workspace or related layout record.
+
+Advantages: simple whole-layout load/save and easy document versioning.
+
+Trade-offs: weaker per-item foreign keys, larger write units, more difficult concurrent partial updates, and more complicated cleanup when individual canonical entities are deleted.
+
+**Recommendation:** evaluate Option A first. Do not implement it until the owner approves the schema design and migration strategy.
+
+## 8. Save lifecycle and concurrency
+
+The approved persistence behavior is periodic saves during simulation plus a final save.
+
+Proposed lifecycle:
+1. Load the active Workspace layout and merge it with the current Workspace graph projection.
+2. Compute deterministic initial positions only for visible objects without saved positions.
+3. Keep user interactions and simulation updates in transient client state.
+4. During active simulation, coalesce changed positions and send debounced periodic batches.
+5. On drag completion and after settling, issue a final save for the latest revision.
+6. Before an explicit Workspace switch or navigation transition, attempt to flush pending changes.
+7. Do not rely solely on unload/page-close handlers; periodic saves reduce the amount of unsaved state.
+8. Retry transient failures safely without allowing an older save to overwrite a newer revision.
+
+A revision number, sequence token, or equivalent optimistic concurrency mechanism should guard against out-of-order saves and multiple tabs. Exact conflict policy is an open decision.
+
+## 9. Initial placement and graph changes
+
+- Existing saved positions always take precedence over automatic initial placement.
+- A newly visible Meaning Node or Cluster receives a deterministic initial position.
+- Prefer placing new objects near relevant visible neighbors while avoiding existing objects and respecting manual anchors.
+- A new object must not trigger a full graph rearrangement.
+- Removing a Node from a Workspace projection must not delete its canonical record.
+- If an entity is deleted canonically, its layout record must be cleaned up safely.
+- The exact placement algorithm for nodes with no visible relationships remains an implementation design choice.
+
+## 10. API and authorization boundary
+
+Potential API responsibilities (route names and payloads are not approved):
+- Read layout for the active Workspace.
+- Upsert a batch of Node/Cluster positions and anchor states.
+- Flush/save a final layout revision.
+- Optionally read/write viewport transform if separately approved.
+
+Every operation must:
+- Derive User identity from the authenticated session, never trust a client-supplied owner ID.
+- Verify the Workspace belongs to that User.
+- Validate every referenced SenseNode/Cluster belongs to the same User and is valid for the intended Workspace projection.
+- Reject foreign Workspace/entity references.
+- Bound payload size and reject invalid/non-finite coordinates.
+- Use transactional writes for batch consistency where appropriate.
+- Never accept Bond, membership, WordProfile, or SenseNode mutations through layout endpoints.
+
+No API route or request/response contract is approved by this proposal.
+
+## 11. Performance and accessibility
+
+- Keep physics computation separate from React rendering where practical.
+- Avoid React state updates for every internal physics calculation if they cause unnecessary component rerenders.
+- Batch/coalesce persistence; do not save every animation frame.
+- Sleep the simulation when stable.
+- Profile with representative graph sizes before setting performance thresholds.
+- Test touch/pointer behavior, keyboard alternatives for moving/focusing objects, visible focus, zoom controls, and reduced-motion preferences.
+- When reduced motion is enabled, preserve spatial correctness while minimizing or disabling bounce and animated settling.
+
+Exact graph-size targets, frame budgets, and save intervals require measurement and owner review.
+
+## 12. Testing strategy
+
+### Unit tests
+- Screen/world coordinate transforms.
+- Deterministic initial placement.
+- Relationship attraction inputs.
+- Collision and anchor constraints.
+- Cluster group translation and internal adjustment.
+- Simulation sleeping and wake-up.
+- Save coalescing, revision ordering, and retry idempotency.
+
+### Integration tests
+- Load and save positions for one Workspace.
+- Same SenseNode has independent positions in two Workspaces.
+- Workspace switching cannot leak prior layout state.
+- Cluster movement does not mutate canonical membership.
+- Cross-user and cross-Workspace access is rejected.
+- Entity/Workspace deletion cleans up only its layout metadata.
+- Failed or stale saves cannot replace newer persisted state.
+
+### Semantic non-mutation tests
+Take canonical snapshots before and after layout-only operations and prove no changes to:
+- WordProfiles and SenseNodes.
+- MeaningBonds and WordformBonds.
+- Clusters and ClusterMemberships.
+
+## 13. Decisions still required before implementation
+
+1. Final persistence schema and migration design.
+2. Whether camera/viewport state is persisted per Workspace.
+3. Cluster group behavior for nested and overlapping memberships.
+4. Anchor release/reset interaction.
+5. Exact relationship weighting and physics model.
+6. Multiple-tab/device conflict policy.
+7. Performance targets and test graph sizes.
+8. Renderer/dependency decision after source audit.
+
+The owner-approved six movement/persistence principles remain binding. These unresolved decisions must be documented and approved before their corresponding implementation work begins.
+
+## 14. Scope and release gates
+
+This document does not authorize:
+- Frontend or backend implementation.
+- Prisma schema changes or migrations.
+- Production migration/backfill, resource provisioning, or deployment.
+- New paid services, payment methods, billing, or paid upgrades.
+- Gemini activation or provider configuration changes.
+
+The implementation sequence is tracked in [Lexigraph 2.0.2 Spatial Workspace Roadmap](../roadmap/06_spatial-workspace.md). Proceed one PR at a time, with documentation synchronized before implementation, exact-head CI, owner review, and separate production approval where applicable.
