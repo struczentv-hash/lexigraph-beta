@@ -37,6 +37,17 @@ describe("spatial physics", () => {
     expect(500 - high[1].x).toBeGreaterThan(500 - low[1].x);
   });
 
+  it("moves a related body continuously when the dragged anchor changes position", () => {
+    const links = [{ sourceId: "a", targetId: "b", kind: "similarity" as const, strength: 90 }];
+    const initial = stepSpatialPhysics([body("a", 100, true), body("b", 500)], links, 16);
+    const afterPointerMove = stepSpatialPhysics([
+      { ...body("a", 220, true) },
+      initial[1],
+    ], links, 16);
+    expect(afterPointerMove[1].x).toBeLessThan(initial[1].x);
+    expect(afterPointerMove[0].x).toBe(220);
+  });
+
   it("keeps Wordform attraction weaker than Similarity attraction", () => {
     const similarity = stepSpatialPhysics([body("a", 100, true), body("b", 500)], [
       { sourceId: "a", targetId: "b", kind: "similarity", strength: 50 },
