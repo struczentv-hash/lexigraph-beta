@@ -888,3 +888,22 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - Exact-head commit: bbe3ec7e6d709c689f6fc7a16c8ac133e94f9846. GitHub Actions run #51958193468 completed successfully.
 - Domain tests, Vocabulary Pack acceptance tests, frontend TypeScript/build, backend TypeScript/build, Prisma/database verification, HTTP E2E, runtime readiness checks and dependency security audit passed.
 - PR #145 remains open and unmerged, awaiting owner review. Phase F remains separate. No production migration, deployment, paid-service/billing change or Gemini activation occurred.
+
+
+## 2026-12-26 — PR #145 merged; Phase F authorized
+
+- PR #145 (combined Spatial Workspace Phase D + E) merged to `main` at `2de0d3acfdc3effdc4ce5b5112c38266efb03e28`.
+- Exact-head GitHub Actions run #51958433599 passed on `42838c4b01b9298bfb16dcca2835bf1ae9cf8697`.
+- Owner authorized Phase F Integration and Acceptance as PR #146.
+- Phase F acceptance will exercise the real NestJS HTTP API and PostgreSQL for Workspace isolation, independent Workspace layouts, ALL/CUSTOM projection filtering, stale revision rejection, ownership checks, deletion cleanup, and canonical semantic non-mutation. CI will also run full typechecks, builds, tests, migration verification, and security audit.
+- No production migration, backfill, deployment, paid service/billing change, or Gemini activation is authorized.
+
+
+## 2026-12-26 — PR #146 Phase F implemented; exact-head CI passed
+
+- Added PostgreSQL-backed HTTP acceptance at `apps/api/scripts/verify-spatial-layout.mjs` and wired it into the main CI workflow.
+- Verified independent Node/Cluster positions across Workspaces, fixed-anchor persistence, ALL/CUSTOM projection, cross-User and foreign-ID rejection, stale revision protection, and layout cleanup after Workspace/SenseNode/Cluster deletion.
+- Before/after snapshots confirmed layout-only API operations did not mutate WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters or ClusterMemberships.
+- Added a best-effort layout flush when the Graph component unmounts or switches Workspace, preventing debounce cleanup from discarding the latest pending snapshot.
+- Exact-head commit: `8eb001ca88250b34929eadbb2a88123cc533b88e`. Pull-request workflow run #51960732820 passed; push workflow run #51960725893 also passed.
+- PR #146 remains open and unmerged for owner review. No production migration, backfill, deployment, paid service/billing change or Gemini activation occurred.

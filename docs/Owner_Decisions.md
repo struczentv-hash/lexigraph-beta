@@ -201,3 +201,19 @@ The owner approved the combined Phase D (Relationship and Physics Engine) + Phas
 - **Data boundary:** the engine may update only Workspace-scoped layout coordinates/anchor metadata. It must not create, delete, or edit WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters or ClusterMemberships.
 
 This approval authorizes implementation and tests in PR #145. It does not authorize production migration application, production data operations, deployment, merge, paid services/billing changes, or Gemini activation. Phase F integration and acceptance remains a later separate PR.
+
+
+## 2026-12-26 — Spatial Workspace Phase F Integration and Acceptance approval (PR #146)
+
+The owner authorized implementation of Phase F from the approved Spatial Workspace roadmap in PR #146.
+
+Scope is integration and acceptance of the already merged Phase B+C and Phase D+E behavior. Required evidence:
+
+- PostgreSQL-backed HTTP tests for two Workspaces retaining independent positions for the same canonical SenseNode and Cluster.
+- Workspace and User ownership enforcement, including foreign and projection-excluded Node/Cluster rejection.
+- ALL/CUSTOM Workspace projection behavior and stale revision protection.
+- Layout metadata cascade cleanup when a Workspace or referenced canonical entity is deleted.
+- Before/after database snapshots proving layout read/write does not mutate WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters, or ClusterMemberships.
+- Frontend/backend unit tests, typechecks, production builds, Prisma migration verification, existing E2E and dependency security audit.
+
+This authorization is limited to tests, integration fixes, and documentation needed to meet these acceptance criteria. It does not authorize production migration application, production data operations, deployment, merge, paid services/billing changes, or Gemini activation. Any material product/architecture expansion discovered during acceptance must return to the owner for approval.

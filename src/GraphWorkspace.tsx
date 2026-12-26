@@ -68,6 +68,8 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const physicsFrameRef = useRef<number | null>(null);
   const graphInitializedRef = useRef(false);
   const layoutRef = useRef({ nodes: nodeLayout, clusters: clusterLayout });
+  const apiRequestRef = useRef(apiRequest);
+  const layoutLoadedRef = useRef(layoutLoaded);
   const [selectedClusterId, setSelectedClusterId] = useState("");
   const [clusterDetail, setClusterDetail] = useState<ClusterDetail | null>(null);
   const [showAntonyms, setShowAntonyms] = useState(false);
@@ -178,6 +180,32 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }, [apiRequest, workspaceId]);
 
   useEffect(() => { layoutRef.current = { nodes: nodeLayout, clusters: clusterLayout }; }, [nodeLayout, clusterLayout]);
+  useEffect(() => { apiRequestRef.current = apiRequest; }, [apiRequest]);
+  useEffect(() => { layoutLoadedRef.current = layoutLoaded; }, [layoutLoaded]);
+
+  const flushWorkspaceLayout = useCallback((targetWorkspaceId: string) => {
+    if (!layoutLoadedRef.current) return;
+    const current = layoutRef.current;
+    const nodes = Object.entries(current.nodes).map(([id, position]) => ({
+      id, ...position, revision: Math.max(1, position.revision),
+    }));
+    const clusters = Object.entries(current.clusters).map(([id, position]) => ({
+      id, ...position, revision: Math.max(1, position.revision),
+    }));
+    if (!nodes.length && !clusters.length) return;
+    void apiRequestRef.current(`/workspaces/${targetWorkspaceId}/layout`, {
+      method: "PUT", body: JSON.stringify({ nodes, clusters }),
+    }).catch(() => {
+      // Cleanup must not throw during Workspace switching or component unmount.
+    });
+  }, []);
+
+  useEffect(() => {
+    const activeWorkspaceId = workspaceId;
+    return () => {
+      if (activeWorkspaceId) flushWorkspaceLayout(activeWorkspaceId);
+    };
+  }, [workspaceId, flushWorkspaceLayout]);
 
   useEffect(() => {
     if (!workspaceId || !layoutLoaded || !layoutDragging) return;
