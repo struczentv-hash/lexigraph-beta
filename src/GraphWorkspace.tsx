@@ -360,7 +360,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     }
   }
 
-  function commitPhysicsPositions(bodies: SpatialBody[]) {
+  function commitPhysicsPositions(bodies: SpatialBody[], base: Map<string, { x: number; y: number }>) {
     const next = { ...layoutRef.current.nodes };
     for (const body of bodies) {
       const previous = next[body.id];
@@ -370,6 +370,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       };
     }
     layoutRef.current = { ...layoutRef.current, nodes: next };
+    for (const body of bodies) base.set(body.id, { x: body.x, y: body.y });
     for (const element of Array.from(canvasSvgRef.current?.querySelectorAll<SVGGElement>("[data-spatial-node-id]") ?? [])) element.removeAttribute("transform");
     setNodeLayout(next);
   }
@@ -397,7 +398,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     let previousTime = 0, elapsed = 0, lastCommit = 0, stableFrames = 0;
     const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
-    const commit = () => commitPhysicsPositions(bodies);
+    const commit = () => commitPhysicsPositions(bodies, base);
     if (reducedMotion) {
       for (let i = 0; i < Math.ceil(SPATIAL_PHYSICS.maxSimulationMs / 16); i++) {
         bodies = stepSpatialPhysics(bodies, links, 16);
