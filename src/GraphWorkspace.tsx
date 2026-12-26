@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { CEFRBand, PartOfSpeech, SenseNode, WordProfile } from "./domain/types";
 import { findWorkspaceCluster } from "./domain/workspace-cluster";
-import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, type SpatialBody } from "./domain/spatial-physics";
+import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, type SpatialBody } from "./domain/spatial-physics";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Profile = WordProfile & { senses: SenseNode[] };
@@ -329,13 +329,8 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     } else if (drag.kind === "cluster" && drag.id) {
       setClusterLayout(current => ({ ...current, [drag.id!]: { x: world.x, y: world.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: (current[drag.id!]?.revision ?? 0) + 1 } }));
       setNodeLayout(current => {
-        const next = { ...current };
-        for (const id of drag.memberIds ?? []) {
-          if (next[id]?.isAnchor) continue;
-          const node = allNodeList.find(item => item.sense.id === id);
-          next[id] = { x: (next[id]?.x ?? node?.x ?? world.x) + dx, y: (next[id]?.y ?? node?.y ?? world.y) + dy, isAnchor: false, revision: (next[id]?.revision ?? 0) + 1 };
-        }
-        return next;
+        const fallback = new Map(allNodeList.map(node => [node.sense.id, { x: node.x, y: node.y }]));
+        return translateClusterMembers(current, drag.memberIds ?? [], { x: dx, y: dy }, fallback);
       });
     }
     drag.lastX = world.x; drag.lastY = world.y;
