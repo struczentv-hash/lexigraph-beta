@@ -60,8 +60,10 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const [nodeLayout, setNodeLayout] = useState<Record<string, SpatialPosition>>({});
   const [clusterLayout, setClusterLayout] = useState<Record<string, SpatialPosition>>({});
   const [layoutLoaded, setLayoutLoaded] = useState(false);
+  const [layoutDragging, setLayoutDragging] = useState(false);
   const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 });
   const canvasDragRef = useRef<CanvasDrag | null>(null);
+  const layoutRef = useRef({ nodes: nodeLayout, clusters: clusterLayout });
   const [selectedClusterId, setSelectedClusterId] = useState("");
   const [clusterDetail, setClusterDetail] = useState<ClusterDetail | null>(null);
   const [showAntonyms, setShowAntonyms] = useState(false);
@@ -170,6 +172,21 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       .finally(() => { if (active) setLayoutLoaded(true); });
     return () => { active = false; };
   }, [apiRequest, workspaceId]);
+
+  useEffect(() => { layoutRef.current = { nodes: nodeLayout, clusters: clusterLayout }; }, [nodeLayout, clusterLayout]);
+
+  useEffect(() => {
+    if (!workspaceId || !layoutLoaded || !layoutDragging) return;
+    const timer = window.setInterval(() => {
+      const current = layoutRef.current;
+      const nodes = Object.entries(current.nodes).map(([id, position]) => ({ id, ...position, revision: Math.max(1, position.revision) }));
+      const clusters = Object.entries(current.clusters).map(([id, position]) => ({ id, ...position, revision: Math.max(1, position.revision) }));
+      if (!nodes.length && !clusters.length) return;
+      void apiRequest(`/workspaces/${workspaceId}/layout`, { method: "PUT", body: JSON.stringify({ nodes, clusters }) })
+        .catch(e => setError(e instanceof Error ? e.message : "Unable to periodically save this Workspace layout."));
+    }, 1500);
+    return () => window.clearInterval(timer);
+  }, [apiRequest, workspaceId, layoutLoaded, layoutDragging]);
 
   useEffect(() => {
     if (!workspaceId || !layoutLoaded) return;
@@ -281,6 +298,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     const svg = event.currentTarget.ownerSVGElement;
     if (svg) svg.setPointerCapture(event.pointerId);
     const point = canvasPoint(svg!, event.clientX, event.clientY);
+    setLayoutDragging(true);
     canvasDragRef.current = { kind: "node", id: node.sense.id, lastX: (point.x - camera.x) / camera.scale, lastY: (point.y - camera.y) / camera.scale };
   }
   function beginClusterDrag(event: React.PointerEvent<SVGGElement>, item: (typeof clusterCanvasItems)[number]) {
@@ -288,6 +306,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     const svg = event.currentTarget.ownerSVGElement;
     if (svg) svg.setPointerCapture(event.pointerId);
     const point = canvasPoint(svg!, event.clientX, event.clientY);
+    setLayoutDragging(true);
     canvasDragRef.current = { kind: "cluster", id: item.cluster.id, lastX: (point.x - camera.x) / camera.scale, lastY: (point.y - camera.y) / camera.scale, memberIds: item.members.map(node => node.sense.id) };
   }
   function moveCanvas(event: React.PointerEvent<SVGSVGElement>) {
@@ -320,6 +339,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   function finishCanvasDrag() {
     const drag = canvasDragRef.current;
     canvasDragRef.current = null;
+    setLayoutDragging(false);
     if (!drag || drag.kind === "pan") return;
     if (drag.kind === "node" && drag.id) {
       setNodeLayout(current => ({ ...current, [drag.id!]: { ...current[drag.id!]!, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 } }));
@@ -496,7 +516,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
 
       </div>
       {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>{allNodeList.length === 0 ? "Your graph is ready for its first meaning." : "No words match the current CEFR filter."}</h3><p>{allNodeList.length === 0 ? "Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically." : "Try selecting another band, or turn the CEFR Filter off to show all entries."}</p></div> : <>
-        <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span>Drag nodes or Cluster labels · Wheel to zoom · Drag empty canvas to pan</span><button type="button" className="text-button" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })}>Reset camera</button></div>
+        <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span>Drag nodes or Cluster labels · Wheel to zoom · Drag empty canvas to pan</span><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.min(3, current.scale * 1.2) }))} aria-label="Zoom in">+</button><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.max(0.45, current.scale / 1.2) }))} aria-label="Zoom out">−</button><button type="button" className="text-button" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })}>Reset camera</button></div>
         <div className="graph-canvas">
           <svg role="group" aria-label="Interactive semantic graph. Drag nodes and Cluster labels; drag the background to pan; use the mouse wheel to zoom." viewBox={`0 0 900 ${canvasHeight}`} preserveAspectRatio="xMidYMid meet" onPointerDown={beginCanvasPan} onPointerMove={moveCanvas} onPointerUp={finishCanvasDrag} onPointerCancel={finishCanvasDrag} onWheel={zoomCanvas} style={{ touchAction: "none", cursor: canvasDragRef.current?.kind === "pan" ? "grabbing" : "grab" }}><g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
             {clusterCanvasItems.map(item => <g key={item.cluster.id} className="spatial-cluster" role="group" aria-label={`Cluster ${item.cluster.name}`} onPointerDown={event => beginClusterDrag(event, item)}>
