@@ -52,36 +52,24 @@ export class SpatialLayoutService {
 
     await this.prisma.$transaction(async tx => {
       for (const item of input.nodes) {
-        const where = { workspaceId_senseNodeId: { workspaceId, senseNodeId: item.id } };
-        const existing = await tx.workspaceNodePosition.findUnique({ where, select: { id: true, revision: true } });
-        const data = { x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision };
-        if (!existing) {
-          try {
-            await tx.workspaceNodePosition.create({ data: { ...data, workspaceId, userId: user.id, senseNodeId: item.id, wordProfileId: profileBySense.get(item.id)! } });
-          } catch (error) {
-            const latest = await tx.workspaceNodePosition.findUnique({ where, select: { id: true, revision: true } });
-            if (!latest || item.revision <= latest.revision) continue;
-            await tx.workspaceNodePosition.updateMany({ where: { id: latest.id, revision: { lt: item.revision } }, data });
-          }
-        } else if (item.revision > existing.revision) {
-          await tx.workspaceNodePosition.updateMany({ where: { id: existing.id, revision: { lt: item.revision } }, data });
-        }
+        await tx.$executeRaw`INSERT INTO "WorkspaceNodePosition"
+          ("id", "workspaceId", "userId", "wordProfileId", "senseNodeId", "x", "y", "isAnchor", "revision", "createdAt", "updatedAt")
+          VALUES (gen_random_uuid(), ${workspaceId}::uuid, ${user.id}::uuid, ${profileBySense.get(item.id)!}::uuid, ${item.id}::uuid,
+            ${item.x}, ${item.y}, ${item.isAnchor}, ${item.revision}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+          ON CONFLICT ("workspaceId", "senseNodeId") DO UPDATE SET
+            "x" = EXCLUDED."x", "y" = EXCLUDED."y", "isAnchor" = EXCLUDED."isAnchor",
+            "revision" = EXCLUDED."revision", "updatedAt" = CURRENT_TIMESTAMP
+          WHERE "WorkspaceNodePosition"."revision" < EXCLUDED."revision"`;
       }
       for (const item of input.clusters) {
-        const where = { workspaceId_clusterId: { workspaceId, clusterId: item.id } };
-        const existing = await tx.workspaceClusterPosition.findUnique({ where, select: { id: true, revision: true } });
-        const data = { x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision };
-        if (!existing) {
-          try {
-            await tx.workspaceClusterPosition.create({ data: { ...data, workspaceId, userId: user.id, clusterId: item.id } });
-          } catch (error) {
-            const latest = await tx.workspaceClusterPosition.findUnique({ where, select: { id: true, revision: true } });
-            if (!latest || item.revision <= latest.revision) continue;
-            await tx.workspaceClusterPosition.updateMany({ where: { id: latest.id, revision: { lt: item.revision } }, data });
-          }
-        } else if (item.revision > existing.revision) {
-          await tx.workspaceClusterPosition.updateMany({ where: { id: existing.id, revision: { lt: item.revision } }, data });
-        }
+        await tx.$executeRaw`INSERT INTO "WorkspaceClusterPosition"
+          ("id", "workspaceId", "userId", "clusterId", "x", "y", "isAnchor", "revision", "createdAt", "updatedAt")
+          VALUES (gen_random_uuid(), ${workspaceId}::uuid, ${user.id}::uuid, ${item.id}::uuid,
+            ${item.x}, ${item.y}, ${item.isAnchor}, ${item.revision}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+          ON CONFLICT ("workspaceId", "clusterId") DO UPDATE SET
+            "x" = EXCLUDED."x", "y" = EXCLUDED."y", "isAnchor" = EXCLUDED."isAnchor",
+            "revision" = EXCLUDED."revision", "updatedAt" = CURRENT_TIMESTAMP
+          WHERE "WorkspaceClusterPosition"."revision" < EXCLUDED."revision"`;
       }
     });
     return this.get(user, workspaceId);
