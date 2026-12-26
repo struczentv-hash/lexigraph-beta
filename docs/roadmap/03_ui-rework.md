@@ -298,3 +298,26 @@ Preserve the approved Light-first neutral + Indigo palette and Dark Mode, existi
 - Implementation commits: `1faa7d871d703d85be34ef1b90a00264685b2f44`, `18d8b5857c17951fc6f13146559f1014ae2f6eb9`.
 - Delivered the top-level global Search, permanent two-column Word List/WordProfile layout across mobile, WordProfile-contained Sense accordions, and profile metadata after the Sense list. The heading and profile editor remain in the right-hand column.
 - Exact-head CI and owner review are pending. No merge or deployment.
+
+
+## 15. Vocabulary WordProfile header and Sense hierarchy refinement — Hotfix #139
+
+**Owner direction:** 26 December 2026.
+
+### Required changes
+1. Delete the bottom `Profile information` panel completely.
+2. Compose the top WordProfile header from Headword, pronunciation and CEFR Band.
+3. POS is a property of each SenseNode. Show its POS tag in that Sense's accordion summary; do not show an aggregated Parts of Speech list at profile level.
+4. Vietnamese meaning is the primary visible text in each Sense. Increase font size, weight and contrast/emphasis. English definition remains secondary.
+5. Keep Sense accordion behavior, examples, attributes and per-Sense edit/delete controls. Keep WordProfile edit/delete actions accessible from the top profile header.
+
+### Preserve
+Global Search at the top; Word List at left; WordProfile as the largest right-hand region; mobile two-column Option C; Light-first neutral + Indigo and Dark Mode; search matching, Workspace filtering, canonical data semantics and API contracts.
+
+### Acceptance
+- No bottom `Profile information` block or repeated `WORD PROFILE` label.
+- Headword, pronunciation and CEFR appear together in the top header, including “Not added” / “Not assigned” fallbacks.
+- Each Sense shows its own POS.
+- Vietnamese meaning is clearly the dominant text in collapsed and expanded Sense views; English definition is subordinate.
+- Profile edit/delete actions remain available in the header.
+- No backend/schema/migration/domain changes; exact-head CI must pass; stop before merge/deployment.

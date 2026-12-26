@@ -793,3 +793,12 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - **Exact-head CI:** run #51814633574 passed on `a06897f41044d597cf8bd91fc8d65970cf1c440a`.
 - **Scope:** visual refinement of Word List, WordProfile header/POS metadata and Meaning cards. No backend/API/schema/migration/domain changes.
 - **Follow-up:** owner clarified the full page structure, leading to Hotfix #138.
+
+
+## 2026-12-26 — PR #138 merged: fix(ui): restructure Vocabulary Workspace around WordProfile
+
+- **Summary:** Moved Search to a global top row, retained the Word List on the left and made the selected WordProfile the dominant right-hand area. SenseNodes are displayed as accessible accordions; the mobile layout keeps both columns.
+- **PR:** [#138](https://github.com/struczentv-hash/lexigraph-beta/pull/138)
+- **Merge:** `3780af893f799f66e650363450c47c4e9b47d99a`.
+- **Validation:** Exact-head CI on `9cb7b500fd3e80e37accab753f813c0358427354` passed; Workers build succeeded.
+- **Follow-up:** Owner requested removal of the duplicate bottom Profile Information panel, moving pronunciation/CEFR to the WordProfile header, POS only per Sense, and stronger Vietnamese meaning typography. Tracked in Hotfix #139.
