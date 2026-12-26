@@ -897,3 +897,13 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - Owner authorized Phase F Integration and Acceptance as PR #146.
 - Phase F acceptance will exercise the real NestJS HTTP API and PostgreSQL for Workspace isolation, independent Workspace layouts, ALL/CUSTOM projection filtering, stale revision rejection, ownership checks, deletion cleanup, and canonical semantic non-mutation. CI will also run full typechecks, builds, tests, migration verification, and security audit.
 - No production migration, backfill, deployment, paid service/billing change, or Gemini activation is authorized.
+
+
+## 2026-12-26 — PR #146 Phase F implemented; exact-head CI passed
+
+- Added PostgreSQL-backed HTTP acceptance at `apps/api/scripts/verify-spatial-layout.mjs` and wired it into the main CI workflow.
+- Verified independent Node/Cluster positions across Workspaces, fixed-anchor persistence, ALL/CUSTOM projection, cross-User and foreign-ID rejection, stale revision protection, and layout cleanup after Workspace/SenseNode/Cluster deletion.
+- Before/after snapshots confirmed layout-only API operations did not mutate WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters or ClusterMemberships.
+- Added a best-effort layout flush when the Graph component unmounts or switches Workspace, preventing debounce cleanup from discarding the latest pending snapshot.
+- Exact-head commit: `8eb001ca88250b34929eadbb2a88123cc533b88e`. Pull-request workflow run #51960732820 passed; push workflow run #51960725893 also passed.
+- PR #146 remains open and unmerged for owner review. No production migration, backfill, deployment, paid service/billing change or Gemini activation occurred.
