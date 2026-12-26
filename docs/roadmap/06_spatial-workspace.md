@@ -96,6 +96,8 @@ The owner approved the specific Phase B + C architecture choices on 26 December 
 
 ### Phase D — Relationship and Physics Engine
 
+**Status:** Implemented in PR #145 (combined with Phase E); exact-head CI passed on commit bbe3ec7e6d709c689f6fc7a16c8ac133e94f9846. Awaiting owner review/merge.
+
 - Combine relationship-aware attraction with physical constraints.
 - Add collision detection and collision avoidance.
 - Keep unrelated Nodes stationary unless collision risk requires movement.
@@ -106,6 +108,8 @@ The owner approved the specific Phase B + C architecture choices on 26 December 
 **Exit criteria:** Deterministic unit/integration coverage for attraction, collisions, anchors, Cluster movement, and unrelated-Node stability.
 
 ### Phase E — Animation and Performance
+
+**Status:** Implemented in PR #145 (combined with Phase D); exact-head CI passed on commit bbe3ec7e6d709c689f6fc7a16c8ac133e94f9846. Awaiting owner review/merge.
 
 - Animate movement smoothly with damping and restrained bounce/settling.
 - Keep the engine active during drag and settling only.
