@@ -80,6 +80,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const [layoutLoaded, setLayoutLoaded] = useState(false);
   const [layoutDragging, setLayoutDragging] = useState(false);
   const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 });
+  const [canvasPanning, setCanvasPanning] = useState(false);
   const canvasDragRef = useRef<CanvasDrag | null>(null);
   const canvasSvgRef = useRef<SVGSVGElement | null>(null);
   const physicsFrameRef = useRef<number | null>(null);
@@ -215,6 +216,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       setGraphBackgroundUrl("");
       return () => { active = false; };
     }
+    setGraphBackgroundUrl("");
     void getMediaObjectUrl(apiRequest, graphBackgroundPreference.mediaAsset)
       .then(url => { if (active) setGraphBackgroundUrl(url); })
       .catch(() => { if (active) setGraphBackgroundUrl(""); });
@@ -394,6 +396,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     event.currentTarget.setPointerCapture(event.pointerId);
     const point = canvasPoint(event.currentTarget, event.clientX, event.clientY);
     canvasDragRef.current = { kind: "pan", lastX: point.x, lastY: point.y };
+    setCanvasPanning(true);
   }
   function beginNodeDrag(event: React.PointerEvent<SVGGElement>, node: GraphNode) {
     event.stopPropagation(); event.preventDefault();
@@ -592,6 +595,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   function finishCanvasDrag() {
     const drag = canvasDragRef.current;
     canvasDragRef.current = null;
+    setCanvasPanning(false);
     if (!drag || drag.kind === "pan") { setLayoutDragging(false); return; }
     if (drag.kind === "node" && drag.id) {
       const session = physicsSessionRef.current;
@@ -869,7 +873,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>{allNodeList.length === 0 ? "Your graph is ready for its first meaning." : "No words match the current CEFR filter."}</h3><p>{allNodeList.length === 0 ? "Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically." : "Try selecting another band, or turn the CEFR Filter off to show all entries."}</p></div> : <>
         <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span>Drag nodes or Cluster labels · Wheel to zoom · Drag empty canvas to pan</span><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.min(3, current.scale * 1.2) }))} aria-label="Zoom in">+</button><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.max(0.45, current.scale / 1.2) }))} aria-label="Zoom out">−</button><button type="button" className="text-button" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })}>Reset camera</button></div>
         <div className="graph-canvas">
-          <svg ref={canvasSvgRef} role="group" aria-label="Interactive semantic graph. Drag a Node or Cluster to reposition it; drag empty canvas space to pan; use the mouse wheel to zoom. Similarity Bonds guide live movement; Antonym Bonds are display-only." viewBox={`0 0 900 ${canvasHeight}`} preserveAspectRatio="xMidYMid meet" onPointerDown={beginCanvasPan} onPointerMove={moveCanvas} onPointerUp={finishCanvasDrag} onPointerCancel={finishCanvasDrag} onWheel={zoomCanvas} style={{ touchAction: "none", cursor: canvasDragRef.current?.kind === "pan" ? "grabbing" : "grab" }}>
+          <svg ref={canvasSvgRef} role="group" aria-label="Interactive semantic graph. Drag a Node or Cluster to reposition it; drag empty canvas space to pan; use the mouse wheel to zoom. Similarity Bonds guide live movement; Antonym Bonds are display-only." viewBox={`0 0 900 ${canvasHeight}`} preserveAspectRatio="xMidYMid meet" onPointerDown={beginCanvasPan} onPointerMove={moveCanvas} onPointerUp={finishCanvasDrag} onPointerCancel={finishCanvasDrag} onWheel={zoomCanvas} style={{ touchAction: "none", cursor: canvasPanning ? "grabbing" : "grab" }}>
             <rect className="graph-canvas-hit-area" x="0" y="0" width="900" height={canvasHeight} fill="transparent" />
             {graphBackgroundUrl && <image className="graph-canvas-background-image" href={graphBackgroundUrl} x="0" y="0" width="900" height={canvasHeight} preserveAspectRatio="xMidYMid slice" opacity={graphBackgroundPreference?.settings?.opacity ?? 0.58} pointerEvents="none" />}
             <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
