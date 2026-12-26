@@ -307,11 +307,11 @@ Take canonical snapshots before and after layout-only operations and prove no ch
 
 ## 13. Decisions deferred to later phases
 
-1. Cluster group behavior for nested and overlapping memberships.
-2. Anchor release/reset interaction.
-3. Exact relationship weighting and physics model for Phase D.
-4. Multiple-tab/device conflict policy beyond per-item stale-revision rejection.
-5. Performance targets and test graph sizes for Phases E/F.
+1. Anchor release/reset interaction.
+2. Multiple-tab/device conflict policy beyond per-item stale-revision rejection.
+3. Agreed performance test sizes and measurable frame/save budgets for Phase E/F.
+4. Exact visual treatment and hit-testing policy for nested/overlapping Cluster labels.
+5. Production rollout and migration timing, which remain separately approval-gated.
 
 The owner-approved six movement/persistence principles remain binding. These unresolved decisions must be documented and approved before their corresponding implementation work begins.
 
