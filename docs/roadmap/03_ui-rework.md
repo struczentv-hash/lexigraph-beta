@@ -1,8 +1,8 @@
 # UI Rework — Lexigraph 2.0.1
 
-**Status:** ACTIVE — Phases A–C merged; combined Phase D+E+F implementation authorized in PR #136  
+**Status:** COMPLETE — Phases A–F and Hotfixes #137–#142 merged  
 **Version:** 2.0.1  
-**Date:** 25 December 2026  
+**Date:** 26 December 2026 (closed after PR #142 merge)  
 **Documented by:** The Grand Prophet
 
 ## 1. Purpose
@@ -368,3 +368,17 @@ Preserve prior #139/#140 changes, Search, Word List, mobile Option C, Light/Navy
 
 ### Preserve / acceptance
 Preserve graph rendering, filters/settings outside Focus Mode, bonds, cluster management, Workspace projection, navigation routes and canonical data. Removing the Selected Meaning panel must not delete or mutate records. Verify desktop/mobile, focus enter/exit, keyboard use, and no navigation/topbar leakage. No backend/API/schema/migration/domain changes. Exact-head CI required; no merge/deployment without owner approval.
+
+
+## 19. UI Rework 2.0.1 closure
+
+**Closure:** 26 December 2026. The owner explicitly ended the UI Rework 2.0.1 milestone after the final Graph Focus Mode refinement.
+
+- Phases A–C were delivered in PR #134.
+- Phases D–F were delivered in PR #136.
+- Vocabulary Workspace visual/structural refinements were delivered through Hotfixes #137–#141.
+- Graph Focus Mode takeover and temporary Selected Meaning / Same Word Connection removal were delivered in PR #142, merged at 7cac9cb304eea6fedee92ce6a23d304a072ec7b7.
+- The graph-selection-based Cluster creation control is temporarily unavailable; existing Cluster records and membership management remain available.
+- UI Rework 2.0.1 is closed. New spatial interaction, coordinate layout, physics, and layout persistence belong to the separate **Lexigraph 2.0.2 — Spatial Workspace** milestone.
+
+This closure does not imply production deployment or acceptance beyond evidence recorded in the corresponding PRs. No further 2.0.1 scope is active.
