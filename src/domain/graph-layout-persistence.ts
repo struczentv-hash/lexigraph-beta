@@ -71,3 +71,15 @@ export function addNonPassiveWheelListener(
   target.addEventListener("wheel", listener as EventListener, { passive: false });
   return () => target.removeEventListener("wheel", listener as EventListener);
 }
+
+export function resetLayoutMap(
+  positions: Array<{ id: string; x: number; y: number }>,
+  previous: LayoutMap,
+): LayoutMap {
+  return Object.fromEntries(positions.map(item => {
+    const prior = previous[item.id];
+    return [item.id, {
+      x: item.x, y: item.y, isAnchor: false, revision: (prior?.revision ?? 0) + 1,
+    }];
+  }));
+}
