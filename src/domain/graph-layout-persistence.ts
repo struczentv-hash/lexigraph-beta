@@ -1,0 +1,73 @@
+export type LayoutPosition = { x: number; y: number; isAnchor: boolean; revision: number };
+export type LayoutMap = Record<string, LayoutPosition>;
+export type LayoutMaps = { nodes: LayoutMap; clusters: LayoutMap };
+export type LayoutChanges = { nodes: Array<{ id: string } & LayoutPosition>; clusters: Array<{ id: string } & LayoutPosition> };
+
+export const POINTER_DRAG_THRESHOLD_PX = 3;
+
+export function hasPointerMoved(startX: number, startY: number, currentX: number, currentY: number): boolean {
+  return Math.hypot(currentX - startX, currentY - startY) >= POINTER_DRAG_THRESHOLD_PX;
+}
+
+export function hasFinitePosition(value: Partial<LayoutPosition> | undefined): value is LayoutPosition {
+  return Boolean(value && Number.isFinite(value.x) && Number.isFinite(value.y) &&
+    typeof value.isAnchor === "boolean" && Number.isSafeInteger(value.revision) && value.revision >= 0);
+}
+
+export function filterLayoutForVisibleIds(
+  layout: LayoutMaps,
+  visibleNodeIds: ReadonlySet<string>,
+  visibleClusterIds: ReadonlySet<string>,
+): LayoutMaps {
+  return {
+    nodes: Object.fromEntries(Object.entries(layout.nodes).filter(([id, position]) => visibleNodeIds.has(id) && hasFinitePosition(position))),
+    clusters: Object.fromEntries(Object.entries(layout.clusters).filter(([id, position]) => visibleClusterIds.has(id) && hasFinitePosition(position))),
+  };
+}
+
+export function collectChangedLayout(
+  current: LayoutMaps,
+  persisted: LayoutMaps,
+  visibleNodeIds: ReadonlySet<string>,
+  visibleClusterIds: ReadonlySet<string>,
+): LayoutChanges {
+  const filtered = filterLayoutForVisibleIds(current, visibleNodeIds, visibleClusterIds);
+  const changed = (values: LayoutMap, saved: LayoutMap) => Object.entries(values)
+    .filter(([id, value]) => {
+      const previous = saved[id];
+      return !previous || value.x !== previous.x || value.y !== previous.y ||
+        value.isAnchor !== previous.isAnchor || value.revision !== previous.revision;
+    })
+    .map(([id, value]) => ({ id, ...value, revision: Math.max(1, value.revision) }));
+  return {
+    nodes: changed(filtered.nodes, persisted.nodes),
+    clusters: changed(filtered.clusters, persisted.clusters),
+  };
+}
+
+export function sameGraphSnapshot<T>(current: T, next: T): boolean {
+  return JSON.stringify(current) === JSON.stringify(next);
+}
+
+export function canPersistWorkspaceLayout(
+  activeWorkspaceId: string | undefined,
+  targetWorkspaceId: string,
+  layoutLoaded: boolean,
+  layoutLoadFailed: boolean,
+): boolean {
+  return Boolean(layoutLoaded && !layoutLoadFailed && activeWorkspaceId === targetWorkspaceId);
+}
+
+export function setPositionAnchor(position: LayoutPosition | undefined, isAnchor: boolean): LayoutPosition | undefined {
+  if (!position || !hasFinitePosition(position)) return undefined;
+  if (position.isAnchor === isAnchor) return position;
+  return { ...position, isAnchor, revision: position.revision + 1 };
+}
+
+export function addNonPassiveWheelListener(
+  target: Pick<SVGSVGElement, "addEventListener" | "removeEventListener">,
+  listener: (event: WheelEvent) => void,
+): () => void {
+  target.addEventListener("wheel", listener as EventListener, { passive: false });
+  return () => target.removeEventListener("wheel", listener as EventListener);
+}
