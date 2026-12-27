@@ -35,12 +35,15 @@ export type SpatialLink = {
   targetId: string;
   kind: "similarity" | "wordform";
   strength?: number;
+  /** Distance the spring tries to keep; defaults to preferredDistance. */
+  restLength?: number;
 };
 
 export const SPATIAL_PHYSICS = {
   preferredDistance: 230,
-  similaritySpring: 3.2,
-  wordformSpring: 0.45,
+  // Stiffness in 1/s². About 20 is critically damped with dampingPerFrame below.
+  similaritySpring: 28,
+  wordformSpring: 12,
   collisionStrength: 80,
   dampingPerFrame: 0.86,
   maxSpeed: 420,
@@ -70,6 +73,28 @@ export function buildSpatialLinks(
   return links;
 }
 
+/** Keeps only the links between bodies within `hops` of a seed, so unrelated pairs feel no spring. */
+export function neighborhoodLinks(links: SpatialLink[], seedIds: string[], hops = 2): SpatialLink[] {
+  const reached = new Set(seedIds);
+  for (let hop = 0; hop < hops; hop++) {
+    const frontier = new Set(reached);
+    for (const link of links) {
+      if (frontier.has(link.sourceId)) reached.add(link.targetId);
+      if (frontier.has(link.targetId)) reached.add(link.sourceId);
+    }
+  }
+  return links.filter(link => reached.has(link.sourceId) && reached.has(link.targetId));
+}
+
+/** Uses the current distances as rest lengths, so a drag preserves the arrangement the user already has. */
+export function withCurrentRestLengths(links: SpatialLink[], bodies: Array<{ id: string; x: number; y: number }>): SpatialLink[] {
+  const byId = new Map(bodies.map(body => [body.id, body]));
+  return links.map(link => {
+    const a = byId.get(link.sourceId), b = byId.get(link.targetId);
+    return a && b ? { ...link, restLength: Math.hypot(b.x - a.x, b.y - a.y) } : link;
+  });
+}
+
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
@@ -85,6 +110,7 @@ export function stepSpatialPhysics(
   const byId = new Map(bodies.map(body => [body.id, body]));
   const ax = new Map<string, number>();
   const ay = new Map<string, number>();
+  const totalWeight = new Map<string, number>();
   for (const body of bodies) { ax.set(body.id, 0); ay.set(body.id, 0); }
 
   for (const link of links) {
@@ -94,13 +120,22 @@ export function stepSpatialPhysics(
     const distance = Math.max(1, Math.hypot(dx, dy));
     const weight = link.kind === "similarity"
       ? 0.25 + clamp(link.strength ?? 0, 0, 100) / 100 * 0.75
-      : 0.16;
+      : 1;
     const spring = link.kind === "similarity" ? SPATIAL_PHYSICS.similaritySpring : SPATIAL_PHYSICS.wordformSpring;
-    const acceleration = (distance - SPATIAL_PHYSICS.preferredDistance) * spring * weight;
+    const acceleration = (distance - (link.restLength ?? SPATIAL_PHYSICS.preferredDistance)) * spring * weight;
+    totalWeight.set(a.id, (totalWeight.get(a.id) ?? 0) + weight);
+    totalWeight.set(b.id, (totalWeight.get(b.id) ?? 0) + weight);
     const fx = dx / distance * acceleration;
     const fy = dy / distance * acceleration;
     if (!a.isAnchor) { ax.set(a.id, ax.get(a.id)! + fx); ay.set(a.id, ay.get(a.id)! + fy); }
     if (!b.isAnchor) { ax.set(b.id, ax.get(b.id)! - fx); ay.set(b.id, ay.get(b.id)! - fy); }
+  }
+
+  // Average over a body's links so that well-connected nodes do not become stiff and oscillate.
+  for (const [id, weight] of totalWeight) {
+    if (weight <= 1) continue;
+    ax.set(id, ax.get(id)! / weight);
+    ay.set(id, ay.get(id)! / weight);
   }
 
   // Spatial hashing keeps collision checks near-linear for large canvases.

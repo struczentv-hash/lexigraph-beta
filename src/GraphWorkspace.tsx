@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { CEFRBand, PartOfSpeech, SenseNode, WordProfile } from "./domain/types";
 import { findWorkspaceCluster } from "./domain/workspace-cluster";
-import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
+import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, neighborhoodLinks, translateClusterMembers, withCurrentRestLengths, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
 import { getMediaObjectUrl } from "./media-image-cache";
 import { GraphBackgroundPreferenceSaveError, saveGraphBackgroundPreferenceWithCleanup } from "./graph-background-upload";
 import { clientToSvgPoint, isMatchingPointerId } from "./domain/graph-pointer-gesture";
@@ -49,7 +49,7 @@ type GraphNode = { sense: SenseNode; profile: Profile; x: number; y: number };
 type SpatialPosition = { x: number; y: number; isAnchor: boolean; revision: number };
 type SpatialLayoutResponse = { nodes: Array<{ senseNodeId: string; x: number; y: number; isAnchor: boolean; revision: number }>; clusters: Array<{ clusterId: string; x: number; y: number; isAnchor: boolean; revision: number }> };
 type WorkspaceLayoutSnapshot = { layout: LayoutMaps; visibleNodeIds: string[]; visibleClusterIds: string[] };
-type CanvasDrag = { kind: "pan" | "node" | "cluster"; id?: string; pointerId: number; lastX: number; lastY: number; startClientX: number; startClientY: number; moved: boolean; memberIds?: string[] };
+type CanvasDrag = { kind: "pan" | "node" | "cluster"; id?: string; pointerId: number; lastX: number; lastY: number; startClientX: number; startClientY: number; moved: boolean; grabX?: number; grabY?: number; memberIds?: string[] };
 type GraphMediaAsset = { id: string; category: "AVATAR" | "BACKGROUND"; source: "USER_UPLOAD" | "SYSTEM"; version: number; width: number | null; height: number | null; byteSize: number | null };
 type GraphBackgroundPreference = {
   scope: "WORKSPACE";
@@ -60,7 +60,6 @@ type GraphBackgroundPreference = {
 type GraphMediaSnapshot = { assets: GraphMediaAsset[]; preferences: GraphBackgroundPreference[] };
 type GraphPhysicsSession = {
   bodies: SpatialBody[];
-  base: Map<string, { x: number; y: number }>;
   links: SpatialLink[];
   dragActive: boolean;
   draggedNodeId?: string;
@@ -578,7 +577,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     physicsFrameRef.current = window.requestAnimationFrame(() => {
       physicsFrameRef.current = null;
       if (isCurrentWorkspaceEpoch(epoch, workspaceEpochRef.current) && layoutLoadedRef.current && !layoutLoadFailedRef.current) {
-        startSpatialPhysics();
+        startSpatialPhysics(undefined, [selectedNodeId]);
       }
     });
   }
@@ -672,9 +671,12 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     if (!svg) return;
     try { svg.setPointerCapture(event.pointerId); } catch { /* Window listeners remain the fallback. */ }
     const point = canvasPoint(svg, event.clientX, event.clientY);
+    const world = { x: (point.x - camera.x) / camera.scale, y: (point.y - camera.y) / camera.scale };
+    // A settling node is drawn at its physics position, which can be ahead of React state.
+    const visible = physicsSessionRef.current?.bodies.find(body => body.id === node.sense.id) ?? node;
     canvasDragRef.current = {
       kind: "node", id: node.sense.id, pointerId: event.pointerId,
-      lastX: (point.x - camera.x) / camera.scale, lastY: (point.y - camera.y) / camera.scale,
+      lastX: world.x, lastY: world.y, grabX: world.x - visible.x, grabY: world.y - visible.y,
       startClientX: event.clientX, startClientY: event.clientY, moved: false,
     };
     startPointerTracking(event.pointerId);
@@ -690,6 +692,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     canvasDragRef.current = {
       kind: "cluster", id: item.cluster.id, pointerId: event.pointerId,
       lastX: (point.x - camera.x) / camera.scale, lastY: (point.y - camera.y) / camera.scale,
+      grabX: (point.x - camera.x) / camera.scale - item.x, grabY: (point.y - camera.y) / camera.scale - item.y,
       startClientX: event.clientX, startClientY: event.clientY, moved: false,
       memberIds: item.members.map(node => node.sense.id),
     };
@@ -715,27 +718,28 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     const world = { x: (point.x - camera.x) / camera.scale, y: (point.y - camera.y) / camera.scale };
     const dx = world.x - drag.lastX, dy = world.y - drag.lastY;
     if (dx === 0 && dy === 0) return;
+    const target = { x: world.x - (drag.grabX ?? 0), y: world.y - (drag.grabY ?? 0) };
     if (drag.kind === "node" && drag.id) {
       const session = physicsSessionRef.current;
       const activeBody = session?.draggedNodeId === drag.id
         ? session.bodies.find(body => body.id === drag.id)
         : undefined;
       if (activeBody) {
-        activeBody.x = world.x; activeBody.y = world.y;
+        activeBody.x = target.x; activeBody.y = target.y;
         activeBody.vx = 0; activeBody.vy = 0;
-        applyPhysicsFrame(session!.bodies, session!.base);
+        applyPhysicsFrame(session!.bodies);
       } else if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
         const visibleIds = new Set(nodeList.map(node => node.sense.id));
         const firstNodeByProfile = new Map<string, string>();
         for (const node of nodeList) if (!firstNodeByProfile.has(node.profile.id)) firstNodeByProfile.set(node.profile.id, node.sense.id);
-        const links = buildSpatialLinks(showAntonyms ? [] : meaningBonds, wordformBonds, visibleIds, firstNodeByProfile, showWordforms);
+        const links = neighborhoodLinks(buildSpatialLinks(showAntonyms ? [] : meaningBonds, wordformBonds, visibleIds, firstNodeByProfile, showWordforms), [drag.id]);
         setNodeLayout(current => {
           const bodies = nodeList.map(node => {
             const saved = current[node.sense.id] ?? layoutRef.current.nodes[node.sense.id];
             return {
               id: node.sense.id,
-              x: node.sense.id === drag.id ? world.x : saved?.x ?? node.x,
-              y: node.sense.id === drag.id ? world.y : saved?.y ?? node.y,
+              x: node.sense.id === drag.id ? target.x : saved?.x ?? node.x,
+              y: node.sense.id === drag.id ? target.y : saved?.y ?? node.y,
               vx: 0, vy: 0,
               isAnchor: node.sense.id === drag.id || saved?.isAnchor === true,
               width: 150, height: 62,
@@ -757,7 +761,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         setNodeLayout(current => {
           const next = {
             ...current,
-            [drag.id!]: { x: world.x, y: world.y, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 },
+            [drag.id!]: { x: target.x, y: target.y, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 },
           };
           layoutRef.current = { ...layoutRef.current, nodes: next };
           return next;
@@ -765,7 +769,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       }
     } else if (drag.kind === "cluster" && drag.id) {
       setClusterLayout(current => {
-        const next = { ...current, [drag.id!]: { x: world.x, y: world.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: (current[drag.id!]?.revision ?? 0) + 1 } };
+        const next = { ...current, [drag.id!]: { x: target.x, y: target.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: (current[drag.id!]?.revision ?? 0) + 1 } };
         layoutRef.current = { ...layoutRef.current, clusters: next };
         return next;
       });
@@ -778,16 +782,16 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     }
     drag.lastX = world.x; drag.lastY = world.y;
   }
-  function applyPhysicsFrame(bodies: SpatialBody[], base: Map<string, { x: number; y: number }>) {
+  // Each node element carries the position React last rendered it at, so the transform stays
+  // correct when a re-render (autosave response, periodic commit) happens during a session.
+  function applyPhysicsFrame(bodies: SpatialBody[]) {
     const svg = canvasSvgElementRef.current;
     if (!svg) return;
     const positions = new Map(bodies.map(body => [body.id, body]));
     for (const element of Array.from(svg.querySelectorAll<SVGGElement>("[data-spatial-node-id]"))) {
-      const id = element.dataset.spatialNodeId;
-      const position = id ? positions.get(id) : undefined;
-      const origin = id ? base.get(id) : undefined;
-      if (!position || !origin) continue;
-      element.setAttribute("transform", `translate(${position.x - origin.x} ${position.y - origin.y})`);
+      const position = positions.get(element.dataset.spatialNodeId ?? "");
+      if (!position) continue;
+      element.setAttribute("transform", `translate(${position.x - Number(element.dataset.baseX)} ${position.y - Number(element.dataset.baseY)})`);
     }
     for (const edge of Array.from(svg.querySelectorAll<SVGLineElement>("[data-spatial-source][data-spatial-target]"))) {
       const a = positions.get(edge.dataset.spatialSource ?? "");
@@ -799,7 +803,14 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     }
   }
 
-  function commitPhysicsPositions(bodies: SpatialBody[], base: Map<string, { x: number; y: number }>) {
+  // Runs before paint after every render: re-align a live session, or drop leftover transforms.
+  useLayoutEffect(() => {
+    const session = physicsSessionRef.current;
+    if (session) { applyPhysicsFrame(session.bodies); return; }
+    for (const element of Array.from(canvasSvgElementRef.current?.querySelectorAll<SVGGElement>("[data-spatial-node-id]") ?? [])) element.removeAttribute("transform");
+  });
+
+  function commitPhysicsPositions(bodies: SpatialBody[]) {
     const next = { ...layoutRef.current.nodes };
     for (const body of bodies) {
       const previous = next[body.id];
@@ -810,12 +821,18 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       };
     }
     layoutRef.current = { ...layoutRef.current, nodes: next };
-    for (const body of bodies) base.set(body.id, { x: body.x, y: body.y });
-    for (const element of Array.from(canvasSvgElementRef.current?.querySelectorAll<SVGGElement>("[data-spatial-node-id]") ?? [])) element.removeAttribute("transform");
     setNodeLayout(next);
   }
 
-  function startSpatialPhysics(activeDragNodeId?: string) {
+  function buildVisibleLinks() {
+    const visibleIds = new Set(nodeList.map(node => node.sense.id));
+    const firstNodeByProfile = new Map<string, string>();
+    for (const node of nodeList) if (!firstNodeByProfile.has(node.profile.id)) firstNodeByProfile.set(node.profile.id, node.sense.id);
+    return buildSpatialLinks(showAntonyms ? [] : meaningBonds, wordformBonds, visibleIds, firstNodeByProfile, showWordforms);
+  }
+
+  /** `seedIds` limits springs to the neighborhood of what the user just moved; omit it to settle the whole graph. */
+  function startSpatialPhysics(activeDragNodeId?: string, seedIds?: string[]) {
     const existingSession = physicsSessionRef.current;
     if (existingSession && activeDragNodeId) {
       const activeBody = existingSession.bodies.find(body => body.id === activeDragNodeId);
@@ -824,21 +841,19 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         activeBody.vx = 0; activeBody.vy = 0;
         existingSession.dragActive = true;
         existingSession.draggedNodeId = activeDragNodeId;
+        existingSession.links = withCurrentRestLengths(neighborhoodLinks(buildVisibleLinks(), [activeDragNodeId]), existingSession.bodies);
         setLayoutDragging(true);
         return;
       }
     }
     if (existingSession) {
       if (physicsFrameRef.current !== null) cancelAnimationFrame(physicsFrameRef.current);
-      commitPhysicsPositions(existingSession.bodies, existingSession.base);
+      commitPhysicsPositions(existingSession.bodies);
       physicsSessionRef.current = null;
     }
-    const visibleIds = new Set(nodeList.map(node => node.sense.id));
-    const base = new Map<string, { x: number; y: number }>();
     let bodies: SpatialBody[] = nodeList.map(node => {
       const saved = layoutRef.current.nodes[node.sense.id];
       const x = saved?.x ?? node.x, y = saved?.y ?? node.y;
-      base.set(node.sense.id, { x, y });
       return {
         id: node.sense.id, x, y, vx: 0, vy: 0,
         isAnchor: saved?.isAnchor === true || node.sense.id === activeDragNodeId, width: 150, height: 62,
@@ -846,9 +861,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     });
     if (bodies.length < 2) { setLayoutDragging(false); return; }
 
-    const firstNodeByProfile = new Map<string, string>();
-    for (const node of nodeList) if (!firstNodeByProfile.has(node.profile.id)) firstNodeByProfile.set(node.profile.id, node.sense.id);
-    const links = buildSpatialLinks(showAntonyms ? [] : meaningBonds, wordformBonds, visibleIds, firstNodeByProfile, showWordforms);
+    const seeds = activeDragNodeId ? [activeDragNodeId] : seedIds;
+    const nearby = seeds ? neighborhoodLinks(buildVisibleLinks(), seeds) : buildVisibleLinks();
+    const links = activeDragNodeId ? withCurrentRestLengths(nearby, bodies) : nearby;
     if (!links.length && bodies.every(body => body.isAnchor)) {
       physicsSessionRef.current = null;
       setLayoutDragging(false);
@@ -864,17 +879,17 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       return;
     }
     const session: GraphPhysicsSession = {
-      bodies, base, links, dragActive: Boolean(activeDragNodeId), draggedNodeId: activeDragNodeId,
+      bodies, links, dragActive: Boolean(activeDragNodeId), draggedNodeId: activeDragNodeId,
     };
     physicsSessionRef.current = session;
-    const commit = () => commitPhysicsPositions(session.bodies, session.base);
+    const commit = () => commitPhysicsPositions(session.bodies);
     if (reducedMotion) {
       for (let i = 0; i < Math.ceil(SPATIAL_PHYSICS.maxSimulationMs / 16); i++) {
-        session.bodies = stepSpatialPhysics(session.bodies, links, 16);
+        session.bodies = stepSpatialPhysics(session.bodies, session.links, 16);
         if (isSpatialPhysicsStable(session.bodies)) { stableFrames++; if (stableFrames >= SPATIAL_PHYSICS.stableFrames) break; }
         else stableFrames = 0;
       }
-      applyPhysicsFrame(session.bodies, base);
+      applyPhysicsFrame(session.bodies);
       commit();
       physicsSessionRef.current = null;
       setLayoutDragging(false);
@@ -886,14 +901,14 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       const delta = previousTime ? Math.min(time - previousTime, SPATIAL_PHYSICS.maxStepMs) : 16;
       previousTime = time;
       if (!session.dragActive) elapsed += delta;
-      session.bodies = stepSpatialPhysics(session.bodies, links, delta);
-      applyPhysicsFrame(session.bodies, base);
+      session.bodies = stepSpatialPhysics(session.bodies, session.links, delta);
+      applyPhysicsFrame(session.bodies);
       if (session.dragActive) stableFrames = 0;
       else if (isSpatialPhysicsStable(session.bodies)) stableFrames++;
       else stableFrames = 0;
       if (time - lastCommit >= 1400) { commit(); lastCommit = time; }
       if (!session.dragActive && (stableFrames >= SPATIAL_PHYSICS.stableFrames || elapsed >= SPATIAL_PHYSICS.maxSimulationMs)) {
-        applyPhysicsFrame(session.bodies, base);
+        applyPhysicsFrame(session.bodies);
         commit();
         physicsFrameRef.current = null;
         physicsSessionRef.current = null;
@@ -942,8 +957,8 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       setNodeLayout(current => {
         const previous = current[drag.id!] ?? layoutRef.current.nodes[drag.id!];
         const nextPosition = {
-          x: Number.isFinite(previous?.x) ? previous!.x : drag.lastX,
-          y: Number.isFinite(previous?.y) ? previous!.y : drag.lastY,
+          x: Number.isFinite(previous?.x) ? previous!.x : drag.lastX - (drag.grabX ?? 0),
+          y: Number.isFinite(previous?.y) ? previous!.y : drag.lastY - (drag.grabY ?? 0),
           isAnchor: true,
           revision: (previous?.revision ?? 0) + 1,
         };
@@ -957,8 +972,8 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       setClusterLayout(current => {
         const previous = current[drag.id!] ?? layoutRef.current.clusters[drag.id!];
         const nextPosition = {
-          x: Number.isFinite(previous?.x) ? previous!.x : drag.lastX,
-          y: Number.isFinite(previous?.y) ? previous!.y : drag.lastY,
+          x: Number.isFinite(previous?.x) ? previous!.x : drag.lastX - (drag.grabX ?? 0),
+          y: Number.isFinite(previous?.y) ? previous!.y : drag.lastY - (drag.grabY ?? 0),
           isAnchor: true,
           revision: (previous?.revision ?? 0) + 1,
         };
@@ -972,7 +987,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     physicsFrameRef.current = window.requestAnimationFrame(() => {
       physicsFrameRef.current = null;
       if (!isCurrentWorkspaceEpoch(epoch, workspaceEpochRef.current) || !layoutLoadedRef.current || layoutLoadFailedRef.current) return;
-      startSpatialPhysics();
+      startSpatialPhysics(undefined, drag.kind === "cluster" ? drag.memberIds : drag.id ? [drag.id] : undefined);
     });
   }
 
@@ -1262,7 +1277,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
               if (!a || !b) return null;
               return <line key={bond.id} data-spatial-source={a.sense.id} data-spatial-target={b.sense.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="graph-edge wordform-edge" />;
             })}
-            {nodeList.map(node => <g key={node.sense.id} data-spatial-node-id={node.sense.id} className="graph-node spatial-draggable-node" role="img" tabIndex={0} aria-label={`${node.profile.headword}, ${POS_LABEL[node.sense.partOfSpeech]}, ${node.sense.vietnameseMeaning}. Draggable.`} onPointerDown={event => beginNodeDrag(event, node)} onKeyDown={event => { if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) { event.preventDefault(); const delta = event.shiftKey ? 20 : 5; const dx = event.key === "ArrowLeft" ? -delta : event.key === "ArrowRight" ? delta : 0; const dy = event.key === "ArrowUp" ? -delta : event.key === "ArrowDown" ? delta : 0; setNodeLayout(current => {
+            {nodeList.map(node => <g key={node.sense.id} data-spatial-node-id={node.sense.id} data-base-x={node.x} data-base-y={node.y} className="graph-node spatial-draggable-node" role="img" tabIndex={0} aria-label={`${node.profile.headword}, ${POS_LABEL[node.sense.partOfSpeech]}, ${node.sense.vietnameseMeaning}. Draggable.`} onPointerDown={event => beginNodeDrag(event, node)} onKeyDown={event => { if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) { event.preventDefault(); const delta = event.shiftKey ? 20 : 5; const dx = event.key === "ArrowLeft" ? -delta : event.key === "ArrowRight" ? delta : 0; const dy = event.key === "ArrowUp" ? -delta : event.key === "ArrowDown" ? delta : 0; setNodeLayout(current => {
               const next = { ...current, [node.sense.id]: { x: node.x + dx, y: node.y + dy, isAnchor: true, revision: (current[node.sense.id]?.revision ?? 0) + 1 } };
               layoutRef.current = { ...layoutRef.current, nodes: next };
               return next;

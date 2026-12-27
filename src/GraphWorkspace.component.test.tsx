@@ -66,6 +66,7 @@ vi.mock("react", () => ({
   useMemo: hooks.useMemo,
   useCallback: hooks.useCallback,
   useEffect: hooks.useEffect,
+  useLayoutEffect: hooks.useEffect,
 }));
 
 import GraphWorkspace from "./GraphWorkspace";
@@ -206,6 +207,7 @@ describe("GraphWorkspace lifecycle regressions", () => {
     const svgElement = {
       addEventListener, removeEventListener,
       getScreenCTM: () => null,
+      querySelectorAll: () => [],
       getBoundingClientRect: () => ({ left: 0, top: 0, width: 900, height: 420 }),
     } as unknown as SVGSVGElement;
     const ref = svg.props.ref ?? svg.ref;
