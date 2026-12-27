@@ -140,6 +140,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const [directionalSearch, setDirectionalSearch] = useState("");
 
   const refresh = useCallback(async ({ silent = false }: { silent?: boolean } = {}): Promise<ClusterRecord[] | null> => {
+    const requestedWorkspaceId = workspaceId;
     if (!silent) setLoading(true);
     setError("");
     try {
@@ -162,19 +163,25 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
           apiRequest<ClusterRecord[]>("/clusters"),
         ]);
       }
+      if (layoutWorkspaceIdRef.current !== requestedWorkspaceId) return null;
       setProfiles(current => sameGraphSnapshot(current, nextProfiles) ? current : nextProfiles);
       setMeaningBonds(current => sameGraphSnapshot(current, nextMeaning) ? current : nextMeaning);
       setWordformBonds(current => sameGraphSnapshot(current, nextWordforms) ? current : nextWordforms);
       setClusters(current => sameGraphSnapshot(current, nextClusters) ? current : nextClusters);
       setSelectedClusterId(current => nextClusters.some(cluster => cluster.id === current) ? current : "");
+      setSelectedNodeId(current => nextProfiles.some(profile => profile.senses.some(sense => sense.id === current)) ? current : "");
       setClusterDetail(current => {
         if (!current) return null;
         const projected = nextClusters.find(cluster => cluster.id === current.id);
         return projected?.memberships ? { ...current, ...projected, memberships: projected.memberships, children: [] } : null;
       });
       return nextClusters;
-    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load the graph."); return null; }
-    finally { if (!silent) setLoading(false); }
+    } catch (e) {
+      if (layoutWorkspaceIdRef.current === requestedWorkspaceId) setError(e instanceof Error ? e.message : "Unable to load the graph.");
+      return null;
+    } finally {
+      if (!silent && layoutWorkspaceIdRef.current === requestedWorkspaceId) setLoading(false);
+    }
   }, [apiRequest, workspaceId]);
 
   useEffect(() => {
