@@ -2,7 +2,7 @@
 
 Chronological record of merged pull requests. Each merged PR has one entry. PRs that were closed without merging are omitted. Detailed diffs and any CI evidence are available from the linked pull request. This file never records the SHA or CI run of the commit that contains its own entry.
 
-## 2026-12-26 — PR #147: fix(graph): improve live spatial interaction and Graph backgrounds
+## 2026-12-27 — PR #148: fix(graph): restore Node dragging and expose Custom Background\n\n- **Summary:** Made Custom Background explicit in Graph Settings and hardened Node/Cluster pointer tracking, pointer identity and SVG coordinate conversion.\n- **PR:** [#148](https://github.com/struczentv-hash/lexigraph-beta/pull/148)\n- **Merge:** e3e5df344f461164b49529c7e5a1a9ac309da06f.\n- **Implementation head:** 0a71547ff2e958490222d53e16a8bbd3e5e9aa45; exact-head PR and push CI passed.\n- **Deployment:** Cloudflare Worker PR Preview was confirmed; production deployment was not verified.\n\n## 2026-12-26 — PR #147: fix(graph): improve live spatial interaction and Graph backgrounds
 
 - **Summary:** Added Graph Canvas pan, live relationship physics during Sense Node drag, shared/Workspace-specific Graph backgrounds, system-library selection and user uploads using the existing Media System.
 - **PR:** [#147](https://github.com/struczentv-hash/lexigraph-beta/pull/147)
