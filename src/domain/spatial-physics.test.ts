@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, neighborhoodLinks, translateClusterMembers, withCurrentRestLengths, type SpatialBody } from "./spatial-physics";
+import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, neighborhoodLinks, translateClusterMembers, startFollowing, type SpatialBody } from "./spatial-physics";
 
 const body = (id: string, x: number, isAnchor = false): SpatialBody => ({
   id, x, y: 100, vx: 0, vy: 0, isAnchor, width: 150, height: 62,
@@ -88,21 +88,20 @@ describe("spatial physics", () => {
   };
 
   it.each([
-    ["strong Similarity", { kind: "similarity" as const, strength: 100 }, 270],
-    ["medium Similarity", { kind: "similarity" as const, strength: 50 }, 240],
-    ["Wordform", { kind: "wordform" as const }, 200],
-  ])("moves a %s neighbour most of a 300px drag within one second", (_name, kind, minimum) => {
+    ["strong Similarity", { kind: "similarity" as const, strength: 100 }, 200],
+    ["medium Similarity", { kind: "similarity" as const, strength: 50 }, 180],
+    ["Wordform", { kind: "wordform" as const }, 150],
+  ])("moves a %s neighbour along with a 300px sideways drag", (_name, kind, minimum) => {
     const start = [body("a", 0, true), body("b", 400)];
-    const links = withCurrentRestLengths([{ sourceId: "a", targetId: "b", ...kind }], start);
-    const after = run([body("a", -300, true), start[1]], links, 60);
-    expect(400 - after[1].x).toBeGreaterThan(minimum);
-    expect(400 - run(after, links, 120)[1].x).toBeLessThan(315);
+    const { links, bodies } = startFollowing([{ sourceId: "a", targetId: "b", ...kind }], start);
+    const after = run([{ ...bodies[0], y: 400 }, bodies[1]], links, 60);
+    expect(after[1].y - 100).toBeGreaterThan(minimum);
+    expect(run(after, links, 120)[1].y - 100).toBeLessThan(300);
   });
 
-  it("does not move a linked pair at its current spacing", () => {
-    const start = [body("a", 0), body("b", 600)];
-    const links = withCurrentRestLengths([{ sourceId: "a", targetId: "b", kind: "similarity", strength: 100 }], start);
-    expect(run(start, links, 30).map(item => item.x)).toEqual([0, 600]);
+  it("does not move a linked pair until something is dragged", () => {
+    const { links, bodies } = startFollowing([{ sourceId: "a", targetId: "b", kind: "similarity", strength: 100 }], [body("a", 0), body("b", 600)]);
+    expect(run(bodies, links, 30).map(item => item.x)).toEqual([0, 600]);
   });
 
   it("limits springs to two hops around the dragged Node", () => {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { CEFRBand, PartOfSpeech, SenseNode, WordProfile } from "./domain/types";
 import { findWorkspaceCluster } from "./domain/workspace-cluster";
-import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, neighborhoodLinks, translateClusterMembers, withCurrentRestLengths, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
+import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, neighborhoodLinks, translateClusterMembers, startFollowing, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
 import { getMediaObjectUrl } from "./media-image-cache";
 import { GraphBackgroundPreferenceSaveError, saveGraphBackgroundPreferenceWithCleanup } from "./graph-background-upload";
 import { clientToSvgPoint, isMatchingPointerId } from "./domain/graph-pointer-gesture";
@@ -845,7 +845,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         activeBody.vx = 0; activeBody.vy = 0;
         existingSession.dragActive = true;
         existingSession.draggedNodeId = activeDragNodeId;
-        existingSession.links = withCurrentRestLengths(neighborhoodLinks(buildVisibleLinks(), [activeDragNodeId]), existingSession.bodies);
+        const following = startFollowing(neighborhoodLinks(buildVisibleLinks(), [activeDragNodeId]), existingSession.bodies);
+        existingSession.bodies = following.bodies;
+        existingSession.links = following.links;
         setLayoutDragging(true);
         return;
       }
@@ -867,7 +869,8 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
 
     const seeds = activeDragNodeId ? [activeDragNodeId] : seedIds;
     const nearby = seeds ? neighborhoodLinks(buildVisibleLinks(), seeds) : buildVisibleLinks();
-    const links = activeDragNodeId ? withCurrentRestLengths(nearby, bodies) : nearby;
+    let links = nearby;
+    if (activeDragNodeId) ({ bodies, links } = startFollowing(nearby, bodies));
     if (!links.length && bodies.every(body => body.isAnchor)) {
       physicsSessionRef.current = null;
       setLayoutDragging(false);
