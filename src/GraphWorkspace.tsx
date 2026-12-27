@@ -1019,6 +1019,18 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
           layoutRef.current = { ...layoutRef.current, nodes: next };
           setNodeLayout(next);
         }
+        if (!animationEnabled) {
+          let stableFrames = 0;
+          for (let step = 0; step < Math.ceil(SPATIAL_PHYSICS.maxSimulationMs / 16); step++) {
+            session.bodies = stepSpatialPhysics(session.bodies, session.links, 16);
+            if (isSpatialPhysicsStable(session.bodies)) stableFrames++; else stableFrames = 0;
+            if (stableFrames >= SPATIAL_PHYSICS.stableFrames) break;
+          }
+          applyPhysicsFrame(session.bodies);
+          commitPhysicsPositions(session.bodies);
+          physicsSessionRef.current = null;
+          setLayoutDragging(false);
+        }
         return;
       }
       setNodeLayout(current => {
@@ -1041,7 +1053,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         const nextPosition = {
           x: Number.isFinite(previous?.x) ? previous!.x : drag.lastX - (drag.grabX ?? 0),
           y: Number.isFinite(previous?.y) ? previous!.y : drag.lastY - (drag.grabY ?? 0),
-          isAnchor: true,
+          isAnchor: previous?.isAnchor ?? false,
           revision: (previous?.revision ?? 0) + 1,
         };
         if (!Number.isFinite(nextPosition.x) || !Number.isFinite(nextPosition.y)) return current;
