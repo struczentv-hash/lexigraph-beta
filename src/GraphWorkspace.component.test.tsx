@@ -208,7 +208,8 @@ describe("GraphWorkspace lifecycle regressions", () => {
       getScreenCTM: () => null,
       getBoundingClientRect: () => ({ left: 0, top: 0, width: 900, height: 420 }),
     } as unknown as SVGSVGElement;
-    const cleanup = svg.props.ref(svgElement) as () => void;
+    const ref = svg.props.ref ?? svg.ref;
+    const cleanup = ref(svgElement) as () => void;
     expect(addEventListener).toHaveBeenCalledWith("wheel", expect.any(Function), { passive: false });
     const listener = addEventListener.mock.calls[0][1] as (event: WheelEvent) => void;
     const preventDefault = vi.fn();
@@ -217,7 +218,7 @@ describe("GraphWorkspace lifecycle regressions", () => {
 
     cleanup();
     expect(removeEventListener).toHaveBeenCalledWith("wheel", listener);
-    const reattachCleanup = svg.props.ref(svgElement) as () => void;
+    const reattachCleanup = ref(svgElement) as () => void;
     expect(addEventListener).toHaveBeenCalledTimes(2);
     reattachCleanup();
   });
