@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 27 December 2026  
-**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#148 merged; Graph layout reliability hotfix #149 — owner review corrections implemented; exact-head CI pending  
+**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#148 merged; Graph layout reliability hotfix #149 — owner review corrections implemented; exact-head CI passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1`  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
@@ -61,7 +61,7 @@ The existing BackgroundPreference records and MediaAsset storage are reused; no 
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
-- **Hotfix #149 — Graph layout reliability (27 December 2026):** Implemented eight owner-requested corrections for pointer persistence, Workspace isolation, non-passive wheel zoom, overlay feedback, refresh stability, anchors, and changed-only batch writes. The owner then requested pre-merge fixes for SVG callback-ref listener lifecycle, queued Workspace-scoped flush snapshots, server-authoritative stale-revision reconciliation, and confirmation before Reset layout. Component-level regression tests cover the first three; exact-head CI is pending. PR remains open and unmerged.
+- **Hotfix #149 — Graph layout reliability (27 December 2026):** Implemented eight owner-requested corrections for pointer persistence, Workspace isolation, non-passive wheel zoom, overlay feedback, refresh stability, anchors, and changed-only batch writes. The owner then requested pre-merge fixes for SVG callback-ref listener lifecycle, queued Workspace-scoped flush snapshots, server-authoritative stale-revision reconciliation, and confirmation before Reset layout. Component-level regression tests cover the first three; exact-head PR and push CI passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1` (54 test files, 369 tests; 5 GraphWorkspace component tests). PR remains open and unmerged.
 - **PR #148 — Graph custom-background and pointer-drag corrective hotfix (27 December 2026):** Merged at e3e5df344f461164b49529c7e5a1a9ac309da06f; exact-head CI passed on 0a71547ff2e958490222d53e16a8bbd3e5e9aa45. Preview was deployed; production deployment was not verified.
 - **PR #147 — Graph interaction and background (26 December 2026):** Merged at c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed on 8508e4147012f3cfbaf390a6e3d2dfcef5c62365. PR comment confirms Cloudflare Preview deployment only; production deployment not verified.
 - **Hotfix #147 — Graph interaction and background (26 December 2026):** Owner authorized implementation of reliable canvas pan, live relationship movement during Node drag with animation, and Graph background selection/upload with all-Workspace and selected-Workspace scopes. PR #147 is merged. Its Cloudflare PR comment confirms a preview deployment, not a production deployment. PR #148 is the current corrective hotfix; no production deployment is authorized by this work.
