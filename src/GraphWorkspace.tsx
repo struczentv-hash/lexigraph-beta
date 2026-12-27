@@ -1039,6 +1039,12 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     try {
       if (file.size < 1 || file.size > 4 * 1024 * 1024) throw new Error("Choose an image no larger than 4 MB.");
       if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Choose a JPEG, PNG, or WebP image.");
+      if (backgroundScope === "WORKSPACE" && !workspaceId) {
+        throw new Error("Select a Workspace before uploading a Workspace-specific background.");
+      }
+      const scopeKey = backgroundScope === "WORKSPACE" && workspaceId
+        ? `GRAPH_CANVAS:${workspaceId}`
+        : "GRAPH_CANVAS";
       const intent = await apiRequest<GraphUploadIntent>("/media/uploads", {
         method: "POST",
         body: JSON.stringify({ category: "BACKGROUND", contentType: file.type, byteSize: file.size }),
@@ -1049,21 +1055,30 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         throw new Error(`Object storage rejected the upload (HTTP ${response.status}).`);
       }
       await apiRequest(`/media/uploads/${intent.assetId}/complete`, { method: "POST" });
-      const scopeKey = backgroundScope === "WORKSPACE" && workspaceId
-        ? `GRAPH_CANVAS:${workspaceId}`
-        : "GRAPH_CANVAS";
-      if (backgroundScope === "WORKSPACE" && !workspaceId) throw new Error("Select a Workspace before uploading a Workspace-specific background.");
-      await apiRequest("/media/me/background-preferences", {
-        method: "PUT",
-        body: JSON.stringify({
-          scope: "WORKSPACE", scopeKey, mediaAssetId: intent.assetId,
-          settings: { fit: "cover", position: "center", opacity: 0.58, blur: 0, overlayColor: null },
+      await saveGraphBackgroundPreferenceWithCleanup(
+        intent.assetId,
+        () => apiRequest("/media/me/background-preferences", {
+          method: "PUT",
+          body: JSON.stringify({
+            scope: "WORKSPACE", scopeKey, mediaAssetId: intent.assetId,
+            settings: { fit: "cover", position: "center", opacity: 0.58, blur: 0, overlayColor: null },
+          }),
         }),
-      });
+        () => apiRequest(`/media/assets/${intent.assetId}`, { method: "DELETE" }),
+      );
+      // A refresh failure after a successful preference save must not delete the
+      // now-referenced asset; cleanup is limited to preference persistence failure.
       await refreshGraphBackgrounds();
       setNotice("Image uploaded, verified, and applied as the Graph background.");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to upload this Graph background.");
+      if (e instanceof GraphBackgroundPreferenceSaveError) {
+        const original = e.originalError instanceof Error ? e.originalError.message : "Unable to save the Graph background preference.";
+        setError(e.cleanupSucceeded
+          ? `${original} The uploaded image has been queued for deletion.`
+          : `${original} Cleanup could not be confirmed; this image may still occupy a background slot. Asset ID: ${e.assetId}.`);
+      } else {
+        setError(e instanceof Error ? e.message : "Unable to upload this Graph background.");
+      }
     } finally { setBackgroundBusy(false); }
   }
 
