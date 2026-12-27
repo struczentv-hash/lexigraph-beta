@@ -215,6 +215,11 @@ describe("GraphWorkspace lifecycle regressions", () => {
     const preventDefault = vi.fn();
     listener({ preventDefault, clientX: 0, clientY: 0, deltaY: -1 } as unknown as WheelEvent);
     expect(preventDefault).toHaveBeenCalledOnce();
+    const zoomedTree = flushRender({ apiRequest, workspaceId: "workspace-a" });
+    const cameraGroup = findElement(zoomedTree, element =>
+      element.type === "g" && typeof element.props.transform === "string" && element.props.transform.includes("scale("),
+    );
+    expect(cameraGroup.props.transform).toContain("scale(1.12)");
 
     cleanup();
     expect(removeEventListener).toHaveBeenCalledWith("wheel", listener);
