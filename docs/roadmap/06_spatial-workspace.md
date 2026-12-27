@@ -335,4 +335,4 @@ PR #149 now implements these additional lifecycle and safety requirements; verif
 - Stale-revision responses reconcile local coordinates, anchor state, and revision from the server. An unchanged rejected payload must not trigger an immediate retry loop or continue retrying after leaving Graph.
 - Reset layout requires an explicit confirmation step before clearing manual positions.
 
-Acceptance requires component-level tests for the first three items in addition to existing domain/API tests. PR remains unmerged until exact-head CI passes and owner review is complete.
+Acceptance requires component-level tests for the first three items in addition to existing domain/API tests. Exact-head PR workflow #52045328260 and push workflow #52045321260 passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1`; 54 test files / 369 tests passed, including the 5 GraphWorkspace component regression tests. PR remains unmerged pending owner approval.
