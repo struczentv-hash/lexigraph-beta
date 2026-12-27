@@ -4,6 +4,7 @@ import { findWorkspaceCluster } from "./domain/workspace-cluster";
 import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
 import { getMediaObjectUrl } from "./media-image-cache";
 import { clientToSvgPoint, isMatchingPointerId } from "./domain/graph-pointer-gesture";
+import { addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, hasPointerMoved, sameGraphSnapshot, setPositionAnchor, type LayoutMaps } from "./domain/graph-layout-persistence";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Profile = WordProfile & { senses: SenseNode[] };
@@ -46,7 +47,7 @@ type ClusterDetail = ClusterRecord & { memberships: Membership[]; children: Clus
 type GraphNode = { sense: SenseNode; profile: Profile; x: number; y: number };
 type SpatialPosition = { x: number; y: number; isAnchor: boolean; revision: number };
 type SpatialLayoutResponse = { nodes: Array<{ senseNodeId: string; x: number; y: number; isAnchor: boolean; revision: number }>; clusters: Array<{ clusterId: string; x: number; y: number; isAnchor: boolean; revision: number }> };
-type CanvasDrag = { kind: "pan" | "node" | "cluster"; id?: string; pointerId: number; lastX: number; lastY: number; memberIds?: string[] };
+type CanvasDrag = { kind: "pan" | "node" | "cluster"; id?: string; pointerId: number; lastX: number; lastY: number; startClientX: number; startClientY: number; moved: boolean; memberIds?: string[] };
 type GraphMediaAsset = { id: string; category: "AVATAR" | "BACKGROUND"; source: "USER_UPLOAD" | "SYSTEM"; version: number; width: number | null; height: number | null; byteSize: number | null };
 type GraphBackgroundPreference = {
   scope: "WORKSPACE";
@@ -89,9 +90,15 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const physicsSessionRef = useRef<GraphPhysicsSession | null>(null);
   const graphInitializedRef = useRef(false);
   const layoutRef = useRef({ nodes: nodeLayout, clusters: clusterLayout });
+  const persistedLayoutRef = useRef<LayoutMaps>({ nodes: {}, clusters: {} });
+  const layoutSaveInFlightRef = useRef(false);
+  const layoutWorkspaceIdRef = useRef<string | undefined>(workspaceId);
+  const layoutLoadFailedRef = useRef(false);
+  const workspaceEpochRef = useRef(0);
   const apiRequestRef = useRef(apiRequest);
   const layoutLoadedRef = useRef(layoutLoaded);
   const [selectedClusterId, setSelectedClusterId] = useState("");
+  const [selectedNodeId, setSelectedNodeId] = useState("");
   const [clusterDetail, setClusterDetail] = useState<ClusterDetail | null>(null);
   const [showAntonyms, setShowAntonyms] = useState(false);
   const [showWordforms, setShowWordforms] = useState(true);
@@ -132,8 +139,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const [wordformBondSearch, setWordformBondSearch] = useState("");
   const [directionalSearch, setDirectionalSearch] = useState("");
 
-  const refresh = useCallback(async (): Promise<ClusterRecord[] | null> => {
-    setLoading(true); setError("");
+  const refresh = useCallback(async ({ silent = false }: { silent?: boolean } = {}): Promise<ClusterRecord[] | null> => {
+    if (!silent) setLoading(true);
+    setError("");
     try {
       let nextProfiles: Profile[];
       let nextMeaning: MeaningBondRecord[];
@@ -154,7 +162,10 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
           apiRequest<ClusterRecord[]>("/clusters"),
         ]);
       }
-      setProfiles(nextProfiles); setMeaningBonds(nextMeaning); setWordformBonds(nextWordforms); setClusters(nextClusters);
+      setProfiles(current => sameGraphSnapshot(current, nextProfiles) ? current : nextProfiles);
+      setMeaningBonds(current => sameGraphSnapshot(current, nextMeaning) ? current : nextMeaning);
+      setWordformBonds(current => sameGraphSnapshot(current, nextWordforms) ? current : nextWordforms);
+      setClusters(current => sameGraphSnapshot(current, nextClusters) ? current : nextClusters);
       setSelectedClusterId(current => nextClusters.some(cluster => cluster.id === current) ? current : "");
       setClusterDetail(current => {
         if (!current) return null;
@@ -163,7 +174,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       });
       return nextClusters;
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to load the graph."); return null; }
-    finally { setLoading(false); }
+    finally { if (!silent) setLoading(false); }
   }, [apiRequest, workspaceId]);
 
   useEffect(() => {
