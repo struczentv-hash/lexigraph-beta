@@ -83,3 +83,29 @@ export function resetLayoutMap(
     }];
   }));
 }
+
+export function isCurrentWorkspaceEpoch(scheduledEpoch: number, currentEpoch: number): boolean {
+  return scheduledEpoch === currentEpoch;
+}
+
+export function createCoalescedTask(
+  schedule: (task: () => void, delayMs: number) => number,
+  cancel: (handle: number) => void,
+  task: () => void,
+  delayMs = 250,
+) {
+  let timer: number | null = null;
+  return {
+    schedule() {
+      if (timer !== null) cancel(timer);
+      timer = schedule(() => {
+        timer = null;
+        task();
+      }, delayMs);
+    },
+    cancel() {
+      if (timer !== null) cancel(timer);
+      timer = null;
+    },
+  };
+}
