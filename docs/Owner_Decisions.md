@@ -271,3 +271,17 @@ Preserve Workspace ownership validation, existing Media System quota/deletion li
 ## 2026-12-27 — Graph animation is on by default
 
 The owner asked for Graph animation to play even when the device prefers reduced motion. This replaces the earlier reduced-motion requirement for Graph physics: an "Animation" checkbox in Graph Settings, on by default and remembered per browser, turns animation off.
+
+## 2026-12-27 — Graph drag-follow implementation clarification
+
+The owner-approved Graph interaction direction requires visible movable related Nodes to respond continuously while a Sense Node is dragged; unrelated Nodes and manual anchors remain stable except for collision handling. PR #153 implements this behavior by preserving each neighbour's relative offset from the dragged Node and applying a weak spring toward its drag-start position. Similarity strength controls follow strength; Wordform follows more weakly. This records the merged implementation of the existing direction, not authorization for broader physics or canonical semantic-data changes.
+
+## 2026-12-27 — Graph animation preference supersession
+
+The Graph-specific reduced-motion behavior previously recorded for PR #145 and #147 is superseded by the owner's later instruction implemented in PR #152: Graph animation is enabled by default even when the operating system requests reduced motion. The Graph Settings Animation checkbox disables animation and is remembered per browser using localStorage key lexigraph.graph.animation (on/off). This supersession applies to Graph physics only; it does not remove accessibility requirements from other application surfaces.
+
+## 2026-12-27 — Spatial Workspace hotfix implementation outcomes
+
+- PR #149 merged at 7b89035a48998141524cd103402845191f3947cd; the approved layout reliability and Workspace-safe persistence corrections are now in main.
+- PR #150 merged at f7b3602c142d03262513955ea9a0cf6127e6e516; its additive migration and PostgreSQL constraint tests are in main. Production migration/deployment remain separately approval-gated.
+- PRs #151–#153 merged; their implementation and verification boundaries are recorded in Development_History.md and the Spatial Workspace roadmap.
