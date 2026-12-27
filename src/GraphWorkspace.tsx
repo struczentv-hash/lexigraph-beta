@@ -439,20 +439,18 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     if (!changes.nodes.length && !changes.clusters.length) return;
 
     layoutSaveInFlightRef.current = true;
-    void apiRequestRef.current(`/workspaces/${targetWorkspaceId}/layout`, {
+    void apiRequestRef.current<SpatialLayoutResponse>(`/workspaces/${targetWorkspaceId}/layout`, {
       method: "PUT",
       body: JSON.stringify({ nodes: changes.nodes, clusters: changes.clusters }),
-    }).then(() => {
+    }).then(saved => {
       if (layoutWorkspaceIdRef.current !== targetWorkspaceId) return;
       const nextPersisted = {
-        nodes: { ...persistedLayoutRef.current.nodes },
-        clusters: { ...persistedLayoutRef.current.clusters },
-      };
-      for (const item of changes.nodes) nextPersisted.nodes[item.id] = {
-        x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
-      };
-      for (const item of changes.clusters) nextPersisted.clusters[item.id] = {
-        x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+        nodes: Object.fromEntries(saved.nodes.map(item => [item.senseNodeId, {
+          x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+        }])),
+        clusters: Object.fromEntries(saved.clusters.map(item => [item.clusterId, {
+          x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+        }])),
       };
       persistedLayoutRef.current = nextPersisted;
       const latest = collectChangedLayout(layoutRef.current, nextPersisted, visibleNodeIds, visibleClusterIds);
@@ -611,6 +609,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     }
     const world = { x: (point.x - camera.x) / camera.scale, y: (point.y - camera.y) / camera.scale };
     const dx = world.x - drag.lastX, dy = world.y - drag.lastY;
+    if (dx === 0 && dy === 0) return;
     if (drag.kind === "node" && drag.id) {
       const session = physicsSessionRef.current;
       const activeBody = session?.draggedNodeId === drag.id
@@ -689,9 +688,10 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     const next = { ...layoutRef.current.nodes };
     for (const body of bodies) {
       const previous = next[body.id];
+      const changed = !previous || previous.x !== body.x || previous.y !== body.y || previous.isAnchor !== body.isAnchor;
       next[body.id] = {
         x: body.x, y: body.y, isAnchor: body.isAnchor,
-        revision: (previous?.revision ?? 0) + 1,
+        revision: changed ? (previous?.revision ?? 0) + 1 : previous.revision,
       };
     }
     layoutRef.current = { ...layoutRef.current, nodes: next };
