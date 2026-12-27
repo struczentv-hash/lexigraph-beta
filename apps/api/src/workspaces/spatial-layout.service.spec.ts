@@ -76,8 +76,13 @@ describe("SpatialLayoutService", () => {
       clusterId,
       "88888888-8888-4888-8888-888888888888",
     ];
+    (prisma.workspaceWordProfile.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([{
+      inclusionMode: "CUSTOM",
+      selectedSenses: nodeIds.map(senseNodeId => ({ senseNodeId })),
+      wordProfile: { senses: nodeIds.map(id => ({ id })) },
+    }]);
     (prisma.senseNode.findMany as ReturnType<typeof vi.fn>).mockResolvedValue(
-      nodeIds.map((id, index) => ({ id, wordProfileId: index === 0 ? profileId : "55555555-5555-4555-8555-555555555556" })),
+      nodeIds.map(id => ({ id, wordProfileId: profileId })),
     );
     (prisma.cluster.findMany as ReturnType<typeof vi.fn>).mockResolvedValue(clusterIds.map(id => ({ id })));
     await service.save(actor, workspaceId, {
