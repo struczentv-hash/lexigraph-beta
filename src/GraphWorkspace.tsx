@@ -4,7 +4,7 @@ import { findWorkspaceCluster } from "./domain/workspace-cluster";
 import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
 import { getMediaObjectUrl } from "./media-image-cache";
 import { clientToSvgPoint, isMatchingPointerId } from "./domain/graph-pointer-gesture";
-import { addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, createCoalescedTask, graphPhysicsInputsChanged, hasPointerMoved, isCurrentWorkspaceEpoch, resetLayoutMap, sameGraphSnapshot, setPositionAnchor, type LayoutMaps } from "./domain/graph-layout-persistence";
+import { canPersistWorkspaceLayout, collectChangedLayout, createCoalescedTask, graphPhysicsInputsChanged, hasPointerMoved, isCurrentWorkspaceEpoch, reconcileSavedLayout, resetLayoutMap, sameGraphSnapshot, setPositionAnchor, type LayoutMaps } from "./domain/graph-layout-persistence";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Profile = WordProfile & { senses: SenseNode[] };
@@ -47,6 +47,7 @@ type ClusterDetail = ClusterRecord & { memberships: Membership[]; children: Clus
 type GraphNode = { sense: SenseNode; profile: Profile; x: number; y: number };
 type SpatialPosition = { x: number; y: number; isAnchor: boolean; revision: number };
 type SpatialLayoutResponse = { nodes: Array<{ senseNodeId: string; x: number; y: number; isAnchor: boolean; revision: number }>; clusters: Array<{ clusterId: string; x: number; y: number; isAnchor: boolean; revision: number }> };
+type WorkspaceLayoutSnapshot = { layout: LayoutMaps; visibleNodeIds: string[]; visibleClusterIds: string[] };
 type CanvasDrag = { kind: "pan" | "node" | "cluster"; id?: string; pointerId: number; lastX: number; lastY: number; startClientX: number; startClientY: number; moved: boolean; memberIds?: string[] };
 type GraphMediaAsset = { id: string; category: "AVATAR" | "BACKGROUND"; source: "USER_UPLOAD" | "SYSTEM"; version: number; width: number | null; height: number | null; byteSize: number | null };
 type GraphBackgroundPreference = {
@@ -84,14 +85,19 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 });
   const [canvasPanning, setCanvasPanning] = useState(false);
   const canvasDragRef = useRef<CanvasDrag | null>(null);
-  const canvasSvgRef = useRef<SVGSVGElement | null>(null);
+  const canvasSvgElementRef = useRef<SVGSVGElement | null>(null);
+  const canvasHeightRef = useRef(420);
   const pointerCleanupRef = useRef<(() => void) | null>(null);
   const physicsFrameRef = useRef<number | null>(null);
   const physicsSessionRef = useRef<GraphPhysicsSession | null>(null);
   const graphInitializedRef = useRef(false);
   const layoutRef = useRef({ nodes: nodeLayout, clusters: clusterLayout });
   const persistedLayoutRef = useRef<LayoutMaps>({ nodes: {}, clusters: {} });
+  const persistedLayoutsByWorkspaceRef = useRef(new Map<string, LayoutMaps>());
+  const visibleLayoutIdsByWorkspaceRef = useRef(new Map<string, { nodes: string[]; clusters: string[] }>());
+  const pendingLayoutSavesRef = useRef(new Map<string, WorkspaceLayoutSnapshot>());
   const layoutSaveInFlightRef = useRef(false);
+  const componentMountedRef = useRef(true);
   const layoutWorkspaceIdRef = useRef<string | undefined>(workspaceId);
   const layoutLoadFailedRef = useRef(false);
   const workspaceEpochRef = useRef(0);
