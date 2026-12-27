@@ -964,3 +964,12 @@ The owner reviewed PR #149 at head `2de6381` and requested four pre-merge correc
 - Reset layout now asks for explicit confirmation before clearing manual positions.
 - Added GraphWorkspace component lifecycle regression tests for SVG callback-ref listener attach/detach/remount, Workspace switch with an in-flight save and queued final flush, component unmount flush, stale higher-revision response reconciliation/no retry, and reset confirmation. Existing domain tests cover the pure reconciliation rules.
 - Exact-head PR workflow #52045328260 and push workflow #52045321260 both passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1`. Vitest reported 54 test files and 369 passing tests, including 5 tests in `src/GraphWorkspace.component.test.tsx`. Frontend/backend typechecks and builds, Prisma migration verification, PostgreSQL/HTTP acceptance and security audit all passed. PR #149 remains open and unmerged; no production deployment or data operation occurred.
+
+
+## 2026-12-27 — Graph Background constraint hotfix scoped
+
+- Root cause confirmed: migration `20261216000000_restrict_panel_background_keys` defines `BackgroundPreference_scope_key_check` with WORKSPACE keys limited to `VOCABULARY`, `GRAPH`, and `IMPORT`. The Graph Background UI and service already use `GRAPH_CANVAS` and `GRAPH_CANVAS:<workspace UUID>`, so the database rejects the preference upsert after image upload completes.
+- Owner requested a new additive migration only; historical migration files must remain unchanged.
+- Required database verification: exercise real PostgreSQL inserts for both supported Graph Canvas keys and assert rejection of malformed Graph Canvas keys. Prisma-mocked unit tests do not replace this constraint test.
+- Required upload failure handling: if the preference PUT fails after successful upload completion, request deletion through the existing media API. If cleanup fails, clearly tell the user the asset ID and that it may remain in their media quota. Do not delete the uploaded asset if preference persistence succeeded and only a later refresh failed.
+- Documentation-first scope record. No implementation, merge, production migration or deployment recorded yet.

@@ -110,3 +110,11 @@ The owner requested four corrections before merge:
 Component-level tests are required for wheel listener lifecycle, Workspace-switch/unmount flush with in-flight request queueing, and stale-revision response reconciliation. Helper-only tests are insufficient for these regressions.
 
 No merge, production deployment, migration, canonical vocabulary mutation, or semantic relationship mutation is authorized.
+
+
+## 2026-12-27 — Graph Background constraint hotfix proposed
+
+- Owner identified that PR #147's Graph Background preferences use `GRAPH_CANVAS` and `GRAPH_CANVAS:<workspace UUID>` under `WORKSPACE` scope, while the existing database CHECK constraint only accepts `VOCABULARY`, `GRAPH`, and `IMPORT`. The application-level key validator already accepts the Graph Canvas keys, so PostgreSQL rejects preference persistence after upload.
+- Approved scope for the corrective PR: add a new forward-only migration (do not edit historical migrations), extend the real-PostgreSQL constraint verification script to cover shared and UUID-scoped Graph Canvas keys plus invalid keys, and clean up a completed uploaded asset if preference persistence fails.
+- Upload cleanup uses the existing authenticated `DELETE /media/assets/:assetId` lifecycle, which removes references and queues deletion; if cleanup itself fails, surface that the uploaded asset may remain and report its asset ID. No direct object-storage deletion from the browser.
+- Documentation baseline only at this stage; implementation and production migration/deployment remain pending. No merge or production action is implied.

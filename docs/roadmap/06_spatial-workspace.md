@@ -336,3 +336,14 @@ PR #149 now implements these additional lifecycle and safety requirements; verif
 - Reset layout requires an explicit confirmation step before clearing manual positions.
 
 Acceptance requires component-level tests for the first three items in addition to existing domain/API tests. Exact-head PR workflow #52045328260 and push workflow #52045321260 passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1`; 54 test files / 369 tests passed, including the 5 GraphWorkspace component regression tests. PR remains unmerged pending owner approval.
+
+
+## 11. Graph Background database constraint corrective hotfix
+
+**Status:** Documentation baseline recorded; implementation pending.
+
+- Preserve the existing application contract: shared Graph background key `GRAPH_CANVAS` and Workspace override key `GRAPH_CANVAS:<workspace UUID>`, both under `BackgroundScope.WORKSPACE`.
+- Add a new forward-only migration widening `BackgroundPreference_scope_key_check`. Do not modify the historical migration that introduced the narrower check.
+- Real PostgreSQL verification must prove both supported keys can be inserted and malformed Graph Canvas keys are rejected; Prisma-mocked unit tests alone are not sufficient.
+- If a Graph background upload completes but saving its preference fails, clean up the uploaded asset using the authenticated media deletion lifecycle. Surface the asset ID and an explicit cleanup warning if deletion cannot be confirmed. Never delete the asset after preference save has succeeded merely because a later refresh failed.
+- Keep all existing Workspace ownership checks, Media System safeguards and semantic-data boundaries unchanged.
