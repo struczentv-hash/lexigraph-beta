@@ -267,3 +267,7 @@ Owner-approved bounded implementation:
 3. In the Graph Background upload flow, if upload completion succeeds but preference persistence fails, clean up the uploaded asset through the existing authenticated media deletion API. If cleanup cannot be confirmed, show an explicit warning and the asset ID so the owner can identify the orphan. A later gallery refresh failure after a successful preference save must not trigger deletion.
 
 Preserve Workspace ownership validation, existing Media System quota/deletion lifecycle, and all canonical vocabulary invariants. No direct browser access to object storage, new storage provider, paid service, billing change, Gemini activation, production migration, or deployment is authorized by this scope. Merge and production rollout remain owner-controlled.
+
+## 2026-12-27 — Graph animation is on by default
+
+The owner asked for Graph animation to play even when the device prefers reduced motion. This replaces the earlier reduced-motion requirement for Graph physics: an "Animation" checkbox in Graph Settings, on by default and remembered per browser, turns animation off.
