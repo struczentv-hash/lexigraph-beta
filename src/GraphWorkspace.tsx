@@ -172,6 +172,17 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         ]);
       }
       if (layoutWorkspaceIdRef.current !== requestedWorkspaceId) return null;
+      if (requestedWorkspaceId) {
+        const visibleNodeIds = nextProfiles.flatMap(profile => profile.senses.map(sense => sense.id));
+        const visibleNodeIdSet = new Set(visibleNodeIds);
+        const visibleClusterIds = nextClusters
+          .filter(cluster => (cluster.memberships ?? []).some(member => visibleNodeIdSet.has(member.senseNodeId)))
+          .map(cluster => cluster.id);
+        visibleLayoutIdsByWorkspaceRef.current.set(requestedWorkspaceId, {
+          nodes: visibleNodeIds,
+          clusters: visibleClusterIds,
+        });
+      }
       const nextPhysicsInputs = { profiles: nextProfiles, meaningBonds: nextMeaning, wordformBonds: nextWordforms };
       const physicsInputsChanged = graphPhysicsInputsChanged(graphPhysicsSnapshotRef.current, nextPhysicsInputs);
       if (graphPhysicsWorkspaceRef.current !== requestedWorkspaceId) {
@@ -283,6 +294,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     layoutWorkspaceIdRef.current = workspaceId;
     layoutLoadedRef.current = false;
     layoutLoadFailedRef.current = false;
+    if (workspaceId) visibleLayoutIdsByWorkspaceRef.current.delete(workspaceId);
     setLayoutLoaded(false);
     setNodeLayout({});
     setClusterLayout({});
@@ -454,18 +466,6 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     };
     return addNonPassiveWheelListener(svg, handleWheel);
   }, []);
-
-  const visibleLayoutNodeIds = allNodeList.map(node => node.sense.id);
-  const visibleLayoutNodeIdSet = new Set(visibleLayoutNodeIds);
-  const visibleLayoutClusterIds = clusters
-    .filter(cluster => (cluster.memberships ?? []).some(member => visibleLayoutNodeIdSet.has(member.senseNodeId)))
-    .map(cluster => cluster.id);
-  if (workspaceId) {
-    visibleLayoutIdsByWorkspaceRef.current.set(workspaceId, {
-      nodes: visibleLayoutNodeIds,
-      clusters: visibleLayoutClusterIds,
-    });
-  }
 
   function captureWorkspaceLayoutSnapshot(targetWorkspaceId: string): WorkspaceLayoutSnapshot | null {
     if (!canPersistWorkspaceLayout(layoutWorkspaceIdRef.current, targetWorkspaceId, layoutLoadedRef.current, layoutLoadFailedRef.current)) return null;
