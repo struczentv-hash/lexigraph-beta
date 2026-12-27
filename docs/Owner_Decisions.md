@@ -242,3 +242,17 @@ This authorization is limited to tests, integration fixes, and documentation nee
 - No schema migration, new storage provider, paid service, billing change, Gemini activation, production migration, or production deployment.
 
 This authorization covers the corrective implementation, tests and documentation in one hotfix PR. Merge and production deployment remain separately owner-controlled.
+
+
+## 2026-12-27 — PR #149 review corrections approved
+
+The owner explicitly approved the following bounded pre-merge corrections:
+
+- Wheel zoom listener lifecycle must be bound to the mounted SVG callback ref, not inferred from canvas dimensions.
+- Workspace final-save logic must use the exact Workspace's captured visible-ID projection and queue immutable flush snapshots while another request is in flight.
+- The server response is authoritative for records rejected by revision guards. Reconcile both coordinates/anchor and revision to avoid retrying a rejected stale payload indefinitely; do not discard newer local edits made during the request.
+- Reset layout must require explicit user confirmation.
+
+The owner additionally requires component-level tests for SVG listener attachment/remount, Workspace switch/unmount flush queuing, and stale revision reconciliation. These tests must exercise GraphWorkspace behavior, not only pure helpers.
+
+This approval is limited to the existing PR #149. It does not authorize merge, deployment, schema migration, paid services, or canonical semantic-data changes.
