@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, type SpatialBody } from "./spatial-physics";
+import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, neighborhoodLinks, translateClusterMembers, withCurrentRestLengths, type SpatialBody } from "./spatial-physics";
 
 const body = (id: string, x: number, isAnchor = false): SpatialBody => ({
   id, x, y: 100, vx: 0, vy: 0, isAnchor, width: 150, height: 62,
@@ -80,5 +80,34 @@ describe("spatial physics", () => {
     const result = stepSpatialPhysics([{ ...body("free", 500), vx: 100000 }], [], 500);
     expect(Math.abs(result[0].vx)).toBeLessThanOrEqual(SPATIAL_PHYSICS.maxSpeed);
     expect(result[0].x).toBeLessThan(500 + SPATIAL_PHYSICS.maxSpeed);
+  });
+
+  const run = (bodies: SpatialBody[], links: Parameters<typeof stepSpatialPhysics>[1], frames: number) => {
+    for (let frame = 0; frame < frames; frame++) bodies = stepSpatialPhysics(bodies, links, 1000 / 60);
+    return bodies;
+  };
+
+  it.each([
+    ["strong Similarity", { kind: "similarity" as const, strength: 100 }, 270],
+    ["medium Similarity", { kind: "similarity" as const, strength: 50 }, 240],
+    ["Wordform", { kind: "wordform" as const }, 200],
+  ])("moves a %s neighbour most of a 300px drag within one second", (_name, kind, minimum) => {
+    const start = [body("a", 0, true), body("b", 400)];
+    const links = withCurrentRestLengths([{ sourceId: "a", targetId: "b", ...kind }], start);
+    const after = run([body("a", -300, true), start[1]], links, 60);
+    expect(400 - after[1].x).toBeGreaterThan(minimum);
+    expect(400 - run(after, links, 120)[1].x).toBeLessThan(315);
+  });
+
+  it("does not move a linked pair at its current spacing", () => {
+    const start = [body("a", 0), body("b", 600)];
+    const links = withCurrentRestLengths([{ sourceId: "a", targetId: "b", kind: "similarity", strength: 100 }], start);
+    expect(run(start, links, 30).map(item => item.x)).toEqual([0, 600]);
+  });
+
+  it("limits springs to two hops around the dragged Node", () => {
+    const link = (sourceId: string, targetId: string) => ({ sourceId, targetId, kind: "similarity" as const });
+    const links = [link("a", "b"), link("c", "b"), link("c", "d"), link("x", "y")];
+    expect(neighborhoodLinks(links, ["a"])).toEqual([links[0], links[1]]);
   });
 });
