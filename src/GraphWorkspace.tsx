@@ -464,7 +464,11 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         return { scale, x: point.x - ((point.x - current.x) / current.scale) * scale, y: point.y - ((point.y - current.y) / current.scale) * scale };
       });
     };
-    return addNonPassiveWheelListener(svg, handleWheel);
+    const removeWheelListener = addNonPassiveWheelListener(svg, handleWheel);
+    return () => {
+      removeWheelListener();
+      if (canvasSvgElementRef.current === svg) canvasSvgElementRef.current = null;
+    };
   }, []);
 
   function captureWorkspaceLayoutSnapshot(targetWorkspaceId: string): WorkspaceLayoutSnapshot | null {
