@@ -296,3 +296,6 @@ The owner requested implementation of the Mobile Interaction portion of the 27 D
 - Preserve desktop wheel zoom and existing Node/Cluster drag behavior.
 - Camera state remains ephemeral and must not be written to Workspace layout persistence. No semantic data, API, schema, migration, or physics changes are in scope.
 - Acceptance must include pointer-gesture unit/component coverage and real mobile-device verification where available; CI or desktop emulation alone must not be described as physical-device acceptance.
+
+
+Implementation status for the 27 December Mobile Graph Interaction scope: PR #155 is open; exact-head push CI passed on 3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc. This does not establish physical-device testing, merge, or deployment.
