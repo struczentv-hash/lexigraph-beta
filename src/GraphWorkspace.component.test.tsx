@@ -329,6 +329,7 @@ describe("GraphWorkspace lifecycle regressions", () => {
       addEventListener: vi.fn(), removeEventListener: vi.fn(),
       getScreenCTM: () => null,
       getBoundingClientRect: () => ({ left: 0, top: 0, width: 900, height: 420 }),
+      querySelectorAll: () => [],
       setPointerCapture: vi.fn(),
     } as unknown as SVGSVGElement;
     const ref = svg.props.ref ?? svg.ref;
@@ -359,6 +360,7 @@ describe("GraphWorkspace lifecycle regressions", () => {
       addEventListener: vi.fn(), removeEventListener: vi.fn(),
       getScreenCTM: () => null,
       getBoundingClientRect: () => ({ left: 0, top: 0, width: 900, height: 420 }),
+      querySelectorAll: () => [],
       setPointerCapture: vi.fn(),
     } as unknown as SVGSVGElement;
     const ref = svg.props.ref ?? svg.ref;
