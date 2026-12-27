@@ -11,7 +11,7 @@ export function hasPointerMoved(startX: number, startY: number, currentX: number
 
 export function hasFinitePosition(value: Partial<LayoutPosition> | undefined): value is LayoutPosition {
   return Boolean(value && Number.isFinite(value.x) && Number.isFinite(value.y) &&
-    typeof value.isAnchor === "boolean" && Number.isSafeInteger(value.revision) && value.revision >= 0);
+    typeof value.isAnchor === "boolean" && typeof value.revision === "number" && Number.isSafeInteger(value.revision) && value.revision >= 0);
 }
 
 export function filterLayoutForVisibleIds(
