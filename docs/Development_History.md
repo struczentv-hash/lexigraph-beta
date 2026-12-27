@@ -973,3 +973,12 @@ The owner reviewed PR #149 at head `2de6381` and requested four pre-merge correc
 - Required database verification: exercise real PostgreSQL inserts for both supported Graph Canvas keys and assert rejection of malformed Graph Canvas keys. Prisma-mocked unit tests do not replace this constraint test.
 - Required upload failure handling: if the preference PUT fails after successful upload completion, request deletion through the existing media API. If cleanup fails, clearly tell the user the asset ID and that it may remain in their media quota. Do not delete the uploaded asset if preference persistence succeeded and only a later refresh failed.
 - Documentation-first scope record. No implementation, merge, production migration or deployment recorded yet.
+
+
+## 2026-12-27 — PR #150 Graph Background constraint fix implemented
+
+- Created PR #150 from a documentation-first branch: https://github.com/struczentv-hash/lexigraph-beta/pull/150.
+- Added the new migration `20261227000000_allow_graph_canvas_background_keys`; the original `20261216000000_restrict_panel_background_keys` migration is untouched.
+- Extended the real PostgreSQL constraint verification script to insert shared and Workspace-specific Graph Canvas preferences and reject a malformed UUID key with SQLSTATE `23514`. Test MediaAsset and BackgroundPreference rows are removed before the verification transaction continues.
+- Graph upload now validates Workspace selection before upload and queues deletion through `DELETE /media/assets/:assetId` if the post-upload preference write fails. Cleanup failure is reported with the asset ID. Successful preference persistence followed by a refresh failure does not delete the image.
+- Added three focused helper tests. Exact-head CI is pending/in progress; no merge, production migration, production data operation or deployment.

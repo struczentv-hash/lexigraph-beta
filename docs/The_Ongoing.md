@@ -118,3 +118,12 @@ No merge, production deployment, migration, canonical vocabulary mutation, or se
 - Approved scope for the corrective PR: add a new forward-only migration (do not edit historical migrations), extend the real-PostgreSQL constraint verification script to cover shared and UUID-scoped Graph Canvas keys plus invalid keys, and clean up a completed uploaded asset if preference persistence fails.
 - Upload cleanup uses the existing authenticated `DELETE /media/assets/:assetId` lifecycle, which removes references and queues deletion; if cleanup itself fails, surface that the uploaded asset may remain and report its asset ID. No direct object-storage deletion from the browser.
 - Documentation baseline only at this stage; implementation and production migration/deployment remain pending. No merge or production action is implied.
+
+
+## PR #150 — Graph Background constraint fix implemented
+
+- **PR:** https://github.com/struczentv-hash/lexigraph-beta/pull/150
+- Added forward-only migration `20261227000000_allow_graph_canvas_background_keys`; historical migration files remain unchanged.
+- Added real PostgreSQL checks for shared `GRAPH_CANVAS`, UUID-scoped `GRAPH_CANVAS:<uuid>`, and rejection of malformed UUID keys (SQLSTATE `23514`). Test fixtures are cleaned up inside the verification transaction.
+- Added a focused upload/persistence helper: when preference persistence fails after upload completion, the client calls the existing media asset DELETE endpoint. The UI distinguishes successful deletion queueing from unconfirmed cleanup and includes the asset ID in the latter case. A later gallery refresh failure does not trigger asset deletion.
+- Added three unit tests for preference-save success, cleanup success, and cleanup failure. Exact-head CI is running; no merge, production migration or deployment.

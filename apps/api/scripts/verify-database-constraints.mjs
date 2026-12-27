@@ -149,6 +149,8 @@ try {
     insertGraphBackgroundPreference("GRAPH_CANVAS:not-a-uuid"),
     "malformed Graph Canvas Workspace background key",
   );
+  await client.query('DELETE FROM "BackgroundPreference" WHERE "mediaAssetId" = $1', [graphBackgroundAssetId]);
+  await client.query('DELETE FROM "MediaAsset" WHERE "id" = $1', [graphBackgroundAssetId]);
   await expectSqlState("23514", () =>
     client.query('UPDATE "User" SET "defaultWorkspaceId" = $1 WHERE "id" = $2', [id(), userId]),
     "Default Workspace reassignment");

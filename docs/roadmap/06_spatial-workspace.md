@@ -340,10 +340,18 @@ Acceptance requires component-level tests for the first three items in addition 
 
 ## 11. Graph Background database constraint corrective hotfix
 
-**Status:** Documentation baseline recorded; implementation pending.
+**Status:** Implemented in PR #150; exact-head CI in progress.
 
 - Preserve the existing application contract: shared Graph background key `GRAPH_CANVAS` and Workspace override key `GRAPH_CANVAS:<workspace UUID>`, both under `BackgroundScope.WORKSPACE`.
 - Add a new forward-only migration widening `BackgroundPreference_scope_key_check`. Do not modify the historical migration that introduced the narrower check.
 - Real PostgreSQL verification must prove both supported keys can be inserted and malformed Graph Canvas keys are rejected; Prisma-mocked unit tests alone are not sufficient.
 - If a Graph background upload completes but saving its preference fails, clean up the uploaded asset using the authenticated media deletion lifecycle. Surface the asset ID and an explicit cleanup warning if deletion cannot be confirmed. Never delete the asset after preference save has succeeded merely because a later refresh failed.
 - Keep all existing Workspace ownership checks, Media System safeguards and semantic-data boundaries unchanged.
+
+
+### PR #150 implementation record
+
+- New additive migration allows shared `GRAPH_CANVAS` and valid `GRAPH_CANVAS:<uuid>` keys under WORKSPACE scope; historical migrations remain unchanged.
+- PostgreSQL constraint verification now proves both valid forms are accepted and malformed UUID keys are rejected; temporary fixture rows are cleaned up.
+- Failed preference persistence after completed upload queues asset deletion through the existing Media API. The UI reports cleanup outcome and asset ID if cleanup is unconfirmed; post-save refresh errors do not delete the asset.
+- Focused helper tests cover success and both cleanup outcomes. CI is still running; merge and production rollout remain owner-controlled.
