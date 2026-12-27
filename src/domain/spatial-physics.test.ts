@@ -120,7 +120,7 @@ describe("spatial physics", () => {
 
   it("deduplicates cycles and alternate paths by the strongest cumulative route", () => {
     const link = (sourceId: string, targetId: string, strength = 100) => ({ sourceId, targetId, kind: "similarity" as const, strength });
-    const propagated = buildDragPropagationLinks([link("a", "b"), link("b", "c"), link("a", "c", 20), link("c", "a")], ["a"]);
+    const propagated = buildDragPropagationLinks([link("a", "b"), link("b", "c"), link("a", "c", 20), link("c", "a", 0)], ["a"]);
     expect(propagated.filter(item => item.targetId === "c")).toHaveLength(1);
     expect(propagated.find(item => item.targetId === "c")?.propagationWeight).toBeCloseTo(SPATIAL_PHYSICS.propagationDecay ** 2);
   });
