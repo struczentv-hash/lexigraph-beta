@@ -51,21 +51,35 @@ export class SpatialLayoutService {
     const profileBySense = new Map(nodeProfiles.map(item => [item.id, item.wordProfileId]));
 
     await this.prisma.$transaction(async tx => {
-      for (const item of input.nodes) {
+      if (input.nodes.length) {
+        const rows = input.nodes.map(item => ({
+          id: item.id, wordProfileId: profileBySense.get(item.id)!,
+          x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+        }));
         await tx.$executeRaw`INSERT INTO "WorkspaceNodePosition"
           ("id", "workspaceId", "userId", "wordProfileId", "senseNodeId", "x", "y", "isAnchor", "revision", "createdAt", "updatedAt")
-          VALUES (gen_random_uuid(), ${workspaceId}::uuid, ${user.id}::uuid, ${profileBySense.get(item.id)!}::uuid, ${item.id}::uuid,
-            ${item.x}, ${item.y}, ${item.isAnchor}, ${item.revision}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+          SELECT gen_random_uuid(), ${workspaceId}::uuid, ${user.id}::uuid, batch."wordProfileId"::uuid, batch."id"::uuid,
+            batch."x", batch."y", batch."isAnchor", batch."revision", CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+          FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS batch(
+            "id" text, "wordProfileId" text, "x" double precision, "y" double precision,
+            "isAnchor" boolean, "revision" integer
+          )
           ON CONFLICT ("workspaceId", "senseNodeId") DO UPDATE SET
             "x" = EXCLUDED."x", "y" = EXCLUDED."y", "isAnchor" = EXCLUDED."isAnchor",
             "revision" = EXCLUDED."revision", "updatedAt" = CURRENT_TIMESTAMP
           WHERE "WorkspaceNodePosition"."revision" < EXCLUDED."revision"`;
       }
-      for (const item of input.clusters) {
+      if (input.clusters.length) {
+        const rows = input.clusters.map(item => ({
+          id: item.id, x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+        }));
         await tx.$executeRaw`INSERT INTO "WorkspaceClusterPosition"
           ("id", "workspaceId", "userId", "clusterId", "x", "y", "isAnchor", "revision", "createdAt", "updatedAt")
-          VALUES (gen_random_uuid(), ${workspaceId}::uuid, ${user.id}::uuid, ${item.id}::uuid,
-            ${item.x}, ${item.y}, ${item.isAnchor}, ${item.revision}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+          SELECT gen_random_uuid(), ${workspaceId}::uuid, ${user.id}::uuid, batch."id"::uuid,
+            batch."x", batch."y", batch."isAnchor", batch."revision", CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+          FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS batch(
+            "id" text, "x" double precision, "y" double precision, "isAnchor" boolean, "revision" integer
+          )
           ON CONFLICT ("workspaceId", "clusterId") DO UPDATE SET
             "x" = EXCLUDED."x", "y" = EXCLUDED."y", "isAnchor" = EXCLUDED."isAnchor",
             "revision" = EXCLUDED."revision", "updatedAt" = CURRENT_TIMESTAMP
