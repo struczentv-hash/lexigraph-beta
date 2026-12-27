@@ -127,7 +127,7 @@ describe("spatial physics", () => {
 
   it("expands a Wordform Bond to every visible SenseNode pair", () => {
     const links = buildSpatialLinks([], [{ wordProfileAId: "pa", wordProfileBId: "pb" }],
-      new Set(["a1", "a2", "b1", "b2"]), new Map([["pa", ["a1", "a2"]], ["pb", ["b1", "b2"]]]), true);
+      new Set(["a1", "a2", "b1", "b2"]), new Map([["pa", ["a1", "a2", "hidden-a"]], ["pb", ["b1", "b2", "hidden-b"]]]), true);
     expect(links).toHaveLength(4);
     expect(links.map(item => [item.sourceId, item.targetId])).toEqual([["a1", "b1"], ["a1", "b2"], ["a2", "b1"], ["a2", "b2"]]);
   });
