@@ -134,8 +134,8 @@ try {
   // detect a narrower BackgroundPreference CHECK constraint.
   const graphBackgroundAssetId = id();
   await client.query(
-    `INSERT INTO "MediaAsset" ("id", "ownerUserId", "category", "source", "status", "visibility", "objectKey", "contentType", "byteSize", "createdAt", "updatedAt")
-     VALUES ($1, $2, 'BACKGROUND', 'USER_UPLOAD', 'ACTIVE', 'AUTHENTICATED', $3, 'image/png', 1024, $4, $4)`,
+    `INSERT INTO "MediaAsset" ("id", "ownerUserId", "category", "source", "status", "visibility", "objectKey", "contentType", "byteSize", "width", "height", "sha256", "verifiedAt", "createdAt", "updatedAt")
+     VALUES ($1, $2, 'BACKGROUND', 'USER_UPLOAD', 'ACTIVE', 'AUTHENTICATED', $3, 'image/png', 1024, 1, 1, repeat('a', 64), $4, $4, $4)`,
     [graphBackgroundAssetId, userId, `users/${userId}/backgrounds/${graphBackgroundAssetId}`, now],
   );
   const insertGraphBackgroundPreference = (scopeKey) => client.query(
