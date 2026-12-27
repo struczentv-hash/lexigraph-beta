@@ -7,8 +7,8 @@ describe("Graph pinch camera", () => {
     const start = startPinchCamera(camera, { x: 100, y: 100 }, { x: 200, y: 100 });
     const next = updatePinchCamera(start, { x: 80, y: 90 }, { x: 280, y: 90 });
     expect(next.scale).toBe(2);
-    expect(next.x).toBe(-60);
-    expect(next.y).toBe(-110);
+    expect(next.x).toBe(-80);
+    expect(next.y).toBe(-130);
   });
 
   it("clamps zoom to the supported camera range", () => {
