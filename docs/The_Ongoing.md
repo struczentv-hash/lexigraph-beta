@@ -1,7 +1,7 @@
 # The Ongoing
 
-**Updated at:** 26 December 2026  
-**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#148 merged; Graph layout reliability hotfix #149 in progress  
+**Updated at:** 27 December 2026  
+**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#148 merged; Graph layout reliability hotfix #149 — owner review corrections implemented; exact-head CI pending  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
@@ -61,8 +61,9 @@ The existing BackgroundPreference records and MediaAsset storage are reused; no 
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
-- **Hotfix #149 — Graph layout reliability (27 December 2026):** Owner requested eight fixes covering click-safe position persistence, stale-layout filtering, Workspace-switch cancellation and load-failure isolation, non-passive wheel zoom, overlay-visible feedback, silent/coalesced refresh, unpin/reset controls, and changed-only batch persistence. Implementation is in progress; no merge or production deployment is authorized.
-- **PR #148 — Graph custom-background and pointer-drag corrective hotfix (27 December 2026):** Merged at e3e5df344f461164b49529c7e5a1a9ac309da06f; exact-head CI passed on 0a71547ff2e958490222d53e16a8bbd3e5e9aa45. Preview was deployed; production deployment was not verified.\n- **PR #147 — Graph interaction and background (26 December 2026):** Merged at c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed on 8508e4147012f3cfbaf390a6e3d2dfcef5c62365. PR comment confirms Cloudflare Preview deployment only; production deployment not verified.
+- **Hotfix #149 — Graph layout reliability (27 December 2026):** Implemented eight owner-requested corrections for pointer persistence, Workspace isolation, non-passive wheel zoom, overlay feedback, refresh stability, anchors, and changed-only batch writes. The owner then requested pre-merge fixes for SVG callback-ref listener lifecycle, queued Workspace-scoped flush snapshots, server-authoritative stale-revision reconciliation, and confirmation before Reset layout. Component-level regression tests cover the first three; exact-head CI is pending. PR remains open and unmerged.
+- **PR #148 — Graph custom-background and pointer-drag corrective hotfix (27 December 2026):** Merged at e3e5df344f461164b49529c7e5a1a9ac309da06f; exact-head CI passed on 0a71547ff2e958490222d53e16a8bbd3e5e9aa45. Preview was deployed; production deployment was not verified.
+- **PR #147 — Graph interaction and background (26 December 2026):** Merged at c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed on 8508e4147012f3cfbaf390a6e3d2dfcef5c62365. PR comment confirms Cloudflare Preview deployment only; production deployment not verified.
 - **Hotfix #147 — Graph interaction and background (26 December 2026):** Owner authorized implementation of reliable canvas pan, live relationship movement during Node drag with animation, and Graph background selection/upload with all-Workspace and selected-Workspace scopes. PR #147 is merged. Its Cloudflare PR comment confirms a preview deployment, not a production deployment. PR #148 is the current corrective hotfix; no production deployment is authorized by this work.
 - **PR #144 — Phase B + C implementation authorized (26 December 2026):** Owner approved separate `WorkspaceNodePosition` and `WorkspaceClusterPosition` tables, extension of the existing inline SVG renderer, and ephemeral (non-persisted) camera Pan/Zoom. Authorization covers implementation and a migration file in the PR only; it does not authorize production migration, deployment, or merge.
 - **PR #142 — Graph Focus Mode takeover:** Merged at 7cac9cb304eea6fedee92ce6a23d304a072ec7b7. Focus Mode takes over the full viewport; only Exit Focus Mode remains visible; Selected Meaning / Same Word Connection and graph-selection Cluster creation controls are temporarily removed. Existing Cluster records and membership management remain.
@@ -97,7 +98,7 @@ The existing BackgroundPreference records and MediaAsset storage are reused; no 
 
 ## PR #149 review follow-up — owner-approved corrections (27 December 2026)
 
-**Status:** Approved scope; implementation and component-level verification in progress. PR #149 remains open and unmerged.
+**Status:** Implemented on the existing PR #149 branch; component-level tests added; exact-head CI pending. PR remains open and unmerged.
 
 The owner requested four corrections before merge:
 
