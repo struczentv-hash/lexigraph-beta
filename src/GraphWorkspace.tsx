@@ -306,6 +306,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         }]));
         layoutRef.current = { nodes, clusters };
         persistedLayoutRef.current = { nodes, clusters };
+        persistedLayoutsByWorkspaceRef.current.set(workspaceId, { nodes, clusters });
         layoutLoadFailedRef.current = false;
         layoutLoadedRef.current = true;
         setNodeLayout(nodes);
@@ -334,6 +335,10 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }, [apiRequest, workspaceId]);
 
   useEffect(() => { apiRequestRef.current = apiRequest; }, [apiRequest]);
+  useEffect(() => {
+    componentMountedRef.current = true;
+    return () => { componentMountedRef.current = false; };
+  }, []);
 
   function flushWorkspaceLayout(targetWorkspaceId: string) {
     saveChangedWorkspaceLayout(targetWorkspaceId);
