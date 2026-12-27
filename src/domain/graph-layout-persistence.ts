@@ -133,11 +133,12 @@ export function reconcileSavedLayout(
       const authoritative = serverValues[sent.id];
       if (!authoritative) continue;
       const latest = next[sent.id];
-      const unchangedSinceSubmission = !latest ||
-        (latest.x === sent.x && latest.y === sent.y && latest.isAnchor === sent.isAnchor);
-      next[sent.id] = unchangedSinceSubmission
-        ? authoritative
-        : { ...latest, revision: Math.max(latest.revision, authoritative.revision) + 1 };
+      if (!latest ||
+        (latest.x === sent.x && latest.y === sent.y && latest.isAnchor === sent.isAnchor)) {
+        next[sent.id] = authoritative;
+      } else {
+        next[sent.id] = { ...latest, revision: Math.max(latest.revision, authoritative.revision) + 1 };
+      }
     }
     return next;
   };
