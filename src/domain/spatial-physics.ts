@@ -7,6 +7,8 @@ export type SpatialBody = {
   isAnchor: boolean;
   width: number;
   height: number;
+  /** Where the body was when a drag started; a weak spring keeps it from following all the way. */
+  home?: { x: number; y: number };
 };
 
 export type SpatialLayoutPosition = { x: number; y: number; isAnchor: boolean; revision: number };
@@ -35,8 +37,8 @@ export type SpatialLink = {
   targetId: string;
   kind: "similarity" | "wordform";
   strength?: number;
-  /** Distance the spring tries to keep; defaults to preferredDistance. */
-  restLength?: number;
+  /** Target minus source position that the spring keeps; without it, only preferredDistance is kept. */
+  restOffset?: { x: number; y: number };
 };
 
 export const SPATIAL_PHYSICS = {
@@ -44,6 +46,7 @@ export const SPATIAL_PHYSICS = {
   // Stiffness in 1/s². About 20 is critically damped with dampingPerFrame below.
   similaritySpring: 28,
   wordformSpring: 12,
+  homeSpring: 8,
   collisionStrength: 80,
   dampingPerFrame: 0.86,
   maxSpeed: 420,
@@ -86,13 +89,16 @@ export function neighborhoodLinks(links: SpatialLink[], seedIds: string[], hops 
   return links.filter(link => reached.has(link.sourceId) && reached.has(link.targetId));
 }
 
-/** Uses the current distances as rest lengths, so a drag preserves the arrangement the user already has. */
-export function withCurrentRestLengths(links: SpatialLink[], bodies: Array<{ id: string; x: number; y: number }>): SpatialLink[] {
+/** Prepares a drag: linked bodies follow by keeping their current relative position. */
+export function startFollowing(links: SpatialLink[], bodies: SpatialBody[]): { links: SpatialLink[]; bodies: SpatialBody[] } {
   const byId = new Map(bodies.map(body => [body.id, body]));
-  return links.map(link => {
-    const a = byId.get(link.sourceId), b = byId.get(link.targetId);
-    return a && b ? { ...link, restLength: Math.hypot(b.x - a.x, b.y - a.y) } : link;
-  });
+  return {
+    bodies: bodies.map(body => ({ ...body, home: { x: body.x, y: body.y } })),
+    links: links.map(link => {
+      const a = byId.get(link.sourceId), b = byId.get(link.targetId);
+      return a && b ? { ...link, restOffset: { x: b.x - a.x, y: b.y - a.y } } : link;
+    }),
+  };
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -122,11 +128,13 @@ export function stepSpatialPhysics(
       ? 0.25 + clamp(link.strength ?? 0, 0, 100) / 100 * 0.75
       : 1;
     const spring = link.kind === "similarity" ? SPATIAL_PHYSICS.similaritySpring : SPATIAL_PHYSICS.wordformSpring;
-    const acceleration = (distance - (link.restLength ?? SPATIAL_PHYSICS.preferredDistance)) * spring * weight;
+    const stretch = (distance - SPATIAL_PHYSICS.preferredDistance) / distance;
+    const errorX = link.restOffset ? dx - link.restOffset.x : dx * stretch;
+    const errorY = link.restOffset ? dy - link.restOffset.y : dy * stretch;
     totalWeight.set(a.id, (totalWeight.get(a.id) ?? 0) + weight);
     totalWeight.set(b.id, (totalWeight.get(b.id) ?? 0) + weight);
-    const fx = dx / distance * acceleration;
-    const fy = dy / distance * acceleration;
+    const fx = errorX * spring * weight;
+    const fy = errorY * spring * weight;
     if (!a.isAnchor) { ax.set(a.id, ax.get(a.id)! + fx); ay.set(a.id, ay.get(a.id)! + fy); }
     if (!b.isAnchor) { ax.set(b.id, ax.get(b.id)! - fx); ay.set(b.id, ay.get(b.id)! - fy); }
   }
@@ -136,6 +144,12 @@ export function stepSpatialPhysics(
     if (weight <= 1) continue;
     ax.set(id, ax.get(id)! / weight);
     ay.set(id, ay.get(id)! / weight);
+  }
+
+  for (const body of bodies) {
+    if (body.isAnchor || !body.home) continue;
+    ax.set(body.id, ax.get(body.id)! + (body.home.x - body.x) * SPATIAL_PHYSICS.homeSpring);
+    ay.set(body.id, ay.get(body.id)! + (body.home.y - body.y) * SPATIAL_PHYSICS.homeSpring);
   }
 
   // Spatial hashing keeps collision checks near-linear for large canvases.
