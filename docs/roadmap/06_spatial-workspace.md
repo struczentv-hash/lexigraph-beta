@@ -211,7 +211,7 @@ The owner has resolved the PR #144 choices listed below. Remaining items are def
 |---|---|---|
 | #143 | Documentation: 2.0.2 roadmap and architecture proposal | Owner architecture review |
 | #144 | Phase B + C: Workspace Layout Persistence + Spatial Canvas | Owner-approved schema/renderer/camera decisions and exact-head CI |
-| #145 | Phase D + E: Relationship/Physics Engine + Animation/Performance | Deterministic physics, anchor safety, frame lifecycle and reduced-motion checks |
+| #145 | Phase D + E: Relationship/Physics Engine + Animation/Performance | Deterministic physics, anchor safety and frame lifecycle; the Graph-specific reduced-motion behavior was later superseded by PR #152 |
 | #146 | Phase F: Integration and Acceptance | PostgreSQL-backed HTTP acceptance, semantic non-mutation, regression matrix and owner review |
 
 Numbers after #143 are planning placeholders and must be checked against GitHub before creating each PR. Work remains one PR at a time.
