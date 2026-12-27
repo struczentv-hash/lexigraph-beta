@@ -129,6 +129,28 @@ try {
   );
   const defaultWorkspaceId = defaultWorkspaceResult.rows[0]?.defaultWorkspaceId;
   if (!defaultWorkspaceId) throw new Error("User was not provisioned with a Default Workspace.");
+
+  // Exercise Graph Canvas scope keys against PostgreSQL itself; Prisma mocks cannot
+  // detect a narrower BackgroundPreference CHECK constraint.
+  const graphBackgroundAssetId = id();
+  await client.query(
+    `INSERT INTO "MediaAsset" ("id", "ownerUserId", "category", "source", "status", "visibility", "objectKey", "contentType", "byteSize", "width", "height", "sha256", "verifiedAt", "createdAt", "updatedAt")
+     VALUES ($1, $2, 'BACKGROUND', 'USER_UPLOAD', 'ACTIVE', 'AUTHENTICATED', $3, 'image/png', 1024, 1, 1, repeat('a', 64), $4, $4, $4)`,
+    [graphBackgroundAssetId, userId, `users/${userId}/backgrounds/${graphBackgroundAssetId}`, now],
+  );
+  const insertGraphBackgroundPreference = (scopeKey) => client.query(
+    `INSERT INTO "BackgroundPreference" ("id", "userId", "scope", "scopeKey", "mediaAssetId", "createdAt", "updatedAt")
+     VALUES ($1, $2, 'WORKSPACE', $3, $4, $5, $5)`,
+    [id(), userId, scopeKey, graphBackgroundAssetId, now],
+  );
+  await insertGraphBackgroundPreference("GRAPH_CANVAS");
+  await insertGraphBackgroundPreference(`GRAPH_CANVAS:${defaultWorkspaceId}`);
+  await expectSqlState("23514", () =>
+    insertGraphBackgroundPreference("GRAPH_CANVAS:not-a-uuid"),
+    "malformed Graph Canvas Workspace background key",
+  );
+  await client.query('DELETE FROM "BackgroundPreference" WHERE "mediaAssetId" = $1', [graphBackgroundAssetId]);
+  await client.query('DELETE FROM "MediaAsset" WHERE "id" = $1', [graphBackgroundAssetId]);
   await expectSqlState("23514", () =>
     client.query('UPDATE "User" SET "defaultWorkspaceId" = $1 WHERE "id" = $2', [id(), userId]),
     "Default Workspace reassignment");

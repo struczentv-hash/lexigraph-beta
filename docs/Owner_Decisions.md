@@ -256,3 +256,14 @@ The owner explicitly approved the following bounded pre-merge corrections:
 The owner additionally requires component-level tests for SVG listener attachment/remount, Workspace switch/unmount flush queuing, and stale revision reconciliation. These tests must exercise GraphWorkspace behavior, not only pure helpers.
 
 This approval is limited to the existing PR #149. It does not authorize merge, deployment, schema migration, paid services, or canonical semantic-data changes.
+
+
+## 2026-12-27 — Graph Background database constraint and upload cleanup hotfix
+
+Owner-approved bounded implementation:
+
+1. Add a new Prisma migration that updates `BackgroundPreference_scope_key_check` to allow `GRAPH_CANVAS` and `GRAPH_CANVAS:<valid UUID>` for `WORKSPACE` scope. Never edit or rewrite the historical migration that originally restricted the keys.
+2. Extend `apps/api/scripts/verify-database-constraints.mjs` to exercise both accepted keys and reject malformed Graph Canvas keys against the actual PostgreSQL constraint. Unit tests using mocked Prisma are insufficient evidence for a database CHECK constraint.
+3. In the Graph Background upload flow, if upload completion succeeds but preference persistence fails, clean up the uploaded asset through the existing authenticated media deletion API. If cleanup cannot be confirmed, show an explicit warning and the asset ID so the owner can identify the orphan. A later gallery refresh failure after a successful preference save must not trigger deletion.
+
+Preserve Workspace ownership validation, existing Media System quota/deletion lifecycle, and all canonical vocabulary invariants. No direct browser access to object storage, new storage provider, paid service, billing change, Gemini activation, production migration, or deployment is authorized by this scope. Merge and production rollout remain owner-controlled.

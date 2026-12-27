@@ -110,3 +110,20 @@ The owner requested four corrections before merge:
 Component-level tests are required for wheel listener lifecycle, Workspace-switch/unmount flush with in-flight request queueing, and stale-revision response reconciliation. Helper-only tests are insufficient for these regressions.
 
 No merge, production deployment, migration, canonical vocabulary mutation, or semantic relationship mutation is authorized.
+
+
+## 2026-12-27 — Graph Background constraint hotfix implemented (PR #150)
+
+- Owner identified that PR #147's Graph Background preferences use `GRAPH_CANVAS` and `GRAPH_CANVAS:<workspace UUID>` under `WORKSPACE` scope, while the existing database CHECK constraint only accepts `VOCABULARY`, `GRAPH`, and `IMPORT`. The application-level key validator already accepts the Graph Canvas keys, so PostgreSQL rejects preference persistence after upload.
+- Approved scope for the corrective PR: add a new forward-only migration (do not edit historical migrations), extend the real-PostgreSQL constraint verification script to cover shared and UUID-scoped Graph Canvas keys plus invalid keys, and clean up a completed uploaded asset if preference persistence fails.
+- Upload cleanup uses the existing authenticated `DELETE /media/assets/:assetId` lifecycle, which removes references and queues deletion; if cleanup itself fails, surface that the uploaded asset may remain and report its asset ID. No direct object-storage deletion from the browser.
+- Implemented in PR #150. Exact-head push CI #52050243193 and pull-request CI #52050247777 both passed on `83ec425f80e66cadea337aee76b03fd100ccfb33`. PostgreSQL constraint verification, migration synchronization, unit tests, typechecks, builds, integration acceptance, runtime checks and security audit passed. PR remains open and unmerged; no production migration or deployment.
+
+
+## PR #150 — Graph Background constraint fix implemented
+
+- **PR:** https://github.com/struczentv-hash/lexigraph-beta/pull/150
+- Added forward-only migration `20261227000000_allow_graph_canvas_background_keys`; historical migration files remain unchanged.
+- Added real PostgreSQL checks for shared `GRAPH_CANVAS`, UUID-scoped `GRAPH_CANVAS:<uuid>`, and rejection of malformed UUID keys (SQLSTATE `23514`). Test fixtures are cleaned up inside the verification transaction.
+- Added a focused upload/persistence helper: when preference persistence fails after upload completion, the client calls the existing media asset DELETE endpoint. The UI distinguishes successful deletion queueing from unconfirmed cleanup and includes the asset ID in the latter case. A later gallery refresh failure does not trigger asset deletion.
+- Added three unit tests for preference-save success, cleanup success, and cleanup failure. Exact-head CI is running; no merge, production migration or deployment.

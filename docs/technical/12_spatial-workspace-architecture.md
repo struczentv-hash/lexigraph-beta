@@ -462,3 +462,24 @@ The owner-approved pre-merge corrections are implemented on the PR #149 branch; 
 - Reset layout is destructive to presentation metadata and requires an explicit confirmation step. It must remain separate from Reset camera.
 
 Component-level regression tests exercise the GraphWorkspace lifecycle for listener attach/remount, queued Workspace flushes, unmount flush, and stale-revision response reconciliation. Exact-head PR and push CI passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1`.
+
+
+## 20. Graph Background scope-key database invariant
+
+The application uses `BackgroundScope.WORKSPACE` with two Graph Canvas scope-key forms:
+
+- `GRAPH_CANVAS` — shared Graph background inherited by all Workspaces.
+- `GRAPH_CANVAS:<workspace UUID>` — Graph background override for one owned Workspace.
+
+The PostgreSQL CHECK constraint `BackgroundPreference_scope_key_check` must accept both forms in addition to the existing `VOCABULARY`, `GRAPH` and `IMPORT` keys. The Workspace-specific suffix must be a valid UUID; service-level ownership validation remains mandatory. This must be delivered in a new additive migration. Historical migrations are immutable.
+
+CI must test this invariant against PostgreSQL by inserting valid shared and Workspace-specific preferences and asserting a malformed Graph Canvas key fails with SQLSTATE `23514`. Prisma-mocked unit tests are supplemental only.
+
+### 20.1 Upload-to-preference failure boundary
+
+Graph background upload is a two-stage operation: upload and verify the MediaAsset, then persist the BackgroundPreference. If the second stage fails, the client must request deletion through the existing authenticated `DELETE /media/assets/:assetId` API. This queues the normal Media System deletion lifecycle and removes any references. If cleanup cannot be confirmed, show a clear warning including the asset ID. Do not clean up when the preference was saved successfully and only a subsequent UI refresh failed. No direct object-storage credentials or deletion calls are permitted in the browser.
+
+
+### 20.2 PR #150 implementation and verification
+
+Implemented in PR #150. Exact-head push workflow #52050243193 and pull-request workflow #52050247777 both passed on `83ec425f80e66cadea337aee76b03fd100ccfb33`. The PostgreSQL constraint verification exercised both accepted key forms and malformed UUID rejection; Prisma migration synchronization, domain tests, frontend/backend typechecks and builds, PostgreSQL/HTTP acceptance, runtime readiness/CORS checks, and dependency audit passed. The PR remains unmerged; no production migration, data operation or deployment has occurred.

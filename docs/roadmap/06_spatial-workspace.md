@@ -336,3 +336,22 @@ PR #149 now implements these additional lifecycle and safety requirements; verif
 - Reset layout requires an explicit confirmation step before clearing manual positions.
 
 Acceptance requires component-level tests for the first three items in addition to existing domain/API tests. Exact-head PR workflow #52045328260 and push workflow #52045321260 passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1`; 54 test files / 369 tests passed, including the 5 GraphWorkspace component regression tests. PR remains unmerged pending owner approval.
+
+
+## 11. Graph Background database constraint corrective hotfix
+
+**Status:** Implemented in PR #150; exact-head push and pull-request CI passed.
+
+- Preserve the existing application contract: shared Graph background key `GRAPH_CANVAS` and Workspace override key `GRAPH_CANVAS:<workspace UUID>`, both under `BackgroundScope.WORKSPACE`.
+- Add a new forward-only migration widening `BackgroundPreference_scope_key_check`. Do not modify the historical migration that introduced the narrower check.
+- Real PostgreSQL verification must prove both supported keys can be inserted and malformed Graph Canvas keys are rejected; Prisma-mocked unit tests alone are not sufficient.
+- If a Graph background upload completes but saving its preference fails, clean up the uploaded asset using the authenticated media deletion lifecycle. Surface the asset ID and an explicit cleanup warning if deletion cannot be confirmed. Never delete the asset after preference save has succeeded merely because a later refresh failed.
+- Keep all existing Workspace ownership checks, Media System safeguards and semantic-data boundaries unchanged.
+
+
+### PR #150 implementation record
+
+- New additive migration allows shared `GRAPH_CANVAS` and valid `GRAPH_CANVAS:<uuid>` keys under WORKSPACE scope; historical migrations remain unchanged.
+- PostgreSQL constraint verification now proves both valid forms are accepted and malformed UUID keys are rejected; temporary fixture rows are cleaned up.
+- Failed preference persistence after completed upload queues asset deletion through the existing Media API. The UI reports cleanup outcome and asset ID if cleanup is unconfirmed; post-save refresh errors do not delete the asset.
+- Focused helper tests cover success and both cleanup outcomes. Exact-head push CI #52050243193 and pull-request CI #52050247777 passed on `83ec425f80e66cadea337aee76b03fd100ccfb33`. Merge and production rollout remain owner-controlled.
