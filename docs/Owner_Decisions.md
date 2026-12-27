@@ -313,3 +313,5 @@ The owner approved the following behavior:
 6. **Temporary anchor disablement (Option B):** disable all Graph Node/Cluster pinning and anchor behavior. Existing persisted anchor flags are ignored at runtime but preserved unchanged in storage; dragging or keyboard repositioning must not create new anchors. The active drag target may be held kinematically only for the duration of the pointer gesture.
 
 No canonical lexical or semantic record may be mutated. No API/schema/migration change, production data operation, merge, or deployment is authorized by this scope.
+
+Implementation status: PR #156 is open; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. It has not been merged or deployed.
