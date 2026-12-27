@@ -406,3 +406,37 @@ Component-level tests cover SVG listener lifecycle, queued Workspace flushes, un
 ### PR #155 implementation and CI status
 
 PR #155 implements the mobile interaction contract. Exact-head push workflow #52102712654 passed on 3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc: 56 test files / 383 tests, 2 additional acceptance files / 5 tests, frontend/backend typechecks and builds, PostgreSQL/HTTP acceptance and dependency audit. PR remains open/unmerged; real physical-device testing is pending.
+
+
+## 16. PR #156 — Graph Drag Propagation and temporary anchor disablement
+
+**Status:** Owner-approved; implementation in progress on `feat/graph-drag-propagation-pr156`, based on main `4bebe8308817d592ee2b6bd5af2ccf882be78154`.
+
+### 16.1 Propagation graph
+- Propagation is unlimited across the full connected component of the dragged SenseNode; no hop cap.
+- Eligible edges are visible SIMILARITY MeaningBonds, their SPECIFICITY directional attributes, and visible Wordform Bonds. ANTONYM Bonds and Cluster membership never transmit drag force.
+- A SPECIFICITY attribute is metadata on a MeaningBond, not a standalone database relationship. To preserve the Antonym display-only rule, directional SPECIFICITY weighting is applied only to SIMILARITY MeaningBonds.
+- For a bond whose A endpoint is more specific than B, A→B is the stronger direction and B→A the weaker direction. A_LESS_THAN_B reverses that orientation; equality or missing Specificity metadata is symmetric.
+- Each path multiplies its per-edge relationship weight by a distance attenuation factor. The attenuation constant is a centralized, tunable implementation default, not a new immutable product rule.
+- Cycles and multiple routes are deduplicated by retaining the strongest cumulative path weight per reachable SenseNode. Each target receives one effective drag-follow spring.
+
+### 16.2 Wordform expansion
+- Every visible SenseNode of WordProfile A is connected to every visible SenseNode of WordProfile B for a Wordform Bond between those profiles.
+- The graph projection remains Workspace-scoped; hidden/excluded senses are not introduced by propagation.
+
+### 16.3 Temporary anchor disablement
+- Disable Node and Cluster pin/anchor behavior across the Graph while this experiment is active.
+- Ignore persisted `isAnchor` flags in runtime physics and collision handling.
+- Do not create anchors when a Node or Cluster is dragged or when a Node is repositioned by keyboard.
+- Preserve previously persisted anchor flags unchanged while coordinates are updated; this permits restoring pin behavior later without losing historical flags.
+- The actively dragged Node is a temporary kinematic target during the pointer gesture only; it is not persisted as an anchor.
+
+### 16.4 Acceptance
+- Propagation reaches Nodes beyond two hops and across cycles without duplicate force accumulation.
+- Distance attenuation is monotonic; farther path targets receive weaker effective force.
+- Specificity direction changes force magnitude correctly in both orientations.
+- Wordform connects every visible sense pair across the linked WordProfiles.
+- Antonym and Cluster membership never create propagation paths.
+- Existing anchor flags do not constrain runtime movement and remain unchanged after saving; no new anchor flags are created.
+- Animation on/off paths produce equivalent final spatial behavior; Workspace persistence, pointer tracking, collision handling, and canonical semantic data invariants remain intact.
+- No API/schema/migration, production data operation, or deployment.
