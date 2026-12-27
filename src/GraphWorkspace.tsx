@@ -575,6 +575,10 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }
 
   function resetWorkspaceLayout() {
+    const confirmed = window.confirm(
+      "Reset this Workspace's entire Graph layout? All manually arranged Node and Cluster positions will be replaced with the default layout.",
+    );
+    if (!confirmed) return;
     pointerCleanupRef.current?.();
     pointerCleanupRef.current = null;
     canvasDragRef.current = null;
