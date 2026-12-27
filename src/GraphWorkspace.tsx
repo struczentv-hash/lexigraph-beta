@@ -144,8 +144,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
 
   const refresh = useCallback(async ({ silent = false }: { silent?: boolean } = {}): Promise<ClusterRecord[] | null> => {
     const requestedWorkspaceId = workspaceId;
-    if (!silent) setLoading(true);
-    setError("");
+    if (!silent) { setLoading(true); setError(""); }
     try {
       let nextProfiles: Profile[];
       let nextMeaning: MeaningBondRecord[];
