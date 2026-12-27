@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Roadmap
 
-**Status:** Phases A–F implemented and merged in PRs #143–#146; Graph interaction/background hotfix #147 implemented; exact-head CI passed; PR open  
+**Status:** Phases A–F and Graph interaction/background hotfix #147 merged; corrective hotfix #148 in progress  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet
@@ -246,7 +246,7 @@ Initial physical constants must be centralized, documented as tunable implementa
 
 ## 8. Post-Phase-F hotfix — Graph interaction and background (#147)
 
-**Status:** Implemented in PR #147; exact-head CI passed; awaiting owner review.
+**Status:** PR #147 merged at c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed. Owner-reported regressions are being corrected in PR #148.
 
 ### 8.1 Canvas navigation
 - Provide a reliable, explicit background-pan gesture independent of Node/Cluster dragging.
@@ -278,3 +278,16 @@ Initial physical constants must be centralized, documented as tunable implementa
 - Library selection and personal upload both work; unauthorized Workspace IDs and foreign media assets are rejected.
 - Layout and background changes preserve canonical lexical records and relationships.
 - Exact-head CI must pass before owner review. Merge and production deployment remain owner-controlled and separately gated.
+
+
+## 9. Corrective hotfix #148 — Custom Background visibility and pointer drag reliability
+
+**Implemented in PR #148; exact-head PR and push CI passed; awaiting owner review.**
+
+- Present **Custom Background** as a distinct, explicit section in Graph Settings, separate from the system Background Library. The upload control must be immediately visible and clearly named.
+- Make library and personal-upload loading states/errors visible rather than leaving an empty/ambiguous gallery.
+- Track active pointer gestures at the window level (with pointer identity checks) so moving outside the SVG or browser touch-capture changes cannot silently stop a drag.
+- Convert client coordinates through the SVG screen transformation matrix, with a safe fallback, to preserve accurate movement under mobile scaling and scrolling.
+- Preserve live relationship physics, fixed anchors, collision rules, unrelated-node stability, reduced-motion behavior and Workspace-scoped layout persistence.
+- No new schema, API contract, storage provider, paid service or canonical vocabulary mutation.
+- Acceptance: desktop mouse and mobile touch can drag each Node and Cluster; pan only begins on empty canvas; Custom Background upload is visibly separate from the system library; both all-Workspace and selected-Workspace scopes remain available.

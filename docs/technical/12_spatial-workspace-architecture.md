@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Architecture Proposal
 
-**Status:** Phases B–F implemented and merged in PRs #144–#146  
+**Status:** Phases B–F implemented and merged in PRs #144–#146; Graph interaction/background hotfix #147 merged; corrective hotfix #148 in progress  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet  
@@ -364,7 +364,7 @@ Production migration application, backfill, deployment, paid services/billing ch
 
 ## 17. Owner-approved Graph interaction/background hotfix #147
 
-**Status:** Implemented in PR #147; exact-head CI passed; awaiting owner review. No merge, production migration, or deployment has occurred.
+**Status:** PR #147 merged at c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed before merge. A Cloudflare PR Preview was reported deployed; production deployment was not verified.
 
 ### 17.1 Canvas navigation
 
@@ -389,3 +389,33 @@ The Graph background is rendered within the Graph canvas only. It must not modif
 ### 17.4 Data invariants and rollout
 
 Node positions, anchor state, camera state and background preferences are presentation metadata. These operations must not mutate canonical WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters, or ClusterMemberships. No production migration, backfill, deployment, paid service, billing change, R2 activation, or Gemini activation is authorized by this hotfix.
+
+
+## 18. Corrective hotfix #148 — Custom Background and pointer gesture reliability
+
+The owner reported two regressions after PR #147: the Custom Background option was not discoverable in Graph Settings, and Sense Nodes could not be moved. PR #148 implements the corrective UI and pointer-gesture changes; exact-head PR and push CI passed on a19bd700c2aea9c5fc9f24905d7641c14b65fe32. PR #148 remains open and unmerged.
+
+### 18.1 Explicit Custom Background control
+
+- Split the settings UI into two named areas: **Background Library** (system-provided and existing personal assets) and **Custom Background** (upload a new personal image).
+- Keep the upload input visible, clearly labeled and operable on narrow/mobile screens; do not hide it behind an empty library state.
+- Surface background-list loading and failure states. Reuse existing Media System APIs and authorization; no direct object-store credentials in the browser.
+- Selection scope remains shared GRAPH_CANVAS or selected-Workspace GRAPH_CANVAS:<workspaceId>, with Workspace override precedence and shared fallback.
+
+### 18.2 Reliable pointer gestures
+
+- Keep a single gesture state machine for pan, Node drag and Cluster drag, including the active pointer ID.
+- Register pointermove, pointerup and pointercancel listeners at the window while a gesture is active, so pointer movement is not lost when the pointer leaves the SVG target or capture behavior varies by browser.
+- Convert viewport coordinates through SVGSVGElement.getScreenCTM().inverse() (fallback to the viewBox calculation only when unavailable) before applying the camera transform.
+- Keep pan restricted to empty canvas. Node/Cluster pointerdown must stop propagation and cannot be reclassified as pan.
+- Preserve the dragged Node as the direct kinematic target while the existing bounded physics loop moves connected unanchored Nodes. On release, the dragged Node becomes a persisted anchor and related Nodes settle.
+- Pointer tracking state must be independent of physics-running state: a graph with one Node, no eligible Bonds, all anchored Nodes, or reduced-motion mode must still allow the dragged Node to move.
+- Avoid double-processing pointermove/up through both SVG and window handlers. Ignore unrelated pointer IDs.
+
+### 18.3 Invariants and acceptance
+
+- Desktop mouse and mobile touch can move Nodes and Cluster labels without requiring the pointer to remain inside the SVG.
+- Canvas pan remains distinct and begins only from empty canvas space.
+- Custom Background is explicitly visible, uploadable and separated from the system library; both scopes work.
+- Existing per-Workspace position persistence, manual anchors, physics, reduced-motion, Media System safeguards and canonical semantic data invariants remain intact.
+- No schema migration, production data operation, paid service, billing change, Gemini activation or production deployment.
