@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 27 December 2026  
-**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#148 merged; Graph layout reliability hotfix #149 — owner review corrections implemented; exact-head CI passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1`  
+**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#153 implemented and merged  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
@@ -10,7 +10,7 @@
 **UI Rework 2.0.1 — COMPLETE.** Phases A–F and Hotfixes #137–#142 are merged. PR #142 merged at 7cac9cb304eea6fedee92ce6a23d304a072ec7b7, closing the approved UI Rework scope. No further UI Rework work is active.
 
 ## Current sub-phase
-**Lexigraph 2.0.2 — Spatial Workspace.** Phases A–F are implemented and merged through PRs #143–#146. PR #146 merged at de5c39e64a3e9298d9e47cda5672ee64a578f844; exact-head CI passed before merge. PR #147 merged at c50934f857fcf609dff4e61fb07755ce13b01590. PR #148 merged at e3e5df344f461164b49529c7e5a1a9ac309da06f. The current follow-up is hotfix #149 for Graph layout persistence, Workspace isolation, refresh stability, unpinning and batch writes.
+**Lexigraph 2.0.2 — Spatial Workspace.** Phases A–F and Graph hotfixes #147–#153 are implemented and merged. PR #149 completed layout-persistence and lifecycle reliability; #150 fixed Graph Background preference persistence; #151 corrected drag jumps and strengthened nearby response; #152 introduced the explicit Animation preference; #153 made related Nodes follow the dragged Node's movement direction. Latest main is eaeb7fe2bce7e82e442c2b5b967fddc2ddc86cf6 (merge of #153). No new Spatial Workspace implementation PR is currently open.
 
 The product direction is a Workspace-scoped spatial canvas where Meaning Nodes and Clusters can be freely positioned, related elements respond through a hybrid relationship/physics system, motion settles and sleeps when stable, and each Workspace restores its own saved layout.
 
@@ -38,17 +38,21 @@ The authoritative 2.0.2 documents are the [Spatial Workspace roadmap](roadmap/06
 - Gemini remains disabled. No API key, Render setting, production deployment, paid provider, or billing setting may be changed by this work.
 - No production migration, data backfill, destructive operation, or deployment without separate explicit owner approval.
 
-## Current hotfix — Graph interactions and background
+## Current Graph status — PRs #147–#153
 
-**Hotfix #147 — MERGED.** Merge commit c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed before merge. The owner subsequently reported that Custom Background was not discoverable and Nodes could no longer be dragged. **Hotfix #148 — MERGED** at e3e5df344f461164b49529c7e5a1a9ac309da06f; exact-head CI passed before merge. The owner has requested hotfix #149 to correct eight Graph persistence, lifecycle, refresh, interaction and performance issues.
-- Make canvas panning reliable and keep Nodes recoverable within the navigable viewport; pan changes only the ephemeral camera transform.
-- Run relationship physics continuously while a Sense Node is being dragged, so connected movable Nodes respond before pointer release. Keep the dragged Node under direct pointer control, preserve anchors, leave unrelated Nodes fixed except for collision resolution, and animate through the existing bounded frame loop.
-- Add Graph Background settings with system-library selection and user upload, reusing the existing Media System and its quotas/read-delivery safeguards.
-- Support a shared Graph background across all Workspaces and a more specific override for the selected Workspace. The selected-Workspace override takes precedence; if absent, inherit the shared Graph background.
-- Keep backgrounds and all spatial positions as presentation metadata. Do not mutate canonical vocabulary, Bonds, Clusters, or memberships.
+All Graph interaction, layout, background, and drag-physics hotfixes #147–#153 are merged.
 
-The existing BackgroundPreference records and MediaAsset storage are reused; no new provider, paid service, or storage migration is planned. Production deployment remains separately gated.
+- **PR #147 — Graph interaction and background:** canvas pan, live relationship response during Node drag, shared and Workspace-specific Graph backgrounds, system-library selection and personal uploads.
+- **PR #148 — pointer/background correction:** explicit Custom Background section and reliable Node/Cluster pointer tracking with SVG coordinate conversion.
+- **PR #149 — layout reliability:** click-vs-drag correctness, Workspace projection filtering and isolation, wheel listener lifecycle, refresh stability, Unpin/Reset controls, changed-only saves, batched API upserts, queued final flushes and stale-revision reconciliation.
+- **PR #150 — background persistence:** additive PostgreSQL constraint migration for GRAPH_CANVAS and GRAPH_CANVAS:<UUID>; real PostgreSQL checks; cleanup through the authenticated Media API when preference persistence fails after upload.
+- **PR #151 — drag stability:** fixes autosave/render transform jumps and pointer grab-offset jumps; stiffens/averages springs and limits drag influence to the nearby two-hop neighbourhood.
+- **PR #152 — Animation preference:** Graph animation is on by default even when the OS requests reduced motion. The Graph Settings Animation checkbox turns it off and persists the choice per browser.
+- **PR #153 — directional related-Node following:** while a Node is dragged, linked movable Nodes follow its movement direction through relative-position springs and a weak return-to-home spring. Similarity strength controls following strength; Wordform follows more weakly. Unrelated and pinned Nodes remain still.
 
+The Graph Animation preference is stored in browser localStorage under lexigraph.graph.animation (on/off). This is a browser-local presentation preference, not a server or Workspace setting.
+
+All spatial positions, anchors, simulation state, and Graph backgrounds remain presentation metadata. They must never mutate canonical WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters, or ClusterMemberships. Production migrations, data operations, and deployments remain separately approval-gated.
 ## Key references
 - [Lexigraph 2.0 Architecture and Roadmap](roadmap/05_lexigraph-2.0.md)
 - [Lexigraph 2.0.2 Spatial Workspace Roadmap](roadmap/06_spatial-workspace.md)
@@ -61,7 +65,7 @@ The existing BackgroundPreference records and MediaAsset storage are reused; no 
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
-- **Hotfix #149 — Graph layout reliability (27 December 2026):** Implemented eight owner-requested corrections for pointer persistence, Workspace isolation, non-passive wheel zoom, overlay feedback, refresh stability, anchors, and changed-only batch writes. The owner then requested pre-merge fixes for SVG callback-ref listener lifecycle, queued Workspace-scoped flush snapshots, server-authoritative stale-revision reconciliation, and confirmation before Reset layout. Component-level regression tests cover the first three; exact-head PR and push CI passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1` (54 test files, 369 tests; 5 GraphWorkspace component tests). PR remains open and unmerged.
+- **PR #149 — Graph layout reliability (27 December 2026):** Merged at `7b89035a48998141524cd103402845191f3947cd`; final implementation head `ba756c3c9cc7a93b54a1f5bf87d1d1d9ac0fe9f3`. Exact-head PR workflow #52045582980 and push workflow #52045581804 passed. Vitest: 54 files / 369 tests, including 5 GraphWorkspace component tests; frontend/backend typechecks and builds, Prisma migration checks, PostgreSQL/HTTP acceptance and dependency audit passed. Preview success was reported; production deployment was not established.
 - **PR #148 — Graph custom-background and pointer-drag corrective hotfix (27 December 2026):** Merged at e3e5df344f461164b49529c7e5a1a9ac309da06f; exact-head CI passed on 0a71547ff2e958490222d53e16a8bbd3e5e9aa45. Preview was deployed; production deployment was not verified.
 - **PR #147 — Graph interaction and background (26 December 2026):** Merged at c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed on 8508e4147012f3cfbaf390a6e3d2dfcef5c62365. PR comment confirms Cloudflare Preview deployment only; production deployment not verified.
 - **Hotfix #147 — Graph interaction and background (26 December 2026):** Owner authorized implementation of reliable canvas pan, live relationship movement during Node drag with animation, and Graph background selection/upload with all-Workspace and selected-Workspace scopes. PR #147 is merged. Its Cloudflare PR comment confirms a preview deployment, not a production deployment. PR #148 is the current corrective hotfix; no production deployment is authorized by this work.
@@ -98,7 +102,7 @@ The existing BackgroundPreference records and MediaAsset storage are reused; no 
 
 ## PR #149 review follow-up — owner-approved corrections (27 December 2026)
 
-**Status:** Implemented on the existing PR #149 branch; component-level tests added; exact-head CI pending. PR remains open and unmerged.
+**Final status:** Merged as PR #149 at `7b89035a48998141524cd103402845191f3947cd`. Final-head PR and push CI passed; 54 test files / 369 tests passed, including 5 GraphWorkspace component tests.
 
 The owner requested four corrections before merge:
 
@@ -109,7 +113,7 @@ The owner requested four corrections before merge:
 
 Component-level tests are required for wheel listener lifecycle, Workspace-switch/unmount flush with in-flight request queueing, and stale-revision response reconciliation. Helper-only tests are insufficient for these regressions.
 
-No merge, production deployment, migration, canonical vocabulary mutation, or semantic relationship mutation is authorized.
+No production deployment, production migration/data operation, canonical vocabulary mutation, or semantic relationship mutation occurred as part of PR #149.
 
 
 ## 2026-12-27 — Graph Background constraint hotfix implemented (PR #150)
@@ -117,7 +121,7 @@ No merge, production deployment, migration, canonical vocabulary mutation, or se
 - Owner identified that PR #147's Graph Background preferences use `GRAPH_CANVAS` and `GRAPH_CANVAS:<workspace UUID>` under `WORKSPACE` scope, while the existing database CHECK constraint only accepts `VOCABULARY`, `GRAPH`, and `IMPORT`. The application-level key validator already accepts the Graph Canvas keys, so PostgreSQL rejects preference persistence after upload.
 - Approved scope for the corrective PR: add a new forward-only migration (do not edit historical migrations), extend the real-PostgreSQL constraint verification script to cover shared and UUID-scoped Graph Canvas keys plus invalid keys, and clean up a completed uploaded asset if preference persistence fails.
 - Upload cleanup uses the existing authenticated `DELETE /media/assets/:assetId` lifecycle, which removes references and queues deletion; if cleanup itself fails, surface that the uploaded asset may remain and report its asset ID. No direct object-storage deletion from the browser.
-- Implemented in PR #150. Exact-head push CI #52050243193 and pull-request CI #52050247777 both passed on `83ec425f80e66cadea337aee76b03fd100ccfb33`. PostgreSQL constraint verification, migration synchronization, unit tests, typechecks, builds, integration acceptance, runtime checks and security audit passed. PR remains open and unmerged; no production migration or deployment.
+- Implemented in PR #150. Final implementation head `e65db4ca92d69360b20dea337530e9327f191587`; merged at `f7b3602c142d03262513955ea9a0cf6127e6e516`. Exact-head push workflow #52050437972 and pull-request workflow #52050442205 passed. PostgreSQL constraint verification, migration synchronization, unit tests, typechecks, builds, PostgreSQL/HTTP acceptance, runtime readiness/CORS checks and dependency audit passed. Merge does not imply production migration or deployment.
 
 
 ## PR #150 — Graph Background constraint fix implemented
@@ -126,4 +130,11 @@ No merge, production deployment, migration, canonical vocabulary mutation, or se
 - Added forward-only migration `20261227000000_allow_graph_canvas_background_keys`; historical migration files remain unchanged.
 - Added real PostgreSQL checks for shared `GRAPH_CANVAS`, UUID-scoped `GRAPH_CANVAS:<uuid>`, and rejection of malformed UUID keys (SQLSTATE `23514`). Test fixtures are cleaned up inside the verification transaction.
 - Added a focused upload/persistence helper: when preference persistence fails after upload completion, the client calls the existing media asset DELETE endpoint. The UI distinguishes successful deletion queueing from unconfirmed cleanup and includes the asset ID in the latter case. A later gallery refresh failure does not trigger asset deletion.
-- Added three unit tests for preference-save success, cleanup success, and cleanup failure. Exact-head CI is running; no merge, production migration or deployment.
+- Added three unit tests for preference-save success, cleanup success, and cleanup failure. Exact-head PR and push CI passed; PR #150 is merged. No production migration or deployment is implied.
+
+
+## 2026-12-27 — Graph drag and animation follow-ups merged
+
+- **PR #151:** merged at `05cfc14c845cc660e6422e932ee48404a60f3f8d`; fixed drag-start and autosave/render jumps, preserved pointer grab offsets, strengthened nearby springs, and limited movement to the two-hop neighbourhood. The PR description explicitly notes that it was not tried in a browser.
+- **PR #152:** merged at `e85ce2c63add15ba4fc269a270c51110a0ad64ad`; Graph Animation is on by default regardless of OS reduced-motion preference, with a browser-persisted Graph Settings toggle. Exact-head PR workflow #52085016823 passed. The PR description says it was not tried in a browser.
+- **PR #153:** merged at `eaeb7fe2bce7e82e442c2b5b967fddc2ddc86cf6`; related Nodes follow the dragged Node's direction using relative offsets and a weak home spring. Similarity strength affects following; Wordform is weaker; unrelated and pinned Nodes remain still. Exact-head PR workflow #52087127373 passed. Chromium measurements used a production build with a mocked API; they are not production browser acceptance.
