@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Architecture Proposal
 
-**Status:** Phases B–F and Graph hotfixes #147–#153 implemented and merged  
+**Status:** Phases B–F and Graph hotfixes #147–#155 merged; PR #156 open with exact-head CI passed  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet  
@@ -533,7 +533,7 @@ Mobile pinch/pan and camera controls are implemented in PR #155. Exact-head push
 
 ## 20. Owner-approved Graph Drag Propagation — PR #156 (27 December 2026)
 
-This section defines the approved follow-up to PR #153's two-hop related-Node following. The implementation is presentation-only.
+This section defines the approved follow-up to PR #153's two-hop related-Node following. The implementation is presentation-only. PR #156 is open; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`; no merge or deployment has occurred.
 
 ### 20.1 Eligible graph edges
 
