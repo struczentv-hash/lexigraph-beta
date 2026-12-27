@@ -255,6 +255,22 @@ describe("GraphWorkspace lifecycle regressions", () => {
     expect(tree).toBeTruthy();
   });
 
+  it("flushes the current Workspace layout when the Graph component unmounts", async () => {
+    const { apiRequest, requests } = createApi();
+    const tree = await renderLoaded(apiRequest);
+    nodeElement(tree).props.onKeyDown({ key: "ArrowRight", shiftKey: false, preventDefault: vi.fn() });
+    flushRender({ apiRequest, workspaceId: "workspace-a" });
+
+    hooks.unmount();
+    await settle();
+
+    const puts = layoutPutRequests(requests);
+    expect(puts).toHaveLength(1);
+    expect(JSON.parse(String(puts[0].init?.body)).nodes).toEqual([
+      { id: "sense-a", x: 105, y: 100, isAnchor: true, revision: 2 },
+    ]);
+  });
+
   it("adopts a higher server revision and does not retry the rejected position", async () => {
     const staleSave = deferred<any>();
     const { apiRequest, requests } = createApi(() => staleSave.promise);
