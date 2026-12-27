@@ -255,23 +255,58 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
 
   useEffect(() => {
     let active = true;
+    workspaceEpochRef.current += 1;
+    layoutWorkspaceIdRef.current = workspaceId;
+    layoutLoadedRef.current = false;
+    layoutLoadFailedRef.current = false;
     setLayoutLoaded(false);
+    setNodeLayout({});
+    setClusterLayout({});
+    layoutRef.current = { nodes: {}, clusters: {} };
+    persistedLayoutRef.current = { nodes: {}, clusters: {} };
+    setLayoutDragging(false);
+    setCanvasPanning(false);
+    setSelectedNodeId("");
     setCamera({ x: 0, y: 0, scale: 1 });
     if (!workspaceId) {
-      setNodeLayout({}); setClusterLayout({}); setLayoutLoaded(true);
-      return () => { active = false; };
+      layoutLoadedRef.current = true;
+      setLayoutLoaded(true);
+    } else {
+      void apiRequest<SpatialLayoutResponse>(`/workspaces/${workspaceId}/layout`).then(layout => {
+        if (!active || layoutWorkspaceIdRef.current !== workspaceId) return;
+        const nodes = Object.fromEntries(layout.nodes.map(item => [item.senseNodeId, {
+          x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+        }]));
+        const clusters = Object.fromEntries(layout.clusters.map(item => [item.clusterId, {
+          x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+        }]));
+        layoutRef.current = { nodes, clusters };
+        persistedLayoutRef.current = { nodes, clusters };
+        layoutLoadFailedRef.current = false;
+        layoutLoadedRef.current = true;
+        setNodeLayout(nodes);
+        setClusterLayout(clusters);
+        setLayoutLoaded(true);
+      }).catch(e => {
+        if (!active || layoutWorkspaceIdRef.current !== workspaceId) return;
+        layoutLoadFailedRef.current = true;
+        layoutLoadedRef.current = false;
+        setLayoutLoaded(false);
+        setError(e instanceof Error ? e.message : "Unable to restore this Workspace layout.");
+      });
     }
-    void apiRequest<SpatialLayoutResponse>(`/workspaces/${workspaceId}/layout`).then(layout => {
-      if (!active) return;
-      setNodeLayout(Object.fromEntries(layout.nodes.map(item => [item.senseNodeId, {
-        x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
-      }])));
-      setClusterLayout(Object.fromEntries(layout.clusters.map(item => [item.clusterId, {
-        x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
-      }])));
-    }).catch(e => { if (active) setError(e instanceof Error ? e.message : "Unable to restore this Workspace layout."); })
-      .finally(() => { if (active) setLayoutLoaded(true); });
-    return () => { active = false; };
+    return () => {
+      active = false;
+      if (workspaceId) flushWorkspaceLayout(workspaceId);
+      if (physicsFrameRef.current !== null) cancelAnimationFrame(physicsFrameRef.current);
+      physicsFrameRef.current = null;
+      pointerCleanupRef.current?.();
+      pointerCleanupRef.current = null;
+      canvasDragRef.current = null;
+      physicsSessionRef.current = null;
+      setLayoutDragging(false);
+      setCanvasPanning(false);
+    };
   }, [apiRequest, workspaceId]);
 
   useEffect(() => { layoutRef.current = { nodes: nodeLayout, clusters: clusterLayout }; }, [nodeLayout, clusterLayout]);
@@ -279,80 +314,37 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   useEffect(() => { layoutLoadedRef.current = layoutLoaded; }, [layoutLoaded]);
 
   const flushWorkspaceLayout = useCallback((targetWorkspaceId: string) => {
-    if (!layoutLoadedRef.current) return;
-    const session = physicsSessionRef.current;
-    if (session) {
-      const latestNodes = { ...layoutRef.current.nodes };
-      for (const body of session.bodies) {
-        const previous = latestNodes[body.id];
-        latestNodes[body.id] = {
-          x: body.x, y: body.y, isAnchor: body.isAnchor,
-          revision: (previous?.revision ?? 0) + 1,
-        };
-      }
-      layoutRef.current = { ...layoutRef.current, nodes: latestNodes };
-    }
-    const current = layoutRef.current;
-    const nodes = Object.entries(current.nodes).map(([id, position]) => ({
-      id, ...position, revision: Math.max(1, position.revision),
-    }));
-    const clusters = Object.entries(current.clusters).map(([id, position]) => ({
-      id, ...position, revision: Math.max(1, position.revision),
-    }));
-    if (!nodes.length && !clusters.length) return;
-    void apiRequestRef.current(`/workspaces/${targetWorkspaceId}/layout`, {
-      method: "PUT", body: JSON.stringify({ nodes, clusters }),
-    }).catch(() => {
-      // Cleanup must not throw during Workspace switching or component unmount.
-    });
+    saveChangedWorkspaceLayout(targetWorkspaceId);
   }, []);
 
   useEffect(() => {
-    const activeWorkspaceId = workspaceId;
-    return () => {
-      if (activeWorkspaceId) flushWorkspaceLayout(activeWorkspaceId);
-    };
-  }, [workspaceId, flushWorkspaceLayout]);
-
-  useEffect(() => {
-    if (!workspaceId || !layoutLoaded || !layoutDragging) return;
-    const timer = window.setInterval(() => {
-      const current = layoutRef.current;
-      const nodes = Object.entries(current.nodes).map(([id, position]) => ({ id, ...position, revision: Math.max(1, position.revision) }));
-      const clusters = Object.entries(current.clusters).map(([id, position]) => ({ id, ...position, revision: Math.max(1, position.revision) }));
-      if (!nodes.length && !clusters.length) return;
-      void apiRequest(`/workspaces/${workspaceId}/layout`, { method: "PUT", body: JSON.stringify({ nodes, clusters }) })
-        .catch(e => setError(e instanceof Error ? e.message : "Unable to periodically save this Workspace layout."));
-    }, 1500);
+    if (!workspaceId || !layoutLoaded || !layoutDragging || layoutLoadFailedRef.current) return;
+    const timer = window.setInterval(() => saveChangedWorkspaceLayout(workspaceId), 1500);
     return () => window.clearInterval(timer);
-  }, [apiRequest, workspaceId, layoutLoaded, layoutDragging]);
+  }, [workspaceId, layoutLoaded, layoutDragging]);
 
   useEffect(() => {
-    if (!workspaceId || !layoutLoaded) return;
-    const timer = window.setTimeout(() => {
-      const nodes = Object.entries(nodeLayout).map(([id, position]) => ({
-        id, ...position, revision: Math.max(1, position.revision),
-      }));
-      const clusterItems = Object.entries(clusterLayout).map(([id, position]) => ({
-        id, ...position, revision: Math.max(1, position.revision),
-      }));
-      if (!nodes.length && !clusterItems.length) return;
-      void apiRequest<SpatialLayoutResponse>(`/workspaces/${workspaceId}/layout`, {
-        method: "PUT", body: JSON.stringify({ nodes, clusters: clusterItems }),
-      }).catch(e => setError(e instanceof Error ? e.message : "Unable to save this Workspace layout."));
-    }, 700);
+    if (!workspaceId || !layoutLoaded || layoutLoadFailedRef.current) return;
+    const timer = window.setTimeout(() => saveChangedWorkspaceLayout(workspaceId), 700);
     return () => window.clearTimeout(timer);
-  }, [apiRequest, workspaceId, layoutLoaded, nodeLayout, clusterLayout]);
+  }, [workspaceId, layoutLoaded, nodeLayout, clusterLayout]);
 
   useEffect(() => {
+    let timer: number | null = null;
     const refreshWhenVisible = () => {
-      if (document.visibilityState === "visible") void refresh();
+      if (document.visibilityState !== "visible") return;
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        timer = null;
+        void refresh({ silent: true });
+      }, 250);
     };
     window.addEventListener("focus", refreshWhenVisible);
     document.addEventListener("visibilitychange", refreshWhenVisible);
     return () => {
       window.removeEventListener("focus", refreshWhenVisible);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
+      if (timer !== null) window.clearTimeout(timer);
     };
   }, [refresh]);
 
