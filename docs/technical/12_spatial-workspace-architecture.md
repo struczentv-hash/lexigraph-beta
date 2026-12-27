@@ -529,3 +529,43 @@ Acceptance requires helper and component tests plus real mobile-browser/device v
 ### PR #155 implementation status
 
 Mobile pinch/pan and camera controls are implemented in PR #155. Exact-head push workflow #52102712654 passed on 3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc. This is automated CI evidence only; physical mobile-device verification remains pending. No camera persistence, API/schema change, or semantic-data mutation was introduced.
+
+
+## 20. Owner-approved Graph Drag Propagation — PR #156 (27 December 2026)
+
+This section defines the approved follow-up to PR #153's two-hop related-Node following. The implementation is presentation-only.
+
+### 20.1 Eligible graph edges
+
+- Include visible SIMILARITY MeaningBonds.
+- Read the SPECIFICITY DirectionalAttribute carried by an eligible SIMILARITY MeaningBond as direction metadata on that edge. SPECIFICITY is not a separate persisted edge type. A MeaningBond of type ANTONYM remains display-only even if it has directional metadata.
+- Include visible Wordform Bonds. Expand each Wordform Bond into all visible SenseNode pairs across its two linked WordProfiles; never select only the first sense.
+- Exclude ANTONYM and Cluster membership as propagation paths.
+
+### 20.2 Unlimited, attenuated propagation
+
+- Traverse the complete eligible connected component from the dragged SenseNode; there is no maximum hop count.
+- Propagation weight decreases with each additional edge. A centralized decay factor in (0,1) is a tunable implementation default; it is not a newly fixed product-level numeric setting.
+- For each reached SenseNode, retain only the strongest cumulative path weight. This max-product path rule prevents cycles and multiple paths from multiplying force or creating duplicate drag-follow springs.
+- Build one effective drag-follow spring from the active drag source to each reached SenseNode using the cumulative path weight and a snapshot of the source-relative offset.
+- Similarity strength and the existing weaker Wordform response remain inputs to each edge's base weight.
+
+### 20.3 Directional Specificity
+
+For a SIMILARITY MeaningBond with endpoints A and B:
+- `A_GREATER_THAN_B` on SPECIFICITY means A is more specific. Propagation A→B receives the stronger directional factor; B→A receives the weaker factor.
+- `A_LESS_THAN_B` reverses the direction.
+- `A_EQUAL_TO_B`, or no SPECIFICITY attribute, leaves the edge symmetric.
+- Directional edge factors multiply with path-distance attenuation. Consequently, the initial drag source's accumulated influence is preserved through later hops.
+
+### 20.4 Temporarily disabled anchors
+
+- All Graph Node and Cluster anchor behavior is disabled for this implementation period.
+- Persisted anchor flags are ignored when constructing runtime physics bodies and collision constraints.
+- Node/Cluster drop and keyboard movement do not create anchors. The actively dragged Node is held as a temporary kinematic body only while its pointer gesture is active.
+- Coordinate saves preserve each record's pre-existing persisted anchor flag; the experiment must not clear historical flags as a side effect. New layout records use the existing unanchored default.
+- Existing Unpin UI is hidden while the feature is disabled. A future owner-approved change may restore pin behavior using the preserved flags.
+
+### 20.5 Invariants
+
+No change to Prisma schema, API layout contract, canonical WordProfiles/SenseNodes, MeaningBonds, WordformBonds, Clusters, ClusterMemberships, media storage, or Workspace projection. No production migration, backfill, data operation, deployment, paid service, or Gemini activation.
