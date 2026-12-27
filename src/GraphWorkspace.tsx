@@ -1011,6 +1011,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         if (body) {
           body.isKinematic = false;
           body.isAnchor = false;
+          body.home = { x: body.x, y: body.y };
           const previous = layoutRef.current.nodes[drag.id];
           const next = {
             ...layoutRef.current.nodes,
