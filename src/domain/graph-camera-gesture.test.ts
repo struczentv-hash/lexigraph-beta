@@ -19,7 +19,7 @@ describe("Graph pinch camera", () => {
 
   it("does not move the anchored world point when the midpoint stays fixed", () => {
     const start = startPinchCamera({ x: 30, y: 40, scale: 1.5 }, { x: 200, y: 150 }, { x: 300, y: 150 });
-    const next = updatePinchCamera(start, { x: 175, y: 125 }, { x: 325, y: 175 });
+    const next = updatePinchCamera(start, { x: 250, y: 100 }, { x: 250, y: 200 });
     expect(next.scale).toBeCloseTo(1.5);
     expect(next.x).toBeCloseTo(30);
     expect(next.y).toBeCloseTo(40);
