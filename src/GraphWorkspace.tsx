@@ -111,6 +111,10 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const [clusterDetail, setClusterDetail] = useState<ClusterDetail | null>(null);
   const [showAntonyms, setShowAntonyms] = useState(false);
   const [showWordforms, setShowWordforms] = useState(true);
+  // On by default, even when the device asks for reduced motion (owner decision); the checkbox turns it off.
+  const [animationEnabled, setAnimationEnabled] = useState(() => {
+    try { return window.localStorage.getItem("lexigraph.graph.animation") !== "off"; } catch { return true; }
+  });
   const [bandFilterMode, setBandFilterMode] = useState<"OFF" | "STANDARD" | "CUSTOM">("OFF");
   const [selectedBands, setSelectedBands] = useState<CEFRBand[]>(["A1"]);
   const [primaryBand, setPrimaryBand] = useState<CEFRBand>("A1");
@@ -728,7 +732,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         activeBody.x = target.x; activeBody.y = target.y;
         activeBody.vx = 0; activeBody.vy = 0;
         applyPhysicsFrame(session!.bodies);
-      } else if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      } else if (!animationEnabled) {
         const visibleIds = new Set(nodeList.map(node => node.sense.id));
         const firstNodeByProfile = new Map<string, string>();
         for (const node of nodeList) if (!firstNodeByProfile.has(node.profile.id)) firstNodeByProfile.set(node.profile.id, node.sense.id);
@@ -872,8 +876,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
 
     if (physicsFrameRef.current !== null) cancelAnimationFrame(physicsFrameRef.current);
     let previousTime = 0, elapsed = 0, lastCommit = 0, stableFrames = 0;
-    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    if (reducedMotion && activeDragNodeId) {
+    if (!animationEnabled && activeDragNodeId) {
       physicsSessionRef.current = null;
       setLayoutDragging(true);
       return;
@@ -883,7 +886,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     };
     physicsSessionRef.current = session;
     const commit = () => commitPhysicsPositions(session.bodies);
-    if (reducedMotion) {
+    if (!animationEnabled) {
       for (let i = 0; i < Math.ceil(SPATIAL_PHYSICS.maxSimulationMs / 16); i++) {
         session.bodies = stepSpatialPhysics(session.bodies, session.links, 16);
         if (isSpatialPhysicsStable(session.bodies)) { stableFrames++; if (stableFrames >= SPATIAL_PHYSICS.stableFrames) break; }
@@ -1337,6 +1340,10 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
           <div className="graph-toggles">
             <label><input type="checkbox" checked={showAntonyms} onChange={e => setShowAntonyms(e.target.checked)} /> Antonym Filter</label>
             <label><input type="checkbox" checked={showWordforms} onChange={e => setShowWordforms(e.target.checked)} /> Wordform Bonds</label>
+            <label><input type="checkbox" checked={animationEnabled} onChange={e => {
+              setAnimationEnabled(e.target.checked);
+              try { window.localStorage.setItem("lexigraph.graph.animation", e.target.checked ? "on" : "off"); } catch { /* Keeps the choice for this visit only. */ }
+            }} /> Animation</label>
           </div>
         </div>
       <div className="graph-band-filters">
