@@ -639,6 +639,17 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   function canvasPoint(svg: SVGSVGElement, clientX: number, clientY: number) {
     return clientToSvgPoint(svg, clientX, clientY, canvasHeight);
   }
+  function zoomCamera(direction: "in" | "out") {
+    const svg = canvasSvgElementRef.current;
+    const rect = svg?.getBoundingClientRect();
+    const center = svg && rect
+      ? canvasPoint(svg, rect.left + rect.width / 2, rect.top + rect.height / 2)
+      : { x: 450, y: canvasHeight / 2 };
+    setCamera(current => {
+      const scale = Math.min(3, Math.max(0.45, current.scale * (direction === "in" ? 1.2 : 1 / 1.2)));
+      return { scale, x: center.x - ((center.x - current.x) / current.scale) * scale, y: center.y - ((center.y - current.y) / current.scale) * scale };
+    });
+  }
   function startPointerTracking(pointerId: number) {
     pointerCleanupRef.current?.();
     const handleMove = (event: PointerEvent) => {
@@ -754,6 +765,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }
   function beginClusterDrag(event: React.PointerEvent<SVGGElement>, item: (typeof clusterCanvasItems)[number]) {
     event.stopPropagation(); event.preventDefault();
+    if (pinchGestureRef.current) return;
     if (workspaceId && (!layoutLoadedRef.current || layoutLoadFailedRef.current)) return;
     if (canvasDragRef.current) return;
     const svg = event.currentTarget.ownerSVGElement;
@@ -1330,7 +1342,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
 
       </div>
       {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>{allNodeList.length === 0 ? "Your graph is ready for its first meaning." : "No words match the current CEFR filter."}</h3><p>{allNodeList.length === 0 ? "Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically." : "Try selecting another band, or turn the CEFR Filter off to show all entries."}</p></div> : <>
-        <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span>Drag nodes or Cluster labels · Wheel to zoom · Drag empty canvas to pan</span><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.min(3, current.scale * 1.2) }))} aria-label="Zoom in">+</button><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.max(0.45, current.scale / 1.2) }))} aria-label="Zoom out">−</button><button type="button" className="text-button" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })}>Reset camera</button>{selectedNodeId && nodeLayout[selectedNodeId]?.isAnchor && <button type="button" className="text-button" onClick={unpinSelectedNode}>Unpin</button>}<button type="button" className="text-button" onClick={resetWorkspaceLayout} disabled={Boolean(workspaceId && !layoutLoaded)}>Reset layout</button></div>
+        <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span>Drag Nodes or Clusters · Drag empty canvas to pan · Pinch / wheel to zoom</span>{selectedNodeId && nodeLayout[selectedNodeId]?.isAnchor && <button type="button" className="text-button" onClick={unpinSelectedNode}>Unpin</button>}<button type="button" className="text-button" onClick={resetWorkspaceLayout} disabled={Boolean(workspaceId && !layoutLoaded)}>Reset layout</button></div>
         <div className="graph-canvas">
           <svg ref={canvasSvgRef} role="group" aria-label="Interactive semantic graph. Drag a Node or Cluster to reposition it; drag empty canvas space to pan; use the mouse wheel to zoom. Similarity Bonds guide live movement; Antonym Bonds are display-only." viewBox={`0 0 900 ${canvasHeight}`} preserveAspectRatio="xMidYMid meet" onPointerDownCapture={captureTouchPointer} onPointerDown={beginCanvasPan} style={{ touchAction: "none", cursor: canvasPanning ? "grabbing" : "grab" }}>
             <rect className="graph-canvas-hit-area" x="0" y="0" width="900" height={canvasHeight} fill="transparent" />
@@ -1361,6 +1373,11 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
             </g>)}
             </g>
           </svg>
+          <div className="graph-camera-controls" role="group" aria-label="Graph camera controls">
+            <button type="button" className="graph-camera-button" onClick={() => zoomCamera("in")} aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" className="graph-camera-button" onClick={() => zoomCamera("out")} aria-label="Zoom out" title="Zoom out">−</button>
+            <button type="button" className="graph-camera-button graph-camera-reset" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })} aria-label="Reset camera" title="Reset camera">Reset</button>
+          </div>
         </div>
       </>}
     </section>
