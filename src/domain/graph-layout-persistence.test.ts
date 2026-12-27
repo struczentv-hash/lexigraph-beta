@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout,
+  addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, createCoalescedTask,
   filterLayoutForVisibleIds, hasFinitePosition, hasPointerMoved, sameGraphSnapshot,
-  resetLayoutMap, setPositionAnchor, type LayoutMaps,
+  isCurrentWorkspaceEpoch, resetLayoutMap, setPositionAnchor, type LayoutMaps,
 } from "./graph-layout-persistence";
 
 const pos = (x: number, y: number, isAnchor = false, revision = 1) => ({ x, y, isAnchor, revision });
@@ -48,6 +48,32 @@ describe("Graph layout persistence guards", () => {
       nodes: [{ id: "changed", ...pos(9, 9, true, 2) }],
       clusters: [{ id: "cluster", ...pos(6, 5, false, 2) }],
     });
+  });
+
+  it("invalidates animation callbacks from an older Workspace epoch", () => {
+    expect(isCurrentWorkspaceEpoch(4, 4)).toBe(true);
+    expect(isCurrentWorkspaceEpoch(4, 5)).toBe(false);
+  });
+
+  it("coalesces focus and visibility events into one silent refresh", () => {
+    let nextHandle = 0;
+    const callbacks = new Map<number, () => void>();
+    const schedule = vi.fn((task: () => void) => {
+      const handle = ++nextHandle;
+      callbacks.set(handle, task);
+      return handle;
+    });
+    const cancel = vi.fn((handle: number) => { callbacks.delete(handle); });
+    const refresh = vi.fn();
+    const coalescer = createCoalescedTask(schedule, cancel, refresh, 250);
+    coalescer.schedule();
+    coalescer.schedule();
+    expect(schedule).toHaveBeenCalledTimes(2);
+    expect(cancel).toHaveBeenCalledWith(1);
+    expect(callbacks.size).toBe(1);
+    callbacks.get(2)?.();
+    expect(refresh).toHaveBeenCalledOnce();
+    coalescer.cancel();
   });
 
   it("preserves graph snapshot identity when fetched data is unchanged", () => {
