@@ -61,12 +61,12 @@ describe("spatial physics", () => {
 
   it("holds the active dragged Node kinematically without persisting an anchor", () => {
     const result = stepSpatialPhysics([
-      { ...body("dragged", 100), isKinematic: true },
+      { ...body("dragged", 200), isKinematic: true },
       body("following", 500),
     ], [{ sourceId: "dragged", targetId: "following", kind: "similarity", strength: 100, restOffset: { x: 400, y: 0 } }], 16);
-    expect(result[0].x).toBe(100);
+    expect(result[0].x).toBe(200);
     expect(result[0].isAnchor).toBe(false);
-    expect(result[1].x).toBe(500);
+    expect(result[1].x).toBeGreaterThan(500);
   });
 
   it("never moves anchored objects, including when two anchors overlap", () => {
