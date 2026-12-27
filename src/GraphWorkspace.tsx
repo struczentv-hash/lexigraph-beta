@@ -5,6 +5,7 @@ import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatial
 import { getMediaObjectUrl } from "./media-image-cache";
 import { GraphBackgroundPreferenceSaveError, saveGraphBackgroundPreferenceWithCleanup } from "./graph-background-upload";
 import { clientToSvgPoint, isMatchingPointerId } from "./domain/graph-pointer-gesture";
+import { startPinchCamera, updatePinchCamera, type PinchCameraStart, type PinchPoint } from "./domain/graph-camera-gesture";
 import { addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, createCoalescedTask, graphPhysicsInputsChanged, hasPointerMoved, isCurrentWorkspaceEpoch, reconcileSavedLayout, resetLayoutMap, sameGraphSnapshot, setPositionAnchor, type LayoutMaps } from "./domain/graph-layout-persistence";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
@@ -50,6 +51,7 @@ type SpatialPosition = { x: number; y: number; isAnchor: boolean; revision: numb
 type SpatialLayoutResponse = { nodes: Array<{ senseNodeId: string; x: number; y: number; isAnchor: boolean; revision: number }>; clusters: Array<{ clusterId: string; x: number; y: number; isAnchor: boolean; revision: number }> };
 type WorkspaceLayoutSnapshot = { layout: LayoutMaps; visibleNodeIds: string[]; visibleClusterIds: string[] };
 type CanvasDrag = { kind: "pan" | "node" | "cluster"; id?: string; pointerId: number; lastX: number; lastY: number; startClientX: number; startClientY: number; moved: boolean; grabX?: number; grabY?: number; memberIds?: string[] };
+type PinchGesture = { pointerIds: [number, number]; start: PinchCameraStart };
 type GraphMediaAsset = { id: string; category: "AVATAR" | "BACKGROUND"; source: "USER_UPLOAD" | "SYSTEM"; version: number; width: number | null; height: number | null; byteSize: number | null };
 type GraphBackgroundPreference = {
   scope: "WORKSPACE";
@@ -88,6 +90,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const canvasSvgElementRef = useRef<SVGSVGElement | null>(null);
   const canvasHeightRef = useRef(420);
   const pointerCleanupRef = useRef<(() => void) | null>(null);
+  const touchPointsRef = useRef(new Map<number, PinchPoint>());
+  const pinchGestureRef = useRef<PinchGesture | null>(null);
+  const pinchCleanupRef = useRef<(() => void) | null>(null);
   const physicsFrameRef = useRef<number | null>(null);
   const physicsSessionRef = useRef<GraphPhysicsSession | null>(null);
   const graphInitializedRef = useRef(false);
@@ -641,10 +646,13 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       const svg = canvasSvgElementRef.current;
       if (!svg) return;
       event.preventDefault();
-      moveCanvasAt(svg, event.clientX, event.clientY, pointerId);
+      if (event.pointerType === "touch") touchPointsRef.current.set(pointerId, canvasPoint(svg, event.clientX, event.clientY));
+      if (!pinchGestureRef.current) moveCanvasAt(svg, event.clientX, event.clientY, pointerId);
     };
     const handleEnd = (event: PointerEvent) => {
-      if (isMatchingPointerId(pointerId, event.pointerId)) finishCanvasDrag(pointerId);
+      if (!isMatchingPointerId(pointerId, event.pointerId)) return;
+      touchPointsRef.current.delete(pointerId);
+      finishCanvasDrag(pointerId);
     };
     window.addEventListener("pointermove", handleMove, { passive: false });
     window.addEventListener("pointerup", handleEnd);
@@ -655,7 +663,65 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       window.removeEventListener("pointercancel", handleEnd);
     };
   }
+  function captureTouchPointer(event: React.PointerEvent<SVGSVGElement>) {
+    if (event.pointerType !== "touch") return;
+    const svg = event.currentTarget;
+    touchPointsRef.current.set(event.pointerId, canvasPoint(svg, event.clientX, event.clientY));
+    if (pinchGestureRef.current) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    if (touchPointsRef.current.size < 2) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const active = Array.from(touchPointsRef.current.entries()).slice(0, 2);
+    const [first, second] = active;
+    if (!first || !second) return;
+    const activeDrag = canvasDragRef.current;
+    if (activeDrag) finishCanvasDrag(activeDrag.pointerId);
+    pointerCleanupRef.current?.();
+    pointerCleanupRef.current = null;
+    canvasDragRef.current = null;
+    setCanvasPanning(false);
+    setLayoutDragging(false);
+    try { svg.setPointerCapture(first[0]); } catch { /* Window listeners remain the fallback. */ }
+    try { svg.setPointerCapture(second[0]); } catch { /* Window listeners remain the fallback. */ }
+    pinchGestureRef.current = { pointerIds: [first[0], second[0]], start: startPinchCamera(camera, first[1], second[1]) };
+    const update = (pointerId: number, clientX: number, clientY: number) => {
+      const gesture = pinchGestureRef.current;
+      const currentSvg = canvasSvgElementRef.current;
+      if (!gesture || !currentSvg || !gesture.pointerIds.includes(pointerId)) return;
+      touchPointsRef.current.set(pointerId, canvasPoint(currentSvg, clientX, clientY));
+      const a = touchPointsRef.current.get(gesture.pointerIds[0]);
+      const b = touchPointsRef.current.get(gesture.pointerIds[1]);
+      if (a && b) setCamera(updatePinchCamera(gesture.start, a, b));
+    };
+    const handleMove = (pointerEvent: PointerEvent) => {
+      if (!pinchGestureRef.current?.pointerIds.includes(pointerEvent.pointerId)) return;
+      pointerEvent.preventDefault();
+      update(pointerEvent.pointerId, pointerEvent.clientX, pointerEvent.clientY);
+    };
+    const handleEnd = (pointerEvent: PointerEvent) => {
+      if (!pinchGestureRef.current?.pointerIds.includes(pointerEvent.pointerId)) return;
+      touchPointsRef.current.delete(pointerEvent.pointerId);
+      pinchGestureRef.current = null;
+      pinchCleanupRef.current?.();
+      pinchCleanupRef.current = null;
+      touchPointsRef.current.clear();
+      setCanvasPanning(false);
+    };
+    window.addEventListener("pointermove", handleMove, { passive: false });
+    window.addEventListener("pointerup", handleEnd);
+    window.addEventListener("pointercancel", handleEnd);
+    pinchCleanupRef.current = () => {
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleEnd);
+      window.removeEventListener("pointercancel", handleEnd);
+    };
+  }
   function beginCanvasPan(event: React.PointerEvent<SVGSVGElement>) {
+    if (pinchGestureRef.current) return;
     const target = event.target as Element;
     if (canvasDragRef.current) return;
     if (target !== event.currentTarget && !target.classList.contains("graph-canvas-hit-area")) return;
@@ -668,6 +734,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }
   function beginNodeDrag(event: React.PointerEvent<SVGGElement>, node: GraphNode) {
     event.stopPropagation(); event.preventDefault();
+    if (pinchGestureRef.current) return;
     if (workspaceId && (!layoutLoadedRef.current || layoutLoadFailedRef.current)) return;
     if (canvasDragRef.current) return;
     setSelectedNodeId(node.sense.id);
@@ -704,7 +771,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }
   function moveCanvasAt(svg: SVGSVGElement, clientX: number, clientY: number, pointerId: number) {
     const drag = canvasDragRef.current;
-    if (!drag || !isMatchingPointerId(drag.pointerId, pointerId)) return;
+    if (pinchGestureRef.current || !drag || !isMatchingPointerId(drag.pointerId, pointerId)) return;
     const point = canvasPoint(svg, clientX, clientY);
     if (!drag.moved) {
       if (!hasPointerMoved(drag.startClientX, drag.startClientY, clientX, clientY)) return;
@@ -1265,7 +1332,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>{allNodeList.length === 0 ? "Your graph is ready for its first meaning." : "No words match the current CEFR filter."}</h3><p>{allNodeList.length === 0 ? "Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically." : "Try selecting another band, or turn the CEFR Filter off to show all entries."}</p></div> : <>
         <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span>Drag nodes or Cluster labels · Wheel to zoom · Drag empty canvas to pan</span><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.min(3, current.scale * 1.2) }))} aria-label="Zoom in">+</button><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.max(0.45, current.scale / 1.2) }))} aria-label="Zoom out">−</button><button type="button" className="text-button" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })}>Reset camera</button>{selectedNodeId && nodeLayout[selectedNodeId]?.isAnchor && <button type="button" className="text-button" onClick={unpinSelectedNode}>Unpin</button>}<button type="button" className="text-button" onClick={resetWorkspaceLayout} disabled={Boolean(workspaceId && !layoutLoaded)}>Reset layout</button></div>
         <div className="graph-canvas">
-          <svg ref={canvasSvgRef} role="group" aria-label="Interactive semantic graph. Drag a Node or Cluster to reposition it; drag empty canvas space to pan; use the mouse wheel to zoom. Similarity Bonds guide live movement; Antonym Bonds are display-only." viewBox={`0 0 900 ${canvasHeight}`} preserveAspectRatio="xMidYMid meet" onPointerDown={beginCanvasPan} style={{ touchAction: "none", cursor: canvasPanning ? "grabbing" : "grab" }}>
+          <svg ref={canvasSvgRef} role="group" aria-label="Interactive semantic graph. Drag a Node or Cluster to reposition it; drag empty canvas space to pan; use the mouse wheel to zoom. Similarity Bonds guide live movement; Antonym Bonds are display-only." viewBox={`0 0 900 ${canvasHeight}`} preserveAspectRatio="xMidYMid meet" onPointerDownCapture={captureTouchPointer} onPointerDown={beginCanvasPan} style={{ touchAction: "none", cursor: canvasPanning ? "grabbing" : "grab" }}>
             <rect className="graph-canvas-hit-area" x="0" y="0" width="900" height={canvasHeight} fill="transparent" />
             {graphBackgroundUrl && <image className="graph-canvas-background-image" href={graphBackgroundUrl} x="0" y="0" width="900" height={canvasHeight} preserveAspectRatio="xMidYMid slice" opacity={graphBackgroundPreference?.settings?.opacity ?? 0.58} pointerEvents="none" />}
             <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
