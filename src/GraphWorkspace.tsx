@@ -807,7 +807,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         const nodesByProfile = new Map<string, string[]>();
         for (const node of nodeList) nodesByProfile.set(node.profile.id, [...(nodesByProfile.get(node.profile.id) ?? []), node.sense.id]);
         const baseLinks = buildSpatialLinks(showAntonyms ? [] : meaningBonds, wordformBonds, visibleIds, nodesByProfile, showWordforms);
-        const links = buildDragPropagationLinks(baseLinks, [drag.id]);
+        let links = buildDragPropagationLinks(baseLinks, [drag.id]);
         setNodeLayout(current => {
           let bodies = nodeList.map(node => {
             const saved = current[node.sense.id] ?? layoutRef.current.nodes[node.sense.id];
