@@ -36,6 +36,12 @@ export class SpatialLayoutService {
   }
 
   async save(user: AuthenticatedUser, workspaceId: string, input: SpatialLayoutInput) {
+    if (new Set(input.nodes.map(item => item.id)).size !== input.nodes.length) {
+      throw new BadRequestException("Node layout entries must have unique IDs.");
+    }
+    if (new Set(input.clusters.map(item => item.id)).size !== input.clusters.length) {
+      throw new BadRequestException("Cluster layout entries must have unique IDs.");
+    }
     const projection = await this.projection(user, workspaceId);
     if (input.nodes.some(item => !projection.visibleSenseIds.has(item.id))) {
       throw new BadRequestException("Every Node position must reference a SenseNode included in this Workspace.");
