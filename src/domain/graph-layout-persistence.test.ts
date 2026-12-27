@@ -38,7 +38,7 @@ describe("Graph layout persistence guards", () => {
   it("omits unchanged layout entries and returns only changed visible positions", () => {
     const current: LayoutMaps = {
       nodes: { same: pos(1, 2), changed: pos(9, 9, true, 2), stale: pos(0, 0) },
-      clusters: { cluster: pos(5, 5, false, 2) },
+      clusters: { cluster: pos(6, 5, false, 2) },
     };
     const persisted: LayoutMaps = {
       nodes: { same: pos(1, 2), changed: pos(8, 8, false, 1) },
@@ -46,7 +46,7 @@ describe("Graph layout persistence guards", () => {
     };
     expect(collectChangedLayout(current, persisted, new Set(["same", "changed"]), new Set(["cluster"]))).toEqual({
       nodes: [{ id: "changed", ...pos(9, 9, true, 2) }],
-      clusters: [{ id: "cluster", ...pos(5, 5, false, 2) }],
+      clusters: [{ id: "cluster", ...pos(6, 5, false, 2) }],
     });
   });
 
