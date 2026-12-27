@@ -4,7 +4,7 @@ import { findWorkspaceCluster } from "./domain/workspace-cluster";
 import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
 import { getMediaObjectUrl } from "./media-image-cache";
 import { clientToSvgPoint, isMatchingPointerId } from "./domain/graph-pointer-gesture";
-import { addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, hasPointerMoved, sameGraphSnapshot, setPositionAnchor, type LayoutMaps } from "./domain/graph-layout-persistence";
+import { addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, hasPointerMoved, resetLayoutMap, sameGraphSnapshot, setPositionAnchor, type LayoutMaps } from "./domain/graph-layout-persistence";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Profile = WordProfile & { senses: SenseNode[] };
@@ -542,7 +542,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     event.preventDefault();
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* Window listeners remain the fallback. */ }
     const point = canvasPoint(event.currentTarget, event.clientX, event.clientY);
-    canvasDragRef.current = { kind: "pan", pointerId: event.pointerId, lastX: point.x, lastY: point.y };
+    canvasDragRef.current = { kind: "pan", pointerId: event.pointerId, lastX: point.x, lastY: point.y, startClientX: event.clientX, startClientY: event.clientY, moved: false };
     setCanvasPanning(true);
     startPointerTracking(event.pointerId);
   }
@@ -553,13 +553,12 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     if (!svg) return;
     try { svg.setPointerCapture(event.pointerId); } catch { /* Window listeners remain the fallback. */ }
     const point = canvasPoint(svg, event.clientX, event.clientY);
-    setLayoutDragging(true);
     canvasDragRef.current = {
       kind: "node", id: node.sense.id, pointerId: event.pointerId,
       lastX: (point.x - camera.x) / camera.scale, lastY: (point.y - camera.y) / camera.scale,
+      startClientX: event.clientX, startClientY: event.clientY, moved: false,
     };
     startPointerTracking(event.pointerId);
-    startSpatialPhysics(node.sense.id);
   }
   function beginClusterDrag(event: React.PointerEvent<SVGGElement>, item: (typeof clusterCanvasItems)[number]) {
     event.stopPropagation(); event.preventDefault();
@@ -568,10 +567,10 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     if (!svg) return;
     try { svg.setPointerCapture(event.pointerId); } catch { /* Window listeners remain the fallback. */ }
     const point = canvasPoint(svg, event.clientX, event.clientY);
-    setLayoutDragging(true);
     canvasDragRef.current = {
       kind: "cluster", id: item.cluster.id, pointerId: event.pointerId,
       lastX: (point.x - camera.x) / camera.scale, lastY: (point.y - camera.y) / camera.scale,
+      startClientX: event.clientX, startClientY: event.clientY, moved: false,
       memberIds: item.members.map(node => node.sense.id),
     };
     startPointerTracking(event.pointerId);
@@ -580,6 +579,14 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     const drag = canvasDragRef.current;
     if (!drag || !isMatchingPointerId(drag.pointerId, pointerId)) return;
     const point = canvasPoint(svg, clientX, clientY);
+    if (!drag.moved) {
+      if (!hasPointerMoved(drag.startClientX, drag.startClientY, clientX, clientY)) return;
+      drag.moved = true;
+      if (drag.kind !== "pan") {
+        setLayoutDragging(true);
+        if (drag.kind === "node" && drag.id) startSpatialPhysics(drag.id);
+      }
+    }
     if (drag.kind === "pan") {
       setCamera(current => ({ ...current, x: current.x + point.x - drag.lastX, y: current.y + point.y - drag.lastY }));
       drag.lastX = point.x; drag.lastY = point.y;
@@ -780,6 +787,8 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     pointerCleanupRef.current = null;
     setCanvasPanning(false);
     if (!drag || drag.kind === "pan") { setLayoutDragging(false); return; }
+    if (!drag.moved) { setLayoutDragging(false); return; }
+
     if (drag.kind === "node" && drag.id) {
       const session = physicsSessionRef.current;
       if (session?.draggedNodeId === drag.id) {
@@ -789,19 +798,40 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         return;
       }
       setNodeLayout(current => {
-        const next = { ...current, [drag.id!]: { ...current[drag.id!]!, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 } };
+        const previous = current[drag.id!] ?? layoutRef.current.nodes[drag.id!];
+        const nextPosition = {
+          x: Number.isFinite(previous?.x) ? previous!.x : drag.lastX,
+          y: Number.isFinite(previous?.y) ? previous!.y : drag.lastY,
+          isAnchor: true,
+          revision: (previous?.revision ?? 0) + 1,
+        };
+        if (!Number.isFinite(nextPosition.x) || !Number.isFinite(nextPosition.y)) return current;
+        const next = { ...current, [drag.id!]: nextPosition };
         layoutRef.current = { ...layoutRef.current, nodes: next };
         return next;
       });
     }
     if (drag.kind === "cluster" && drag.id) {
       setClusterLayout(current => {
-        const next = { ...current, [drag.id!]: { ...current[drag.id!]!, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 } };
+        const previous = current[drag.id!] ?? layoutRef.current.clusters[drag.id!];
+        const nextPosition = {
+          x: Number.isFinite(previous?.x) ? previous!.x : drag.lastX,
+          y: Number.isFinite(previous?.y) ? previous!.y : drag.lastY,
+          isAnchor: true,
+          revision: (previous?.revision ?? 0) + 1,
+        };
+        if (!Number.isFinite(nextPosition.x) || !Number.isFinite(nextPosition.y)) return current;
+        const next = { ...current, [drag.id!]: nextPosition };
         layoutRef.current = { ...layoutRef.current, clusters: next };
         return next;
       });
     }
-    window.requestAnimationFrame(() => startSpatialPhysics());
+    const epoch = workspaceEpochRef.current;
+    physicsFrameRef.current = window.requestAnimationFrame(() => {
+      physicsFrameRef.current = null;
+      if (epoch !== workspaceEpochRef.current || !layoutLoadedRef.current || layoutLoadFailedRef.current) return;
+      startSpatialPhysics();
+    });
   }
 
   useEffect(() => {
