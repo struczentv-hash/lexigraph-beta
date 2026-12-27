@@ -5,6 +5,8 @@ export type SpatialBody = {
   vx: number;
   vy: number;
   isAnchor: boolean;
+  /** Temporarily fixed to the pointer during an active drag; never persisted. */
+  isKinematic?: boolean;
   width: number;
   height: number;
   /** Where the body was when a drag started; a weak spring keeps it from following all the way. */
@@ -21,12 +23,11 @@ export function translateClusterMembers(
 ): Record<string, SpatialLayoutPosition> {
   const next = { ...current };
   for (const id of memberIds) {
-    if (next[id]?.isAnchor) continue;
     const origin = next[id] ?? fallback.get(id);
     if (!origin) continue;
     next[id] = {
       x: origin.x + delta.x, y: origin.y + delta.y,
-      isAnchor: false, revision: (next[id]?.revision ?? 0) + 1,
+      isAnchor: next[id]?.isAnchor ?? false, revision: (next[id]?.revision ?? 0) + 1,
     };
   }
   return next;
@@ -37,6 +38,9 @@ export type SpatialLink = {
   targetId: string;
   kind: "similarity" | "wordform";
   strength?: number;
+  specificityDirection?: "SOURCE_MORE" | "TARGET_MORE" | "EQUAL";
+  /** Cumulative path influence when this is a synthetic root-to-target drag spring. */
+  propagationWeight?: number;
   /** Target minus source position that the spring keeps; without it, only preferredDistance is kept. */
   restOffset?: { x: number; y: number };
 };
@@ -46,6 +50,10 @@ export const SPATIAL_PHYSICS = {
   // Stiffness in 1/s². About 20 is critically damped with dampingPerFrame below.
   similaritySpring: 28,
   wordformSpring: 12,
+  /** Initial tunable default for attenuation per relationship hop. */
+  propagationDecay: 0.68,
+  /** Reverse-direction influence when the dragged endpoint is less specific. */
+  specificityReverseWeight: 0.35,
   homeSpring: 8,
   collisionStrength: 80,
   dampingPerFrame: 0.86,
@@ -57,23 +65,85 @@ export const SPATIAL_PHYSICS = {
 } as const;
 
 export function buildSpatialLinks(
-  meaningBonds: Array<{ type: "SIMILARITY" | "ANTONYM"; senseNodeAId: string; senseNodeBId: string; strength: number }>,
+  meaningBonds: Array<{
+    type: "SIMILARITY" | "ANTONYM";
+    senseNodeAId: string;
+    senseNodeBId: string;
+    strength: number;
+    directionalAttributes?: Array<{
+      dimension: "INTENSITY" | "FORMALITY" | "SPECIFICITY";
+      relation: "A_LESS_THAN_B" | "A_GREATER_THAN_B" | "A_EQUAL_TO_B";
+    }> | null;
+  }>,
   wordformBonds: Array<{ wordProfileAId: string; wordProfileBId: string }>,
   visibleNodeIds: Set<string>,
-  firstNodeByProfile: Map<string, string>,
+  nodesByProfile: Map<string, string[]>,
   includeWordforms: boolean,
 ): SpatialLink[] {
   const links: SpatialLink[] = meaningBonds
     .filter(bond => bond.type === "SIMILARITY" && visibleNodeIds.has(bond.senseNodeAId) && visibleNodeIds.has(bond.senseNodeBId))
-    .map(bond => ({ sourceId: bond.senseNodeAId, targetId: bond.senseNodeBId, kind: "similarity" as const, strength: bond.strength }));
+    .map(bond => {
+      const specificity = bond.directionalAttributes?.find(attribute => attribute.dimension === "SPECIFICITY");
+      const specificityDirection = specificity?.relation === "A_GREATER_THAN_B" ? "SOURCE_MORE"
+        : specificity?.relation === "A_LESS_THAN_B" ? "TARGET_MORE"
+          : specificity?.relation === "A_EQUAL_TO_B" ? "EQUAL" : undefined;
+      return { sourceId: bond.senseNodeAId, targetId: bond.senseNodeBId, kind: "similarity" as const, strength: bond.strength, specificityDirection };
+    });
   if (includeWordforms) {
+    const seen = new Set<string>();
     for (const bond of wordformBonds) {
-      const sourceId = firstNodeByProfile.get(bond.wordProfileAId);
-      const targetId = firstNodeByProfile.get(bond.wordProfileBId);
-      if (sourceId && targetId && sourceId !== targetId) links.push({ sourceId, targetId, kind: "wordform" });
+      const sourceIds = nodesByProfile.get(bond.wordProfileAId) ?? [];
+      const targetIds = nodesByProfile.get(bond.wordProfileBId) ?? [];
+      for (const sourceId of sourceIds) for (const targetId of targetIds) {
+        if (sourceId === targetId) continue;
+        const key = [sourceId, targetId].sort().join("|");
+        if (seen.has(key)) continue;
+        seen.add(key);
+        links.push({ sourceId, targetId, kind: "wordform" });
+      }
     }
   }
   return links;
+}
+
+/** One strongest cumulative path per reachable Node; cycles and alternate routes cannot multiply force. */
+export function buildDragPropagationLinks(links: SpatialLink[], seedIds: string[]): SpatialLink[] {
+  const seeds = [...new Set(seedIds)];
+  if (!seeds.length) return [];
+  const seedSet = new Set(seeds);
+  const adjacency = new Map<string, Array<{ id: string; weight: number }>>();
+  const add = (from: string, to: string, weight: number) => {
+    const edges = adjacency.get(from) ?? [];
+    edges.push({ id: to, weight });
+    adjacency.set(from, edges);
+  };
+  for (const link of links) {
+    const base = link.kind === "similarity"
+      ? 0.25 + clamp(link.strength ?? 0, 0, 100) / 100 * 0.75
+      : SPATIAL_PHYSICS.wordformSpring / SPATIAL_PHYSICS.similaritySpring;
+    const sourceToTarget = link.specificityDirection === "TARGET_MORE" ? SPATIAL_PHYSICS.specificityReverseWeight : 1;
+    const targetToSource = link.specificityDirection === "SOURCE_MORE" ? SPATIAL_PHYSICS.specificityReverseWeight : 1;
+    const perHop = SPATIAL_PHYSICS.propagationDecay;
+    add(link.sourceId, link.targetId, base * sourceToTarget * perHop);
+    add(link.targetId, link.sourceId, base * targetToSource * perHop);
+  }
+  const best = new Map<string, { weight: number; originId: string }>();
+  const queue: Array<{ id: string; weight: number; originId: string }> = [];
+  for (const id of seeds) { best.set(id, { weight: 1, originId: id }); queue.push({ id, weight: 1, originId: id }); }
+  for (let index = 0; index < queue.length; index++) {
+    const current = queue[index];
+    for (const edge of adjacency.get(current.id) ?? []) {
+      if (seedSet.has(edge.id)) continue;
+      const weight = current.weight * edge.weight;
+      const previous = best.get(edge.id);
+      if (previous && previous.weight >= weight) continue;
+      best.set(edge.id, { weight, originId: current.originId });
+      queue.push({ id: edge.id, weight, originId: current.originId });
+    }
+  }
+  return [...best.entries()].filter(([id]) => !seedSet.has(id)).map(([targetId, result]) => ({
+    sourceId: result.originId, targetId, kind: "similarity" as const, strength: 100, propagationWeight: result.weight,
+  }));
 }
 
 /** Keeps only the links between bodies within `hops` of a seed, so unrelated pairs feel no spring. */
@@ -124,9 +194,9 @@ export function stepSpatialPhysics(
     if (!a || !b || a.id === b.id) continue;
     const dx = b.x - a.x, dy = b.y - a.y;
     const distance = Math.max(1, Math.hypot(dx, dy));
-    const weight = link.kind === "similarity"
+    const weight = (link.kind === "similarity"
       ? 0.25 + clamp(link.strength ?? 0, 0, 100) / 100 * 0.75
-      : 1;
+      : 1) * (link.propagationWeight ?? 1);
     const spring = link.kind === "similarity" ? SPATIAL_PHYSICS.similaritySpring : SPATIAL_PHYSICS.wordformSpring;
     const stretch = (distance - SPATIAL_PHYSICS.preferredDistance) / distance;
     const errorX = link.restOffset ? dx - link.restOffset.x : dx * stretch;
@@ -135,8 +205,8 @@ export function stepSpatialPhysics(
     totalWeight.set(b.id, (totalWeight.get(b.id) ?? 0) + weight);
     const fx = errorX * spring * weight;
     const fy = errorY * spring * weight;
-    if (!a.isAnchor) { ax.set(a.id, ax.get(a.id)! + fx); ay.set(a.id, ay.get(a.id)! + fy); }
-    if (!b.isAnchor) { ax.set(b.id, ax.get(b.id)! - fx); ay.set(b.id, ay.get(b.id)! - fy); }
+    if (!a.isAnchor && !a.isKinematic) { ax.set(a.id, ax.get(a.id)! + fx); ay.set(a.id, ay.get(a.id)! + fy); }
+    if (!b.isAnchor && !b.isKinematic) { ax.set(b.id, ax.get(b.id)! - fx); ay.set(b.id, ay.get(b.id)! - fy); }
   }
 
   // Average over a body's links so that well-connected nodes do not become stiff and oscillate.
@@ -147,7 +217,7 @@ export function stepSpatialPhysics(
   }
 
   for (const body of bodies) {
-    if (body.isAnchor || !body.home) continue;
+    if (body.isAnchor || body.isKinematic || !body.home) continue;
     ax.set(body.id, ax.get(body.id)! + (body.home.x - body.x) * SPATIAL_PHYSICS.homeSpring);
     ay.set(body.id, ay.get(body.id)! + (body.home.y - body.y) * SPATIAL_PHYSICS.homeSpring);
   }
@@ -178,12 +248,14 @@ export function stepSpatialPhysics(
         const direction = horizontal ? Math.sign(b.x - a.x || 1) : Math.sign(b.y - a.y || 1);
         const amount = Math.min(horizontal ? overlapX : overlapY, 90) * SPATIAL_PHYSICS.collisionStrength;
         const component = horizontal ? ax : ay;
-        if (!a.isAnchor && !b.isAnchor) {
+        const aFixed = a.isAnchor || a.isKinematic;
+        const bFixed = b.isAnchor || b.isKinematic;
+        if (!aFixed && !bFixed) {
           component.set(a.id, component.get(a.id)! - direction * amount * 0.5);
           component.set(b.id, component.get(b.id)! + direction * amount * 0.5);
-        } else if (!a.isAnchor) {
+        } else if (!aFixed) {
           component.set(a.id, component.get(a.id)! - direction * amount);
-        } else if (!b.isAnchor) {
+        } else if (!bFixed) {
           component.set(b.id, component.get(b.id)! + direction * amount);
         }
       }
@@ -192,7 +264,7 @@ export function stepSpatialPhysics(
 
   const damping = Math.pow(SPATIAL_PHYSICS.dampingPerFrame, dt * 60);
   return bodies.map(body => {
-    if (body.isAnchor) return { ...body, vx: 0, vy: 0 };
+    if (body.isAnchor || body.isKinematic) return { ...body, vx: 0, vy: 0 };
     const vx = clamp((body.vx + ax.get(body.id)! * dt) * damping, -SPATIAL_PHYSICS.maxSpeed, SPATIAL_PHYSICS.maxSpeed);
     const vy = clamp((body.vy + ay.get(body.id)! * dt) * damping, -SPATIAL_PHYSICS.maxSpeed, SPATIAL_PHYSICS.maxSpeed);
     return { ...body, x: body.x + vx * dt, y: body.y + vy * dt, vx, vy };
@@ -200,5 +272,5 @@ export function stepSpatialPhysics(
 }
 
 export function isSpatialPhysicsStable(bodies: SpatialBody[]) {
-  return bodies.every(body => body.isAnchor || Math.hypot(body.vx, body.vy) < SPATIAL_PHYSICS.stableSpeed);
+  return bodies.every(body => body.isAnchor || body.isKinematic || Math.hypot(body.vx, body.vy) < SPATIAL_PHYSICS.stableSpeed);
 }
