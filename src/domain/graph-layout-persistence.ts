@@ -36,7 +36,7 @@ export function collectChangedLayout(
     .filter(([id, value]) => {
       const previous = saved[id];
       return !previous || value.x !== previous.x || value.y !== previous.y ||
-        value.isAnchor !== previous.isAnchor || value.revision !== previous.revision;
+        value.isAnchor !== previous.isAnchor;
     })
     .map(([id, value]) => ({ id, ...value, revision: Math.max(1, value.revision) }));
   return {
