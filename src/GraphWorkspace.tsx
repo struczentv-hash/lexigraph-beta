@@ -462,13 +462,16 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     });
   }
 
-  function saveChangedWorkspaceLayout(targetWorkspaceId: string) {
-    if (!canPersistWorkspaceLayout(layoutWorkspaceIdRef.current, targetWorkspaceId, layoutLoadedRef.current, layoutLoadFailedRef.current)) return;
-    if (layoutSaveInFlightRef.current) return;
-
-    const current = { ...layoutRef.current, nodes: { ...layoutRef.current.nodes }, clusters: { ...layoutRef.current.clusters } };
+  function captureWorkspaceLayoutSnapshot(targetWorkspaceId: string): WorkspaceLayoutSnapshot | null {
+    if (!canPersistWorkspaceLayout(layoutWorkspaceIdRef.current, targetWorkspaceId, layoutLoadedRef.current, layoutLoadFailedRef.current)) return null;
+    const visible = visibleLayoutIdsByWorkspaceRef.current.get(targetWorkspaceId);
+    if (!visible) return null;
+    const current: LayoutMaps = {
+      nodes: { ...layoutRef.current.nodes },
+      clusters: { ...layoutRef.current.clusters },
+    };
     const session = physicsSessionRef.current;
-    if (session) {
+    if (session && layoutWorkspaceIdRef.current === targetWorkspaceId) {
       for (const body of session.bodies) {
         const previous = current.nodes[body.id];
         if (!previous || previous.x !== body.x || previous.y !== body.y || previous.isAnchor !== body.isAnchor) {
@@ -480,12 +483,19 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       }
       layoutRef.current = current;
     }
-    const visibleNodeIds = new Set(allNodeList.map(node => node.sense.id));
-    const visibleClusterIds = new Set(clusters
-      .filter(cluster => (cluster.memberships ?? []).some(member => visibleNodeIds.has(member.senseNodeId)))
-      .map(cluster => cluster.id));
-    const persisted = persistedLayoutRef.current;
-    const changes = collectChangedLayout(current, persisted, visibleNodeIds, visibleClusterIds);
+    return {
+      layout: current,
+      visibleNodeIds: [...visible.nodes],
+      visibleClusterIds: [...visible.clusters],
+    };
+  }
+
+  function sendWorkspaceLayoutSnapshot(targetWorkspaceId: string, snapshot: WorkspaceLayoutSnapshot) {
+    const persisted = persistedLayoutsByWorkspaceRef.current.get(targetWorkspaceId) ??
+      (layoutWorkspaceIdRef.current === targetWorkspaceId ? persistedLayoutRef.current : { nodes: {}, clusters: {} });
+    const visibleNodeIds = new Set(snapshot.visibleNodeIds);
+    const visibleClusterIds = new Set(snapshot.visibleClusterIds);
+    const changes = collectChangedLayout(snapshot.layout, persisted, visibleNodeIds, visibleClusterIds);
     if (!changes.nodes.length && !changes.clusters.length) return;
 
     layoutSaveInFlightRef.current = true;
@@ -493,8 +503,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       method: "PUT",
       body: JSON.stringify({ nodes: changes.nodes, clusters: changes.clusters }),
     }).then(saved => {
-      if (layoutWorkspaceIdRef.current !== targetWorkspaceId) return;
-      const nextPersisted = {
+      const serverLayout: LayoutMaps = {
         nodes: Object.fromEntries(saved.nodes.map(item => [item.senseNodeId, {
           x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
         }])),
@@ -502,22 +511,45 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
           x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
         }])),
       };
-      persistedLayoutRef.current = nextPersisted;
-      const latest = collectChangedLayout(layoutRef.current, nextPersisted, visibleNodeIds, visibleClusterIds);
-      if (latest.nodes.length || latest.clusters.length) {
-        window.setTimeout(() => saveChangedWorkspaceLayout(targetWorkspaceId), 0);
+      persistedLayoutsByWorkspaceRef.current.set(targetWorkspaceId, serverLayout);
+
+      const queuedSnapshot = pendingLayoutSavesRef.current.get(targetWorkspaceId);
+      if (queuedSnapshot) {
+        queuedSnapshot.layout = reconcileSavedLayout(queuedSnapshot.layout, changes, serverLayout);
+      }
+
+      if (layoutWorkspaceIdRef.current === targetWorkspaceId) {
+        const reconciled = reconcileSavedLayout(layoutRef.current, changes, serverLayout);
+        layoutRef.current = reconciled;
+        persistedLayoutRef.current = serverLayout;
+        if (componentMountedRef.current) {
+          setNodeLayout(reconciled.nodes);
+          setClusterLayout(reconciled.clusters);
+        }
       }
     }).catch(e => {
-      if (layoutWorkspaceIdRef.current === targetWorkspaceId) {
+      if (layoutWorkspaceIdRef.current === targetWorkspaceId && componentMountedRef.current) {
         setError(e instanceof Error ? e.message : "Unable to save this Workspace layout.");
       }
     }).finally(() => {
       layoutSaveInFlightRef.current = false;
-      const activeWorkspaceId = layoutWorkspaceIdRef.current;
-      if (activeWorkspaceId && activeWorkspaceId !== targetWorkspaceId && layoutLoadedRef.current) {
-        window.setTimeout(() => saveChangedWorkspaceLayout(activeWorkspaceId), 0);
+      const nextPending = pendingLayoutSavesRef.current.entries().next();
+      if (!nextPending.done) {
+        const [nextWorkspaceId, nextSnapshot] = nextPending.value;
+        pendingLayoutSavesRef.current.delete(nextWorkspaceId);
+        sendWorkspaceLayoutSnapshot(nextWorkspaceId, nextSnapshot);
       }
     });
+  }
+
+  function saveChangedWorkspaceLayout(targetWorkspaceId: string) {
+    const snapshot = captureWorkspaceLayoutSnapshot(targetWorkspaceId);
+    if (!snapshot) return;
+    if (layoutSaveInFlightRef.current) {
+      pendingLayoutSavesRef.current.set(targetWorkspaceId, snapshot);
+      return;
+    }
+    sendWorkspaceLayoutSnapshot(targetWorkspaceId, snapshot);
   }
 
   function unpinSelectedNode() {
