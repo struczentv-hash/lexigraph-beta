@@ -4,7 +4,7 @@ import { findWorkspaceCluster } from "./domain/workspace-cluster";
 import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
 import { getMediaObjectUrl } from "./media-image-cache";
 import { clientToSvgPoint, isMatchingPointerId } from "./domain/graph-pointer-gesture";
-import { addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, createCoalescedTask, hasPointerMoved, isCurrentWorkspaceEpoch, resetLayoutMap, sameGraphSnapshot, setPositionAnchor, type LayoutMaps } from "./domain/graph-layout-persistence";
+import { addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, createCoalescedTask, graphPhysicsInputsChanged, hasPointerMoved, isCurrentWorkspaceEpoch, resetLayoutMap, sameGraphSnapshot, setPositionAnchor, type LayoutMaps } from "./domain/graph-layout-persistence";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Profile = WordProfile & { senses: SenseNode[] };
@@ -95,6 +95,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const layoutWorkspaceIdRef = useRef<string | undefined>(workspaceId);
   const layoutLoadFailedRef = useRef(false);
   const workspaceEpochRef = useRef(0);
+  const graphPhysicsSnapshotRef = useRef({ profiles, meaningBonds, wordformBonds });
+  const graphPhysicsWorkspaceRef = useRef<string | undefined>(workspaceId);
+  const pendingGraphPhysicsRef = useRef(false);
   const apiRequestRef = useRef(apiRequest);
   const layoutLoadedRef = useRef(layoutLoaded);
   const [selectedClusterId, setSelectedClusterId] = useState("");
@@ -164,6 +167,15 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         ]);
       }
       if (layoutWorkspaceIdRef.current !== requestedWorkspaceId) return null;
+      const nextPhysicsInputs = { profiles: nextProfiles, meaningBonds: nextMeaning, wordformBonds: nextWordforms };
+      const physicsInputsChanged = graphPhysicsInputsChanged(graphPhysicsSnapshotRef.current, nextPhysicsInputs);
+      if (graphPhysicsWorkspaceRef.current !== requestedWorkspaceId) {
+        pendingGraphPhysicsRef.current = physicsInputsChanged;
+        graphPhysicsWorkspaceRef.current = requestedWorkspaceId;
+      } else if (physicsInputsChanged) {
+        pendingGraphPhysicsRef.current = true;
+      }
+      graphPhysicsSnapshotRef.current = nextPhysicsInputs;
       setProfiles(current => sameGraphSnapshot(current, nextProfiles) ? current : nextProfiles);
       setMeaningBonds(current => sameGraphSnapshot(current, nextMeaning) ? current : nextMeaning);
       setWordformBonds(current => sameGraphSnapshot(current, nextWordforms) ? current : nextWordforms);
@@ -897,8 +909,13 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }
 
   useEffect(() => {
-    if (!layoutLoaded || layoutLoadFailedRef.current || loading || !profiles.length) return;
-    if (!graphInitializedRef.current) { graphInitializedRef.current = true; return; }
+    if (!layoutLoaded || layoutLoadFailedRef.current || loading || !profiles.length || !pendingGraphPhysicsRef.current) return;
+    if (!graphInitializedRef.current) {
+      graphInitializedRef.current = true;
+      pendingGraphPhysicsRef.current = false;
+      return;
+    }
+    pendingGraphPhysicsRef.current = false;
     const epoch = workspaceEpochRef.current;
     setLayoutDragging(true);
     physicsFrameRef.current = window.requestAnimationFrame(() => {
