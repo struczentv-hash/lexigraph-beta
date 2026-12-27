@@ -941,3 +941,8 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - Added a best-effort layout flush when the Graph component unmounts or switches Workspace, preventing debounce cleanup from discarding the latest pending snapshot.
 - Exact-head commit: `8eb001ca88250b34929eadbb2a88123cc533b88e`. Pull-request workflow run #51960732820 passed; push workflow run #51960725893 also passed.
 - PR #146 remains open and unmerged for owner review. No production migration, backfill, deployment, paid service/billing change or Gemini activation occurred.
+
+
+## 2026-12-27 — PR #149 owner review follow-up
+
+The owner reviewed PR #149 at head `2de6381` and requested four pre-merge corrections: SVG callback-ref wheel listener lifecycle; Workspace-correct queued final flushes; authoritative server revision/position reconciliation to stop stale retry loops; and confirmation before Reset layout. Component-level tests are explicitly required for the first three issues. Work is being applied to the existing PR branch; no merge or production rollout is authorized by this request.
