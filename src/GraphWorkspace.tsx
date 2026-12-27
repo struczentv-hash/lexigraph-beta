@@ -439,7 +439,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       layoutRef.current = current;
     }
     const visibleNodeIds = new Set(allNodeList.map(node => node.sense.id));
-    const visibleClusterIds = new Set(clusterCanvasItems.map(item => item.cluster.id));
+    const visibleClusterIds = new Set(clusters
+      .filter(cluster => (cluster.memberships ?? []).some(member => visibleNodeIds.has(member.senseNodeId)))
+      .map(cluster => cluster.id));
     const persisted = persistedLayoutRef.current;
     const changes = collectChangedLayout(current, persisted, visibleNodeIds, visibleClusterIds);
     if (!changes.nodes.length && !changes.clusters.length) return;
@@ -513,13 +515,18 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       id: node.sense.id, ...(fallback.get(node.sense.id) ?? { x: node.x, y: node.y }),
     }));
     const nextNodes = resetLayoutMap(nodePositions, layoutRef.current.nodes);
-    const clusterPositions = clusterCanvasItems.map(item => {
-      const memberPositions = item.members.map(node => fallback.get(node.sense.id)).filter((value): value is { x: number; y: number } => Boolean(value));
-      return {
-        id: item.cluster.id,
-        x: memberPositions.reduce((sum, point) => sum + point.x, 0) / Math.max(1, memberPositions.length),
-        y: memberPositions.reduce((sum, point) => sum + point.y, 0) / Math.max(1, memberPositions.length),
-      };
+    const visibleNodeIds = new Set(allNodeList.map(node => node.sense.id));
+    const clusterPositions = clusters.flatMap(cluster => {
+      const memberPositions = (cluster.memberships ?? [])
+        .filter(member => visibleNodeIds.has(member.senseNodeId))
+        .map(member => fallback.get(member.senseNodeId))
+        .filter((value): value is { x: number; y: number } => Boolean(value));
+      if (!memberPositions.length) return [];
+      return [{
+        id: cluster.id,
+        x: memberPositions.reduce((sum, point) => sum + point.x, 0) / memberPositions.length,
+        y: memberPositions.reduce((sum, point) => sum + point.y, 0) / memberPositions.length,
+      }];
     });
     const nextClusters = resetLayoutMap(clusterPositions, layoutRef.current.clusters);
     layoutRef.current = { nodes: nextNodes, clusters: nextClusters };
@@ -1148,7 +1155,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
               if (!a || !b) return null;
               return <line key={bond.id} data-spatial-source={a.sense.id} data-spatial-target={b.sense.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="graph-edge wordform-edge" />;
             })}
-            {nodeList.map(node => <g key={node.sense.id} data-spatial-node-id={node.sense.id} className="graph-node spatial-draggable-node" role="img" tabIndex={0} aria-label={`${node.profile.headword}, ${POS_LABEL[node.sense.partOfSpeech]}, ${node.sense.vietnameseMeaning}. Draggable.`} onPointerDown={event => beginNodeDrag(event, node)} aria-pressed={selectedNodeId === node.sense.id} onKeyDown={event => { if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) { event.preventDefault(); const delta = event.shiftKey ? 20 : 5; const dx = event.key === "ArrowLeft" ? -delta : event.key === "ArrowRight" ? delta : 0; const dy = event.key === "ArrowUp" ? -delta : event.key === "ArrowDown" ? delta : 0; setNodeLayout(current => ({ ...current, [node.sense.id]: { x: node.x + dx, y: node.y + dy, isAnchor: true, revision: (current[node.sense.id]?.revision ?? 0) + 1 } })); } }}>
+            {nodeList.map(node => <g key={node.sense.id} data-spatial-node-id={node.sense.id} className="graph-node spatial-draggable-node" role="img" tabIndex={0} aria-label={`${node.profile.headword}, ${POS_LABEL[node.sense.partOfSpeech]}, ${node.sense.vietnameseMeaning}. Draggable.`} onPointerDown={event => beginNodeDrag(event, node)} onKeyDown={event => { if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) { event.preventDefault(); const delta = event.shiftKey ? 20 : 5; const dx = event.key === "ArrowLeft" ? -delta : event.key === "ArrowRight" ? delta : 0; const dy = event.key === "ArrowUp" ? -delta : event.key === "ArrowDown" ? delta : 0; setNodeLayout(current => ({ ...current, [node.sense.id]: { x: node.x + dx, y: node.y + dy, isAnchor: true, revision: (current[node.sense.id]?.revision ?? 0) + 1 } })); } }}>
               <rect x={node.x - 75} y={node.y - 31} width="150" height="62" rx="11" className="graph-node-box" />
               <text x={node.x} y={node.y - 5} className="graph-node-title" textAnchor="middle">{node.profile.headword.length > 19 ? node.profile.headword.slice(0, 17) + "…" : node.profile.headword}</text>
               <text x={node.x} y={node.y + 13} className="graph-node-subtitle" textAnchor="middle">{node.profile.cefrBand ? `${node.profile.cefrBand} · ` : ""}{POS_LABEL[node.sense.partOfSpeech]} · {node.sense.vietnameseMeaning.length > 17 ? node.sense.vietnameseMeaning.slice(0, 15) + "…" : node.sense.vietnameseMeaning}</text>
