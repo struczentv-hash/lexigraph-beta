@@ -1021,3 +1021,15 @@ The owner reviewed PR #149 at head `2de6381` and requested four pre-merge correc
 - Extended the real PostgreSQL constraint verification script to insert shared and Workspace-specific Graph Canvas preferences and reject a malformed UUID key with SQLSTATE `23514`. Test MediaAsset and BackgroundPreference rows are removed before the verification transaction continues.
 - Graph upload now validates Workspace selection before upload and queues deletion through `DELETE /media/assets/:assetId` if the post-upload preference write fails. Cleanup failure is reported with the asset ID. Successful preference persistence followed by a refresh failure does not delete the image.
 - Added three focused helper tests. Exact-head push CI #52050243193 and pull-request CI #52050247777 both passed on `83ec425f80e66cadea337aee76b03fd100ccfb33`. PostgreSQL constraint verification, Prisma migration synchronization, domain tests, typechecks, builds, PostgreSQL/HTTP acceptance, runtime checks and security audit passed. PR #150 subsequently merged at f7b3602c142d03262513955ea9a0cf6127e6e516; no production migration, production data operation or deployment is implied.
+
+
+## 2026-12-27 — PR #155: Mobile Graph Interaction
+
+- **Scope:** owner-requested mobile pinch zoom, reliable empty-canvas one-finger pan, larger camera controls, and camera controls that remain visible in Focus Mode.
+- **PR:** https://github.com/struczentv-hash/lexigraph-beta/pull/155
+- **Branch:** feat/mobile-graph-interaction-pr155; base main at PR #154 merge commit 97b14b0f694983ab4620a8737da7799b420a44cf.
+- **Implementation:** Pointer Events pinch gesture with midpoint-anchored camera math and the existing 0.45–3 scale bounds; camera controls are outside Graph Legend and have 48px mobile touch targets; canvas pan remains limited to empty surface while Node/Cluster dragging remains separate.
+- **Tests added:** pinch camera math (midpoint anchoring and scale clamps), component-level pan/pinch behavior, and Focus Mode camera-control presence.
+- **Verification:** exact-head push workflow #52102712654 passed on implementation head 3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc. Domain suite: 56 files / 383 tests passed; the separate acceptance suite: 2 files / 5 tests passed; frontend/backend typechecks and builds, Prisma/PostgreSQL checks, HTTP acceptance and dependency audit passed.
+- **Status:** PR remains open and unmerged. Real physical-device testing has not been performed; CI and desktop emulation are not mobile-device acceptance.
+- **Boundaries:** camera remains ephemeral. No API/schema/migration, Workspace layout persistence, physics, semantic relationship, canonical vocabulary, production data, or deployment changes.

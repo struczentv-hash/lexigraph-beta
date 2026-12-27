@@ -511,3 +511,21 @@ Merged PR #153 (merge commit eaeb7fe2bce7e82e442c2b5b967fddc2ddc86cf6, implement
 At drag start, the engine snapshots each body's home position and each eligible link's relative offset. During drag, linked movable Nodes follow the dragged Node's direction while a weak spring toward their home position limits displacement. Similarity strength controls the amount of following; Wordform uses a weaker response. Unrelated and pinned Nodes remain still. ANTONYM remains display-only.
 
 The PR's Chromium measurements used a production build with a mocked API. They demonstrate the intended algorithmic change but are not production browser acceptance.
+
+## 24. Mobile camera interaction contract
+
+The Mobile Interaction implementation adds two-finger pinch zoom while preserving the existing camera model:
+
+- Pinch uses two touch Pointer Events and scales around the moving midpoint. The world-space point beneath the initial midpoint remains anchored while the midpoint moves.
+- Scale is clamped to the existing camera range (0.45–3). Camera translation and scale remain ephemeral.
+- One-finger pan begins only on empty canvas. A one-finger gesture beginning on a Meaning Node or Cluster remains an object drag; a second touch over a Node/Cluster does not reclassify that object gesture as pan or pinch.
+- Camera controls live in a floating layer inside the canvas, outside Graph Legend, so Focus Mode does not hide them. Touch targets are at least 48 × 48 CSS px on mobile.
+- The canvas handles touch gestures itself (touch-action: none, contained overflow) so browser scrolling does not compete with camera pan/pinch. Node/Cluster pointer tracking continues to use the existing pointer-capture/window-listener lifecycle.
+- Desktop wheel zoom remains attached to the mounted SVG through its callback-ref lifecycle.
+
+Acceptance requires helper and component tests plus real mobile-browser/device verification when available. Automated CI and desktop emulation do not prove physical-device behavior. Camera state must never be added to Workspace layout persistence or alter canonical semantic data.
+
+
+### PR #155 implementation status
+
+Mobile pinch/pan and camera controls are implemented in PR #155. Exact-head push workflow #52102712654 passed on 3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc. This is automated CI evidence only; physical mobile-device verification remains pending. No camera persistence, API/schema change, or semantic-data mutation was introduced.
