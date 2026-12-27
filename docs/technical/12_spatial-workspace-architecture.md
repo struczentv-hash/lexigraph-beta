@@ -524,3 +524,8 @@ The Mobile Interaction implementation adds two-finger pinch zoom while preservin
 - Desktop wheel zoom remains attached to the mounted SVG through its callback-ref lifecycle.
 
 Acceptance requires helper and component tests plus real mobile-browser/device verification when available. Automated CI and desktop emulation do not prove physical-device behavior. Camera state must never be added to Workspace layout persistence or alter canonical semantic data.
+
+
+### PR #155 implementation status
+
+Mobile pinch/pan and camera controls are implemented in PR #155. Exact-head push workflow #52102712654 passed on 3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc. This is automated CI evidence only; physical mobile-device verification remains pending. No camera persistence, API/schema change, or semantic-data mutation was introduced.
