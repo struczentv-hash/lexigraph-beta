@@ -1030,5 +1030,6 @@ The owner reviewed PR #149 at head `2de6381` and requested four pre-merge correc
 - **Branch:** feat/mobile-graph-interaction-pr155; base main at PR #154 merge commit 97b14b0f694983ab4620a8737da7799b420a44cf.
 - **Implementation:** Pointer Events pinch gesture with midpoint-anchored camera math and the existing 0.45–3 scale bounds; camera controls are outside Graph Legend and have 48px mobile touch targets; canvas pan remains limited to empty surface while Node/Cluster dragging remains separate.
 - **Tests added:** pinch camera math (midpoint anchoring and scale clamps), component-level pan/pinch behavior, and Focus Mode camera-control presence.
-- **Status at documentation time:** PR open; exact-head CI pending. Real physical-device testing has not been performed. CI/desktop emulation must not be described as mobile-device acceptance.
+- **Verification:** exact-head push workflow #52102712654 passed on implementation head 3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc. Domain suite: 56 files / 383 tests passed; the separate acceptance suite: 2 files / 5 tests passed; frontend/backend typechecks and builds, Prisma/PostgreSQL checks, HTTP acceptance and dependency audit passed.
+- **Status:** PR remains open and unmerged. Real physical-device testing has not been performed; CI and desktop emulation are not mobile-device acceptance.
 - **Boundaries:** camera remains ephemeral. No API/schema/migration, Workspace layout persistence, physics, semantic relationship, canonical vocabulary, production data, or deployment changes.
