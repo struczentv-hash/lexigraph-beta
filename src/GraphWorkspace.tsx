@@ -495,13 +495,22 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     };
   }
 
+  function drainPendingWorkspaceLayoutSaves() {
+    if (layoutSaveInFlightRef.current) return;
+    const nextPending = pendingLayoutSavesRef.current.entries().next();
+    if (nextPending.done) return;
+    const [nextWorkspaceId, nextSnapshot] = nextPending.value;
+    pendingLayoutSavesRef.current.delete(nextWorkspaceId);
+    sendWorkspaceLayoutSnapshot(nextWorkspaceId, nextSnapshot);
+  }
+
   function sendWorkspaceLayoutSnapshot(targetWorkspaceId: string, snapshot: WorkspaceLayoutSnapshot) {
     const persisted = persistedLayoutsByWorkspaceRef.current.get(targetWorkspaceId) ??
       (layoutWorkspaceIdRef.current === targetWorkspaceId ? persistedLayoutRef.current : { nodes: {}, clusters: {} });
     const visibleNodeIds = new Set(snapshot.visibleNodeIds);
     const visibleClusterIds = new Set(snapshot.visibleClusterIds);
     const changes = collectChangedLayout(snapshot.layout, persisted, visibleNodeIds, visibleClusterIds);
-    if (!changes.nodes.length && !changes.clusters.length) return;
+    if (!changes.nodes.length && !changes.clusters.length) { drainPendingWorkspaceLayoutSaves(); return; }
 
     layoutSaveInFlightRef.current = true;
     void apiRequestRef.current<SpatialLayoutResponse>(`/workspaces/${targetWorkspaceId}/layout`, {
@@ -538,12 +547,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       }
     }).finally(() => {
       layoutSaveInFlightRef.current = false;
-      const nextPending = pendingLayoutSavesRef.current.entries().next();
-      if (!nextPending.done) {
-        const [nextWorkspaceId, nextSnapshot] = nextPending.value;
-        pendingLayoutSavesRef.current.delete(nextWorkspaceId);
-        sendWorkspaceLayoutSnapshot(nextWorkspaceId, nextSnapshot);
-      }
+      drainPendingWorkspaceLayoutSaves();
     });
   }
 
