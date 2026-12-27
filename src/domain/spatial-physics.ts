@@ -95,7 +95,7 @@ export function buildSpatialLinks(
       const sourceIds = nodesByProfile.get(bond.wordProfileAId) ?? [];
       const targetIds = nodesByProfile.get(bond.wordProfileBId) ?? [];
       for (const sourceId of sourceIds) for (const targetId of targetIds) {
-        if (sourceId === targetId) continue;
+        if (!visibleNodeIds.has(sourceId) || !visibleNodeIds.has(targetId) || sourceId === targetId) continue;
         const key = [sourceId, targetId].sort().join("|");
         if (seen.has(key)) continue;
         seen.add(key);
