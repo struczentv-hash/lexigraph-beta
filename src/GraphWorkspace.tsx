@@ -764,6 +764,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     }
 
     const tick = (time: number) => {
+      if (physicsSessionRef.current !== session) return;
       const delta = previousTime ? Math.min(time - previousTime, SPATIAL_PHYSICS.maxStepMs) : 16;
       previousTime = time;
       if (!session.dragActive) elapsed += delta;
@@ -849,10 +850,15 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }
 
   useEffect(() => {
-    if (!layoutLoaded || loading || !profiles.length) return;
+    if (!layoutLoaded || layoutLoadFailedRef.current || loading || !profiles.length) return;
     if (!graphInitializedRef.current) { graphInitializedRef.current = true; return; }
+    const epoch = workspaceEpochRef.current;
     setLayoutDragging(true);
-    window.requestAnimationFrame(() => startSpatialPhysics());
+    physicsFrameRef.current = window.requestAnimationFrame(() => {
+      physicsFrameRef.current = null;
+      if (epoch !== workspaceEpochRef.current || !layoutLoadedRef.current || layoutLoadFailedRef.current) return;
+      startSpatialPhysics();
+    });
   }, [profiles, meaningBonds, wordformBonds, layoutLoaded, loading]);
 
   async function applyGraphBackground(assetId: string) {
