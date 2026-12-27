@@ -1,0 +1,74 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout,
+  filterLayoutForVisibleIds, hasFinitePosition, hasPointerMoved, sameGraphSnapshot,
+  setPositionAnchor, type LayoutMaps,
+} from "./graph-layout-persistence";
+
+const pos = (x: number, y: number, isAnchor = false, revision = 1) => ({ x, y, isAnchor, revision });
+
+describe("Graph layout persistence guards", () => {
+  it("does not treat a click or sub-threshold pointer jitter as a drag", () => {
+    expect(hasPointerMoved(10, 10, 11, 11)).toBe(false);
+    expect(hasPointerMoved(10, 10, 13, 10)).toBe(true);
+  });
+
+  it("never accepts a position without finite x and y", () => {
+    expect(hasFinitePosition({ isAnchor: true, revision: 1 } as never)).toBe(false);
+    expect(hasFinitePosition({ x: Number.NaN, y: 2, isAnchor: true, revision: 1 })).toBe(false);
+    expect(hasFinitePosition(pos(1, 2))).toBe(true);
+  });
+
+  it("filters deleted and no-longer-visible Node and Cluster IDs", () => {
+    const layout: LayoutMaps = {
+      nodes: { live: pos(1, 2), deleted: pos(3, 4) },
+      clusters: { current: pos(5, 6), removed: pos(7, 8) },
+    };
+    expect(filterLayoutForVisibleIds(layout, new Set(["live"]), new Set(["current"]))).toEqual({
+      nodes: { live: pos(1, 2) }, clusters: { current: pos(5, 6) },
+    });
+  });
+
+  it("does not save across Workspace changes or after a failed layout load", () => {
+    expect(canPersistWorkspaceLayout("workspace-a", "workspace-a", true, false)).toBe(true);
+    expect(canPersistWorkspaceLayout("workspace-b", "workspace-a", true, false)).toBe(false);
+    expect(canPersistWorkspaceLayout("workspace-a", "workspace-a", false, true)).toBe(false);
+  });
+
+  it("omits unchanged layout entries and returns only changed visible positions", () => {
+    const current: LayoutMaps = {
+      nodes: { same: pos(1, 2), changed: pos(9, 9, true, 2), stale: pos(0, 0) },
+      clusters: { cluster: pos(5, 5, false, 2) },
+    };
+    const persisted: LayoutMaps = {
+      nodes: { same: pos(1, 2), changed: pos(8, 8, false, 1) },
+      clusters: { cluster: pos(5, 5, false, 1) },
+    };
+    expect(collectChangedLayout(current, persisted, new Set(["same", "changed"]), new Set(["cluster"]))).toEqual({
+      nodes: [{ id: "changed", ...pos(9, 9, true, 2) }],
+      clusters: [{ id: "cluster", ...pos(5, 5, false, 2) }],
+    });
+  });
+
+  it("preserves graph snapshot identity when fetched data is unchanged", () => {
+    expect(sameGraphSnapshot([{ id: "a", name: "one" }], [{ id: "a", name: "one" }])).toBe(true);
+    expect(sameGraphSnapshot([{ id: "a" }], [{ id: "b" }])).toBe(false);
+  });
+
+  it("unpins only an existing finite position and increments its revision", () => {
+    expect(setPositionAnchor(undefined, false)).toBeUndefined();
+    expect(setPositionAnchor(pos(1, 2, true, 4), false)).toEqual(pos(1, 2, false, 5));
+    expect(setPositionAnchor(pos(1, 2, false, 4), false)).toEqual(pos(1, 2, false, 4));
+  });
+
+  it("registers wheel handling as non-passive and removes the same listener", () => {
+    const addEventListener = vi.fn();
+    const removeEventListener = vi.fn();
+    const target = { addEventListener, removeEventListener } as unknown as SVGSVGElement;
+    const listener = vi.fn();
+    const cleanup = addNonPassiveWheelListener(target, listener);
+    expect(addEventListener).toHaveBeenCalledWith("wheel", listener, { passive: false });
+    cleanup();
+    expect(removeEventListener).toHaveBeenCalledWith("wheel", listener);
+  });
+});
