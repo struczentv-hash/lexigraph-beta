@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 26 December 2026  
-**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfix #147 merged; hotfix #148 addresses missing custom-background visibility and unreliable Node dragging  
+**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#148 merged; Graph layout reliability hotfix #149 in progress  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
@@ -10,7 +10,7 @@
 **UI Rework 2.0.1 — COMPLETE.** Phases A–F and Hotfixes #137–#142 are merged. PR #142 merged at 7cac9cb304eea6fedee92ce6a23d304a072ec7b7, closing the approved UI Rework scope. No further UI Rework work is active.
 
 ## Current sub-phase
-**Lexigraph 2.0.2 — Spatial Workspace.** Phases A–F are implemented and merged through PRs #143–#146. PR #146 merged at de5c39e64a3e9298d9e47cda5672ee64a578f844; exact-head CI passed before merge. PR #147 merged at c50934f857fcf609dff4e61fb07755ce13b01590. The current follow-up is hotfix #148 for custom-background discoverability and reliable pointer-driven Node/Cluster dragging.
+**Lexigraph 2.0.2 — Spatial Workspace.** Phases A–F are implemented and merged through PRs #143–#146. PR #146 merged at de5c39e64a3e9298d9e47cda5672ee64a578f844; exact-head CI passed before merge. PR #147 merged at c50934f857fcf609dff4e61fb07755ce13b01590. PR #148 merged at e3e5df344f461164b49529c7e5a1a9ac309da06f. The current follow-up is hotfix #149 for Graph layout persistence, Workspace isolation, refresh stability, unpinning and batch writes.
 
 The product direction is a Workspace-scoped spatial canvas where Meaning Nodes and Clusters can be freely positioned, related elements respond through a hybrid relationship/physics system, motion settles and sleeps when stable, and each Workspace restores its own saved layout.
 
@@ -40,7 +40,7 @@ The authoritative 2.0.2 documents are the [Spatial Workspace roadmap](roadmap/06
 
 ## Current hotfix — Graph interactions and background
 
-**Hotfix #147 — MERGED.** Merge commit c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed before merge. The owner subsequently reported that Custom Background was not discoverable and Nodes could no longer be dragged. **Hotfix #148 — IMPLEMENTED; EXACT-HEAD CI PASSED; PR #148 OPEN FOR OWNER REVIEW** addresses those regressions.
+**Hotfix #147 — MERGED.** Merge commit c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed before merge. The owner subsequently reported that Custom Background was not discoverable and Nodes could no longer be dragged. **Hotfix #148 — MERGED** at e3e5df344f461164b49529c7e5a1a9ac309da06f; exact-head CI passed before merge. The owner has requested hotfix #149 to correct eight Graph persistence, lifecycle, refresh, interaction and performance issues.
 - Make canvas panning reliable and keep Nodes recoverable within the navigable viewport; pan changes only the ephemeral camera transform.
 - Run relationship physics continuously while a Sense Node is being dragged, so connected movable Nodes respond before pointer release. Keep the dragged Node under direct pointer control, preserve anchors, leave unrelated Nodes fixed except for collision resolution, and animate through the existing bounded frame loop.
 - Add Graph Background settings with system-library selection and user upload, reusing the existing Media System and its quotas/read-delivery safeguards.
@@ -61,8 +61,8 @@ The existing BackgroundPreference records and MediaAsset storage are reused; no 
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
-- **Hotfix #148 — Custom Background visibility and pointer drag reliability (26 December 2026):** Owner-reported regressions after PR #147. Make the custom upload option unmistakable, separate it from the system library, surface background-loading errors, and track pointer gestures at window level so Node/Cluster dragging continues outside the SVG event target. Preserve physics, anchor, reduced-motion, and Workspace-scoped persistence rules. Implementation and exact-head CI are complete on commit a19bd700c2aea9c5fc9f24905d7641c14b65fe32; PR #148 remains open, unmerged and undeployed.
-- **PR #147 — Graph interaction and background (26 December 2026):** Merged at c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed on 8508e4147012f3cfbaf390a6e3d2dfcef5c62365. PR comment confirms Cloudflare Preview deployment only; production deployment not verified.
+- **Hotfix #149 — Graph layout reliability (27 December 2026):** Owner requested eight fixes covering click-safe position persistence, stale-layout filtering, Workspace-switch cancellation and load-failure isolation, non-passive wheel zoom, overlay-visible feedback, silent/coalesced refresh, unpin/reset controls, and changed-only batch persistence. Implementation is in progress; no merge or production deployment is authorized.
+- **PR #148 — Graph custom-background and pointer-drag corrective hotfix (27 December 2026):** Merged at e3e5df344f461164b49529c7e5a1a9ac309da06f; exact-head CI passed on 0a71547ff2e958490222d53e16a8bbd3e5e9aa45. Preview was deployed; production deployment was not verified.\n- **PR #147 — Graph interaction and background (26 December 2026):** Merged at c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed on 8508e4147012f3cfbaf390a6e3d2dfcef5c62365. PR comment confirms Cloudflare Preview deployment only; production deployment not verified.
 - **Hotfix #147 — Graph interaction and background (26 December 2026):** Owner authorized implementation of reliable canvas pan, live relationship movement during Node drag with animation, and Graph background selection/upload with all-Workspace and selected-Workspace scopes. PR #147 is merged. Its Cloudflare PR comment confirms a preview deployment, not a production deployment. PR #148 is the current corrective hotfix; no production deployment is authorized by this work.
 - **PR #144 — Phase B + C implementation authorized (26 December 2026):** Owner approved separate `WorkspaceNodePosition` and `WorkspaceClusterPosition` tables, extension of the existing inline SVG renderer, and ephemeral (non-persisted) camera Pan/Zoom. Authorization covers implementation and a migration file in the PR only; it does not authorize production migration, deployment, or merge.
 - **PR #142 — Graph Focus Mode takeover:** Merged at 7cac9cb304eea6fedee92ce6a23d304a072ec7b7. Focus Mode takes over the full viewport; only Exit Focus Mode remains visible; Selected Meaning / Same Word Connection and graph-selection Cluster creation controls are temporarily removed. Existing Cluster records and membership management remain.
