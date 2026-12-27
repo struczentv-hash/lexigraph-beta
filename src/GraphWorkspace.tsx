@@ -414,6 +414,103 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     return [{ cluster, members, x: saved?.x ?? fallback.x, y: saved?.y ?? fallback.y }];
   }), [clusters, nodeList, clusterLayout]);
 
+  function saveChangedWorkspaceLayout(targetWorkspaceId: string) {
+    if (!canPersistWorkspaceLayout(layoutWorkspaceIdRef.current, targetWorkspaceId, layoutLoadedRef.current, layoutLoadFailedRef.current)) return;
+    if (layoutSaveInFlightRef.current) return;
+
+    const current = { ...layoutRef.current, nodes: { ...layoutRef.current.nodes }, clusters: { ...layoutRef.current.clusters } };
+    const session = physicsSessionRef.current;
+    if (session) {
+      for (const body of session.bodies) {
+        const previous = current.nodes[body.id];
+        if (!previous || previous.x !== body.x || previous.y !== body.y || previous.isAnchor !== body.isAnchor) {
+          current.nodes[body.id] = {
+            x: body.x, y: body.y, isAnchor: body.isAnchor,
+            revision: (previous?.revision ?? 0) + 1,
+          };
+        }
+      }
+      layoutRef.current = current;
+    }
+    const visibleNodeIds = new Set(allNodeList.map(node => node.sense.id));
+    const visibleClusterIds = new Set(clusterCanvasItems.map(item => item.cluster.id));
+    const persisted = persistedLayoutRef.current;
+    const changes = collectChangedLayout(current, persisted, visibleNodeIds, visibleClusterIds);
+    if (!changes.nodes.length && !changes.clusters.length) return;
+
+    layoutSaveInFlightRef.current = true;
+    void apiRequestRef.current(`/workspaces/${targetWorkspaceId}/layout`, {
+      method: "PUT",
+      body: JSON.stringify({ nodes: changes.nodes, clusters: changes.clusters }),
+    }).then(() => {
+      if (layoutWorkspaceIdRef.current !== targetWorkspaceId) return;
+      const nextPersisted = {
+        nodes: { ...persistedLayoutRef.current.nodes },
+        clusters: { ...persistedLayoutRef.current.clusters },
+      };
+      for (const item of changes.nodes) nextPersisted.nodes[item.id] = {
+        x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+      };
+      for (const item of changes.clusters) nextPersisted.clusters[item.id] = {
+        x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+      };
+      persistedLayoutRef.current = nextPersisted;
+      const latest = collectChangedLayout(layoutRef.current, nextPersisted, visibleNodeIds, visibleClusterIds);
+      if (latest.nodes.length || latest.clusters.length) {
+        window.setTimeout(() => saveChangedWorkspaceLayout(targetWorkspaceId), 0);
+      }
+    }).catch(e => {
+      if (layoutWorkspaceIdRef.current === targetWorkspaceId) {
+        setError(e instanceof Error ? e.message : "Unable to save this Workspace layout.");
+      }
+    }).finally(() => {
+      layoutSaveInFlightRef.current = false;
+      const activeWorkspaceId = layoutWorkspaceIdRef.current;
+      if (activeWorkspaceId && activeWorkspaceId !== targetWorkspaceId && layoutLoadedRef.current) {
+        window.setTimeout(() => saveChangedWorkspaceLayout(activeWorkspaceId), 0);
+      }
+    });
+  }
+
+  function unpinSelectedNode() {
+    if (!selectedNodeId) return;
+    const nextPosition = setPositionAnchor(layoutRef.current.nodes[selectedNodeId], false);
+    if (!nextPosition) return;
+    const nodes = { ...layoutRef.current.nodes, [selectedNodeId]: nextPosition };
+    layoutRef.current = { ...layoutRef.current, nodes };
+    setNodeLayout(nodes);
+    setNotice("Node unpinned. Physics may move it when needed.");
+  }
+
+  function resetWorkspaceLayout() {
+    const columns = Math.max(1, Math.min(4, Math.ceil(Math.sqrt(allNodeList.length * 1.45))));
+    const rows = Math.max(1, Math.ceil(allNodeList.length / columns));
+    const height = Math.max(420, rows * 128 + 60);
+    const fallback = new Map(allNodeList.map((node, index) => [node.sense.id, {
+      x: 115 + (index % columns) * (670 / Math.max(1, columns - 1)),
+      y: 65 + Math.floor(index / columns) * ((height - 130) / Math.max(1, rows - 1)),
+    }]));
+    const nodePositions = allNodeList.map(node => ({
+      id: node.sense.id, ...(fallback.get(node.sense.id) ?? { x: node.x, y: node.y }),
+    }));
+    const nextNodes = resetLayoutMap(nodePositions, layoutRef.current.nodes);
+    const clusterPositions = clusterCanvasItems.map(item => {
+      const memberPositions = item.members.map(node => fallback.get(node.sense.id)).filter((value): value is { x: number; y: number } => Boolean(value));
+      return {
+        id: item.cluster.id,
+        x: memberPositions.reduce((sum, point) => sum + point.x, 0) / Math.max(1, memberPositions.length),
+        y: memberPositions.reduce((sum, point) => sum + point.y, 0) / Math.max(1, memberPositions.length),
+      };
+    });
+    const nextClusters = resetLayoutMap(clusterPositions, layoutRef.current.clusters);
+    layoutRef.current = { nodes: nextNodes, clusters: nextClusters };
+    persistedLayoutRef.current = { ...persistedLayoutRef.current };
+    setNodeLayout(nextNodes);
+    setClusterLayout(nextClusters);
+    setSelectedNodeId("");
+    setNotice("Workspace layout reset. All visible Nodes and Clusters are unpinned.");
+  }
+
   function canvasPoint(svg: SVGSVGElement, clientX: number, clientY: number) {
     return clientToSvgPoint(svg, clientX, clientY, canvasHeight);
   }
