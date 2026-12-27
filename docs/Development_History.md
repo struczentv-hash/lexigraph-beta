@@ -1,6 +1,45 @@
-# Development History
+## 2026-12-27 — PR #153: fix(graph): make related Nodes visibly follow a drag
 
-Chronological record of merged pull requests. Each merged PR has one entry. PRs that were closed without merging are omitted. Detailed diffs and any CI evidence are available from the linked pull request. This file never records the SHA or CI run of the commit that contains its own entry.
+- **Summary:** Replaced distance-only drag springs with relative-position following and a weak spring toward each movable neighbour's drag-start position. Stronger Similarity links follow further; Wordform links follow more weakly; unrelated and pinned Nodes remain stationary.
+- **PR:** [#153](https://github.com/struczentv-hash/lexigraph-beta/pull/153)
+- **Merge:** eaeb7fe2bce7e82e442c2b5b967fddc2ddc86cf6.
+- **Implementation head:** f09abcb7effd08ddfe93fddd20e344905e03ed50; exact-head PR workflow #52087127373 passed.
+- **Measurement:** Chromium production build with mocked API, drag of +120/+240 px. Similarity strength 80 neighbour: (+32, -5) before vs (+90, +179) after; Wordform: (+75, -17) before vs (+72, +143) after. This is a controlled measurement, not production browser acceptance.
+
+## 2026-12-27 — PR #152: feat(graph): keep drag animation on under reduced motion, with a toggle
+
+- **Summary:** Added the Graph Settings Animation checkbox. Animation is enabled by default even when the OS requests reduced motion; the setting is remembered per browser using localStorage key lexigraph.graph.animation with on/off values.
+- **PR:** [#152](https://github.com/struczentv-hash/lexigraph-beta/pull/152)
+- **Merge:** e85ce2c63add15ba4fc269a270c51110a0ad64ad.
+- **Implementation head:** 41a6a906a30bd51ef9bc77a64277c94442cf633a; exact-head PR workflow #52085016823 passed.
+- **Verification boundary:** PR description states it was not tried in a browser.
+
+## 2026-12-27 — PR #151: fix(graph): stop drag jumps and make related Nodes follow
+
+- **Summary:** Re-applies live physics transforms before paint after React renders, preserves the pointer's grab offset for Nodes and Cluster labels, strengthens/averages springs, and limits drag influence to the two-hop neighbourhood. Existing spacing becomes the drag-time rest length.
+- **PR:** [#151](https://github.com/struczentv-hash/lexigraph-beta/pull/151)
+- **Merge:** 05cfc14c845cc660e6422e932ee48404a60f3f8d.
+- **Implementation head:** 8b03ec128d47ff2ab3e7ec1a3e3e8e3ca43ada72.
+- **Verification boundary:** The PR description reports 14 local spatial-physics tests passing with a minimal Vitest stand-in; component tests, typecheck, build, and browser testing were not run locally. Do not infer browser acceptance from merge status.
+
+## 2026-12-27 — PR #150: fix(graph): restore Graph Canvas background preferences
+
+- **Summary:** Added a forward-only migration allowing shared GRAPH_CANVAS and valid GRAPH_CANVAS:<UUID> Workspace keys; verified the CHECK constraint against PostgreSQL; and added authenticated Media API cleanup when preference persistence fails after upload.
+- **PR:** [#150](https://github.com/struczentv-hash/lexigraph-beta/pull/150)
+- **Merge:** f7b3602c142d03262513955ea9a0cf6127e6e516.
+- **Implementation head:** e65db4ca92d69360b20dea337530e9327f191587.
+- **Exact-head CI:** push workflow #52050437972 and pull-request workflow #52050442205 both passed. PostgreSQL constraint verification, Prisma migration synchronization, domain tests, typechecks/builds, PostgreSQL/HTTP acceptance, readiness/CORS checks and dependency audit passed.
+- **Boundary:** No historical migration was edited; merge did not authorize production migration or deployment.
+
+## 2026-12-27 — PR #149: fix(graph): harden Workspace layout persistence and interactions
+
+- **Summary:** Completed click-vs-drag correctness, active-Workspace projection filtering, Workspace switch isolation, native non-passive wheel listener lifecycle, refresh coalescing, Unpin/Reset controls, changed-only payloads, transactional bulk upserts, queued final flushes, and stale-revision reconciliation.
+- **PR:** [#149](https://github.com/struczentv-hash/lexigraph-beta/pull/149)
+- **Merge:** 7b89035a48998141524cd103402845191f3947cd.
+- **Final implementation head:** ba756c3c9cc7a93b54a1f5bf87d1d1d9ac0fe9f3.
+- **Exact-head CI:** PR workflow #52045582980 and push workflow #52045581804 both passed. Vitest reported 54 files / 369 tests, including 5 GraphWorkspace component tests; frontend/backend typechecks and builds, Prisma migration checks, PostgreSQL/HTTP acceptance and dependency audit passed.
+- **Deployment boundary:** PR Preview success was reported; production deployment was not established.
+
 
 ## 2026-12-27 — PR #148: fix(graph): restore Node dragging and expose Custom Background
 
@@ -929,7 +968,7 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - Implemented the approved relationship/physics engine and animation/performance lifecycle on branch feat/spatial-relationship-physics-animation-pr145.
 - Exact-head commit: bbe3ec7e6d709c689f6fc7a16c8ac133e94f9846. GitHub Actions run #51958193468 completed successfully.
 - Domain tests, Vocabulary Pack acceptance tests, frontend TypeScript/build, backend TypeScript/build, Prisma/database verification, HTTP E2E, runtime readiness checks and dependency security audit passed.
-- PR #145 remains open and unmerged, awaiting owner review. Phase F remains separate. No production migration, deployment, paid-service/billing change or Gemini activation occurred.
+- PR #145 subsequently merged at 2de0d3acfdc3effdc4ce5b5112c38266efb03e28; see its merged PR entry above. Phase F remains separate. No production migration, deployment, paid-service/billing change or Gemini activation occurred.
 
 
 ## 2026-12-26 — PR #145 merged; Phase F authorized
@@ -948,7 +987,7 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - Before/after snapshots confirmed layout-only API operations did not mutate WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters or ClusterMemberships.
 - Added a best-effort layout flush when the Graph component unmounts or switches Workspace, preventing debounce cleanup from discarding the latest pending snapshot.
 - Exact-head commit: `8eb001ca88250b34929eadbb2a88123cc533b88e`. Pull-request workflow run #51960732820 passed; push workflow run #51960725893 also passed.
-- PR #146 remains open and unmerged for owner review. No production migration, backfill, deployment, paid service/billing change or Gemini activation occurred.
+- PR #146 subsequently merged at de5c39e64a3e9298d9e47cda5672ee64a578f844; see its merged PR entry above. No production migration, backfill, deployment, paid service/billing change or Gemini activation occurred.
 
 
 ## 2026-12-27 — PR #149 owner review follow-up
@@ -963,7 +1002,7 @@ The owner reviewed PR #149 at head `2de6381` and requested four pre-merge correc
 - Save responses reconcile submitted records against the server-returned coordinates, anchor state, and revision. A stale rejected position is replaced with the authoritative server value; newer local edits made after submission are preserved and rebased. Immediate retry-on-diff was removed.
 - Reset layout now asks for explicit confirmation before clearing manual positions.
 - Added GraphWorkspace component lifecycle regression tests for SVG callback-ref listener attach/detach/remount, Workspace switch with an in-flight save and queued final flush, component unmount flush, stale higher-revision response reconciliation/no retry, and reset confirmation. Existing domain tests cover the pure reconciliation rules.
-- Exact-head PR workflow #52045328260 and push workflow #52045321260 both passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1`. Vitest reported 54 test files and 369 passing tests, including 5 tests in `src/GraphWorkspace.component.test.tsx`. Frontend/backend typechecks and builds, Prisma migration verification, PostgreSQL/HTTP acceptance and security audit all passed. PR #149 remains open and unmerged; no production deployment or data operation occurred.
+- Exact-head PR workflow #52045328260 and push workflow #52045321260 both passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1`. Vitest reported 54 test files and 369 passing tests, including 5 tests in `src/GraphWorkspace.component.test.tsx`. Frontend/backend typechecks and builds, Prisma migration verification, PostgreSQL/HTTP acceptance and security audit all passed. PR #149 subsequently merged at 7b89035a48998141524cd103402845191f3947cd; no production deployment or data operation is implied.
 
 
 ## 2026-12-27 — Graph Background constraint hotfix scoped
@@ -981,4 +1020,4 @@ The owner reviewed PR #149 at head `2de6381` and requested four pre-merge correc
 - Added the new migration `20261227000000_allow_graph_canvas_background_keys`; the original `20261216000000_restrict_panel_background_keys` migration is untouched.
 - Extended the real PostgreSQL constraint verification script to insert shared and Workspace-specific Graph Canvas preferences and reject a malformed UUID key with SQLSTATE `23514`. Test MediaAsset and BackgroundPreference rows are removed before the verification transaction continues.
 - Graph upload now validates Workspace selection before upload and queues deletion through `DELETE /media/assets/:assetId` if the post-upload preference write fails. Cleanup failure is reported with the asset ID. Successful preference persistence followed by a refresh failure does not delete the image.
-- Added three focused helper tests. Exact-head push CI #52050243193 and pull-request CI #52050247777 both passed on `83ec425f80e66cadea337aee76b03fd100ccfb33`. PostgreSQL constraint verification, Prisma migration synchronization, domain tests, typechecks, builds, PostgreSQL/HTTP acceptance, runtime checks and security audit passed. PR #150 remains open and unmerged; no production migration, production data operation or deployment.
+- Added three focused helper tests. Exact-head push CI #52050243193 and pull-request CI #52050247777 both passed on `83ec425f80e66cadea337aee76b03fd100ccfb33`. PostgreSQL constraint verification, Prisma migration synchronization, domain tests, typechecks, builds, PostgreSQL/HTTP acceptance, runtime checks and security audit passed. PR #150 subsequently merged at f7b3602c142d03262513955ea9a0cf6127e6e516; no production migration, production data operation or deployment is implied.

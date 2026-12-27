@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Architecture Proposal
 
-**Status:** Phases B–F and Graph hotfixes #147–#148 implemented and merged; Graph layout reliability hotfix #149 in progress  
+**Status:** Phases B–F and Graph hotfixes #147–#153 implemented and merged  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet  
@@ -95,7 +95,7 @@ Responsibilities:
 - Apply damping and a restrained bounce/settling feel.
 - Run only during active dragging and settling.
 - Stop scheduling simulation work when stable; resume when a relevant interaction or graph change occurs.
-- Respect reduced-motion preferences.
+- Use the explicit Graph Animation preference (on by default, remembered per browser); this Graph-specific setting overrides the OS reduced-motion preference.
 
 The animation layer must not become the persistence authority and should not trigger a database write for every rendered frame.
 
@@ -274,8 +274,8 @@ The API contract must provide a Workspace-scoped layout read and batch upsert. A
 - Batch/coalesce persistence; do not save every animation frame.
 - Sleep the simulation when stable.
 - Profile with representative graph sizes before setting performance thresholds.
-- Test touch/pointer behavior, keyboard alternatives for moving/focusing objects, visible focus, zoom controls, and reduced-motion preferences.
-- When reduced motion is enabled, preserve spatial correctness while minimizing or disabling bounce and animated settling.
+- Test touch/pointer behavior, keyboard alternatives for moving/focusing objects, visible focus, zoom controls, and the Graph Animation toggle in both states.
+- When Graph Animation is disabled, preserve spatial correctness while calculating final positions without animated settling. The Graph toggle, not the OS reduced-motion preference, controls this behavior.
 
 Exact graph-size targets, frame budgets, and save intervals require measurement and owner review.
 
@@ -336,7 +336,7 @@ The owner approved the following combined Phase D (Relationship and Physics Engi
 4. **Simulation:** bounded time-step integration, velocity damping and speed caps; activate on interaction/settling; sleep after a deterministic stable-frame threshold; wake on relevant graph/layout changes.
 5. **Animation:** use requestAnimationFrame, update SVG transforms without React state updates per frame, and commit the final/coalesced positions to React/layout state after settling.
 6. **Persistence:** use the existing Workspace-scoped batch layout endpoint; no write per animation frame. Preserve revision guards and debounced/periodic/final save behavior from Phase B.
-7. **Accessibility:** respect prefers-reduced-motion by disabling bounce/animated settling while preserving correct final coordinates and keyboard/touch access.
+7. **Accessibility (superseded for Graph physics by PR #152):** the Graph Animation toggle controls animated settling and preserves final coordinates when disabled; it overrides the OS reduced-motion preference. Keyboard/touch access remains required.
 
 Physical constants are centralized in the engine module as tunable defaults and covered by deterministic tests. They are implementation parameters, not new product-level semantics. The engine is presentation-only and must never mutate canonical lexical records, Bonds, Clusters or memberships.
 
@@ -372,9 +372,9 @@ The Canvas exposes a dedicated empty-surface pan gesture. Pointer capture belong
 
 ### 17.2 Live drag-coupled physics
 
-The physics lifecycle begins when a Node drag begins. The actively dragged Node is represented as a kinematic/fixed target whose world position is updated from pointer movement. Each animation frame advances the remaining movable bodies using the existing stepSpatialPhysics rules and applies SVG transforms/edge endpoints without requiring a React render per frame. The dragged target must not be displaced by physics or collision response. Existing anchors remain fixed; visible SIMILARITY bonds drive the existing weighted attraction; WordformBonds remain weaker; ANTONYM remains display-only; unrelated Nodes remain still unless collision constraints require movement.
+The physics lifecycle begins when a Node drag begins. The actively dragged Node is represented as a kinematic/fixed target whose world position is updated from pointer movement. Each animation frame advances the remaining movable bodies using the existing stepSpatialPhysics rules and applies SVG transforms/edge endpoints without requiring a React render per frame. The dragged target must not be displaced by physics or collision response. Existing anchors remain fixed; visible SIMILARITY bonds drive the existing weighted attraction; WordformBonds remain weaker; ANTONYM remains display-only; unrelated Nodes remain still unless collision constraints require movement. PR #153 adds drag-follow behavior: each movable linked body stores its drag-start home position and its relative offset from the dragged Node; it follows the drag direction while a weak home spring limits displacement. Similarity strength controls follow strength, while Wordform follows more weakly.
 
-On pointer release, the dragged Node becomes the persisted manual anchor and the same bounded simulation continues until stable or its configured maximum duration. Periodic/final saves continue through the existing Workspace layout API; no database write occurs per animation frame. Reduced-motion mode must produce the correct final layout without animated settling.
+On pointer release, the dragged Node becomes the persisted manual anchor and the same bounded simulation continues until stable or its configured maximum duration. Periodic/final saves continue through the existing Workspace layout API; no database write occurs per animation frame. The Graph Animation preference controls whether settling is animated; when disabled, the engine still computes the final layout without animated settling.
 
 ### 17.3 Graph background preference model
 
@@ -393,7 +393,7 @@ Node positions, anchor state, camera state and background preferences are presen
 
 ## 18. Corrective hotfix #148 — Custom Background and pointer gesture reliability
 
-The owner reported two regressions after PR #147: the Custom Background option was not discoverable in Graph Settings, and Sense Nodes could not be moved. PR #148 implements the corrective UI and pointer-gesture changes; exact-head PR and push CI passed on a19bd700c2aea9c5fc9f24905d7641c14b65fe32. PR #148 remains open and unmerged.
+The owner reported two regressions after PR #147: the Custom Background option was not discoverable in Graph Settings, and Sense Nodes could not be moved. PR #148 implements the corrective UI and pointer-gesture changes; it merged at e3e5df344f461164b49529c7e5a1a9ac309da06f. Exact-head PR and push CI passed on 0a71547ff2e958490222d53e16a8bbd3e5e9aa45.
 
 ### 18.1 Explicit Custom Background control
 
@@ -409,7 +409,7 @@ The owner reported two regressions after PR #147: the Custom Background option w
 - Convert viewport coordinates through SVGSVGElement.getScreenCTM().inverse() (fallback to the viewBox calculation only when unavailable) before applying the camera transform.
 - Keep pan restricted to empty canvas. Node/Cluster pointerdown must stop propagation and cannot be reclassified as pan.
 - Preserve the dragged Node as the direct kinematic target while the existing bounded physics loop moves connected unanchored Nodes. On release, the dragged Node becomes a persisted anchor and related Nodes settle.
-- Pointer tracking state must be independent of physics-running state: a graph with one Node, no eligible Bonds, all anchored Nodes, or reduced-motion mode must still allow the dragged Node to move.
+- Pointer tracking state must be independent of physics-running state: a graph with one Node, no eligible Bonds, all anchored Nodes, or Animation disabled must still allow the dragged Node to move.
 - Avoid double-processing pointermove/up through both SVG and window handlers. Ignore unrelated pointer IDs.
 
 ### 18.3 Invariants and acceptance
@@ -417,7 +417,7 @@ The owner reported two regressions after PR #147: the Custom Background option w
 - Desktop mouse and mobile touch can move Nodes and Cluster labels without requiring the pointer to remain inside the SVG.
 - Canvas pan remains distinct and begins only from empty canvas space.
 - Custom Background is explicitly visible, uploadable and separated from the system library; both scopes work.
-- Existing per-Workspace position persistence, manual anchors, physics, reduced-motion, Media System safeguards and canonical semantic data invariants remain intact.
+- Existing per-Workspace position persistence, manual anchors, physics, the explicit Graph Animation preference, Media System safeguards and canonical semantic data invariants remain intact.
 - No schema migration, production data operation, paid service, billing change, Gemini activation or production deployment.
 
 
@@ -439,7 +439,7 @@ No new schema, migration, dependency, storage provider or paid service is requir
 
 ## 19.1 PR #149 review follow-up — SVG lifecycle, queued flush, and revision conflict reconciliation
 
-The owner-approved pre-merge corrections are implemented on the PR #149 branch; the following runtime guarantees must pass component-level regression tests and exact-head CI:
+PR #149 merged the owner-approved corrections below. Final-head component regression tests and exact-head CI passed:
 
 ### SVG wheel listener lifecycle
 - Register the native `wheel` listener with `{ passive: false }` from the SVG element's callback ref.
@@ -482,4 +482,32 @@ Graph background upload is a two-stage operation: upload and verify the MediaAss
 
 ### 20.2 PR #150 implementation and verification
 
-Implemented in PR #150. Exact-head push workflow #52050243193 and pull-request workflow #52050247777 both passed on `83ec425f80e66cadea337aee76b03fd100ccfb33`. The PostgreSQL constraint verification exercised both accepted key forms and malformed UUID rejection; Prisma migration synchronization, domain tests, frontend/backend typechecks and builds, PostgreSQL/HTTP acceptance, runtime readiness/CORS checks, and dependency audit passed. The PR remains unmerged; no production migration, data operation or deployment has occurred.
+Implemented in PR #150; merged at f7b3602c142d03262513955ea9a0cf6127e6e516. Final implementation head e65db4ca92d69360b20dea337530e9327f191587; exact-head push workflow #52050437972 and PR workflow #52050442205 passed. PostgreSQL constraint verification, Prisma migration synchronization, domain tests, frontend/backend typechecks and builds, PostgreSQL/HTTP acceptance, runtime readiness/CORS checks and dependency audit passed. Production migration/data operation and deployment remain separately approval-gated.
+
+## 21. PR #151 — stable drag transforms and neighbourhood scope
+
+Merged PR #151 (merge commit 05cfc14c845cc660e6422e932ee48404a60f3f8d, implementation head 8b03ec128d47ff2ab3e7ec1a3e3e8e3ca43ada72) addresses two visible drag discontinuities:
+
+- The live physics transform is reapplied before paint after React renders, so autosave or other renders do not reset a node to an obsolete base transform.
+- Pointer grab offsets are retained for Node and Cluster-label drags.
+- Drag springs are stiffer/averaged, and the drag influence is restricted to the two-hop neighbourhood. The current layout spacing is used as the drag-time rest length.
+
+The PR description explicitly records that browser testing and local component/typecheck/build validation were not performed; merge status must not be represented as browser acceptance.
+
+## 22. PR #152 — Graph Animation preference and reduced-motion supersession
+
+Merged PR #152 (merge commit e85ce2c63add15ba4fc269a270c51110a0ad64ad, implementation head 41a6a906a30bd51ef9bc77a64277c94442cf633a); exact-head PR workflow #52085016823 passed.
+
+- Animation is enabled by default, including when the OS reports prefers-reduced-motion: reduce.
+- The Graph Settings Animation checkbox disables animated settling while still computing the final spatial result.
+- The browser-local preference uses localStorage key lexigraph.graph.animation, with on and off values.
+- This supersedes the earlier Graph-specific requirement to disable animation automatically from the OS preference. Accessibility requirements outside Graph remain applicable.
+- The PR description states it was not tried in a browser.
+
+## 23. PR #153 — relative-offset drag following
+
+Merged PR #153 (merge commit eaeb7fe2bce7e82e442c2b5b967fddc2ddc86cf6, implementation head f09abcb7effd08ddfe93fddd20e344905e03ed50); exact-head PR workflow #52087127373 passed.
+
+At drag start, the engine snapshots each body's home position and each eligible link's relative offset. During drag, linked movable Nodes follow the dragged Node's direction while a weak spring toward their home position limits displacement. Similarity strength controls the amount of following; Wordform uses a weaker response. Unrelated and pinned Nodes remain still. ANTONYM remains display-only.
+
+The PR's Chromium measurements used a production build with a mocked API. They demonstrate the intended algorithmic change but are not production browser acceptance.

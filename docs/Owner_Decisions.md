@@ -197,7 +197,7 @@ The owner approved the combined Phase D (Relationship and Physics Engine) + Phas
 - **Collision response:** detect overlapping spatial Node bounds and move only unanchored objects. Prefer moving the non-anchor object; if both are anchors, preserve both and tolerate/report the overlap rather than violating user placement.
 - **Cluster behavior:** preserve group movement intent. Keep nested Clusters as distinct spatial objects; overlapping membership is allowed and must not be collapsed into exclusive membership. Existing anchored members remain fixed during group movement and simulation.
 - **Physics lifecycle:** activate on drag/settling, use bounded time steps, velocity damping and speed limits, and sleep after stable frames. No continuous idle animation.
-- **Animation/performance:** use requestAnimationFrame; do not update React state for every simulation frame. Coalesce layout state commits and use the existing Workspace layout batch API for persistence. Respect prefers-reduced-motion by disabling bounce/settling animation while retaining correct final positions.
+- **Animation/performance:** use requestAnimationFrame; do not update React state for every simulation frame. Coalesce layout state commits and use the existing Workspace layout batch API for persistence. At the time of PR #145, the Graph design respected prefers-reduced-motion by disabling bounce/settling animation while retaining correct final positions; this Graph-specific behavior was later superseded by PR #152.
 - **Data boundary:** the engine may update only Workspace-scoped layout coordinates/anchor metadata. It must not create, delete, or edit WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters or ClusterMemberships.
 
 This approval authorizes implementation and tests in PR #145. It does not authorize production migration application, production data operations, deployment, merge, paid services/billing changes, or Gemini activation. Phase F integration and acceptance remains a later separate PR.
@@ -223,7 +223,7 @@ This authorization is limited to tests, integration fixes, and documentation nee
 
 **Approved for implementation:**
 - The Graph canvas must support intuitive pan of the visible graph viewport independently of dragging a Sense Node or Cluster. Panning changes only ephemeral camera state.
-- During a Sense Node drag, visible SIMILARITY-related movable Nodes must begin responding continuously before pointer release. Motion must be animated through the existing bounded simulation and respect fixed anchors, collision rules, unrelated-Node stability, and reduced-motion preferences.
+- During a Sense Node drag, visible SIMILARITY-related movable Nodes must begin responding continuously before pointer release. Motion must be animated through the existing bounded simulation and respect fixed anchors, collision rules, and unrelated-Node stability. The reduced-motion clause was later superseded for Graph physics by PR #152.
 - Add Graph Background controls inside Graph settings. Users may select a published system-library background or upload a personal background using the existing Media System.
 - Provide a shared Graph background applying to all Workspaces and an optional override for the currently selected Workspace. The selected-Workspace override takes precedence and can be removed to inherit the shared Graph background.
 - Reuse existing MediaAsset, BackgroundPreference, object storage, upload verification, ownership checks, quota and transfer safeguards. No new storage provider, paid service, billing change, or Gemini activation.
@@ -238,7 +238,7 @@ This authorization is limited to tests, integration fixes, and documentation nee
 - Make **Custom Background** an explicit, easy-to-find section in Graph Settings, separate from the system Background Library. Retain personal image upload through the existing Media System and its JPEG/PNG/WebP, 4 MB, quota, verification, signed-read and ownership safeguards.
 - Ensure Node and Cluster pointer gestures continue to be tracked reliably after the pointer leaves the SVG element, including touch/pointer capture scenarios. A Node must remain directly draggable; existing live relationship physics continues while dragging and settles after release.
 - Keep canvas pan distinct from Node/Cluster drag. Use correct SVG viewBox coordinate conversion so mobile scaling/scrolling does not distort pointer movement.
-- Preserve Workspace-scoped position persistence, manual anchors, unrelated-Node stability, collision behavior, reduced-motion support, and the canonical vocabulary/relationship data boundary.
+- Preserve Workspace-scoped position persistence, manual anchors, unrelated-Node stability, collision behavior, and the canonical vocabulary/relationship data boundary. The earlier reduced-motion behavior was later superseded for Graph physics by PR #152.
 - No schema migration, new storage provider, paid service, billing change, Gemini activation, production migration, or production deployment.
 
 This authorization covers the corrective implementation, tests and documentation in one hotfix PR. Merge and production deployment remain separately owner-controlled.
@@ -271,3 +271,17 @@ Preserve Workspace ownership validation, existing Media System quota/deletion li
 ## 2026-12-27 — Graph animation is on by default
 
 The owner asked for Graph animation to play even when the device prefers reduced motion. This replaces the earlier reduced-motion requirement for Graph physics: an "Animation" checkbox in Graph Settings, on by default and remembered per browser, turns animation off.
+
+## 2026-12-27 — Graph drag-follow implementation clarification
+
+The owner-approved Graph interaction direction requires visible movable related Nodes to respond continuously while a Sense Node is dragged; unrelated Nodes and manual anchors remain stable except for collision handling. PR #153 implements this behavior by preserving each neighbour's relative offset from the dragged Node and applying a weak spring toward its drag-start position. Similarity strength controls follow strength; Wordform follows more weakly. This records the merged implementation of the existing direction, not authorization for broader physics or canonical semantic-data changes.
+
+## 2026-12-27 — Graph animation preference supersession
+
+The Graph-specific reduced-motion behavior previously recorded for PR #145 and #147 is superseded by the owner's later instruction implemented in PR #152: Graph animation is enabled by default even when the operating system requests reduced motion. The Graph Settings Animation checkbox disables animation and is remembered per browser using localStorage key lexigraph.graph.animation (on/off). This supersession applies to Graph physics only; it does not remove accessibility requirements from other application surfaces.
+
+## 2026-12-27 — Spatial Workspace hotfix implementation outcomes
+
+- PR #149 merged at 7b89035a48998141524cd103402845191f3947cd; the approved layout reliability and Workspace-safe persistence corrections are now in main.
+- PR #150 merged at f7b3602c142d03262513955ea9a0cf6127e6e516; its additive migration and PostgreSQL constraint tests are in main. Production migration/deployment remain separately approval-gated.
+- PRs #151–#153 merged; their implementation and verification boundaries are recorded in Development_History.md and the Spatial Workspace roadmap.

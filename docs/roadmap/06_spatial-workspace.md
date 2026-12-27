@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Roadmap
 
-**Status:** Phases A–F and Graph hotfixes #147–#148 merged; Graph layout reliability hotfix #149 in progress  
+**Status:** Phases A–F and Graph hotfixes #147–#153 implemented and merged  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet
@@ -117,9 +117,9 @@ The owner approved the specific Phase B + C architecture choices on 26 December 
 - Avoid unnecessary React renders and persistence writes for every animation frame.
 - Coalesce layout updates and persist at controlled intervals.
 - Handle large graphs through profiling and measured optimization rather than arbitrary early thresholds.
-- Respect reduced-motion preferences and maintain usable touch/keyboard interactions.
+- Provide a Graph Settings Animation toggle, on by default and remembered per browser; the explicit toggle controls Graph physics regardless of the OS reduced-motion preference. Maintain usable touch/keyboard interactions.
 
-**Exit criteria:** Motion is smooth and predictable; the engine sleeps when idle; performance and reduced-motion checks pass on agreed test graph sizes/devices.
+**Exit criteria:** Motion is smooth and predictable; the engine sleeps when idle; Animation on/off behavior passes on agreed test graph sizes/devices and is independent of the OS reduced-motion preference.
 
 ### Phase F — Integration and Acceptance
 
@@ -131,7 +131,7 @@ The owner approved the specific Phase B + C architecture choices on 26 December 
 - Verify save interruption, retry, stale responses, and final-save behavior.
 - Verify that canonical WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters, and ClusterMemberships are unchanged by layout operations.
 - Run frontend/backend tests, typechecks, builds, database tests, and exact-head CI.
-- Perform desktop, tablet, mobile/touch, keyboard, accessibility, Light/Navy theme, and reduced-motion checks.
+- Perform desktop, tablet, mobile/touch, keyboard, accessibility, Light/Navy theme, and explicit Graph Animation on/off checks.
 
 **Exit criteria:** All acceptance gates pass; owner reviews the result before merge and separately approves any production rollout.
 
@@ -187,7 +187,7 @@ The owner approved the specific Phase B + C architecture choices on 26 December 
 | Deletion | Removed Workspace/entity layout metadata is cleaned without deleting unrelated canonical data. |
 | Semantic safety | Before/after canonical relationship snapshots are identical for pure layout operations. |
 | Security | Cross-user and cross-Workspace layout access is rejected. |
-| Accessibility | Touch, keyboard alternatives, visible focus, and reduced motion are checked. |
+| Accessibility | Touch, keyboard alternatives and visible focus are checked; Graph motion is controlled by its explicit Animation setting. |
 | Performance | Profiling is performed on owner-agreed graph sizes and representative devices. |
 
 ## 9. Remaining architecture decisions — later phases
@@ -211,7 +211,7 @@ The owner has resolved the PR #144 choices listed below. Remaining items are def
 |---|---|---|
 | #143 | Documentation: 2.0.2 roadmap and architecture proposal | Owner architecture review |
 | #144 | Phase B + C: Workspace Layout Persistence + Spatial Canvas | Owner-approved schema/renderer/camera decisions and exact-head CI |
-| #145 | Phase D + E: Relationship/Physics Engine + Animation/Performance | Deterministic physics, anchor safety, frame lifecycle and reduced-motion checks |
+| #145 | Phase D + E: Relationship/Physics Engine + Animation/Performance | Deterministic physics, anchor safety and frame lifecycle; the Graph-specific reduced-motion behavior was later superseded by PR #152 |
 | #146 | Phase F: Integration and Acceptance | PostgreSQL-backed HTTP acceptance, semantic non-mutation, regression matrix and owner review |
 
 Numbers after #143 are planning placeholders and must be checked against GitHub before creating each PR. Work remains one PR at a time.
@@ -239,7 +239,7 @@ The owner approved a combined Phase D + E implementation in PR #145 with these r
 - Cluster group intent is preserved; already-anchored members do not move. Nested Clusters remain distinct and overlapping memberships remain valid.
 - The simulation uses bounded requestAnimationFrame steps, damping and velocity limits, and sleeps after stable frames. It wakes only for relevant interaction or graph changes.
 - React state is not updated for every physics frame. Visual transforms are updated imperatively during animation, then committed/coalesced for layout persistence. Existing batch layout API remains the only persistence path.
-- prefers-reduced-motion disables bounce/animated settling while preserving the final spatial result.
+- The Graph Animation setting controls bounce/animated settling and overrides the OS prefers-reduced-motion preference; when disabled, the simulation still computes the final spatial result without animated settling.
 
 Initial physical constants must be centralized, documented as tunable implementation defaults, and covered by deterministic tests; they must not be scattered through the renderer. This approval does not include Phase F full integration/acceptance, production migration/deployment, or production rollout.
 
@@ -260,7 +260,7 @@ Initial physical constants must be centralized, documented as tunable implementa
 - Visible SIMILARITY-connected Nodes respond continuously while the pointer moves. Wordform attraction remains weaker and follows the existing engine rules.
 - ANTONYM remains display-only. Unrelated Nodes remain stationary unless collision risk requires movement.
 - Animate Node and edge movement through the existing bounded requestAnimationFrame lifecycle; do not run an unbounded loop or persist every frame.
-- On pointer release, preserve the dragged Node as an anchor, allow connected unanchored Nodes to settle, then perform periodic/final Workspace layout saves. Respect reduced-motion settings.
+- On pointer release, preserve the dragged Node as an anchor, allow connected unanchored Nodes to settle, then perform periodic/final Workspace layout saves. The Graph Animation setting controls whether settling is animated.
 
 ### 8.3 Graph Background
 - Add a Graph Background section in the existing Graph Settings overlay.
@@ -282,20 +282,20 @@ Initial physical constants must be centralized, documented as tunable implementa
 
 ## 9. Corrective hotfix #148 — Custom Background visibility and pointer drag reliability
 
-**Implemented in PR #148; exact-head PR and push CI passed; awaiting owner review.**
+**Merged in PR #148** at e3e5df344f461164b49529c7e5a1a9ac309da06f; exact-head PR and push CI passed.
 
 - Present **Custom Background** as a distinct, explicit section in Graph Settings, separate from the system Background Library. The upload control must be immediately visible and clearly named.
 - Make library and personal-upload loading states/errors visible rather than leaving an empty/ambiguous gallery.
 - Track active pointer gestures at the window level (with pointer identity checks) so moving outside the SVG or browser touch-capture changes cannot silently stop a drag.
 - Convert client coordinates through the SVG screen transformation matrix, with a safe fallback, to preserve accurate movement under mobile scaling and scrolling.
-- Preserve live relationship physics, fixed anchors, collision rules, unrelated-node stability, reduced-motion behavior and Workspace-scoped layout persistence.
+- Preserve live relationship physics, fixed anchors, collision rules, unrelated-node stability, the explicit Graph Animation setting and Workspace-scoped layout persistence.
 - No new schema, API contract, storage provider, paid service or canonical vocabulary mutation.
 - Acceptance: desktop mouse and mobile touch can drag each Node and Cluster; pan only begins on empty canvas; Custom Background upload is visibly separate from the system library; both all-Workspace and selected-Workspace scopes remain available.
 
 
 ## 10. Graph layout reliability hotfix #149
 
-**Status:** Owner-requested implementation in progress; no merge or production deployment.
+**Status:** Merged in PR #149 at 7b89035a48998141524cd103402845191f3947cd; final head ba756c3c9cc7a93b54a1f5bf87d1d1d9ac0fe9f3; exact-head PR/push CI passed (54 files / 369 tests). Preview success was reported; production deployment was not established.
 
 ### 10.1 Correctness and lifecycle
 - Ignore click-only pointer gestures. Do not create a Node/Cluster layout entry unless a real drag produced finite `x` and `y`.
@@ -328,19 +328,19 @@ Initial physical constants must be centralized, documented as tunable implementa
 
 ## PR #149 owner review follow-up — 27 December 2026
 
-PR #149 now implements these additional lifecycle and safety requirements; verify them with the listed component-level regression tests and exact-head CI before merge:
+PR #149 merged these lifecycle and safety corrections; final-head component regression tests and exact-head CI passed:
 
 - The SVG's native non-passive wheel listener is attached and removed by the SVG callback-ref lifecycle. It must survive initial conditional mount, same-height graphs, graph refresh, Bond creation, and CEFR filter remount.
 - A Workspace switch and component unmount capture the departing Workspace's own visible Node/Cluster IDs and latest layout. A final flush arriving during an in-flight request is queued and eventually sent for the correct Workspace.
 - Stale-revision responses reconcile local coordinates, anchor state, and revision from the server. An unchanged rejected payload must not trigger an immediate retry loop or continue retrying after leaving Graph.
 - Reset layout requires an explicit confirmation step before clearing manual positions.
 
-Acceptance requires component-level tests for the first three items in addition to existing domain/API tests. Exact-head PR workflow #52045328260 and push workflow #52045321260 passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1`; 54 test files / 369 tests passed, including the 5 GraphWorkspace component regression tests. PR remains unmerged pending owner approval.
+Component-level tests cover SVG listener lifecycle, queued Workspace flushes, unmount flush, stale-revision reconciliation/no retry, and Reset confirmation. Final head ba756c3c9cc7a93b54a1f5bf87d1d1d9ac0fe9f3; PR workflow #52045582980 and push workflow #52045581804 passed. Vitest: 54 files / 369 tests, including 5 GraphWorkspace component tests. PR is merged; preview success does not establish production deployment.
 
 
 ## 11. Graph Background database constraint corrective hotfix
 
-**Status:** Implemented in PR #150; exact-head push and pull-request CI passed.
+**Status:** Merged in PR #150 at f7b3602c142d03262513955ea9a0cf6127e6e516; exact-head push and pull-request CI passed.
 
 - Preserve the existing application contract: shared Graph background key `GRAPH_CANVAS` and Workspace override key `GRAPH_CANVAS:<workspace UUID>`, both under `BackgroundScope.WORKSPACE`.
 - Add a new forward-only migration widening `BackgroundPreference_scope_key_check`. Do not modify the historical migration that introduced the narrower check.
@@ -354,4 +354,33 @@ Acceptance requires component-level tests for the first three items in addition 
 - New additive migration allows shared `GRAPH_CANVAS` and valid `GRAPH_CANVAS:<uuid>` keys under WORKSPACE scope; historical migrations remain unchanged.
 - PostgreSQL constraint verification now proves both valid forms are accepted and malformed UUID keys are rejected; temporary fixture rows are cleaned up.
 - Failed preference persistence after completed upload queues asset deletion through the existing Media API. The UI reports cleanup outcome and asset ID if cleanup is unconfirmed; post-save refresh errors do not delete the asset.
-- Focused helper tests cover success and both cleanup outcomes. Exact-head push CI #52050243193 and pull-request CI #52050247777 passed on `83ec425f80e66cadea337aee76b03fd100ccfb33`. Merge and production rollout remain owner-controlled.
+- Focused helper tests cover success and both cleanup outcomes. Final implementation head e65db4ca92d69360b20dea337530e9327f191587; exact-head push workflow #52050437972 and PR workflow #52050442205 passed. Merge is complete; production migration/deployment remain separately approval-gated.
+
+## 12. PR #151 — drag transform and nearby spring correction
+
+**Status:** Merged at 05cfc14c845cc660e6422e932ee48404a60f3f8d (implementation head 8b03ec128d47ff2ab3e7ec1a3e3e8e3ca43ada72).
+
+- Reapply live physics transforms before paint after React renders, preventing autosave/render jumps.
+- Preserve the pointer grab offset for both Nodes and Cluster labels.
+- Strengthen and average link springs; limit drag influence to the two-hop neighbourhood.
+- Use the current arrangement as the drag-time rest length.
+- Verification boundary: the PR description reports 14 local spatial-physics tests using a minimal Vitest stand-in; it explicitly says component tests, typecheck, build and browser testing were not run locally.
+
+## 13. PR #152 — explicit Graph Animation preference
+
+**Status:** Merged at e85ce2c63add15ba4fc269a270c51110a0ad64ad (implementation head 41a6a906a30bd51ef9bc77a64277c94442cf633a); exact-head PR workflow #52085016823 passed.
+
+- Graph Animation is on by default, even when the OS requests reduced motion.
+- The Graph Settings Animation checkbox turns animation off; with animation disabled, physics computes final positions without animated settling.
+- The preference is stored per browser in localStorage key lexigraph.graph.animation, values on and off.
+- This supersedes earlier Graph-specific reduced-motion requirements. It does not waive accessibility requirements elsewhere in the application.
+- The PR description states it was not tried in a browser.
+
+## 14. PR #153 — related Nodes follow the drag direction
+
+**Status:** Merged at eaeb7fe2bce7e82e442c2b5b967fddc2ddc86cf6 (implementation head f09abcb7effd08ddfe93fddd20e344905e03ed50); exact-head PR workflow #52087127373 passed.
+
+- Drag start stores each body's home position and each link's relative offset.
+- Linked movable Nodes follow the dragged Node's direction while a weak home spring limits displacement.
+- Similarity strength controls following strength; Wordform is weaker; unrelated and pinned Nodes remain still.
+- Chromium production-build measurements used a mocked API and are not production browser acceptance.
