@@ -401,3 +401,8 @@ Component-level tests cover SVG listener lifecycle, queued Workspace flushes, un
 - Test that camera controls remain rendered in Focus Mode and have adequate touch target sizing.
 - Verify on a real mobile browser/device when available. Automated CI and desktop browser emulation are not equivalent to physical-device acceptance.
 - No API, schema, migration, canonical vocabulary, semantic relationship, or physics changes.
+
+
+### PR #155 implementation and CI status
+
+PR #155 implements the mobile interaction contract. Exact-head push workflow #52102712654 passed on 3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc: 56 test files / 383 tests, 2 additional acceptance files / 5 tests, frontend/backend typechecks and builds, PostgreSQL/HTTP acceptance and dependency audit. PR remains open/unmerged; real physical-device testing is pending.
