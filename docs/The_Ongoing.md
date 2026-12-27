@@ -138,3 +138,8 @@ No production deployment, production migration/data operation, canonical vocabul
 - **PR #151:** merged at `05cfc14c845cc660e6422e932ee48404a60f3f8d`; fixed drag-start and autosave/render jumps, preserved pointer grab offsets, strengthened nearby springs, and limited movement to the two-hop neighbourhood. The PR description explicitly notes that it was not tried in a browser.
 - **PR #152:** merged at `e85ce2c63add15ba4fc269a270c51110a0ad64ad`; Graph Animation is on by default regardless of OS reduced-motion preference, with a browser-persisted Graph Settings toggle. Exact-head PR workflow #52085016823 passed. The PR description says it was not tried in a browser.
 - **PR #153:** merged at `eaeb7fe2bce7e82e442c2b5b967fddc2ddc86cf6`; related Nodes follow the dragged Node's direction using relative offsets and a weak home spring. Similarity strength affects following; Wordform is weaker; unrelated and pinned Nodes remain still. Exact-head PR workflow #52087127373 passed. Chromium measurements used a production build with a mocked API; they are not production browser acceptance.
+
+
+## Current follow-up — Mobile Graph Interaction
+
+Owner-requested implementation scope: add two-finger pinch zoom; make one-finger empty-canvas pan reliable while preserving Node/Cluster dragging; enlarge camera controls to at least 44 × 44 CSS px and keep them visible in Focus Mode. Preserve desktop wheel zoom. Camera remains ephemeral and is not part of Workspace layout persistence. No API/schema/migration or semantic/physics changes. Implementation is being tracked in PR #155; merge, deployment and real-device acceptance must be recorded separately.
