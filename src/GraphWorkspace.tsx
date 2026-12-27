@@ -112,7 +112,6 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const apiRequestRef = useRef(apiRequest);
   const layoutLoadedRef = useRef(layoutLoaded);
   const [selectedClusterId, setSelectedClusterId] = useState("");
-  const [selectedNodeId, setSelectedNodeId] = useState("");
   const [clusterDetail, setClusterDetail] = useState<ClusterDetail | null>(null);
   const [showAntonyms, setShowAntonyms] = useState(false);
   const [showWordforms, setShowWordforms] = useState(true);
@@ -206,7 +205,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       setWordformBonds(current => sameGraphSnapshot(current, nextWordforms) ? current : nextWordforms);
       setClusters(current => sameGraphSnapshot(current, nextClusters) ? current : nextClusters);
       setSelectedClusterId(current => nextClusters.some(cluster => cluster.id === current) ? current : "");
-      setSelectedNodeId(current => nextProfiles.some(profile => profile.senses.some(sense => sense.id === current)) ? current : "");
+
       setClusterDetail(current => {
         if (!current) return null;
         const projected = nextClusters.find(cluster => cluster.id === current.id);
@@ -311,7 +310,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     persistedLayoutRef.current = { nodes: {}, clusters: {} };
     setLayoutDragging(false);
     setCanvasPanning(false);
-    setSelectedNodeId("");
+
     setCamera({ x: 0, y: 0, scale: 1 });
     if (!workspaceId) {
       layoutLoadedRef.current = true;
@@ -615,7 +614,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     layoutRef.current = { nodes: nextNodes, clusters: nextClusters };
     setNodeLayout(nextNodes);
     setClusterLayout(nextClusters);
-    setSelectedNodeId("");
+
     setNotice("Workspace positions reset. Previously saved anchor metadata is preserved.");
   }
 
@@ -736,7 +735,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     if (pinchGestureRef.current) return;
     if (workspaceId && (!layoutLoadedRef.current || layoutLoadFailedRef.current)) return;
     if (canvasDragRef.current) return;
-    setSelectedNodeId(node.sense.id);
+
     const svg = event.currentTarget.ownerSVGElement;
     if (!svg) return;
     try { svg.setPointerCapture(event.pointerId); } catch { /* Window listeners remain the fallback. */ }
@@ -809,7 +808,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         const baseLinks = buildSpatialLinks(showAntonyms ? [] : meaningBonds, wordformBonds, visibleIds, nodesByProfile, showWordforms);
         let links = buildDragPropagationLinks(baseLinks, [drag.id]);
         setNodeLayout(current => {
-          let bodies = nodeList.map(node => {
+          let bodies: SpatialBody[] = nodeList.map(node => {
             const saved = current[node.sense.id] ?? layoutRef.current.nodes[node.sense.id];
             return {
               id: node.sense.id,
