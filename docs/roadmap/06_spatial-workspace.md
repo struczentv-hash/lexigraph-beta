@@ -405,7 +405,7 @@ Component-level tests cover SVG listener lifecycle, queued Workspace flushes, un
 
 ### PR #155 implementation and CI status
 
-PR #155 implements the mobile interaction contract. Exact-head push workflow #52102712654 passed on 3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc: 56 test files / 383 tests, 2 additional acceptance files / 5 tests, frontend/backend typechecks and builds, PostgreSQL/HTTP acceptance and dependency audit. PR remains open/unmerged; real physical-device testing is pending.
+PR #155 merged at `4bebe8308817d592ee2b6bd5af2ccf882be78154`. Exact-head push workflow #52102712654 passed on `3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc`: 56 test files / 383 tests, 2 additional acceptance files / 5 tests, frontend/backend typechecks and builds, PostgreSQL/HTTP acceptance and dependency audit. Real physical-device testing remains pending.
 
 
 ## 16. PR #156 — Graph Drag Propagation and temporary anchor disablement
