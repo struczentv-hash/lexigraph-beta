@@ -690,6 +690,11 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     const [first, second] = active;
     if (!first || !second) return;
     const activeDrag = canvasDragRef.current;
+    // Pinch starts from empty-canvas pan only; an active Node/Cluster drag remains a one-finger object gesture.
+    if (activeDrag && activeDrag.kind !== "pan") {
+      touchPointsRef.current.delete(event.pointerId);
+      return;
+    }
     if (activeDrag) finishCanvasDrag(activeDrag.pointerId);
     pointerCleanupRef.current?.();
     pointerCleanupRef.current = null;
