@@ -677,16 +677,26 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
           return next;
         });
       } else {
-        setNodeLayout(current => ({
-          ...current,
-          [drag.id!]: { x: world.x, y: world.y, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 },
-        }));
+        setNodeLayout(current => {
+          const next = {
+            ...current,
+            [drag.id!]: { x: world.x, y: world.y, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 },
+          };
+          layoutRef.current = { ...layoutRef.current, nodes: next };
+          return next;
+        });
       }
     } else if (drag.kind === "cluster" && drag.id) {
-      setClusterLayout(current => ({ ...current, [drag.id!]: { x: world.x, y: world.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: (current[drag.id!]?.revision ?? 0) + 1 } }));
+      setClusterLayout(current => {
+        const next = { ...current, [drag.id!]: { x: world.x, y: world.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: (current[drag.id!]?.revision ?? 0) + 1 } };
+        layoutRef.current = { ...layoutRef.current, clusters: next };
+        return next;
+      });
       setNodeLayout(current => {
         const fallback = new Map(allNodeList.map(node => [node.sense.id, { x: node.x, y: node.y }]));
-        return translateClusterMembers(current, drag.memberIds ?? [], { x: dx, y: dy }, fallback);
+        const next = translateClusterMembers(current, drag.memberIds ?? [], { x: dx, y: dy }, fallback);
+        layoutRef.current = { ...layoutRef.current, nodes: next };
+        return next;
       });
     }
     drag.lastX = world.x; drag.lastY = world.y;
