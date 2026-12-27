@@ -45,6 +45,18 @@ describe("SpatialLayoutService", () => {
     await expect(service.get(actor, workspaceId)).rejects.toBeInstanceOf(NotFoundException);
   });
 
+  it("rejects duplicate IDs before constructing a bulk upsert statement", async () => {
+    const { service, tx } = harness();
+    await expect(service.save(actor, workspaceId, {
+      nodes: [
+        { id: senseId, x: 1, y: 2, isAnchor: false, revision: 1 },
+        { id: senseId, x: 3, y: 4, isAnchor: true, revision: 2 },
+      ],
+      clusters: [],
+    })).rejects.toBeInstanceOf(BadRequestException);
+    expect(tx.$executeRaw).not.toHaveBeenCalled();
+  });
+
   it("rejects a canonical SenseNode excluded from the Workspace projection", async () => {
     const { service } = harness();
     await expect(service.save(actor, workspaceId, {
