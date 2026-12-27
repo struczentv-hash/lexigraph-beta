@@ -146,19 +146,6 @@ export function buildDragPropagationLinks(links: SpatialLink[], seedIds: string[
   }));
 }
 
-/** Keeps only the links between bodies within `hops` of a seed, so unrelated pairs feel no spring. */
-export function neighborhoodLinks(links: SpatialLink[], seedIds: string[], hops = 2): SpatialLink[] {
-  const reached = new Set(seedIds);
-  for (let hop = 0; hop < hops; hop++) {
-    const frontier = new Set(reached);
-    for (const link of links) {
-      if (frontier.has(link.sourceId)) reached.add(link.targetId);
-      if (frontier.has(link.targetId)) reached.add(link.sourceId);
-    }
-  }
-  return links.filter(link => reached.has(link.sourceId) && reached.has(link.targetId));
-}
-
 /** Prepares a drag: linked bodies follow by keeping their current relative position. */
 export function startFollowing(links: SpatialLink[], bodies: SpatialBody[]): { links: SpatialLink[]; bodies: SpatialBody[] } {
   const byId = new Map(bodies.map(body => [body.id, body]));
