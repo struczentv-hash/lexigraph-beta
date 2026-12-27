@@ -420,3 +420,29 @@ The owner reported two regressions after PR #147: the Custom Background option w
 - Existing per-Workspace position persistence, manual anchors, physics, reduced-motion, Media System safeguards and canonical semantic data invariants remain intact.
 - No schema migration, production data operation, paid service, billing change, Gemini activation or production deployment.
 \n\n## 19. Graph layout reliability hotfix #149\n\nThe owner requested a bounded correction of the current Graph interaction and layout persistence lifecycle. This section records the approved implementation constraints.\n\n- Pointerdown is provisional. Only a gesture exceeding the movement threshold may update layout or create a manual anchor. Every save payload must contain finite coordinates.\n- Save projection is derived from the active Workspace's current visible Node and Cluster identities. Stale layout entries are never sent.\n- Workspace identity is part of the runtime simulation session. Switching Workspace invalidates prior pointer listeners, animation frames, queued callbacks and save timers. Old layout state must be cleared before the new Workspace can save. A failed layout read is a closed persistence gate, not an empty successful layout.\n- Wheel handling is registered natively with `{ passive: false }`; its listener is cleaned up with the SVG lifecycle.\n- Settings feedback is rendered within the modal stacking context while Settings is open.\n- Focus and visibility refresh events are coalesced and silent. Existing graph data is retained during the request; referentially stable state is preserved when the fetched graph is unchanged, preventing needless physics restarts.\n- Manual anchors remain the default after a real drag, as previously approved, but users can explicitly unpin an individual Node or reset the current Workspace layout to deterministic initial positions. Reset affects presentation metadata only.\n- Persistence diffs current positions against the last acknowledged snapshot. Only changed, currently projected records are sent. The backend retains authenticated ownership, Workspace projection checks, revision guards and transactionality while using one bulk upsert statement per Node/Cluster table rather than per-row SQL.\n\nNo new schema, migration, dependency, storage provider or paid service is required. No operation may mutate canonical WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters or ClusterMemberships. Production data operations and deployment remain separately approval-gated.\n
+
+## 19.1 PR #149 review follow-up — SVG lifecycle, queued flush, and revision conflict reconciliation
+
+The owner-approved pre-merge corrections add these runtime guarantees:
+
+### SVG wheel listener lifecycle
+- Register the native `wheel` listener with `{ passive: false }` from the SVG element's callback ref.
+- Remove the exact listener when that SVG element detaches.
+- Do not depend on `canvasHeight` or any other layout dimension to infer whether the conditional SVG exists.
+
+### Workspace-scoped final flush
+- Keep the current Workspace's visible Node IDs and visible Cluster IDs in a Workspace-keyed snapshot, not a closure captured by the first render.
+- Capture an immutable layout/visibility snapshot when final flush is requested.
+- Serialize requests without dropping flushes. If a request is already in flight, queue the latest flush snapshot for its Workspace and drain it after the in-flight request settles.
+- A response for one Workspace must not overwrite the active Workspace's layout or persistence baseline.
+
+### Revision conflict reconciliation
+- For submitted records, reconcile server-returned coordinates, anchor state, and revision.
+- If the server retained a higher revision and rejected the client position, adopt that authoritative server record rather than immediately diffing and retrying the rejected payload.
+- Preserve edits made locally after the request snapshot; rebase their revision from the acknowledged server revision and leave them for a subsequent intentional/debounced save.
+- Do not run a retry loop when the server response contains an unchanged higher-revision record.
+
+### Destructive reset confirmation
+- Reset layout is destructive to presentation metadata and requires an explicit confirmation step. It must remain separate from Reset camera.
+
+Component-level regression tests must exercise the rendered GraphWorkspace lifecycle for listener attach/remount, queued Workspace flushes, and stale-revision response reconciliation.
