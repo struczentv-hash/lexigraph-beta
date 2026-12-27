@@ -461,4 +461,4 @@ The owner-approved pre-merge corrections are implemented on the PR #149 branch; 
 ### Destructive reset confirmation
 - Reset layout is destructive to presentation metadata and requires an explicit confirmation step. It must remain separate from Reset camera.
 
-Component-level regression tests must exercise the rendered GraphWorkspace lifecycle for listener attach/remount, queued Workspace flushes, and stale-revision response reconciliation.
+Component-level regression tests exercise the GraphWorkspace lifecycle for listener attach/remount, queued Workspace flushes, unmount flush, and stale-revision response reconciliation. Exact-head PR and push CI passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1`.
