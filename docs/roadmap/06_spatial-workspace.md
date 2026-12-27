@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Roadmap
 
-**Status:** Phases A–F and Graph hotfixes #147–#153 implemented and merged  
+**Status:** Phases A–F and Graph hotfixes #147–#155 merged; PR #156 open with exact-head CI passed  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet
@@ -410,7 +410,7 @@ PR #155 merged at `4bebe8308817d592ee2b6bd5af2ccf882be78154`. Exact-head push wo
 
 ## 16. PR #156 — Graph Drag Propagation and temporary anchor disablement
 
-**Status:** Owner-approved; implementation in progress on `feat/graph-drag-propagation-pr156`, based on main `4bebe8308817d592ee2b6bd5af2ccf882be78154`.
+**Status:** PR #156 is open; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. It is not merged or deployed; implementation is based on main `4bebe8308817d592ee2b6bd5af2ccf882be78154`.
 
 ### 16.1 Propagation graph
 - Propagation is unlimited across the full connected component of the dragged SenseNode; no hop cap.
