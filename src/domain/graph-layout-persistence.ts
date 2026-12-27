@@ -109,3 +109,11 @@ export function createCoalescedTask(
     },
   };
 }
+
+export type GraphPhysicsInputs = { profiles: unknown; meaningBonds: unknown; wordformBonds: unknown };
+
+export function graphPhysicsInputsChanged(previous: GraphPhysicsInputs, next: GraphPhysicsInputs): boolean {
+  return !sameGraphSnapshot(previous.profiles, next.profiles) ||
+    !sameGraphSnapshot(previous.meaningBonds, next.meaningBonds) ||
+    !sameGraphSnapshot(previous.wordformBonds, next.wordformBonds);
+}
