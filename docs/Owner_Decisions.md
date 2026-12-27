@@ -285,3 +285,14 @@ The Graph-specific reduced-motion behavior previously recorded for PR #145 and #
 - PR #149 merged at 7b89035a48998141524cd103402845191f3947cd; the approved layout reliability and Workspace-safe persistence corrections are now in main.
 - PR #150 merged at f7b3602c142d03262513955ea9a0cf6127e6e516; its additive migration and PostgreSQL constraint tests are in main. Production migration/deployment remain separately approval-gated.
 - PRs #151–#153 merged; their implementation and verification boundaries are recorded in Development_History.md and the Spatial Workspace roadmap.
+
+## 2026-12-27 — Mobile Graph interaction implementation scope
+
+The owner requested implementation of the Mobile Interaction portion of the 27 December Graph report. Approved behavior for this bounded scope:
+
+- Two-finger pinch zoom on the Graph canvas, scaling around the midpoint between the active touch pointers.
+- One-finger pan starts only on empty canvas. A one-finger gesture on a Meaning Node or Cluster continues to drag that object; a second touch transitions the active canvas gesture to pinch without persisting a camera position.
+- Enlarge camera controls to comfortable touch targets (minimum 44 × 44 CSS px) and keep Zoom In, Zoom Out and Reset camera available in Focus Mode, independently of the Graph Legend.
+- Preserve desktop wheel zoom and existing Node/Cluster drag behavior.
+- Camera state remains ephemeral and must not be written to Workspace layout persistence. No semantic data, API, schema, migration, or physics changes are in scope.
+- Acceptance must include pointer-gesture unit/component coverage and real mobile-device verification where available; CI or desktop emulation alone must not be described as physical-device acceptance.
