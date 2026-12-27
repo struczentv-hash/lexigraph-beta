@@ -514,6 +514,20 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   function canvasPoint(svg: SVGSVGElement, clientX: number, clientY: number) {
     return clientToSvgPoint(svg, clientX, clientY, canvasHeight);
   }
+  useEffect(() => {
+    const svg = canvasSvgRef.current;
+    if (!svg) return;
+    const handleWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const point = canvasPoint(svg, event.clientX, event.clientY);
+      setCamera(current => {
+        const scale = Math.min(3, Math.max(0.45, current.scale * (event.deltaY < 0 ? 1.12 : 0.89)));
+        return { scale, x: point.x - ((point.x - current.x) / current.scale) * scale, y: point.y - ((point.y - current.y) / current.scale) * scale };
+      });
+    };
+    return addNonPassiveWheelListener(svg, handleWheel);
+  }, [canvasHeight]);
+
   function startPointerTracking(pointerId: number) {
     pointerCleanupRef.current?.();
     const handleMove = (event: PointerEvent) => {
@@ -841,15 +855,6 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     window.requestAnimationFrame(() => startSpatialPhysics());
   }, [profiles, meaningBonds, wordformBonds, layoutLoaded, loading]);
 
-  function zoomCanvas(event: React.WheelEvent<SVGSVGElement>) {
-    event.preventDefault();
-    const point = canvasPoint(event.currentTarget, event.clientX, event.clientY);
-    setCamera(current => {
-      const scale = Math.min(3, Math.max(0.45, current.scale * (event.deltaY < 0 ? 1.12 : 0.89)));
-      return { scale, x: point.x - ((point.x - current.x) / current.scale) * scale, y: point.y - ((point.y - current.y) / current.scale) * scale };
-    });
-  }
-
   async function applyGraphBackground(assetId: string) {
     const scopeKey = backgroundScope === "WORKSPACE" && workspaceId
       ? `GRAPH_CANVAS:${workspaceId}`
@@ -1076,17 +1081,17 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         <button type="button" className="primary-button graph-focus-toggle" onClick={() => { setSettingsOpen(false); setFocusMode(value => !value); }} aria-pressed={focusMode}>{focusMode ? "Exit Focus Mode" : "Focus graph"}</button>
       </div>
     </div>
-    {notice && <p className="notice-banner" role="status">{notice}</p>}
-    {error && <p className="form-error" role="alert">{error}</p>}
+    {!settingsOpen && notice && <p className="notice-banner" role="status">{notice}</p>}
+    {!settingsOpen && error && <p className="form-error" role="alert">{error}</p>}
     <section className="content-card graph-card">
       <div className="card-title-row graph-toolbar">
         <div><p className="eyebrow">VISUAL EXPLORER</p><h2>Meaning network</h2></div>
 
       </div>
       {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>{allNodeList.length === 0 ? "Your graph is ready for its first meaning." : "No words match the current CEFR filter."}</h3><p>{allNodeList.length === 0 ? "Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically." : "Try selecting another band, or turn the CEFR Filter off to show all entries."}</p></div> : <>
-        <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span>Drag nodes or Cluster labels · Wheel to zoom · Drag empty canvas to pan</span><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.min(3, current.scale * 1.2) }))} aria-label="Zoom in">+</button><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.max(0.45, current.scale / 1.2) }))} aria-label="Zoom out">−</button><button type="button" className="text-button" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })}>Reset camera</button></div>
+        <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span>Drag nodes or Cluster labels · Wheel to zoom · Drag empty canvas to pan</span><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.min(3, current.scale * 1.2) }))} aria-label="Zoom in">+</button><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.max(0.45, current.scale / 1.2) }))} aria-label="Zoom out">−</button><button type="button" className="text-button" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })}>Reset camera</button>{selectedNodeId && nodeLayout[selectedNodeId]?.isAnchor && <button type="button" className="text-button" onClick={unpinSelectedNode}>Unpin</button>}<button type="button" className="text-button" onClick={resetWorkspaceLayout}>Reset layout</button></div>
         <div className="graph-canvas">
-          <svg ref={canvasSvgRef} role="group" aria-label="Interactive semantic graph. Drag a Node or Cluster to reposition it; drag empty canvas space to pan; use the mouse wheel to zoom. Similarity Bonds guide live movement; Antonym Bonds are display-only." viewBox={`0 0 900 ${canvasHeight}`} preserveAspectRatio="xMidYMid meet" onPointerDown={beginCanvasPan} onWheel={zoomCanvas} style={{ touchAction: "none", cursor: canvasPanning ? "grabbing" : "grab" }}>
+          <svg ref={canvasSvgRef} role="group" aria-label="Interactive semantic graph. Drag a Node or Cluster to reposition it; drag empty canvas space to pan; use the mouse wheel to zoom. Similarity Bonds guide live movement; Antonym Bonds are display-only." viewBox={`0 0 900 ${canvasHeight}`} preserveAspectRatio="xMidYMid meet" onPointerDown={beginCanvasPan} style={{ touchAction: "none", cursor: canvasPanning ? "grabbing" : "grab" }}>
             <rect className="graph-canvas-hit-area" x="0" y="0" width="900" height={canvasHeight} fill="transparent" />
             {graphBackgroundUrl && <image className="graph-canvas-background-image" href={graphBackgroundUrl} x="0" y="0" width="900" height={canvasHeight} preserveAspectRatio="xMidYMid slice" opacity={graphBackgroundPreference?.settings?.opacity ?? 0.58} pointerEvents="none" />}
             <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
@@ -1104,7 +1109,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
               if (!a || !b) return null;
               return <line key={bond.id} data-spatial-source={a.sense.id} data-spatial-target={b.sense.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="graph-edge wordform-edge" />;
             })}
-            {nodeList.map(node => <g key={node.sense.id} data-spatial-node-id={node.sense.id} className="graph-node spatial-draggable-node" role="img" tabIndex={0} aria-label={`${node.profile.headword}, ${POS_LABEL[node.sense.partOfSpeech]}, ${node.sense.vietnameseMeaning}. Draggable.`} onPointerDown={event => beginNodeDrag(event, node)} onKeyDown={event => { if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) { event.preventDefault(); const delta = event.shiftKey ? 20 : 5; const dx = event.key === "ArrowLeft" ? -delta : event.key === "ArrowRight" ? delta : 0; const dy = event.key === "ArrowUp" ? -delta : event.key === "ArrowDown" ? delta : 0; setNodeLayout(current => ({ ...current, [node.sense.id]: { x: node.x + dx, y: node.y + dy, isAnchor: true, revision: (current[node.sense.id]?.revision ?? 0) + 1 } })); } }}>
+            {nodeList.map(node => <g key={node.sense.id} data-spatial-node-id={node.sense.id} className="graph-node spatial-draggable-node" role="img" tabIndex={0} aria-label={`${node.profile.headword}, ${POS_LABEL[node.sense.partOfSpeech]}, ${node.sense.vietnameseMeaning}. Draggable.`} onPointerDown={event => beginNodeDrag(event, node)} onClick={() => setSelectedNodeId(node.sense.id)} aria-pressed={selectedNodeId === node.sense.id} onKeyDown={event => { if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) { event.preventDefault(); const delta = event.shiftKey ? 20 : 5; const dx = event.key === "ArrowLeft" ? -delta : event.key === "ArrowRight" ? delta : 0; const dy = event.key === "ArrowUp" ? -delta : event.key === "ArrowDown" ? delta : 0; setNodeLayout(current => ({ ...current, [node.sense.id]: { x: node.x + dx, y: node.y + dy, isAnchor: true, revision: (current[node.sense.id]?.revision ?? 0) + 1 } })); } }}>
               <rect x={node.x - 75} y={node.y - 31} width="150" height="62" rx="11" className="graph-node-box" />
               <text x={node.x} y={node.y - 5} className="graph-node-title" textAnchor="middle">{node.profile.headword.length > 19 ? node.profile.headword.slice(0, 17) + "…" : node.profile.headword}</text>
               <text x={node.x} y={node.y + 13} className="graph-node-subtitle" textAnchor="middle">{node.profile.cefrBand ? `${node.profile.cefrBand} · ` : ""}{POS_LABEL[node.sense.partOfSpeech]} · {node.sense.vietnameseMeaning.length > 17 ? node.sense.vietnameseMeaning.slice(0, 15) + "…" : node.sense.vietnameseMeaning}</text>
@@ -1123,6 +1128,8 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
             <button ref={settingsCloseRef} type="button" className="primary-button" onClick={() => setSettingsOpen(false)}>Quit settings ✕</button>
           </div>
         </header>
+        {notice && <p className="notice-banner" role="status">{notice}</p>}
+        {error && <p className="form-error" role="alert">{error}</p>}
       <div className="graph-settings-controls">
         <section className="graph-settings-section graph-background-settings" aria-labelledby="graph-background-title">
           <div><p className="eyebrow">CANVAS APPEARANCE</p><h3 id="graph-background-title">Graph Background</h3><p className="helper-text">Choose a background for every Workspace or override only the selected Workspace.</p></div>
