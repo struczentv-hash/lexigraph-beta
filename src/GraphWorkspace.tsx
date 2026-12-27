@@ -484,9 +484,24 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     layoutRef.current = { ...layoutRef.current, nodes };
     setNodeLayout(nodes);
     setNotice("Node unpinned. Physics may move it when needed.");
+    const epoch = workspaceEpochRef.current;
+    physicsFrameRef.current = window.requestAnimationFrame(() => {
+      physicsFrameRef.current = null;
+      if (isCurrentWorkspaceEpoch(epoch, workspaceEpochRef.current) && layoutLoadedRef.current && !layoutLoadFailedRef.current) {
+        startSpatialPhysics();
+      }
+    });
   }
 
   function resetWorkspaceLayout() {
+    pointerCleanupRef.current?.();
+    pointerCleanupRef.current = null;
+    canvasDragRef.current = null;
+    if (physicsFrameRef.current !== null) cancelAnimationFrame(physicsFrameRef.current);
+    physicsFrameRef.current = null;
+    physicsSessionRef.current = null;
+    setLayoutDragging(false);
+    setCanvasPanning(false);
     const columns = Math.max(1, Math.min(4, Math.ceil(Math.sqrt(allNodeList.length * 1.45))));
     const rows = Math.max(1, Math.ceil(allNodeList.length / columns));
     const height = Math.max(420, rows * 128 + 60);
