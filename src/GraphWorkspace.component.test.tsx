@@ -320,6 +320,37 @@ describe("GraphWorkspace lifecycle regressions", () => {
     expect(findElement(controls, element => element.type === "button" && element.props["aria-label"] === "Reset camera")).toBeTruthy();
   });
 
+
+  it("pans the camera with one touch pointer on empty canvas", async () => {
+    const { apiRequest } = createApi();
+    const tree = await renderLoaded(apiRequest);
+    const svg = findElement(tree, element => element.type === "svg");
+    const svgElement = {
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
+      getScreenCTM: () => null,
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 900, height: 420 }),
+      setPointerCapture: vi.fn(),
+    } as unknown as SVGSVGElement;
+    const ref = svg.props.ref ?? svg.ref;
+    ref(svgElement);
+    const panEvent = {
+      pointerType: "touch", pointerId: 9, clientX: 100, clientY: 100, currentTarget: svgElement,
+      target: { classList: { contains: () => true } },
+      preventDefault: vi.fn(), stopPropagation: vi.fn(),
+    };
+    svg.props.onPointerDownCapture(panEvent);
+    svg.props.onPointerDown(panEvent);
+    const move = windowMock.addEventListener.mock.calls
+      .filter((call: any[]) => call[0] === "pointermove")
+      .at(-1)?.[1] as ((event: any) => void) | undefined;
+    move?.({ pointerId: 9, pointerType: "touch", clientX: 150, clientY: 125, preventDefault: vi.fn() });
+    const panned = flushRender({ apiRequest, workspaceId: "workspace-a" });
+    const cameraGroup = findElement(panned, element =>
+      element.type === "g" && typeof element.props.transform === "string" && element.props.transform.includes("scale("),
+    );
+    expect(cameraGroup.props.transform).toContain("translate(50 25) scale(1)");
+  });
+
   it("transitions an empty-canvas one-finger pan into midpoint-anchored pinch zoom", async () => {
     const { apiRequest } = createApi();
     const tree = await renderLoaded(apiRequest);
