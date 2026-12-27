@@ -307,4 +307,51 @@ describe("GraphWorkspace lifecycle regressions", () => {
     expect(windowMock.confirm).toHaveBeenCalledOnce();
     expect(windowMock.confirm.mock.calls[0][0]).toContain("manually arranged");
   });
+  it("renders camera controls outside the legend so Focus Mode does not hide them", async () => {
+    const { apiRequest } = createApi();
+    let tree = await renderLoaded(apiRequest);
+    const focusButton = findElement(tree, element => element.type === "button" && element.props.className === "primary-button graph-focus-toggle");
+    focusButton.props.onClick();
+    tree = flushRender({ apiRequest, workspaceId: "workspace-a" });
+    const controls = findElement(tree, element => element.type === "div" && element.props.className === "graph-camera-controls");
+    expect(controls).toBeTruthy();
+    expect(findElement(controls, element => element.type === "button" && element.props["aria-label"] === "Zoom in")).toBeTruthy();
+    expect(findElement(controls, element => element.type === "button" && element.props["aria-label"] === "Zoom out")).toBeTruthy();
+    expect(findElement(controls, element => element.type === "button" && element.props["aria-label"] === "Reset camera")).toBeTruthy();
+  });
+
+  it("transitions an empty-canvas one-finger pan into midpoint-anchored pinch zoom", async () => {
+    const { apiRequest } = createApi();
+    const tree = await renderLoaded(apiRequest);
+    const svg = findElement(tree, element => element.type === "svg");
+    const svgElement = {
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
+      getScreenCTM: () => null,
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 900, height: 420 }),
+      setPointerCapture: vi.fn(),
+    } as unknown as SVGSVGElement;
+    const ref = svg.props.ref ?? svg.ref;
+    ref(svgElement);
+    const event = (pointerId: number, clientX: number, clientY: number) => ({
+      pointerType: "touch", pointerId, clientX, clientY, currentTarget: svgElement,
+      target: { classList: { contains: () => true } },
+      preventDefault: vi.fn(), stopPropagation: vi.fn(),
+    });
+    const first = event(1, 100, 100);
+    svg.props.onPointerDownCapture(first);
+    svg.props.onPointerDown(first);
+    const second = event(2, 200, 100);
+    svg.props.onPointerDownCapture(second);
+    const move = windowMock.addEventListener.mock.calls
+      .filter((call: any[]) => call[0] === "pointermove")
+      .at(-1)?.[1] as ((event: any) => void) | undefined;
+    expect(move).toBeTypeOf("function");
+    move?.({ pointerId: 2, pointerType: "touch", clientX: 300, clientY: 100, preventDefault: vi.fn() });
+    const zoomed = flushRender({ apiRequest, workspaceId: "workspace-a" });
+    const cameraGroup = findElement(zoomed, element =>
+      element.type === "g" && typeof element.props.transform === "string" && element.props.transform.includes("scale("),
+    );
+    expect(cameraGroup.props.transform).toContain("translate(-100 -100) scale(2)");
+  });
+
 });
