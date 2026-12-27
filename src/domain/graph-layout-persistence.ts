@@ -117,3 +117,32 @@ export function graphPhysicsInputsChanged(previous: GraphPhysicsInputs, next: Gr
     !sameGraphSnapshot(previous.meaningBonds, next.meaningBonds) ||
     !sameGraphSnapshot(previous.wordformBonds, next.wordformBonds);
 }
+
+export function reconcileSavedLayout(
+  current: LayoutMaps,
+  submitted: LayoutChanges,
+  server: LayoutMaps,
+): LayoutMaps {
+  const reconcile = (
+    currentValues: LayoutMap,
+    submittedValues: Array<{ id: string } & LayoutPosition>,
+    serverValues: LayoutMap,
+  ): LayoutMap => {
+    const next = { ...currentValues };
+    for (const sent of submittedValues) {
+      const authoritative = serverValues[sent.id];
+      if (!authoritative) continue;
+      const latest = next[sent.id];
+      const unchangedSinceSubmission = !latest ||
+        (latest.x === sent.x && latest.y === sent.y && latest.isAnchor === sent.isAnchor);
+      next[sent.id] = unchangedSinceSubmission
+        ? authoritative
+        : { ...latest, revision: Math.max(latest.revision, authoritative.revision) + 1 };
+    }
+    return next;
+  };
+  return {
+    nodes: reconcile(current.nodes, submitted.nodes, server.nodes),
+    clusters: reconcile(current.clusters, submitted.clusters, server.clusters),
+  };
+}
