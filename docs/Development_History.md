@@ -1033,3 +1033,21 @@ The owner reviewed PR #149 at head `2de6381` and requested four pre-merge correc
 - **Verification:** exact-head push workflow #52102712654 passed on implementation head 3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc. Domain suite: 56 files / 383 tests passed; the separate acceptance suite: 2 files / 5 tests passed; frontend/backend typechecks and builds, Prisma/PostgreSQL checks, HTTP acceptance and dependency audit passed.
 - **Status:** PR remains open and unmerged. Real physical-device testing has not been performed; CI and desktop emulation are not mobile-device acceptance.
 - **Boundaries:** camera remains ephemeral. No API/schema/migration, Workspace layout persistence, physics, semantic relationship, canonical vocabulary, production data, or deployment changes.
+
+
+## 2026-12-27 — PR #155: Mobile Graph Interaction merged
+
+- **Summary:** Added two-finger pinch zoom around the moving midpoint, one-finger pan on empty canvas, distinct Node/Cluster drag handling, and accessible camera controls visible in Focus Mode. Camera remains ephemeral.
+- **PR:** [#155](https://github.com/struczentv-hash/lexigraph-beta/pull/155)
+- **Merge:** `4bebe8308817d592ee2b6bd5af2ccf882be78154`.
+- **Implementation head:** `3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc`; exact-head push workflow #52102712654 passed (56 files / 383 tests, 2 acceptance files / 5 tests, typechecks/builds, PostgreSQL/HTTP acceptance and dependency audit).
+- **Verification boundary:** physical mobile-device testing remains pending.
+
+## 2026-12-27 — PR #156: Graph Drag Propagation (owner-approved)
+
+- **Scope:** Replace the two-hop limit with unlimited propagation and distance attenuation; propagate through Similarity, directional SPECIFICITY on eligible Similarity Bonds, and Wordform; exclude Antonym and Cluster membership.
+- **Specificity direction:** dragging the more-specific endpoint transmits stronger force toward the less-specific endpoint; dragging the less-specific endpoint transmits weaker force toward the more-specific endpoint. Directional effects compound with path-distance attenuation.
+- **Wordform:** connect every visible SenseNode in one linked WordProfile to every visible SenseNode in the other linked WordProfile.
+- **Duplicate/cycle control:** compute the strongest cumulative path weight for each reachable Node and generate one drag-follow force per target Node, preventing repeated accumulation through cycles or multiple paths.
+- **Anchors:** temporarily disable the entire Graph pin/anchor mechanism for Node and Cluster interactions. Ignore historical anchor flags at runtime, do not create new anchors on drop or keyboard movement, and preserve stored anchor flags unchanged while saving coordinates. The actively dragged Node is only a temporary kinematic target.
+- **Boundaries:** no canonical semantic-data mutation, API/schema/migration change, production data operation, or deployment. Physical constants remain centralized and tunable implementation defaults.
