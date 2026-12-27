@@ -478,3 +478,8 @@ CI must test this invariant against PostgreSQL by inserting valid shared and Wor
 ### 20.1 Upload-to-preference failure boundary
 
 Graph background upload is a two-stage operation: upload and verify the MediaAsset, then persist the BackgroundPreference. If the second stage fails, the client must request deletion through the existing authenticated `DELETE /media/assets/:assetId` API. This queues the normal Media System deletion lifecycle and removes any references. If cleanup cannot be confirmed, show a clear warning including the asset ID. Do not clean up when the preference was saved successfully and only a subsequent UI refresh failed. No direct object-storage credentials or deletion calls are permitted in the browser.
+
+
+### 20.2 PR #150 implementation and verification
+
+Implemented in PR #150. Exact-head push workflow #52050243193 and pull-request workflow #52050247777 both passed on `83ec425f80e66cadea337aee76b03fd100ccfb33`. The PostgreSQL constraint verification exercised both accepted key forms and malformed UUID rejection; Prisma migration synchronization, domain tests, frontend/backend typechecks and builds, PostgreSQL/HTTP acceptance, runtime readiness/CORS checks, and dependency audit passed. The PR remains unmerged; no production migration, data operation or deployment has occurred.
