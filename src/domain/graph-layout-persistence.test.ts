@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, createCoalescedTask,
   filterLayoutForVisibleIds, hasFinitePosition, hasPointerMoved, sameGraphSnapshot,
-  isCurrentWorkspaceEpoch, resetLayoutMap, setPositionAnchor, type LayoutMaps,
+  graphPhysicsInputsChanged, isCurrentWorkspaceEpoch, resetLayoutMap, setPositionAnchor, type LayoutMaps,
 } from "./graph-layout-persistence";
 
 const pos = (x: number, y: number, isAnchor = false, revision = 1) => ({ x, y, isAnchor, revision });
@@ -74,6 +74,16 @@ describe("Graph layout persistence guards", () => {
     callbacks.get(2)?.();
     expect(refresh).toHaveBeenCalledOnce();
     coalescer.cancel();
+  });
+
+  it("restarts physics only when Node or Bond graph inputs actually change", () => {
+    const previous = { profiles: [{ id: "p1" }], meaningBonds: [{ id: "b1" }], wordformBonds: [] };
+    expect(graphPhysicsInputsChanged(previous, {
+      profiles: [{ id: "p1" }], meaningBonds: [{ id: "b1" }], wordformBonds: [],
+    })).toBe(false);
+    expect(graphPhysicsInputsChanged(previous, {
+      profiles: [{ id: "p1" }], meaningBonds: [{ id: "b2" }], wordformBonds: [],
+    })).toBe(true);
   });
 
   it("preserves graph snapshot identity when fetched data is unchanged", () => {
