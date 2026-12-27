@@ -1,7 +1,7 @@
 # The Ongoing
 
-**Updated at:** 26 December 2026  
-**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfix #147 merged; hotfix #148 addresses missing custom-background visibility and unreliable Node dragging  
+**Updated at:** 27 December 2026  
+**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#148 merged; Graph layout reliability hotfix #149 — owner review corrections implemented; exact-head CI passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1`  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
@@ -10,7 +10,7 @@
 **UI Rework 2.0.1 — COMPLETE.** Phases A–F and Hotfixes #137–#142 are merged. PR #142 merged at 7cac9cb304eea6fedee92ce6a23d304a072ec7b7, closing the approved UI Rework scope. No further UI Rework work is active.
 
 ## Current sub-phase
-**Lexigraph 2.0.2 — Spatial Workspace.** Phases A–F are implemented and merged through PRs #143–#146. PR #146 merged at de5c39e64a3e9298d9e47cda5672ee64a578f844; exact-head CI passed before merge. PR #147 merged at c50934f857fcf609dff4e61fb07755ce13b01590. The current follow-up is hotfix #148 for custom-background discoverability and reliable pointer-driven Node/Cluster dragging.
+**Lexigraph 2.0.2 — Spatial Workspace.** Phases A–F are implemented and merged through PRs #143–#146. PR #146 merged at de5c39e64a3e9298d9e47cda5672ee64a578f844; exact-head CI passed before merge. PR #147 merged at c50934f857fcf609dff4e61fb07755ce13b01590. PR #148 merged at e3e5df344f461164b49529c7e5a1a9ac309da06f. The current follow-up is hotfix #149 for Graph layout persistence, Workspace isolation, refresh stability, unpinning and batch writes.
 
 The product direction is a Workspace-scoped spatial canvas where Meaning Nodes and Clusters can be freely positioned, related elements respond through a hybrid relationship/physics system, motion settles and sleeps when stable, and each Workspace restores its own saved layout.
 
@@ -40,7 +40,7 @@ The authoritative 2.0.2 documents are the [Spatial Workspace roadmap](roadmap/06
 
 ## Current hotfix — Graph interactions and background
 
-**Hotfix #147 — MERGED.** Merge commit c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed before merge. The owner subsequently reported that Custom Background was not discoverable and Nodes could no longer be dragged. **Hotfix #148 — IMPLEMENTED; EXACT-HEAD CI PASSED; PR #148 OPEN FOR OWNER REVIEW** addresses those regressions.
+**Hotfix #147 — MERGED.** Merge commit c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed before merge. The owner subsequently reported that Custom Background was not discoverable and Nodes could no longer be dragged. **Hotfix #148 — MERGED** at e3e5df344f461164b49529c7e5a1a9ac309da06f; exact-head CI passed before merge. The owner has requested hotfix #149 to correct eight Graph persistence, lifecycle, refresh, interaction and performance issues.
 - Make canvas panning reliable and keep Nodes recoverable within the navigable viewport; pan changes only the ephemeral camera transform.
 - Run relationship physics continuously while a Sense Node is being dragged, so connected movable Nodes respond before pointer release. Keep the dragged Node under direct pointer control, preserve anchors, leave unrelated Nodes fixed except for collision resolution, and animate through the existing bounded frame loop.
 - Add Graph Background settings with system-library selection and user upload, reusing the existing Media System and its quotas/read-delivery safeguards.
@@ -61,7 +61,8 @@ The existing BackgroundPreference records and MediaAsset storage are reused; no 
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
-- **Hotfix #148 — Custom Background visibility and pointer drag reliability (26 December 2026):** Owner-reported regressions after PR #147. Make the custom upload option unmistakable, separate it from the system library, surface background-loading errors, and track pointer gestures at window level so Node/Cluster dragging continues outside the SVG event target. Preserve physics, anchor, reduced-motion, and Workspace-scoped persistence rules. Implementation and exact-head CI are complete on commit a19bd700c2aea9c5fc9f24905d7641c14b65fe32; PR #148 remains open, unmerged and undeployed.
+- **Hotfix #149 — Graph layout reliability (27 December 2026):** Implemented eight owner-requested corrections for pointer persistence, Workspace isolation, non-passive wheel zoom, overlay feedback, refresh stability, anchors, and changed-only batch writes. The owner then requested pre-merge fixes for SVG callback-ref listener lifecycle, queued Workspace-scoped flush snapshots, server-authoritative stale-revision reconciliation, and confirmation before Reset layout. Component-level regression tests cover the first three; exact-head PR and push CI passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1` (54 test files, 369 tests; 5 GraphWorkspace component tests). PR remains open and unmerged.
+- **PR #148 — Graph custom-background and pointer-drag corrective hotfix (27 December 2026):** Merged at e3e5df344f461164b49529c7e5a1a9ac309da06f; exact-head CI passed on 0a71547ff2e958490222d53e16a8bbd3e5e9aa45. Preview was deployed; production deployment was not verified.
 - **PR #147 — Graph interaction and background (26 December 2026):** Merged at c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed on 8508e4147012f3cfbaf390a6e3d2dfcef5c62365. PR comment confirms Cloudflare Preview deployment only; production deployment not verified.
 - **Hotfix #147 — Graph interaction and background (26 December 2026):** Owner authorized implementation of reliable canvas pan, live relationship movement during Node drag with animation, and Graph background selection/upload with all-Workspace and selected-Workspace scopes. PR #147 is merged. Its Cloudflare PR comment confirms a preview deployment, not a production deployment. PR #148 is the current corrective hotfix; no production deployment is authorized by this work.
 - **PR #144 — Phase B + C implementation authorized (26 December 2026):** Owner approved separate `WorkspaceNodePosition` and `WorkspaceClusterPosition` tables, extension of the existing inline SVG renderer, and ephemeral (non-persisted) camera Pan/Zoom. Authorization covers implementation and a migration file in the PR only; it does not authorize production migration, deployment, or merge.
@@ -93,3 +94,19 @@ The existing BackgroundPreference records and MediaAsset storage are reused; no 
 - **PR #145 — Phase D + E merged (26 December 2026):** merge commit `2de0d3acfdc3effdc4ce5b5112c38266efb03e28`; exact-head CI passed on `42838c4b01b9298bfb16dcca2835bf1ae9cf8697` (run #51958433599). Relationship physics, Cluster anchor-preserving movement, bounded animation lifecycle and reduced-motion support are now in `main`. No production migration or deployment is implied.
 
 - **Phase F — Integration and Acceptance (26 December 2026):** PR #146 merged at `de5c39e64a3e9298d9e47cda5672ee64a578f844`. PostgreSQL-backed HTTP acceptance covers independent Workspace layouts, ALL/CUSTOM projection, ownership, stale revisions, deletion cascades and canonical semantic non-mutation. Exact-head CI passed on `7ec7857415d1fc8c2f2dd84fa8a39a86ac236a17`. No production migration, data operation or deployment.
+
+
+## PR #149 review follow-up — owner-approved corrections (27 December 2026)
+
+**Status:** Implemented on the existing PR #149 branch; component-level tests added; exact-head CI pending. PR remains open and unmerged.
+
+The owner requested four corrections before merge:
+
+1. Attach the non-passive wheel listener to the actual SVG element through a callback ref, so listener installation follows SVG mount/unmount even when canvas height is unchanged or graph filters remount the SVG.
+2. Make final Workspace flush independent of stale React closures. Capture visible Node/Cluster IDs and layout snapshots for the exact Workspace being flushed; queue flush snapshots while another layout request is in flight instead of dropping them.
+3. Treat the server's returned positions and revisions as authoritative for stale submissions. Reconcile rejected records so the client does not immediately resubmit the same obsolete revision indefinitely; preserve newer local edits made while a request was in flight.
+4. Require explicit confirmation before Reset layout clears manually arranged positions.
+
+Component-level tests are required for wheel listener lifecycle, Workspace-switch/unmount flush with in-flight request queueing, and stale-revision response reconciliation. Helper-only tests are insufficient for these regressions.
+
+No merge, production deployment, migration, canonical vocabulary mutation, or semantic relationship mutation is authorized.

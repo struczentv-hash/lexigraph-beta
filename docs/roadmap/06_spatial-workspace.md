@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Roadmap
 
-**Status:** Phases A–F and Graph interaction/background hotfix #147 merged; corrective hotfix #148 in progress  
+**Status:** Phases A–F and Graph hotfixes #147–#148 merged; Graph layout reliability hotfix #149 in progress  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet
@@ -291,3 +291,48 @@ Initial physical constants must be centralized, documented as tunable implementa
 - Preserve live relationship physics, fixed anchors, collision rules, unrelated-node stability, reduced-motion behavior and Workspace-scoped layout persistence.
 - No new schema, API contract, storage provider, paid service or canonical vocabulary mutation.
 - Acceptance: desktop mouse and mobile touch can drag each Node and Cluster; pan only begins on empty canvas; Custom Background upload is visibly separate from the system library; both all-Workspace and selected-Workspace scopes remain available.
+
+
+## 10. Graph layout reliability hotfix #149
+
+**Status:** Owner-requested implementation in progress; no merge or production deployment.
+
+### 10.1 Correctness and lifecycle
+- Ignore click-only pointer gestures. Do not create a Node/Cluster layout entry unless a real drag produced finite `x` and `y`.
+- Filter outgoing layout payloads against current Workspace-visible Node and Cluster identities so deleted or filtered entities cannot invalidate the entire batch.
+- On Workspace changes, flush only the previously loaded Workspace, cancel its animation frame and pointer listeners, clear its layout state, and reject stale callbacks. A failed layout load must leave saving and physics disabled until a successful load/retry.
+- Register wheel zoom with a native `{ passive: false }` listener and clean it up on unmount.
+- Keep status/error messages visible above Settings content when the overlay is open.
+
+### 10.2 Refresh and anchor controls
+- Coalesce `focus` and `visibilitychange` events into one silent refresh.
+- Preserve the current canvas while refreshing. Replace graph data only when its content differs; restart physics only after an actual graph-data change.
+- Provide an explicit Unpin action for an anchored Node and a Reset layout action that clears manual anchors and restores deterministic initial positions.
+- A click alone never sets `isAnchor`; only a completed drag does.
+
+### 10.3 Persistence performance
+- Compare current layout with the last acknowledged layout and submit only changed, currently visible entries.
+- Batch Node upserts and Cluster upserts into at most one SQL statement per entity type inside the existing transaction, preserving revision guards and ownership/projection validation.
+- Keep the API's 1000-entry validation limit and the existing Workspace-scoped layout contract.
+
+### 10.4 Required regression coverage
+- Click-only Node/Cluster gestures do not persist or anchor; real drags always produce finite coordinates.
+- Deleted/filtered Node and Cluster IDs are omitted from payloads.
+- Workspace-switch cancellation prevents stale RAF writes; failed layout loads cannot trigger autosave.
+- Native wheel listener is non-passive and removed during cleanup.
+- Equal graph snapshots do not restart physics; refresh event bursts result in one refresh.
+- Unpin clears anchor state; Reset layout restores initial positions and clears anchors.
+- Changed-only payload generation omits unchanged entries.
+- API tests prove multiple Node/Cluster rows are written using bounded batch statements while stale revision protection remains.
+
+
+## PR #149 owner review follow-up — 27 December 2026
+
+PR #149 now implements these additional lifecycle and safety requirements; verify them with the listed component-level regression tests and exact-head CI before merge:
+
+- The SVG's native non-passive wheel listener is attached and removed by the SVG callback-ref lifecycle. It must survive initial conditional mount, same-height graphs, graph refresh, Bond creation, and CEFR filter remount.
+- A Workspace switch and component unmount capture the departing Workspace's own visible Node/Cluster IDs and latest layout. A final flush arriving during an in-flight request is queued and eventually sent for the correct Workspace.
+- Stale-revision responses reconcile local coordinates, anchor state, and revision from the server. An unchanged rejected payload must not trigger an immediate retry loop or continue retrying after leaving Graph.
+- Reset layout requires an explicit confirmation step before clearing manual positions.
+
+Acceptance requires component-level tests for the first three items in addition to existing domain/API tests. Exact-head PR workflow #52045328260 and push workflow #52045321260 passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1`; 54 test files / 369 tests passed, including the 5 GraphWorkspace component regression tests. PR remains unmerged pending owner approval.

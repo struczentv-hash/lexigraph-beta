@@ -2,6 +2,14 @@
 
 Chronological record of merged pull requests. Each merged PR has one entry. PRs that were closed without merging are omitted. Detailed diffs and any CI evidence are available from the linked pull request. This file never records the SHA or CI run of the commit that contains its own entry.
 
+## 2026-12-27 — PR #148: fix(graph): restore Node dragging and expose Custom Background
+
+- **Summary:** Made Custom Background explicit in Graph Settings and hardened Node/Cluster pointer tracking, pointer identity and SVG coordinate conversion.
+- **PR:** [#148](https://github.com/struczentv-hash/lexigraph-beta/pull/148)
+- **Merge:** e3e5df344f461164b49529c7e5a1a9ac309da06f.
+- **Implementation head:** 0a71547ff2e958490222d53e16a8bbd3e5e9aa45; exact-head PR and push CI passed.
+- **Deployment:** Cloudflare Worker PR Preview was confirmed; production deployment was not verified.
+
 ## 2026-12-26 — PR #147: fix(graph): improve live spatial interaction and Graph backgrounds
 
 - **Summary:** Added Graph Canvas pan, live relationship physics during Sense Node drag, shared/Workspace-specific Graph backgrounds, system-library selection and user uploads using the existing Media System.
@@ -941,3 +949,18 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 - Added a best-effort layout flush when the Graph component unmounts or switches Workspace, preventing debounce cleanup from discarding the latest pending snapshot.
 - Exact-head commit: `8eb001ca88250b34929eadbb2a88123cc533b88e`. Pull-request workflow run #51960732820 passed; push workflow run #51960725893 also passed.
 - PR #146 remains open and unmerged for owner review. No production migration, backfill, deployment, paid service/billing change or Gemini activation occurred.
+
+
+## 2026-12-27 — PR #149 owner review follow-up
+
+The owner reviewed PR #149 at head `2de6381` and requested four pre-merge corrections: SVG callback-ref wheel listener lifecycle; Workspace-correct queued final flushes; authoritative server revision/position reconciliation to stop stale retry loops; and confirmation before Reset layout. Component-level tests are explicitly required for the first three issues. Work is being applied to the existing PR branch; no merge or production rollout is authorized by this request.
+
+
+## 2026-12-27 — PR #149 review corrections implemented
+
+- Replaced the canvas-height-dependent wheel effect with a native non-passive wheel listener installed and removed by the mounted SVG callback ref.
+- Workspace visibility IDs are now captured from the matching fetched graph projection and stored by Workspace. Final flush captures a layout snapshot, queues it when another save is in flight, and drains queued Workspace snapshots serially through the corresponding acknowledged baseline.
+- Save responses reconcile submitted records against the server-returned coordinates, anchor state, and revision. A stale rejected position is replaced with the authoritative server value; newer local edits made after submission are preserved and rebased. Immediate retry-on-diff was removed.
+- Reset layout now asks for explicit confirmation before clearing manual positions.
+- Added GraphWorkspace component lifecycle regression tests for SVG callback-ref listener attach/detach/remount, Workspace switch with an in-flight save and queued final flush, component unmount flush, stale higher-revision response reconciliation/no retry, and reset confirmation. Existing domain tests cover the pure reconciliation rules.
+- Exact-head PR workflow #52045328260 and push workflow #52045321260 both passed on `1db2f7b9c9e4025d3e0f319e41d3f6e5703c4cb1`. Vitest reported 54 test files and 369 passing tests, including 5 tests in `src/GraphWorkspace.component.test.tsx`. Frontend/backend typechecks and builds, Prisma migration verification, PostgreSQL/HTTP acceptance and security audit all passed. PR #149 remains open and unmerged; no production deployment or data operation occurred.

@@ -45,12 +45,54 @@ describe("SpatialLayoutService", () => {
     await expect(service.get(actor, workspaceId)).rejects.toBeInstanceOf(NotFoundException);
   });
 
+  it("rejects duplicate IDs before constructing a bulk upsert statement", async () => {
+    const { service, tx } = harness();
+    await expect(service.save(actor, workspaceId, {
+      nodes: [
+        { id: senseId, x: 1, y: 2, isAnchor: false, revision: 1 },
+        { id: senseId, x: 3, y: 4, isAnchor: true, revision: 2 },
+      ],
+      clusters: [],
+    })).rejects.toBeInstanceOf(BadRequestException);
+    expect(tx.$executeRaw).not.toHaveBeenCalled();
+  });
+
   it("rejects a canonical SenseNode excluded from the Workspace projection", async () => {
     const { service } = harness();
     await expect(service.save(actor, workspaceId, {
       nodes: [{ id: "66666666-6666-4666-8666-666666666666", x: 12, y: 24, isAnchor: true, revision: 1 }],
       clusters: [],
     })).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it("batch-upserts many Node and Cluster positions in at most two SQL statements", async () => {
+    const { service, prisma, tx } = harness();
+    const nodeIds = [
+      senseId,
+      "66666666-6666-4666-8666-666666666666",
+      "77777777-7777-4777-8777-777777777777",
+    ];
+    const clusterIds = [
+      clusterId,
+      "88888888-8888-4888-8888-888888888888",
+    ];
+    (prisma.workspaceWordProfile.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([{
+      inclusionMode: "CUSTOM",
+      selectedSenses: nodeIds.map(senseNodeId => ({ senseNodeId })),
+      wordProfile: { senses: nodeIds.map(id => ({ id })) },
+    }]);
+    (prisma.senseNode.findMany as ReturnType<typeof vi.fn>).mockResolvedValue(
+      nodeIds.map(id => ({ id, wordProfileId: profileId })),
+    );
+    (prisma.cluster.findMany as ReturnType<typeof vi.fn>).mockResolvedValue(clusterIds.map(id => ({ id })));
+    await service.save(actor, workspaceId, {
+      nodes: nodeIds.map((id, index) => ({ id, x: index * 10, y: index * 20, isAnchor: false, revision: index + 1 })),
+      clusters: clusterIds.map((id, index) => ({ id, x: index * 30, y: index * 40, isAnchor: false, revision: index + 1 })),
+    });
+    expect(prisma.$transaction).toHaveBeenCalledOnce();
+    expect(tx.$executeRaw).toHaveBeenCalledTimes(2);
+    expect(String(tx.$executeRaw.mock.calls[0][0])).toContain("jsonb_to_recordset");
+    expect(String(tx.$executeRaw.mock.calls[1][0])).toContain("jsonb_to_recordset");
   });
 
   it("persists layout metadata transactionally without invoking semantic mutation delegates", async () => {

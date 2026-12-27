@@ -4,6 +4,7 @@ import { findWorkspaceCluster } from "./domain/workspace-cluster";
 import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
 import { getMediaObjectUrl } from "./media-image-cache";
 import { clientToSvgPoint, isMatchingPointerId } from "./domain/graph-pointer-gesture";
+import { addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, createCoalescedTask, graphPhysicsInputsChanged, hasPointerMoved, isCurrentWorkspaceEpoch, reconcileSavedLayout, resetLayoutMap, sameGraphSnapshot, setPositionAnchor, type LayoutMaps } from "./domain/graph-layout-persistence";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Profile = WordProfile & { senses: SenseNode[] };
@@ -46,7 +47,8 @@ type ClusterDetail = ClusterRecord & { memberships: Membership[]; children: Clus
 type GraphNode = { sense: SenseNode; profile: Profile; x: number; y: number };
 type SpatialPosition = { x: number; y: number; isAnchor: boolean; revision: number };
 type SpatialLayoutResponse = { nodes: Array<{ senseNodeId: string; x: number; y: number; isAnchor: boolean; revision: number }>; clusters: Array<{ clusterId: string; x: number; y: number; isAnchor: boolean; revision: number }> };
-type CanvasDrag = { kind: "pan" | "node" | "cluster"; id?: string; pointerId: number; lastX: number; lastY: number; memberIds?: string[] };
+type WorkspaceLayoutSnapshot = { layout: LayoutMaps; visibleNodeIds: string[]; visibleClusterIds: string[] };
+type CanvasDrag = { kind: "pan" | "node" | "cluster"; id?: string; pointerId: number; lastX: number; lastY: number; startClientX: number; startClientY: number; moved: boolean; memberIds?: string[] };
 type GraphMediaAsset = { id: string; category: "AVATAR" | "BACKGROUND"; source: "USER_UPLOAD" | "SYSTEM"; version: number; width: number | null; height: number | null; byteSize: number | null };
 type GraphBackgroundPreference = {
   scope: "WORKSPACE";
@@ -83,15 +85,29 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 });
   const [canvasPanning, setCanvasPanning] = useState(false);
   const canvasDragRef = useRef<CanvasDrag | null>(null);
-  const canvasSvgRef = useRef<SVGSVGElement | null>(null);
+  const canvasSvgElementRef = useRef<SVGSVGElement | null>(null);
+  const canvasHeightRef = useRef(420);
   const pointerCleanupRef = useRef<(() => void) | null>(null);
   const physicsFrameRef = useRef<number | null>(null);
   const physicsSessionRef = useRef<GraphPhysicsSession | null>(null);
   const graphInitializedRef = useRef(false);
   const layoutRef = useRef({ nodes: nodeLayout, clusters: clusterLayout });
+  const persistedLayoutRef = useRef<LayoutMaps>({ nodes: {}, clusters: {} });
+  const persistedLayoutsByWorkspaceRef = useRef(new Map<string, LayoutMaps>());
+  const visibleLayoutIdsByWorkspaceRef = useRef(new Map<string, { nodes: string[]; clusters: string[] }>());
+  const pendingLayoutSavesRef = useRef(new Map<string, WorkspaceLayoutSnapshot>());
+  const layoutSaveInFlightRef = useRef(false);
+  const componentMountedRef = useRef(true);
+  const layoutWorkspaceIdRef = useRef<string | undefined>(workspaceId);
+  const layoutLoadFailedRef = useRef(false);
+  const workspaceEpochRef = useRef(0);
+  const graphPhysicsSnapshotRef = useRef({ profiles, meaningBonds, wordformBonds });
+  const graphPhysicsWorkspaceRef = useRef<string | undefined>(workspaceId);
+  const pendingGraphPhysicsRef = useRef(false);
   const apiRequestRef = useRef(apiRequest);
   const layoutLoadedRef = useRef(layoutLoaded);
   const [selectedClusterId, setSelectedClusterId] = useState("");
+  const [selectedNodeId, setSelectedNodeId] = useState("");
   const [clusterDetail, setClusterDetail] = useState<ClusterDetail | null>(null);
   const [showAntonyms, setShowAntonyms] = useState(false);
   const [showWordforms, setShowWordforms] = useState(true);
@@ -132,8 +148,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const [wordformBondSearch, setWordformBondSearch] = useState("");
   const [directionalSearch, setDirectionalSearch] = useState("");
 
-  const refresh = useCallback(async (): Promise<ClusterRecord[] | null> => {
-    setLoading(true); setError("");
+  const refresh = useCallback(async ({ silent = false }: { silent?: boolean } = {}): Promise<ClusterRecord[] | null> => {
+    const requestedWorkspaceId = workspaceId;
+    if (!silent) { setLoading(true); setError(""); }
     try {
       let nextProfiles: Profile[];
       let nextMeaning: MeaningBondRecord[];
@@ -154,16 +171,45 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
           apiRequest<ClusterRecord[]>("/clusters"),
         ]);
       }
-      setProfiles(nextProfiles); setMeaningBonds(nextMeaning); setWordformBonds(nextWordforms); setClusters(nextClusters);
+      if (layoutWorkspaceIdRef.current !== requestedWorkspaceId) return null;
+      if (requestedWorkspaceId) {
+        const visibleNodeIds = nextProfiles.flatMap(profile => profile.senses.map(sense => sense.id));
+        const visibleNodeIdSet = new Set(visibleNodeIds);
+        const visibleClusterIds = nextClusters
+          .filter(cluster => (cluster.memberships ?? []).some(member => visibleNodeIdSet.has(member.senseNodeId)))
+          .map(cluster => cluster.id);
+        visibleLayoutIdsByWorkspaceRef.current.set(requestedWorkspaceId, {
+          nodes: visibleNodeIds,
+          clusters: visibleClusterIds,
+        });
+      }
+      const nextPhysicsInputs = { profiles: nextProfiles, meaningBonds: nextMeaning, wordformBonds: nextWordforms };
+      const physicsInputsChanged = graphPhysicsInputsChanged(graphPhysicsSnapshotRef.current, nextPhysicsInputs);
+      if (graphPhysicsWorkspaceRef.current !== requestedWorkspaceId) {
+        pendingGraphPhysicsRef.current = physicsInputsChanged;
+        graphPhysicsWorkspaceRef.current = requestedWorkspaceId;
+      } else if (physicsInputsChanged) {
+        pendingGraphPhysicsRef.current = true;
+      }
+      graphPhysicsSnapshotRef.current = nextPhysicsInputs;
+      setProfiles(current => sameGraphSnapshot(current, nextProfiles) ? current : nextProfiles);
+      setMeaningBonds(current => sameGraphSnapshot(current, nextMeaning) ? current : nextMeaning);
+      setWordformBonds(current => sameGraphSnapshot(current, nextWordforms) ? current : nextWordforms);
+      setClusters(current => sameGraphSnapshot(current, nextClusters) ? current : nextClusters);
       setSelectedClusterId(current => nextClusters.some(cluster => cluster.id === current) ? current : "");
+      setSelectedNodeId(current => nextProfiles.some(profile => profile.senses.some(sense => sense.id === current)) ? current : "");
       setClusterDetail(current => {
         if (!current) return null;
         const projected = nextClusters.find(cluster => cluster.id === current.id);
         return projected?.memberships ? { ...current, ...projected, memberships: projected.memberships, children: [] } : null;
       });
       return nextClusters;
-    } catch (e) { setError(e instanceof Error ? e.message : "Unable to load the graph."); return null; }
-    finally { setLoading(false); }
+    } catch (e) {
+      if (layoutWorkspaceIdRef.current === requestedWorkspaceId) setError(e instanceof Error ? e.message : "Unable to load the graph.");
+      return null;
+    } finally {
+      if (!silent && layoutWorkspaceIdRef.current === requestedWorkspaceId) setLoading(false);
+    }
   }, [apiRequest, workspaceId]);
 
   useEffect(() => {
@@ -244,104 +290,99 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
 
   useEffect(() => {
     let active = true;
+    workspaceEpochRef.current += 1;
+    layoutWorkspaceIdRef.current = workspaceId;
+    layoutLoadedRef.current = false;
+    layoutLoadFailedRef.current = false;
+    if (workspaceId) visibleLayoutIdsByWorkspaceRef.current.delete(workspaceId);
     setLayoutLoaded(false);
+    setNodeLayout({});
+    setClusterLayout({});
+    layoutRef.current = { nodes: {}, clusters: {} };
+    persistedLayoutRef.current = { nodes: {}, clusters: {} };
+    setLayoutDragging(false);
+    setCanvasPanning(false);
+    setSelectedNodeId("");
     setCamera({ x: 0, y: 0, scale: 1 });
     if (!workspaceId) {
-      setNodeLayout({}); setClusterLayout({}); setLayoutLoaded(true);
-      return () => { active = false; };
+      layoutLoadedRef.current = true;
+      setLayoutLoaded(true);
+    } else {
+      void apiRequest<SpatialLayoutResponse>(`/workspaces/${workspaceId}/layout`).then(layout => {
+        if (!active || layoutWorkspaceIdRef.current !== workspaceId) return;
+        const nodes = Object.fromEntries(layout.nodes.map(item => [item.senseNodeId, {
+          x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+        }]));
+        const clusters = Object.fromEntries(layout.clusters.map(item => [item.clusterId, {
+          x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+        }]));
+        layoutRef.current = { nodes, clusters };
+        persistedLayoutRef.current = { nodes, clusters };
+        persistedLayoutsByWorkspaceRef.current.set(workspaceId, { nodes, clusters });
+        layoutLoadFailedRef.current = false;
+        layoutLoadedRef.current = true;
+        setNodeLayout(nodes);
+        setClusterLayout(clusters);
+        setLayoutLoaded(true);
+      }).catch(e => {
+        if (!active || layoutWorkspaceIdRef.current !== workspaceId) return;
+        layoutLoadFailedRef.current = true;
+        layoutLoadedRef.current = false;
+        setLayoutLoaded(false);
+        setError(e instanceof Error ? e.message : "Unable to restore this Workspace layout.");
+      });
     }
-    void apiRequest<SpatialLayoutResponse>(`/workspaces/${workspaceId}/layout`).then(layout => {
-      if (!active) return;
-      setNodeLayout(Object.fromEntries(layout.nodes.map(item => [item.senseNodeId, {
-        x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
-      }])));
-      setClusterLayout(Object.fromEntries(layout.clusters.map(item => [item.clusterId, {
-        x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
-      }])));
-    }).catch(e => { if (active) setError(e instanceof Error ? e.message : "Unable to restore this Workspace layout."); })
-      .finally(() => { if (active) setLayoutLoaded(true); });
-    return () => { active = false; };
+    return () => {
+      active = false;
+      if (workspaceId) flushWorkspaceLayout(workspaceId);
+      if (physicsFrameRef.current !== null) cancelAnimationFrame(physicsFrameRef.current);
+      physicsFrameRef.current = null;
+      pointerCleanupRef.current?.();
+      pointerCleanupRef.current = null;
+      canvasDragRef.current = null;
+      physicsSessionRef.current = null;
+      setLayoutDragging(false);
+      setCanvasPanning(false);
+    };
   }, [apiRequest, workspaceId]);
 
-  useEffect(() => { layoutRef.current = { nodes: nodeLayout, clusters: clusterLayout }; }, [nodeLayout, clusterLayout]);
   useEffect(() => { apiRequestRef.current = apiRequest; }, [apiRequest]);
-  useEffect(() => { layoutLoadedRef.current = layoutLoaded; }, [layoutLoaded]);
-
-  const flushWorkspaceLayout = useCallback((targetWorkspaceId: string) => {
-    if (!layoutLoadedRef.current) return;
-    const session = physicsSessionRef.current;
-    if (session) {
-      const latestNodes = { ...layoutRef.current.nodes };
-      for (const body of session.bodies) {
-        const previous = latestNodes[body.id];
-        latestNodes[body.id] = {
-          x: body.x, y: body.y, isAnchor: body.isAnchor,
-          revision: (previous?.revision ?? 0) + 1,
-        };
-      }
-      layoutRef.current = { ...layoutRef.current, nodes: latestNodes };
-    }
-    const current = layoutRef.current;
-    const nodes = Object.entries(current.nodes).map(([id, position]) => ({
-      id, ...position, revision: Math.max(1, position.revision),
-    }));
-    const clusters = Object.entries(current.clusters).map(([id, position]) => ({
-      id, ...position, revision: Math.max(1, position.revision),
-    }));
-    if (!nodes.length && !clusters.length) return;
-    void apiRequestRef.current(`/workspaces/${targetWorkspaceId}/layout`, {
-      method: "PUT", body: JSON.stringify({ nodes, clusters }),
-    }).catch(() => {
-      // Cleanup must not throw during Workspace switching or component unmount.
-    });
+  useEffect(() => {
+    componentMountedRef.current = true;
+    return () => { componentMountedRef.current = false; };
   }, []);
 
-  useEffect(() => {
-    const activeWorkspaceId = workspaceId;
-    return () => {
-      if (activeWorkspaceId) flushWorkspaceLayout(activeWorkspaceId);
-    };
-  }, [workspaceId, flushWorkspaceLayout]);
+  function flushWorkspaceLayout(targetWorkspaceId: string) {
+    saveChangedWorkspaceLayout(targetWorkspaceId);
+  }
 
   useEffect(() => {
-    if (!workspaceId || !layoutLoaded || !layoutDragging) return;
-    const timer = window.setInterval(() => {
-      const current = layoutRef.current;
-      const nodes = Object.entries(current.nodes).map(([id, position]) => ({ id, ...position, revision: Math.max(1, position.revision) }));
-      const clusters = Object.entries(current.clusters).map(([id, position]) => ({ id, ...position, revision: Math.max(1, position.revision) }));
-      if (!nodes.length && !clusters.length) return;
-      void apiRequest(`/workspaces/${workspaceId}/layout`, { method: "PUT", body: JSON.stringify({ nodes, clusters }) })
-        .catch(e => setError(e instanceof Error ? e.message : "Unable to periodically save this Workspace layout."));
-    }, 1500);
+    if (!workspaceId || !layoutLoaded || !layoutDragging || layoutLoadFailedRef.current) return;
+    const timer = window.setInterval(() => saveChangedWorkspaceLayout(workspaceId), 1500);
     return () => window.clearInterval(timer);
-  }, [apiRequest, workspaceId, layoutLoaded, layoutDragging]);
+  }, [workspaceId, layoutLoaded, layoutDragging]);
 
   useEffect(() => {
-    if (!workspaceId || !layoutLoaded) return;
-    const timer = window.setTimeout(() => {
-      const nodes = Object.entries(nodeLayout).map(([id, position]) => ({
-        id, ...position, revision: Math.max(1, position.revision),
-      }));
-      const clusterItems = Object.entries(clusterLayout).map(([id, position]) => ({
-        id, ...position, revision: Math.max(1, position.revision),
-      }));
-      if (!nodes.length && !clusterItems.length) return;
-      void apiRequest<SpatialLayoutResponse>(`/workspaces/${workspaceId}/layout`, {
-        method: "PUT", body: JSON.stringify({ nodes, clusters: clusterItems }),
-      }).catch(e => setError(e instanceof Error ? e.message : "Unable to save this Workspace layout."));
-    }, 700);
+    if (!workspaceId || !layoutLoaded || layoutLoadFailedRef.current) return;
+    const timer = window.setTimeout(() => saveChangedWorkspaceLayout(workspaceId), 700);
     return () => window.clearTimeout(timer);
-  }, [apiRequest, workspaceId, layoutLoaded, nodeLayout, clusterLayout]);
+  }, [workspaceId, layoutLoaded, nodeLayout, clusterLayout]);
 
   useEffect(() => {
+    const refreshCoalescer = createCoalescedTask(
+      (task, delayMs) => window.setTimeout(task, delayMs),
+      handle => window.clearTimeout(handle),
+      () => { void refresh({ silent: true }); },
+    );
     const refreshWhenVisible = () => {
-      if (document.visibilityState === "visible") void refresh();
+      if (document.visibilityState === "visible") refreshCoalescer.schedule();
     };
     window.addEventListener("focus", refreshWhenVisible);
     document.addEventListener("visibilitychange", refreshWhenVisible);
     return () => {
       window.removeEventListener("focus", refreshWhenVisible);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
+      refreshCoalescer.cancel();
     };
   }, [refresh]);
 
@@ -411,6 +452,181 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     return [{ cluster, members, x: saved?.x ?? fallback.x, y: saved?.y ?? fallback.y }];
   }), [clusters, nodeList, clusterLayout]);
 
+  canvasHeightRef.current = canvasHeight;
+  const canvasSvgRef = useCallback((svg: SVGSVGElement | null) => {
+    canvasSvgElementRef.current = svg;
+    if (!svg) return;
+    const handleWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const point = clientToSvgPoint(svg, event.clientX, event.clientY, canvasHeightRef.current);
+      setCamera(current => {
+        const scale = Math.min(3, Math.max(0.45, current.scale * (event.deltaY < 0 ? 1.12 : 0.89)));
+        return { scale, x: point.x - ((point.x - current.x) / current.scale) * scale, y: point.y - ((point.y - current.y) / current.scale) * scale };
+      });
+    };
+    const removeWheelListener = addNonPassiveWheelListener(svg, handleWheel);
+    return () => {
+      removeWheelListener();
+      if (canvasSvgElementRef.current === svg) canvasSvgElementRef.current = null;
+    };
+  }, []);
+
+  function captureWorkspaceLayoutSnapshot(targetWorkspaceId: string): WorkspaceLayoutSnapshot | null {
+    if (!canPersistWorkspaceLayout(layoutWorkspaceIdRef.current, targetWorkspaceId, layoutLoadedRef.current, layoutLoadFailedRef.current)) return null;
+    const visible = visibleLayoutIdsByWorkspaceRef.current.get(targetWorkspaceId);
+    if (!visible) return null;
+    const current: LayoutMaps = {
+      nodes: { ...layoutRef.current.nodes },
+      clusters: { ...layoutRef.current.clusters },
+    };
+    const session = physicsSessionRef.current;
+    if (session && layoutWorkspaceIdRef.current === targetWorkspaceId) {
+      for (const body of session.bodies) {
+        const previous = current.nodes[body.id];
+        if (!previous || previous.x !== body.x || previous.y !== body.y || previous.isAnchor !== body.isAnchor) {
+          current.nodes[body.id] = {
+            x: body.x, y: body.y, isAnchor: body.isAnchor,
+            revision: (previous?.revision ?? 0) + 1,
+          };
+        }
+      }
+      layoutRef.current = current;
+    }
+    return {
+      layout: current,
+      visibleNodeIds: [...visible.nodes],
+      visibleClusterIds: [...visible.clusters],
+    };
+  }
+
+  function drainPendingWorkspaceLayoutSaves() {
+    if (layoutSaveInFlightRef.current) return;
+    const nextPending = pendingLayoutSavesRef.current.entries().next();
+    if (nextPending.done) return;
+    const [nextWorkspaceId, nextSnapshot] = nextPending.value;
+    pendingLayoutSavesRef.current.delete(nextWorkspaceId);
+    sendWorkspaceLayoutSnapshot(nextWorkspaceId, nextSnapshot);
+  }
+
+  function sendWorkspaceLayoutSnapshot(targetWorkspaceId: string, snapshot: WorkspaceLayoutSnapshot) {
+    const persisted = persistedLayoutsByWorkspaceRef.current.get(targetWorkspaceId) ??
+      (layoutWorkspaceIdRef.current === targetWorkspaceId ? persistedLayoutRef.current : { nodes: {}, clusters: {} });
+    const visibleNodeIds = new Set(snapshot.visibleNodeIds);
+    const visibleClusterIds = new Set(snapshot.visibleClusterIds);
+    const changes = collectChangedLayout(snapshot.layout, persisted, visibleNodeIds, visibleClusterIds);
+    if (!changes.nodes.length && !changes.clusters.length) { drainPendingWorkspaceLayoutSaves(); return; }
+
+    layoutSaveInFlightRef.current = true;
+    void apiRequestRef.current<SpatialLayoutResponse>(`/workspaces/${targetWorkspaceId}/layout`, {
+      method: "PUT",
+      body: JSON.stringify({ nodes: changes.nodes, clusters: changes.clusters }),
+    }).then(saved => {
+      const serverLayout: LayoutMaps = {
+        nodes: Object.fromEntries(saved.nodes.map(item => [item.senseNodeId, {
+          x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+        }])),
+        clusters: Object.fromEntries(saved.clusters.map(item => [item.clusterId, {
+          x: item.x, y: item.y, isAnchor: item.isAnchor, revision: item.revision,
+        }])),
+      };
+      persistedLayoutsByWorkspaceRef.current.set(targetWorkspaceId, serverLayout);
+
+      const queuedSnapshot = pendingLayoutSavesRef.current.get(targetWorkspaceId);
+      if (queuedSnapshot) {
+        queuedSnapshot.layout = reconcileSavedLayout(queuedSnapshot.layout, changes, serverLayout);
+      }
+
+      if (layoutWorkspaceIdRef.current === targetWorkspaceId) {
+        const reconciled = reconcileSavedLayout(layoutRef.current, changes, serverLayout);
+        layoutRef.current = reconciled;
+        persistedLayoutRef.current = serverLayout;
+        if (componentMountedRef.current) {
+          setNodeLayout(reconciled.nodes);
+          setClusterLayout(reconciled.clusters);
+        }
+      }
+    }).catch(e => {
+      if (layoutWorkspaceIdRef.current === targetWorkspaceId && componentMountedRef.current) {
+        setError(e instanceof Error ? e.message : "Unable to save this Workspace layout.");
+      }
+    }).finally(() => {
+      layoutSaveInFlightRef.current = false;
+      drainPendingWorkspaceLayoutSaves();
+    });
+  }
+
+  function saveChangedWorkspaceLayout(targetWorkspaceId: string) {
+    const snapshot = captureWorkspaceLayoutSnapshot(targetWorkspaceId);
+    if (!snapshot) return;
+    if (layoutSaveInFlightRef.current) {
+      pendingLayoutSavesRef.current.set(targetWorkspaceId, snapshot);
+      return;
+    }
+    sendWorkspaceLayoutSnapshot(targetWorkspaceId, snapshot);
+  }
+
+  function unpinSelectedNode() {
+    if (!selectedNodeId) return;
+    const nextPosition = setPositionAnchor(layoutRef.current.nodes[selectedNodeId], false);
+    if (!nextPosition) return;
+    const nodes = { ...layoutRef.current.nodes, [selectedNodeId]: nextPosition };
+    layoutRef.current = { ...layoutRef.current, nodes };
+    setNodeLayout(nodes);
+    setNotice("Node unpinned. Physics may move it when needed.");
+    const epoch = workspaceEpochRef.current;
+    physicsFrameRef.current = window.requestAnimationFrame(() => {
+      physicsFrameRef.current = null;
+      if (isCurrentWorkspaceEpoch(epoch, workspaceEpochRef.current) && layoutLoadedRef.current && !layoutLoadFailedRef.current) {
+        startSpatialPhysics();
+      }
+    });
+  }
+
+  function resetWorkspaceLayout() {
+    const confirmed = window.confirm(
+      "Reset this Workspace's entire Graph layout? All manually arranged Node and Cluster positions will be replaced with the default layout.",
+    );
+    if (!confirmed) return;
+    pointerCleanupRef.current?.();
+    pointerCleanupRef.current = null;
+    canvasDragRef.current = null;
+    if (physicsFrameRef.current !== null) cancelAnimationFrame(physicsFrameRef.current);
+    physicsFrameRef.current = null;
+    physicsSessionRef.current = null;
+    setLayoutDragging(false);
+    setCanvasPanning(false);
+    const columns = Math.max(1, Math.min(4, Math.ceil(Math.sqrt(allNodeList.length * 1.45))));
+    const rows = Math.max(1, Math.ceil(allNodeList.length / columns));
+    const height = Math.max(420, rows * 128 + 60);
+    const fallback = new Map(allNodeList.map((node, index) => [node.sense.id, {
+      x: 115 + (index % columns) * (670 / Math.max(1, columns - 1)),
+      y: 65 + Math.floor(index / columns) * ((height - 130) / Math.max(1, rows - 1)),
+    }]));
+    const nodePositions = allNodeList.map(node => ({
+      id: node.sense.id, ...(fallback.get(node.sense.id) ?? { x: node.x, y: node.y }),
+    }));
+    const nextNodes = resetLayoutMap(nodePositions, layoutRef.current.nodes);
+    const visibleNodeIds = new Set(allNodeList.map(node => node.sense.id));
+    const clusterPositions = clusters.flatMap(cluster => {
+      const memberPositions = (cluster.memberships ?? [])
+        .filter(member => visibleNodeIds.has(member.senseNodeId))
+        .map(member => fallback.get(member.senseNodeId))
+        .filter((value): value is { x: number; y: number } => Boolean(value));
+      if (!memberPositions.length) return [];
+      return [{
+        id: cluster.id,
+        x: memberPositions.reduce((sum, point) => sum + point.x, 0) / memberPositions.length,
+        y: memberPositions.reduce((sum, point) => sum + point.y, 0) / memberPositions.length,
+      }];
+    });
+    const nextClusters = resetLayoutMap(clusterPositions, layoutRef.current.clusters);
+    layoutRef.current = { nodes: nextNodes, clusters: nextClusters };
+    setNodeLayout(nextNodes);
+    setClusterLayout(nextClusters);
+    setSelectedNodeId("");
+    setNotice("Workspace layout reset. All visible Nodes and Clusters are unpinned.");
+  }
+
   function canvasPoint(svg: SVGSVGElement, clientX: number, clientY: number) {
     return clientToSvgPoint(svg, clientX, clientY, canvasHeight);
   }
@@ -418,7 +634,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     pointerCleanupRef.current?.();
     const handleMove = (event: PointerEvent) => {
       if (!isMatchingPointerId(pointerId, event.pointerId)) return;
-      const svg = canvasSvgRef.current;
+      const svg = canvasSvgElementRef.current;
       if (!svg) return;
       event.preventDefault();
       moveCanvasAt(svg, event.clientX, event.clientY, pointerId);
@@ -442,36 +658,38 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     event.preventDefault();
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* Window listeners remain the fallback. */ }
     const point = canvasPoint(event.currentTarget, event.clientX, event.clientY);
-    canvasDragRef.current = { kind: "pan", pointerId: event.pointerId, lastX: point.x, lastY: point.y };
+    canvasDragRef.current = { kind: "pan", pointerId: event.pointerId, lastX: point.x, lastY: point.y, startClientX: event.clientX, startClientY: event.clientY, moved: false };
     setCanvasPanning(true);
     startPointerTracking(event.pointerId);
   }
   function beginNodeDrag(event: React.PointerEvent<SVGGElement>, node: GraphNode) {
     event.stopPropagation(); event.preventDefault();
+    if (workspaceId && (!layoutLoadedRef.current || layoutLoadFailedRef.current)) return;
     if (canvasDragRef.current) return;
+    setSelectedNodeId(node.sense.id);
     const svg = event.currentTarget.ownerSVGElement;
     if (!svg) return;
     try { svg.setPointerCapture(event.pointerId); } catch { /* Window listeners remain the fallback. */ }
     const point = canvasPoint(svg, event.clientX, event.clientY);
-    setLayoutDragging(true);
     canvasDragRef.current = {
       kind: "node", id: node.sense.id, pointerId: event.pointerId,
       lastX: (point.x - camera.x) / camera.scale, lastY: (point.y - camera.y) / camera.scale,
+      startClientX: event.clientX, startClientY: event.clientY, moved: false,
     };
     startPointerTracking(event.pointerId);
-    startSpatialPhysics(node.sense.id);
   }
   function beginClusterDrag(event: React.PointerEvent<SVGGElement>, item: (typeof clusterCanvasItems)[number]) {
     event.stopPropagation(); event.preventDefault();
+    if (workspaceId && (!layoutLoadedRef.current || layoutLoadFailedRef.current)) return;
     if (canvasDragRef.current) return;
     const svg = event.currentTarget.ownerSVGElement;
     if (!svg) return;
     try { svg.setPointerCapture(event.pointerId); } catch { /* Window listeners remain the fallback. */ }
     const point = canvasPoint(svg, event.clientX, event.clientY);
-    setLayoutDragging(true);
     canvasDragRef.current = {
       kind: "cluster", id: item.cluster.id, pointerId: event.pointerId,
       lastX: (point.x - camera.x) / camera.scale, lastY: (point.y - camera.y) / camera.scale,
+      startClientX: event.clientX, startClientY: event.clientY, moved: false,
       memberIds: item.members.map(node => node.sense.id),
     };
     startPointerTracking(event.pointerId);
@@ -480,6 +698,14 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     const drag = canvasDragRef.current;
     if (!drag || !isMatchingPointerId(drag.pointerId, pointerId)) return;
     const point = canvasPoint(svg, clientX, clientY);
+    if (!drag.moved) {
+      if (!hasPointerMoved(drag.startClientX, drag.startClientY, clientX, clientY)) return;
+      drag.moved = true;
+      if (drag.kind !== "pan") {
+        setLayoutDragging(true);
+        if (drag.kind === "node" && drag.id) startSpatialPhysics(drag.id);
+      }
+    }
     if (drag.kind === "pan") {
       setCamera(current => ({ ...current, x: current.x + point.x - drag.lastX, y: current.y + point.y - drag.lastY }));
       drag.lastX = point.x; drag.lastY = point.y;
@@ -487,6 +713,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     }
     const world = { x: (point.x - camera.x) / camera.scale, y: (point.y - camera.y) / camera.scale };
     const dx = world.x - drag.lastX, dy = world.y - drag.lastY;
+    if (dx === 0 && dy === 0) return;
     if (drag.kind === "node" && drag.id) {
       const session = physicsSessionRef.current;
       const activeBody = session?.draggedNodeId === drag.id
@@ -526,22 +753,32 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
           return next;
         });
       } else {
-        setNodeLayout(current => ({
-          ...current,
-          [drag.id!]: { x: world.x, y: world.y, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 },
-        }));
+        setNodeLayout(current => {
+          const next = {
+            ...current,
+            [drag.id!]: { x: world.x, y: world.y, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 },
+          };
+          layoutRef.current = { ...layoutRef.current, nodes: next };
+          return next;
+        });
       }
     } else if (drag.kind === "cluster" && drag.id) {
-      setClusterLayout(current => ({ ...current, [drag.id!]: { x: world.x, y: world.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: (current[drag.id!]?.revision ?? 0) + 1 } }));
+      setClusterLayout(current => {
+        const next = { ...current, [drag.id!]: { x: world.x, y: world.y, isAnchor: current[drag.id!]?.isAnchor ?? false, revision: (current[drag.id!]?.revision ?? 0) + 1 } };
+        layoutRef.current = { ...layoutRef.current, clusters: next };
+        return next;
+      });
       setNodeLayout(current => {
         const fallback = new Map(allNodeList.map(node => [node.sense.id, { x: node.x, y: node.y }]));
-        return translateClusterMembers(current, drag.memberIds ?? [], { x: dx, y: dy }, fallback);
+        const next = translateClusterMembers(current, drag.memberIds ?? [], { x: dx, y: dy }, fallback);
+        layoutRef.current = { ...layoutRef.current, nodes: next };
+        return next;
       });
     }
     drag.lastX = world.x; drag.lastY = world.y;
   }
   function applyPhysicsFrame(bodies: SpatialBody[], base: Map<string, { x: number; y: number }>) {
-    const svg = canvasSvgRef.current;
+    const svg = canvasSvgElementRef.current;
     if (!svg) return;
     const positions = new Map(bodies.map(body => [body.id, body]));
     for (const element of Array.from(svg.querySelectorAll<SVGGElement>("[data-spatial-node-id]"))) {
@@ -565,14 +802,15 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     const next = { ...layoutRef.current.nodes };
     for (const body of bodies) {
       const previous = next[body.id];
+      const changed = !previous || previous.x !== body.x || previous.y !== body.y || previous.isAnchor !== body.isAnchor;
       next[body.id] = {
         x: body.x, y: body.y, isAnchor: body.isAnchor,
-        revision: (previous?.revision ?? 0) + 1,
+        revision: changed ? (previous?.revision ?? 0) + 1 : previous.revision,
       };
     }
     layoutRef.current = { ...layoutRef.current, nodes: next };
     for (const body of bodies) base.set(body.id, { x: body.x, y: body.y });
-    for (const element of Array.from(canvasSvgRef.current?.querySelectorAll<SVGGElement>("[data-spatial-node-id]") ?? [])) element.removeAttribute("transform");
+    for (const element of Array.from(canvasSvgElementRef.current?.querySelectorAll<SVGGElement>("[data-spatial-node-id]") ?? [])) element.removeAttribute("transform");
     setNodeLayout(next);
   }
 
@@ -643,6 +881,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     }
 
     const tick = (time: number) => {
+      if (physicsSessionRef.current !== session) return;
       const delta = previousTime ? Math.min(time - previousTime, SPATIAL_PHYSICS.maxStepMs) : 16;
       previousTime = time;
       if (!session.dragActive) elapsed += delta;
@@ -680,45 +919,78 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     pointerCleanupRef.current = null;
     setCanvasPanning(false);
     if (!drag || drag.kind === "pan") { setLayoutDragging(false); return; }
+    if (!drag.moved) { setLayoutDragging(false); return; }
+
     if (drag.kind === "node" && drag.id) {
       const session = physicsSessionRef.current;
       if (session?.draggedNodeId === drag.id) {
         session.dragActive = false;
         const body = session.bodies.find(item => item.id === drag.id);
-        if (body) body.isAnchor = true;
+        if (body) {
+          body.isAnchor = true;
+          const previous = layoutRef.current.nodes[drag.id];
+          const next = {
+            ...layoutRef.current.nodes,
+            [drag.id]: { x: body.x, y: body.y, isAnchor: true, revision: (previous?.revision ?? 0) + 1 },
+          };
+          layoutRef.current = { ...layoutRef.current, nodes: next };
+          setNodeLayout(next);
+        }
         return;
       }
       setNodeLayout(current => {
-        const next = { ...current, [drag.id!]: { ...current[drag.id!]!, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 } };
+        const previous = current[drag.id!] ?? layoutRef.current.nodes[drag.id!];
+        const nextPosition = {
+          x: Number.isFinite(previous?.x) ? previous!.x : drag.lastX,
+          y: Number.isFinite(previous?.y) ? previous!.y : drag.lastY,
+          isAnchor: true,
+          revision: (previous?.revision ?? 0) + 1,
+        };
+        if (!Number.isFinite(nextPosition.x) || !Number.isFinite(nextPosition.y)) return current;
+        const next = { ...current, [drag.id!]: nextPosition };
         layoutRef.current = { ...layoutRef.current, nodes: next };
         return next;
       });
     }
     if (drag.kind === "cluster" && drag.id) {
       setClusterLayout(current => {
-        const next = { ...current, [drag.id!]: { ...current[drag.id!]!, isAnchor: true, revision: (current[drag.id!]?.revision ?? 0) + 1 } };
+        const previous = current[drag.id!] ?? layoutRef.current.clusters[drag.id!];
+        const nextPosition = {
+          x: Number.isFinite(previous?.x) ? previous!.x : drag.lastX,
+          y: Number.isFinite(previous?.y) ? previous!.y : drag.lastY,
+          isAnchor: true,
+          revision: (previous?.revision ?? 0) + 1,
+        };
+        if (!Number.isFinite(nextPosition.x) || !Number.isFinite(nextPosition.y)) return current;
+        const next = { ...current, [drag.id!]: nextPosition };
         layoutRef.current = { ...layoutRef.current, clusters: next };
         return next;
       });
     }
-    window.requestAnimationFrame(() => startSpatialPhysics());
+    const epoch = workspaceEpochRef.current;
+    physicsFrameRef.current = window.requestAnimationFrame(() => {
+      physicsFrameRef.current = null;
+      if (!isCurrentWorkspaceEpoch(epoch, workspaceEpochRef.current) || !layoutLoadedRef.current || layoutLoadFailedRef.current) return;
+      startSpatialPhysics();
+    });
   }
 
   useEffect(() => {
-    if (!layoutLoaded || loading || !profiles.length) return;
-    if (!graphInitializedRef.current) { graphInitializedRef.current = true; return; }
+    if (!layoutLoaded || layoutLoadFailedRef.current || loading || !profiles.length || !pendingGraphPhysicsRef.current) return;
+    if (!graphInitializedRef.current) {
+      graphInitializedRef.current = true;
+      pendingGraphPhysicsRef.current = false;
+      return;
+    }
+    pendingGraphPhysicsRef.current = false;
+    const epoch = workspaceEpochRef.current;
     setLayoutDragging(true);
-    window.requestAnimationFrame(() => startSpatialPhysics());
-  }, [profiles, meaningBonds, wordformBonds, layoutLoaded, loading]);
-
-  function zoomCanvas(event: React.WheelEvent<SVGSVGElement>) {
-    event.preventDefault();
-    const point = canvasPoint(event.currentTarget, event.clientX, event.clientY);
-    setCamera(current => {
-      const scale = Math.min(3, Math.max(0.45, current.scale * (event.deltaY < 0 ? 1.12 : 0.89)));
-      return { scale, x: point.x - ((point.x - current.x) / current.scale) * scale, y: point.y - ((point.y - current.y) / current.scale) * scale };
+    physicsFrameRef.current = window.requestAnimationFrame(() => {
+      physicsFrameRef.current = null;
+      if (!isCurrentWorkspaceEpoch(epoch, workspaceEpochRef.current) || !layoutLoadedRef.current || layoutLoadFailedRef.current) return;
+      startSpatialPhysics();
     });
-  }
+  }, [profiles, meaningBonds, wordformBonds, layoutLoaded, loading]);
 
   async function applyGraphBackground(assetId: string) {
     const scopeKey = backgroundScope === "WORKSPACE" && workspaceId
@@ -946,17 +1218,17 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
         <button type="button" className="primary-button graph-focus-toggle" onClick={() => { setSettingsOpen(false); setFocusMode(value => !value); }} aria-pressed={focusMode}>{focusMode ? "Exit Focus Mode" : "Focus graph"}</button>
       </div>
     </div>
-    {notice && <p className="notice-banner" role="status">{notice}</p>}
-    {error && <p className="form-error" role="alert">{error}</p>}
+    {!settingsOpen && notice && <p className="notice-banner" role="status">{notice}</p>}
+    {!settingsOpen && error && <p className="form-error" role="alert">{error}</p>}
     <section className="content-card graph-card">
       <div className="card-title-row graph-toolbar">
         <div><p className="eyebrow">VISUAL EXPLORER</p><h2>Meaning network</h2></div>
 
       </div>
       {loading ? <p className="helper-text">Loading graph…</p> : nodeList.length === 0 ? <div className="graph-empty"><h3>{allNodeList.length === 0 ? "Your graph is ready for its first meaning." : "No words match the current CEFR filter."}</h3><p>{allNodeList.length === 0 ? "Create a vocabulary entry and add a meaning in Vocabulary workspace. It will appear here automatically." : "Try selecting another band, or turn the CEFR Filter off to show all entries."}</p></div> : <>
-        <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span>Drag nodes or Cluster labels · Wheel to zoom · Drag empty canvas to pan</span><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.min(3, current.scale * 1.2) }))} aria-label="Zoom in">+</button><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.max(0.45, current.scale / 1.2) }))} aria-label="Zoom out">−</button><button type="button" className="text-button" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })}>Reset camera</button></div>
+        <div className="graph-legend"><span><i className="legend-dot similarity" /> Similarity</span><span><i className="legend-dot antonym" /> Antonym</span><span><i className="legend-dot wordform" /> Wordform</span><span>Drag nodes or Cluster labels · Wheel to zoom · Drag empty canvas to pan</span><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.min(3, current.scale * 1.2) }))} aria-label="Zoom in">+</button><button type="button" className="text-button" onClick={() => setCamera(current => ({ ...current, scale: Math.max(0.45, current.scale / 1.2) }))} aria-label="Zoom out">−</button><button type="button" className="text-button" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })}>Reset camera</button>{selectedNodeId && nodeLayout[selectedNodeId]?.isAnchor && <button type="button" className="text-button" onClick={unpinSelectedNode}>Unpin</button>}<button type="button" className="text-button" onClick={resetWorkspaceLayout} disabled={Boolean(workspaceId && !layoutLoaded)}>Reset layout</button></div>
         <div className="graph-canvas">
-          <svg ref={canvasSvgRef} role="group" aria-label="Interactive semantic graph. Drag a Node or Cluster to reposition it; drag empty canvas space to pan; use the mouse wheel to zoom. Similarity Bonds guide live movement; Antonym Bonds are display-only." viewBox={`0 0 900 ${canvasHeight}`} preserveAspectRatio="xMidYMid meet" onPointerDown={beginCanvasPan} onWheel={zoomCanvas} style={{ touchAction: "none", cursor: canvasPanning ? "grabbing" : "grab" }}>
+          <svg ref={canvasSvgRef} role="group" aria-label="Interactive semantic graph. Drag a Node or Cluster to reposition it; drag empty canvas space to pan; use the mouse wheel to zoom. Similarity Bonds guide live movement; Antonym Bonds are display-only." viewBox={`0 0 900 ${canvasHeight}`} preserveAspectRatio="xMidYMid meet" onPointerDown={beginCanvasPan} style={{ touchAction: "none", cursor: canvasPanning ? "grabbing" : "grab" }}>
             <rect className="graph-canvas-hit-area" x="0" y="0" width="900" height={canvasHeight} fill="transparent" />
             {graphBackgroundUrl && <image className="graph-canvas-background-image" href={graphBackgroundUrl} x="0" y="0" width="900" height={canvasHeight} preserveAspectRatio="xMidYMid slice" opacity={graphBackgroundPreference?.settings?.opacity ?? 0.58} pointerEvents="none" />}
             <g transform={`translate(${camera.x} ${camera.y}) scale(${camera.scale})`}>
@@ -974,7 +1246,11 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
               if (!a || !b) return null;
               return <line key={bond.id} data-spatial-source={a.sense.id} data-spatial-target={b.sense.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className="graph-edge wordform-edge" />;
             })}
-            {nodeList.map(node => <g key={node.sense.id} data-spatial-node-id={node.sense.id} className="graph-node spatial-draggable-node" role="img" tabIndex={0} aria-label={`${node.profile.headword}, ${POS_LABEL[node.sense.partOfSpeech]}, ${node.sense.vietnameseMeaning}. Draggable.`} onPointerDown={event => beginNodeDrag(event, node)} onKeyDown={event => { if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) { event.preventDefault(); const delta = event.shiftKey ? 20 : 5; const dx = event.key === "ArrowLeft" ? -delta : event.key === "ArrowRight" ? delta : 0; const dy = event.key === "ArrowUp" ? -delta : event.key === "ArrowDown" ? delta : 0; setNodeLayout(current => ({ ...current, [node.sense.id]: { x: node.x + dx, y: node.y + dy, isAnchor: true, revision: (current[node.sense.id]?.revision ?? 0) + 1 } })); } }}>
+            {nodeList.map(node => <g key={node.sense.id} data-spatial-node-id={node.sense.id} className="graph-node spatial-draggable-node" role="img" tabIndex={0} aria-label={`${node.profile.headword}, ${POS_LABEL[node.sense.partOfSpeech]}, ${node.sense.vietnameseMeaning}. Draggable.`} onPointerDown={event => beginNodeDrag(event, node)} onKeyDown={event => { if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) { event.preventDefault(); const delta = event.shiftKey ? 20 : 5; const dx = event.key === "ArrowLeft" ? -delta : event.key === "ArrowRight" ? delta : 0; const dy = event.key === "ArrowUp" ? -delta : event.key === "ArrowDown" ? delta : 0; setNodeLayout(current => {
+              const next = { ...current, [node.sense.id]: { x: node.x + dx, y: node.y + dy, isAnchor: true, revision: (current[node.sense.id]?.revision ?? 0) + 1 } };
+              layoutRef.current = { ...layoutRef.current, nodes: next };
+              return next;
+            }); } }}>
               <rect x={node.x - 75} y={node.y - 31} width="150" height="62" rx="11" className="graph-node-box" />
               <text x={node.x} y={node.y - 5} className="graph-node-title" textAnchor="middle">{node.profile.headword.length > 19 ? node.profile.headword.slice(0, 17) + "…" : node.profile.headword}</text>
               <text x={node.x} y={node.y + 13} className="graph-node-subtitle" textAnchor="middle">{node.profile.cefrBand ? `${node.profile.cefrBand} · ` : ""}{POS_LABEL[node.sense.partOfSpeech]} · {node.sense.vietnameseMeaning.length > 17 ? node.sense.vietnameseMeaning.slice(0, 15) + "…" : node.sense.vietnameseMeaning}</text>
@@ -993,6 +1269,8 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
             <button ref={settingsCloseRef} type="button" className="primary-button" onClick={() => setSettingsOpen(false)}>Quit settings ✕</button>
           </div>
         </header>
+        {notice && <p className="notice-banner" role="status">{notice}</p>}
+        {error && <p className="form-error" role="alert">{error}</p>}
       <div className="graph-settings-controls">
         <section className="graph-settings-section graph-background-settings" aria-labelledby="graph-background-title">
           <div><p className="eyebrow">CANVAS APPEARANCE</p><h3 id="graph-background-title">Graph Background</h3><p className="helper-text">Choose a background for every Workspace or override only the selected Workspace.</p></div>
