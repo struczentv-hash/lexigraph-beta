@@ -384,3 +384,20 @@ Component-level tests cover SVG listener lifecycle, queued Workspace flushes, un
 - Linked movable Nodes follow the dragged Node's direction while a weak home spring limits displacement.
 - Similarity strength controls following strength; Wordform is weaker; unrelated and pinned Nodes remain still.
 - Chromium production-build measurements used a mocked API and are not production browser acceptance.
+
+## 15. Mobile Graph Interaction — implementation scope (27 December 2026)
+
+**Requested scope:** implement the Mobile Interaction portion of the owner's 27 December report.
+
+### Approved interaction contract
+- Two-finger pinch zoom, anchored to the moving midpoint of the two touch pointers.
+- One-finger pan on empty canvas; one-finger Node/Cluster drag remains distinct. Starting a second touch transitions the current gesture into pinch and must not accidentally persist a partial drag as a new anchor.
+- Camera controls use touch targets at least 44 × 44 CSS px and remain available in Focus Mode, outside the Graph Legend.
+- Preserve desktop non-passive wheel zoom and current desktop interaction behavior.
+- Camera transforms remain ephemeral; do not add camera persistence or alter Workspace layout APIs.
+
+### Acceptance
+- Test pinch scale limits, midpoint anchoring, pointer cancellation/release, and one-finger gesture separation.
+- Test that camera controls remain rendered in Focus Mode and have adequate touch target sizing.
+- Verify on a real mobile browser/device when available. Automated CI and desktop browser emulation are not equivalent to physical-device acceptance.
+- No API, schema, migration, canonical vocabulary, semantic relationship, or physics changes.
