@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, createCoalescedTask,
   filterLayoutForVisibleIds, hasFinitePosition, hasPointerMoved, sameGraphSnapshot,
-  graphPhysicsInputsChanged, isCurrentWorkspaceEpoch, resetLayoutMap, setPositionAnchor, type LayoutMaps,
+  graphPhysicsInputsChanged, isCurrentWorkspaceEpoch, reconcileSavedLayout, resetLayoutMap, setPositionAnchor, type LayoutMaps,
 } from "./graph-layout-persistence";
 
 const pos = (x: number, y: number, isAnchor = false, revision = 1) => ({ x, y, isAnchor, revision });
@@ -89,6 +89,26 @@ describe("Graph layout persistence guards", () => {
   it("preserves graph snapshot identity when fetched data is unchanged", () => {
     expect(sameGraphSnapshot([{ id: "a", name: "one" }], [{ id: "a", name: "one" }])).toBe(true);
     expect(sameGraphSnapshot([{ id: "a" }], [{ id: "b" }])).toBe(false);
+  });
+
+  it("adopts server coordinates and revision when a stale save is rejected", () => {
+    const submitted = { nodes: [{ id: "n1", ...pos(20, 30, true, 6) }], clusters: [] };
+    const reconciled = reconcileSavedLayout(
+      { nodes: { n1: pos(20, 30, true, 6) }, clusters: {} },
+      submitted,
+      { nodes: { n1: pos(5, 8, false, 12) }, clusters: {} },
+    );
+    expect(reconciled.nodes.n1).toEqual(pos(5, 8, false, 12));
+  });
+
+  it("preserves a newer local edit while rebasing it above the acknowledged server revision", () => {
+    const submitted = { nodes: [{ id: "n1", ...pos(20, 30, true, 6) }], clusters: [] };
+    const reconciled = reconcileSavedLayout(
+      { nodes: { n1: pos(25, 35, true, 7) }, clusters: {} },
+      submitted,
+      { nodes: { n1: pos(5, 8, false, 12) }, clusters: {} },
+    );
+    expect(reconciled.nodes.n1).toEqual(pos(25, 35, true, 13));
   });
 
   it("unpins only an existing finite position and increments its revision", () => {
