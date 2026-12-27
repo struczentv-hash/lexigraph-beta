@@ -93,3 +93,19 @@ The existing BackgroundPreference records and MediaAsset storage are reused; no 
 - **PR #145 — Phase D + E merged (26 December 2026):** merge commit `2de0d3acfdc3effdc4ce5b5112c38266efb03e28`; exact-head CI passed on `42838c4b01b9298bfb16dcca2835bf1ae9cf8697` (run #51958433599). Relationship physics, Cluster anchor-preserving movement, bounded animation lifecycle and reduced-motion support are now in `main`. No production migration or deployment is implied.
 
 - **Phase F — Integration and Acceptance (26 December 2026):** PR #146 merged at `de5c39e64a3e9298d9e47cda5672ee64a578f844`. PostgreSQL-backed HTTP acceptance covers independent Workspace layouts, ALL/CUSTOM projection, ownership, stale revisions, deletion cascades and canonical semantic non-mutation. Exact-head CI passed on `7ec7857415d1fc8c2f2dd84fa8a39a86ac236a17`. No production migration, data operation or deployment.
+
+
+## PR #149 review follow-up — owner-approved corrections (27 December 2026)
+
+**Status:** Approved scope; implementation and component-level verification in progress. PR #149 remains open and unmerged.
+
+The owner requested four corrections before merge:
+
+1. Attach the non-passive wheel listener to the actual SVG element through a callback ref, so listener installation follows SVG mount/unmount even when canvas height is unchanged or graph filters remount the SVG.
+2. Make final Workspace flush independent of stale React closures. Capture visible Node/Cluster IDs and layout snapshots for the exact Workspace being flushed; queue flush snapshots while another layout request is in flight instead of dropping them.
+3. Treat the server's returned positions and revisions as authoritative for stale submissions. Reconcile rejected records so the client does not immediately resubmit the same obsolete revision indefinitely; preserve newer local edits made while a request was in flight.
+4. Require explicit confirmation before Reset layout clears manually arranged positions.
+
+Component-level tests are required for wheel listener lifecycle, Workspace-switch/unmount flush with in-flight request queueing, and stale-revision response reconciliation. Helper-only tests are insufficient for these regressions.
+
+No merge, production deployment, migration, canonical vocabulary mutation, or semantic relationship mutation is authorized.
