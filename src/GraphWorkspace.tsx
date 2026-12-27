@@ -4,7 +4,7 @@ import { findWorkspaceCluster } from "./domain/workspace-cluster";
 import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
 import { getMediaObjectUrl } from "./media-image-cache";
 import { clientToSvgPoint, isMatchingPointerId } from "./domain/graph-pointer-gesture";
-import { addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, hasPointerMoved, resetLayoutMap, sameGraphSnapshot, setPositionAnchor, type LayoutMaps } from "./domain/graph-layout-persistence";
+import { addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, createCoalescedTask, hasPointerMoved, isCurrentWorkspaceEpoch, resetLayoutMap, sameGraphSnapshot, setPositionAnchor, type LayoutMaps } from "./domain/graph-layout-persistence";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Profile = WordProfile & { senses: SenseNode[] };
@@ -313,9 +313,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   useEffect(() => { apiRequestRef.current = apiRequest; }, [apiRequest]);
   useEffect(() => { layoutLoadedRef.current = layoutLoaded; }, [layoutLoaded]);
 
-  const flushWorkspaceLayout = useCallback((targetWorkspaceId: string) => {
+  function flushWorkspaceLayout(targetWorkspaceId: string) {
     saveChangedWorkspaceLayout(targetWorkspaceId);
-  }, []);
+  }
 
   useEffect(() => {
     if (!workspaceId || !layoutLoaded || !layoutDragging || layoutLoadFailedRef.current) return;
@@ -330,21 +330,20 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }, [workspaceId, layoutLoaded, nodeLayout, clusterLayout]);
 
   useEffect(() => {
-    let timer: number | null = null;
+    const refreshCoalescer = createCoalescedTask(
+      (task, delayMs) => window.setTimeout(task, delayMs),
+      handle => window.clearTimeout(handle),
+      () => { void refresh({ silent: true }); },
+    );
     const refreshWhenVisible = () => {
-      if (document.visibilityState !== "visible") return;
-      if (timer !== null) window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        timer = null;
-        void refresh({ silent: true });
-      }, 250);
+      if (document.visibilityState === "visible") refreshCoalescer.schedule();
     };
     window.addEventListener("focus", refreshWhenVisible);
     document.addEventListener("visibilitychange", refreshWhenVisible);
     return () => {
       window.removeEventListener("focus", refreshWhenVisible);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
-      if (timer !== null) window.clearTimeout(timer);
+      refreshCoalescer.cancel();
     };
   }, [refresh]);
 
@@ -856,7 +855,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     const epoch = workspaceEpochRef.current;
     physicsFrameRef.current = window.requestAnimationFrame(() => {
       physicsFrameRef.current = null;
-      if (epoch !== workspaceEpochRef.current || !layoutLoadedRef.current || layoutLoadFailedRef.current) return;
+      if (!isCurrentWorkspaceEpoch(epoch, workspaceEpochRef.current) || !layoutLoadedRef.current || layoutLoadFailedRef.current) return;
       startSpatialPhysics();
     });
   }
@@ -868,7 +867,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     setLayoutDragging(true);
     physicsFrameRef.current = window.requestAnimationFrame(() => {
       physicsFrameRef.current = null;
-      if (epoch !== workspaceEpochRef.current || !layoutLoadedRef.current || layoutLoadFailedRef.current) return;
+      if (!isCurrentWorkspaceEpoch(epoch, workspaceEpochRef.current) || !layoutLoadedRef.current || layoutLoadFailedRef.current) return;
       startSpatialPhysics();
     });
   }, [profiles, meaningBonds, wordformBonds, layoutLoaded, loading]);
