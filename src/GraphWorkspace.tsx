@@ -4,7 +4,7 @@ import { findWorkspaceCluster } from "./domain/workspace-cluster";
 import { buildSpatialLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
 import { getMediaObjectUrl } from "./media-image-cache";
 import { clientToSvgPoint, isMatchingPointerId } from "./domain/graph-pointer-gesture";
-import { canPersistWorkspaceLayout, collectChangedLayout, createCoalescedTask, graphPhysicsInputsChanged, hasPointerMoved, isCurrentWorkspaceEpoch, reconcileSavedLayout, resetLayoutMap, sameGraphSnapshot, setPositionAnchor, type LayoutMaps } from "./domain/graph-layout-persistence";
+import { addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, createCoalescedTask, graphPhysicsInputsChanged, hasPointerMoved, isCurrentWorkspaceEpoch, reconcileSavedLayout, resetLayoutMap, sameGraphSnapshot, setPositionAnchor, type LayoutMaps } from "./domain/graph-layout-persistence";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
 type Profile = WordProfile & { senses: SenseNode[] };
@@ -435,6 +435,33 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     return [{ cluster, members, x: saved?.x ?? fallback.x, y: saved?.y ?? fallback.y }];
   }), [clusters, nodeList, clusterLayout]);
 
+  canvasHeightRef.current = canvasHeight;
+  const canvasSvgRef = useCallback((svg: SVGSVGElement | null) => {
+    canvasSvgElementRef.current = svg;
+    if (!svg) return;
+    const handleWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const point = clientToSvgPoint(svg, event.clientX, event.clientY, canvasHeightRef.current);
+      setCamera(current => {
+        const scale = Math.min(3, Math.max(0.45, current.scale * (event.deltaY < 0 ? 1.12 : 0.89)));
+        return { scale, x: point.x - ((point.x - current.x) / current.scale) * scale, y: point.y - ((point.y - current.y) / current.scale) * scale };
+      });
+    };
+    return addNonPassiveWheelListener(svg, handleWheel);
+  }, []);
+
+  const visibleLayoutNodeIds = allNodeList.map(node => node.sense.id);
+  const visibleLayoutNodeIdSet = new Set(visibleLayoutNodeIds);
+  const visibleLayoutClusterIds = clusters
+    .filter(cluster => (cluster.memberships ?? []).some(member => visibleLayoutNodeIdSet.has(member.senseNodeId)))
+    .map(cluster => cluster.id);
+  if (workspaceId) {
+    visibleLayoutIdsByWorkspaceRef.current.set(workspaceId, {
+      nodes: visibleLayoutNodeIds,
+      clusters: visibleLayoutClusterIds,
+    });
+  }
+
   function saveChangedWorkspaceLayout(targetWorkspaceId: string) {
     if (!canPersistWorkspaceLayout(layoutWorkspaceIdRef.current, targetWorkspaceId, layoutLoadedRef.current, layoutLoadFailedRef.current)) return;
     if (layoutSaveInFlightRef.current) return;
@@ -554,25 +581,11 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   function canvasPoint(svg: SVGSVGElement, clientX: number, clientY: number) {
     return clientToSvgPoint(svg, clientX, clientY, canvasHeight);
   }
-  useEffect(() => {
-    const svg = canvasSvgRef.current;
-    if (!svg) return;
-    const handleWheel = (event: WheelEvent) => {
-      event.preventDefault();
-      const point = canvasPoint(svg, event.clientX, event.clientY);
-      setCamera(current => {
-        const scale = Math.min(3, Math.max(0.45, current.scale * (event.deltaY < 0 ? 1.12 : 0.89)));
-        return { scale, x: point.x - ((point.x - current.x) / current.scale) * scale, y: point.y - ((point.y - current.y) / current.scale) * scale };
-      });
-    };
-    return addNonPassiveWheelListener(svg, handleWheel);
-  }, [canvasHeight]);
-
   function startPointerTracking(pointerId: number) {
     pointerCleanupRef.current?.();
     const handleMove = (event: PointerEvent) => {
       if (!isMatchingPointerId(pointerId, event.pointerId)) return;
-      const svg = canvasSvgRef.current;
+      const svg = canvasSvgElementRef.current;
       if (!svg) return;
       event.preventDefault();
       moveCanvasAt(svg, event.clientX, event.clientY, pointerId);
@@ -716,7 +729,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     drag.lastX = world.x; drag.lastY = world.y;
   }
   function applyPhysicsFrame(bodies: SpatialBody[], base: Map<string, { x: number; y: number }>) {
-    const svg = canvasSvgRef.current;
+    const svg = canvasSvgElementRef.current;
     if (!svg) return;
     const positions = new Map(bodies.map(body => [body.id, body]));
     for (const element of Array.from(svg.querySelectorAll<SVGGElement>("[data-spatial-node-id]"))) {
@@ -748,7 +761,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     }
     layoutRef.current = { ...layoutRef.current, nodes: next };
     for (const body of bodies) base.set(body.id, { x: body.x, y: body.y });
-    for (const element of Array.from(canvasSvgRef.current?.querySelectorAll<SVGGElement>("[data-spatial-node-id]") ?? [])) element.removeAttribute("transform");
+    for (const element of Array.from(canvasSvgElementRef.current?.querySelectorAll<SVGGElement>("[data-spatial-node-id]") ?? [])) element.removeAttribute("transform");
     setNodeLayout(next);
   }
 
