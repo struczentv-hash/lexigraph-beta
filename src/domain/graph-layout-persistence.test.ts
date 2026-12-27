@@ -117,12 +117,12 @@ describe("Graph layout persistence guards", () => {
     expect(setPositionAnchor(pos(1, 2, false, 4), false)).toEqual(pos(1, 2, false, 4));
   });
 
-  it("resets every visible object to its initial position and clears manual anchors", () => {
+  it("resets positions while preserving historical anchor metadata", () => {
     expect(resetLayoutMap([
       { id: "a", x: 10, y: 20 },
       { id: "b", x: 30, y: 40 },
     ], { a: pos(99, 99, true, 5) })).toEqual({
-      a: pos(10, 20, false, 6),
+      a: pos(10, 20, true, 6),
       b: pos(30, 40, false, 1),
     });
   });
