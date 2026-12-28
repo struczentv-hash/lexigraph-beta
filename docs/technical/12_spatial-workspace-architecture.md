@@ -569,3 +569,34 @@ For a SIMILARITY MeaningBond with endpoints A and B:
 ### 20.5 Invariants
 
 No change to Prisma schema, API layout contract, canonical WordProfiles/SenseNodes, MeaningBonds, WordformBonds, Clusters, ClusterMemberships, media storage, or Workspace projection. No production migration, backfill, data operation, deployment, paid service, or Gemini activation.
+
+
+## 25. Graph Navigation and persistent camera architecture — behavior approved, implementation design pending
+
+This section records the approved behavior contract and does not prescribe the final persistence schema/API.
+
+### 25.1 Coordinate and gesture model
+- Node/Cluster world coordinates remain independent of camera translation and scale. Pan/Zoom changes only camera state, never WorkspaceNodePosition or WorkspaceClusterPosition coordinates, anchors or revisions.
+- Desktop: left-button drag on empty canvas pans; wheel zooms. Node/Cluster handlers retain exclusive object-drag ownership.
+- Mobile: one-pointer empty-canvas drag pans; two-pointer pinch simultaneously zooms and pans around the moving midpoint. One↔two pointer transitions must rebase gesture state without jumps. Node/Cluster drag cannot be reclassified as canvas navigation.
+- Pan has no X/Y bounds; no automatic recenter or fit after Pan. Zoom clamp remains 0.45–3.
+
+### 25.2 Workspace camera lifecycle
+- Persist camera X/Y/scale independently per Workspace; restore on activation and flush the departing Workspace on switch/leave. Prevent stale async writes from overwriting another Workspace.
+- Full Reset Camera writes { x: 0, y: 0, scale: 1 } for the active Workspace and must not call the Node/Cluster layout reset path.
+- Fit to Graph is a distinct explicit command, not an automatic lifecycle effect.
+- PR #144 originally approved ephemeral camera state. This new owner decision supersedes it. Existing Node/Cluster position rows are not a camera store and must not be overloaded. A future implementation proposal must decide Workspace-owned persistence representation, API authorization/validation, concurrency/revision strategy, migration impact and failure/retry behavior before coding.
+
+### 25.3 Full-viewport Focus Mode
+- Focus Mode sizes the canvas to the browser content viewport (100vw × 100vh), escaping normal page layout constraints.
+- The page shell must not retain constrained height or create page-level blank space/scrolling beneath the canvas.
+- Floating camera controls and Exit Focus Mode remain accessible and do not reduce canvas layout dimensions.
+- Enter/exit preserves camera and Node/Cluster positions; it must not invoke Fit to Graph or Reset Camera.
+
+### 25.4 Known defects and validation
+- User-observed: desktop empty-canvas drag does not pan; mobile pan/zoom/navigation does not work as expected; Focus Mode canvas does not fill viewport height.
+- These reports are not root-cause diagnoses. Reproduce and inspect event routing, pointer capture/transitions, SVG/container sizing and CSS overflow before selecting fixes.
+- PR #155 merged and CI passed, but this does not establish physical-device acceptance; the subsequent user report requires reproduction and correction.
+- Acceptance: desktop Pan/Zoom; mobile one-finger Pan and two-finger Pinch+Pan; smooth pointer transitions; per-Workspace camera persistence/isolation; Full Reset; explicit-only Fit to Graph; full viewport Focus Mode; regression tests proving camera operations leave Node/Cluster world coordinates and semantic data unchanged.
+
+No implementation, schema, migration, API, deployment or production data operation is authorized by this documentation update alone.
