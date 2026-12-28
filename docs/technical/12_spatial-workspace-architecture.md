@@ -600,3 +600,8 @@ This section records the approved behavior contract and does not prescribe the f
 - Acceptance: desktop Pan/Zoom; mobile one-finger Pan and two-finger Pinch+Pan; smooth pointer transitions; per-Workspace camera persistence/isolation; Full Reset; explicit-only Fit to Graph; full viewport Focus Mode; regression tests proving camera operations leave Node/Cluster world coordinates and semantic data unchanged.
 
 No implementation, schema, migration, API, deployment or production data operation is authorized by this documentation update alone.
+
+
+## 26. Graph Navigation implementation design proposal (28 December 2026)
+
+The owner has requested implementation of the approved Graph Navigation behavior. Before implementation, the separate Workspace camera persistence design must be approved. See [Graph Navigation and Workspace Camera Design](13_graph-navigation-camera-design.md) for the alternatives, recommended direction, API/concurrency contract, gesture transition model, Focus Mode layout requirements and acceptance matrix. This proposal is documentation only; it does not select or authorize a schema, API endpoint, migration or production operation.

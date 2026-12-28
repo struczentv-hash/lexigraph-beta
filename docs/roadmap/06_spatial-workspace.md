@@ -470,3 +470,8 @@ This section supersedes earlier transient-camera and mobile-only interaction con
 - Focus Mode canvas is shorter than the browser viewport and leaves a large blank region below.
 - These are symptoms only; root causes remain unverified.
 - Acceptance: desktop Pan/Zoom; mobile one-finger Pan and two-finger Pinch+Pan including pointer transitions; Workspace camera save/restore isolation; Full Reset persistence; explicit-only Fit to Graph; full-height Focus Mode; regression proof that camera operations do not mutate Node/Cluster world positions or semantic data.
+
+
+### 17.5 Implementation design gate
+
+The owner has requested implementation. Before adding camera persistence, approve a Workspace-owned representation, API validation, concurrency/revision semantics, and client save/restore lifecycle. The documentation-only options analysis and recommendation are in [Graph Navigation and Workspace Camera Design](../technical/13_graph-navigation-camera-design.md). No schema, API or storage option is approved by this roadmap update. After approval, deliver one implementation PR with desktop/mobile gesture regression tests, camera isolation tests, Focus Mode viewport tests, and camera-vs-layout non-mutation assertions.

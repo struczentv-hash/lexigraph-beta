@@ -314,7 +314,7 @@ The owner approved the following behavior:
 
 No canonical lexical or semantic record may be mutated. No API/schema/migration change, production data operation, merge, or deployment is authorized by this scope.
 
-Implementation status: PR #156 is open; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. It has not been merged or deployed.
+Implementation status: PR #156 merged at `624dded2a17a86456d5b3b21e4663b6db8f02269`; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. No production deployment is implied.
 
 
 ## 2026-12-28 — Graph Navigation and Focus Mode decisions (PR #157)
@@ -334,3 +334,8 @@ These decisions supersede the 26 December PR #144 decision that camera Pan/Zoom 
 - Focus Mode: canvas does not fill viewport height and leaves a large unused blank region below.
 
 Reproduce before diagnosing; do not record speculative causes as confirmed. PR #157 is documentation-only; implementation requires a separately scoped follow-up.
+
+
+## 2026-12-28 — Graph Navigation implementation design gate
+
+The owner has requested Graph Navigation implementation under the behavior decisions above. The Workspace camera persistence representation, revision/concurrency contract, and API shape remain unapproved. The documentation-only proposal in [technical/13_graph-navigation-camera-design.md](technical/13_graph-navigation-camera-design.md) presents alternatives and a recommendation for owner review. No option in that proposal is an approved product or architecture decision until the owner explicitly approves it.

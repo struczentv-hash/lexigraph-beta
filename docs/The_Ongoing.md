@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 28 December 2026  
-**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#155 implemented and merged; Graph Drag Propagation approved for PR #156  
+**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#156 merged; Graph Navigation implementation design pending owner approval  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
@@ -10,7 +10,7 @@
 **UI Rework 2.0.1 — COMPLETE.** Phases A–F and Hotfixes #137–#142 are merged. PR #142 merged at 7cac9cb304eea6fedee92ce6a23d304a072ec7b7, closing the approved UI Rework scope. No further UI Rework work is active.
 
 ## Current sub-phase
-**Lexigraph 2.0.2 — Spatial Workspace.** Phases A–F and Graph hotfixes #147–#155 are implemented and merged. Latest main is `624dded2a17a86456d5b3b21e4663b6db8f02269` (merge of #156). PR #156 is merged; physical mobile-device verification for #155 remains pending.
+**Lexigraph 2.0.2 — Spatial Workspace.** Phases A–F and Graph hotfixes #147–#155 are implemented and merged. Latest main is `1ad9a09aae3dafb2f248aa25c6498b8a9205202b` (merge of #157). PR #156 is merged at `624dded2a17a86456d5b3b21e4663b6db8f02269`; physical mobile-device verification for #155 remains pending.
 
 The product direction is a Workspace-scoped spatial canvas where Meaning Nodes and Clusters can be freely positioned, related elements respond through a hybrid relationship/physics system, motion settles and sleeps when stable, and each Workspace restores its own saved layout.
 
@@ -147,7 +147,7 @@ Merged at `4bebe8308817d592ee2b6bd5af2ccf882be78154`. Exact-head push CI passed 
 
 ## Current follow-up — Graph Drag Propagation (PR #156)
 
-Owner-approved scope: unlimited propagation through Similarity MeaningBonds, directional SPECIFICITY attributes on eligible Similarity Bonds, and Wordform Bonds; distance attenuation; all visible senses of connected WordProfiles; deduplicated best-path force; Antonym and Cluster membership excluded. Temporarily disable all Graph pin/anchor behavior while preserving previously persisted anchor flags for later restoration. No API/schema/migration changes are intended. **PR #156 is open; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. It is not merged or deployed.**
+Owner-approved scope: unlimited propagation through Similarity MeaningBonds, directional SPECIFICITY attributes on eligible Similarity Bonds, and Wordform Bonds; distance attenuation; all visible senses of connected WordProfiles; deduplicated best-path force; Antonym and Cluster membership excluded. Temporarily disable all Graph pin/anchor behavior while preserving previously persisted anchor flags for later restoration. No API/schema/migration changes are intended. **PR #156 is merged** at `624dded2a17a86456d5b3b21e4663b6db8f02269`; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. No production deployment is implied.
 
 
 ## Graph Navigation and Focus Mode — owner-approved follow-up (28 December 2026)
@@ -159,3 +159,8 @@ Owner-approved scope: unlimited propagation through Similarity MeaningBonds, dir
 - **Fit to Graph:** explicit user action only.
 - **Focus Mode:** full browser content viewport (100vw × 100vh), excluding browser chrome and OS UI.
 - **Observed defects:** desktop empty-canvas drag does not Pan; mobile Pan/Zoom/navigation remains unusable in the reported environment; Focus Mode does not fill viewport height and leaves a large blank area. Symptoms are observed; root causes are unverified.
+
+
+### Graph Navigation implementation gate
+
+The owner has requested Graph Navigation implementation. Source audit confirms that the current client camera is reset to `{ x: 0, y: 0, scale: 1 }` on Workspace changes and is not persisted. The existing spatial layout API persists Node/Cluster positions only; those records must not be repurposed for camera state. The current Focus Mode stylesheet constrains the canvas height using viewport-minus-fixed-offset sizing. A separate documentation-first architecture proposal is recorded in [Graph Navigation and Workspace Camera Design](technical/13_graph-navigation-camera-design.md). Gesture and Focus Mode implementation may proceed only after the camera persistence design and API contract are approved; no production migration or deployment is included.
