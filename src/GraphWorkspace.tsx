@@ -409,6 +409,11 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       physicsFrameRef.current = null;
       pointerCleanupRef.current?.();
       pointerCleanupRef.current = null;
+      pinchCleanupRef.current?.();
+      pinchCleanupRef.current = null;
+      pinchGestureRef.current = null;
+      touchPointsRef.current.clear();
+      touchClientPointsRef.current.clear();
       canvasDragRef.current = null;
       physicsSessionRef.current = null;
       setLayoutDragging(false);
@@ -1172,6 +1177,11 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   useEffect(() => () => {
     pointerCleanupRef.current?.();
     pointerCleanupRef.current = null;
+    pinchCleanupRef.current?.();
+    pinchCleanupRef.current = null;
+    pinchGestureRef.current = null;
+    touchPointsRef.current.clear();
+    touchClientPointsRef.current.clear();
     if (physicsFrameRef.current !== null) cancelAnimationFrame(physicsFrameRef.current);
     physicsSessionRef.current = null;
   }, []);
