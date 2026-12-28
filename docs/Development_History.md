@@ -1067,3 +1067,12 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - Confirmed the current camera is client-only and resets to the default on Workspace changes. Existing `WorkspaceNodePosition` and `WorkspaceClusterPosition` are exclusively Node/Cluster layout records and must not be overloaded as camera storage.
 - Confirmed current Focus Mode uses a fixed viewport wrapper but retains internal page padding and a canvas height calculated as `100dvh - 285px`; this is a source observation, not a claim that it is the only cause of the reported visual defect.
 - Created a documentation-only architecture proposal comparing Workspace camera persistence options, API/concurrency behavior, gesture state transitions, Focus Mode layout, and acceptance tests. No schema, API, frontend code, migration, production data, or deployment changes are included. Implementation is gated on owner approval of the persistence design.
+
+
+## 2026-12-28 — PR #158: Graph Navigation and Workspace camera implementation
+
+- **Owner decision:** Option B approved — separate `WorkspaceGraphCamera` model/table with one optional row per Workspace. Implementation explicitly authorized in PR #158.
+- **Backend:** additive migration, composite Workspace ownership FK, authenticated `GET/PUT /workspaces/:id/camera`, finite coordinate/scale validation, and atomic revision compare-and-swap with conflict reconciliation.
+- **Frontend:** Workspace camera load/save lifecycle, per-Workspace revision tracking, explicit Reset Camera and Fit to Graph controls, pointer-cancel cleanup and 2→1 touch rebase, plus Focus Mode viewport sizing.
+- **Invariants:** camera is presentation-only and does not write Node/Cluster position rows or canonical semantic records. Production migration, production data operations, merge and deployment remain unauthorized.
+- **Verification:** pending exact final PR head; no CI or device acceptance claim is made here.
