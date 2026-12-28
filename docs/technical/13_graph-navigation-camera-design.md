@@ -1,15 +1,13 @@
 # Graph Navigation and Workspace Camera Design
 
-**Status:** Proposed — owner approval required before implementation  
+**Status:** Approved — Option B selected by owner on 28 December 2026; implementation in progress in PR #158  
 **Date:** 28 December 2026  
 **Repository baseline:** `main` at `1ad9a09aae3dafb2f248aa25c6498b8a9205202b`  
 **Documented by:** The Grand Prophet
 
 ## 1. Purpose and approval boundary
 
-This proposal translates the owner's approved Graph Navigation and Focus Mode behavior into an implementation design. The interaction behavior is approved; the camera persistence representation, API shape and concurrency strategy are not.
-
-This document compares alternatives and recommends one. The recommendation is not an approved architecture decision. Do not implement schema/API persistence until the owner explicitly approves the relevant choice.
+This proposal translates the owner's approved Graph Navigation and Focus Mode behavior into an implementation design. The owner approved Option B: a separate `WorkspaceGraphCamera` record linked to the existing composite Workspace ownership key `(id,userId)`. This decision authorizes implementation of the camera persistence and navigation scope in PR #158. It does not authorize merge, production migration, production data operations, or deployment.
 
 No production migration, production data operation, deployment, paid service, Gemini activation or hosting change is included.
 
@@ -22,7 +20,7 @@ Source audit on the repository baseline established:
 - The current renderer applies camera translation and scale to the graph content group. Node and Cluster positions are held separately in world-coordinate layout maps.
 - The existing `/workspaces/:id/layout` API persists only Node and Cluster position records, including anchor and revision fields. It is not a camera store and must not be overloaded.
 - Workspace ownership is already represented by `Workspace(id,userId)`, with a composite unique key and owner-scoped API guards.
-- The current Focus Mode wrapper is fixed to the viewport, but its canvas uses a fixed viewport subtraction (`100dvh - 285px`) and the wrapper retains padding/scrolling. This is a confirmed source observation, not a complete root-cause diagnosis of the reported visual defect.
+- The current Focus Mode wrapper uses fixed viewport positioning and flex sizing, but the graph card/canvas retain internal padding and sizing constraints. These are source observations, not a complete root-cause diagnosis of the reported visual defect.
 - Existing camera gesture helpers provide midpoint-anchored pinch math, but the full gesture lifecycle must be verified and corrected for seamless one↔two-pointer transitions.
 
 ## 3. Binding behavior requirements
@@ -50,7 +48,7 @@ Add nullable/defaulted `cameraX`, `cameraY`, `cameraScale`, and a revision field
 
 **Trade-offs:** mixes camera presentation state into the core Workspace record; every camera update writes the Workspace row and updates its general `updatedAt`; future presentation metadata may further expand this model.
 
-### Option B — Separate WorkspaceGraphCamera record (recommended, not approved)
+### Option B — Separate WorkspaceGraphCamera record (APPROVED)
 
 Create one optional camera record per Workspace, linked through the existing composite Workspace ownership key `(id,userId)`. Store X, Y, scale, revision and timestamps. Unique Workspace ownership enforces one camera per Workspace; deleting a Workspace cascades its camera record.
 
@@ -86,18 +84,18 @@ model WorkspaceGraphCamera {
 }
 ```
 
-The exact model name, primary key, constraints and migration remain subject to approval and Prisma validation.
+The approved implementation uses `workspaceId` as the primary key, a composite `(workspaceId,userId)` foreign key to Workspace, and camera-specific revision/timestamps. The additive migration is part of PR #158 only.
 
-Proposed endpoints:
+Approved API endpoints:
 
 - `GET /workspaces/:id/camera` — authenticated owner-only read; return default camera `{x:0,y:0,scale:1,revision:0}` when no row exists.
-- `PUT /workspaces/:id/camera` — authenticated owner-only compare-and-swap write. Accept finite X/Y, scale within 0.45–3, and the client's expected revision. Return the acknowledged camera and next revision.
-- A stale expected revision returns a conflict with the authoritative current camera. The client reconciles rather than retrying the same stale payload indefinitely.
+- `PUT /workspaces/:id/camera` — authenticated owner-only compare-and-swap write. Accept finite X/Y within ±1,000,000,000, scale within 0.45–3, and a non-negative integer `expectedRevision`. First insert requires revision 0; each successful update increments revision atomically. Return the acknowledged camera and next revision.
+- A stale expected revision returns HTTP 409 with the authoritative current camera. The client reads the current revision and reconciles once; it must not loop or blindly replay a stale payload.
 - First-write races must be safe: one insert wins, the other receives/reconciles a conflict and reads the current value.
 - Workspace ownership is checked server-side for every operation. A user must not read or write another user's camera.
 - No camera API may call the spatial layout service or modify Node/Cluster records.
 
-The owner must approve or revise the model and endpoint contract before any implementation.
+The implementation contract below is binding for PR #158. Any material change to this architecture requires renewed owner approval.
 
 ## 6. Client persistence lifecycle (proposed)
 
@@ -154,9 +152,9 @@ Use Pointer Events with a single explicit camera gesture state machine, separate
 | Authorization | Cross-user camera reads/writes are rejected. |
 | Semantic safety | Before/after snapshots prove camera operations do not mutate canonical vocabulary, Bonds, Clusters or memberships. |
 
-## 10. Implementation sequence after approval
+## 10. Implementation sequence
 
-1. Implement and test the approved Workspace camera schema/API and persistence lifecycle.
+1. Add the separate Workspace camera model and additive migration, then implement and test the authenticated CAS API and persistence lifecycle.
 2. Implement the unified desktop/mobile camera gesture state machine and transitions.
 3. Implement explicit Reset Camera and Fit to Graph controls.
 4. Correct Focus Mode viewport sizing and responsive layout.
@@ -171,3 +169,12 @@ Use Pointer Events with a single explicit camera gesture state machine, separate
 - No camera persistence through the existing Node/Cluster layout endpoint.
 - No generic preference framework.
 - No production migration/backfill, deployment, paid service, billing, Gemini or hosting changes.
+
+
+## 12. Owner approval and implementation record — 28 December 2026
+
+- **Architecture:** Option B approved — one separate `WorkspaceGraphCamera` row per Workspace.
+- **Schema:** `workspaceId` primary key; composite ownership FK to `Workspace(id,userId)` with `ON DELETE CASCADE`; `x`, `y`, `scale`, `revision`, `createdAt`, `updatedAt`.
+- **API:** authenticated `GET /workspaces/:id/camera` and `PUT /workspaces/:id/camera`; missing row returns default camera with revision 0; writes use atomic compare-and-swap; stale revision returns conflict and authoritative state.
+- **Isolation:** camera state is never stored in Node/Cluster position tables and never changes Node/Cluster coordinates, anchors, revisions, or canonical semantic records.
+- **Implementation authorization:** owner explicitly requested implementation in PR #158 after approving Option B. No merge, production migration, data operation or deployment is authorized.
