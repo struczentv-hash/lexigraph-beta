@@ -694,9 +694,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   }
 
   function fitCameraToGraph() {
-    if (!allNodeList.length) return;
+    if (!nodeList.length) return;
     const points = [
-      ...allNodeList.map(node => ({ x: node.x, y: node.y, halfWidth: 75, halfHeight: 31 })),
+      ...nodeList.map(node => ({ x: node.x, y: node.y, halfWidth: 75, halfHeight: 31 })),
       ...clusterCanvasItems.map(item => ({ x: item.x, y: item.y, halfWidth: 70, halfHeight: 20 })),
     ];
     const minX = Math.min(...points.map(point => point.x - point.halfWidth));
