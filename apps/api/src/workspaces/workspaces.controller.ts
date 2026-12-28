@@ -83,7 +83,7 @@ export class WorkspacesController {
     if (typeof scale !== "number" || !Number.isFinite(scale) || scale < 0.45 || scale > 3) {
       throw new BadRequestException("Camera scale must be between 0.45 and 3.");
     }
-    if (!Number.isSafeInteger(expectedRevision) || Number(expectedRevision) < 0 || Number(expectedRevision) >= 2_147_483_647) {
+    if (typeof expectedRevision !== "number" || !Number.isSafeInteger(expectedRevision) || expectedRevision < 0 || expectedRevision >= 2_147_483_647) {
       throw new BadRequestException("expectedRevision must be a non-negative safe integer.");
     }
     return this.workspaces.saveCamera(req.user, uuid(id, "workspaceId"), {
