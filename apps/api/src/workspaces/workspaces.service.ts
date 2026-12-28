@@ -183,7 +183,8 @@ export class WorkspacesService {
     }>>`
       INSERT INTO "WorkspaceGraphCamera"
         ("workspaceId", "userId", "x", "y", "scale", "revision", "createdAt", "updatedAt")
-      VALUES (${workspaceId}::uuid, ${user.id}::uuid, ${input.x}, ${input.y}, ${input.scale}, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+      SELECT ${workspaceId}::uuid, ${user.id}::uuid, ${input.x}, ${input.y}, ${input.scale}, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+      WHERE ${input.expectedRevision} = 0
       ON CONFLICT ("workspaceId") DO UPDATE SET
         "x" = EXCLUDED."x",
         "y" = EXCLUDED."y",
