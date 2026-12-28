@@ -1058,15 +1058,15 @@ The owner reviewed PR #149 at head `2de6381` and requested four pre-merge correc
 
 Recorded owner-approved HYBRID desktop/mobile navigation, Unlimited Canvas, persistent Per-Workspace Camera, Full Reset Camera to { x: 0, y: 0, scale: 1 }, explicit-only Fit to Graph, and Browser Viewport Focus Mode (100vw × 100vh). Node/Cluster world coordinates remain independent of camera state. One↔two-pointer transitions must not jump the camera.
 
-User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/navigation does not work as expected despite PR #155 being merged; Focus Mode canvas leaves substantial unused space below. These are symptoms, not verified root causes. PR #156 was merged at 624dded2a17a86456d5b3b21e4663b6db8f02269; earlier documentation describing it as open was stale and has been reconciled in The_Ongoing. Camera storage/API/migration design remains pending. Documentation only; no code/schema/API/migration/deployment changes.
+User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/navigation does not work as expected despite PR #155 being merged; Focus Mode canvas leaves substantial unused space below. These are symptoms, not verified root causes. PR #156 was merged at 624dded2a17a86456d5b3b21e4663b6db8f02269; earlier documentation describing it as open was stale and has been reconciled in The_Ongoing. Option B was subsequently approved by the owner, and implementation was explicitly authorized in PR #158. PR #157 itself remains documentation-only; no code/schema/API/migration/deployment changes were included in that PR.
 
 
-## 2026-12-28 — Graph Navigation implementation requested; architecture gate opened
+## 2026-12-28 — Graph Navigation implementation requested; architecture gate resolved
 
 - Re-inspected `main` at `1ad9a09aae3dafb2f248aa25c6498b8a9205202b`, including the Graph renderer, camera gesture helpers, Workspace ownership/API, Prisma Workspace and spatial-position models, and current Focus Mode CSS.
 - Confirmed the current camera is client-only and resets to the default on Workspace changes. Existing `WorkspaceNodePosition` and `WorkspaceClusterPosition` are exclusively Node/Cluster layout records and must not be overloaded as camera storage.
 - Confirmed current Focus Mode uses a fixed viewport wrapper but retains internal page padding and a canvas height calculated as `100dvh - 285px`; this is a source observation, not a claim that it is the only cause of the reported visual defect.
-- Created a documentation-only architecture proposal comparing Workspace camera persistence options, API/concurrency behavior, gesture state transitions, Focus Mode layout, and acceptance tests. No schema, API, frontend code, migration, production data, or deployment changes are included. Implementation is gated on owner approval of the persistence design.
+- Created the documentation-first architecture proposal comparing Workspace camera persistence options, API/concurrency behavior, gesture state transitions, Focus Mode layout, and acceptance tests. The owner approved Option B (separate `WorkspaceGraphCamera` model/table) and then authorized implementation in PR #158. Production migration, production data, merge and deployment remain separately gated.
 
 
 ## 2026-12-28 — PR #158: Graph Navigation and Workspace camera implementation
