@@ -1075,4 +1075,4 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - **Backend:** additive migration, composite Workspace ownership FK, authenticated `GET/PUT /workspaces/:id/camera`, finite coordinate/scale validation, and atomic revision compare-and-swap with conflict reconciliation.
 - **Frontend:** Workspace camera load/save lifecycle, per-Workspace revision tracking, explicit Reset Camera and Fit to Graph controls, pointer-cancel cleanup and 2→1 touch rebase, plus Focus Mode viewport sizing.
 - **Invariants:** camera is presentation-only and does not write Node/Cluster position rows or canonical semantic records. Production migration, production data operations, merge and deployment remain unauthorized.
-- **Verification:** pending exact final PR head; no CI or device acceptance claim is made here.
+- **Verification:** first exact-head CI attempt exposed Prisma P1012 for the one-to-one composite relation; fixed by adding the matching `@@unique([workspaceId,userId])` and SQL unique constraint. Final exact-head CI rerun is pending; no device acceptance claim is made here.
