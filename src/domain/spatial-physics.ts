@@ -48,16 +48,18 @@ export type SpatialLink = {
 export const SPATIAL_PHYSICS = {
   preferredDistance: 230,
   // Stiffness in 1/s². About 20 is critically damped with dampingPerFrame below.
-  similaritySpring: 28,
-  wordformSpring: 12,
+  similaritySpring: 24,
+  wordformSpring: 10,
   /** Initial tunable default for attenuation per relationship hop. */
   propagationDecay: 0.68,
   /** Reverse-direction influence when the dragged endpoint is less specific. */
   specificityReverseWeight: 0.35,
-  homeSpring: 8,
-  collisionStrength: 80,
-  dampingPerFrame: 0.86,
-  maxSpeed: 420,
+  homeSpring: 6,
+  collisionStrength: 60,
+  dampingPerFrame: 0.82,
+  maxSpeed: 360,
+  /** Retained velocity immediately after releasing a dragged Node. */
+  releaseVelocityRetention: 0.55,
   stableSpeed: 4,
   maxStepMs: 32,
   stableFrames: 12,
@@ -256,6 +258,17 @@ export function stepSpatialPhysics(
     const vy = clamp((body.vy + ay.get(body.id)! * dt) * damping, -SPATIAL_PHYSICS.maxSpeed, SPATIAL_PHYSICS.maxSpeed);
     return { ...body, x: body.x + vx * dt, y: body.y + vy * dt, vx, vy };
   });
+}
+
+/** Attenuates residual motion once when a direct drag ends, reducing post-release overshoot. */
+export function dampenSpatialReleaseVelocity(bodies: SpatialBody[]): SpatialBody[] {
+  return bodies.map(body => body.isAnchor || body.isKinematic
+    ? body
+    : {
+      ...body,
+      vx: body.vx * SPATIAL_PHYSICS.releaseVelocityRetention,
+      vy: body.vy * SPATIAL_PHYSICS.releaseVelocityRetention,
+    });
 }
 
 export function isSpatialPhysicsStable(bodies: SpatialBody[]) {
