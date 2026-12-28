@@ -342,7 +342,7 @@ describe("GraphWorkspace lifecycle regressions", () => {
 
 
   it("restores a different camera for each Workspace", async () => {
-    const cameraByWorkspace = {
+    const cameraByWorkspace: Record<string, { x: number; y: number; scale: number; revision: number }> = {
       "workspace-a": { x: 30, y: 40, scale: 1.5, revision: 7 },
       "workspace-b": { x: -20, y: 15, scale: 0.8, revision: 3 },
     };
