@@ -143,11 +143,15 @@ try {
        VALUES ($1, $2, 0, 0, 1, 1, $3, $3)`,
       [defaultWorkspaceId, userId, now],
     ), "second camera record for one Workspace");
+  const otherDefaultWorkspaceResult = await client.query(
+    'SELECT "defaultWorkspaceId" FROM "User" WHERE "id" = $1',
+    [otherUserId],
+  );
   await expectSqlState("23503", () =>
     client.query(
       `INSERT INTO "WorkspaceGraphCamera" ("workspaceId", "userId", "x", "y", "scale", "revision", "createdAt", "updatedAt")
        VALUES ($1, $2, 0, 0, 1, 1, $3, $3)`,
-      [defaultWorkspaceId, otherUserId, now],
+      [otherDefaultWorkspaceResult.rows[0]?.defaultWorkspaceId, userId, now],
     ), "camera ownership mismatch");
   await expectSqlState("23514", () =>
     client.query('UPDATE "WorkspaceGraphCamera" SET "scale" = 3.1 WHERE "workspaceId" = $1', [defaultWorkspaceId]),
@@ -628,6 +632,9 @@ try {
     ), "ADMIN account deletion schedule");
 
   await client.query('DELETE FROM "User" WHERE "id" = $1', [userId]);
+  if (await countRows("WorkspaceGraphCamera", "workspaceId", defaultWorkspaceId) !== 0) {
+    throw new Error("Deleting a User did not cascade through the Workspace camera record.");
+  }
   if (await countRows("ChangeHistory", "userId", userId) !== 0) {
     throw new Error("User deletion did not cascade to owned ChangeHistory.");
   }
