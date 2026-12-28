@@ -315,3 +315,22 @@ The owner approved the following behavior:
 No canonical lexical or semantic record may be mutated. No API/schema/migration change, production data operation, merge, or deployment is authorized by this scope.
 
 Implementation status: PR #156 is open; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. It has not been merged or deployed.
+
+
+## 2026-12-28 — Graph Navigation and Focus Mode decisions (PR #157)
+
+1. **HYBRID navigation.** Desktop: left-button drag on empty canvas pans; wheel zooms. Mobile: one-finger drag on empty canvas pans; two-finger pinch simultaneously zooms and pans. Node and Cluster drag remain separate. One↔two pointer transitions must not cause camera jumps.
+2. **Unlimited Canvas.** Pan is unbounded on X/Y. No graph-bound clamping, auto-recenter or automatic fit after Pan. Preserve zoom range 0.45–3.
+3. **Per-Workspace Camera.** Each Workspace independently persists camera X/Y/zoom, restores it when reopened, and saves when leaving/switching. Camera is presentation metadata separate from Node/Cluster world positions and canonical data.
+4. **Reset Camera — Full Reset.** Set X=0, Y=0, scale=1.0 and persist for the active Workspace. Do not change Node/Cluster positions or invoke Reset layout.
+5. **Fit to Graph.** Explicit user action only; never automatic after Pan or Workspace switching.
+6. **Focus Mode — Browser Viewport.** Fill the browser content viewport (100vw × 100vh), excluding browser chrome and OS UI; do not remain constrained by the ordinary page container.
+
+These decisions supersede the 26 December PR #144 decision that camera Pan/Zoom remain transient and non-persistent. Historical PR #144 wording remains as history, not the current product contract.
+
+### User-observed defects — root cause unverified
+- Desktop: dragging the left mouse button over empty canvas does not move the camera.
+- Mobile: camera Pan/Zoom and graph navigation do not work as expected; PR #155 merge/CI does not establish physical-device acceptance.
+- Focus Mode: canvas does not fill viewport height and leaves a large unused blank region below.
+
+Reproduce before diagnosing; do not record speculative causes as confirmed. PR #157 is documentation-only; implementation requires a separately scoped follow-up.

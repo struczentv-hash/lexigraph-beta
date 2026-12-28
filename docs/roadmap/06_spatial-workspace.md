@@ -440,3 +440,33 @@ PR #155 merged at `4bebe8308817d592ee2b6bd5af2ccf882be78154`. Exact-head push wo
 - Existing anchor flags do not constrain runtime movement and remain unchanged after saving; no new anchor flags are created.
 - Animation on/off paths produce equivalent final spatial behavior; Workspace persistence, pointer tracking, collision handling, and canonical semantic data invariants remain intact.
 - No API/schema/migration, production data operation, or deployment.
+
+
+## 17. Graph Navigation and Focus Mode follow-up — owner-approved (28 December 2026)
+
+This section supersedes earlier transient-camera and mobile-only interaction contracts where they conflict.
+
+### 17.1 Navigation
+- Desktop: left-button drag on empty canvas pans; mouse wheel zooms.
+- Mobile: one-finger drag on empty canvas pans; two-finger pinch simultaneously zooms and pans.
+- Node and Cluster dragging remain independent. Pointer-count transitions must rebase gesture state without camera jumps or accidental object-drag commits.
+- Pan is unbounded on X/Y. No graph-bound clamping, auto-recenter or automatic fit after Pan. Zoom remains 0.45–3.
+
+### 17.2 Camera lifecycle
+- Persist camera X/Y/scale independently per Workspace; restore on open and save the departing Workspace on switch/leave.
+- Full Reset Camera sets { x: 0, y: 0, scale: 1 } and persists for the active Workspace. It is distinct from destructive Reset layout and cannot change Node/Cluster world coordinates.
+- Fit to Graph is a separate explicit command only.
+- Camera persistence is new beyond Node/Cluster layout persistence. A future design must define Workspace-owned storage/API and migration impact; this update does not preselect schema or endpoint shape.
+
+### 17.3 Focus Mode
+- Fill the browser content viewport (100vw × 100vh), excluding browser chrome and OS UI.
+- Remove ordinary page-container constraints and page-level blank space/scrolling beneath the canvas.
+- Keep floating Zoom In, Zoom Out, Reset Camera and Exit Focus Mode controls accessible.
+- Entering Focus Mode must not reposition Nodes/Clusters or implicitly fit/reset the camera.
+
+### 17.4 Observed defects and acceptance
+- Desktop empty-canvas left-drag currently fails to pan in the reported environment.
+- Mobile camera pan/zoom/navigation currently fails in the reported environment despite PR #155 being merged; physical-device acceptance is not established.
+- Focus Mode canvas is shorter than the browser viewport and leaves a large blank region below.
+- These are symptoms only; root causes remain unverified.
+- Acceptance: desktop Pan/Zoom; mobile one-finger Pan and two-finger Pinch+Pan including pointer transitions; Workspace camera save/restore isolation; Full Reset persistence; explicit-only Fit to Graph; full-height Focus Mode; regression proof that camera operations do not mutate Node/Cluster world positions or semantic data.

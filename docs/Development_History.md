@@ -1052,3 +1052,10 @@ The owner reviewed PR #149 at head `2de6381` and requested four pre-merge correc
 - **Anchors:** temporarily disable the entire Graph pin/anchor mechanism for Node and Cluster interactions. Ignore historical anchor flags at runtime, do not create new anchors on drop or keyboard movement, and preserve stored anchor flags unchanged while saving coordinates. The actively dragged Node is only a temporary kinematic target.
 - **Boundaries:** no canonical semantic-data mutation, API/schema/migration change, production data operation, or deployment. Physical constants remain centralized and tunable implementation defaults.
 - **Status:** PR #156 is open; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751` (389 tests, acceptance tests, frontend/backend typechecks and builds, PostgreSQL/HTTP acceptance, and dependency audit). Not merged or deployed.
+
+
+## 2026-12-28 — Graph Navigation and Focus Mode decisions (PR #157)
+
+Recorded owner-approved HYBRID desktop/mobile navigation, Unlimited Canvas, persistent Per-Workspace Camera, Full Reset Camera to { x: 0, y: 0, scale: 1 }, explicit-only Fit to Graph, and Browser Viewport Focus Mode (100vw × 100vh). Node/Cluster world coordinates remain independent of camera state. One↔two-pointer transitions must not jump the camera.
+
+User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/navigation does not work as expected despite PR #155 being merged; Focus Mode canvas leaves substantial unused space below. These are symptoms, not verified root causes. PR #156 was merged at 624dded2a17a86456d5b3b21e4663b6db8f02269; earlier documentation describing it as open was stale and has been reconciled in The_Ongoing. Camera storage/API/migration design remains pending. Documentation only; no code/schema/API/migration/deployment changes.
