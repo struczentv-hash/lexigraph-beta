@@ -808,6 +808,10 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     touchPointsRef.current.set(event.pointerId, canvasPoint(svg, event.clientX, event.clientY));
     touchClientPointsRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pinchGestureRef.current) {
+      if (!pinchGestureRef.current.pointerIds.includes(event.pointerId)) {
+        touchPointsRef.current.delete(event.pointerId);
+        touchClientPointsRef.current.delete(event.pointerId);
+      }
       event.preventDefault();
       event.stopPropagation();
       return;
@@ -828,6 +832,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     // Pinch starts from empty-canvas pan only; an active Node/Cluster drag remains a one-finger object gesture.
     if (activeDrag && activeDrag.kind !== "pan") {
       touchPointsRef.current.delete(event.pointerId);
+      touchClientPointsRef.current.delete(event.pointerId);
       return;
     }
     if (activeDrag) finishCanvasDrag(activeDrag.pointerId);
