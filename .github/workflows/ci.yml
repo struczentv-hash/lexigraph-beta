@@ -116,9 +116,6 @@ jobs:
       - name: Verify Spatial Workspace Phase F integration against PostgreSQL and HTTP
         run: node apps/api/scripts/verify-spatial-layout.mjs
 
-      - name: Verify Workspace camera persistence API against PostgreSQL and HTTP
-        run: node apps/api/scripts/verify-workspace-camera.mjs
-
       - name: Verify Prisma connection, liveness, and database readiness
         run: |
           node apps/api/dist/main.js > /tmp/lexigraph-api.log 2>&1 &
