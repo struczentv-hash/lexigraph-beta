@@ -164,3 +164,8 @@ Owner-approved scope: unlimited propagation through Similarity MeaningBonds, dir
 ### Graph Navigation implementation gate
 
 The owner has requested Graph Navigation implementation. Source audit confirms that the current client camera is reset to `{ x: 0, y: 0, scale: 1 }` on Workspace changes and is not persisted. The existing spatial layout API persists Node/Cluster positions only; those records must not be repurposed for camera state. The current Focus Mode stylesheet constrains the canvas height using viewport-minus-fixed-offset sizing. A separate documentation-first architecture proposal is recorded in [Graph Navigation and Workspace Camera Design](technical/13_graph-navigation-camera-design.md). Gesture and Focus Mode implementation may proceed only after the camera persistence design and API contract are approved; no production migration or deployment is included.
+
+
+## Current Graph Navigation implementation — PR #158
+
+Owner-approved architecture: Option B, a separate `WorkspaceGraphCamera` row per Workspace. PR #158 now contains the additive Prisma migration, authenticated camera read/write API with revision compare-and-swap, frontend Workspace camera restore/save, camera Reset/Fit controls, mobile pinch-to-pan pointer rebasing, and Focus Mode viewport sizing corrections. Implementation and exact-head CI are in progress; do not infer merge, production migration, deployment, or physical-device acceptance. Node/Cluster world-coordinate layout remains isolated from camera state.
