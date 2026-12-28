@@ -184,7 +184,10 @@ export class WorkspacesService {
       INSERT INTO "WorkspaceGraphCamera"
         ("workspaceId", "userId", "x", "y", "scale", "revision", "createdAt", "updatedAt")
       SELECT ${workspaceId}::uuid, ${user.id}::uuid, ${input.x}, ${input.y}, ${input.scale}, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
-      WHERE ${input.expectedRevision} = 0
+      WHERE ${input.expectedRevision} = 0 OR EXISTS (
+        SELECT 1 FROM "WorkspaceGraphCamera"
+        WHERE "workspaceId" = ${workspaceId}::uuid AND "revision" = ${input.expectedRevision}
+      )
       ON CONFLICT ("workspaceId") DO UPDATE SET
         "x" = EXCLUDED."x",
         "y" = EXCLUDED."y",
@@ -194,7 +197,7 @@ export class WorkspacesService {
       WHERE "WorkspaceGraphCamera"."revision" = ${input.expectedRevision}
       RETURNING "workspaceId", "userId", "x", "y", "scale", "revision", "createdAt", "updatedAt"
     `;
-    if (saved.length) return saved[0];
+    if (saved.length) return saved[0]!;
     const current = await this.getCamera(user, workspaceId);
     throw new ConflictException({ message: "Workspace camera revision conflict.", current });
   }
