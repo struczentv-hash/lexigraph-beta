@@ -1,6 +1,6 @@
 # Graph Navigation and Workspace Camera Design
 
-**Status:** Approved — Option B selected by owner on 28 December 2026; implementation in progress in PR #158  
+**Status:** Implemented in PR #158 — Option B approved by owner; exact-head CI passed on 28 December 2026  
 **Date:** 28 December 2026  
 **Repository baseline:** `main` at `1ad9a09aae3dafb2f248aa25c6498b8a9205202b`  
 **Documented by:** The Grand Prophet
@@ -178,3 +178,8 @@ Use Pointer Events with a single explicit camera gesture state machine, separate
 - **API:** authenticated `GET /workspaces/:id/camera` and `PUT /workspaces/:id/camera`; missing row returns default camera with revision 0; writes use atomic compare-and-swap; stale revision returns conflict and authoritative state.
 - **Isolation:** camera state is never stored in Node/Cluster position tables and never changes Node/Cluster coordinates, anchors, revisions, or canonical semantic records.
 - **Implementation authorization:** owner explicitly requested implementation in PR #158 after approving Option B. No merge, production migration, data operation or deployment is authorized.
+
+
+## 13. Verification record — 28 December 2026
+
+Exact-head CI passed on `5b6fd6d005a778246e9c9b8fb1a1e7b5be5f9c0d`. Coverage includes 395 automated tests across 56 files, frontend/backend typechecks and builds, Prisma schema/migration synchronization, PostgreSQL migration application, database ownership/CAS/bounds/cascade constraints, and HTTP camera acceptance (default read, authentication, ownership, first write, stale conflict, revision increment, validation, per-Workspace isolation, Full Reset, spatial-layout non-mutation, and Workspace deletion cascade). Automated CI does not replace real mobile-device interaction acceptance or production deployment testing.
