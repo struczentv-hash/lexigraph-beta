@@ -1076,3 +1076,12 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - **Frontend:** Workspace camera load/save lifecycle, per-Workspace revision tracking, explicit Reset Camera and Fit to Graph controls, pointer-cancel cleanup and 2→1 touch rebase, plus Focus Mode viewport sizing.
 - **Invariants:** camera is presentation-only and does not write Node/Cluster position rows or canonical semantic records. Production migration, production data operations, merge and deployment remain unauthorized.
 - **Verification:** initial CI findings (Prisma P1012 and camera test fixtures) were corrected. Exact-head CI passed on `5b6fd6d005a778246e9c9b8fb1a1e7b5be5f9c0d`: 56 test files / 395 tests; frontend/backend typechecks and builds; Prisma validation, migration synchronization and PostgreSQL migration; DB ownership/CAS/bounds/cascade checks; and Workspace camera HTTP acceptance for default state, auth/ownership, revision conflict, independent Workspace cameras, Full Reset, spatial-layout isolation and deletion cascade. This is automated CI only; no physical-device or production acceptance claim is made.
+
+
+## 2026-12-28 — PR #158 merge reconciliation and Graph physics follow-up
+
+- **PR #158:** merged into `main` at `bab8a3921e3cd1729bf7c9fdbc762e4843f1dde9` (28 December 2026). Exact-head CI passed on `9ba1cbaab0f59d6cf3940ad795a980e15fc11609`: 56 test files / 395 tests, frontend/backend typechecks and builds, Prisma/PostgreSQL migration checks, camera API acceptance, ownership, CAS, Workspace isolation and layout non-mutation.
+- **Delivered:** separate `WorkspaceGraphCamera` persistence, desktop/mobile gesture navigation and pointer transition rebasing, Reset Camera, Fit to Graph, and Focus Mode sizing to the browser content viewport (`100vw × 100dvh`) with no page-level scrolling.
+- **Not verified:** physical-device gesture acceptance, browser-level viewport acceptance on representative desktop/mobile devices, production migration, production deployment and production testing.
+- **Follow-up requested by owner:** reduce excessive post-release Graph physics bounce during Node/Cluster drag and reposition. The change must preserve the hybrid relationship/physics model, Workspace layout persistence, anchor behavior and canonical semantic data. No exact force constants were pre-approved; use conservative tuning with regression tests.
+- **Production boundary:** merge of PR #158 does not authorize applying its migration to production or deploying either service.
