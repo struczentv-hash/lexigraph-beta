@@ -7,7 +7,7 @@
 
 ## 1. Purpose and approval boundary
 
-This proposal translates the owner's approved Graph Navigation and Focus Mode behavior into an implementation design. The owner approved Option B: a separate `WorkspaceGraphCamera` record linked to the existing composite Workspace ownership key `(id,userId)`. This decision authorizes implementation of the camera persistence and navigation scope in PR #158. It does not authorize merge, production migration, production data operations, or deployment.
+This approved implementation design translates the owner's Graph Navigation and Focus Mode decisions into a concrete schema, API, and client lifecycle. The owner approved Option B: a separate `WorkspaceGraphCamera` record linked to the existing composite Workspace ownership key `(id,userId)`. This decision authorizes implementation of the camera persistence and navigation scope in PR #158. It does not authorize merge, production migration, production data operations, or deployment.
 
 No production migration, production data operation, deployment, paid service, Gemini activation or hosting change is included.
 
@@ -64,9 +64,9 @@ Store camera state as a JSON preference keyed by Workspace.
 
 **Trade-offs:** the inspected schema does not expose a generic Workspace preference model; reusing user Appearance or media Background preferences would conflate unrelated domains. JSON validation and compare-and-swap concurrency would need additional custom logic. Do not create a generic settings framework solely for this feature without separate approval.
 
-**Recommendation:** Option B, because camera is Workspace-owned presentation state with an independent lifecycle and revision stream. This remains a proposal only.
+**Approved architecture:** Option B. Camera is Workspace-owned presentation state with an independent lifecycle and revision stream. Options A and C are not selected.
 
-## 5. Proposed data and API contract (conditional on Option B approval)
+## 5. Approved data and API contract
 
 Illustrative model shape:
 
@@ -97,7 +97,7 @@ Approved API endpoints:
 
 The implementation contract below is binding for PR #158. Any material change to this architecture requires renewed owner approval.
 
-## 6. Client persistence lifecycle (proposed)
+## 6. Client persistence lifecycle
 
 - Keep camera state in memory for immediate interaction and keep a ref to the latest camera snapshot for asynchronous saves.
 - On Workspace activation, load that Workspace's camera and guard the response with a Workspace identity/epoch so a late response cannot replace the active Workspace camera.
@@ -122,7 +122,7 @@ Use Pointer Events with a single explicit camera gesture state machine, separate
 - Preserve pointer capture and cleanup on Workspace switch, component unmount, Focus Mode entry/exit and cancellation.
 - Node/Cluster pointer handlers must not be affected by canvas pointer-count transitions.
 
-## 8. Focus Mode layout proposal
+## 8. Focus Mode layout
 
 - Use a fixed viewport root with `inset: 0`, width `100vw`, height `100dvh`, zero external margin and no page-level overflow.
 - Make the graph workspace/card a min-height-zero flex/grid container filling the available viewport.
