@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 28 December 2026  
-**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#156 merged; Graph Navigation implementation design pending owner approval  
+**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#156 merged; Graph Navigation Option B approved and implementation in PR #158  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
