@@ -438,7 +438,11 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       return;
     }
     let active = true;
-    void apiRequest<WorkspaceGraphCamera>("/workspaces/" + targetWorkspaceId + "/camera").then(saved => {
+    const pendingSave = cameraSaveChainsRef.current.get(targetWorkspaceId);
+    void (async () => {
+      if (pendingSave) await pendingSave.catch(() => undefined);
+      return apiRequest<WorkspaceGraphCamera>("/workspaces/" + targetWorkspaceId + "/camera");
+    })().then(saved => {
       if (!active || epoch !== cameraEpochRef.current || cameraWorkspaceRef.current !== targetWorkspaceId) return;
       const restored = { x: saved.x, y: saved.y, scale: saved.scale };
       cameraRevisionByWorkspaceRef.current.set(targetWorkspaceId, saved.revision);
