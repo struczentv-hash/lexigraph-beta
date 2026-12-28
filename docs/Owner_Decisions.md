@@ -339,3 +339,8 @@ Reproduce before diagnosing; do not record speculative causes as confirmed. PR #
 ## 2026-12-28 — Graph Navigation implementation design gate
 
 The owner has requested Graph Navigation implementation under the behavior decisions above. The Workspace camera persistence representation, revision/concurrency contract, and API shape remain unapproved. The documentation-only proposal in [technical/13_graph-navigation-camera-design.md](technical/13_graph-navigation-camera-design.md) presents alternatives and a recommendation for owner review. No option in that proposal is an approved product or architecture decision until the owner explicitly approves it.
+
+
+## 2026-12-28 — Graph Navigation Architecture Option B approved
+
+The owner approved **Option B: a separate `WorkspaceGraphCamera` model/table** for per-Workspace camera persistence. This supersedes the earlier pending architecture gate in PR #158. Each Workspace has one optional camera row keyed by `workspaceId`, linked through the composite Workspace ownership key `(id,userId)`. Camera X/Y/scale and revision are independent of Node/Cluster positions and all canonical semantic data. Full Reset sets `{ x: 0, y: 0, scale: 1 }` for the active Workspace only. The owner then explicitly authorized implementation within PR #158. This approval does not authorize merge, production migration, production data operations, or deployment.
