@@ -336,9 +336,9 @@ These decisions supersede the 26 December PR #144 decision that camera Pan/Zoom 
 Reproduce before diagnosing; do not record speculative causes as confirmed. PR #157 is documentation-only; implementation requires a separately scoped follow-up.
 
 
-## 2026-12-28 — Graph Navigation implementation design gate
+## 2026-12-28 — Graph Navigation implementation design gate resolved
 
-The owner has requested Graph Navigation implementation under the behavior decisions above. The Workspace camera persistence representation, revision/concurrency contract, and API shape remain unapproved. The documentation-only proposal in [technical/13_graph-navigation-camera-design.md](technical/13_graph-navigation-camera-design.md) presents alternatives and a recommendation for owner review. No option in that proposal is an approved product or architecture decision until the owner explicitly approves it.
+The owner approved Option B, a separate `WorkspaceGraphCamera` model/table, and explicitly authorized implementation in PR #158. The previous pending architecture gate is resolved. Implementation remains subject to exact-head CI and owner review; merge, production migration, production data operations, and deployment remain separately gated.
 
 
 ## 2026-12-28 — Graph Navigation Architecture Option B approved
