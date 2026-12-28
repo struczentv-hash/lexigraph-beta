@@ -249,6 +249,69 @@ try {
     expected: 400,
   });
 
+  // Workspace camera is independent from the spatial Node/Cluster layout API.
+  const layoutPositionsBeforeCamera = JSON.stringify({
+    nodes: await prisma.workspaceNodePosition.findMany({ where: { workspaceId: workspaceA.id }, orderBy: { id: "asc" } }),
+    clusters: await prisma.workspaceClusterPosition.findMany({ where: { workspaceId: workspaceA.id }, orderBy: { id: "asc" } }),
+  });
+  const cameraDefaultA = await request(`/workspaces/${workspaceA.id}/camera`, { token: tokenA });
+  assert(cameraDefaultA.x === 0 && cameraDefaultA.y === 0 && cameraDefaultA.scale === 1 && cameraDefaultA.revision === 0,
+    "Workspace A without a saved camera did not return the canonical default.");
+  await request(`/workspaces/${workspaceA.id}/camera`, { expected: 401 });
+  await request(`/workspaces/${workspaceA.id}/camera`, { token: tokenB, expected: 404 });
+  const cameraFirst = await request(`/workspaces/${workspaceA.id}/camera`, {
+    method: "PUT", token: tokenA,
+    body: { x: 120, y: -40, scale: 1.5, expectedRevision: 0 },
+  });
+  assert(cameraFirst.revision === 1 && cameraFirst.x === 120 && cameraFirst.y === -40,
+    "Workspace A first camera write did not persist revision 1.");
+  const cameraStale = await request(`/workspaces/${workspaceA.id}/camera`, {
+    method: "PUT", token: tokenA, expected: 409,
+    body: { x: 5, y: 5, scale: 1, expectedRevision: 0 },
+  });
+  assert(cameraStale.current?.revision === 1 && cameraStale.current?.x === 120,
+    "Stale camera write did not return the authoritative current camera.");
+  const cameraSecond = await request(`/workspaces/${workspaceA.id}/camera`, {
+    method: "PUT", token: tokenA,
+    body: { x: 140, y: -60, scale: 2, expectedRevision: 1 },
+  });
+  assert(cameraSecond.revision === 2 && cameraSecond.scale === 2,
+    "Workspace A camera compare-and-swap did not increment revision.");
+  await request(`/workspaces/${workspaceA.id}/camera`, {
+    method: "PUT", token: tokenA, expected: 400,
+    body: { x: 0, y: 0, scale: 3.1, expectedRevision: 2 },
+  });
+  await request(`/workspaces/${workspaceA.id}/camera`, {
+    method: "PUT", token: tokenA, expected: 400,
+    body: { x: 1_000_000_001, y: 0, scale: 1, expectedRevision: 2 },
+  });
+  const cameraDefaultB = await request(`/workspaces/${workspaceB.id}/camera`, { token: tokenA });
+  assert(cameraDefaultB.revision === 0 && cameraDefaultB.x === 0,
+    "Workspace B inherited Workspace A camera state.");
+  const cameraB = await request(`/workspaces/${workspaceB.id}/camera`, {
+    method: "PUT", token: tokenA,
+    body: { x: -300, y: 250, scale: 0.75, expectedRevision: 0 },
+  });
+  assert(cameraB.revision === 1 && cameraB.x === -300,
+    "Workspace B camera did not persist independently.");
+  const cameraAAfterB = await request(`/workspaces/${workspaceA.id}/camera`, { token: tokenA });
+  assert(cameraAAfterB.x === 140 && cameraAAfterB.y === -60 && cameraAAfterB.scale === 2,
+    "Workspace B camera write changed Workspace A camera.");
+  const cameraReset = await request(`/workspaces/${workspaceA.id}/camera`, {
+    method: "PUT", token: tokenA,
+    body: { x: 0, y: 0, scale: 1, expectedRevision: 2 },
+  });
+  assert(cameraReset.revision === 3 && cameraReset.x === 0 && cameraReset.y === 0 && cameraReset.scale === 1,
+    "Full Reset did not persist the canonical camera state.");
+  const layoutPositionsAfterCamera = JSON.stringify({
+    nodes: await prisma.workspaceNodePosition.findMany({ where: { workspaceId: workspaceA.id }, orderBy: { id: "asc" } }),
+    clusters: await prisma.workspaceClusterPosition.findMany({ where: { workspaceId: workspaceA.id }, orderBy: { id: "asc" } }),
+  });
+  assert(layoutPositionsBeforeCamera === layoutPositionsAfterCamera,
+    "Camera operations mutated WorkspaceNodePosition or WorkspaceClusterPosition.");
+  await request(`/workspaces/${workspaceA.id}/camera`, { token: tokenB, expected: 404 });
+  console.log("✓ Workspace camera HTTP/PostgreSQL: default, authentication, ownership, revision CAS, validation, independent Workspace state, Full Reset, and spatial-layout isolation");
+
   const snapshotAfter = await semanticSnapshot(userA.id);
   assert(snapshotBefore === snapshotAfter,
     "Spatial layout GET/PUT mutated canonical lexical records, Bonds, Clusters, or ClusterMemberships.");
@@ -264,11 +327,16 @@ try {
     method: "PUT", token: tokenA,
     body: { nodes: [nodeA], clusters: [clusterA] },
   });
+  await request(`/workspaces/${disposableWorkspace.id}/camera`, {
+    method: "PUT", token: tokenA,
+    body: { x: 44, y: 55, scale: 1.1, expectedRevision: 0 },
+  });
   await request(`/workspaces/${disposableWorkspace.id}`, { method: "DELETE", token: tokenA });
   const deletedWorkspacePositions = await prisma.workspaceNodePosition.count({ where: { workspaceId: disposableWorkspace.id } });
   const deletedWorkspaceClusters = await prisma.workspaceClusterPosition.count({ where: { workspaceId: disposableWorkspace.id } });
-  assert(deletedWorkspacePositions === 0 && deletedWorkspaceClusters === 0,
-    "Deleting a Workspace did not cascade-delete its spatial layout metadata.");
+  const deletedWorkspaceCameras = await prisma.workspaceGraphCamera.count({ where: { workspaceId: disposableWorkspace.id } });
+  assert(deletedWorkspacePositions === 0 && deletedWorkspaceClusters === 0 && deletedWorkspaceCameras === 0,
+    "Deleting a Workspace did not cascade-delete its spatial layout and camera metadata.");
 
   const disposableProfile = await request("/word-profiles", {
     method: "POST", token: tokenA,

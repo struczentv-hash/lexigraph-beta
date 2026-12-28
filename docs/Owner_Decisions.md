@@ -314,7 +314,7 @@ The owner approved the following behavior:
 
 No canonical lexical or semantic record may be mutated. No API/schema/migration change, production data operation, merge, or deployment is authorized by this scope.
 
-Implementation status: PR #156 is open; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. It has not been merged or deployed.
+Implementation status: PR #156 merged at `624dded2a17a86456d5b3b21e4663b6db8f02269`; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. No production deployment is implied.
 
 
 ## 2026-12-28 — Graph Navigation and Focus Mode decisions (PR #157)
@@ -334,3 +334,13 @@ These decisions supersede the 26 December PR #144 decision that camera Pan/Zoom 
 - Focus Mode: canvas does not fill viewport height and leaves a large unused blank region below.
 
 Reproduce before diagnosing; do not record speculative causes as confirmed. PR #157 is documentation-only; implementation requires a separately scoped follow-up.
+
+
+## 2026-12-28 — Graph Navigation implementation design gate resolved
+
+The owner approved Option B, a separate `WorkspaceGraphCamera` model/table, and explicitly authorized implementation in PR #158. The previous pending architecture gate is resolved. Implementation remains subject to exact-head CI and owner review; merge, production migration, production data operations, and deployment remain separately gated.
+
+
+## 2026-12-28 — Graph Navigation Architecture Option B approved
+
+The owner approved **Option B: a separate `WorkspaceGraphCamera` model/table** for per-Workspace camera persistence. This supersedes the earlier pending architecture gate in PR #158. Each Workspace has one optional camera row keyed by `workspaceId`, linked through the composite Workspace ownership key `(id,userId)`. Camera X/Y/scale and revision are independent of Node/Cluster positions and all canonical semantic data. Full Reset sets `{ x: 0, y: 0, scale: 1 }` for the active Workspace only. The owner then explicitly authorized implementation within PR #158. This approval does not authorize merge, production migration, production data operations, or deployment.

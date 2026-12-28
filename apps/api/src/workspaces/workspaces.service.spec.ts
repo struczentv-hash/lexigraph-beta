@@ -14,6 +14,7 @@ function harness() {
     },
     backgroundPreference: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
     workspace: { delete: vi.fn() },
+    workspaceGraphCamera: { findUnique: vi.fn() },
     senseNode: { findMany: vi.fn() },
     workspaceSenseNode: {
       deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
@@ -21,6 +22,8 @@ function harness() {
     },
   };
   const prisma = {
+    workspaceGraphCamera: { findUnique: vi.fn() },
+    $queryRaw: vi.fn(),
     workspace: {
       findFirst: vi.fn(),
       findMany: vi.fn(),
@@ -45,6 +48,46 @@ function harness() {
 }
 
 describe("WorkspacesService", () => {
+  it("returns a non-persisted default camera for a Workspace without a saved camera", async () => {
+    const { service, prisma } = harness();
+    (prisma.workspace.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "workspace-1", userId: actor.id });
+    (prisma.workspaceGraphCamera.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+    await expect(service.getCamera(actor, "workspace-1")).resolves.toEqual({
+      workspaceId: "workspace-1", userId: actor.id, x: 0, y: 0, scale: 1, revision: 0,
+    });
+  });
+
+  it("rejects camera access to a Workspace owned by another account", async () => {
+    const { service, prisma } = harness();
+    (prisma.workspace.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+    await expect(service.getCamera(actor, "foreign-workspace")).rejects.toBeInstanceOf(NotFoundException);
+    expect(prisma.workspaceGraphCamera.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("persists camera changes with compare-and-swap revision", async () => {
+    const { service, prisma } = harness();
+    (prisma.workspace.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "workspace-1", userId: actor.id });
+    (prisma.$queryRaw as ReturnType<typeof vi.fn>).mockResolvedValue([{
+      workspaceId: "workspace-1", userId: actor.id, x: 120, y: -40, scale: 1.5, revision: 2,
+    }]);
+    await expect(service.saveCamera(actor, "workspace-1", {
+      x: 120, y: -40, scale: 1.5, expectedRevision: 1,
+    })).resolves.toMatchObject({ x: 120, y: -40, scale: 1.5, revision: 2 });
+    expect(prisma.$queryRaw).toHaveBeenCalledOnce();
+  });
+
+  it("returns the authoritative camera on a stale revision", async () => {
+    const { service, prisma } = harness();
+    (prisma.workspace.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "workspace-1", userId: actor.id });
+    (prisma.$queryRaw as ReturnType<typeof vi.fn>).mockResolvedValue([]);
+    (prisma.workspaceGraphCamera.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      workspaceId: "workspace-1", userId: actor.id, x: 7, y: 9, scale: 1.2, revision: 4,
+    });
+    await expect(service.saveCamera(actor, "workspace-1", {
+      x: 1, y: 2, scale: 1, expectedRevision: 2,
+    })).rejects.toMatchObject({ response: { current: { revision: 4, x: 7, y: 9 } } });
+  });
+
   it("never allows deletion of the account Default Workspace", async () => {
     const { service, prisma } = harness();
     (prisma.workspace.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "workspace-1", userId: actor.id });

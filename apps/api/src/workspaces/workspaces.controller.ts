@@ -67,6 +67,29 @@ export class WorkspacesController {
     return this.workspaces.setAllSenses(req.user, uuid(id, "id"), uuid(profileId, "wordProfileId"));
   }
 
+  @Get(":id/camera")
+  getCamera(@Req() req: RequestWithUser, @Param("id") id: string) {
+    return this.workspaces.getCamera(req.user, uuid(id, "workspaceId"));
+  }
+
+  @Put(":id/camera")
+  saveCamera(@Req() req: RequestWithUser, @Param("id") id: string, @Body() raw: unknown) {
+    const body = bodyObject(raw);
+    const x = body.x, y = body.y, scale = body.scale, expectedRevision = body.expectedRevision;
+    if (typeof x !== "number" || !Number.isFinite(x) || Math.abs(x) > 1_000_000_000 ||
+        typeof y !== "number" || !Number.isFinite(y) || Math.abs(y) > 1_000_000_000) {
+      throw new BadRequestException("Camera coordinates must be finite numbers within ±1,000,000,000.");
+    }
+    if (typeof scale !== "number" || !Number.isFinite(scale) || scale < 0.45 || scale > 3) {
+      throw new BadRequestException("Camera scale must be between 0.45 and 3.");
+    }
+    if (typeof expectedRevision !== "number" || !Number.isSafeInteger(expectedRevision) || expectedRevision < 0 || expectedRevision >= 2_147_483_647) {
+      throw new BadRequestException("expectedRevision must be a non-negative safe integer.");
+    }
+    return this.workspaces.saveCamera(req.user, uuid(id, "workspaceId"), {
+      x, y, scale, expectedRevision: Number(expectedRevision),
+    });
+  }
   @Get(":id/graph")
   graph(@Req() req: RequestWithUser, @Param("id") id: string) {
     return this.workspaces.graph(req.user, uuid(id, "id"));

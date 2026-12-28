@@ -165,6 +165,42 @@ export class WorkspacesService {
     };
   }
 
+  async getCamera(user: AuthenticatedUser, workspaceId: string) {
+    await this.owned(user, workspaceId);
+    const camera = await this.prisma.workspaceGraphCamera.findUnique({ where: { workspaceId } });
+    return camera ?? { workspaceId, userId: user.id, x: 0, y: 0, scale: 1, revision: 0 };
+  }
+
+  async saveCamera(
+    user: AuthenticatedUser,
+    workspaceId: string,
+    input: { x: number; y: number; scale: number; expectedRevision: number },
+  ) {
+    await this.owned(user, workspaceId);
+    const saved = await this.prisma.$queryRaw<Array<{
+      workspaceId: string; userId: string; x: number; y: number; scale: number; revision: number;
+      createdAt: Date; updatedAt: Date;
+    }>>`
+      INSERT INTO "WorkspaceGraphCamera"
+        ("workspaceId", "userId", "x", "y", "scale", "revision", "createdAt", "updatedAt")
+      SELECT ${workspaceId}::uuid, ${user.id}::uuid, ${input.x}, ${input.y}, ${input.scale}, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+      WHERE ${input.expectedRevision} = 0 OR EXISTS (
+        SELECT 1 FROM "WorkspaceGraphCamera"
+        WHERE "workspaceId" = ${workspaceId}::uuid AND "revision" = ${input.expectedRevision}
+      )
+      ON CONFLICT ("workspaceId") DO UPDATE SET
+        "x" = EXCLUDED."x",
+        "y" = EXCLUDED."y",
+        "scale" = EXCLUDED."scale",
+        "revision" = "WorkspaceGraphCamera"."revision" + 1,
+        "updatedAt" = CURRENT_TIMESTAMP
+      WHERE "WorkspaceGraphCamera"."revision" = ${input.expectedRevision}
+      RETURNING "workspaceId", "userId", "x", "y", "scale", "revision", "createdAt", "updatedAt"
+    `;
+    if (saved.length) return saved[0]!;
+    const current = await this.getCamera(user, workspaceId);
+    throw new ConflictException({ message: "Workspace camera revision conflict.", current });
+  }
   private validateName(value: string): string {
     const name = value.trim().normalize("NFC");
     if (!name || name.length > NAME_MAX) throw new ConflictException(`Workspace name must contain 1–${NAME_MAX} characters.`);

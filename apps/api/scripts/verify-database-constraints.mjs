@@ -130,6 +130,48 @@ try {
   const defaultWorkspaceId = defaultWorkspaceResult.rows[0]?.defaultWorkspaceId;
   if (!defaultWorkspaceId) throw new Error("User was not provisioned with a Default Workspace.");
 
+  // Workspace camera is an isolated presentation record with its own revision
+  // stream and a composite ownership FK. It must never share spatial layout rows.
+  await client.query(
+    `INSERT INTO "WorkspaceGraphCamera" ("workspaceId", "userId", "x", "y", "scale", "revision", "createdAt", "updatedAt")
+     VALUES ($1, $2, 125, -45, 1.5, 1, $3, $3)`,
+    [defaultWorkspaceId, userId, now],
+  );
+  await expectSqlState("23505", () =>
+    client.query(
+      `INSERT INTO "WorkspaceGraphCamera" ("workspaceId", "userId", "x", "y", "scale", "revision", "createdAt", "updatedAt")
+       VALUES ($1, $2, 0, 0, 1, 1, $3, $3)`,
+      [defaultWorkspaceId, userId, now],
+    ), "second camera record for one Workspace");
+  const otherDefaultWorkspaceResult = await client.query(
+    'SELECT "defaultWorkspaceId" FROM "User" WHERE "id" = $1',
+    [otherUserId],
+  );
+  await expectSqlState("23503", () =>
+    client.query(
+      `INSERT INTO "WorkspaceGraphCamera" ("workspaceId", "userId", "x", "y", "scale", "revision", "createdAt", "updatedAt")
+       VALUES ($1, $2, 0, 0, 1, 1, $3, $3)`,
+      [otherDefaultWorkspaceResult.rows[0]?.defaultWorkspaceId, userId, now],
+    ), "camera ownership mismatch");
+  await expectSqlState("23514", () =>
+    client.query('UPDATE "WorkspaceGraphCamera" SET "scale" = 3.1 WHERE "workspaceId" = $1', [defaultWorkspaceId]),
+    "camera scale outside 0.45–3");
+  await expectSqlState("23514", () =>
+    client.query('UPDATE "WorkspaceGraphCamera" SET "x" = $2 WHERE "workspaceId" = $1', [defaultWorkspaceId, Infinity]),
+    "non-finite camera coordinate");
+  const staleCameraWrite = await client.query(
+    `UPDATE "WorkspaceGraphCamera" SET "x" = 200, "revision" = "revision" + 1
+     WHERE "workspaceId" = $1 AND "revision" = 0 RETURNING "revision"`,
+    [defaultWorkspaceId],
+  );
+  if (staleCameraWrite.rowCount !== 0) throw new Error("A stale camera revision was allowed to write.");
+  const acceptedCameraWrite = await client.query(
+    `UPDATE "WorkspaceGraphCamera" SET "x" = 200, "revision" = "revision" + 1
+     WHERE "workspaceId" = $1 AND "revision" = 1 RETURNING "revision"`,
+    [defaultWorkspaceId],
+  );
+  if (acceptedCameraWrite.rows[0]?.revision !== 2) throw new Error("Camera compare-and-swap did not increment the revision.");
+
   // Exercise Graph Canvas scope keys against PostgreSQL itself; Prisma mocks cannot
   // detect a narrower BackgroundPreference CHECK constraint.
   const graphBackgroundAssetId = id();
@@ -217,7 +259,15 @@ try {
      VALUES ($1, $2, $3, $4, 'ALL', $5, $5)`,
     [id(), additionalWorkspaceId, userId, profileA, now],
   );
+  await client.query(
+    `INSERT INTO "WorkspaceGraphCamera" ("workspaceId", "userId", "x", "y", "scale", "revision", "createdAt", "updatedAt")
+     VALUES ($1, $2, 15, 25, 1.2, 1, $3, $3)`,
+    [additionalWorkspaceId, userId, now],
+  );
   await client.query('DELETE FROM "Workspace" WHERE "id" = $1', [additionalWorkspaceId]);
+  if (await countRows("WorkspaceGraphCamera", "workspaceId", additionalWorkspaceId) !== 0) {
+    throw new Error("Deleting a Workspace did not cascade to its camera record.");
+  }
   if (await countRows("WordProfile", "id", profileA) !== 1) {
     throw new Error("Deleting a non-default Workspace deleted canonical vocabulary.");
   }
@@ -582,6 +632,9 @@ try {
     ), "ADMIN account deletion schedule");
 
   await client.query('DELETE FROM "User" WHERE "id" = $1', [userId]);
+  if (await countRows("WorkspaceGraphCamera", "workspaceId", defaultWorkspaceId) !== 0) {
+    throw new Error("Deleting a User did not cascade through the Workspace camera record.");
+  }
   if (await countRows("ChangeHistory", "userId", userId) !== 0) {
     throw new Error("User deletion did not cascade to owned ChangeHistory.");
   }

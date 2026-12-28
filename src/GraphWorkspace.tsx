@@ -9,6 +9,7 @@ import { startPinchCamera, updatePinchCamera, type PinchCameraStart, type PinchP
 import { addNonPassiveWheelListener, canPersistWorkspaceLayout, collectChangedLayout, createCoalescedTask, graphPhysicsInputsChanged, hasPointerMoved, isCurrentWorkspaceEpoch, reconcileSavedLayout, resetLayoutMap, sameGraphSnapshot, type LayoutMaps } from "./domain/graph-layout-persistence";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
+type WorkspaceGraphCamera = { x: number; y: number; scale: number; revision: number };
 type Profile = WordProfile & { senses: SenseNode[] };
 type DirectionalDimension = "INTENSITY" | "FORMALITY" | "SPECIFICITY";
 type DirectionalRelation = "A_LESS_THAN_B" | "A_GREATER_THAN_B" | "A_EQUAL_TO_B";
@@ -85,6 +86,15 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const [layoutLoaded, setLayoutLoaded] = useState(false);
   const [layoutDragging, setLayoutDragging] = useState(false);
   const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 });
+  const cameraRef = useRef(camera);
+  const cameraWorkspaceRef = useRef<string | undefined>(workspaceId);
+  const cameraLoadedRef = useRef(false);
+  const cameraEpochRef = useRef(0);
+  const cameraRevisionByWorkspaceRef = useRef(new Map<string, number>());
+  const cameraLastSavedByWorkspaceRef = useRef(new Map<string, string>());
+  const cameraSaveChainsRef = useRef(new Map<string, Promise<void>>());
+  const touchClientPointsRef = useRef(new Map<number, PinchPoint>());
+  const [cameraError, setCameraError] = useState("");
   const [canvasPanning, setCanvasPanning] = useState(false);
   const canvasDragRef = useRef<CanvasDrag | null>(null);
   const canvasSvgElementRef = useRef<SVGSVGElement | null>(null);
@@ -111,6 +121,59 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   const pendingGraphPhysicsRef = useRef(false);
   const apiRequestRef = useRef(apiRequest);
   const layoutLoadedRef = useRef(layoutLoaded);
+  const saveWorkspaceCamera = useCallback((targetWorkspaceId: string, snapshot: { x: number; y: number; scale: number }) => {
+    const snapshotKey = JSON.stringify(snapshot);
+    const previous = cameraSaveChainsRef.current.get(targetWorkspaceId) ?? Promise.resolve();
+    const task = previous.catch(() => undefined).then(async () => {
+      if (cameraLastSavedByWorkspaceRef.current.get(targetWorkspaceId) === snapshotKey) return;
+      const expectedRevision = cameraRevisionByWorkspaceRef.current.get(targetWorkspaceId) ?? 0;
+      try {
+        const saved = await apiRequestRef.current<WorkspaceGraphCamera>("/workspaces/" + targetWorkspaceId + "/camera", {
+          method: "PUT",
+          body: JSON.stringify({ ...snapshot, expectedRevision }),
+        });
+        cameraRevisionByWorkspaceRef.current.set(targetWorkspaceId, saved.revision);
+        cameraLastSavedByWorkspaceRef.current.set(targetWorkspaceId, JSON.stringify({ x: saved.x, y: saved.y, scale: saved.scale }));
+        if (cameraWorkspaceRef.current === targetWorkspaceId && componentMountedRef.current) setCameraError("");
+      } catch (writeError) {
+        try {
+          const authoritative = await apiRequestRef.current<WorkspaceGraphCamera>("/workspaces/" + targetWorkspaceId + "/camera");
+          cameraRevisionByWorkspaceRef.current.set(targetWorkspaceId, authoritative.revision);
+          const authoritativeSnapshot = { x: authoritative.x, y: authoritative.y, scale: authoritative.scale };
+          cameraLastSavedByWorkspaceRef.current.set(targetWorkspaceId, JSON.stringify(authoritativeSnapshot));
+          if (cameraWorkspaceRef.current === targetWorkspaceId && componentMountedRef.current) {
+            const latest = cameraRef.current;
+            const latestKey = JSON.stringify({ x: latest.x, y: latest.y, scale: latest.scale });
+            if (latestKey !== snapshotKey) {
+              const retried = await apiRequestRef.current<WorkspaceGraphCamera>("/workspaces/" + targetWorkspaceId + "/camera", {
+                method: "PUT",
+                body: JSON.stringify({ ...latest, expectedRevision: authoritative.revision }),
+              });
+              cameraRevisionByWorkspaceRef.current.set(targetWorkspaceId, retried.revision);
+              cameraLastSavedByWorkspaceRef.current.set(targetWorkspaceId, JSON.stringify({ x: retried.x, y: retried.y, scale: retried.scale }));
+              setCameraError("");
+              return;
+            }
+            if (JSON.stringify(authoritativeSnapshot) !== snapshotKey) {
+              cameraRef.current = authoritativeSnapshot;
+              setCamera(authoritativeSnapshot);
+            }
+          }
+          if (authoritative.revision === expectedRevision) throw writeError;
+        } catch (reconcileError) {
+          if (cameraWorkspaceRef.current === targetWorkspaceId && componentMountedRef.current) {
+            setCameraError(reconcileError instanceof Error ? reconcileError.message : "Unable to save this Workspace camera.");
+          }
+        }
+      }
+    });
+    let settled: Promise<void>;
+    settled = task.finally(() => {
+      if (cameraSaveChainsRef.current.get(targetWorkspaceId) === settled) cameraSaveChainsRef.current.delete(targetWorkspaceId);
+    });
+    cameraSaveChainsRef.current.set(targetWorkspaceId, settled);
+    return settled;
+  }, []);
   const [selectedClusterId, setSelectedClusterId] = useState("");
   const [clusterDetail, setClusterDetail] = useState<ClusterDetail | null>(null);
   const [showAntonyms, setShowAntonyms] = useState(false);
@@ -311,7 +374,6 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     setLayoutDragging(false);
     setCanvasPanning(false);
 
-    setCamera({ x: 0, y: 0, scale: 1 });
     if (!workspaceId) {
       layoutLoadedRef.current = true;
       setLayoutLoaded(true);
@@ -347,6 +409,11 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       physicsFrameRef.current = null;
       pointerCleanupRef.current?.();
       pointerCleanupRef.current = null;
+      pinchCleanupRef.current?.();
+      pinchCleanupRef.current = null;
+      pinchGestureRef.current = null;
+      touchPointsRef.current.clear();
+      touchClientPointsRef.current.clear();
       canvasDragRef.current = null;
       physicsSessionRef.current = null;
       setLayoutDragging(false);
@@ -354,7 +421,55 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     };
   }, [apiRequest, workspaceId]);
 
+  useLayoutEffect(() => { cameraRef.current = camera; });
   useEffect(() => { apiRequestRef.current = apiRequest; }, [apiRequest]);
+
+  useEffect(() => {
+    const targetWorkspaceId = workspaceId;
+    const epoch = ++cameraEpochRef.current;
+    cameraWorkspaceRef.current = targetWorkspaceId;
+    cameraLoadedRef.current = false;
+    setCameraError("");
+    const fallback = { x: 0, y: 0, scale: 1 };
+    cameraRef.current = fallback;
+    setCamera(fallback);
+    if (!targetWorkspaceId) {
+      cameraLoadedRef.current = true;
+      return;
+    }
+    let active = true;
+    const pendingSave = cameraSaveChainsRef.current.get(targetWorkspaceId);
+    void (async () => {
+      if (pendingSave) await pendingSave.catch(() => undefined);
+      return apiRequest<WorkspaceGraphCamera>("/workspaces/" + targetWorkspaceId + "/camera");
+    })().then(saved => {
+      if (!active || epoch !== cameraEpochRef.current || cameraWorkspaceRef.current !== targetWorkspaceId) return;
+      const restored = { x: saved.x, y: saved.y, scale: saved.scale };
+      cameraRevisionByWorkspaceRef.current.set(targetWorkspaceId, saved.revision);
+      cameraLastSavedByWorkspaceRef.current.set(targetWorkspaceId, JSON.stringify(restored));
+      cameraRef.current = restored;
+      setCamera(restored);
+      cameraLoadedRef.current = true;
+    }).catch(error => {
+      if (!active || epoch !== cameraEpochRef.current) return;
+      cameraLoadedRef.current = false;
+      setCameraError(error instanceof Error ? error.message : "Unable to restore this Workspace camera.");
+    });
+    return () => {
+      active = false;
+      if (cameraLoadedRef.current && cameraWorkspaceRef.current === targetWorkspaceId) {
+        void saveWorkspaceCamera(targetWorkspaceId, cameraRef.current);
+      }
+    };
+  }, [apiRequest, workspaceId, saveWorkspaceCamera]);
+
+  useEffect(() => {
+    if (!workspaceId || !cameraLoadedRef.current || cameraWorkspaceRef.current !== workspaceId) return;
+    const snapshot = { x: camera.x, y: camera.y, scale: camera.scale };
+    if (cameraLastSavedByWorkspaceRef.current.get(workspaceId) === JSON.stringify(snapshot)) return;
+    const timer = window.setTimeout(() => { void saveWorkspaceCamera(workspaceId, snapshot); }, 450);
+    return () => window.clearTimeout(timer);
+  }, [camera, workspaceId, saveWorkspaceCamera]);
   useEffect(() => {
     componentMountedRef.current = true;
     return () => { componentMountedRef.current = false; };
@@ -469,7 +584,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       const point = clientToSvgPoint(svg, event.clientX, event.clientY, canvasHeightRef.current);
       setCamera(current => {
         const scale = Math.min(3, Math.max(0.45, current.scale * (event.deltaY < 0 ? 1.12 : 0.89)));
-        return { scale, x: point.x - ((point.x - current.x) / current.scale) * scale, y: point.y - ((point.y - current.y) / current.scale) * scale };
+        const next = { scale, x: point.x - ((point.x - current.x) / current.scale) * scale, y: point.y - ((point.y - current.y) / current.scale) * scale };
+        cameraRef.current = next;
+        return next;
       });
     };
     const removeWheelListener = addNonPassiveWheelListener(svg, handleWheel);
@@ -573,6 +690,36 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     sendWorkspaceLayoutSnapshot(targetWorkspaceId, snapshot);
   }
 
+  function resetCamera() {
+    const reset = { x: 0, y: 0, scale: 1 };
+    cameraRef.current = reset;
+    setCamera(reset);
+    setNotice("Camera reset for this Workspace. Node and Cluster positions were not changed.");
+  }
+
+  function fitCameraToGraph() {
+    if (!nodeList.length) return;
+    const points = [
+      ...nodeList.map(node => ({ x: node.x, y: node.y, halfWidth: 75, halfHeight: 31 })),
+      ...clusterCanvasItems.map(item => ({ x: item.x, y: item.y, halfWidth: 70, halfHeight: 20 })),
+    ];
+    const minX = Math.min(...points.map(point => point.x - point.halfWidth));
+    const maxX = Math.max(...points.map(point => point.x + point.halfWidth));
+    const minY = Math.min(...points.map(point => point.y - point.halfHeight));
+    const maxY = Math.max(...points.map(point => point.y + point.halfHeight));
+    const boundsWidth = Math.max(1, maxX - minX);
+    const boundsHeight = Math.max(1, maxY - minY);
+    const scale = Math.min(3, Math.max(0.45, Math.min((900 - 100) / boundsWidth, (canvasHeight - 100) / boundsHeight)));
+    const next = {
+      scale,
+      x: (900 - boundsWidth * scale) / 2 - minX * scale,
+      y: (canvasHeight - boundsHeight * scale) / 2 - minY * scale,
+    };
+    cameraRef.current = next;
+    setCamera(next);
+    setNotice("Graph fitted to view. This camera change is saved only for the active Workspace.");
+  }
+
   function resetWorkspaceLayout() {
     const confirmed = window.confirm(
       "Reset this Workspace's entire Graph layout? All manually arranged Node and Cluster positions will be replaced with the default layout.",
@@ -629,7 +776,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       : { x: 450, y: canvasHeight / 2 };
     setCamera(current => {
       const scale = Math.min(3, Math.max(0.45, current.scale * (direction === "in" ? 1.2 : 1 / 1.2)));
-      return { scale, x: center.x - ((center.x - current.x) / current.scale) * scale, y: center.y - ((center.y - current.y) / current.scale) * scale };
+      const next = { scale, x: center.x - ((center.x - current.x) / current.scale) * scale, y: center.y - ((center.y - current.y) / current.scale) * scale };
+      cameraRef.current = next;
+      return next;
     });
   }
   function startPointerTracking(pointerId: number) {
@@ -639,33 +788,50 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       const svg = canvasSvgElementRef.current;
       if (!svg) return;
       event.preventDefault();
-      if (event.pointerType === "touch") touchPointsRef.current.set(pointerId, canvasPoint(svg, event.clientX, event.clientY));
+      if (event.pointerType === "touch") {
+        touchPointsRef.current.set(pointerId, canvasPoint(svg, event.clientX, event.clientY));
+        touchClientPointsRef.current.set(pointerId, { x: event.clientX, y: event.clientY });
+      }
       if (!pinchGestureRef.current) moveCanvasAt(svg, event.clientX, event.clientY, pointerId);
     };
     const handleEnd = (event: PointerEvent) => {
       if (!isMatchingPointerId(pointerId, event.pointerId)) return;
       touchPointsRef.current.delete(pointerId);
+      touchClientPointsRef.current.delete(pointerId);
       finishCanvasDrag(pointerId);
     };
     window.addEventListener("pointermove", handleMove, { passive: false });
     window.addEventListener("pointerup", handleEnd);
     window.addEventListener("pointercancel", handleEnd);
+    window.addEventListener("lostpointercapture", handleEnd);
     pointerCleanupRef.current = () => {
       window.removeEventListener("pointermove", handleMove);
       window.removeEventListener("pointerup", handleEnd);
       window.removeEventListener("pointercancel", handleEnd);
+      window.removeEventListener("lostpointercapture", handleEnd);
     };
   }
   function captureTouchPointer(event: React.PointerEvent<SVGSVGElement>) {
     if (event.pointerType !== "touch") return;
     const svg = event.currentTarget;
     touchPointsRef.current.set(event.pointerId, canvasPoint(svg, event.clientX, event.clientY));
+    touchClientPointsRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pinchGestureRef.current) {
+      if (!pinchGestureRef.current.pointerIds.includes(event.pointerId)) {
+        touchPointsRef.current.delete(event.pointerId);
+        touchClientPointsRef.current.delete(event.pointerId);
+      }
       event.preventDefault();
       event.stopPropagation();
       return;
     }
     if (touchPointsRef.current.size < 2) return;
+    const target = event.target as Element;
+    if (target !== svg && !target.classList.contains("graph-canvas-hit-area")) {
+      touchPointsRef.current.delete(event.pointerId);
+      touchClientPointsRef.current.delete(event.pointerId);
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     const active = Array.from(touchPointsRef.current.entries()).slice(0, 2);
@@ -675,6 +841,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     // Pinch starts from empty-canvas pan only; an active Node/Cluster drag remains a one-finger object gesture.
     if (activeDrag && activeDrag.kind !== "pan") {
       touchPointsRef.current.delete(event.pointerId);
+      touchClientPointsRef.current.delete(event.pointerId);
       return;
     }
     if (activeDrag) finishCanvasDrag(activeDrag.pointerId);
@@ -685,15 +852,20 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     setLayoutDragging(false);
     try { svg.setPointerCapture(first[0]); } catch { /* Window listeners remain the fallback. */ }
     try { svg.setPointerCapture(second[0]); } catch { /* Window listeners remain the fallback. */ }
-    pinchGestureRef.current = { pointerIds: [first[0], second[0]], start: startPinchCamera(camera, first[1], second[1]) };
+    pinchGestureRef.current = { pointerIds: [first[0], second[0]], start: startPinchCamera(cameraRef.current, first[1], second[1]) };
     const update = (pointerId: number, clientX: number, clientY: number) => {
       const gesture = pinchGestureRef.current;
       const currentSvg = canvasSvgElementRef.current;
       if (!gesture || !currentSvg || !gesture.pointerIds.includes(pointerId)) return;
       touchPointsRef.current.set(pointerId, canvasPoint(currentSvg, clientX, clientY));
+      touchClientPointsRef.current.set(pointerId, { x: clientX, y: clientY });
       const a = touchPointsRef.current.get(gesture.pointerIds[0]);
       const b = touchPointsRef.current.get(gesture.pointerIds[1]);
-      if (a && b) setCamera(updatePinchCamera(gesture.start, a, b));
+      if (a && b) {
+        const next = updatePinchCamera(gesture.start, a, b);
+        cameraRef.current = next;
+        setCamera(next);
+      }
     };
     const handleMove = (pointerEvent: PointerEvent) => {
       if (!pinchGestureRef.current?.pointerIds.includes(pointerEvent.pointerId)) return;
@@ -703,19 +875,36 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
     const handleEnd = (pointerEvent: PointerEvent) => {
       if (!pinchGestureRef.current?.pointerIds.includes(pointerEvent.pointerId)) return;
       touchPointsRef.current.delete(pointerEvent.pointerId);
+      touchClientPointsRef.current.delete(pointerEvent.pointerId);
       pinchGestureRef.current = null;
       pinchCleanupRef.current?.();
       pinchCleanupRef.current = null;
+      const remaining = Array.from(touchPointsRef.current.entries())[0];
+      if (remaining) {
+        const client = touchClientPointsRef.current.get(remaining[0]);
+        if (client) {
+          canvasDragRef.current = {
+            kind: "pan", pointerId: remaining[0], lastX: remaining[1].x, lastY: remaining[1].y,
+            startClientX: client.x, startClientY: client.y, moved: false,
+          };
+          setCanvasPanning(true);
+          startPointerTracking(remaining[0]);
+          return;
+        }
+      }
       touchPointsRef.current.clear();
+      touchClientPointsRef.current.clear();
       setCanvasPanning(false);
     };
     window.addEventListener("pointermove", handleMove, { passive: false });
     window.addEventListener("pointerup", handleEnd);
     window.addEventListener("pointercancel", handleEnd);
+    window.addEventListener("lostpointercapture", handleEnd);
     pinchCleanupRef.current = () => {
       window.removeEventListener("pointermove", handleMove);
       window.removeEventListener("pointerup", handleEnd);
       window.removeEventListener("pointercancel", handleEnd);
+      window.removeEventListener("lostpointercapture", handleEnd);
     };
   }
   function beginCanvasPan(event: React.PointerEvent<SVGSVGElement>) {
@@ -781,7 +970,11 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
       }
     }
     if (drag.kind === "pan") {
-      setCamera(current => ({ ...current, x: current.x + point.x - drag.lastX, y: current.y + point.y - drag.lastY }));
+      setCamera(current => {
+        const next = { ...current, x: current.x + point.x - drag.lastX, y: current.y + point.y - drag.lastY };
+        cameraRef.current = next;
+        return next;
+      });
       drag.lastX = point.x; drag.lastY = point.y;
       return;
     }
@@ -988,6 +1181,11 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
   useEffect(() => () => {
     pointerCleanupRef.current?.();
     pointerCleanupRef.current = null;
+    pinchCleanupRef.current?.();
+    pinchCleanupRef.current = null;
+    pinchGestureRef.current = null;
+    touchPointsRef.current.clear();
+    touchClientPointsRef.current.clear();
     if (physicsFrameRef.current !== null) cancelAnimationFrame(physicsFrameRef.current);
     physicsSessionRef.current = null;
   }, []);
@@ -1370,7 +1568,9 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
           <div className="graph-camera-controls" role="group" aria-label="Graph camera controls">
             <button type="button" className="graph-camera-button" onClick={() => zoomCamera("in")} aria-label="Zoom in" title="Zoom in">+</button>
             <button type="button" className="graph-camera-button" onClick={() => zoomCamera("out")} aria-label="Zoom out" title="Zoom out">−</button>
-            <button type="button" className="graph-camera-button graph-camera-reset" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })} aria-label="Reset camera" title="Reset camera">Reset</button>
+            <button type="button" className="graph-camera-button graph-camera-reset" onClick={resetCamera} aria-label="Reset camera" title="Reset camera">Reset</button>
+            <button type="button" className="graph-camera-button graph-camera-fit" onClick={fitCameraToGraph} aria-label="Fit graph to view" title="Fit graph to view">Fit</button>
+            {cameraError && <span className="graph-camera-status" role="status" title={cameraError}>Camera not saved · <button type="button" onClick={() => workspaceId && void saveWorkspaceCamera(workspaceId, cameraRef.current)}>Retry</button></span>}
           </div>
         </div>
       </>}

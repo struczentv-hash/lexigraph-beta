@@ -470,3 +470,17 @@ This section supersedes earlier transient-camera and mobile-only interaction con
 - Focus Mode canvas is shorter than the browser viewport and leaves a large blank region below.
 - These are symptoms only; root causes remain unverified.
 - Acceptance: desktop Pan/Zoom; mobile one-finger Pan and two-finger Pinch+Pan including pointer transitions; Workspace camera save/restore isolation; Full Reset persistence; explicit-only Fit to Graph; full-height Focus Mode; regression proof that camera operations do not mutate Node/Cluster world positions or semantic data.
+
+
+### 17.5 Implementation design gate
+
+The owner has requested implementation. Before adding camera persistence, approve a Workspace-owned representation, API validation, concurrency/revision semantics, and client save/restore lifecycle. The documentation-only options analysis and recommendation are in [Graph Navigation and Workspace Camera Design](../technical/13_graph-navigation-camera-design.md). No schema, API or storage option is approved by this roadmap update. After approval, deliver one implementation PR with desktop/mobile gesture regression tests, camera isolation tests, Focus Mode viewport tests, and camera-vs-layout non-mutation assertions.
+
+
+## Graph Navigation — Workspace camera persistence (28 December 2026)
+
+**Architecture approved:** Option B — a separate `WorkspaceGraphCamera` record keyed by `workspaceId`, with composite ownership relation to `Workspace(id,userId)` and cascade deletion. The camera record stores X/Y/scale, independent revision and timestamps. `GET /workspaces/:id/camera` returns a default `{x:0,y:0,scale:1,revision:0}` when no row exists. `PUT` uses atomic compare-and-swap; successful writes increment revision and stale writes return the authoritative camera in a conflict response.
+
+The client restores camera on Workspace activation and saves camera changes independently from spatial layout. Full Reset and explicit Fit to Graph persist only camera values. Pan remains unbounded; zoom remains 0.45–3. Mobile one↔two pointer transitions rebase without jumps and Node/Cluster gestures remain exclusive. Focus Mode fills the browser content viewport. Camera changes must not alter Node/Cluster positions, anchor flags, layout revisions, or canonical lexical/semantic data.
+
+Implementation is authorized in PR #158. Merge, production migration/data operations and deployment remain separately approval-gated.

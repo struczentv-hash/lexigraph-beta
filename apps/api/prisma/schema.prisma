@@ -538,9 +538,24 @@ model Workspace {
   wordProfiles WorkspaceWordProfile[]
   nodePositions WorkspaceNodePosition[]
   clusterPositions WorkspaceClusterPosition[]
+  graphCamera WorkspaceGraphCamera?
   importBatches ImportBatch[]
   @@unique([id, userId])
   @@index([userId, createdAt])
+}
+
+model WorkspaceGraphCamera {
+  workspaceId String    @id @db.Uuid
+  userId      String    @db.Uuid
+  x           Float     @default(0)
+  y           Float     @default(0)
+  scale       Float     @default(1)
+  revision    Int       @default(1)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId, userId], references: [id, userId], onDelete: Cascade)
+  @@unique([workspaceId, userId])
+  @@index([userId])
 }
 
 model WorkspaceWordProfile {

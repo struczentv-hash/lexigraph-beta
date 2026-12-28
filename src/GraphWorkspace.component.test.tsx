@@ -174,6 +174,13 @@ function createApi(onPut?: (request: Request) => Promise<any>, layout = initialL
   const requests: Request[] = [];
   const apiRequest = vi.fn((path: string, init?: RequestInit) => {
     requests.push({ path, init });
+    if (path.endsWith("/camera")) {
+      if (init?.method === "PUT") {
+        const body = JSON.parse(String(init.body));
+        return Promise.resolve({ x: body.x, y: body.y, scale: body.scale, revision: body.expectedRevision + 1 });
+      }
+      return Promise.resolve({ x: 0, y: 0, scale: 1, revision: 0 });
+    }
     if (init?.method === "PUT") {
       return onPut ? onPut({ path, init }) : Promise.resolve(savedResponse(JSON.parse(String(init.body)).nodes));
     }
@@ -334,6 +341,41 @@ describe("GraphWorkspace lifecycle regressions", () => {
   });
 
 
+  it("restores a different camera for each Workspace", async () => {
+    const cameraByWorkspace: Record<string, { x: number; y: number; scale: number; revision: number }> = {
+      "workspace-a": { x: 30, y: 40, scale: 1.5, revision: 7 },
+      "workspace-b": { x: -20, y: 15, scale: 0.8, revision: 3 },
+    };
+    const apiRequest = vi.fn((path: string, init?: RequestInit) => {
+      if (path.endsWith("/camera")) {
+        if (init?.method === "PUT") {
+          const body = JSON.parse(String(init.body));
+          return Promise.resolve({ ...body, revision: body.expectedRevision + 1 });
+        }
+        const workspaceId = path.includes("workspace-b") ? "workspace-b" : "workspace-a";
+        return Promise.resolve(cameraByWorkspace[workspaceId]);
+      }
+      if (path.endsWith("/graph")) return Promise.resolve({ wordProfiles: [profile], meaningBonds: [], wordformBonds: [], clusters: [] });
+      if (path.endsWith("/layout")) return Promise.resolve(initialLayout);
+      if (path === "/media/me") return Promise.resolve({ assets: [], preferences: [] });
+      if (path.startsWith("/media/system")) return Promise.resolve([]);
+      return Promise.resolve([]);
+    });
+    let tree = await renderLoaded(apiRequest, "workspace-a");
+    let cameraGroup = findElement(tree, element =>
+      element.type === "g" && typeof element.props.transform === "string" && element.props.transform.includes("scale("),
+    );
+    expect(cameraGroup.props.transform).toContain("translate(30 40) scale(1.5)");
+
+    tree = flushRender({ apiRequest, workspaceId: "workspace-b" });
+    await settle();
+    tree = flushRender({ apiRequest, workspaceId: "workspace-b" });
+    cameraGroup = findElement(tree, element =>
+      element.type === "g" && typeof element.props.transform === "string" && element.props.transform.includes("scale("),
+    );
+    expect(cameraGroup.props.transform).toContain("translate(-20 15) scale(0.8)");
+  });
+
   it("pans the camera with one touch pointer on empty canvas", async () => {
     const { apiRequest } = createApi();
     const tree = await renderLoaded(apiRequest);
@@ -363,6 +405,48 @@ describe("GraphWorkspace lifecycle regressions", () => {
       element.type === "g" && typeof element.props.transform === "string" && element.props.transform.includes("scale("),
     );
     expect(cameraGroup.props.transform).toContain("translate(50 25) scale(1)");
+  });
+
+  it("rebases a two-finger pinch to one-finger pan without a camera jump", async () => {
+    const { apiRequest } = createApi();
+    const tree = await renderLoaded(apiRequest);
+    const svg = findElement(tree, element => element.type === "svg");
+    const svgElement = {
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
+      getScreenCTM: () => null,
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 900, height: 420 }),
+      querySelectorAll: () => [],
+      setPointerCapture: vi.fn(),
+    } as unknown as SVGSVGElement;
+    const ref = svg.props.ref ?? svg.ref;
+    ref(svgElement);
+    const event = (pointerId: number, clientX: number, clientY: number) => ({
+      pointerType: "touch", pointerId, clientX, clientY, currentTarget: svgElement,
+      target: { classList: { contains: () => true } },
+      preventDefault: vi.fn(), stopPropagation: vi.fn(),
+    });
+    const first = event(1, 100, 100);
+    svg.props.onPointerDownCapture(first);
+    svg.props.onPointerDown(first);
+    const second = event(2, 200, 100);
+    svg.props.onPointerDownCapture(second);
+    let move = windowMock.addEventListener.mock.calls
+      .filter((call: any[]) => call[0] === "pointermove")
+      .at(-1)?.[1] as ((event: any) => void) | undefined;
+    move?.({ pointerId: 2, pointerType: "touch", clientX: 300, clientY: 100, preventDefault: vi.fn() });
+    let end = windowMock.addEventListener.mock.calls
+      .filter((call: any[]) => call[0] === "pointerup")
+      .at(-1)?.[1] as ((event: any) => void) | undefined;
+    end?.({ pointerId: 2 });
+    move = windowMock.addEventListener.mock.calls
+      .filter((call: any[]) => call[0] === "pointermove")
+      .at(-1)?.[1] as ((event: any) => void) | undefined;
+    move?.({ pointerId: 1, pointerType: "touch", clientX: 120, clientY: 110, preventDefault: vi.fn() });
+    const rebased = flushRender({ apiRequest, workspaceId: "workspace-a" });
+    const cameraGroup = findElement(rebased, element =>
+      element.type === "g" && typeof element.props.transform === "string" && element.props.transform.includes("scale("),
+    );
+    expect(cameraGroup.props.transform).toContain("translate(-80 -90) scale(2)");
   });
 
   it("transitions an empty-canvas one-finger pan into midpoint-anchored pinch zoom", async () => {
