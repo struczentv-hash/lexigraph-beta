@@ -8,8 +8,8 @@ CREATE TABLE "WorkspaceGraphCamera" (
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "updatedAt" TIMESTAMP(3) NOT NULL,
   CONSTRAINT "WorkspaceGraphCamera_pkey" PRIMARY KEY ("workspaceId"),
-  CONSTRAINT "WorkspaceGraphCamera_x_finite_check" CHECK ("x" > -1000000000 AND "x" < 1000000000),
-  CONSTRAINT "WorkspaceGraphCamera_y_finite_check" CHECK ("y" > -1000000000 AND "y" < 1000000000),
+  CONSTRAINT "WorkspaceGraphCamera_x_finite_check" CHECK ("x" >= -1000000000 AND "x" <= 1000000000),
+  CONSTRAINT "WorkspaceGraphCamera_y_finite_check" CHECK ("y" >= -1000000000 AND "y" <= 1000000000),
   CONSTRAINT "WorkspaceGraphCamera_scale_check" CHECK ("scale" >= 0.45 AND "scale" <= 3),
   CONSTRAINT "WorkspaceGraphCamera_revision_check" CHECK ("revision" >= 1)
 );
