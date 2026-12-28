@@ -79,7 +79,7 @@ export function resetLayoutMap(
   return Object.fromEntries(positions.map(item => {
     const prior = previous[item.id];
     return [item.id, {
-      x: item.x, y: item.y, isAnchor: false, revision: (prior?.revision ?? 0) + 1,
+      x: item.x, y: item.y, isAnchor: prior?.isAnchor ?? false, revision: (prior?.revision ?? 0) + 1,
     }];
   }));
 }

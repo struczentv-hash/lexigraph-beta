@@ -170,7 +170,7 @@ function runTimeouts(delay: number) {
   }
 }
 
-function createApi(onPut?: (request: Request) => Promise<any>) {
+function createApi(onPut?: (request: Request) => Promise<any>, layout = initialLayout) {
   const requests: Request[] = [];
   const apiRequest = vi.fn((path: string, init?: RequestInit) => {
     requests.push({ path, init });
@@ -178,7 +178,7 @@ function createApi(onPut?: (request: Request) => Promise<any>) {
       return onPut ? onPut({ path, init }) : Promise.resolve(savedResponse(JSON.parse(String(init.body)).nodes));
     }
     if (path.endsWith("/graph")) return Promise.resolve({ wordProfiles: [profile], meaningBonds: [], wordformBonds: [], clusters: [] });
-    if (path.endsWith("/layout")) return Promise.resolve(initialLayout);
+    if (path.endsWith("/layout")) return Promise.resolve(layout);
     if (path === "/media/me") return Promise.resolve({ assets: [], preferences: [] });
     if (path.startsWith("/media/system")) return Promise.resolve([]);
     return Promise.resolve([]);
@@ -258,7 +258,7 @@ describe("GraphWorkspace lifecycle regressions", () => {
     expect(oldWorkspacePuts).toHaveLength(2);
     const queuedPayload = JSON.parse(String(oldWorkspacePuts[1].init?.body));
     expect(queuedPayload.nodes).toEqual([
-      { id: "sense-a", x: 110, y: 100, isAnchor: true, revision: 4 },
+      { id: "sense-a", x: 110, y: 100, isAnchor: false, revision: 4 },
     ]);
     expect(tree).toBeTruthy();
   });
@@ -275,7 +275,7 @@ describe("GraphWorkspace lifecycle regressions", () => {
     const puts = layoutPutRequests(requests);
     expect(puts).toHaveLength(1);
     expect(JSON.parse(String(puts[0].init?.body)).nodes).toEqual([
-      { id: "sense-a", x: 105, y: 100, isAnchor: true, revision: 2 },
+      { id: "sense-a", x: 105, y: 100, isAnchor: false, revision: 2 },
     ]);
   });
 
@@ -297,6 +297,19 @@ describe("GraphWorkspace lifecycle regressions", () => {
     const node = nodeElement(tree);
     expect(node.props.children[0].props.x).toBe(-35);
     expect(layoutPutRequests(requests)).toHaveLength(1);
+  });
+
+  it("preserves a historical anchor flag after keyboard repositioning while pinning is disabled", async () => {
+    const anchoredLayout = { nodes: [{ senseNodeId: "sense-a", x: 100, y: 100, isAnchor: true, revision: 1 }], clusters: [] };
+    const { apiRequest, requests } = createApi(undefined, anchoredLayout);
+    const tree = await renderLoaded(apiRequest);
+    const node = nodeElement(tree);
+    node.props.onKeyDown({ key: "ArrowRight", shiftKey: false, preventDefault: vi.fn() });
+    flushRender({ apiRequest, workspaceId: "workspace-a" });
+    runTimeouts(700);
+    const payload = JSON.parse(String(layoutPutRequests(requests)[0].init?.body));
+    expect(payload.nodes[0].isAnchor).toBe(true);
+    expect(findElement(tree, element => element.type === "button" && textContent(element) === "Unpin")).toBeNull();
   });
 
   it("asks for confirmation before resetting the layout", async () => {

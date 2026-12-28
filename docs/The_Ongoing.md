@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 27 December 2026  
-**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#153 implemented and merged  
+**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#155 implemented and merged; Graph Drag Propagation approved for PR #156  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
@@ -10,7 +10,7 @@
 **UI Rework 2.0.1 — COMPLETE.** Phases A–F and Hotfixes #137–#142 are merged. PR #142 merged at 7cac9cb304eea6fedee92ce6a23d304a072ec7b7, closing the approved UI Rework scope. No further UI Rework work is active.
 
 ## Current sub-phase
-**Lexigraph 2.0.2 — Spatial Workspace.** Phases A–F and Graph hotfixes #147–#153 are implemented and merged. PR #149 completed layout-persistence and lifecycle reliability; #150 fixed Graph Background preference persistence; #151 corrected drag jumps and strengthened nearby response; #152 introduced the explicit Animation preference; #153 made related Nodes follow the dragged Node's movement direction. Latest main is eaeb7fe2bce7e82e442c2b5b967fddc2ddc86cf6 (merge of #153). No new Spatial Workspace implementation PR is currently open.
+**Lexigraph 2.0.2 — Spatial Workspace.** Phases A–F and Graph hotfixes #147–#155 are implemented and merged. Latest main is `4bebe8308817d592ee2b6bd5af2ccf882be78154` (merge of #155). PR #156 implements the newly approved unlimited Graph Drag Propagation and temporary anchor disablement; physical mobile-device verification for #155 remains pending.
 
 The product direction is a Workspace-scoped spatial canvas where Meaning Nodes and Clusters can be freely positioned, related elements respond through a hybrid relationship/physics system, motion settles and sleeps when stable, and each Workspace restores its own saved layout.
 
@@ -38,9 +38,9 @@ The authoritative 2.0.2 documents are the [Spatial Workspace roadmap](roadmap/06
 - Gemini remains disabled. No API key, Render setting, production deployment, paid provider, or billing setting may be changed by this work.
 - No production migration, data backfill, destructive operation, or deployment without separate explicit owner approval.
 
-## Current Graph status — PRs #147–#153
+## Current Graph status — PRs #147–#155
 
-All Graph interaction, layout, background, and drag-physics hotfixes #147–#153 are merged.
+All Graph interaction, layout, background, drag-physics, and mobile-camera hotfixes #147–#155 are merged.
 
 - **PR #147 — Graph interaction and background:** canvas pan, live relationship response during Node drag, shared and Workspace-specific Graph backgrounds, system-library selection and personal uploads.
 - **PR #148 — pointer/background correction:** explicit Custom Background section and reliable Node/Cluster pointer tracking with SVG coordinate conversion.
@@ -49,6 +49,7 @@ All Graph interaction, layout, background, and drag-physics hotfixes #147–#153
 - **PR #151 — drag stability:** fixes autosave/render transform jumps and pointer grab-offset jumps; stiffens/averages springs and limits drag influence to the nearby two-hop neighbourhood.
 - **PR #152 — Animation preference:** Graph animation is on by default even when the OS requests reduced motion. The Graph Settings Animation checkbox turns it off and persists the choice per browser.
 - **PR #153 — directional related-Node following:** while a Node is dragged, linked movable Nodes follow its movement direction through relative-position springs and a weak return-to-home spring. Similarity strength controls following strength; Wordform follows more weakly. Unrelated and pinned Nodes remain still.
+- **PR #155 — Mobile Graph Interaction:** adds two-finger pinch zoom, reliable one-finger empty-canvas pan, distinct Node/Cluster drag handling, and larger camera controls visible in Focus Mode. Camera state remains ephemeral. Exact-head CI passed; physical-device verification remains pending.
 
 The Graph Animation preference is stored in browser localStorage under lexigraph.graph.animation (on/off). This is a browser-local presentation preference, not a server or Workspace setting.
 
@@ -140,6 +141,10 @@ No production deployment, production migration/data operation, canonical vocabul
 - **PR #153:** merged at `eaeb7fe2bce7e82e442c2b5b967fddc2ddc86cf6`; related Nodes follow the dragged Node's direction using relative offsets and a weak home spring. Similarity strength affects following; Wordform is weaker; unrelated and pinned Nodes remain still. Exact-head PR workflow #52087127373 passed. Chromium measurements used a production build with a mocked API; they are not production browser acceptance.
 
 
-## Current follow-up — Mobile Graph Interaction
+## PR #155 — Mobile Graph Interaction (merged)
 
-Owner-requested implementation scope: add two-finger pinch zoom; make one-finger empty-canvas pan reliable while preserving Node/Cluster dragging; enlarge camera controls to at least 44 × 44 CSS px and keep them visible in Focus Mode. Preserve desktop wheel zoom. Camera remains ephemeral and is not part of Workspace layout persistence. No API/schema/migration or semantic/physics changes. PR #155 is open and exact-head push CI passed (workflow #52102712654, 56 files / 383 tests plus 2 acceptance files / 5 tests). Real physical-device verification remains pending; no merge or deployment has occurred.
+Merged at `4bebe8308817d592ee2b6bd5af2ccf882be78154`. Exact-head push CI passed on `3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc` (56 test files / 383 tests, 2 acceptance files / 5 tests, typechecks/builds, PostgreSQL/HTTP acceptance and dependency audit). Physical-device verification remains pending.
+
+## Current follow-up — Graph Drag Propagation (PR #156)
+
+Owner-approved scope: unlimited propagation through Similarity MeaningBonds, directional SPECIFICITY attributes on eligible Similarity Bonds, and Wordform Bonds; distance attenuation; all visible senses of connected WordProfiles; deduplicated best-path force; Antonym and Cluster membership excluded. Temporarily disable all Graph pin/anchor behavior while preserving previously persisted anchor flags for later restoration. No API/schema/migration changes are intended. **PR #156 is open; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. It is not merged or deployed.**

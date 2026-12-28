@@ -298,4 +298,20 @@ The owner requested implementation of the Mobile Interaction portion of the 27 D
 - Acceptance must include pointer-gesture unit/component coverage and real mobile-device verification where available; CI or desktop emulation alone must not be described as physical-device acceptance.
 
 
-Implementation status for the 27 December Mobile Graph Interaction scope: PR #155 is open; exact-head push CI passed on 3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc. This does not establish physical-device testing, merge, or deployment.
+Implementation status for the 27 December Mobile Graph Interaction scope: PR #155 merged at `4bebe8308817d592ee2b6bd5af2ccf882be78154`; exact-head push CI passed on `3bb21a4ebcfe77c37be422a11e12f20f77e2a0dc`. Physical-device testing remains pending.
+
+
+## 2026-12-27 — Graph Drag Propagation approval (PR #156)
+
+The owner approved the following behavior:
+
+1. **Unlimited propagation:** no hop limit. Every Node reachable through eligible relationships can follow; force weakens with each additional relationship step.
+2. **Eligible relationships:** Similarity MeaningBonds, SPECIFICITY directional attributes on eligible Similarity MeaningBonds, and Wordform Bonds. Antonym Bonds and Cluster membership do not transmit drag force.
+3. **Directional Specificity:** if endpoint A is more specific than B, dragging A transmits stronger force toward B; dragging B transmits weaker force toward A. Reverse the rule when B is more specific. Equal or absent Specificity metadata leaves the Similarity relation symmetric. Directional weighting compounds with distance attenuation along a path.
+4. **Wordform coverage:** a Wordform Bond links all visible SenseNodes of its two connected WordProfiles, not only the first SenseNode.
+5. **Multiple paths/cycles:** each reachable SenseNode receives one effective drag-follow force based on its strongest cumulative path; cycles and duplicate routes must not multiply force.
+6. **Temporary anchor disablement (Option B):** disable all Graph Node/Cluster pinning and anchor behavior. Existing persisted anchor flags are ignored at runtime but preserved unchanged in storage; dragging or keyboard repositioning must not create new anchors. The active drag target may be held kinematically only for the duration of the pointer gesture.
+
+No canonical lexical or semantic record may be mutated. No API/schema/migration change, production data operation, merge, or deployment is authorized by this scope.
+
+Implementation status: PR #156 is open; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. It has not been merged or deployed.
