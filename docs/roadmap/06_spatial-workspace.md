@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Roadmap
 
-**Status:** Phases A–F and Graph hotfixes #147–#155 merged; PR #156 open with exact-head CI passed  
+**Status:** Phases A–F, Graph hotfixes #147–#155 and Graph Navigation PR #158 merged; release-bounce tuning follow-up in progress  
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet
@@ -483,4 +483,9 @@ The owner has requested implementation. Before adding camera persistence, approv
 
 The client restores camera on Workspace activation and saves camera changes independently from spatial layout. Full Reset and explicit Fit to Graph persist only camera values. Pan remains unbounded; zoom remains 0.45–3. Mobile one↔two pointer transitions rebase without jumps and Node/Cluster gestures remain exclusive. Focus Mode fills the browser content viewport. Camera changes must not alter Node/Cluster positions, anchor flags, layout revisions, or canonical lexical/semantic data.
 
-Implementation is authorized in PR #158. Merge, production migration/data operations and deployment remain separately approval-gated.
+PR #158 merged at `bab8a3921e3cd1729bf7c9fdbc762e4843f1dde9`; exact-head CI passed on `9ba1cbaab0f59d6cf3940ad795a980e15fc11609`. Focus Mode full-viewport sizing is implemented. Physical-device/browser acceptance, production migration/data operations and deployment remain separately gated.
+
+
+## Graph physics release-bounce follow-up (28 December 2026)
+
+The owner requested a conservative reduction of the excessive bounce/overshoot after releasing a dragged Node or Cluster. Tune post-release spring/collision response and residual momentum without changing the approved hybrid layout model, fixed-anchor behavior, Workspace persistence, or semantic data. Add deterministic regression coverage for the reduced settling response. This is an implementation request for a PR; production migration, deployment and merge remain separately approval-gated.

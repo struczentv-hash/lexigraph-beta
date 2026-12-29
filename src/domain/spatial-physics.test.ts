@@ -1,11 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { buildSpatialLinks, buildDragPropagationLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, startFollowing, type SpatialBody } from "./spatial-physics";
+import { buildSpatialLinks, buildDragPropagationLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, startFollowing, dampenSpatialReleaseVelocity, type SpatialBody } from "./spatial-physics";
 
 const body = (id: string, x: number, isAnchor = false): SpatialBody => ({
   id, x, y: 100, vx: 0, vy: 0, isAnchor, width: 150, height: 62,
 });
 
 describe("spatial physics", () => {
+  it("attenuates residual velocity when a drag is released without moving anchors or active kinematic bodies", () => {
+    const input: SpatialBody[] = [
+      { ...body("moving", 100), vx: 120, vy: -80 },
+      { ...body("anchor", 200, true), vx: 50, vy: 40 },
+      { ...body("kinematic", 300), isKinematic: true, vx: 30, vy: 20 },
+    ];
+    const result = dampenSpatialReleaseVelocity(input);
+    expect(result[0].vx).toBeCloseTo(120 * SPATIAL_PHYSICS.releaseVelocityRetention);
+    expect(result[0].vy).toBeCloseTo(-80 * SPATIAL_PHYSICS.releaseVelocityRetention);
+    expect(result[1]).toBe(input[1]);
+    expect(result[2]).toBe(input[2]);
+    expect(input[0].vx).toBe(120);
+  });
+
+  it("reduces post-release velocity without weakening live relationship propagation", () => {
+    expect(SPATIAL_PHYSICS.releaseVelocityRetention).toBe(0.55);
+    expect(SPATIAL_PHYSICS.similaritySpring).toBe(28);
+    expect(SPATIAL_PHYSICS.wordformSpring).toBe(12);
+    expect(SPATIAL_PHYSICS.homeSpring).toBe(8);
+    expect(SPATIAL_PHYSICS.collisionStrength).toBe(80);
+    expect(SPATIAL_PHYSICS.dampingPerFrame).toBe(0.86);
+    expect(SPATIAL_PHYSICS.maxSpeed).toBe(420);
+  });
+
 
 
   it("moves previously anchored members while preserving their stored flag during Cluster translation", () => {

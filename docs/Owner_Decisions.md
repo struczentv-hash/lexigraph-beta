@@ -344,3 +344,10 @@ The owner approved Option B, a separate `WorkspaceGraphCamera` model/table, and 
 ## 2026-12-28 — Graph Navigation Architecture Option B approved
 
 The owner approved **Option B: a separate `WorkspaceGraphCamera` model/table** for per-Workspace camera persistence. This supersedes the earlier pending architecture gate in PR #158. Each Workspace has one optional camera row keyed by `workspaceId`, linked through the composite Workspace ownership key `(id,userId)`. Camera X/Y/scale and revision are independent of Node/Cluster positions and all canonical semantic data. Full Reset sets `{ x: 0, y: 0, scale: 1 }` for the active Workspace only. The owner then explicitly authorized implementation within PR #158. This approval does not authorize merge, production migration, production data operations, or deployment.
+
+
+## 2026-12-28 — Graph Navigation implementation and release-bounce tuning
+
+- **PR #158 status:** merged at `bab8a3921e3cd1729bf7c9fdbc762e4843f1dde9`; exact-head CI passed on `9ba1cbaab0f59d6cf3940ad795a980e15fc11609`. The implementation includes the owner-approved separate `WorkspaceGraphCamera`, per-Workspace camera persistence, gesture transition rebasing, Reset/Fit controls, and Focus Mode filling the browser content viewport (`100vw × 100dvh`). Physical-device and production acceptance remain pending.
+- **New owner request:** reduce the excessive bounce/overshoot caused by Graph physics after releasing a dragged Node or Cluster, including the settling/repositioning phase. Keep the existing hybrid relationship-based + physics-based model, anchor rules, Workspace-scoped layout and semantic-data invariants. Apply conservative force/momentum tuning and regression tests; do not alter canonical vocabulary or relationships.
+- **Approval boundary:** this request authorizes the scoped implementation and tests in a PR only. It does not authorize production migration, data operations, merge, or deployment.

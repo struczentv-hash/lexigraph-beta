@@ -1,13 +1,13 @@
 # Graph Navigation and Workspace Camera Design
 
-**Status:** Implemented in PR #158 — Option B approved by owner; exact-head CI passed on 28 December 2026  
+**Status:** PR #158 merged — Option B implemented; exact-head CI passed on 28 December 2026  
 **Date:** 28 December 2026  
-**Repository baseline:** `main` at `1ad9a09aae3dafb2f248aa25c6498b8a9205202b`  
+**Repository baseline:** `main` at merge commit `bab8a3921e3cd1729bf7c9fdbc762e4843f1dde9`  
 **Documented by:** The Grand Prophet
 
 ## 1. Purpose and approval boundary
 
-This approved implementation design translates the owner's Graph Navigation and Focus Mode decisions into a concrete schema, API, and client lifecycle. The owner approved Option B: a separate `WorkspaceGraphCamera` record linked to the existing composite Workspace ownership key `(id,userId)`. This decision authorizes implementation of the camera persistence and navigation scope in PR #158. It does not authorize merge, production migration, production data operations, or deployment.
+This design records the Graph Navigation and Focus Mode implementation delivered by PR #158. The owner approved Option B: a separate `WorkspaceGraphCamera` record linked to the existing composite Workspace ownership key `(id,userId)`. PR #158 is merged; its production migration, production data operations and deployment remain separately approval-gated.
 
 No production migration, production data operation, deployment, paid service, Gemini activation or hosting change is included.
 
@@ -177,9 +177,16 @@ Use Pointer Events with a single explicit camera gesture state machine, separate
 - **Schema:** `workspaceId` primary key; composite ownership FK to `Workspace(id,userId)` with `ON DELETE CASCADE`; `x`, `y`, `scale`, `revision`, `createdAt`, `updatedAt`.
 - **API:** authenticated `GET /workspaces/:id/camera` and `PUT /workspaces/:id/camera`; missing row returns default camera with revision 0; writes use atomic compare-and-swap; stale revision returns conflict and authoritative state.
 - **Isolation:** camera state is never stored in Node/Cluster position tables and never changes Node/Cluster coordinates, anchors, revisions, or canonical semantic records.
-- **Implementation authorization:** owner explicitly requested implementation in PR #158 after approving Option B. No merge, production migration, data operation or deployment is authorized.
+- **Implementation status:** PR #158 merged at `bab8a3921e3cd1729bf7c9fdbc762e4843f1dde9`; exact-head CI passed. Production migration, data operation and deployment are not authorized by that merge.
 
 
 ## 13. Verification record — 28 December 2026
 
 Exact-head CI passed on `5b6fd6d005a778246e9c9b8fb1a1e7b5be5f9c0d`. Coverage includes 395 automated tests across 56 files, frontend/backend typechecks and builds, Prisma schema/migration synchronization, PostgreSQL migration application, database ownership/CAS/bounds/cascade constraints, and HTTP camera acceptance (default read, authentication, ownership, first write, stale conflict, revision increment, validation, per-Workspace isolation, Full Reset, spatial-layout non-mutation, and Workspace deletion cascade). Automated CI does not replace real mobile-device interaction acceptance or production deployment testing.
+
+
+## 14. Focus Mode and physics follow-up status — 28 December 2026
+
+- Focus Mode full Browser Viewport sizing is implemented in PR #158: fixed viewport root, `100vw × 100dvh`, page overflow hidden, and graph card/canvas flex sizing. This is implementation evidence, not a substitute for physical browser acceptance.
+- The owner separately requested a conservative reduction in post-release bounce/overshoot during Node/Cluster drag and reposition. The tuning must preserve the approved hybrid physics model, anchors, Workspace-scoped layout and semantic invariants. Regression tests are required.
+- No production migration or deployment is included.

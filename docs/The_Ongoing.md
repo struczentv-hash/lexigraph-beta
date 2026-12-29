@@ -1,7 +1,7 @@
 # The Ongoing
 
 **Updated at:** 28 December 2026  
-**Version:** 2.0.2 — Spatial Workspace Phases A–F and Graph hotfixes #147–#156 merged; Graph Navigation Option B approved and implementation in PR #158  
+**Version:** 2.0.2 — Graph Navigation PR #158 merged; Focus Mode viewport correction included; physics release-bounce tuning in progress  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
@@ -10,7 +10,7 @@
 **UI Rework 2.0.1 — COMPLETE.** Phases A–F and Hotfixes #137–#142 are merged. PR #142 merged at 7cac9cb304eea6fedee92ce6a23d304a072ec7b7, closing the approved UI Rework scope. No further UI Rework work is active.
 
 ## Current sub-phase
-**Lexigraph 2.0.2 — Spatial Workspace.** Phases A–F and Graph hotfixes #147–#155 are implemented and merged. Latest main is `1ad9a09aae3dafb2f248aa25c6498b8a9205202b` (merge of #157). PR #156 is merged at `624dded2a17a86456d5b3b21e4663b6db8f02269`; physical mobile-device verification for #155 remains pending.
+**Lexigraph 2.0.2 — Spatial Workspace.** Graph Navigation PR #158 is merged into `main` at `bab8a3921e3cd1729bf7c9fdbc762e4843f1dde9`. Exact-head CI passed on implementation head `9ba1cbaab0f59d6cf3940ad795a980e15fc11609`. Per-Workspace camera persistence, gesture transitions, Reset/Fit controls, and Focus Mode full-viewport sizing are implemented. Physical mobile-device acceptance, browser-level Focus Mode acceptance, production migration/deployment and production testing remain pending.
 
 The product direction is a Workspace-scoped spatial canvas where Meaning Nodes and Clusters can be freely positioned, related elements respond through a hybrid relationship/physics system, motion settles and sleeps when stable, and each Workspace restores its own saved layout.
 
@@ -40,7 +40,7 @@ The authoritative 2.0.2 documents are the [Spatial Workspace roadmap](roadmap/06
 
 ## Current Graph status — PRs #147–#155
 
-All Graph interaction, layout, background, drag-physics, and mobile-camera hotfixes #147–#155 are merged.
+All Graph interaction, layout, background, drag-physics, mobile-camera hotfixes #147–#155 and Graph Navigation PR #158 are merged.
 
 - **PR #147 — Graph interaction and background:** canvas pan, live relationship response during Node drag, shared and Workspace-specific Graph backgrounds, system-library selection and personal uploads.
 - **PR #148 — pointer/background correction:** explicit Custom Background section and reliable Node/Cluster pointer tracking with SVG coordinate conversion.
@@ -54,6 +54,8 @@ All Graph interaction, layout, background, drag-physics, and mobile-camera hotfi
 The Graph Animation preference is stored in browser localStorage under lexigraph.graph.animation (on/off). This is a browser-local presentation preference, not a server or Workspace setting.
 
 All spatial positions, anchors, simulation state, and Graph backgrounds remain presentation metadata. They must never mutate canonical WordProfiles, SenseNodes, MeaningBonds, WordformBonds, Clusters, or ClusterMemberships. Production migrations, data operations, and deployments remain separately approval-gated.
+- **PR #158 — Graph Navigation and Workspace camera:** merged at `bab8a3921e3cd1729bf7c9fdbc762e4843f1dde9`; adds per-Workspace camera persistence, seamless mobile pointer transitions, Reset/Fit controls, and full Browser Viewport Focus Mode. Exact-head CI passed; physical-device and production acceptance remain pending.
+
 ## Key references
 - [Lexigraph 2.0 Architecture and Roadmap](roadmap/05_lexigraph-2.0.md)
 - [Lexigraph 2.0.2 Spatial Workspace Roadmap](roadmap/06_spatial-workspace.md)
@@ -66,6 +68,7 @@ All spatial positions, anchors, simulation state, and Graph backgrounds remain p
 - [Technical Architecture](technical/01_architecture.md)
 
 ## Changed History
+- **PR #158 — Graph Navigation and Workspace camera (28 December 2026):** merged at `bab8a3921e3cd1729bf7c9fdbc762e4843f1dde9`; exact-head CI passed on `9ba1cbaab0f59d6cf3940ad795a980e15fc11609` (56 files / 395 tests). Includes Workspace camera persistence, gesture transition fixes, Reset/Fit controls and full-viewport Focus Mode sizing. No production migration or deployment; physical-device acceptance remains pending.
 - **PR #149 — Graph layout reliability (27 December 2026):** Merged at `7b89035a48998141524cd103402845191f3947cd`; final implementation head `ba756c3c9cc7a93b54a1f5bf87d1d1d9ac0fe9f3`. Exact-head PR workflow #52045582980 and push workflow #52045581804 passed. Vitest: 54 files / 369 tests, including 5 GraphWorkspace component tests; frontend/backend typechecks and builds, Prisma migration checks, PostgreSQL/HTTP acceptance and dependency audit passed. Preview success was reported; production deployment was not established.
 - **PR #148 — Graph custom-background and pointer-drag corrective hotfix (27 December 2026):** Merged at e3e5df344f461164b49529c7e5a1a9ac309da06f; exact-head CI passed on 0a71547ff2e958490222d53e16a8bbd3e5e9aa45. Preview was deployed; production deployment was not verified.
 - **PR #147 — Graph interaction and background (26 December 2026):** Merged at c50934f857fcf609dff4e61fb07755ce13b01590; exact-head CI passed on 8508e4147012f3cfbaf390a6e3d2dfcef5c62365. PR comment confirms Cloudflare Preview deployment only; production deployment not verified.

@@ -58,6 +58,8 @@ export const SPATIAL_PHYSICS = {
   collisionStrength: 80,
   dampingPerFrame: 0.86,
   maxSpeed: 420,
+  /** Retained velocity immediately after releasing a dragged Node. */
+  releaseVelocityRetention: 0.55,
   stableSpeed: 4,
   maxStepMs: 32,
   stableFrames: 12,
@@ -256,6 +258,17 @@ export function stepSpatialPhysics(
     const vy = clamp((body.vy + ay.get(body.id)! * dt) * damping, -SPATIAL_PHYSICS.maxSpeed, SPATIAL_PHYSICS.maxSpeed);
     return { ...body, x: body.x + vx * dt, y: body.y + vy * dt, vx, vy };
   });
+}
+
+/** Attenuates residual motion once when a direct drag ends, reducing post-release overshoot. */
+export function dampenSpatialReleaseVelocity(bodies: SpatialBody[]): SpatialBody[] {
+  return bodies.map(body => body.isAnchor || body.isKinematic
+    ? body
+    : {
+      ...body,
+      vx: body.vx * SPATIAL_PHYSICS.releaseVelocityRetention,
+      vy: body.vy * SPATIAL_PHYSICS.releaseVelocityRetention,
+    });
 }
 
 export function isSpatialPhysicsStable(bodies: SpatialBody[]) {
