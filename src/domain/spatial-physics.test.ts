@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSpatialLinks, buildDragPropagationLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, startFollowing, dampenSpatialReleaseVelocity, type SpatialBody } from "./spatial-physics";
+import { buildSpatialLinks, buildDragPropagationLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, startFollowing, dampenSpatialReleaseVelocity, attenuateSpatialReleaseForces, type SpatialBody } from "./spatial-physics";
 
 const body = (id: string, x: number, isAnchor = false): SpatialBody => ({
   id, x, y: 100, vx: 0, vy: 0, isAnchor, width: 150, height: 62,
@@ -22,6 +22,7 @@ describe("spatial physics", () => {
 
   it("reduces post-release velocity without weakening live relationship propagation", () => {
     expect(SPATIAL_PHYSICS.releaseVelocityRetention).toBe(0.55);
+    expect(SPATIAL_PHYSICS.releaseSpringForceScale).toBe(0.35);
     expect(SPATIAL_PHYSICS.similaritySpring).toBe(28);
     expect(SPATIAL_PHYSICS.wordformSpring).toBe(12);
     expect(SPATIAL_PHYSICS.homeSpring).toBe(8);
@@ -31,6 +32,20 @@ describe("spatial physics", () => {
   });
 
 
+
+  it("reduces relationship spring response only after release, without changing propagation weights", () => {
+    const liveLinks = [{ sourceId: "a", targetId: "b", kind: "similarity" as const, strength: 100, propagationWeight: 0.42, restOffset: { x: 400, y: 0 } }];
+    const releasedLinks = attenuateSpatialReleaseForces(liveLinks);
+    const start = [body("a", 100), body("b", 300)];
+    const live = stepSpatialPhysics(start, liveLinks, 16);
+    const released = stepSpatialPhysics(start, releasedLinks, 16);
+    const liveMovement = Math.hypot(live[0].x - 100, live[1].x - 300);
+    const releasedMovement = Math.hypot(released[0].x - 100, released[1].x - 300);
+    expect(releasedMovement).toBeCloseTo(liveMovement * SPATIAL_PHYSICS.releaseSpringForceScale, 4);
+    expect(releasedLinks[0].propagationWeight).toBe(liveLinks[0].propagationWeight);
+    expect(liveLinks[0].releaseForceScale).toBeUndefined();
+    expect(releasedLinks[0].releaseForceScale).toBe(0.35);
+  });
 
   it("moves previously anchored members while preserving their stored flag during Cluster translation", () => {
     const next = translateClusterMembers({
