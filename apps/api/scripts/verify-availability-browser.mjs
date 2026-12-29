@@ -255,7 +255,7 @@ async function main() {
     await mobile.getByText("SIMULATION ONLY · START").waitFor();
     assert(verifyPinCalls === 1, "Review Mode should verify the PIN exactly once.");
     assert(unexpectedWrites.length === 0, "Review Mode issued an unexpected application write.");
-    const reviewGear = mobile.locator(".availability-gear");
+    const reviewGear = mobile.locator(".availability-gear").last();
     const startAnimation = await reviewGear.evaluate(element => getComputedStyle(element).animationName);
     assert(startAnimation !== "none", `Reduced-motion START gear should animate; got ${startAnimation}.`);
 
