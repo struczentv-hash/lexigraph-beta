@@ -115,13 +115,11 @@ The initial availability screen includes a discreet warning-sign entry point in 
 
 The PIN is exactly four digits. The Admin creates the PIN themselves for first-time setup from **Account → Admin**. The PIN is used to access UI Review Mode; it is not a replacement for account authentication.
 
-The visibility of this entry after READY is not settled by the current owner decision and must not be silently treated as approved. The implementation proposal should preserve the confirmed initial-screen entry and raise the post-READY visibility question for owner review if it becomes relevant.
+The hidden entry appears only on the initial availability screen and is not shown after READY. The same Admin-uploaded custom image is displayed on the hidden entry and above the PIN-screen title.
 
 ### 8.2 Authorization and unresolved security design
 
-Review Mode is an administrative capability. A PIN alone must not grant Admin privileges or replace the authenticated ADMIN session. The backend must remain the authority for ADMIN authorization.
-
-The following security details are required design work but are not yet owner-approved implementation choices: PIN hashing/storage mechanism, rate limits and lockout policy, reset/recovery process, unset-PIN behavior, and exact backend verification/session binding. The implementation PR must propose these details and obtain approval before implementing them. Never store or expose a plaintext PIN in frontend source, logs, or public API responses.
+PIN verification is intentionally PIN-only for opening the isolated client-side simulation; it is not account authentication and grants no Admin role, session, token, API authorization or access to user data. PIN setup/change/reset and custom icon management require an authenticated ADMIN session. Store only an Argon2id verifier combined with a server-held pepper. Enforce five failed attempts in a rolling 15-minute window, then a 15-minute lockout; repeated lockout cycles escalate to one hour. Admin may change/reset the PIN without the current PIN or password re-authentication. Never store or expose plaintext PIN, verifier or pepper in frontend source, logs or public API responses.
 
 If no PIN has been configured, the entry must guide the authorized Admin toward the setup flow without exposing diagnostic controls to ordinary users.
 
@@ -133,7 +131,7 @@ Admin Review Mode can preview the complete visual transition sequence:
 
 The preview is a frontend simulation only. It must not modify actual backend health, trigger real backend failure/recovery, mutate user data, or alter persisted application state.
 
-The preview must make it clear that the Admin is viewing a simulation rather than the live system state. Exact controls for stepping, selecting, or timed playback of individual states remain an implementation-design detail unless separately approved.
+The preview must make it clear that the Admin is viewing a simulation rather than the live system state. The approved controls are manual step-through plus optional timed playback, pause, restart and exit. All transitions are local simulation state only.
 
 ## 9. Acceptance criteria
 
