@@ -46,8 +46,8 @@ Preserve canonical data semantics: POS belongs to each SenseNode; pronunciation 
 Focus Mode takes over the entire browser viewport, including the application navigation rail and top bar:
 - Hide the normal app shell, page heading/subtitle, Settings control, graph toolbar/title, legend, and other page chrome.
 - Keep the graph canvas interactive and full-viewport.
-- The only visible application control is Exit Focus Mode, fixed at the top-right and accessible on desktop and mobile.
-- Exit restores the normal application shell and Graph page.
+- Hide the normal application chrome; retain the Exit Focus Mode control and the floating camera control group (Zoom In, Zoom Out, Reset, Fit).
+- Exit restores the normal application shell and Graph page. Camera control semantics are defined in [Spatial Graph](spatial-graph.md).
 - Entering/exiting Focus Mode preserves camera, Node/Cluster positions, background, and Workspace context.
 - Focus Mode does not trigger Fit to Graph or Reset Camera.
 

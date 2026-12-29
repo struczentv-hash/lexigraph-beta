@@ -57,7 +57,7 @@ The gear rotates faster in ERROR (0.65 seconds per revolution). The gear rotatio
 
 The Admin Diagnostic PIN is a four-digit secret used only to open an isolated client-side UI simulation. PIN verification is not account authentication and grants no role, session, token, API permission, or access to user data.
 
-The public preview entry is available from the availability/sign-in experience. It opens a PIN screen; a correct PIN opens the simulation sequence START → WAIT → ERROR → RECONNECT → READY. The preview is local simulation state and must not change real backend health, user data, or persisted application state.
+The hidden preview entry is available at the bottom-left of the initial availability screen and on the Sign in experience. It opens a PIN screen; a correct PIN opens the simulation sequence START → WAIT → ERROR → RECONNECT → READY. Review Mode supports manual step-through, optional timed playback, pause, restart, and exit. The preview is local simulation state and must not change real backend health, user data, or persisted application state.
 
 PIN screen content:
 - Title: “Alyosha Exclusive!!!”

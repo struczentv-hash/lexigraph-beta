@@ -52,6 +52,8 @@ The camera API is authenticated and owner-scoped:
 - One-to-two and two-to-one pointer transitions rebase from the current camera and pointer positions without a camera jump.
 - A gesture that starts on a Node or Cluster remains an object drag; adding another pointer must not convert it into canvas navigation.
 - Pan is unlimited. There is no automatic recentering, bounds clamp, or automatic Fit to Graph.
+- The explicit camera control group provides Zoom In, Zoom Out, Reset, and Fit actions.
+- Reset Camera writes x=0, y=0, scale=1; Fit to Graph is opt-in and never runs automatically.
 - Zoom is clamped to 0.45–3.
 - Full Reset Camera sets the active Workspace camera to x=0, y=0, scale=1. It does not change Node/Cluster positions or anchors.
 - Fit to Graph is an explicit user action only.
