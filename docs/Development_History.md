@@ -1112,3 +1112,14 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - Phase F is a hard approval gate: PIN implementation must not begin before the owner approves the security design. Post-READY warning-entry visibility and detailed Review Mode controls remain unresolved.
 - Documentation only. No source code, API contract, database migration, Render configuration, production data operation, merge, or deployment is included or authorized.
 - **Author:** The Grand Prophet.
+
+
+## 2026-12-29 — PR #162: Backend Availability Phases A + B + C
+
+- Implements the structured readiness API contract, backend startup/readiness lifecycle classification, and frontend Cold Start gate.
+- Preserves the existing liveness endpoint separately from database/API readiness.
+- Frontend only enters the application on an explicitly valid READY response; transient unavailability remains WAITING, and fatal ERROR requires an explicit structured backend classification.
+- Adds coverage for response classification, polling cadence/state transitions and backend readiness response behavior.
+- Scope excludes Runtime Recovery, availability animation polish, Admin PIN/Review Mode, production Render configuration, migrations, production data operations and deployment.
+- Exact-head GitHub Actions CI result is to be recorded only after the workflow completes.
+- **Author:** The Grand Prophet.
