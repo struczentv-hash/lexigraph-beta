@@ -66,7 +66,7 @@ A replacement does not delete the previous asset until the replacement is verifi
 
 ## 6. Background preferences
 
-BackgroundPreference supports APPLICATION, WORKSPACE, and PANEL scopes. Inheritance order is panel/card → Workspace → application → default theme. A Workspace-specific Graph Canvas override uses a Workspace-scoped key and takes precedence over the shared Graph Canvas preference. Removing an override falls back to the shared preference.
+BackgroundPreference supports APPLICATION, WORKSPACE, and PANEL scopes, with panel/card → Workspace → application → default-theme inheritance. Graph Canvas-specific Workspace override behavior is documented in [Spatial Graph](spatial-graph.md).
 
 Background settings are presentation metadata. They do not change canonical vocabulary or semantic relationships.
 

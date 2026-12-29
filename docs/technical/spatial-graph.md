@@ -59,9 +59,7 @@ The camera API is authenticated and owner-scoped:
 
 ## 5. Focus Mode
 
-Focus Mode fills the browser content viewport using 100vw by 100dvh, hides the normal application shell and graph-page chrome, and keeps a visible Exit Focus Mode control. The canvas remains interactive and fills the available area. Camera controls remain accessible without creating page-level scrolling.
-
-Focus Mode is a viewport presentation mode, not a separate Workspace or graph. It must preserve the active Workspace camera, Node/Cluster positions, and graph background.
+Focus Mode is the viewport presentation mode defined in [UI](ui.md). It does not create a separate Workspace or graph; entering and exiting it must preserve the active Workspace's presentation state.
 
 ## 6. Relationship-aware physics
 

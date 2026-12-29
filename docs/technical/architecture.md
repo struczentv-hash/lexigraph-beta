@@ -54,13 +54,7 @@ Neon Object Storage holds media binaries. The API keeps signing credentials serv
 
 ## 3. Canonical vocabulary and Workspace architecture
 
-Each User owns one canonical Personal Word Database. A WordProfile represents one lexical item and may contain multiple SenseNodes; different parts of speech do not automatically create separate WordProfiles.
-
-Every User has one Default Workspace, referenced by User.defaultWorkspaceId, and may own additional Workspaces. Workspaces organize references to canonical records; they do not clone WordProfiles, SenseNodes, Bonds, or Clusters.
-
-Workspace membership supports ALL and CUSTOM sense inclusion. Graph projection filters canonical records by Workspace membership without rewriting canonical relationships. Cluster membership remains shared canonical data, so editing a Cluster can affect every Workspace that includes the affected senses.
-
-See [Workspace](workspace.md) and [Database Schema](database_schema.md).
+The application separates canonical vocabulary data from Workspace membership and graph presentation. The API enforces account ownership and keeps presentation state from mutating canonical semantic records. The complete Workspace behavior and invariants have one authoritative description in [Workspace](workspace.md); physical tables and constraints are listed in [Database Schema](database_schema.md).
 
 ## 4. Core application modules
 

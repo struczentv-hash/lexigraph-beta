@@ -37,7 +37,7 @@ Preserve canonical data semantics: POS belongs to each SenseNode; pronunciation 
 - Use one large graph canvas as the primary Graph surface.
 - Graph Settings opens a complete overlay over the Graph, not a drawer. The overlay has an explicit close/quit control, dialog semantics, keyboard dismissal, and focus restoration.
 - Bond and Cluster management remains available through the Graph settings experience.
-- Shared Cluster membership edits are canonical and can affect every Workspace that includes the affected senses; communicate this global effect.
+- When editing Cluster membership, communicate the shared-data effect defined in [Workspace](workspace.md).
 - The Selected Meaning / Same Word Connection panel is removed. Do not replace it with another selection panel.
 - The Include in new Cluster selection control is temporarily removed. Existing Cluster records and existing membership management remain intact; removing the control does not delete data or memberships.
 
