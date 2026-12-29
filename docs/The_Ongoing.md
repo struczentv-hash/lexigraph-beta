@@ -6,31 +6,39 @@
 
 ## Active workstream
 
-**PR #170 — Documentation consolidation (existing review branch).** The branch `docs/ui-building-module-phase-a` is the single active PR. Its scope now includes the UI Building Module Phase A documentation baseline and the requested docs/technical reorganization. This remains documentation-only. No source code, Prisma schema, migration, production data operation, secret change, or deployment is authorized.
+**PR #170 — documentation consolidation.** Continue on the existing branch `docs/ui-building-module-phase-a`. The PR combines the UI Building Module Phase A documentation baseline with the requested docs/technical reorganization. Keep it documentation-only and wait for owner review; do not merge.
 
-## Current product milestones
+## Current design work
 
-- **Lexigraph 2.0 A–G:** implemented and merged. The canonical Personal Word Database, Default Workspace, additional Workspaces, ALL/CUSTOM membership, TSV import, Vocabulary Packs, and integration acceptance are in the repository. Production migration/backfill and deployment remain separately approval-gated.
-- **Spatial Graph:** Workspace-scoped Node/Cluster positions and the separate WorkspaceGraphCamera are implemented. Camera navigation, drag propagation, and post-release spring tuning are merged. Physical-device acceptance and production migration/deployment are not claimed.
-- **Backend Availability & Admin Diagnostics:** readiness, Cold Start, Runtime Recovery, availability animation, PIN security, Review Mode, and Admin Custom Configuration are implemented and merged. The availability gear keeps rotating in all non-READY states, including under reduced-motion preference; READY is static and ERROR rotates faster.
-- **UI Rework 2.0.1:** approved Vocabulary and Graph refinements are merged. The current UI contract is consolidated in docs/technical/ui.md.
+The next UI Building Module milestone after Phase A documentation review is Phase B — Building Workspace. Phase B has not been authorized.
 
-## UI Building Module
+The following Building Mode questions remain open and must not be silently decided:
+- Whether Unlisted Pages are reachable by direct URL, or merely omitted from Navigation.
+- Page-level access rules beyond the Navigation/Link/Unlisted exposure setting.
+- Exact responsive breakpoints and per-component overrides.
+- API/data-binding and Action Registry allowlists.
+- System Page customization and protected-operation limits.
+- Concurrent Draft editing and atomic Publish activation.
 
-The owner-approved Building Mode is ADMIN-only at Admin → Custom Configuration → Building Mode. Admin-created Pages are official Lexigraph Pages. The product baseline, selected V1 component inventory, reusable-component behavior, editor model, responsive preview, Draft/Preview, approved Actions, Publish, immutable versions, and rollback are documented in docs/Technical/UI Building Module/.
+The authoritative design baseline is [UI Building Module](Technical/UI%20Building%20Module/README.md).
 
-Phase A is documentation and architecture review only. Phase B implementation has not been authorized. Open design questions include Unlisted direct-URL access, Page-level access rules, System Page customization limits, exact breakpoints, Action/API allowlists, concurrent Draft editing, and atomic Publish activation.
+## Current operational gates
+
+- Production migrations/backfills for the Workspace, spatial camera, Admin Diagnostic, and media changes remain separately approval-gated; do not infer deployment from merged code or CI.
+- The production Admin Diagnostic PIN pepper, Render environment, production migration, backup/rollback readiness, Neon live QA, and production deployment have not been authorized by this documentation PR.
+- Physical-device and additional-browser acceptance for spatial navigation and availability UI remain separate from automated Chromium viewport tests.
+- No production data operation, secret change, resource provisioning, or deployment is part of PR #170.
 
 ## Binding constraints
 
-- One canonical vocabulary database per User; Workspaces reference canonical records and never duplicate them.
+- One canonical vocabulary database per User. Workspaces reference canonical records and never duplicate them.
+- ALL includes current and future senses; CUSTOM includes explicitly selected senses only.
 - Cluster membership is shared canonical data; warn about global effects when editing.
 - TSV Import requires preview and explicit commit. Never fabricate Vietnamese meanings or silently overwrite user corrections.
-- Gemini remains disabled until explicitly approved; no paid fallback.
+- Gemini remains disabled unless explicitly approved; no paid fallback.
 - Prefer free services. No mandatory payment card, automatic billing, pay-as-you-go, paid upgrade, or Cloudflare R2.
-- Production migration, data backfill, secrets, provider changes, merge, and deployment require their respective explicit owner approvals.
 - Work on one PR at a time. Documentation first, implementation second. Never claim unverified CI, merge, deployment, or production testing.
 
-## Current technical map
+## Current technical source of truth
 
-See docs/technical/README.md for the current technical source of truth. Historical hotfix and audit snapshots are kept under docs/archive/ and are not current specifications.
+See the [technical documentation index](technical/README.md). Historical hotfix and audit snapshots are retained in docs/archive/ and are not current specifications.
