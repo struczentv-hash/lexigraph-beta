@@ -614,3 +614,8 @@ Camera translation and zoom are Workspace-owned presentation metadata and are pe
 The camera API is owner-authenticated. Missing camera rows read as `{x:0,y:0,scale:1,revision:0}`. Writes validate finite bounded coordinates and scale 0.45–3, and use atomic compare-and-swap against `expectedRevision`. A successful write increments revision; stale writes return a conflict with authoritative current state. Client writes are serialized per Workspace and reconcile stale responses without unbounded retry.
 
 Camera reset and Fit to Graph update only the camera record. Pan/Zoom, Workspace switching and Focus Mode transitions never mutate Node/Cluster world coordinates, anchors, revisions, or canonical semantic data. Option B was approved by the owner and implementation authorized in PR #158; production migration, merge and deployment remain separately gated.
+
+
+## Post-release spring-force control (29 December 2026)
+
+The physics session applies a dedicated `releaseForceScale` to relationship springs only after the direct Node drag ends. The initial conservative tuning value is 0.35. It is not a propagation weight: `propagationWeight`, Similarity strength, Wordform weighting, directional Specificity and per-hop decay are unchanged. During active pointer dragging, the release scale is absent and the original spring force applies. On release, existing residual-velocity damping runs and the session links receive the release-only scale before settling. This reduces restoring force on the dragged Node and linked bodies through the existing equations without changing the live propagation model.
