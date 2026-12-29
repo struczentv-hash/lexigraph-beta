@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { classifyReadinessResponse, INITIAL_POLL_INTERVAL_MS, WAITING_AFTER_MS, WAITING_POLL_INTERVAL_MS, getInitializationProgress } from "./availability";
 import { getRuntimeRecoveryDelay, RUNTIME_AVAILABILITY_EVENT } from "./runtime-recovery";
+import AdminReviewMode from "./AdminReviewMode";
 
 type GateState = "INITIALIZING" | "WAITING" | "ERROR" | "READY";
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
@@ -17,9 +18,17 @@ export default function AvailabilityGate({ children }: Props) {
   const [state, setState] = useState<GateState>("INITIALIZING");
   const [progress, setProgress] = useState(0);
   const [isRecovering, setIsRecovering] = useState(false);
+  const [pinScreen, setPinScreen] = useState(false);
+  const [pinValue, setPinValue] = useState("");
+  const [reviewMode, setReviewMode] = useState(false);
+  const [entryIcon, setEntryIcon] = useState<{ id: string; version: number } | null>(null);
 
   useEffect(() => {
     let active = true;
+    void fetch(apiBase + "/admin-diagnostic/public-settings", { cache: "no-store", headers: { Accept: "application/json" } })
+      .then(response => response.ok ? response.json() as Promise<{ icon: { id: string; version: number } | null }> : null)
+      .then(payload => { if (active && payload?.icon) setEntryIcon(payload.icon); })
+      .catch(() => undefined);
     let inFlight = false;
     let terminal = false;
     let appReady = false;
@@ -130,6 +139,7 @@ export default function AvailabilityGate({ children }: Props) {
     };
   }, []);
 
+  if (reviewMode) return <AdminReviewMode onExit={() => { setReviewMode(false); setPinScreen(false); setPinValue(""); }} />;
   if (state === "READY" && !isRecovering) return <>{children}</>;
   if (state === "READY" && isRecovering) {
     return (
@@ -145,6 +155,37 @@ export default function AvailabilityGate({ children }: Props) {
 
   const isError = state === "ERROR";
   const displayedProgress = isError ? "-3.67%" : progress.toFixed(1) + "%";
+  const iconUrl = entryIcon ? apiBase + "/media/system/" + entryIcon.id + "/v" + entryIcon.version : "";
+  async function acceptPin() {
+    try {
+      const response = await fetch(apiBase + "/admin-diagnostic/verify-pin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ pin: pinValue }),
+      });
+      const result = response.ok ? await response.json() as { success?: boolean } : null;
+      if (result?.success === true) setReviewMode(true);
+    } catch {
+      // Failed verification returns silently to the availability screen.
+    }
+    setPinValue("");
+    setPinScreen(false);
+  }
+
+  if (pinScreen) return (
+    <main className="availability-screen availability-pin-screen">
+      <section className="availability-panel availability-pin-panel">
+        {iconUrl ? <img className="availability-pin-hero" src={iconUrl} alt="" /> : <div className="availability-pin-hero-fallback" aria-hidden="true">⚠</div>}
+        <p className="availability-eyebrow">LEXIGRAPH · EXCLUSIVE ACCESS</p>
+        <h1>Alyosha Exclusive!!!</h1>
+        <p className="availability-pin-description">Ignore this ~ !</p>
+        <form onSubmit={event => { event.preventDefault(); void acceptPin(); }}>
+          <input className="availability-pin-input" type="text" autoComplete="off" value={pinValue} onChange={event => setPinValue(event.target.value)} placeholder="Ignore this ~ !" aria-label="PIN" />
+          <button className="availability-refresh availability-pin-accept" type="submit">Accept <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+    </main>
+  );
 
   return (
     <main className={"availability-screen" + (isError ? " availability-error" : "")} aria-live="polite">
@@ -164,6 +205,9 @@ export default function AvailabilityGate({ children }: Props) {
           <p className="availability-hint">Đang kết nối với máy chủ. Vui lòng chờ trong giây lát.</p>
         )}
       </section>
+      <button type="button" className="availability-hidden-entry" aria-label="Open exclusive availability preview" onClick={() => { setPinValue(""); setPinScreen(true); }}>
+        {iconUrl ? <img src={iconUrl} alt="" /> : <span aria-hidden="true">⚠</span>}
+      </button>
     </main>
   );
 }

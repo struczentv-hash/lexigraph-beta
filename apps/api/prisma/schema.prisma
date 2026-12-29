@@ -176,6 +176,8 @@ model User {
   defaultWorkspaceId  String           @db.Uuid
   defaultWorkspace    Workspace        @relation("UserDefaultWorkspace", fields: [defaultWorkspaceId, id], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
   ownedWorkspaces     Workspace[]      @relation("WorkspaceOwner")
+  adminDiagnosticConfig AdminDiagnosticConfig?
+  adminDiagnosticEvents AdminDiagnosticAudit[]
   importBatches       ImportBatch[]
 }
 
@@ -416,6 +418,7 @@ model MediaAsset {
   replacementReservations MediaUploadReservation[] @relation("MediaReplacementTarget")
   deletionJob           MediaDeletionJob?
   readGrants            MediaReadGrant[]
+  adminDiagnosticIconFor AdminDiagnosticConfig?
   @@index([ownerUserId, category, status])
   @@index([source, category, visibility, status])
   @@index([status, deletionEligibleAt])
@@ -669,4 +672,32 @@ model WorkspaceClusterPosition {
   cluster     Cluster   @relation(fields: [clusterId, userId], references: [id, userId], onDelete: Cascade)
   @@unique([workspaceId, clusterId])
   @@index([userId, workspaceId])
+}
+
+
+model AdminDiagnosticConfig {
+  id                Int        @id @default(1)
+  adminUserId       String     @unique @db.Uuid
+  pinHash           String
+  failedAttempts    Int        @default(0)
+  failedAttemptTimes DateTime[] @default([])
+  windowStartedAt   DateTime?
+  lockedUntil       DateTime?
+  lockoutCycles     Int        @default(0)
+  iconMediaAssetId  String?    @unique @db.Uuid
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  adminUser         User       @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  iconMediaAsset    MediaAsset? @relation(fields: [iconMediaAssetId], references: [id], onDelete: SetNull)
+}
+
+
+model AdminDiagnosticAudit {
+  id          String   @id @default(uuid()) @db.Uuid
+  adminUserId String   @db.Uuid
+  eventType   String
+  outcome     String?
+  createdAt   DateTime @default(now())
+  adminUser   User     @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  @@index([adminUserId, createdAt])
 }

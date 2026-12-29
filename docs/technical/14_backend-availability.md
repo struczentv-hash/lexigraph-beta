@@ -1,6 +1,6 @@
 # Backend Availability, Cold Start and Admin Diagnostics
 
-**Status:** Owner-approved product behavior; documentation baseline only. Runtime implementation is not included in this PR.
+**Status:** Owner-approved behavior specification. Phase F and G runtime implementation is tracked in PR #165; production rollout remains separately gated.
 **Version:** Lexigraph 2.0.2
 **Documented by:** The Grand Prophet
 
@@ -115,15 +115,13 @@ The initial availability screen includes a discreet warning-sign entry point in 
 
 The PIN is exactly four digits. The Admin creates the PIN themselves for first-time setup from **Account → Admin**. The PIN is used to access UI Review Mode; it is not a replacement for account authentication.
 
-The visibility of this entry after READY is not settled by the current owner decision and must not be silently treated as approved. The implementation proposal should preserve the confirmed initial-screen entry and raise the post-READY visibility question for owner review if it becomes relevant.
+The hidden entry appears only on the initial availability screen and is not shown after READY. The same Admin-uploaded custom image is displayed on the hidden entry and above the PIN-screen title.
 
-### 8.2 Authorization and unresolved security design
+### 8.2 Authorization and PIN security
 
-Review Mode is an administrative capability. A PIN alone must not grant Admin privileges or replace the authenticated ADMIN session. The backend must remain the authority for ADMIN authorization.
+PIN verification is intentionally PIN-only for opening the isolated client-side simulation; it is not account authentication and grants no Admin role, session, token, API authorization or access to user data. PIN setup/change/reset and custom icon management require an authenticated ADMIN session. Store only an Argon2id verifier combined with a server-held pepper. Enforce five failed attempts in a rolling 15-minute window, then a 15-minute lockout; repeated lockout cycles escalate to one hour. Admin may change/reset the PIN without the current PIN or password re-authentication. Never store or expose plaintext PIN, verifier or pepper in frontend source, logs or public API responses.
 
-The following security details are required design work but are not yet owner-approved implementation choices: PIN hashing/storage mechanism, rate limits and lockout policy, reset/recovery process, unset-PIN behavior, and exact backend verification/session binding. The implementation PR must propose these details and obtain approval before implementing them. Never store or expose a plaintext PIN in frontend source, logs, or public API responses.
-
-If no PIN has been configured, the entry must guide the authorized Admin toward the setup flow without exposing diagnostic controls to ordinary users.
+If no PIN has been configured, public verification returns only a generic unsuccessful result. The public entry does not reveal whether setup is complete or expose setup instructions.
 
 ### 8.3 Review Mode simulation
 
@@ -133,7 +131,7 @@ Admin Review Mode can preview the complete visual transition sequence:
 
 The preview is a frontend simulation only. It must not modify actual backend health, trigger real backend failure/recovery, mutate user data, or alter persisted application state.
 
-The preview must make it clear that the Admin is viewing a simulation rather than the live system state. Exact controls for stepping, selecting, or timed playback of individual states remain an implementation-design detail unless separately approved.
+The preview must make it clear that the Admin is viewing a simulation rather than the live system state. The approved controls are manual step-through plus optional timed playback, pause, restart and exit. All transitions are local simulation state only.
 
 ## 9. Acceptance criteria
 
@@ -150,13 +148,13 @@ The implementation is acceptable only when automated tests and browser-level che
 9. Request-specific authentication, authorization, validation, and business errors do not trigger global Runtime Recovery.
 10. Uncertain writes are not blindly replayed.
 11. Gear animation behaves consistently across states, stops at READY, and respects reduced-motion accessibility.
-12. Review Mode requires the approved Admin access path and its preview cannot affect real backend state or user data.
+12. PIN verification opens only the isolated frontend simulation; it issues no token, session, role claim or API authorization. The simulation cannot affect real backend state or user data.
 
 ## 10. Delivery boundary
 
-This PR establishes documentation only. It does not implement the readiness API contract, polling, progress UI, animations, Admin PIN storage/verification, Review Mode, tests, database changes, Render configuration, or deployment.
+Phases A–E are implemented and merged. Phase F and G implementation is in PR #165, including the Admin PIN verifier, lockout, audit records, Admin settings UI, shared custom image, hidden PIN entry and isolated Review Mode. PR #165 does not authorize production pepper configuration, production migration/data operations, Render changes, merge or deployment.
 
-Before implementation, review the readiness response schema and Runtime Recovery error classifier, and resolve the outstanding Admin PIN security and lifecycle decisions. Keep the existing health/readiness architecture as the baseline and extend it without duplicating or contradicting the current liveness/readiness definitions.
+Keep the existing health/readiness architecture as the baseline and extend it without duplicating or contradicting the current liveness/readiness definitions.
 
 
 ## 11. PR #162 implementation tracking — Phases A + B + C

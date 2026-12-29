@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Backend Availability & Admin Diagnostics Roadmap
 
-**Status:** Proposed delivery plan based on the owner-approved behavior specification in PR #161; roadmap documentation only.
+**Status:** Active implementation tracking. Phases A–E are merged; Phases F–G are implemented in PR #165; Phase H remains pending.
 **Version:** 2.0.2
 **Date:** 29 December 2026
 **Documented by:** The Grand Prophet
@@ -9,7 +9,7 @@
 
 Deliver a reliable availability experience across initial Render cold starts, confirmed fatal initialization failures, and runtime outages after the user has entered Lexigraph. Provide an Admin-only, isolated UI Review Mode to preview the availability states without changing the real backend or user data.
 
-The authoritative behavior baseline is [Backend Availability, Cold Start and Admin Diagnostics](../technical/14_backend-availability.md). This roadmap sequences the engineering work and defines phase gates; it does not silently decide the still-open API, outage-classification, or PIN-security details.
+The authoritative behavior baseline is [Backend Availability, Cold Start and Admin Diagnostics](../technical/14_backend-availability.md). Owner-approved PIN and Review Mode decisions are recorded in [Owner Decisions](../Owner_Decisions.md).
 
 ## 2. Scope and invariants
 
@@ -18,8 +18,8 @@ The authoritative behavior baseline is [Backend Availability, Cold Start and Adm
 - Frontend Cold Start and indefinite WAITING behavior.
 - Runtime Recovery that preserves the current application view and avoids unsafe mutation retries.
 - Availability gear animation and ERROR smoke treatment.
-- Secure Admin PIN design and implementation after owner approval.
-- Isolated Admin Review Mode simulation.
+- Secure Admin PIN implementation with owner-approved lockout, hashing, reset and audit behavior.
+- Isolated Admin Review Mode simulation with manual step-through and optional timed playback.
 - Automated, browser-level and security acceptance.
 
 ### Binding invariants
@@ -43,11 +43,11 @@ The authoritative behavior baseline is [Backend Availability, Cold Start and Adm
 | C | Frontend Cold Start | INITIALIZING → WAITING → READY / ERROR state machine | A, B |
 | D | Runtime Recovery | Narrow outage classifier, reconnect loop and safe request handling | A, B; shared frontend API client audit |
 | E | Availability Animation | Persistent gear lifecycle, ERROR speed/smoke and accessibility | C, D |
-| F | Admin PIN Security | Reviewed threat model and approved PIN lifecycle contract | Independent design gate; before G |
-| G | Admin Review Mode | Hidden entry, Admin access flow and isolated state preview | C, E, F |
+| F | Admin PIN Security | Argon2id + pepper verifier, rolling lockout, Admin settings, shared icon and audit events | Owner-approved design |
+| G | Admin Review Mode | PIN-only hidden entry and isolated START → WAIT → ERROR → RECONNECT → READY preview | C, E, F |
 | H | Integration & Acceptance | Cross-phase regression, browser and security verification | A–G |
 
-Phases C and D may be developed independently after the readiness contract and backend lifecycle are stable. Phase E follows the state model. Phase G cannot begin until the security design in Phase F is explicitly approved.
+Phases C and D may be developed independently after the readiness contract and backend lifecycle are stable. Phase E follows the state model. Phase F security design is owner-approved; implementation of F and G is tracked together in PR #165.
 
 ## 4. Delivery phases
 

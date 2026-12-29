@@ -1,3 +1,12 @@
+## 2026-12-29 — PR #165: feat(admin-diagnostics): implement Admin PIN and Review Mode
+
+- **Summary:** Implements Phase F and G on the latest availability UI. Adds backend Argon2id PIN verifier with server-held pepper, rolling five-failure/15-minute window, 15-minute lockout with one-hour escalation, supplementary IP throttle and non-sensitive audit events. Admin can create/change/reset the PIN and upload the shared system image from Account settings.
+- **Review Mode:** Adds the hidden pre-READY entry, exact `Alyosha Exclusive!!!` PIN screen with shared image, unrestricted text input and silent return on failed verification. Correct PIN opens isolated START → WAIT → ERROR → RECONNECT → READY simulation with manual stepping, optional playback, pause, restart and exit.
+- **Security boundary:** PIN verification returns only a boolean and grants no token, session, role or API permission. Production pepper configuration, migration rollout, Render changes and deployment remain separately approval-gated.
+- **PR:** [#165](https://github.com/struczentv-hash/lexigraph-beta/pull/165).
+- **CI:** Latest implementation head `d480db6ca354183246bbce7b7058245d67623c2b` passed GitHub push workflow #2705 and pull-request workflow #2706.
+- **Status:** Open; not merged or deployed.
+
 ## 2026-12-27 — PR #153: fix(graph): make related Nodes visibly follow a drag
 
 - **Summary:** Replaced distance-only drag springs with relative-position following and a weak spring toward each movable neighbour's drag-start position. Stronger Similarity links follow further; Wordform links follow more weakly; unrelated and pinned Nodes remain stationary.
