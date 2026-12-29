@@ -15,7 +15,7 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 - Admin may create new official Pages and customize existing Pages.
 - Page exposure is configured as Navigation, Page Link or Unlisted.
 - System Pages are protected against accidental deletion or breakage.
-- Component Library V1 includes the 19 components specified in `docs/Technical/UI Building Module/04_Component_Library_V1.md`.
+- Component Library V1 includes the 19 components specified in `docs/technical/UI Building Module/04_Component_Library_V1.md`.
 - Components support unlimited nesting. Reusable Components are centrally shared across Lexigraph and prevent circular dependencies.
 - Reusable Definitions support Active/Archived/Restore lifecycle; permanent deletion requires zero remaining instances.
 - Shared Definition + instance-level overrides; explicit Sync to Children; preserve overrides.

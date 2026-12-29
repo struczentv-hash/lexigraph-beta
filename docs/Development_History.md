@@ -907,7 +907,7 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 
 - **Summary:** One PR implements the active Workspace switcher and management UI, WordProfile membership and ALL/CUSTOM SenseNode controls, Workspace-filtered graph rendering, and strict TSV column mapping, preview, row validation, canonical reuse/create, explicit commit, idempotency, and ImportBatch/ImportBatchRow provenance.
 - **Data integrity:** Canonical vocabulary remains user-owned and shared across Workspaces. Preview does not create canonical records; invalid rows are retained as invalid and skipped at commit. Missing Vietnamese meanings are never fabricated, existing user data is not overwritten, and AI is not required.
-- **Documentation:** Added `docs/technical/04_lexigraph-2.0-d-e_workspace-ui-and-tsv-import.md` and updated the roadmap and ongoing status.
+- **Documentation:** Added `docs/technical/workspace.md` and updated the roadmap and ongoing status.
 - **Validation:** Full exact-head CI run #51729815082 passed on consolidated head `d216161`, including unit tests, frontend/backend typechecks and builds, Prisma validation/migration synchronization, PostgreSQL migrations/constraints/integration, readiness checks, and security audit. PR #130 is Ready for Review; owner review and merge are pending. Vocabulary Packs (2.0-F) remain out of scope.
 - **Safety:** Gemini remains disabled. No production migration, production backfill, deployment, provider configuration, payment, or billing changes.
 
@@ -915,7 +915,7 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 ## 2026-12-25 — Hotfix #138: restructure Vocabulary Workspace around WordProfile
 
 - **PR:** [#138](https://github.com/struczentv-hash/lexigraph-beta/pull/138), branch `hotfix/vocabulary-workspace-structure-pr138`.
-- **Documentation-first:** recorded the approved page hierarchy and responsive/accessibility acceptance in `docs/The_Ongoing.md`, `docs/Owner_Decisions.md`, `docs/roadmap/03_ui-rework.md`, and `docs/technical/07_vocabulary-workspace-structure-hotfix.md` before implementation.
+- **Documentation-first:** recorded the approved page hierarchy and responsive/accessibility acceptance in `docs/The_Ongoing.md`, `docs/Owner_Decisions.md`, `docs/roadmap/03_ui-rework.md`, and `docs/archive/07_vocabulary-workspace-structure-hotfix.md` before implementation.
 - **Implementation:** global Search moved to the top row; Word List remains the left column with no duplicate search field; page heading, editor and dominant WordProfile occupy the right column; SenseNodes are accessible single-open accordions; WordProfile-level pronunciation, lexical type, CEFR and POS summary appear after the Sense list. Mobile preserves both columns.
 - **Commits:** documentation baseline `9c17285b4c5c54975294d61adf4efaa5178179b6`; implementation commits `1faa7d871d703d85be34ef1b90a00264685b2f44` and `18d8b5857c17951fc6f13146559f1014ae2f6eb9`.
 - **Preservation:** existing search matching, Workspace filtering, canonical records, API contracts and CRUD actions remain unchanged. No backend/schema/migration/production/Gemini/payment changes.
@@ -1154,7 +1154,7 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 
 ## 2026-12-29 — Backend Availability & Admin Diagnostics Roadmap
 
-- Added `docs/roadmap/07_backend-availability-admin-diagnostics.md` to sequence the owner-approved behavior baseline in `docs/technical/14_backend-availability.md` into Phases A–H: Readiness Contract, Backend Lifecycle, Frontend Cold Start, Runtime Recovery, Availability Animation, Admin PIN Security Design, Admin Review Mode, and Integration & Acceptance.
+- Added `docs/roadmap/07_backend-availability-admin-diagnostics.md` to sequence the owner-approved behavior baseline in `docs/technical/availability-admin.md` into Phases A–H: Readiness Contract, Backend Lifecycle, Frontend Cold Start, Runtime Recovery, Availability Animation, Admin PIN Security Design, Admin Review Mode, and Integration & Acceptance.
 - Defined phase dependencies, acceptance criteria, security and mutation-safety gates, and a proposed one-PR-at-a-time implementation sequence.
 - Phase F is a hard approval gate: PIN implementation must not begin before the owner approves the security design. Post-READY warning-entry visibility and detailed Review Mode controls remain unresolved.
 - Documentation only. No source code, API contract, database migration, Render configuration, production data operation, merge, or deployment is included or authorized.
@@ -1215,7 +1215,7 @@ The owner authorized implementation of Phases G and H on existing PR #164. The o
 ## 2026-12-29 — UI Building Module Phase A documentation baseline
 
 - Recorded the owner-approved direction for an ADMIN-only Building Mode at Admin → Custom Configuration → Building Mode. Admin-created Pages are official Lexigraph Pages; the initial existing-Pages-only restriction is superseded by the owner's clarification allowing new Pages.
-- Added the Phase A documentation set under `docs/Technical/UI Building Module/`, split by architecture/scope, Page Management, Component System, Component Library V1, Reusable Components, Properties/States, Responsive Layout, Building Workspace, Draft/Preview, Data Binding/Actions, Publishing/Rollback, and Security/Validation.
+- Added the Phase A documentation set under `docs/technical/UI Building Module/`, split by architecture/scope, Page Management, Component System, Component Library V1, Reusable Components, Properties/States, Responsive Layout, Building Workspace, Draft/Preview, Data Binding/Actions, Publishing/Rollback, and Security/Validation.
 - Added `docs/roadmap/08_ui-building-module.md` with Phases A–G and exit criteria.
 - Recorded the 19 selected V1 components, hybrid editor/properties/responsive/preview models, unlimited component nesting, central Reusable Components Library, shared-definition/instance-override behavior, archive/restore/delete lifecycle, explicit Sync to Children, Draft autosave/recovery, global Publish, immutable Published Versions and rollback.
 - Marked unresolved policies explicitly, including Unlisted direct URL access, Page-level access rules, System Page customization matrix, exact responsive breakpoints, API/Action allowlists, concurrent Draft editing and atomic Publish activation.
