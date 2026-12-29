@@ -1197,8 +1197,18 @@ The owner authorized implementation of Phases G and H on existing PR #164. The o
 
 ## 2026-12-29 — Hotfix #169: force availability gear rotation
 
-- **Owner decision:** The availability gear must rotate regardless of the operating system/browser `prefers-reduced-motion` setting. READY remains static; ERROR rotates faster. The rule covers the live availability UI and all five Admin Review Mode states, with READY as the sole stopped state.
+- **Owner decision:** The availability gear must rotate regardless of the operating system/browser `prefers-reduced-motion` setting. READY remains static; ERROR rotates faster. The rule covers the live availability UI and all five Admin Review Mode states.
 - **Accessibility boundary:** Only the gear rotation is forced. Decorative ERROR smoke continues to respect reduced-motion preferences, and no other application animation policy changes.
-- **Implementation:** Pending on `hotfix/availability-gear-force-spin-pr169`.
-- **CI / merge / deployment:** Pending. No production deployment is authorized.
-\n\n## 2026-12-29 — UI Building Module Phase A documentation baseline\n\n- Recorded the owner-approved direction for an ADMIN-only Building Mode at Admin → Custom Configuration → Building Mode. Admin-created Pages are official Lexigraph Pages; the initial existing-Pages-only restriction is superseded by the owner's clarification allowing new Pages.\n- Added the Phase A documentation set under `docs/Technical/UI Building Module/`, split by architecture/scope, Page Management, Component System, Component Library V1, Reusable Components, Properties/States, Responsive Layout, Building Workspace, Draft/Preview, Data Binding/Actions, Publishing/Rollback, and Security/Validation.\n- Added `docs/roadmap/08_ui-building-module.md` with Phases A–G and exit criteria.\n- Recorded the 19 selected V1 components, hybrid editor/properties/responsive/preview models, unlimited component nesting, central Reusable Components Library, shared-definition/instance-override behavior, archive/restore/delete lifecycle, explicit Sync to Children, Draft autosave/recovery, global Publish, immutable Published Versions and rollback.\n- Marked unresolved policies explicitly, including Unlisted direct URL access, Page-level access rules, System Page customization matrix, exact responsive breakpoints, API/Action allowlists, concurrent Draft editing and atomic Publish activation.\n- Documentation only. No frontend/backend implementation, API, schema, migration, production data operation, production configuration, merge or deployment is authorized by this record.
+- **Implementation:** Merged in PR #169 at `1cd15e8772e88c91174a5ea430caaa72a72d033f`.
+- **Verification:** Exact-head Lexigraph CI push run #2847 and PR run #2848 completed successfully on `82b54dcfd022615a8eae55fa8f262452b524c583`.
+- **Release boundary:** No production deployment or production test is claimed.
+
+
+## 2026-12-29 — UI Building Module Phase A documentation baseline
+
+- Recorded the owner-approved direction for an ADMIN-only Building Mode at Admin → Custom Configuration → Building Mode. Admin-created Pages are official Lexigraph Pages; the initial existing-Pages-only restriction is superseded by the owner's clarification allowing new Pages.
+- Added the Phase A documentation set under `docs/Technical/UI Building Module/`, split by architecture/scope, Page Management, Component System, Component Library V1, Reusable Components, Properties/States, Responsive Layout, Building Workspace, Draft/Preview, Data Binding/Actions, Publishing/Rollback, and Security/Validation.
+- Added `docs/roadmap/08_ui-building-module.md` with Phases A–G and exit criteria.
+- Recorded the 19 selected V1 components, hybrid editor/properties/responsive/preview models, unlimited component nesting, central Reusable Components Library, shared-definition/instance-override behavior, archive/restore/delete lifecycle, explicit Sync to Children, Draft autosave/recovery, global Publish, immutable Published Versions and rollback.
+- Marked unresolved policies explicitly, including Unlisted direct URL access, Page-level access rules, System Page customization matrix, exact responsive breakpoints, API/Action allowlists, concurrent Draft editing and atomic Publish activation.
+- Documentation only. No frontend/backend implementation, API, schema, migration, production data operation, production configuration, merge or deployment is authorized by this record.
