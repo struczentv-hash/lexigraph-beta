@@ -1,6 +1,6 @@
 # Backend Availability, Cold Start and Admin Diagnostics
 
-**Status:** Owner-approved behavior specification. Phases A–G are implemented and merged (PR #165); Phase H integration and acceptance is in progress in PR #166. Production rollout remains separately gated.
+**Status:** Owner-approved behavior specification. Phases A–G are implemented and merged (PR #165). Phase H automated integration/security acceptance is implemented in PR #166 and exact-head CI passed; browser-level desktop/mobile acceptance remains pending. Production rollout remains separately gated.
 **Version:** Lexigraph 2.0.2
 **Documented by:** The Grand Prophet
 
