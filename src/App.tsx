@@ -440,7 +440,7 @@ export default function App() {
               {item.children.length > 0 && <span className="nav-chevron" aria-hidden="true">{active ? "⌄" : "›"}</span>}
             </button>
             {active && item.children.length > 0 && <div className="nav-subnav" aria-label={item.label + " pages"}>
-              {item.children.map(child => <button type="button" key={child.page} className={page === child.page ? "nav-subitem active" : "nav-subitem"} aria-current={page === child.page ? "page" : undefined} onClick={() => { setPage(child.page); setNotice(""); }}>{child.label}</button>)}
+              {item.children.map(child => { const childActive = page === child.page || (child.page === "custom-configuration" && page === "custom-configuration-preview-pin"); return <button type="button" key={child.page} className={childActive ? "nav-subitem active" : "nav-subitem"} aria-current={childActive ? "page" : undefined} onClick={() => { setPage(child.page); setNotice(""); }}>{child.label}</button>; })}
             </div>}
           </div>;
         })}
