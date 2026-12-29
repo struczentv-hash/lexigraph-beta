@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { CEFRBand, PartOfSpeech, SenseNode, WordProfile } from "./domain/types";
 import { findWorkspaceCluster } from "./domain/workspace-cluster";
-import { buildSpatialLinks, buildDragPropagationLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, startFollowing, dampenSpatialReleaseVelocity, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
+import { buildSpatialLinks, buildDragPropagationLinks, isSpatialPhysicsStable, SPATIAL_PHYSICS, stepSpatialPhysics, translateClusterMembers, startFollowing, dampenSpatialReleaseVelocity, attenuateSpatialReleaseForces, type SpatialBody, type SpatialLink } from "./domain/spatial-physics";
 import { getMediaObjectUrl } from "./media-image-cache";
 import { GraphBackgroundPreferenceSaveError, saveGraphBackgroundPreferenceWithCleanup } from "./graph-background-upload";
 import { clientToSvgPoint, isMatchingPointerId } from "./domain/graph-pointer-gesture";
@@ -1218,6 +1218,7 @@ export default function GraphWorkspace({ apiRequest, workspaceId }: { apiRequest
           setNodeLayout(next);
         }
         session.bodies = dampenSpatialReleaseVelocity(session.bodies);
+        session.links = attenuateSpatialReleaseForces(session.links);
         if (!animationEnabled) {
           let stableFrames = 0;
           for (let step = 0; step < Math.ceil(SPATIAL_PHYSICS.maxSimulationMs / 16); step++) {
