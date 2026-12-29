@@ -29,6 +29,7 @@ describe("AdminDiagnosticsService", () => {
         findUnique: vi.fn(async () => ({ ...config })),
         update: vi.fn(async ({ data }: any) => { config = { ...config, ...data }; return config; }),
       },
+      adminDiagnosticAudit: { create: vi.fn(async () => ({})) },
     };
     prisma = {
       adminDiagnosticConfig: {
@@ -36,6 +37,7 @@ describe("AdminDiagnosticsService", () => {
         upsert: vi.fn(async () => config),
         update: vi.fn(async () => config),
       },
+      adminDiagnosticAudit: { create: vi.fn(async () => ({})) },
       mediaAsset: { findUnique: vi.fn() },
       $transaction: vi.fn(async (callback: (value: any) => Promise<unknown>) => callback(tx)),
     };
