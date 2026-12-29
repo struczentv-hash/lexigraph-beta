@@ -678,6 +678,7 @@ model AdminDiagnosticConfig {
   adminUserId       String     @unique @db.Uuid
   pinHash           String
   failedAttempts    Int        @default(0)
+  failedAttemptTimes DateTime[] @default([])
   windowStartedAt   DateTime?
   lockedUntil       DateTime?
   lockoutCycles     Int        @default(0)
