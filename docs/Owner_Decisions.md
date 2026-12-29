@@ -375,3 +375,17 @@ Authoritative behavior and acceptance criteria: [Backend Availability, Cold Star
 - Exact Review Mode step/timing controls are not yet decided.
 
 This approval records product behavior and a documentation baseline only. It does not authorize runtime implementation, schema/migration changes, Render configuration, production operations, or deployment.
+
+
+## 2026-12-29 — Backend Availability Phases F, G and H approved
+
+1. **PIN storage:** store a backend-only Argon2id verifier with a server-held pepper; never persist or expose plaintext PIN.
+2. **Rate limiting:** five failed attempts within a rolling 15-minute window trigger a 15-minute lockout. Repeated lockout cycles escalate to one hour. Enforce server-side and supplement with request/IP throttling.
+3. **PIN lifecycle:** the authenticated Admin may freely change or reset the PIN in Account → Admin without entering the current PIN and without password re-authentication.
+4. **Authorization:** PIN is a secondary confirmation only. An authenticated ADMIN session and backend role checks remain mandatory. Keep the grant flow simple; no elaborate time-limited grant is required. A USER cannot access Review Mode even if they know the PIN.
+5. **Review Mode:** owner authorizes implementation of an isolated simulation of START → WAIT → ERROR → RECONNECT → READY. Simulated state must never call or mutate real backend health, application data or user data.
+6. **Entry visibility:** the warning-sign entry appears on the initial availability screen only and is not shown after READY.
+7. **Controls:** engineering may select straightforward manual step-through plus optional timed playback, pause, restart and exit controls, provided simulation remains clearly labelled and isolated.
+8. **Integration:** Phase H is authorized and must verify startup/recovery/error paths, PIN setup/change/reset/lockout, ADMIN-only authorization, simulation isolation, no unsafe mutation replay, accessibility, responsive behavior and exact-head CI.
+
+This approval authorizes implementation in PRs. It does not authorize merging, production pepper configuration, production migrations/data operations, Render changes or deployment; those remain separately gated.
