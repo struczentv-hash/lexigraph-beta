@@ -5,6 +5,7 @@ import AvailabilityGate from "./AvailabilityGate";
 import { installRuntimeAvailabilitySignal } from "./runtime-recovery";
 import "./styles.css";
 import "./availability-motion.css";
+import "./availability-admin.css";
 
 installRuntimeAvailabilitySignal();
 
