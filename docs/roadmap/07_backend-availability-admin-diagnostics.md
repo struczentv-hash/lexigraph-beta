@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Backend Availability & Admin Diagnostics Roadmap
 
-**Status:** Phases A–H implemented and merged. PR #166 completed automated integration/security acceptance and Chromium desktop/mobile-viewport acceptance. Physical-device and additional-browser acceptance remain pending. Hotfix #167 was merged into main at 07f23e1a67a137ad7f38eb587373ad9372a2bf06. Follow-up Hotfix #168 documents and implements the nested Custom Configuration child-page flow and independent image/PIN setup repair.
+**Status:** Phases A–H implemented and merged. PR #166 completed automated integration/security acceptance and Chromium desktop/mobile-viewport acceptance. Physical-device and additional-browser acceptance remain pending. Hotfix #167 was merged into main at 07f23e1a67a137ad7f38eb587373ad9372a2bf06. Follow-up Hotfix #168 implements the nested Custom Configuration child-page flow, nullable PIN hash for image-first configuration, explicit PIN-secret readiness feedback and regression coverage. Exact-head CI and PR review are pending.
 **Version:** 2.0.2
 **Date:** 29 December 2026
 **Documented by:** The Grand Prophet
