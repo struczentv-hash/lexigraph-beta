@@ -94,7 +94,7 @@ try {
   await prisma.adminDiagnosticAudit.deleteMany({ where: { adminUserId: adminId } });
   await prisma.adminDiagnosticConfig.deleteMany({ where: { id: configId } });
 
-  const adminToken = await login(admin.username, adminPassword);
+  let adminToken = await login(admin.username, adminPassword);
   const createdUser = await request("/users", {
     method: "POST",
     token: adminToken,
@@ -130,6 +130,21 @@ try {
   await request("/auth/me", { expected: 401 });
   console.log("✓ Public PIN verification grants no authenticated session or API access.");
 
+  const adminSession = await prisma.authSession.findFirst({
+    where: { userId: adminId, revokedAt: null },
+    orderBy: { createdAt: "desc" },
+  });
+  assert(adminSession, "Admin login did not create a persisted session.");
+  await prisma.authSession.update({
+    where: { id: adminSession.id },
+    data: { expiresAt: new Date(Date.now() - 1_000) },
+  });
+  await request("/admin-diagnostic/admin/settings", { token: adminToken, expected: 401 });
+  adminToken = await login(admin.username, adminPassword);
+  assert((await request("/admin-diagnostic/verify-pin", {
+    method: "POST", body: { pin: "0420" }, expected: 201,
+  })).data.success === true, "PIN-only preview verification must not depend on an Admin login session.");
+
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const result = await request("/admin-diagnostic/verify-pin", {
       method: "POST", body: { pin: "9999" }, expected: 201,
@@ -140,6 +155,9 @@ try {
   assert(config.lockedUntil instanceof Date && config.lockedUntil.getTime() > Date.now(),
     "Five failures did not activate the 15-minute lockout.");
   assert(config.lockoutCycles === 1, "First lockout cycle was not recorded.");
+  assert((await request("/admin-diagnostic/verify-pin", {
+    method: "POST", body: { pin: "0420" }, expected: 201,
+  })).data.success === false, "Correct PIN must remain blocked during the active lockout.");
 
   // Admin reset must work while locked and clear every timestamp, not merely the counter.
   await request("/admin-diagnostic/admin/pin", {
