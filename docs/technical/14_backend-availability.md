@@ -178,6 +178,8 @@ Responses include `service: "lexigraph-api"`. The endpoint sends `Cache-Control:
 
 A missing `DATABASE_URL` and a failed/unreachable database remain temporary unavailability. A configured database URL that is explicitly malformed or uses a non-PostgreSQL protocol is a fatal configuration classification. The public fatal response reveals only the stable code `INITIALIZATION_FAILED`, never the URL or parsing exception. The existing liveness endpoint remains independent of database state.
 
+**PR #162 verification:** Exact-head GitHub Actions push run #2608 and pull-request run #2609 passed on `d3f697a9faf70711d91dac768615c1586765ecf5`. The repository test suite reported 59 test files and 415 tests passed; frontend/backend TypeScript checks and production builds and PostgreSQL-backed checks passed.
+
 ### 11.2 Lifecycle behavior
 
 The backend starts in INITIALIZING when a valid database configuration is present and the first background connection/readiness probe is underway. A successful `SELECT 1` changes the lifecycle to READY. A failed probe or absent database configuration changes it to TEMPORARILY_UNAVAILABLE; subsequent readiness requests continue probing and may restore READY when the database recovers. An invalid configured database URL is classified as FATAL_ERROR. No timeout or retry-count exhaustion alone becomes fatal.
