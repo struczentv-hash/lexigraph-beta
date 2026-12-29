@@ -150,17 +150,7 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 
 ## 5. Open decisions to resolve before affected implementation
 
-- Direct URL access and audience rules for Unlisted Pages.
-- Page-level authorization/access model.
-- System Page inventory and per-Page customization locks.
-- Page slug/rename, deletion/archive and reference behavior.
-- Component schemas, renderer and schema evolution.
-- Exact responsive breakpoints and overrideable properties.
-- Draft concurrency and recovery details.
-- API/Data Binding allowlist and Action Registry contracts.
-- Preview behavior for mutating Actions.
-- Atomic Publish activation and cache propagation.
-- Rollback record semantics and asset retention.
+The authoritative unresolved product and technical questions are tracked in [The Opened](../The_Opened.md). Resolve each question before the affected implementation phase; do not infer answers from the roadmap's phase descriptions.
 
 ## 6. Delivery and approval gates
 
