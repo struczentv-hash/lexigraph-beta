@@ -299,3 +299,10 @@ The exact implementation head and CI evidence must be added after verification. 
 - Full CI job passed, including domain tests, frontend/backend typechecks and builds, Prisma validation/migration checks, PostgreSQL integration tests, readiness checks and dependency security audit.
 - Netlify previews for `lexigraph-beta` and `netlify-frontend-ui` passed. The separate legacy `hjhjs` preview failed and is not the production frontend host.
 - PR #163 remains open. No merge, production deployment or production testing is claimed.
+
+
+## 9. Owner clarification — Phase G/H implementation baseline (29 December 2026)
+
+The owner selected PIN-only entry for the isolated UI Preview. This later decision overrides the roadmap's earlier requirement that Review Mode entry be bound to an authenticated ADMIN session. The PIN verification endpoint is intentionally narrow: it returns only whether the submitted PIN is valid and never issues a token, session, role, or authorization grant. Review Mode is entirely client-side and must not call mutation endpoints or read user data. The four-digit PIN is validated server-side; the input field itself has no length or character restriction. On incorrect PIN, the UI immediately exits the PIN screen to the main availability screen; the attempt still counts toward server-side lockout. On correct PIN, it opens the complete `START → WAIT → ERROR → RECONNECT → READY` preview. The exact title is `Alyosha Exclusive!!!`, and the input description/placeholder is `Ignore this ~ !`.
+
+The custom uploaded image in authenticated ADMIN → Account → Admin is the hidden bottom-left entry icon, not the Accept button icon. The default icon can be restored. Admin-only setup/reset and icon changes remain authenticated. The UI preview must be isolated from real backend readiness, application data and persistent state. Production pepper configuration, production migration, deployment and merge remain separate owner-controlled actions.
