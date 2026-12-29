@@ -280,3 +280,8 @@ The approved target and phased delivery gates are authoritative in [Lexigraph 2.
 The current liveness/readiness endpoints and database readiness behavior are defined in [Runtime health and deployment readiness](#11-runtime-health-and-deployment-readiness). The owner-approved frontend Cold Start and Runtime Recovery state machine, proposed structured readiness contract, fatal-error classification, polling lifecycle, and Admin diagnostic preview are specified in [Backend Availability, Cold Start and Admin Diagnostics](14_backend-availability.md).
 
 That document is the product behavior baseline for future implementation. It does not assert that the structured readiness contract or Admin diagnostic features already exist. Preserve the distinction between process liveness, database/API readiness, transient unavailability, and an explicitly confirmed fatal initialization error.
+
+
+## Backend availability implementation status — PR #162
+
+The structured readiness response and initial backend lifecycle are implemented in PR #162 against the owner-approved behavior baseline in [Backend Availability](14_backend-availability.md). `GET /api/health` remains liveness-only; `GET /api/health/ready` reports structured readiness and is not cacheable. The frontend Cold Start gate requires an explicit valid READY response before mounting the application. PR #162 does not alter Render configuration or authorize deployment.
