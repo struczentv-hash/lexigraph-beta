@@ -4,10 +4,10 @@ This index records decisions explicitly stated or approved by the owner. Detaile
 
 ## Approved
 
-- **Date unknown — Single-ADMIN invariant.** Exactly one ADMIN account may exist; normal account creation is USER-only, and the sole ADMIN cannot be deleted or demoted. Authoritative specification: [Technical Architecture — Account model](technical/01_architecture.md#4-account-model).
-- **Date unknown — Production frontend hosting.** Production uses one Cloudflare Workers Static Assets Worker. Do not redirect this project to Cloudflare Pages. Authoritative specification: [Technical Architecture — approved technology choices and deployment boundary](technical/01_architecture.md#2-approved-technology-choices).
-- **Date unknown — Gemini disabled / AI provider restrictions.** Production Gemini remains disabled until the owner explicitly changes that decision and free-tier/billing safety is verified. No Ollama, paid AI provider, paid fallback, or automatic paid usage. Authoritative specification: [Technical Architecture — AI integration and zero-cost protection](technical/01_architecture.md#7-ai-integration-and-proposal-lifecycle).
-- **2026-12-12 — Gemini default model compatibility setting.** Backend default is `gemini-3.5-flash-lite`; server-side `GEMINI_MODEL` may override it. This setting does not enable Gemini or establish free-tier eligibility. Authoritative specification: [Technical Architecture — AI integration](technical/01_architecture.md#7-ai-integration-and-proposal-lifecycle).
+- **Date unknown — Single-ADMIN invariant.** Exactly one ADMIN account may exist; normal account creation is USER-only, and the sole ADMIN cannot be deleted or demoted. Authoritative specification: [Technical Architecture — Account model](technical/architecture.md).
+- **Date unknown — Production frontend hosting.** Production uses one Cloudflare Workers Static Assets Worker. Do not redirect this project to Cloudflare Pages. Authoritative specification: [Technical Architecture — approved technology choices and deployment boundary](technical/architecture.md).
+- **Date unknown — Gemini disabled / AI provider restrictions.** Production Gemini remains disabled until the owner explicitly changes that decision and free-tier/billing safety is verified. No Ollama, paid AI provider, paid fallback, or automatic paid usage. Authoritative specification: [Technical Architecture — AI integration and zero-cost protection](technical/architecture.md).
+- **2026-12-12 — Gemini default model compatibility setting.** Backend default is `gemini-3.5-flash-lite`; server-side `GEMINI_MODEL` may override it. This setting does not enable Gemini or establish free-tier eligibility. Authoritative specification: [Technical Architecture — AI integration](technical/architecture.md).
 - **2026-12-12 — UI Rework decisions.** The owner confirmed the UI Rework scope and its named options, including Graph Focus Mode Option A, Bond Management Option B, and Background Scope C. The full approved UI decisions and detailed behavior are maintained only in the [UI Rework roadmap](roadmap/03_ui-rework.md).
 - **2026-12-16 — Media panel-key policy A.** Only `page-content` and `content-card` are valid panel keys; arbitrary/custom panel keys are rejected. Authoritative specification: [Media System — object-key namespaces and cleanup timing](features/07_media_system.md#3-object-key-namespaces-and-cleanup-timing).
 - **2026-12-17 — No-payment-method policy.** Do not use services requiring a payment method, pay-as-you-go billing, automatic upgrades, paid overage, or paid add-ons. Free-tier limits must fail closed. Authoritative specification: [Media System — storage-provider selection](features/07_media_system.md#11-storage-provider-selection).
@@ -106,14 +106,14 @@ Authoritative delivery plan: [UI Rework 2.0.1 roadmap](roadmap/03_ui-rework.md).
 
 The owner supplied a mobile screenshot as the structural reference for the Vocabulary page: compact Word List and search on the left, selected Word Profile on the right, and a distinct Meanings section with individually scannable meaning cards. The owner authorized a focused visual hotfix after judging the current post-PR #136 page visually poor.
 
-This is a presentation-only refinement. Preserve Light-first neutral + Indigo, Dark Mode, existing lexical data semantics, Workspace filtering, search and all existing actions. No backend/API/schema/migration/domain or production change is authorized. Authoritative scope: [Hotfix #137 technical note](technical/06_vocabulary-workspace-visual-hotfix.md).
+This is a presentation-only refinement. Preserve Light-first neutral + Indigo, Dark Mode, existing lexical data semantics, Workspace filtering, search and all existing actions. No backend/API/schema/migration/domain or production change is authorized. Authoritative scope: [Current UI contract](technical/ui.md).
 
 
 ## 2026-12-25 — Vocabulary Workspace structure and interaction decisions (Hotfix #138)
 
 The owner clarified the required Vocabulary page hierarchy and selected the following design: global Search at the top; Word List in the left column; the largest region belongs to the selected WordProfile; each Sense uses an accordion; WordProfile-level information is placed below the Sense list; Search covers Headword, Vietnamese meaning, and English definition. On mobile, keep Word List on the left and WordProfile on the right (two-column Option C), rather than stacking or collapsing the list.
 
-These are presentation/interaction decisions only. Preserve canonical vocabulary semantics, Workspace filtering, existing actions/API contracts, Light-first neutral + Indigo, and Dark Mode. No backend/schema/migration/production changes, merge, or deployment are authorized by this design decision. Authoritative scope: [Hotfix #138 technical note](technical/07_vocabulary-workspace-structure-hotfix.md).
+These are presentation/interaction decisions only. Preserve canonical vocabulary semantics, Workspace filtering, existing actions/API contracts, Light-first neutral + Indigo, and Dark Mode. No backend/schema/migration/production changes, merge, or deployment are authorized by this design decision. Authoritative scope: [Current UI contract](technical/ui.md).
 
 
 ## 2026-12-26 — Vocabulary WordProfile header and Sense hierarchy refinement (Hotfix #139)
@@ -187,7 +187,7 @@ The owner officially opened **Lexigraph 2.0.2 — Spatial Workspace** and approv
 
 **Approval boundary:** This approves the 2.0.2 milestone and the six behavior principles, and authorizes the documentation-first roadmap/architecture PR. It does not approve a specific database schema, API contract, physics constants/algorithm implementation, new dependency, production migration, data backfill, deployment, paid service, payment/billing change, or Gemini activation. Those require architecture review and any applicable separate owner approval.
 
-Authoritative proposal: [Spatial Workspace Roadmap](roadmap/06_spatial-workspace.md) and [Spatial Workspace Architecture](technical/12_spatial-workspace-architecture.md).
+Authoritative proposal: [Spatial Workspace Roadmap](roadmap/06_spatial-workspace.md) and [Spatial Workspace Architecture](technical/spatial-graph.md).
 
 
 ## 2026-12-26 — Spatial Workspace PR #144 implementation approval
@@ -379,7 +379,7 @@ The owner approved **Option B: a separate `WorkspaceGraphCamera` model/table** f
 - **Availability gear:** show a continuously rotating gear in INITIALIZING, WAITING, ERROR and RUNTIME RECOVERY; stop in READY. ERROR uses faster rotation and decorative smoke.
 - **Admin Review Mode:** add a hidden warning-sign entry at the bottom-left of the initial screen. PIN length is exactly four digits. The Admin creates the PIN from Account → Admin. Review Mode previews START → WAIT → ERROR → RECONNECT → READY without changing real backend state or user data.
 
-Authoritative behavior and acceptance criteria: [Backend Availability, Cold Start and Admin Diagnostics](technical/14_backend-availability.md).
+Authoritative behavior and acceptance criteria: [Backend Availability, Cold Start and Admin Diagnostics](technical/availability-admin.md).
 
 ### Pending design / not approved as implementation details
 
