@@ -292,3 +292,11 @@ PR #163 implements the first Runtime Recovery and Availability Animation deliver
 - F: a security design proposal is added at [Admin Diagnostic PIN Security Proposal](../technical/15_admin-pin-security-proposal.md). It is **proposed only** and is not implementation authorization.
 
 The exact implementation head and CI evidence must be added after verification. No PIN schema, PIN endpoint, setup UI, credential storage, Review Mode, production secret change, migration, Render configuration change, or deployment is included.
+
+
+### PR #163 exact-head verification
+
+- Implementation head `6e17fdb0229a13aa8e06cf7f4ad77cc6f2eecf62` passed GitHub Actions push run #2635 and pull-request run #2636.
+- Full CI job passed, including domain tests, frontend/backend typechecks and builds, Prisma validation/migration checks, PostgreSQL integration tests, readiness checks and dependency security audit.
+- Netlify previews for `lexigraph-beta` and `netlify-frontend-ui` passed. The separate legacy `hjhjs` preview failed and is not the production frontend host.
+- PR #163 remains open. No merge, production deployment or production testing is claimed.
