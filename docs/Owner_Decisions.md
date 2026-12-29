@@ -15,7 +15,22 @@ This index records decisions explicitly stated or approved by the owner. Detaile
 - **2026-12-17 — Neon transition implementation N1–N7 authorized.** Proceed through audit, abstraction, adapter, media operations, quota/egress safeguards, isolated integration tests, and migration-readiness work in sequential PRs; require CI on each exact final PR head. N8 production rollout remains subject to separate explicit approval. Authoritative roadmap: [Media System N1–N8](roadmap/04_media-system.md#provider-transition-roadmap-n1n8).
 - **2026-12-24 — Media System phase closure accepted.** The owner declared the major Media System phase complete after testing the official production website and reporting no remaining bugs. PR #121's Graph background and ADMIN User Management avatar fixes are merged and deployed. This closes the owner-accepted product phase; it does not claim that the separate Neon live-QA workflow or read-only ACTIVE MediaAsset inventory was executed. Authoritative record: [Media System Roadmap](roadmap/04_media-system.md).
 
-## 2026-12-27 — Graph layout reliability hotfix #149 approved scope\n\nThe owner requested implementation of the following Graph corrections, in priority order:\n\n1. A pointer gesture that does not move must not create or persist a position; every persisted entry must contain finite `x` and `y`.\n2. Filter Node and Cluster layout payloads to entities currently present in the active Workspace projection before saving.\n3. On Workspace changes, cancel prior animation/drag work, clear old layout state, and prevent saves when the new Workspace layout failed to load.\n4. Attach wheel zoom with a native non-passive listener so page scrolling is prevented only while zooming the canvas.\n5. Render success/error feedback inside the Settings overlay when it is open.\n6. Coalesce focus/visibility refreshes, refresh without replacing the canvas with a loading state, and avoid restarting physics when graph data is unchanged.\n7. Add explicit Node unpin and layout reset controls; only an actual drag creates a manual anchor.\n8. Send only changed layout entries and batch Node/Cluster upserts in the existing transactional API.\n\nEvery logic fix requires regression coverage. This is a bounded frontend/API reliability change: no Prisma schema or migration, no canonical vocabulary/relationship mutation, no paid service, no Gemini activation, no production data operation or deployment. Merge and production deployment remain owner-controlled.\n\n## Planned
+## 2026-12-27 — Graph layout reliability hotfix #149 approved scope
+
+The owner requested implementation of the following Graph corrections, in priority order:
+
+1. A pointer gesture that does not move must not create or persist a position; every persisted entry must contain finite `x` and `y`.
+2. Filter Node and Cluster layout payloads to entities currently present in the active Workspace projection before saving.
+3. On Workspace changes, cancel prior animation/drag work, clear old layout state, and prevent saves when the new Workspace layout failed to load.
+4. Attach wheel zoom with a native non-passive listener so page scrolling is prevented only while zooming the canvas.
+5. Render success/error feedback inside the Settings overlay when it is open.
+6. Coalesce focus/visibility refreshes, refresh without replacing the canvas with a loading state, and avoid restarting physics when graph data is unchanged.
+7. Add explicit Node unpin and layout reset controls; only an actual drag creates a manual anchor.
+8. Send only changed layout entries and batch Node/Cluster upserts in the existing transactional API.
+
+Every logic fix requires regression coverage. This is a bounded frontend/API reliability change: no Prisma schema or migration, no canonical vocabulary/relationship mutation, no paid service, no Gemini activation, no production data operation or deployment. Merge and production deployment remain owner-controlled.
+
+## Planned
 
 - **2026-12-12 — End-user Guide.** The owner will author and maintain the step-by-step end-user Guide personally. The Guide Content / Guide Renderer / Guide UI separation, Markdown as a candidate source, and undecided schema are documented in the [UI Rework roadmap](roadmap/03_ui-rework.md).
 - **Date unknown — Similarity benchmark.** Run the offline 60-example Similarity benchmark when the owner has a laptop available. Tracking: [The Opened](The_Opened.md).
@@ -422,7 +437,9 @@ The same custom image uploaded in authenticated ADMIN → Account → Admin is u
 ## 2026-12-29 — Availability gear must always spin
 
 The owner explicitly overrides the previous reduced-motion rule for the availability gear: it must continuously rotate in INITIALIZING, WAITING, ERROR and RUNTIME RECOVERY even when `prefers-reduced-motion: reduce` is active. ERROR remains faster, and READY remains static. This override applies to the availability gear in the live availability UI and all five Admin Review Mode preview states (START, WAIT, ERROR, RECONNECT, READY), with READY as the sole stopped state. Other decorative effects, including ERROR smoke, may continue to respect reduced-motion preferences. No other application animation policy is changed.
-\n\n## 2026-12-29 — UI Building Module product direction and design baseline
+
+
+## 2026-12-29 — UI Building Module product direction and design baseline
 
 ### Product scope and Pages
 - Building Mode is ADMIN-only and is located at **Admin → Custom Configuration → Building Mode**.
