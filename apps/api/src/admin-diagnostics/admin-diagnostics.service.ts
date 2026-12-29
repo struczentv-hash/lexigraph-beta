@@ -1,0 +1,116 @@
+import { BadRequestException, Injectable, ServiceUnavailableException } from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service.js";
+import { PasswordHasher } from "../auth/password-hasher.service.js";
+
+const PIN_PATTERN = /^[0-9]{4}$/;
+const WINDOW_MS = 15 * 60 * 1000;
+const INITIAL_LOCKOUT_MS = 15 * 60 * 1000;
+const ESCALATED_LOCKOUT_MS = 60 * 60 * 1000;
+
+@Injectable()
+export class AdminDiagnosticsService {
+  constructor(private readonly prisma: PrismaService, private readonly hasher: PasswordHasher) {}
+
+  private pepper(): string {
+    const value = process.env.ADMIN_DIAGNOSTIC_PIN_PEPPER?.trim() ?? "";
+    if (!value) throw new ServiceUnavailableException("Admin diagnostic PIN is not configured.");
+    return value;
+  }
+
+  async setPin(adminUserId: string, pin: unknown) {
+    if (typeof pin !== "string" || !PIN_PATTERN.test(pin)) {
+      throw new BadRequestException("PIN must contain exactly four ASCII digits.");
+    }
+    const pepper = this.pepper();
+    const pinHash = await this.hasher.hash(pepper + ":" + pin);
+    await this.prisma.adminDiagnosticConfig.upsert({
+      where: { id: 1 },
+      create: { id: 1, adminUserId, pinHash },
+      update: { adminUserId, pinHash, failedAttempts: 0, windowStartedAt: null, lockedUntil: null, lockoutCycles: 0 },
+    });
+    return { success: true };
+  }
+
+  async verifyPin(value: unknown): Promise<{ success: boolean }> {
+    const config = await this.prisma.adminDiagnosticConfig.findUnique({ where: { id: 1 } });
+    if (!config) return { success: false };
+    const now = new Date();
+    if (config.lockedUntil && config.lockedUntil > now) return { success: false };
+    const pepper = process.env.ADMIN_DIAGNOSTIC_PIN_PEPPER?.trim() ?? "";
+    const validFormat = typeof value === "string" && PIN_PATTERN.test(value);
+    const matches = Boolean(pepper && validFormat && await this.hasher.verify(pepper + ":" + value, config.pinHash));
+
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "AdminDiagnosticConfig" WHERE "id" = 1 FOR UPDATE`;
+      const current = await tx.adminDiagnosticConfig.findUnique({ where: { id: 1 } });
+      if (!current || current.pinHash !== config.pinHash) return { success: false };
+      const currentTime = new Date();
+      if (current.lockedUntil && current.lockedUntil > currentTime) return { success: false };
+      if (matches) {
+        await tx.adminDiagnosticConfig.update({
+          where: { id: 1 },
+          data: { failedAttempts: 0, windowStartedAt: null, lockedUntil: null, lockoutCycles: 0 },
+        });
+        return { success: true };
+      }
+      const windowActive = current.windowStartedAt !== null && currentTime.getTime() - current.windowStartedAt.getTime() < WINDOW_MS;
+      const nextAttempts = windowActive ? current.failedAttempts + 1 : 1;
+      if (nextAttempts >= 5) {
+        const nextCycles = current.lockoutCycles + 1;
+        await tx.adminDiagnosticConfig.update({
+          where: { id: 1 },
+          data: {
+            failedAttempts: 0,
+            windowStartedAt: null,
+            lockedUntil: new Date(currentTime.getTime() + (nextCycles >= 2 ? ESCALATED_LOCKOUT_MS : INITIAL_LOCKOUT_MS)),
+            lockoutCycles: nextCycles,
+          },
+        });
+      } else {
+        await tx.adminDiagnosticConfig.update({
+          where: { id: 1 },
+          data: { failedAttempts: nextAttempts, windowStartedAt: windowActive ? current.windowStartedAt : currentTime },
+        });
+      }
+      return { success: false };
+    });
+  }
+
+  async getAdminSettings() {
+    const config = await this.prisma.adminDiagnosticConfig.findUnique({
+      where: { id: 1 },
+      select: { pinHash: true, iconMediaAsset: { select: { id: true, version: true, status: true, visibility: true, publishedAt: true } } },
+    });
+    return {
+      pinConfigured: Boolean(config?.pinHash),
+      icon: config?.iconMediaAsset?.status === "ACTIVE" && config.iconMediaAsset.visibility === "PUBLIC" && config.iconMediaAsset.publishedAt
+        ? { id: config.iconMediaAsset.id, version: config.iconMediaAsset.version }
+        : null,
+    };
+  }
+
+  async setIcon(adminUserId: string, assetId: string) {
+    const asset = await this.prisma.mediaAsset.findUnique({
+      where: { id: assetId },
+      select: { id: true, source: true, category: true, status: true, visibility: true, publishedAt: true },
+    });
+    if (!asset || asset.source !== "SYSTEM" || asset.category !== "AVATAR" || asset.status !== "ACTIVE" || asset.visibility !== "PUBLIC" || !asset.publishedAt) {
+      throw new BadRequestException("Choose a published system image.");
+    }
+    await this.prisma.adminDiagnosticConfig.update({
+      where: { id: 1 },
+      data: { adminUserId, iconMediaAssetId: assetId },
+    });
+    return { success: true };
+  }
+
+  async publicIcon() {
+    const config = await this.prisma.adminDiagnosticConfig.findUnique({
+      where: { id: 1 },
+      select: { iconMediaAsset: { select: { id: true, version: true, status: true, visibility: true, publishedAt: true } } },
+    });
+    const asset = config?.iconMediaAsset;
+    if (!asset || asset.status !== "ACTIVE" || asset.visibility !== "PUBLIC" || !asset.publishedAt) return { icon: null };
+    return { icon: { id: asset.id, version: asset.version } };
+  }
+}
