@@ -19,14 +19,14 @@ A four-digit PIN has only 10,000 possibilities and is not a strong standalone cr
 
 ## 3. Proposed storage and verification
 
-**Recommendation for owner review:**
+**Owner-approved implementation requirements:**
 - Store a one-way Argon2id verifier on the backend, never the plaintext PIN.
 - Because the PIN is low entropy, use a server-held pepper in addition to Argon2id to reduce offline guessing after a database-only disclosure. The pepper must be a secret configuration value, never committed or returned by an endpoint.
 - Associate the verifier with the sole ADMIN account; never use frontend preferences, localStorage, sessionStorage, or client bundles.
 - Preserve leading zeroes and validate exactly four ASCII digits: `^[0-9]{4}$`.
 - Do not reveal partial match details or whether a credential record exists.
 
-The exact table/model, pepper configuration name and deployment procedure require approval and a separate production secret-configuration/release plan.
+Implementation may define an internal singleton configuration record and a documented environment-variable name for the pepper. Production pepper configuration and release remain separately approval-gated; the application must fail closed if the pepper is absent.
 
 ## 4. Proposed attempt limits
 
@@ -37,7 +37,7 @@ Recommended initial policy:
 - Return generic failure responses without revealing remaining guesses.
 - Never log the submitted PIN, request body, verifier, pepper, or reusable verification material.
 
-Thresholds and escalation are proposed values, not approved behavior.
+The thresholds and escalation are owner-approved requirements.
 
 ## 5. Proposed lifecycle
 
@@ -45,19 +45,19 @@ Thresholds and escalation are proposed values, not approved behavior.
 The authenticated ADMIN navigates to Account → Admin. The backend confirms role and session, validates and hashes the PIN, stores only the verifier, and discards plaintext. The UI shows only a success state.
 
 ### Change
-Require a valid ADMIN session and account-password re-authentication. Require the current PIN before replacement unless the owner approves a recovery exception.
+Require an authenticated ADMIN session only. Admin may change or reset the PIN without entering the current PIN and without password re-authentication.
 
 ### Reset and recovery
-Preferred recovery requires fresh account-password re-authentication from the authenticated ADMIN session, revokes active diagnostic grants, replaces the verifier, and records an audit event. The PIN must not become an alternate account-recovery path.
+Reset is the same authenticated-ADMIN operation as change; no current PIN or password re-authentication is required. The PIN must not become an alternate account-recovery path.
 
 ### Unset PIN
-If no PIN exists, the entry may show only a generic setup-required message and direct an authenticated ADMIN to Account → Admin. No Review Mode controls are exposed before successful setup and verification. USER accounts receive no setup hints that expose administrative capability details.
+If no PIN exists, the entry may show only a generic setup-required message and direct an authenticated ADMIN to Account → Admin. No Review Mode controls are exposed before successful setup and verification. The public PIN-only entry returns only a generic unsuccessful verification result when no PIN is configured; it never reveals setup status or account details.
 
 ## 6. Proposed authorization grant
 
 Successful PIN verification returns only a narrow success result for opening the client-side Review Mode. It must not issue an access token, session, role claim, or reusable authorization grant.
 
-The grant is not a general access token, does not confer ADMIN role, and cannot authorize unrelated API operations. Logout, session revocation, expiry, or role change invalidates it. Every Review Mode endpoint independently enforces ADMIN authorization.
+No grant is issued. Verification returns only a boolean success/failure result for the isolated frontend simulation. The endpoint does not issue tokens, sessions, role claims or reusable authorization material.
 
 ## 7. Audit events
 
@@ -68,7 +68,7 @@ Record PIN configured, changed, reset, verification success/failure, lockout and
 The owner approved the following (with the later PIN-only entry decision overriding the authenticated-session requirement for Review Mode entry):
 1. Backend-only Argon2id verifier plus server-held pepper.
 2. Admin-account-scoped credential record.
-3. Five failures / 15-minute rolling window / 15-minute initial lockout, with proposed one-hour escalation.
+3. Five failures / 15-minute rolling window / 15-minute initial lockout, escalating to one hour after repeated lockout cycles.
 4. Admin can change/reset the PIN in the authenticated Account → Admin area without entering the current PIN or re-authenticating the password.
 5. No diagnostic authorization grant is issued; PIN verification only unlocks the isolated UI simulation.
 6. Audit event categories listed above.
