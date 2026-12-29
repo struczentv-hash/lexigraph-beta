@@ -1103,3 +1103,12 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - **Open design items:** structured readiness response schema/status mapping; narrow Runtime Recovery error classifier; PIN hashing, rate-limit/lockout, reset/recovery and session-binding policy; warning-entry visibility after READY; detailed preview controls.
 - **PR:** documentation-only; no runtime implementation, database migration, Render configuration, production operation, or deployment.
 - **Author:** The Grand Prophet.
+
+
+## 2026-12-29 — Backend Availability & Admin Diagnostics Roadmap
+
+- Added `docs/roadmap/07_backend-availability-admin-diagnostics.md` to sequence the owner-approved behavior baseline in `docs/technical/14_backend-availability.md` into Phases A–H: Readiness Contract, Backend Lifecycle, Frontend Cold Start, Runtime Recovery, Availability Animation, Admin PIN Security Design, Admin Review Mode, and Integration & Acceptance.
+- Defined phase dependencies, acceptance criteria, security and mutation-safety gates, and a proposed one-PR-at-a-time implementation sequence.
+- Phase F is a hard approval gate: PIN implementation must not begin before the owner approves the security design. Post-READY warning-entry visibility and detailed Review Mode controls remain unresolved.
+- Documentation only. No source code, API contract, database migration, Render configuration, production data operation, merge, or deployment is included or authorized.
+- **Author:** The Grand Prophet.
