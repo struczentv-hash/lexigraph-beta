@@ -1,7 +1,7 @@
 # The Ongoing
 
-**Updated at:** 28 December 2026  
-**Version:** 2.0.2 — Graph Navigation PR #158 merged; Focus Mode viewport correction included; physics release-bounce tuning in progress  
+**Updated at:** 29 December 2026  
+**Version:** 2.0.2 — Graph Navigation PR #158 merged; Focus Mode viewport correction included; post-release spring-force tuning implemented in PR  
 **Documented by:** The Grand Prophet
 
 ## Current major phase
@@ -172,3 +172,8 @@ The owner has requested Graph Navigation implementation. Source audit confirms t
 ## Current Graph Navigation implementation — PR #158
 
 Owner-approved architecture: Option B, a separate `WorkspaceGraphCamera` row per Workspace. PR #158 now contains the additive Prisma migration, authenticated camera read/write API with revision compare-and-swap, frontend Workspace camera restore/save, camera Reset/Fit controls, mobile pinch-to-pan pointer rebasing, and Focus Mode viewport sizing corrections. Implementation is complete in PR #158. Exact-head CI passed on `5b6fd6d005a778246e9c9b8fb1a1e7b5be5f9c0d` (56 test files / 395 tests, frontend and backend typechecks/builds, Prisma migration sync/apply, DB constraints, and Workspace camera HTTP acceptance). No production migration, merge, deployment, or physical-device acceptance is implied. Node/Cluster world-coordinate layout remains isolated from camera state.
+
+
+## 2026-12-29 — Post-release Graph spring-force tuning (PR in review)
+
+The owner clarified that the requested adjustment is specifically to reduce restoring/bounce force after a Node is released. The live drag-propagation force and its distance attenuation must remain unchanged. The implementation applies a separate post-release spring-force scale (0.35) to the active physics session only after pointer release, alongside the existing residual-velocity attenuation. This affects the linked bodies naturally through the existing spring equations; it does not rewrite propagation weights, edge construction, hop decay, or live drag response. Automated regression coverage compares live and post-release spring response and verifies propagation weights remain unchanged. No production operation or deployment.
