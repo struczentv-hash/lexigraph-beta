@@ -3,13 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import { HealthController } from "./health.controller.js";
 import type { PrismaService, DatabaseReadinessState } from "../prisma/prisma.service.js";
 
-function createController(
-  state: DatabaseReadinessState,
-  ready = false,
-) {
+function createController(initialState: DatabaseReadinessState, ready = false) {
+  let currentState = initialState;
   const prisma = {
-    getReadinessState: vi.fn(() => state),
-    checkDatabaseReadiness: vi.fn(async () => ready),
+    getReadinessState: vi.fn(() => currentState),
+    checkDatabaseReadiness: vi.fn(async () => {
+      if (ready) currentState = "READY";
+      return ready;
+    }),
   } as unknown as PrismaService;
   return { controller: new HealthController(prisma), prisma };
 }
@@ -17,10 +18,7 @@ function createController(
 describe("HealthController readiness contract", () => {
   it("keeps liveness independent from database readiness", () => {
     const { controller } = createController("TEMPORARILY_UNAVAILABLE");
-    expect(controller.getHealth()).toEqual({
-      status: "ok",
-      service: "lexigraph-api",
-    });
+    expect(controller.getHealth()).toEqual({ status: "ok", service: "lexigraph-api" });
   });
 
   it("returns READY only after the database probe succeeds", async () => {
