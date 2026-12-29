@@ -1193,3 +1193,11 @@ Owner authorized implementation of Phases F, G and H. Review Mode is an isolated
 ## 2026-12-29 — Owner clarification for Admin Review Mode G–H
 
 The owner authorized implementation of Phases G and H on existing PR #164. The owner clarified that the uploaded image customizes the hidden entry icon at the bottom-left, not the Accept button. The PIN screen title is `Alyosha Exclusive!!!`; the exact description/placeholder is `Ignore this ~ !`. Input is unrestricted in the browser and validated on Accept. Correct PIN opens isolated UI Preview; incorrect PIN immediately returns to the main availability screen while counting toward server-side lockout. The owner selected PIN-only preview entry, without Admin login. The PIN is not account authentication and must not grant admin/API/data access. Admin-only PIN setup/reset and hidden-icon customization remain in authenticated Account → Admin. Implementation, CI and merge status must be recorded separately after verification.
+
+
+## 2026-12-29 — Hotfix #169: force availability gear rotation
+
+- **Owner decision:** The availability gear must rotate regardless of the operating system/browser `prefers-reduced-motion` setting. READY remains static; ERROR rotates faster. The rule covers the live availability UI and all five Admin Review Mode states, with READY as the sole stopped state.
+- **Accessibility boundary:** Only the gear rotation is forced. Decorative ERROR smoke continues to respect reduced-motion preferences, and no other application animation policy changes.
+- **Implementation:** Pending on `hotfix/availability-gear-force-spin-pr169`.
+- **CI / merge / deployment:** Pending. No production deployment is authorized.
