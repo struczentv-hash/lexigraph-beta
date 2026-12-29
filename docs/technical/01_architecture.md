@@ -284,4 +284,4 @@ That document is the product behavior baseline for future implementation. It doe
 
 ## Backend availability implementation status — PR #162
 
-The structured readiness response and initial backend lifecycle are implemented in PR #162 against the owner-approved behavior baseline in [Backend Availability](14_backend-availability.md). `GET /api/health` remains liveness-only; `GET /api/health/ready` reports structured readiness and is not cacheable. The frontend Cold Start gate requires an explicit valid READY response before mounting the application. PR #162 does not alter Render configuration or authorize deployment.
+The structured readiness response and initial backend lifecycle are implemented in PR #162 against the owner-approved behavior baseline in [Backend Availability](14_backend-availability.md). `GET /api/health` remains liveness-only; `GET /api/health/ready` reports structured readiness and is not cacheable. The frontend Cold Start gate requires an explicit valid READY response before mounting the application. Exact-head GitHub Actions push run #2608 and pull-request run #2609 passed. PR #162 does not alter Render configuration or authorize deployment.
