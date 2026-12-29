@@ -281,4 +281,4 @@ PR #162 is the implementation scope for the first three phases. The roadmap's or
 
 Only HTTP 200 + READY authorizes frontend entry. Only HTTP 503 + FATAL_ERROR + the recognized `INITIALIZATION_FAILED` code authorizes the fatal screen. Other statuses and payloads remain WAITING. The fatal code carries no configuration value, raw exception, credential or stack trace.
 
-PR #162 does not implement Phase D/E/F/G/H. No PIN or Review Mode work is included. No Render settings, production database, migration or deployment is changed.
+PR #162 implemented Phases A/B/C. Exact-head GitHub Actions push run #2608 and pull-request run #2609 both passed on `d3f697a9faf70711d91dac768615c1586765ecf5` (59 test files / 415 tests; frontend/backend typechecks and builds plus PostgreSQL-backed checks passed). Phase D/E/F/G/H remain separate. No PIN or Review Mode work is included. No Render settings, production database, migration or deployment is changed.
