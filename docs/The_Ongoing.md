@@ -208,3 +208,10 @@ No production migration, production data operation, Render configuration or secr
 
 
 **PR #163 exact-head verification:** implementation head `6e17fdb0229a13aa8e06cf7f4ad77cc6f2eecf62` passed GitHub Actions push run #2635 and pull-request run #2636. The complete CI job succeeded, including domain tests, frontend/backend typechecks and builds, PostgreSQL migration/integration checks, readiness checks and dependency security audit. Netlify previews for `lexigraph-beta` and `netlify-frontend-ui` succeeded; the separate legacy `hjhjs` preview failed and is not the production frontend host. No production deployment or testing is claimed.
+
+
+## 2026-12-29 — Owner approval: Admin PIN, Review Mode and integration (Phases F–H)
+
+All remaining Phase F decisions are approved. The PIN is a four-digit secondary confirmation behind an authenticated ADMIN session; store only an Argon2id verifier with a server-held pepper. Five failed attempts within a rolling 15-minute window trigger a 15-minute lockout, escalating to one hour after repeated lockout cycles. In Account → Admin, the Admin may freely change or reset the PIN without the current PIN or password re-authentication. Keep authorization simple; no elaborate time-limited grant is required. Backend ADMIN authorization remains mandatory.
+
+The owner authorizes implementation of Phases F, G and H. Review Mode must simulate START → WAIT → ERROR → RECONNECT → READY without changing real backend health, API state or user data. The warning entry is confined to the initial availability screen and is not shown after READY. Implementation details for manual step-through and optional timed playback may be selected by engineering. Integration testing must cover security, isolation, lifecycle, accessibility, responsive behavior and failure/recovery paths. Production secret changes, production migrations/data operations, merge and deployment remain separately gated.
