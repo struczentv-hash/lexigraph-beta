@@ -5,7 +5,7 @@
 **Documented by:** The Grand Prophet
 
 ## Current major phase
-**Backend Availability & Admin Diagnostics — A–E IMPLEMENTED AND MERGED. F+G IMPLEMENTED IN PR #165; exact-head CI and review remain active. H (integration/acceptance) is pending. No production migration, pepper configuration, Render change or deployment is authorized.**
+**Backend Availability & Admin Diagnostics — A–E IMPLEMENTED AND MERGED. F+G IMPLEMENTED IN PR #165; exact-head GitHub CI passed, with PR review/merge pending. H (integration/acceptance) is pending. No production migration, pepper configuration, Render change or deployment is authorized.**
 
 **Lexigraph 2.0 core — IMPLEMENTATION COMPLETE (A–G).** Multi-Workspace, TSV import, Vocabulary Packs and integration/acceptance are implemented and merged. Production migration/backfill and deployment remain separately approval-gated.
 
