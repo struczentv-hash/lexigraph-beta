@@ -9,7 +9,7 @@ Status: ACTIVE
 
 Deliver a reliable availability experience across initial Render cold starts, confirmed fatal initialization failures, and runtime outages after the user has entered Lexigraph. Provide an Admin-only, isolated UI Review Mode to preview the availability states without changing the real backend or user data.
 
-The authoritative behavior baseline is [Backend Availability, Cold Start and Admin Diagnostics](../technical/14_backend-availability.md). Owner-approved PIN and Review Mode decisions are recorded in [Owner Decisions](../Owner_Decisions.md).
+The authoritative behavior baseline is [Backend Availability, Cold Start and Admin Diagnostics](../technical/availability-admin.md). Owner-approved PIN and Review Mode decisions are recorded in [Owner Decisions](../Owner_Decisions.md).
 
 ## 2. Scope and invariants
 
@@ -288,7 +288,7 @@ PR #162 implemented Phases A/B/C. Exact-head GitHub Actions push run #2608 and p
 PR #163 implements the first Runtime Recovery and Availability Animation delivery:
 - D: global API-fetch failure signaling, narrow transport/502/503/504 classification, non-blocking recovery overlay, readiness-only probes at 3s → 6s → 12s → 12s, and no automatic replay of failed application requests.
 - E: continuously rotating availability gear during pre-READY states and Runtime Recovery, faster ERROR rotation with decorative smoke, and reduced-motion support.
-- F: a security design proposal is added at [Admin Diagnostic PIN Security Proposal](../technical/15_admin-pin-security-proposal.md). It is **proposed only** and is not implementation authorization.
+- F: a security design proposal is added at [Admin Diagnostic PIN Security Proposal](../technical/availability-admin.md). It is **proposed only** and is not implementation authorization.
 
 The exact implementation head and CI evidence must be added after verification. No PIN schema, PIN endpoint, setup UI, credential storage, Review Mode, production secret change, migration, Render configuration change, or deployment is included.
 

@@ -222,7 +222,7 @@ The 2.0 architecture is considered implemented only when tests demonstrate:
 
 - [Product overview](../Overview.md)
 - [Core data model](../features/01_core_data_model.md)
-- [Database schema](../technical/02_database_schema.md)
-- [Technical architecture](../technical/01_architecture.md)
+- [Database schema](../technical/database_schema.md)
+- [Technical architecture](../technical/architecture.md)
 - [Owner decisions](../Owner_Decisions.md)
 - [Current working context](../The_Ongoing.md)
