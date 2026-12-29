@@ -24,3 +24,19 @@ ALTER TABLE "AdminDiagnosticConfig"
 ALTER TABLE "AdminDiagnosticConfig"
   ADD CONSTRAINT "AdminDiagnosticConfig_iconMediaAssetId_fkey"
   FOREIGN KEY ("iconMediaAssetId") REFERENCES "MediaAsset"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+CREATE TABLE "AdminDiagnosticAudit" (
+  "id" UUID NOT NULL,
+  "adminUserId" UUID NOT NULL,
+  "eventType" TEXT NOT NULL,
+  "outcome" TEXT,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "AdminDiagnosticAudit_pkey" PRIMARY KEY ("id")
+);
+
+CREATE INDEX "AdminDiagnosticAudit_adminUserId_createdAt_idx"
+  ON "AdminDiagnosticAudit"("adminUserId", "createdAt");
+
+ALTER TABLE "AdminDiagnosticAudit"
+  ADD CONSTRAINT "AdminDiagnosticAudit_adminUserId_fkey"
+  FOREIGN KEY ("adminUserId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
