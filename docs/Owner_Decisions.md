@@ -351,3 +351,27 @@ The owner approved **Option B: a separate `WorkspaceGraphCamera` model/table** f
 - **PR #158 status:** merged at `bab8a3921e3cd1729bf7c9fdbc762e4843f1dde9`; exact-head CI passed on `9ba1cbaab0f59d6cf3940ad795a980e15fc11609`. The implementation includes the owner-approved separate `WorkspaceGraphCamera`, per-Workspace camera persistence, gesture transition rebasing, Reset/Fit controls, and Focus Mode filling the browser content viewport (`100vw × 100dvh`). Physical-device and production acceptance remain pending.
 - **New owner request:** reduce the excessive bounce/overshoot caused by Graph physics after releasing a dragged Node or Cluster, including the settling/repositioning phase. Keep the existing hybrid relationship-based + physics-based model, anchor rules, Workspace-scoped layout and semantic-data invariants. Apply conservative force/momentum tuning and regression tests; do not alter canonical vocabulary or relationships.
 - **Approval boundary:** this request authorizes the scoped implementation and tests in a PR only. It does not authorize production migration, data operations, merge, or deployment.
+
+## 2026-12-29 — Backend Cold Start and Admin Diagnostic Mode
+
+### Approved behavior
+
+- **Cold Start:** the frontend sends an immediate readiness request and displays a full-page initialization screen while readiness is unconfirmed. The initial visual progress advances from 0 to 99.9% over 12 seconds; it is an elapsed-time visual, not measured backend progress. Initial readiness polling is every 12 seconds.
+- **WAITING:** after the initial 12-second phase without confirmed readiness, hold progress at 99.9%, show the exact message **“Đang cấu hình lại hệ thống...”**, and poll every 6 seconds indefinitely.
+- **READY:** enter the application immediately only after a valid readiness response confirms readiness.
+- **ERROR:** enter only after an explicit backend-confirmed fatal initialization result. Show the special visual progress value -3.67%, exact message **“Hệ thống lỗi, vui lòng liên hệ admin.”**, and a Refresh Page button. Refresh reloads the page and restarts initialization; it does not repair the backend.
+- **Runtime Recovery:** if the API becomes unreachable after READY, preserve the current UI and displayed data, show a non-blocking connection-loss message, and automatically retry at 3 seconds → 6 seconds → 12 seconds → every 12 seconds. Restore the connected state when readiness is validly confirmed.
+- **Availability gear:** show a continuously rotating gear in INITIALIZING, WAITING, ERROR and RUNTIME RECOVERY; stop in READY. ERROR uses faster rotation and decorative smoke.
+- **Admin Review Mode:** add a hidden warning-sign entry at the bottom-left of the initial screen. PIN length is exactly four digits. The Admin creates the PIN from Account → Admin. Review Mode previews START → WAIT → ERROR → RECONNECT → READY without changing real backend state or user data.
+
+Authoritative behavior and acceptance criteria: [Backend Availability, Cold Start and Admin Diagnostics](technical/14_backend-availability.md).
+
+### Pending design / not approved as implementation details
+
+- The readiness API's exact structured response schema and HTTP status mapping must be designed and tested in the implementation PR. Existing `/api/health/ready` currently documents database readiness as HTTP 200/503; do not imply the new state contract already exists.
+- The exact classifier for Runtime Recovery must distinguish genuine availability failures from authentication, authorization, validation and business errors.
+- Admin PIN hashing/storage, rate limits, lockout, reset/recovery, unset-PIN behavior and backend session binding require a reviewed security proposal and explicit owner approval before implementation.
+- Whether the hidden warning entry remains visible after READY is unresolved.
+- Exact Review Mode step/timing controls are not yet decided.
+
+This approval records product behavior and a documentation baseline only. It does not authorize runtime implementation, schema/migration changes, Render configuration, production operations, or deployment.
