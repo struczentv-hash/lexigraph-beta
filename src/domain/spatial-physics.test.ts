@@ -20,13 +20,14 @@ describe("spatial physics", () => {
     expect(input[0].vx).toBe(120);
   });
 
-  it("uses a restrained force profile to reduce post-release overshoot", () => {
-    expect(SPATIAL_PHYSICS.similaritySpring).toBeLessThan(28);
-    expect(SPATIAL_PHYSICS.wordformSpring).toBeLessThan(12);
-    expect(SPATIAL_PHYSICS.homeSpring).toBeLessThan(8);
-    expect(SPATIAL_PHYSICS.collisionStrength).toBeLessThan(80);
-    expect(SPATIAL_PHYSICS.dampingPerFrame).toBeLessThan(0.86);
-    expect(SPATIAL_PHYSICS.maxSpeed).toBeLessThan(420);
+  it("reduces post-release velocity without weakening live relationship propagation", () => {
+    expect(SPATIAL_PHYSICS.releaseVelocityRetention).toBe(0.55);
+    expect(SPATIAL_PHYSICS.similaritySpring).toBe(28);
+    expect(SPATIAL_PHYSICS.wordformSpring).toBe(12);
+    expect(SPATIAL_PHYSICS.homeSpring).toBe(8);
+    expect(SPATIAL_PHYSICS.collisionStrength).toBe(80);
+    expect(SPATIAL_PHYSICS.dampingPerFrame).toBe(0.86);
+    expect(SPATIAL_PHYSICS.maxSpeed).toBe(420);
   });
 
 
