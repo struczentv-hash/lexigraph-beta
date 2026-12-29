@@ -703,7 +703,6 @@ function AccountSettings({ apiRequest, onPasswordChanged, account }: { apiReques
       </section>
       <aside className="content-card account-security-note"><p className="eyebrow">SECURITY NOTES</p><h2>What happens after an update?</h2><ul><li>Your current password is checked before the change is accepted.</li><li>All active sessions are revoked after a successful password change.</li><li>You will return to the sign-in screen and can sign in with the new password.</li></ul><div className="security-note-footer"><span className="security-dot" /> Passwords are never displayed in your account profile.</div></aside>
     </div>
-    {account.role === "ADMIN" && <AdminDiagnosticSettings apiRequest={apiRequest} />}
     <section className="content-card account-security-note" aria-labelledby="account-lifecycle-heading">
       <p className="eyebrow">ACCOUNT LIFECYCLE</p><h2 id="account-lifecycle-heading">{account.role === "ADMIN" ? "Administrator account protection" : "Delete your account"}</h2>
       {account.role === "ADMIN" ? <p>The single ADMIN account is protected from this lifecycle operation.</p> : <>
