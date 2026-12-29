@@ -248,6 +248,7 @@ async function main() {
     assert(await mobile.locator('input[type="file"]').isVisible(),
       "Custom Configuration must expose the shared preview image upload.");
     console.log("✓ Chromium mobile: Sign in preview entry, shared image, Admin Custom Configuration, PIN and image controls.");
+    unexpectedWrites.length = 0; // Isolate subsequent Runtime Recovery assertions from the intentional sign-in request.
 
 
     // Fatal classification, exact message/progress, reduced motion and Refresh Page.
