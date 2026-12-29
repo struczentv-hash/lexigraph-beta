@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Roadmap
 
-**Status:** Phases A–F, Graph hotfixes #147–#155 and Graph Navigation PR #158 merged; release-bounce tuning follow-up in progress  
+Status: ACTIVE
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet

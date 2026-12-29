@@ -1,6 +1,6 @@
 # Lexigraph 2.0 — Product Architecture and Roadmap
 
-**Status:** 2.0-A THROUGH 2.0-G IMPLEMENTATION COMPLETE  
+Status: ACTIVE
 **Date:** 25 December 2026 (reconciled after PR #131 merge)  
 **Documented by:** The Grand Prophet  
 **Implementation status:** 2.0-A through 2.0-G are complete and merged. PR #131 merged at `8078ff192c005d01076797262fd05c32c360051c`, completing Vocabulary Packs and integration/acceptance. PR #132 subsequently restored Cluster management in Workspace-filtered Graph and fixed stale post-mutation selection; it merged at `0354beeb76ba99a9e6ee2e6564155f09ba40876c`. This document records approved product semantics and delivery history; it does not authorize production migration, production data backfill, deployment, or Gemini activation.

@@ -20,6 +20,6 @@ Production account/session acceptance and current migration-state confirmation r
 
 ## Related documents
 - [Product overview](../Overview.md)
-- [Technical architecture](../technical/01_architecture.md)
-- [Database schema](../technical/02_database_schema.md)
+- [Technical architecture](../technical/architecture.md)
+- [Database schema](../technical/database_schema.md)
 - [Core data model](../features/01_core_data_model.md)

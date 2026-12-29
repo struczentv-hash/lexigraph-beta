@@ -10,7 +10,7 @@ Deliver user/system avatars and backgrounds, safe media lifecycle operations, ac
 
 ## Provider-transition roadmap (N1–N8)
 
-- **N1 — Pre-implementation audit: COMPLETE.** The code/documentation audit is recorded in [Neon Storage Adapter Audit](../technical/03_neon_storage_adapter_audit.md). The existing implementation exposes PUT, GET, DELETE, and ListObjectsV2; it has no HEAD or server-side COPY operation. Read delivery currently uses replayable presigned GET URLs, so the existing operation counters cannot enforce Neon Free egress limits.
+- **N1 — Pre-implementation audit: COMPLETE.** The code/documentation audit is recorded in [Neon Storage Adapter Audit](../technical/media-storage.md). The existing implementation exposes PUT, GET, DELETE, and ListObjectsV2; it has no HEAD or server-side COPY operation. Read delivery currently uses replayable presigned GET URLs, so the existing operation counters cannot enforce Neon Free egress limits.
 - **N2 — Storage abstraction: COMPLETE (PR #119 merged).** Provider-neutral storage port and dependency-injection boundary are implemented.
 - **N3 — Neon adapter: COMPLETE (PR #119 merged).** Neon S3-compatible configuration, path-style addressing, and Singapore region support are implemented.
 - **N4 — Media operations: COMPLETE (PR #119 merged).** Upload staging, verification, bounded reads, immutable finalization, promotion, deletion, listing, and cleanup are implemented. The browser uses one-time API grants followed by account-scoped Blob-backed asset/version caching; Media Workspace fetches previews only as cards approach the viewport.

@@ -1,12 +1,20 @@
+## 2026-12-29 — Technical documentation consolidation (PR #170, in progress)
+
+- Reorganizes docs/technical into one current source-of-truth set and consolidates Workspace, Spatial Graph, Availability/Admin, Media Storage, and UI specifications.
+- Reconciles the database schema documentation against the current Prisma schema (33 models and 22 enums) and current implementation.
+- Moves historical UI hotfix and Neon storage audit snapshots into docs/archive/ while retaining their effective decisions in current specifications.
+- Updates affected feature, roadmap, ongoing, history, and archive links; reconciles stale merged-state records for the availability/Admin work.
+- Documentation-only work on the existing open PR #170. No source code, Prisma schema, migration, production data operation, secret change, or deployment.
+
 ## 2026-12-29 — Hotfix #168: nested Custom Configuration and independent image/PIN setup
 
 - **Owner request:** Custom Configuration is an extensible landing page of section bars. Clicking **Preview Button and PIN** opens a separate child page. The custom image and PIN must be independently configurable.
 - **Repository diagnosis:** The current Admin Diagnostic configuration schema requires a non-null PIN hash, while icon attachment uses update and therefore cannot create an image-only configuration record. PIN creation also fails closed when ADMIN_DIAGNOSTIC_PIN_PEPPER is absent/too short; the variable was missing from apps/api/.env.example.
-- **Documentation-first specification:** technical/16_admin-custom-configuration.md.
+- **Current specification:** technical/availability-admin.md.
 - **Implementation:** Added a separate Custom Configuration child page and Back navigation; made the shared icon record creatable with a nullable PIN hash; added `pinAvailable` status and explicit UI feedback; added the PIN pepper to environment examples and production preflight; added image-first/PIN-readiness unit, HTTP and Chromium browser acceptance. Additive migration `20261229030000_allow_admin_diagnostic_icon_without_pin` only relaxes the PIN-hash NOT NULL constraint.
 - **Final implementation head before documentation sync:** 88b38b66e247e92c10c70143313b75582382e0f9.
 - **Exact-head CI:** Push workflow #2828 and PR workflow #2829 both completed successfully. Frontend/backend builds and typechecks, Prisma schema/migration synchronization, PostgreSQL-backed Admin Diagnostic HTTP E2E, and Chromium desktop/mobile-viewport acceptance passed.
-- **Status:** PR #168 open and unmerged. Production migration, Render secret change or deployment is not authorized.
+- **Status:** PR #168 merged into main at `2fe5e37a24c19b94e9aed9a3e2a6eab9fae085ba`; exact-head push and pull-request workflows #2833 and #2834 passed. Production migration, Render secret change or deployment remains separately approval-gated.
 
 ## 2026-12-29 — Hotfix #167: Admin Custom Configuration, preview entry and gear correction
 
@@ -14,7 +22,7 @@
 - **Documentation-first commit:** `e6a0de0f45dde25f3b4881dec48d3af8cc95fbf8` adds the authoritative correction specification.
 - **Implementation:** Completed on `hotfix/admin-custom-configuration-preview-gear-pr167`, final head `716e61f09e7eab8ebd46080bf3c03e5a1c463194`.
 - **Exact-head CI:** Push workflow #2783 and pull-request workflow #2784 both completed successfully. Frontend/backend/database checks and Chromium browser acceptance passed, including the sign-in entry, shared image, Admin Custom Configuration, SVG gear rotation and Runtime Recovery regression.
-- **Status:** PR #167 open; not merged. No production configuration change or deployment.
+- **Status:** PR #167 merged into main at `07f23e1a67a137ad7f38eb587373ad9372a2bf06`; exact-head push and pull-request workflows #2783 and #2784 passed. No production configuration change or deployment is claimed.
 
 ## 2026-12-29 — PR #166: test(availability): complete Phase H integration and acceptance
 
@@ -23,7 +31,7 @@
 - **Latest implementation head:** `69a1603720ecd346d97ba66e42d63eecf85387bf`.
 - **Exact-head CI:** Push workflow #2743 and pull-request workflow #2744 both passed. The quality job passed all 33 steps, including 429 unit tests, frontend/backend typechecks and builds, Prisma/PostgreSQL checks, HTTP E2E and dependency audit. The separate Chromium browser job also passed.
 - **Browser acceptance:** Chromium desktop/mobile viewport tests passed for Cold Start, WAITING progress, public-settings retry/shared image, PIN entry, isolated Review Mode sequence and playback, fatal state/progress, reduced motion, Refresh Page, generic HTTP 500 classification and Runtime Recovery preserving the app.
-- **Status:** Open; not merged.
+- **Status:** PR #166 merged into main at `3af5fc519c637c97b4bcdb4158d32aa782c9d0c8`; exact-head push and pull-request workflows #2743 and #2744 passed.
 - **Remaining acceptance:** Physical-device and additional-browser testing remain pending. No production migration, PIN pepper configuration, Render change or deployment.
 
 ## 2026-12-29 — PR #165: feat(admin-diagnostics): implement Admin PIN and Review Mode
@@ -1171,7 +1179,7 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - **Error separation:** 401/403, validation/business responses, 404 and ordinary 500 responses do not trigger global recovery.
 - **Animation:** availability gear rotation, faster ERROR rotation, decorative smoke, and reduced-motion handling.
 - **Security gate:** docs/technical/15_admin-pin-security-proposal.md is a proposal. PIN storage, endpoints, UI, lockout implementation and Review Mode remain blocked pending explicit owner approval.
-- **Verification:** pending exact-head CI; no production operation or deployment.
+- **Verification:** Exact-head push run #2635 and pull-request run #2636 passed; no production operation or deployment.
 - **Git attribution:** The Grand Prophet.
 
 
@@ -1180,7 +1188,7 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - **GitHub Actions:** push run #2635 and pull-request run #2636 both completed successfully.
 - **Coverage:** domain unit tests, frontend/backend TypeScript checks and builds, Prisma validation/migration synchronization, PostgreSQL integration checks, readiness tests and dependency security audit all passed.
 - **Preview checks:** `netlify-frontend-ui` and `lexigraph-beta` succeeded; legacy `hjhjs` preview failed. This legacy preview is not the production frontend host.
-- **Release boundary:** PR remains open; no merge, Cloudflare production deployment, Render configuration change or production test is claimed.
+- **Release boundary:** PR #163 merged into main at `7b9651f5834572abaa62296467e39f1ce61b4a65`. No Cloudflare production deployment, Render configuration change or production test is claimed.
 
 
 ## 2026-12-29 — Owner approval for Admin PIN, Review Mode and integration (Phases F–H)
