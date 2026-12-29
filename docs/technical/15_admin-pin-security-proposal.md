@@ -1,6 +1,6 @@
 # Admin Diagnostic PIN — Security Design Proposal
 
-**Status:** PROPOSED — owner approval required before implementation  
+**Status:** OWNER-APPROVED — implementation authorized  
 **Scope:** Lexigraph 2.0.2, Phase F  
 **Author:** The Grand Prophet  
 **Date:** 29 December 2026
@@ -63,9 +63,9 @@ The grant is not a general access token, does not confer ADMIN role, and cannot 
 
 Record PIN configured, changed, reset, verification success/failure, lockout and diagnostic grant revocation. Events may include Admin user ID, timestamp, event type and coarse outcome. Never record plaintext PIN, verifier, pepper, request body, or reusable grant.
 
-## 8. Owner decisions required
+## 8. Owner-approved decisions
 
-Please review and explicitly approve or change:
+The owner approved the following:
 1. Backend-only Argon2id verifier plus server-held pepper.
 2. Admin-account-scoped credential record.
 3. Five failures / 15-minute rolling window / 15-minute initial lockout, with proposed one-hour escalation.
@@ -74,4 +74,4 @@ Please review and explicitly approve or change:
 6. Audit event categories listed above.
 7. Separate approval for production pepper secret configuration and release operation (recommended: yes).
 
-**Implementation gate:** No PIN schema, migration, endpoint, setup UI, verification logic, lockout storage, or Review Mode authorization implementation may begin until the owner explicitly approves this design. Approval of this proposal does not authorize production secret changes or deployment.
+**Implementation status:** Owner approval authorizes implementation of Phase F and its dependent Phase G work in reviewable PRs. Any production pepper secret configuration, migration rollout, deployment or production data operation remains separately approval-gated.
