@@ -1,0 +1,262 @@
+# Lexigraph 2.0.2 — Backend Availability & Admin Diagnostics Roadmap
+
+**Status:** Proposed delivery plan based on the owner-approved behavior specification in PR #161; roadmap documentation only.
+**Version:** 2.0.2
+**Date:** 29 December 2026
+**Documented by:** The Grand Prophet
+
+## 1. Purpose
+
+Deliver a reliable availability experience across initial Render cold starts, confirmed fatal initialization failures, and runtime outages after the user has entered Lexigraph. Provide an Admin-only, isolated UI Review Mode to preview the availability states without changing the real backend or user data.
+
+The authoritative behavior baseline is [Backend Availability, Cold Start and Admin Diagnostics](../technical/14_backend-availability.md). This roadmap sequences the engineering work and defines phase gates; it does not silently decide the still-open API, outage-classification, or PIN-security details.
+
+## 2. Scope and invariants
+
+### Included
+- Structured readiness contract and backend lifecycle classification.
+- Frontend Cold Start and indefinite WAITING behavior.
+- Runtime Recovery that preserves the current application view and avoids unsafe mutation retries.
+- Availability gear animation and ERROR smoke treatment.
+- Secure Admin PIN design and implementation after owner approval.
+- Isolated Admin Review Mode simulation.
+- Automated, browser-level and security acceptance.
+
+### Binding invariants
+1. Only an explicit, valid readiness result may establish READY.
+2. Generic HTTP errors, timeouts, malformed responses and network loss do not independently establish fatal ERROR.
+3. Fatal ERROR requires an explicit backend-confirmed fatal initialization classification.
+4. Initial readiness requests must not overlap; stale lifecycle responses must be ignored.
+5. Runtime Recovery is separate from Cold Start and preserves the current UI and displayed data.
+6. Authentication, authorization, validation, not-found and business-rule failures must not be misclassified as global outages.
+7. Uncertain writes must never be blindly replayed; duplicate mutations must be prevented.
+8. Admin authorization remains backend-enforced. A four-digit PIN is secondary confirmation, not an authentication replacement.
+9. Review Mode is a frontend simulation and must not affect actual backend health, persisted application state or user data.
+10. No paid service, billing change, Gemini activation, production migration, production data operation, Render configuration change or deployment is included or authorized by this roadmap.
+
+## 3. Phase overview and dependencies
+
+| Phase | Name | Main deliverable | Depends on |
+|---|---|---|---|
+| A | Readiness Contract | Versioned response schema, status mapping and compatibility rules | PR #161 behavior specification |
+| B | Backend Lifecycle | Reliable INITIALIZING / READY / FATAL_ERROR classification | A |
+| C | Frontend Cold Start | INITIALIZING → WAITING → READY / ERROR state machine | A, B |
+| D | Runtime Recovery | Narrow outage classifier, reconnect loop and safe request handling | A, B; shared frontend API client audit |
+| E | Availability Animation | Persistent gear lifecycle, ERROR speed/smoke and accessibility | C, D |
+| F | Admin PIN Security | Reviewed threat model and approved PIN lifecycle contract | Independent design gate; before G |
+| G | Admin Review Mode | Hidden entry, Admin access flow and isolated state preview | C, E, F |
+| H | Integration & Acceptance | Cross-phase regression, browser and security verification | A–G |
+
+Phases C and D may be developed independently after the readiness contract and backend lifecycle are stable. Phase E follows the state model. Phase G cannot begin until the security design in Phase F is explicitly approved.
+
+## 4. Delivery phases
+
+### Phase A — Readiness API Contract
+
+**Objective:** Define an unambiguous contract that allows the frontend to distinguish readiness, ongoing initialization, temporary unavailability and confirmed fatal initialization failure.
+
+**Scope**
+- Audit the current `GET /api/health` liveness endpoint and `GET /api/health/ready` readiness endpoint.
+- Define a structured response schema and stable state/error codes for at least `READY`, `INITIALIZING`, `TEMPORARILY_UNAVAILABLE` and `FATAL_ERROR`.
+- Define HTTP status mapping, response validation, cache behavior, timeout behavior and compatibility/versioning.
+- Specify which backend subsystem is authoritative for each state and how fatal classification is set and cleared.
+- Ensure public responses never expose secrets, stack traces, environment variables, credentials or raw provider diagnostics.
+- Define deterministic frontend classification rules for valid, unknown and malformed responses.
+
+**Acceptance criteria**
+- Contract examples cover every state and relevant HTTP status.
+- Unknown or malformed payloads fail closed to a transient/unconfirmed state, never fatal ERROR or READY.
+- Liveness and readiness remain semantically distinct.
+- API contract tests validate schema, status mapping and sensitive-field exclusion.
+- The existing readiness behavior is not silently reinterpreted as the new structured contract before implementation.
+
+**Exit gate:** Contract reviewed; unresolved behavior is documented; exact response schema and compatibility strategy approved before Phase B/C integration.
+
+### Phase B — Backend Initialization Lifecycle
+
+**Objective:** Make backend readiness reflect the actual startup lifecycle rather than a generic HTTP response or a database probe alone.
+
+**Scope**
+- Identify startup-critical initialization steps and their completion/failure boundaries.
+- Track INITIALIZING until required startup work is complete.
+- Report READY only after all defined readiness requirements pass.
+- Report FATAL_ERROR only for explicitly classified, non-recoverable initialization failures.
+- Keep transient dependency/network failures distinguishable from fatal failures.
+- Define lifecycle reset/restart behavior and ensure a new process starts in an unready state.
+- Preserve safe liveness behavior even when readiness is unavailable.
+- Add structured, secret-safe operational logging for internal diagnosis without exposing internals to public clients.
+
+**Acceptance criteria**
+- Tests cover normal startup, slow startup, temporary database/dependency outage, recovery, confirmed fatal startup failure and process restart.
+- Temporary failures remain recoverable and never become fatal solely due to elapsed time.
+- READY is impossible before required initialization is complete.
+- Fatal state is emitted only by an explicit backend classification path.
+- Existing API consumers are either backward compatible or migrated deliberately within the approved scope.
+
+**Exit gate:** Backend lifecycle and contract tests pass; no Render production configuration or operation is changed without separate approval.
+
+### Phase C — Frontend Cold Start
+
+**Objective:** Implement the approved full-page initial availability state machine.
+
+**Scope**
+- Send the first readiness request immediately when the app is opened.
+- Start visual progress at 0% and advance to 99.9% over 12 seconds; explicitly treat this as elapsed-time presentation, not backend-reported progress.
+- Poll every 12 seconds during the initial phase.
+- After 12 seconds without confirmed readiness, hold 99.9%, show exactly “Đang cấu hình lại hệ thống...” and poll every 6 seconds indefinitely.
+- Skip a scheduled poll when a request is still in flight; never overlap readiness requests.
+- Enter the app immediately on a valid READY response.
+- Enter ERROR only on a valid explicit FATAL_ERROR result; show -3.67% as the special visual state and exactly “Hệ thống lỗi, vui lòng liên hệ admin.”
+- Add Refresh Page; reload restarts the initialization lifecycle and is not presented as a backend repair.
+- Ignore stale responses from obsolete page/initialization lifecycles.
+- Keep the fatal ERROR presentation stable until explicit refresh.
+
+**Acceptance criteria**
+- Fake-clock tests verify the 12-second initial interval and indefinite 6-second WAITING cadence.
+- Deferred-request tests prove polls are skipped rather than overlapped.
+- READY immediately transitions from INITIALIZING or WAITING.
+- Timeout, network loss, generic 5xx, unknown status and malformed JSON never become fatal ERROR.
+- Explicit FATAL_ERROR produces the exact message, special progress state and functional refresh behavior.
+- Tests cover unmount/reload and stale response races.
+
+**Exit gate:** State-machine, component and browser checks pass on desktop and mobile viewport sizes.
+
+### Phase D — Runtime Recovery
+
+**Objective:** Recover from API unavailability after READY without discarding the user's current application context.
+
+**Scope**
+- Audit the shared API client and classify failures narrowly.
+- Trigger global recovery only for confirmed transport/API availability failures, not ordinary request-specific errors.
+- Keep the current route, visible UI and already displayed data.
+- Show a non-blocking connection-loss status.
+- Retry at 3 seconds, then 6 seconds, then 12 seconds, then every 12 seconds while unavailable.
+- Restore connected state and dismiss the message only after a valid READY response.
+- Prevent overlapping recovery probes and cancel/ignore stale recovery attempts after reconnection or session changes.
+- Audit mutation behavior: do not blindly retry writes when the request may have reached the server; use existing idempotency protections or explicit reconciliation where available.
+- Do not make a general retry framework that replays arbitrary API operations.
+
+**Acceptance criteria**
+- Tests verify the exact retry cadence, single-flight probing, reconnection and cancellation.
+- 401/403, validation errors, business-rule errors and 404 retain their existing local behavior.
+- A single failed endpoint does not incorrectly mark the whole service offline unless the classifier establishes a genuine availability outage.
+- Simulated lost responses do not create duplicate mutations.
+- The current view and displayed data remain intact throughout recovery.
+
+**Exit gate:** API-client classifier and mutation-safety tests pass, including component/integration coverage.
+
+### Phase E — Availability Animation and Accessibility
+
+**Objective:** Deliver the approved gear and smoke visuals without compromising state clarity, accessibility or performance.
+
+**Scope**
+- Show a continuously rotating gear in INITIALIZING, WAITING, ERROR and RUNTIME RECOVERY.
+- Stop rotation in READY.
+- Use faster rotation and decorative smoke in ERROR only.
+- Keep the animation lifecycle stable across polling; polling must not restart the animation.
+- Ensure smoke never obscures text or intercepts controls.
+- Honor `prefers-reduced-motion` with a non-animated but equally informative presentation.
+- Avoid expensive filters, excessive DOM updates and animation loops when the state is unchanged.
+
+**Acceptance criteria**
+- State-transition tests verify start/stop and ERROR-specific treatment.
+- Polling does not reset animation progress.
+- Reduced-motion tests confirm all status information and controls remain available.
+- Browser checks verify legibility, layering, responsive behavior and no meaningful interaction/performance regression.
+
+**Exit gate:** Visual and accessibility review passes; motion remains subordinate to the availability message and controls.
+
+### Phase F — Admin PIN Security Design and Approval Gate
+
+**Objective:** Resolve security and lifecycle questions before any PIN-related implementation.
+
+**Design work required**
+- Define the threat model and clarify that PIN is a secondary confirmation mechanism behind an authenticated ADMIN session.
+- Propose backend storage and one-way verification; plaintext PIN must never be stored in frontend source, logs or public responses.
+- Define rate limiting, failed-attempt handling and temporary lockout.
+- Define PIN creation, change, reset/recovery and unset-PIN behavior.
+- Define session binding, authorization checks and behavior when the Admin session expires or loses privileges.
+- Define audit events without recording the PIN or sensitive verification material.
+- Define how the UI directs an authorized Admin to Account → Admin for first-time setup.
+- Consider whether the PIN should be scoped to the Admin account, the user session or a broader administrative configuration; do not assume a choice.
+
+**Acceptance criteria for the design**
+- Threat model and abuse cases are documented.
+- Backend authorization remains mandatory regardless of PIN result.
+- No plaintext PIN or reusable secret appears in client bundles, logs or API responses.
+- Reset/recovery and lockout behavior are explicit.
+- Owner reviews and explicitly approves the design.
+
+**Exit gate:** This is a hard approval gate. No PIN storage, endpoint, UI setup or verification implementation may begin until the owner approves the proposed security design.
+
+### Phase G — Admin Diagnostic Entry and Review Mode
+
+**Objective:** Let an authorized Admin preview the availability experience without interacting with real backend health.
+
+**Scope**
+- Add the discreet warning-sign entry at the bottom-left of the initial availability screen.
+- Add the approved four-digit PIN entry flow, backed by the approved Phase F design and authenticated ADMIN authorization.
+- Provide first-time setup guidance through Account → Admin when no PIN is configured.
+- Clearly label Review Mode as a simulation.
+- Preview the complete sequence: `START → WAIT → ERROR → RECONNECT → READY`.
+- Keep simulated state local and isolated; do not call endpoints that change real health or mutate application data.
+- Ensure leaving Review Mode restores the live availability view without stale simulated state leaking into it.
+- Treat visibility of the warning entry after READY as unresolved until the owner decides; do not extend its visibility by assumption.
+- Treat exact manual-step/timed-playback controls as design details requiring review before they are finalized.
+
+**Acceptance criteria**
+- Ordinary USER accounts cannot access Review Mode, even with a guessed PIN.
+- Missing PIN, invalid PIN, rate limit and expired Admin session are handled according to the approved security design.
+- Every simulated state is visually distinguishable from live status.
+- Network/backend health and database snapshots remain unchanged during preview.
+- Exit/cancel returns to the correct live state without stale simulation timers or callbacks.
+
+**Exit gate:** Admin authorization, simulation isolation and lifecycle tests pass; unresolved UI behavior is approved.
+
+### Phase H — Integration and Acceptance
+
+**Objective:** Verify the full feature across startup, fatal failure, runtime outage, reconnect and Admin simulation.
+
+**Required test matrix**
+- Cold Start: immediate request, 12-second progress, 12-second initial poll, WAITING 6-second polling, indefinite wait, READY from each pre-ready state.
+- Fatal handling: explicit fatal result, malformed result, generic 5xx, timeout, network loss, refresh and stale response.
+- Runtime Recovery: 3/6/12/12 retry cadence, preserved route/data, reconnection, cancellation and single-flight behavior.
+- API error classification: auth expiry, forbidden, validation, business-rule, not-found, server outage and transport loss.
+- Mutation safety: response lost after server commit, safe idempotent retry where supported, and reconciliation for uncertain outcomes.
+- Animation: all states, polling continuity, ERROR smoke, reduced-motion and responsive layout.
+- Admin: USER denial, ADMIN success, PIN setup/reset/lockout, session expiry and backend authorization.
+- Review Mode: full state sequence, isolation from real health and user data, exit cleanup and unresolved post-READY entry visibility.
+- Cross-browser and representative desktop/mobile viewport checks.
+
+**Acceptance criteria**
+- All automated tests, typechecks and builds pass on the exact PR head.
+- Backend API and database tests prove authorization and no unintended data mutation.
+- Browser-level checks verify state transitions and interaction.
+- No secrets or sensitive diagnostics are exposed.
+- Any production migration, Render setting, environment variable, data operation or deployment is handled through a separate explicit approval and release plan.
+
+**Exit gate:** Owner reviews the completed evidence. Merge and production deployment remain separate owner-controlled decisions.
+
+## 5. Proposed implementation PR sequence
+
+| Order | Proposed PR scope | Prerequisite / gate |
+|---|---|---|
+| 1 | Phase A — Readiness Contract | Owner review of exact schema/status mapping |
+| 2 | Phase B — Backend Lifecycle | Phase A accepted; lifecycle tests pass |
+| 3 | Phase C — Frontend Cold Start | Phase A/B contract integrated |
+| 4 | Phase D — Runtime Recovery | API-client classifier and mutation-safety design reviewed |
+| 5 | Phase E — Availability Animation | State model from C/D stable |
+| 6 | Phase F — Admin PIN Security Design | Owner approval required before implementation |
+| 7 | Phase G — Admin Review Mode | Phase F explicitly approved and implemented |
+| 8 | Phase H — Integration & Acceptance | All prior phases ready |
+
+These are planning scopes, not pre-created PR numbers or implementation authorizations. Check GitHub for the next available PR number before each task. Work on one PR at a time. A phase may be split or combined only after inspecting its actual dependencies and receiving any required owner approval.
+
+## 6. Current status and approval boundaries
+
+- PR #161 establishes the owner-approved behavior specification and documentation baseline.
+- This roadmap is a proposed delivery sequence; phases A–H are not yet implemented by this roadmap.
+- Structured readiness schema, HTTP mapping, backend lifecycle implementation and Runtime Recovery classifier remain implementation design work.
+- Admin PIN security is a mandatory design-and-approval gate before PIN implementation.
+- Warning-entry visibility after READY and detailed Review Mode controls remain unresolved.
+- No implementation, schema migration, production data operation, Render configuration change, environment-variable change, deployment, merge or paid service is authorized by this roadmap.

@@ -1094,3 +1094,21 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - Implementation adds a post-release-only spring-force scale of 0.35 to the active physics session after pointer release. It is separate from `propagationWeight`; live dragging keeps the existing force formula. Existing residual velocity damping remains in place.
 - Regression test verifies post-release spring response is scaled while propagation weights and live force remain unchanged.
 - PR status and CI results are tracked in the PR; no merge, production migration, deployment or production testing is implied.
+
+## 2026-12-29 — Documentation: Backend Cold Start, Runtime Recovery and Admin Diagnostic Mode
+
+- **Scope:** documentation-only baseline for owner-approved backend availability states and Admin UI Review Mode.
+- **Behavior recorded:** immediate initial readiness request; 12-second initial visual/poll phase; WAITING at 99.9% with 6-second indefinite polling; explicit fatal ERROR with -3.67% visual state and Refresh Page; non-blocking Runtime Recovery with 3s → 6s → 12s → 12s retries; rotating gear state behavior; hidden initial-screen warning entry and four-digit Admin-created PIN; isolated START → WAIT → ERROR → RECONNECT → READY preview.
+- **Safety/architecture boundary:** transient network/HTTP failures are not fatal by themselves; readiness must be explicit; uncertain writes must not be blindly replayed; Admin authorization remains backend-enforced; Review Mode must not affect real backend state or user data.
+- **Open design items:** structured readiness response schema/status mapping; narrow Runtime Recovery error classifier; PIN hashing, rate-limit/lockout, reset/recovery and session-binding policy; warning-entry visibility after READY; detailed preview controls.
+- **PR:** documentation-only; no runtime implementation, database migration, Render configuration, production operation, or deployment.
+- **Author:** The Grand Prophet.
+
+
+## 2026-12-29 — Backend Availability & Admin Diagnostics Roadmap
+
+- Added `docs/roadmap/07_backend-availability-admin-diagnostics.md` to sequence the owner-approved behavior baseline in `docs/technical/14_backend-availability.md` into Phases A–H: Readiness Contract, Backend Lifecycle, Frontend Cold Start, Runtime Recovery, Availability Animation, Admin PIN Security Design, Admin Review Mode, and Integration & Acceptance.
+- Defined phase dependencies, acceptance criteria, security and mutation-safety gates, and a proposed one-PR-at-a-time implementation sequence.
+- Phase F is a hard approval gate: PIN implementation must not begin before the owner approves the security design. Post-READY warning-entry visibility and detailed Review Mode controls remain unresolved.
+- Documentation only. No source code, API contract, database migration, Render configuration, production data operation, merge, or deployment is included or authorized.
+- **Author:** The Grand Prophet.

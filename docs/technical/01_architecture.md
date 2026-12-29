@@ -274,3 +274,9 @@ The current sections above describe the deployed pre-2.0 architecture. The owner
 - Curated Vocabulary Packs use Add to Workspace as their primary workflow and reuse canonical records rather than creating per-pack duplicates.
 
 The approved target and phased delivery gates are authoritative in [Lexigraph 2.0 Architecture and Roadmap](../roadmap/05_lexigraph-2.0.md). The actual Prisma schema remains pre-2.0 until implementation/migration PRs are merged and a separately approved production migration is deployed. No production migration, backfill, or deployment is authorized by this architecture approval.
+
+## 14. Backend availability and Admin diagnostics
+
+The current liveness/readiness endpoints and database readiness behavior are defined in [Runtime health and deployment readiness](#11-runtime-health-and-deployment-readiness). The owner-approved frontend Cold Start and Runtime Recovery state machine, proposed structured readiness contract, fatal-error classification, polling lifecycle, and Admin diagnostic preview are specified in [Backend Availability, Cold Start and Admin Diagnostics](14_backend-availability.md).
+
+That document is the product behavior baseline for future implementation. It does not assert that the structured readiness contract or Admin diagnostic features already exist. Preserve the distinction between process liveness, database/API readiness, transient unavailability, and an explicitly confirmed fatal initialization error.

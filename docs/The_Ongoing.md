@@ -177,3 +177,14 @@ Owner-approved architecture: Option B, a separate `WorkspaceGraphCamera` row per
 ## 2026-12-29 — Post-release Graph spring-force tuning (PR in review)
 
 The owner clarified that the requested adjustment is specifically to reduce restoring/bounce force after a Node is released. The live drag-propagation force and its distance attenuation must remain unchanged. The implementation applies a separate post-release spring-force scale (0.35) to the active physics session only after pointer release, alongside the existing residual-velocity attenuation. This affects the linked bodies naturally through the existing spring equations; it does not rewrite propagation weights, edge construction, hop decay, or live drag response. Automated regression coverage compares live and post-release spring response and verifies propagation weights remain unchanged. No production operation or deployment.
+
+## 2026-12-29 — Backend Availability and Admin Diagnostic Mode
+
+**Documentation baseline opened — implementation not started.** Owner-approved Cold Start, WAITING, ERROR, Runtime Recovery, availability gear animation, and Admin Review Mode behavior are documented in [Backend Availability, Cold Start and Admin Diagnostics](technical/14_backend-availability.md).
+
+The design extends the existing liveness/readiness architecture; it does not claim the structured readiness response contract is already implemented. Admin PIN security/lifecycle details, the exact runtime outage classifier, and hidden-entry visibility after READY remain pending design decisions. No runtime code, schema/migration, Render configuration, production operation, or deployment is included or authorized by this documentation milestone.
+
+
+## Backend Availability & Admin Diagnostics — PR #161
+
+The owner-approved behavior specification is recorded in [Backend Availability, Cold Start and Admin Diagnostics](technical/14_backend-availability.md). The phased delivery plan is [Lexigraph 2.0.2 — Backend Availability & Admin Diagnostics Roadmap](roadmap/07_backend-availability-admin-diagnostics.md). PR #161 is documentation-only; implementation has not started. Phases A–H are proposed delivery gates, not implementation authorization. The readiness schema, backend lifecycle, runtime outage classifier and Admin PIN security design remain pending; PIN implementation requires explicit owner approval of its security design. No production operation or deployment is authorized.
