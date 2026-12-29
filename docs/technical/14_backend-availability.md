@@ -157,3 +157,29 @@ The implementation is acceptable only when automated tests and browser-level che
 This PR establishes documentation only. It does not implement the readiness API contract, polling, progress UI, animations, Admin PIN storage/verification, Review Mode, tests, database changes, Render configuration, or deployment.
 
 Before implementation, review the readiness response schema and Runtime Recovery error classifier, and resolve the outstanding Admin PIN security and lifecycle decisions. Keep the existing health/readiness architecture as the baseline and extend it without duplicating or contradicting the current liveness/readiness definitions.
+
+
+## 11. PR #162 implementation tracking — Phases A + B + C
+
+PR #162 implements the initial readiness contract and Cold Start flow against this document's approved behavior.
+
+### 11.1 Structured readiness response
+
+The contract is:
+
+| HTTP | `status` | `dependencies.database` | Frontend interpretation |
+|---|---|---|---|
+| 200 | `READY` | `READY` | Enter application |
+| 503 | `INITIALIZING` | `INITIALIZING` | Continue initial progress/polling |
+| 503 | `TEMPORARILY_UNAVAILABLE` | `UNAVAILABLE` | WAITING |
+| 503 | `FATAL_ERROR` | `ERROR` | Fatal ERROR only with `error.code = INITIALIZATION_FAILED` |
+
+Responses include `service: "lexigraph-api"`. The endpoint sends `Cache-Control: no-store` so an intermediary cannot reuse an old readiness state. Unknown, malformed, contradictory or unrecognized responses are not READY and are not fatal; the frontend remains WAITING.
+
+A missing `DATABASE_URL` and a failed/unreachable database remain temporary unavailability. A configured database URL that is explicitly malformed or uses a non-PostgreSQL protocol is a fatal configuration classification. The public fatal response reveals only the stable code `INITIALIZATION_FAILED`, never the URL or parsing exception. The existing liveness endpoint remains independent of database state.
+
+**PR #162 verification:** Exact-head GitHub Actions push run #2608 and pull-request run #2609 passed on `d3f697a9faf70711d91dac768615c1586765ecf5`. The repository test suite reported 59 test files and 415 tests passed; frontend/backend TypeScript checks and production builds and PostgreSQL-backed checks passed.
+
+### 11.2 Lifecycle behavior
+
+The backend starts in INITIALIZING when a valid database configuration is present and the first background connection/readiness probe is underway. A successful `SELECT 1` changes the lifecycle to READY. A failed probe or absent database configuration changes it to TEMPORARILY_UNAVAILABLE; subsequent readiness requests continue probing and may restore READY when the database recovers. An invalid configured database URL is classified as FATAL_ERROR. No timeout or retry-count exhaustion alone becomes fatal.

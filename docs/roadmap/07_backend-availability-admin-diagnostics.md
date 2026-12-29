@@ -260,3 +260,25 @@ These are planning scopes, not pre-created PR numbers or implementation authoriz
 - Admin PIN security is a mandatory design-and-approval gate before PIN implementation.
 - Warning-entry visibility after READY and detailed Review Mode controls remain unresolved.
 - No implementation, schema migration, production data operation, Render configuration change, environment-variable change, deployment, merge or paid service is authorized by this roadmap.
+
+
+## 7. PR #162 implementation tracking — Phases A + B + C
+
+PR #162 is the implementation scope for the first three phases. The roadmap's original acceptance criteria remain binding.
+
+| Phase | PR #162 scope | Delivery status |
+|---|---|---|
+| A — Readiness Contract | Structured `/api/health/ready` response states, stable safe error code, HTTP mapping and no-store behavior | Implemented; exact-head CI passed in PR #162 |
+| B — Backend Lifecycle | Distinguish startup-in-progress, ready, temporary database unavailability and explicitly fatal invalid startup configuration; continue readiness probing after transient failure | Implemented; exact-head CI passed in PR #162 |
+| C — Frontend Cold Start | Immediate probe, 0→99.9% visual progress over 12s, 12s initial polling, indefinite 6s WAITING polling, single-flight requests, explicit fatal ERROR and Refresh Page | Implemented; exact-head CI passed in PR #162 |
+
+### Contract targeted by PR #162
+
+- HTTP 200: `{ status: "READY", service: "lexigraph-api", dependencies: { database: "READY" } }`
+- HTTP 503 INITIALIZING: `{ status: "INITIALIZING", service: "lexigraph-api", dependencies: { database: "INITIALIZING" } }`
+- HTTP 503 temporary outage: `{ status: "TEMPORARILY_UNAVAILABLE", service: "lexigraph-api", dependencies: { database: "UNAVAILABLE" } }`
+- HTTP 503 fatal configuration: `{ status: "FATAL_ERROR", service: "lexigraph-api", dependencies: { database: "ERROR" }, error: { code: "INITIALIZATION_FAILED" } }`
+
+Only HTTP 200 + READY authorizes frontend entry. Only HTTP 503 + FATAL_ERROR + the recognized `INITIALIZATION_FAILED` code authorizes the fatal screen. Other statuses and payloads remain WAITING. The fatal code carries no configuration value, raw exception, credential or stack trace.
+
+PR #162 implemented Phases A/B/C. Exact-head GitHub Actions push run #2608 and pull-request run #2609 both passed on `d3f697a9faf70711d91dac768615c1586765ecf5` (59 test files / 415 tests; frontend/backend typechecks and builds plus PostgreSQL-backed checks passed). Phase D/E/F/G/H remain separate. No PIN or Review Mode work is included. No Render settings, production database, migration or deployment is changed.
