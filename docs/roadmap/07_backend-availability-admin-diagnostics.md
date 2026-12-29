@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Backend Availability & Admin Diagnostics Roadmap
 
-**Status:** Phases A–G implemented and merged. Phase H (integration & acceptance) is in progress on `test/backend-availability-phase-h-pr166`.
+**Status:** Phases A–H implemented and merged. PR #166 completed automated integration/security acceptance and Chromium desktop/mobile-viewport acceptance. Physical-device and additional-browser acceptance remain pending. Hotfix #167 tracks the owner-requested entry, gear and Admin configuration corrections.
 **Version:** 2.0.2
 **Date:** 29 December 2026
 **Documented by:** The Grand Prophet
