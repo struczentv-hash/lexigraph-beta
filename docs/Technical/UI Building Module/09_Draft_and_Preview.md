@@ -12,7 +12,7 @@ The approved save behavior is:
 - recovery of the current Draft after interruption or return;
 - no requirement to preserve every intermediate editing action as a separate Draft revision.
 
-This baseline refers to one recoverable current Draft per Page unless a later owner decision expands the model. Multi-Admin concurrent editing and conflict resolution remain open.
+This baseline refers to one recoverable current Draft per Page unless a later owner decision expands the model. Multi-Admin concurrent editing and conflict resolution are tracked in [The Opened](../../The_Opened.md).
 
 ## 2. Autosave and recovery
 

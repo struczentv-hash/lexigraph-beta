@@ -44,7 +44,7 @@ The intended conceptual model is:
 - **Reusable Definition:** a centrally shared component composition that can be instantiated across Pages.
 - **Component Instance Override:** selected instance-level values that override inherited values from a Reusable Definition.
 
-These are conceptual boundaries, not approved database tables or Prisma model names. Exact persistence schemas, APIs and storage formats remain for a later technical design and owner review.
+These are conceptual boundaries, not approved database tables or Prisma model names. Exact persistence schemas, APIs and storage formats are tracked in [The Opened](../../The_Opened.md) for later technical design and owner review.
 
 ## 4. Separation of responsibilities
 
