@@ -30,7 +30,7 @@ The Admin controls each published Page's exposure mode:
 - **Page Link:** reachable through links from other Pages;
 - **Unlisted:** not exposed in Navigation by default.
 
-Whether Unlisted Pages are blocked from direct URL access is unresolved; do not infer that Unlisted means private or inaccessible.
+Unlisted direct-access semantics are tracked in [The Opened](../../The_Opened.md); do not infer that Unlisted means private or inaccessible.
 
 ## 3. Core architectural model
 

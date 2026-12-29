@@ -68,9 +68,4 @@ Serious validation errors block Publish. Warnings may be displayed without block
 
 ## 7. Open questions
 
-- Autosave interval/debounce and save-status vocabulary.
-- Offline editing and local recovery boundaries.
-- Multi-Admin concurrent Draft editing.
-- Exact distinction between unsaved Live Preview and persisted Full Preview.
-- Which Actions are simulated or disabled in Preview.
-- Validation warning/error taxonomy.
+Draft autosave/offline recovery, Live versus Full Preview, concurrent editing, mutating Action preview, and validation-policy questions are tracked in [The Opened](../../The_Opened.md).

@@ -3,7 +3,7 @@
 - Reorganizes docs/technical into one current source-of-truth set and consolidates Workspace, Spatial Graph, Availability/Admin, Media Storage, and UI specifications.
 - Reconciles the database schema documentation against the current Prisma schema (33 models and 22 enums) and current implementation.
 - Moves historical UI hotfix and Neon storage audit snapshots into docs/archive/ while retaining their effective decisions in current specifications.
-- Updates affected feature, roadmap, ongoing, history, and archive links; reconciles stale merged-state records for the availability/Admin work.
+- Centralizes unresolved Building Mode questions in The Opened, updates affected feature/roadmap/history/archive links, and reconciles stale merged-state records for the availability/Admin work.
 - Documentation-only work on the existing open PR #170. No source code, Prisma schema, migration, production data operation, secret change, or deployment.
 
 ## 2026-12-29 — Hotfix #168: nested Custom Configuration and independent image/PIN setup

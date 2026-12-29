@@ -1,6 +1,6 @@
 # UI Rework — Lexigraph 2.0.1
 
-**Status:** COMPLETE — Phases A–F and Hotfixes #137–#142 merged  
+Status: ACTIVE
 **Version:** 2.0.1  
 **Date:** 26 December 2026 (closed after PR #142 merge)  
 **Documented by:** The Grand Prophet

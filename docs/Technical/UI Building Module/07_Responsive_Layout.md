@@ -41,7 +41,7 @@ The exact viewport dimensions are not fixed by this baseline. They should be sel
 
 ## 5. Breakpoint policy — open
 
-Exact breakpoint values, names, range boundaries and overrideable properties have not been approved.
+Exact breakpoint values, names, range boundaries and overrideable properties are tracked in [The Opened](../../The_Opened.md).
 
 Do not hard-code arbitrary breakpoint values as product policy in Phase A. A later specification must define:
 - breakpoint names and ranges;

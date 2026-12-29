@@ -68,11 +68,11 @@ The protection model must distinguish:
 - fields or structural regions that may be locked;
 - operations requiring explicit confirmation.
 
-The exact protected-page inventory and per-Page customization matrix are open design tasks. Do not assume every property of a System Page is editable or that every System Page is entirely immutable.
+The protected-page inventory and per-Page customization matrix are tracked in [The Opened](../../The_Opened.md). Do not assume every property of a System Page is editable or that every System Page is entirely immutable.
 
 ## 6. Page lifecycle
 
-The product baseline includes Draft editing, Publish and Published Version history. Detailed lifecycle states, deletion/archive behavior for Admin-created Pages, slug changes, redirects, and handling of Pages referenced by other Pages remain to be specified.
+The product baseline includes Draft editing, Publish and Published Version history. Detailed Page lifecycle and reference rules are tracked in [The Opened](../../The_Opened.md).
 
 At minimum:
 - editing a Draft does not alter Published content;
@@ -85,7 +85,7 @@ At minimum:
 - ADMIN can create an official Page and edit supported existing Pages.
 - USER cannot enter Building Mode or invoke its APIs.
 - Navigation, Page Link and Unlisted are distinguishable and configured per Page.
-- Unlisted direct URL behavior is explicit before release.
+- Resolve Unlisted direct URL behavior as tracked in [The Opened](../../The_Opened.md) before release.
 - Protected System Pages cannot be accidentally deleted or structurally broken.
 - Links to Pages resolve safely and do not bypass access checks.
 - Draft edits do not affect Published rendering.
@@ -93,10 +93,4 @@ At minimum:
 
 ## 8. Open questions
 
-- Exact Page-level authorization and audience model.
-- Direct URL behavior for Unlisted Pages.
-- Page slug uniqueness, rename and redirect policy.
-- Deletion/archive behavior for Admin-created Pages.
-- System Page inventory and allowed customization matrix.
-- Navigation ordering and conflict rules.
-- What happens when a linked Page is archived or deleted.
+The authoritative unresolved Page-management questions are tracked in [The Opened](../../The_Opened.md).

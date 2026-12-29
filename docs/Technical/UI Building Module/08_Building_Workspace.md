@@ -78,8 +78,4 @@ The detailed behavior of these modes is specified in document 09.
 
 ## 8. Open questions
 
-- Exact panel widths and responsive editor layout.
-- Whether sidebar tabs preserve independent scroll/selection state.
-- Canvas zoom/pan behavior and keyboard shortcuts.
-- How multi-select behaves across nested parent/child boundaries.
-- How editor selection behaves when a selected component is deleted or hidden.
+Building Workspace panel geometry, sidebar state, Canvas navigation, nested multi-select, and selection lifecycle questions are tracked in [The Opened](../../The_Opened.md).

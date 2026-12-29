@@ -19,7 +19,7 @@ Every successful Publish creates a formal Published Version:
 
 The system must retain Published Version history and make prior versions available for review and rollback.
 
-Exact version numbering, metadata and retention policy remain open.
+Version numbering, metadata and retention policy are tracked in [The Opened](../../The_Opened.md).
 
 ## 3. Validation gate
 
@@ -41,7 +41,7 @@ The implementation must preserve this invariant even if failure occurs during:
 - activation of the new version;
 - cache or runtime propagation.
 
-The exact atomic activation and consistency strategy must be designed before implementation. Do not assume a particular database transaction or deployment architecture without review.
+The atomic activation and consistency design is tracked in [The Opened](../../The_Opened.md). Do not assume a particular database transaction or deployment architecture without review.
 
 ## 5. Rollback
 
@@ -53,7 +53,7 @@ Rollback must:
 - record the rollback as a new auditable activation event;
 - leave the current Draft available unless an explicit policy says otherwise.
 
-Whether rollback creates a new Published Version snapshot or an activation record referencing an existing immutable version is a technical decision still to be finalized. In either case, historical content must remain immutable.
+The rollback record model is tracked in [The Opened](../../The_Opened.md). In either case, historical content must remain immutable.
 
 ## 6. Global consistency
 
@@ -61,10 +61,4 @@ The product intent is immediate global application. Implementation must define h
 
 ## 7. Open questions
 
-- Version numbering and metadata.
-- Atomic active-version switch.
-- Cache invalidation and propagation guarantees.
-- Rollback record model.
-- Asset retention and cleanup when versions are no longer active.
-- Audit event detail and actor attribution.
-- Concurrent Publish attempts and stale Draft detection.
+The authoritative unresolved Publishing and Rollback questions are tracked in [The Opened](../../The_Opened.md).

@@ -59,16 +59,7 @@ The Admin authors primarily on a Laptop. The editor adapts to Tablet and Mobile 
 
 ## Open design questions
 
-These are intentionally unresolved and must not be silently converted into implementation assumptions:
-
-- Does Unlisted prevent direct URL access, or only remove the Page from Navigation?
-- What Page-level access/visibility rules, if any, are required beyond the Navigation/Link/Unlisted exposure mode?
-- What exact breakpoint values and per-component responsive override properties are supported?
-- Which APIs, data shapes, and operations are allowlisted for Data Binding and Actions?
-- What exact validation rules apply to each component and to a complete Page?
-- What are the exact customization limits and protected operations for each System Page?
-- How should concurrent Admin editing of the same Draft be detected and reconciled?
-- What atomic publication mechanism is appropriate for switching the active Published Version?
+All unresolved product and technical questions are tracked in [The Opened](../../The_Opened.md). Resolve each before the affected implementation phase; do not silently convert uncertainty into an implementation assumption.
 
 ## Approval and implementation boundary
 

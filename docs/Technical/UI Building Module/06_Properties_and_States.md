@@ -70,8 +70,4 @@ Visual properties must not be the sole carrier of meaning. Interactive component
 
 ## 8. Open questions
 
-- Exact shared property set.
-- Exact component-specific property schemas and defaults.
-- Which properties are overrideable at Tablet/Mobile breakpoints.
-- Which state transitions are supported by each component.
-- How state is persisted versus derived at runtime.
+Property schemas, responsive overrides, component state transitions, and state persistence questions are tracked in [The Opened](../../The_Opened.md).

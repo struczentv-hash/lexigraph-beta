@@ -88,10 +88,4 @@ No real mutation should be performed in Preview unless a separate explicit safe 
 
 ## 8. Open questions
 
-- Exact existing APIs suitable for allowlisting.
-- Binding expression syntax and type system.
-- Supported data transformations and their limits.
-- Action registry inventory and versioning.
-- Composite Action ordering, branching, retries and failure handling.
-- Permission model for Pages that display user-specific data.
-- Preview execution/simulation policy.
+The authoritative unresolved Data Binding, Action Registry, and Preview questions are tracked in [The Opened](../../The_Opened.md).

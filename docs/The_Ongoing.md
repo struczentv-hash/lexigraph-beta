@@ -12,15 +12,7 @@
 
 The next UI Building Module milestone after Phase A documentation review is Phase B — Building Workspace. Phase B has not been authorized.
 
-The following Building Mode questions remain open and must not be silently decided:
-- Whether Unlisted Pages are reachable by direct URL, or merely omitted from Navigation.
-- Page-level access rules beyond the Navigation/Link/Unlisted exposure setting.
-- Exact responsive breakpoints and per-component overrides.
-- API/data-binding and Action Registry allowlists.
-- System Page customization and protected-operation limits.
-- Concurrent Draft editing and atomic Publish activation.
-
-The authoritative design baseline is [UI Building Module](Technical/UI%20Building%20Module/README.md).
+Unresolved product and technical questions are tracked in [The Opened](The_Opened.md). Resolve them before the affected implementation phase; do not silently infer answers.
 
 ## Current operational gates
 

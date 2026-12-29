@@ -52,7 +52,7 @@ The owner selected a simple explicit synchronization model:
 - Existing instance-level overrides are preserved according to the shared-definition/override model.
 - Do not introduce elaborate per-instance version pinning or complex version histories for children.
 
-The exact conflict UI for a child instance with a local override on a property changed by the parent remains to be specified. The safe baseline is to preserve the override unless the owner approves a different explicit behavior.
+The conflict UI for a parent-definition change and child override is tracked in [The Opened](../../The_Opened.md). The approved safe baseline is to preserve the instance override.
 
 ## 6. Lifecycle
 
@@ -75,10 +75,4 @@ Before a shared change is saved or synchronized, the editor should make its glob
 
 ## 8. Open questions
 
-- Whether definition editing has its own Draft/Publish lifecycle or uses a separate save-and-sync flow.
-- How to show the complete impact list before Sync to Children.
-- How to handle incompatible child structures after a definition change.
-- Whether a definition can be moved between categories or tagged.
-- How to handle Page publication when it references an archived definition.
-
-These questions must be resolved before the corresponding implementation scope.
+Reusable Definition lifecycle, Sync impact preview, incompatible child structures, and archive-reference questions are tracked in [The Opened](../../The_Opened.md).
