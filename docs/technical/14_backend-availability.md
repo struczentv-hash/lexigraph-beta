@@ -1,6 +1,6 @@
 # Backend Availability, Cold Start and Admin Diagnostics
 
-**Status:** Owner-approved behavior specification. Phases A–G are implemented and merged (PR #165). Phase H automated integration/security acceptance is implemented in PR #166 and exact-head CI passed; browser-level desktop/mobile acceptance remains pending. Production rollout remains separately gated.
+**Status:** Owner-approved behavior specification. Phases A–G are implemented and merged (PR #165). Phase H automated integration/security acceptance and Chromium desktop/mobile viewport acceptance are implemented in PR #166; exact-head push workflow #2743 and PR workflow #2744 passed. Physical-device and additional-browser acceptance remain pending. Production rollout remains separately gated.
 **Version:** Lexigraph 2.0.2
 **Documented by:** The Grand Prophet
 
