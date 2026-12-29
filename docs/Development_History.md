@@ -1121,5 +1121,5 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - Frontend only enters the application on an explicitly valid READY response; transient unavailability remains WAITING, and fatal ERROR requires an explicit structured backend classification.
 - Adds coverage for response classification, polling cadence/state transitions and backend readiness response behavior.
 - Scope excludes Runtime Recovery, availability animation polish, Admin PIN/Review Mode, production Render configuration, migrations, production data operations and deployment.
-- Exact-head GitHub Actions CI result is to be recorded only after the workflow completes.
+- **Exact-head GitHub Actions CI:** push run #2608 and pull-request run #2609 both passed on `d3f697a9faf70711d91dac768615c1586765ecf5`. Domain suite: 59 test files / 415 tests passed; frontend and backend TypeScript checks/builds and PostgreSQL-backed integration checks passed.
 - **Author:** The Grand Prophet.
