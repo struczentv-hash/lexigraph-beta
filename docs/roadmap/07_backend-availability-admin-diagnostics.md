@@ -311,3 +311,28 @@ The custom uploaded image in authenticated ADMIN → Account → Admin is the hi
 ### PIN-screen shared icon clarification
 
 The same custom image uploaded in authenticated ADMIN → Account → Admin is used in two places: (1) the hidden entry button at the bottom-left of the availability screen, and (2) an image displayed above the `Alyosha Exclusive!!!` title in the PIN-entry menu. These are the same configured image asset, not separate uploads. The Accept button keeps its normal icon and is not customized by this setting.
+
+
+## 10. Phase H execution tracking — PR #166
+
+Phase H is being executed on `test/backend-availability-phase-h-pr166`. The pre-implementation audit found several acceptance gaps:
+
+- Existing frontend tests covered the readiness classifier and timing constants, but not the Admin Review Mode sequence as a separately testable state transition.
+- Existing Admin PIN unit tests did not cover reset of the complete rolling-failure history, missing-pepper behavior, or authenticated/public endpoint behavior over HTTP with PostgreSQL.
+- The availability gate fetched the public Review Mode image only once at page load. A sleeping/unavailable Render API could make that request fail permanently for the current page, even after the API became available.
+- Timed Review Mode playback advanced through a nested state update when reaching READY; the playback lifecycle can be expressed more deterministically.
+
+### H implementation in progress
+
+- Added PostgreSQL-backed HTTP acceptance for ADMIN-only settings, USER denial, strict ASCII PIN format, public boolean-only verification, no session/token grant, rolling 15-minute failures, first 15-minute lockout, reset while locked, full reset cleanup, expiry of old attempts, successful verification reset, one-hour escalation, and audit-event coverage.
+- Added a regression test and fix so changing/resetting the PIN clears `failedAttemptTimes` as well as counters and lockout fields.
+- Added fail-closed missing-pepper coverage.
+- Extracted the Review Mode sequence and playback interval into a deterministic module with sequence/terminal-state tests; changed playback to a one-step timeout lifecycle that cleans up on pause, restart, exit and READY.
+- The availability gate now retries public Review Mode settings every six seconds while the initial screen remains active, avoids overlapping settings requests, and stops retrying after a valid settings response or READY.
+
+### Verification boundary
+
+- The existing exact-head PR #165 CI passed, and post-merge `main` workflow #2711 passed on merge commit `5bad406cf8b09e38e4f7d79c7c68cb0a9044c216`.
+- PR #166 automated tests, PostgreSQL HTTP acceptance, typechecks, builds and dependency audit are pending completion of its exact-head CI.
+- Browser-level desktop/mobile checks and real-device checks are not claimed by this implementation branch; they remain explicit acceptance evidence to collect before Phase H can be declared complete.
+- No production migration, production pepper configuration, Render setting, data operation, deployment or production test is included.
