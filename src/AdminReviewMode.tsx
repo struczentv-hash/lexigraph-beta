@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AvailabilityGear from "./AvailabilityGear";
 import {
   ADMIN_REVIEW_PLAYBACK_INTERVAL_MS,
   ADMIN_REVIEW_STEPS,
