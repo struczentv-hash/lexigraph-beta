@@ -2,7 +2,9 @@
 
 - **Scope:** Add the hidden preview entry to the normal Sign in screen; replace the Unicode availability glyph with a recognizable rotating SVG cog; move Admin PIN and shared-image settings into Admin → Custom Configuration → Preview Button and PIN.
 - **Documentation-first commit:** `e6a0de0f45dde25f3b4881dec48d3af8cc95fbf8` adds the authoritative correction specification.
-- **Implementation:** In progress; no production deployment or production configuration change.
+- **Implementation:** Completed on `hotfix/admin-custom-configuration-preview-gear-pr167`, final head `716e61f09e7eab8ebd46080bf3c03e5a1c463194`.
+- **Exact-head CI:** Push workflow #2783 and pull-request workflow #2784 both completed successfully. Frontend/backend/database checks and Chromium browser acceptance passed, including the sign-in entry, shared image, Admin Custom Configuration, SVG gear rotation and Runtime Recovery regression.
+- **Status:** PR #167 open; not merged. No production configuration change or deployment.
 
 ## 2026-12-29 — PR #166: test(availability): complete Phase H integration and acceptance
 
