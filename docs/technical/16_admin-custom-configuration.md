@@ -1,6 +1,6 @@
 # Admin Custom Configuration — Preview Button and PIN
 
-**Status:** Owner-requested corrective scope for Hotfix #167.
+**Status:** Implemented in PR #167 at `716e61f09e7eab8ebd46080bf3c03e5a1c463194`; exact-head push CI #2783 and PR CI #2784 passed. PR remains open and unmerged.
 **Date:** 29 December 2026
 **Documented by:** The Grand Prophet
 
