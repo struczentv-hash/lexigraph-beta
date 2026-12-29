@@ -689,3 +689,14 @@ model AdminDiagnosticConfig {
   adminUser         User       @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
   iconMediaAsset    MediaAsset? @relation(fields: [iconMediaAssetId], references: [id], onDelete: SetNull)
 }
+
+
+model AdminDiagnosticAudit {
+  id          String   @id @default(uuid()) @db.Uuid
+  adminUserId String   @db.Uuid
+  eventType   String
+  outcome     String?
+  createdAt   DateTime @default(now())
+  adminUser   User     @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  @@index([adminUserId, createdAt])
+}
