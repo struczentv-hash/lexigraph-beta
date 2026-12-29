@@ -16,7 +16,7 @@ on:
         required: true
         type: string
       confirm_render_env:
-        description: Type READY after setting Neon credentials, API_PUBLIC_BASE_URL, and CORS in the protected Render API environment.
+        description: Type READY after setting Neon credentials, API_PUBLIC_BASE_URL, CORS, and ADMIN_DIAGNOSTIC_PIN_PEPPER in the protected Render API environment.
         required: true
         type: string
       confirm_db_backup:
