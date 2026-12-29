@@ -333,6 +333,6 @@ Phase H is being executed on `test/backend-availability-phase-h-pr166`. The pre-
 ### Verification boundary
 
 - The existing exact-head PR #165 CI passed, and post-merge `main` workflow #2711 passed on merge commit `5bad406cf8b09e38e4f7d79c7c68cb0a9044c216`.
-- PR #166 automated tests, PostgreSQL HTTP acceptance, typechecks, builds and dependency audit are pending completion of its exact-head CI.
+- Exact implementation head `33c042d2faa2fdf3d92f9c7dccd78e3cb72260ac` passed push workflow #2729 and pull-request workflow #2730. The full 33-step CI job passed, including 429 unit tests, frontend/backend typechecks and builds, Prisma/PostgreSQL checks, existing HTTP E2E, new Admin Diagnostic HTTP E2E, readiness checks and dependency audit.
 - Browser-level desktop/mobile checks and real-device checks are not claimed by this implementation branch; they remain explicit acceptance evidence to collect before Phase H can be declared complete.
 - No production migration, production pepper configuration, Render setting, data operation, deployment or production test is included.
