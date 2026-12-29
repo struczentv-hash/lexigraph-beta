@@ -13,7 +13,7 @@ export class AdminDiagnosticsService {
 
   private pepper(): string {
     const value = process.env.ADMIN_DIAGNOSTIC_PIN_PEPPER?.trim() ?? "";
-    if (!value) throw new ServiceUnavailableException("Admin diagnostic PIN is not configured.");
+    if (value.length < 32) throw new ServiceUnavailableException("Admin diagnostic PIN is not configured.");
     return value;
   }
 
@@ -50,18 +50,22 @@ export class AdminDiagnosticsService {
       if (matches) {
         await tx.adminDiagnosticConfig.update({
           where: { id: 1 },
-          data: { failedAttempts: 0, windowStartedAt: null, lockedUntil: null, lockoutCycles: 0 },
+          data: { failedAttempts: 0, failedAttemptTimes: [], windowStartedAt: null, lockedUntil: null, lockoutCycles: 0 },
         });
         return { success: true };
       }
-      const windowActive = current.windowStartedAt !== null && currentTime.getTime() - current.windowStartedAt.getTime() < WINDOW_MS;
-      const nextAttempts = windowActive ? current.failedAttempts + 1 : 1;
+      const recentFailures = current.failedAttemptTimes.filter(
+        timestamp => currentTime.getTime() - timestamp.getTime() < WINDOW_MS,
+      );
+      recentFailures.push(currentTime);
+      const nextAttempts = recentFailures.length;
       if (nextAttempts >= 5) {
         const nextCycles = current.lockoutCycles + 1;
         await tx.adminDiagnosticConfig.update({
           where: { id: 1 },
           data: {
             failedAttempts: 0,
+            failedAttemptTimes: [],
             windowStartedAt: null,
             lockedUntil: new Date(currentTime.getTime() + (nextCycles >= 2 ? ESCALATED_LOCKOUT_MS : INITIAL_LOCKOUT_MS)),
             lockoutCycles: nextCycles,
@@ -70,7 +74,7 @@ export class AdminDiagnosticsService {
       } else {
         await tx.adminDiagnosticConfig.update({
           where: { id: 1 },
-          data: { failedAttempts: nextAttempts, windowStartedAt: windowActive ? current.windowStartedAt : currentTime },
+          data: { failedAttempts: nextAttempts, failedAttemptTimes: recentFailures, windowStartedAt: recentFailures[0] ?? currentTime },
         });
       }
       return { success: false };
