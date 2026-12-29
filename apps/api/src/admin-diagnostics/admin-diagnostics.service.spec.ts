@@ -102,6 +102,47 @@ describe("AdminDiagnosticsService", () => {
     expect(hasher.verify).not.toHaveBeenCalled();
   });
 
+  it("allows the shared image to be configured before any PIN exists", async () => {
+    prisma.adminDiagnosticConfig.findUnique.mockResolvedValueOnce(null);
+    prisma.mediaAsset.findUnique.mockResolvedValue({
+      id: "00000000-0000-4000-8000-000000000002",
+      source: "SYSTEM",
+      category: "AVATAR",
+      status: "ACTIVE",
+      visibility: "PUBLIC",
+      publishedAt: now,
+    });
+    await service.setIcon(config.adminUserId, "00000000-0000-4000-8000-000000000002");
+    expect(prisma.adminDiagnosticConfig.upsert).toHaveBeenCalledWith({
+      where: { id: 1 },
+      create: {
+        adminUserId: config.adminUserId,
+        pinHash: null,
+        iconMediaAssetId: "00000000-0000-4000-8000-000000000002",
+      },
+      update: {
+        adminUserId: config.adminUserId,
+        iconMediaAssetId: "00000000-0000-4000-8000-000000000002",
+      },
+    });
+  });
+
+  it("reports PIN readiness without exposing the server pepper", async () => {
+    const available = await service.getAdminSettings();
+    expect(available).toMatchObject({ pinConfigured: true, pinAvailable: true });
+    expect(available).not.toHaveProperty("pepper");
+    delete process.env.ADMIN_DIAGNOSTIC_PIN_PEPPER;
+    const unavailable = await service.getAdminSettings();
+    expect(unavailable.pinAvailable).toBe(false);
+    expect(unavailable).not.toHaveProperty("pepper");
+  });
+
+  it("does not verify a missing PIN hash", async () => {
+    config.pinHash = null;
+    expect(await service.verifyPin("1234")).toEqual({ success: false });
+    expect(hasher.verify).not.toHaveBeenCalled();
+  });
+
   it("returns success only for a matching PIN and clears lockout history", async () => {
     hasher.verify.mockResolvedValue(true);
     config.failedAttempts = 3;
