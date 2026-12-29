@@ -119,6 +119,9 @@ export class AdminDiagnosticsService {
       where: { id: 1 },
       data: { adminUserId, iconMediaAssetId: assetId },
     });
+    await this.prisma.adminDiagnosticAudit.create({
+      data: { adminUserId, eventType: "REVIEW_ICON_UPDATED", outcome: "SUCCESS" },
+    });
     return { success: true };
   }
 
