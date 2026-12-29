@@ -166,7 +166,7 @@ Phases C and D may be developed independently after the readiness contract and b
 
 **Exit gate:** Visual and accessibility review passes; motion remains subordinate to the availability message and controls.
 
-### Phase F — Admin PIN Security Design and Approval Gate
+### Phase F — Admin PIN Security and Account Management
 
 **Objective:** Resolve security and lifecycle questions before any PIN-related implementation.
 
@@ -187,9 +187,9 @@ Phases C and D may be developed independently after the readiness contract and b
 - Reset/recovery and lockout behavior are explicit.
 - Owner reviews and explicitly approves the design.
 
-**Exit gate:** This is a hard approval gate. No PIN storage, endpoint, UI setup or verification implementation may begin until the owner approves the proposed security design.
+**Owner approval:** Approved on 29 December 2026. Argon2id + server-held pepper; five failed attempts per 15 minutes, 15-minute lockout escalating to one hour; Admin can freely change/reset PIN in Account → Admin; no elaborate time-limited grant. Implementation is authorized, while production secret configuration and deployment remain separately gated.
 
-### Phase G — Admin Diagnostic Entry and Review Mode
+### Phase G — Admin Diagnostic Entry and Review Mode (authorized)
 
 **Objective:** Let an authorized Admin preview the availability experience without interacting with real backend health.
 
@@ -201,8 +201,7 @@ Phases C and D may be developed independently after the readiness contract and b
 - Preview the complete sequence: `START → WAIT → ERROR → RECONNECT → READY`.
 - Keep simulated state local and isolated; do not call endpoints that change real health or mutate application data.
 - Ensure leaving Review Mode restores the live availability view without stale simulated state leaking into it.
-- Treat visibility of the warning entry after READY as unresolved until the owner decides; do not extend its visibility by assumption.
-- Treat exact manual-step/timed-playback controls as design details requiring review before they are finalized.
+- Keep the warning-sign entry limited to the initial availability screen; do not expose it after READY. Use a clear manual step-through control and an optional timed playback with pause/restart. These are implementation choices within the owner's authorization.
 
 **Acceptance criteria**
 - Ordinary USER accounts cannot access Review Mode, even with a guessed PIN.
@@ -213,7 +212,7 @@ Phases C and D may be developed independently after the readiness contract and b
 
 **Exit gate:** Admin authorization, simulation isolation and lifecycle tests pass; unresolved UI behavior is approved.
 
-### Phase H — Integration and Acceptance
+### Phase H — Integration and Acceptance (authorized)
 
 **Objective:** Verify the full feature across startup, fatal failure, runtime outage, reconnect and Admin simulation.
 
@@ -257,9 +256,9 @@ These are planning scopes, not pre-created PR numbers or implementation authoriz
 - PR #161 establishes the owner-approved behavior specification and documentation baseline.
 - This roadmap is a proposed delivery sequence; phases A–H are not yet implemented by this roadmap.
 - Structured readiness schema, HTTP mapping, backend lifecycle implementation and Runtime Recovery classifier remain implementation design work.
-- Admin PIN security is a mandatory design-and-approval gate before PIN implementation.
-- Warning-entry visibility after READY and detailed Review Mode controls remain unresolved.
-- No implementation, schema migration, production data operation, Render configuration change, environment-variable change, deployment, merge or paid service is authorized by this roadmap.
+- Admin PIN security design is owner-approved; Phase F implementation is authorized.
+- Warning-entry visibility after READY and detailed Review Mode controls are resolved by the implementation defaults recorded above.
+- Implementation of Phases F–H is owner-authorized. Production secret configuration, production migration/data operation, Render configuration change, deployment and merge remain subject to their separate approval boundaries.
 
 
 ## 7. PR #162 implementation tracking — Phases A + B + C
@@ -300,3 +299,15 @@ The exact implementation head and CI evidence must be added after verification. 
 - Full CI job passed, including domain tests, frontend/backend typechecks and builds, Prisma validation/migration checks, PostgreSQL integration tests, readiness checks and dependency security audit.
 - Netlify previews for `lexigraph-beta` and `netlify-frontend-ui` passed. The separate legacy `hjhjs` preview failed and is not the production frontend host.
 - PR #163 remains open. No merge, production deployment or production testing is claimed.
+
+
+## 9. Owner clarification — Phase G/H implementation baseline (29 December 2026)
+
+The owner selected PIN-only entry for the isolated UI Preview. This later decision overrides the roadmap's earlier requirement that Review Mode entry be bound to an authenticated ADMIN session. The PIN verification endpoint is intentionally narrow: it returns only whether the submitted PIN is valid and never issues a token, session, role, or authorization grant. Review Mode is entirely client-side and must not call mutation endpoints or read user data. The four-digit PIN is validated server-side; the input field itself has no length or character restriction. On incorrect PIN, the UI immediately exits the PIN screen to the main availability screen; the attempt still counts toward server-side lockout. On correct PIN, it opens the complete `START → WAIT → ERROR → RECONNECT → READY` preview. The exact title is `Alyosha Exclusive!!!`, and the input description/placeholder is `Ignore this ~ !`.
+
+The custom uploaded image in authenticated ADMIN → Account → Admin is the hidden bottom-left entry icon, not the Accept button icon. The default icon can be restored. Admin-only setup/reset and icon changes remain authenticated. The UI preview must be isolated from real backend readiness, application data and persistent state. Production pepper configuration, production migration, deployment and merge remain separate owner-controlled actions.
+
+
+### PIN-screen shared icon clarification
+
+The same custom image uploaded in authenticated ADMIN → Account → Admin is used in two places: (1) the hidden entry button at the bottom-left of the availability screen, and (2) an image displayed above the `Alyosha Exclusive!!!` title in the PIN-entry menu. These are the same configured image asset, not separate uploads. The Accept button keeps its normal icon and is not customized by this setting.

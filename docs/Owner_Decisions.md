@@ -375,3 +375,27 @@ Authoritative behavior and acceptance criteria: [Backend Availability, Cold Star
 - Exact Review Mode step/timing controls are not yet decided.
 
 This approval records product behavior and a documentation baseline only. It does not authorize runtime implementation, schema/migration changes, Render configuration, production operations, or deployment.
+
+
+## 2026-12-29 — Backend Availability Phases F, G and H approved
+
+1. **PIN storage:** store a backend-only Argon2id verifier with a server-held pepper; never persist or expose plaintext PIN.
+2. **Rate limiting:** five failed attempts within a rolling 15-minute window trigger a 15-minute lockout. Repeated lockout cycles escalate to one hour. Enforce server-side and supplement with request/IP throttling.
+3. **PIN lifecycle:** the authenticated Admin may freely change or reset the PIN in Account → Admin without entering the current PIN and without password re-authentication.
+4. **Authorization:** PIN is a secondary confirmation only. An authenticated ADMIN session and backend role checks remain mandatory. Keep the grant flow simple; no elaborate time-limited grant is required. A USER cannot access Review Mode even if they know the PIN.
+5. **Review Mode:** owner authorizes implementation of an isolated simulation of START → WAIT → ERROR → RECONNECT → READY. Simulated state must never call or mutate real backend health, application data or user data.
+6. **Entry visibility:** the warning-sign entry appears on the initial availability screen only and is not shown after READY.
+7. **Controls:** engineering may select straightforward manual step-through plus optional timed playback, pause, restart and exit controls, provided simulation remains clearly labelled and isolated.
+8. **Integration:** Phase H is authorized and must verify startup/recovery/error paths, PIN setup/change/reset/lockout, ADMIN-only authorization, simulation isolation, no unsafe mutation replay, accessibility, responsive behavior and exact-head CI.
+
+This approval authorizes implementation in PRs. It does not authorize merging, production pepper configuration, production migrations/data operations, Render changes or deployment; those remain separately gated.
+
+
+## 2026-12-29 — Admin Review Mode PIN-only entry and custom hidden icon
+
+The owner explicitly changed the Review Mode entry flow: tapping the hidden bottom-left icon opens the `Alyosha Exclusive!!!` PIN screen. The description/placeholder is exactly `Ignore this ~ !`. The browser input has no character-type or length restriction; validation occurs only on Accept, and the backend accepts only the exact four-digit PIN. A correct PIN opens the isolated UI Preview/Review Mode. An incorrect PIN immediately closes the PIN screen and returns to the main availability screen without an error page, while still counting the failed attempt toward server-side lockout. No Admin username/password login is required for this preview-only flow. This PIN does not grant account access, admin privileges, API authorization or access to user data. The image uploaded in Account → Admin customizes the hidden entry icon at the bottom-left; it does not customize the Accept button. PIN setup/change/reset and icon customization remain behind the authenticated ADMIN Account → Admin area. Review Mode must remain a local simulation and must not mutate real readiness or application data.
+
+
+### PIN-screen shared icon clarification
+
+The same custom image uploaded in authenticated ADMIN → Account → Admin is used in two places: (1) the hidden entry button at the bottom-left of the availability screen, and (2) an image displayed above the `Alyosha Exclusive!!!` title in the PIN-entry menu. These are the same configured image asset, not separate uploads. The Accept button keeps its normal icon and is not customized by this setting.

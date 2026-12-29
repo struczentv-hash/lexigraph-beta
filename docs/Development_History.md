@@ -1142,3 +1142,15 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - **Coverage:** domain unit tests, frontend/backend TypeScript checks and builds, Prisma validation/migration synchronization, PostgreSQL integration checks, readiness tests and dependency security audit all passed.
 - **Preview checks:** `netlify-frontend-ui` and `lexigraph-beta` succeeded; legacy `hjhjs` preview failed. This legacy preview is not the production frontend host.
 - **Release boundary:** PR remains open; no merge, Cloudflare production deployment, Render configuration change or production test is claimed.
+
+
+## 2026-12-29 — Owner approval for Admin PIN, Review Mode and integration (Phases F–H)
+
+Owner approved the complete Phase F security design: backend-only Argon2id verifier with server-held pepper; five failed attempts within 15 minutes cause a 15-minute lockout, escalating to one hour after repeated lockout cycles; Admin can freely change/reset PIN in Account → Admin without current PIN or password re-authentication; no elaborate time-limited diagnostic grant. PIN is secondary confirmation only and never replaces backend ADMIN authorization.
+
+Owner authorized implementation of Phases F, G and H. Review Mode is an isolated simulation of START → WAIT → ERROR → RECONNECT → READY. The warning entry is only on the initial availability screen and disappears after READY. Engineering may choose practical manual-step and timed-playback controls. H must verify the complete lifecycle, authorization, PIN lockout/reset, simulation isolation, mutation safety, accessibility and responsive behavior. Production configuration, migrations, deployment and merge remain separately controlled.
+
+
+## 2026-12-29 — Owner clarification for Admin Review Mode G–H
+
+The owner authorized implementation of Phases G and H on existing PR #164. The owner clarified that the uploaded image customizes the hidden entry icon at the bottom-left, not the Accept button. The PIN screen title is `Alyosha Exclusive!!!`; the exact description/placeholder is `Ignore this ~ !`. Input is unrestricted in the browser and validated on Accept. Correct PIN opens isolated UI Preview; incorrect PIN immediately returns to the main availability screen while counting toward server-side lockout. The owner selected PIN-only preview entry, without Admin login. The PIN is not account authentication and must not grant admin/API/data access. Admin-only PIN setup/reset and hidden-icon customization remain in authenticated Account → Admin. Implementation, CI and merge status must be recorded separately after verification.
