@@ -53,22 +53,22 @@ export default function AdminDiagnosticSettings({ apiRequest }: { apiRequest: Ap
 
   const iconUrl = settings?.icon ? `${apiBase}/media/system/${settings.icon.id}/v${settings.icon.version}` : "";
   return <section className="content-card admin-diagnostic-settings" aria-labelledby="admin-diagnostic-heading">
-    <p className="eyebrow">ADMIN / DIAGNOSTICS</p>
-    <h2 id="admin-diagnostic-heading">Availability Review Mode</h2>
-    <p className="section-description">Configure the PIN used only to open the isolated availability preview. It does not grant account or administrator access.</p>
+    <p className="eyebrow">ADMIN / CUSTOM CONFIGURATION</p>
+    <h2 id="admin-diagnostic-heading">Preview Button and PIN</h2>
+    <p className="section-description">Configure the shared preview-entry image and the PIN used only to open the isolated availability preview. The PIN does not grant account or administrator access.</p>
     <div className="admin-diagnostic-current">
       {iconUrl ? <img src={iconUrl} alt="Current Review Mode entry icon" /> : <span aria-hidden="true">⚠</span>}
       <div><strong>Shared entry image</strong><small>The same image appears on the hidden entry and above the PIN-screen title.</small></div>
     </div>
     <form className="stack-form" onSubmit={savePin}>
-      <label className="field"><span>{settings?.pinConfigured ? "Change or reset diagnostic PIN" : "Create diagnostic PIN"}</span><input type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={event => setPin(event.target.value)} minLength={4} maxLength={4} pattern="[0-9]{4}" required placeholder="4 digits" /></label>
+      <label className="field"><span>{settings?.pinConfigured ? "Custom PIN" : "Custom PIN"}</span><input type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={event => setPin(event.target.value)} minLength={4} maxLength={4} pattern="[0-9]{4}" required placeholder="4 digits" /></label>
       <button className="primary-button" type="submit" disabled={savingPin || !/^[0-9]{4}$/.test(pin)}>{savingPin ? "Saving…" : settings?.pinConfigured ? "Update PIN" : "Save PIN"}</button>
     </form>
     <div className="admin-diagnostic-divider" />
     <form className="stack-form" onSubmit={uploadIcon}>
       <label className="field"><span>Upload shared entry image</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event: ChangeEvent<HTMLInputElement>) => setFile(event.target.files?.[0] ?? null)} /></label>
-      <button className="quiet-button" type="submit" disabled={uploading || !file || !settings?.pinConfigured}>{uploading ? "Uploading…" : "Upload and apply image"}</button>
-      <p className="helper-text">JPEG, PNG or WebP · Maximum 4 MB. Configure the PIN first. The image is published to the public system-media library so it can appear before sign-in.</p>
+      <button className="quiet-button" type="submit" disabled={uploading || !file}>{uploading ? "Uploading…" : "Upload and apply image"}</button>
+      <p className="helper-text">JPEG, PNG or WebP · Maximum 4 MB. The image is published to the public system-media library so it can appear before sign-in.</p>
     </form>
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="notice-banner" role="status">{notice}</p>}
