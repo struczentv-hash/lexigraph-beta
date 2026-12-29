@@ -3,7 +3,7 @@ import { classifyReadinessResponse, INITIAL_POLL_INTERVAL_MS, WAITING_AFTER_MS, 
 import { getRuntimeRecoveryDelay, RUNTIME_AVAILABILITY_EVENT } from "./runtime-recovery";
 
 type GateState = "INITIALIZING" | "WAITING" | "ERROR" | "READY";
-const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\\/+$/, "") ?? "";
+const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
 const productionApiBase = "https://lexigraph-beta.onrender.com";
 const apiBase = configuredApiBase
   ? configuredApiBase + "/api"
