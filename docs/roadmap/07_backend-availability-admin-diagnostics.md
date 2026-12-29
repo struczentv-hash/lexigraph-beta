@@ -268,7 +268,7 @@ PR #162 is the implementation scope for the first three phases. The roadmap's or
 
 | Phase | PR #162 scope | Delivery status |
 |---|---|---|
-| A — Readiness Contract | Structured `/api/health/ready` response states, stable safe error code, HTTP mapping and no-store behavior | In implementation |
+| A — Readiness Contract | Structured `/api/health/ready` response states, stable safe error code, HTTP mapping and no-store behavior | Implemented; exact-head CI passed in PR #162 |
 | B — Backend Lifecycle | Distinguish startup-in-progress, ready, temporary database unavailability and explicitly fatal invalid startup configuration; continue readiness probing after transient failure | In implementation |
 | C — Frontend Cold Start | Immediate probe, 0→99.9% visual progress over 12s, 12s initial polling, indefinite 6s WAITING polling, single-flight requests, explicit fatal ERROR and Refresh Page | In implementation |
 
