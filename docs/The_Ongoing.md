@@ -188,3 +188,10 @@ The design extends the existing liveness/readiness architecture; it does not cla
 ## Backend Availability & Admin Diagnostics — PR #161
 
 The owner-approved behavior specification is recorded in [Backend Availability, Cold Start and Admin Diagnostics](technical/14_backend-availability.md). The phased delivery plan is [Lexigraph 2.0.2 — Backend Availability & Admin Diagnostics Roadmap](roadmap/07_backend-availability-admin-diagnostics.md). PR #161 is documentation-only; implementation has not started. Phases A–H are proposed delivery gates, not implementation authorization. The readiness schema, backend lifecycle, runtime outage classifier and Admin PIN security design remain pending; PIN implementation requires explicit owner approval of its security design. No production operation or deployment is authorized.
+
+
+## Lexigraph 2.0.2 — Backend Availability (PR #162)
+
+PR #161 established the owner-approved behavior specification and phased roadmap. PR #162 is the implementation PR for **Phases A + B + C**: structured readiness contract, backend initialization/readiness lifecycle, and frontend Cold Start. Scope is limited to initial readiness; Runtime Recovery (D), animation polish (E), Admin PIN security (F), Review Mode (G), and full integration (H) remain separate phases.
+
+The frontend must gate the application behind a valid readiness response. Only HTTP 200 with the structured `READY` state enters the app. `INITIALIZING`, `TEMPORARILY_UNAVAILABLE`, network failures, malformed responses and unknown responses remain non-fatal waiting states. `FATAL_ERROR` requires the explicit structured backend code. No production Render configuration, migration, data operation or deployment is included.
