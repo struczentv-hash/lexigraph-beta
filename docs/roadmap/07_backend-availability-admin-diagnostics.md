@@ -166,7 +166,7 @@ Phases C and D may be developed independently after the readiness contract and b
 
 **Exit gate:** Visual and accessibility review passes; motion remains subordinate to the availability message and controls.
 
-### Phase F — Admin PIN Security Design and Approval Gate
+### Phase F — Admin PIN Security and Account Management
 
 **Objective:** Resolve security and lifecycle questions before any PIN-related implementation.
 
@@ -187,9 +187,9 @@ Phases C and D may be developed independently after the readiness contract and b
 - Reset/recovery and lockout behavior are explicit.
 - Owner reviews and explicitly approves the design.
 
-**Exit gate:** This is a hard approval gate. No PIN storage, endpoint, UI setup or verification implementation may begin until the owner approves the proposed security design.
+**Owner approval:** Approved on 29 December 2026. Argon2id + server-held pepper; five failed attempts per 15 minutes, 15-minute lockout escalating to one hour; Admin can freely change/reset PIN in Account → Admin; no elaborate time-limited grant. Implementation is authorized, while production secret configuration and deployment remain separately gated.
 
-### Phase G — Admin Diagnostic Entry and Review Mode
+### Phase G — Admin Diagnostic Entry and Review Mode (authorized)
 
 **Objective:** Let an authorized Admin preview the availability experience without interacting with real backend health.
 
@@ -201,8 +201,7 @@ Phases C and D may be developed independently after the readiness contract and b
 - Preview the complete sequence: `START → WAIT → ERROR → RECONNECT → READY`.
 - Keep simulated state local and isolated; do not call endpoints that change real health or mutate application data.
 - Ensure leaving Review Mode restores the live availability view without stale simulated state leaking into it.
-- Treat visibility of the warning entry after READY as unresolved until the owner decides; do not extend its visibility by assumption.
-- Treat exact manual-step/timed-playback controls as design details requiring review before they are finalized.
+- Keep the warning-sign entry limited to the initial availability screen; do not expose it after READY. Use a clear manual step-through control and an optional timed playback with pause/restart. These are implementation choices within the owner's authorization.
 
 **Acceptance criteria**
 - Ordinary USER accounts cannot access Review Mode, even with a guessed PIN.
@@ -213,7 +212,7 @@ Phases C and D may be developed independently after the readiness contract and b
 
 **Exit gate:** Admin authorization, simulation isolation and lifecycle tests pass; unresolved UI behavior is approved.
 
-### Phase H — Integration and Acceptance
+### Phase H — Integration and Acceptance (authorized)
 
 **Objective:** Verify the full feature across startup, fatal failure, runtime outage, reconnect and Admin simulation.
 
@@ -257,9 +256,9 @@ These are planning scopes, not pre-created PR numbers or implementation authoriz
 - PR #161 establishes the owner-approved behavior specification and documentation baseline.
 - This roadmap is a proposed delivery sequence; phases A–H are not yet implemented by this roadmap.
 - Structured readiness schema, HTTP mapping, backend lifecycle implementation and Runtime Recovery classifier remain implementation design work.
-- Admin PIN security is a mandatory design-and-approval gate before PIN implementation.
-- Warning-entry visibility after READY and detailed Review Mode controls remain unresolved.
-- No implementation, schema migration, production data operation, Render configuration change, environment-variable change, deployment, merge or paid service is authorized by this roadmap.
+- Admin PIN security design is owner-approved; Phase F implementation is authorized.
+- Warning-entry visibility after READY and detailed Review Mode controls are resolved by the implementation defaults recorded above.
+- Implementation of Phases F–H is owner-authorized. Production secret configuration, production migration/data operation, Render configuration change, deployment and merge remain subject to their separate approval boundaries.
 
 
 ## 7. PR #162 implementation tracking — Phases A + B + C
