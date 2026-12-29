@@ -4,7 +4,7 @@
 - **Review Mode:** Adds the hidden pre-READY entry, exact `Alyosha Exclusive!!!` PIN screen with shared image, unrestricted text input and silent return on failed verification. Correct PIN opens isolated START → WAIT → ERROR → RECONNECT → READY simulation with manual stepping, optional playback, pause, restart and exit.
 - **Security boundary:** PIN verification returns only a boolean and grants no token, session, role or API permission. Production pepper configuration, migration rollout, Render changes and deployment remain separately approval-gated.
 - **PR:** [#165](https://github.com/struczentv-hash/lexigraph-beta/pull/165).
-- **CI:** Initial implementation head passed GitHub push and pull-request workflows; later audit/documentation refinements are being rechecked on the latest head.
+- **CI:** Latest implementation head `d480db6ca354183246bbce7b7058245d67623c2b` passed GitHub push workflow #2705 and pull-request workflow #2706.
 - **Status:** Open; not merged or deployed.
 
 ## 2026-12-27 — PR #153: fix(graph): make related Nodes visibly follow a drag
