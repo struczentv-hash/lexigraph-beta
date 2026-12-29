@@ -1,3 +1,12 @@
+## 2026-12-29 — PR #166: test(availability): complete Phase H integration and acceptance
+
+- **Summary:** Adds PostgreSQL-backed HTTP acceptance for Admin Diagnostic PIN authorization, public boolean-only verification, session isolation, rolling lockout/reset/escalation and audit events. Adds Review Mode sequence tests and deterministic playback lifecycle. Fixes complete PIN failure-history reset and retries public Review Mode settings during Cold Start.
+- **PR:** [#166](https://github.com/struczentv-hash/lexigraph-beta/pull/166).
+- **Implementation head:** `33c042d2faa2fdf3d92f9c7dccd78e3cb72260ac`.
+- **Exact-head CI:** Push workflow #2729 and pull-request workflow #2730 both passed. The full 33-step job passed, including 429 unit tests, frontend/backend typechecks and builds, Prisma/PostgreSQL checks, existing HTTP E2E, new Admin Diagnostic HTTP E2E, readiness checks and dependency audit.
+- **Status:** Open; not merged.
+- **Acceptance boundary:** Browser-level desktop/mobile and physical-device checks remain pending. No production migration, PIN pepper configuration, Render change or deployment.
+
 ## 2026-12-29 — PR #165: feat(admin-diagnostics): implement Admin PIN and Review Mode
 
 - **Summary:** Implements Phase F and G on the latest availability UI. Adds backend Argon2id PIN verifier with server-held pepper, rolling five-failure/15-minute window, 15-minute lockout with one-hour escalation, supplementary IP throttle and non-sensitive audit events. Admin can create/change/reset the PIN and upload the shared system image from Account settings.
