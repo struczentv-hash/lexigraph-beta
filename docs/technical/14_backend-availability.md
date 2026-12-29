@@ -111,11 +111,11 @@ Support the operating system's reduced-motion preference by providing an accessi
 
 ### 8.1 Entry point
 
-The initial availability screen includes a discreet warning-sign entry point in the bottom-left corner. Selecting it opens a PIN-entry view.
+The initial availability screen and the normal Sign in screen each include the same discreet preview-entry control in the bottom-left corner. Selecting it opens a PIN-entry view. The entry is not shown on first-time ADMIN bootstrap/setup screens.
 
-The PIN is exactly four digits. The Admin creates the PIN themselves for first-time setup from **Account → Admin**. The PIN is used to access UI Review Mode; it is not a replacement for account authentication.
+The PIN is exactly four digits. The Admin creates, changes or resets the PIN from **Admin → Custom Configuration → Preview Button and PIN**. The PIN is used to access UI Review Mode; it is not a replacement for account authentication.
 
-The hidden entry appears only on the initial availability screen and is not shown after READY. The same Admin-uploaded custom image is displayed on the hidden entry and above the PIN-screen title.
+The entry remains available on both the initial availability screen and the normal Sign in screen, including after the backend is READY. The same Admin-uploaded custom image is displayed on both entry controls and above the PIN-screen title.
 
 ### 8.2 Authorization and PIN security
 
@@ -152,7 +152,7 @@ The implementation is acceptable only when automated tests and browser-level che
 
 ## 10. Delivery boundary
 
-Phases A–G are implemented and merged. PR #165 adds the Admin PIN verifier, lockout, audit records, Admin settings UI, shared custom image, hidden PIN entry and isolated Review Mode. Phase H integration and acceptance is tracked separately in PR #166. Production pepper configuration, production migration/data operations, Render changes and deployment remain separately approval-gated.
+Phases A–H are implemented and merged. PR #166 completed automated integration/security acceptance and Chromium desktop/mobile-viewport acceptance. Physical-device and additional-browser acceptance remain pending. Hotfix #167 relocates PIN/image configuration into Admin → Custom Configuration → Preview Button and PIN, adds the entry to Sign in, and replaces the Unicode gear with a dedicated rotating SVG cog. Production pepper configuration, production migration/data operations, Render changes and deployment remain separately approval-gated. Production pepper configuration, production migration/data operations, Render changes and deployment remain separately approval-gated.
 
 Keep the existing health/readiness architecture as the baseline and extend it without duplicating or contradicting the current liveness/readiness definitions.
 
