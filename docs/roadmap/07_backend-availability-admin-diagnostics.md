@@ -155,13 +155,13 @@ Phases C and D may be developed independently after the readiness contract and b
 - Use faster rotation and decorative smoke in ERROR only.
 - Keep the animation lifecycle stable across polling; polling must not restart the animation.
 - Ensure smoke never obscures text or intercepts controls.
-- Honor `prefers-reduced-motion` with a non-animated but equally informative presentation.
+- The availability gear rotation must override `prefers-reduced-motion` and remain active. READY is the only stopped gear state. Other decorative effects, including ERROR smoke, may honor reduced-motion preferences.
 - Avoid expensive filters, excessive DOM updates and animation loops when the state is unchanged.
 
 **Acceptance criteria**
 - State-transition tests verify start/stop and ERROR-specific treatment.
 - Polling does not reset animation progress.
-- Reduced-motion tests confirm all status information and controls remain available.
+- Reduced-motion tests confirm the gear still rotates in all non-READY states while decorative effects may remain suppressed.
 - Browser checks verify legibility, layering, responsive behavior and no meaningful interaction/performance regression.
 
 **Exit gate:** Visual and accessibility review passes; motion remains subordinate to the availability message and controls.
@@ -222,7 +222,7 @@ Phases C and D may be developed independently after the readiness contract and b
 - Runtime Recovery: 3/6/12/12 retry cadence, preserved route/data, reconnection, cancellation and single-flight behavior.
 - API error classification: auth expiry, forbidden, validation, business-rule, not-found, server outage and transport loss.
 - Mutation safety: response lost after server commit, safe idempotent retry where supported, and reconciliation for uncertain outcomes.
-- Animation: all states, polling continuity, ERROR smoke, reduced-motion and responsive layout.
+- Animation: all states, polling continuity, ERROR smoke, forced gear rotation under reduced-motion and responsive layout.
 - Admin: USER denial, ADMIN success, PIN setup/reset/lockout, session expiry and backend authorization.
 - Review Mode: full state sequence, isolation from real health and user data, exit cleanup and unresolved post-READY entry visibility.
 - Cross-browser and representative desktop/mobile viewport checks.
