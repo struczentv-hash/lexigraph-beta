@@ -17,7 +17,12 @@ describe("primary navigation", () => {
     expect(add?.pages).toEqual(["add", "tsv-import", "packs"]);
     expect(add?.children.map(item => item.page)).toEqual(["tsv-import", "packs"]);
     expect(account?.pages).toEqual(["account", "media", "history"]);
-    expect(account?.children.map(item => item.page)).toEqual(["media", "history"]);\n    const admin = getPrimaryNavigation("ADMIN").find(item => item.id === "admin");\n    expect(admin?.pages).toEqual(["overview", "users", "custom-configuration"]);\n    expect(admin?.children.map(item => item.page)).toEqual(["users", "custom-configuration"]);\n    expect(isPrimaryNavigationActive(admin!, "custom-configuration")).toBe(true);\n    expect(isPrimaryNavigationActive(admin!, "overview")).toBe(true);
+    expect(account?.children.map(item => item.page)).toEqual(["media", "history"]);
+    const admin = getPrimaryNavigation("ADMIN").find(item => item.id === "admin");
+    expect(admin?.pages).toEqual(["overview", "users", "custom-configuration"]);
+    expect(admin?.children.map(item => item.page)).toEqual(["users", "custom-configuration"]);
+    expect(isPrimaryNavigationActive(admin!, "custom-configuration")).toBe(true);
+    expect(isPrimaryNavigationActive(admin!, "overview")).toBe(true);
     expect(isPrimaryNavigationActive(add!, "tsv-import")).toBe(true);
     expect(isPrimaryNavigationActive(account!, "media")).toBe(true);
   });
