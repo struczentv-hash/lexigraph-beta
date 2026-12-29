@@ -407,7 +407,7 @@ The same custom image uploaded in authenticated ADMIN → Account → Admin is u
 - Move diagnostic PIN and shared preview-image configuration out of the previous Account settings location. Admin may change/reset the PIN without entering the current PIN or re-authenticating the password, as already approved.
 - Keep the hidden preview entry on the initial availability screen and add the same entry to the normal Sign in screen. Do not add it to first-time ADMIN setup screens.
 - The entry button and PIN-screen hero must use the same configured image.
-- Replace the Unicode availability glyph with a recognizable SVG cog. Rotate the SVG itself continuously in INITIALIZING, WAITING, ERROR and runtime recovery; use faster motion in ERROR, stop at READY, and preserve reduced-motion accessibility.
+- Replace the Unicode availability glyph with a recognizable SVG cog. Rotate the SVG itself continuously in INITIALIZING, WAITING, ERROR and runtime recovery; use faster motion in ERROR and stop at READY. The gear rotation explicitly overrides `prefers-reduced-motion` and must continue even when the operating system/browser requests reduced motion. Other decorative motion (including ERROR smoke) may still honor reduced-motion preferences.
 - These are frontend/navigation/configuration-surface corrections. Preserve the existing backend PIN security, readiness contract and isolated Review Mode behavior. No production migration, secret/pepper change, Render configuration, production data operation or deployment is authorized.
 
 ## 2026-12-29 — Custom Configuration child pages and independent Preview/PIN setup
@@ -417,3 +417,8 @@ The same custom image uploaded in authenticated ADMIN → Account → Admin is u
 - The Admin Diagnostic configuration record must support a nullable PIN hash so image-only configuration is valid. Keep Argon2id and a server-held pepper; do not use a placeholder hash or weaken PIN security.
 - Add ADMIN_DIAGNOSTIC_PIN_PEPPER to environment documentation. Production secret configuration remains a separate owner-controlled action; never expose or request its value in chat.
 - No production migration rollout, Render environment change, production data operation or deployment is authorized by this decision.
+
+
+## 2026-12-29 — Availability gear must always spin
+
+The owner explicitly overrides the previous reduced-motion rule for the availability gear: it must continuously rotate in INITIALIZING, WAITING, ERROR and RUNTIME RECOVERY even when `prefers-reduced-motion: reduce` is active. ERROR remains faster, and READY remains static. This override applies to the availability gear in the live availability UI and all five Admin Review Mode preview states (START, WAIT, ERROR, RECONNECT, READY), with READY as the sole stopped state. Other decorative effects, including ERROR smoke, may continue to respect reduced-motion preferences. No other application animation policy is changed.

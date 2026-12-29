@@ -219,6 +219,7 @@ async function main() {
   try {
     // Mobile cold-start, shared image retry, PIN entry and isolated Review Mode.
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await mobile.emulateMedia({ reducedMotion: "reduce" });
     await attachApiMock(mobile);
     await mobile.goto(previewUrl, { waitUntil: "domcontentloaded" });
     await mobile.getByRole("heading", { name: "Đang thiết lập hệ thống..." }).waitFor();
@@ -254,10 +255,23 @@ async function main() {
     await mobile.getByText("SIMULATION ONLY · START").waitFor();
     assert(verifyPinCalls === 1, "Review Mode should verify the PIN exactly once.");
     assert(unexpectedWrites.length === 0, "Review Mode issued an unexpected application write.");
+    const reviewGear = mobile.locator(".availability-gear").last();
+    const startAnimation = await reviewGear.evaluate(element => getComputedStyle(element).animationName);
+    assert(startAnimation !== "none", `Reduced-motion START gear should animate; got ${startAnimation}.`);
 
     for (const step of ["WAIT", "ERROR", "RECONNECT", "READY"]) {
       await mobile.getByRole("button", { name: /Next step/ }).click();
       await mobile.getByText(`SIMULATION ONLY · ${step}`).waitFor();
+      const animationName = await reviewGear.evaluate(element => getComputedStyle(element).animationName);
+      if (step === "READY") {
+        assert(animationName === "none", `READY gear should remain stopped; got ${animationName}.`);
+      } else {
+        assert(animationName !== "none", `Reduced-motion ${step} gear should animate; got ${animationName}.`);
+        const before = await reviewGear.evaluate(element => getComputedStyle(element).transform);
+        await mobile.waitForTimeout(180);
+        const after = await reviewGear.evaluate(element => getComputedStyle(element).transform);
+        assert(before !== after, `Reduced-motion ${step} gear transform did not advance.`);
+      }
     }
     await mobile.getByRole("button", { name: /Restart/ }).click();
     await mobile.getByText("SIMULATION ONLY · START").waitFor();
@@ -271,7 +285,7 @@ async function main() {
       "Review Mode overflows the mobile viewport horizontally.");
     await mobile.getByRole("button", { name: "Exit Review Mode" }).click();
     await mobile.getByRole("heading", { name: "Đang cấu hình lại hệ thống..." }).waitFor();
-    console.log("✓ Chromium mobile: Cold Start, WAITING progress, public-settings retry, shared icon, PIN, isolated sequence, playback controls and viewport fit.");
+    console.log("✓ Chromium mobile: Cold Start, WAITING progress, shared icon, PIN, all five Review Mode states under reduced motion, playback controls and viewport fit.");
     // READY exposes the same preview entry on the normal Sign in screen.
     readinessMode = "READY";
     adminExists = true;
@@ -338,13 +352,15 @@ async function main() {
     assert((await desktop.locator(".availability-progress-label").textContent())?.trim() === "-3.67%",
       "Fatal ERROR did not show the special -3.67% progress state.");
     const animationName = await desktop.locator(".availability-gear").evaluate(element => getComputedStyle(element).animationName);
-    assert(animationName === "none", `Reduced-motion ERROR gear should not animate; got ${animationName}.`);
+    assert(animationName !== "none", `Reduced-motion ERROR gear should keep rotating; got ${animationName}.`);
+    const errorDuration = await desktop.locator(".availability-gear").evaluate(element => getComputedStyle(element).animationDuration);
+    assert(errorDuration === "0.65s", `ERROR gear should use the faster rotation; got ${errorDuration}.`);
     assert(await desktop.getByRole("button", { name: "Refresh Page" }).isVisible(),
       "Fatal ERROR is missing the Refresh Page control.");
     readinessMode = "READY";
     await desktop.getByRole("button", { name: "Refresh Page" }).click();
     await desktop.locator(".availability-screen").waitFor({ state: "detached", timeout: 8_000 });
-    console.log("✓ Chromium desktop: explicit fatal state, special progress, reduced motion and functional refresh.");
+    console.log("✓ Chromium desktop: explicit fatal state, forced reduced-motion ERROR gear, special progress and functional refresh.");
 
     // Generic 500 is not a fatal classification.
     readinessMode = "HTTP_500";

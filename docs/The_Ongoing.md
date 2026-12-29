@@ -5,7 +5,7 @@
 **Documented by:** The Grand Prophet
 
 ## Current major phase
-**Backend Availability & Admin Diagnostics — A–H IMPLEMENTED AND MERGED. PR #166 merged at `3af5fc519c637c97b4bcdb4158d32aa782c9d0c8`; post-merge CI #2750 passed. Automated integration/security acceptance and Chromium desktop/mobile-viewport acceptance passed. Physical-device and additional-browser acceptance remain pending. Hotfix #167 merged into `main` at `07f23e1a67a137ad7f38eb587373ad9372a2bf06`. Hotfix #168 implements the separate Preview Button and PIN child page, image-first setup, and explicit PIN-secret readiness. Exact-head push workflow #2828 and PR workflow #2829 passed, including PostgreSQL-backed Admin Diagnostic E2E and Chromium acceptance. PR #168 remains open and unmerged. Production migration, Render secret configuration and deployment remain separately approval-gated.
+**Backend Availability & Admin Diagnostics — A–H IMPLEMENTED AND MERGED. PR #166 merged at `3af5fc519c637c97b4bcdb4158d32aa782c9d0c8`; post-merge CI #2750 passed. Automated integration/security acceptance and Chromium desktop/mobile-viewport acceptance passed. Physical-device and additional-browser acceptance remain pending. Hotfix #167 merged into `main` at `07f23e1a67a137ad7f38eb587373ad9372a2bf06`. Hotfix #168 merged into main at `2fe5e37a24c19b94e9aed9a3e2a6eab9fae085ba`; it implements the separate Preview Button and PIN child page, image-first setup, and explicit PIN-secret readiness. Exact-head push workflow #2833 and PR workflow #2834 passed, including PostgreSQL-backed Admin Diagnostic E2E and Chromium acceptance. Production migration, Render secret configuration and deployment remain separately approval-gated.
 
 **Lexigraph 2.0 core — IMPLEMENTATION COMPLETE (A–G).** Multi-Workspace, TSV import, Vocabulary Packs and integration/acceptance are implemented and merged. Production migration/backfill and deployment remain separately approval-gated.
 
@@ -225,3 +225,8 @@ PR #162 (A–C) and PR #163 (D–E) are merged. PR #164 is the active review bra
 
 
 G UI clarification: the custom hidden-entry image must also appear above `Alyosha Exclusive!!!` in the PIN-entry menu. Both locations use the same uploaded asset; the Accept button is not customized.
+
+
+## 2026-12-29 — Hotfix #169: force availability gear rotation
+
+Owner-approved correction: the availability gear now ignores `prefers-reduced-motion` and always rotates in INITIALIZING, WAITING, ERROR, RUNTIME RECOVERY, and Admin Review Mode START/WAIT/ERROR/RECONNECT. READY remains the only stopped state. ERROR retains faster rotation. Decorative ERROR smoke continues to honor reduced-motion preferences. Implementation and CI status are pending; no merge or deployment is authorized.

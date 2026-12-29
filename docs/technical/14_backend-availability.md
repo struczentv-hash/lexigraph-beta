@@ -105,7 +105,7 @@ A gear icon is visible and continuously rotating in INITIALIZING, WAITING, ERROR
 
 In ERROR, the gear rotates faster and has a decorative smoke effect. Smoke must not obscure the error message, interfere with controls, or create unnecessary rendering cost. The animation must not restart on each polling cycle.
 
-Support the operating system's reduced-motion preference by providing an accessible non-animated presentation while preserving the same state information and controls. This is an accessibility implementation requirement, not a change to the state transitions.
+The availability gear rotation explicitly overrides the operating system's reduced-motion preference and remains active in every non-READY state. READY is the only state in which the gear is static. Other decorative effects, including ERROR smoke, may honor reduced-motion preferences; this exception is intentionally limited to the availability gear.
 
 ## 8. Hidden Admin Diagnostic entry and Review Mode
 
@@ -147,7 +147,7 @@ The implementation is acceptable only when automated tests and browser-level che
 8. Runtime Recovery preserves the current UI/data and follows the 3s → 6s → 12s → 12s retry schedule.
 9. Request-specific authentication, authorization, validation, and business errors do not trigger global Runtime Recovery.
 10. Uncertain writes are not blindly replayed.
-11. Gear animation behaves consistently across states, stops at READY, and respects reduced-motion accessibility.
+11. Gear animation behaves consistently across states, remains active under `prefers-reduced-motion` in every non-READY state, and stops at READY; decorative smoke may honor reduced-motion.
 12. PIN verification opens only the isolated frontend simulation; it issues no token, session, role claim or API authorization. The simulation cannot affect real backend state or user data.
 
 ## 10. Delivery boundary
