@@ -69,6 +69,15 @@ jobs:
       - name: Frontend production build
         run: npm run build
 
+      - name: Install pinned Playwright runtime for browser acceptance
+        run: npm install --no-save --package-lock=false playwright@1.56.1
+
+      - name: Install Chromium for browser acceptance
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify availability UX in Chromium on desktop and mobile viewports
+        run: node apps/api/scripts/verify-availability-browser.mjs
+
       - name: Backend TypeScript check
         run: npm run api:typecheck
 
