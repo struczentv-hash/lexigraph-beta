@@ -61,7 +61,7 @@ No grant is issued. Verification returns only a boolean success/failure result f
 
 ## 7. Audit events
 
-Record PIN configured, changed, reset, verification success/failure, lockout and diagnostic grant revocation. Events may include Admin user ID, timestamp, event type and coarse outcome. Never record plaintext PIN, verifier, pepper, request body, or reusable grant.
+Record PIN configured/changed/reset, verification success/failure, lockout, and shared icon changes. Store only Admin user ID, timestamp, event type and coarse outcome in AdminDiagnosticAudit. Never record plaintext PIN, verifier, pepper, request body, or reusable grant. No diagnostic grant is issued.
 
 ## 8. Owner-approved decisions
 
@@ -74,4 +74,4 @@ The owner approved the following (with the later PIN-only entry decision overrid
 6. Audit event categories listed above.
 7. Separate approval for production pepper secret configuration and release operation (recommended: yes).
 
-**Implementation status:** Owner approval authorizes implementation of Phase F and its dependent Phase G work in reviewable PRs. The backend must enforce the approved five-failure/15-minute rolling window, 15-minute initial lockout and one-hour escalation after repeated lockouts. PIN input is unrestricted in the browser; the backend accepts only exactly four ASCII digits. A wrong PIN returns a generic failure and the client immediately exits the PIN screen to the main availability screen. A correct PIN opens Review Mode. The uploaded custom image is the hidden-entry icon (not the Accept button icon). Production pepper configuration, migration rollout and deployment remain separately approval-gated.
+**Implementation status:** Phase F and G are implemented in PR #165. The runtime uses `ADMIN_DIAGNOSTIC_PIN_PEPPER` (minimum 32 characters) and fails closed when absent; the secret must be configured separately before production rollout. Prisma stores the Argon2id verifier, rolling failure timestamps, lockout state, shared system icon reference and non-sensitive audit events. GitHub CI is being checked on the exact PR head. Production migration, pepper configuration and deployment remain separately approval-gated. The backend must enforce the approved five-failure/15-minute rolling window, 15-minute initial lockout and one-hour escalation after repeated lockouts. PIN input is unrestricted in the browser; the backend accepts only exactly four ASCII digits. A wrong PIN returns a generic failure and the client immediately exits the PIN screen to the main availability screen. A correct PIN opens Review Mode. The uploaded custom image is the hidden-entry icon (not the Accept button icon). Production pepper configuration, migration rollout and deployment remain separately approval-gated.
