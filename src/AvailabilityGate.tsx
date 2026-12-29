@@ -25,6 +25,10 @@ export default function AvailabilityGate({ children }: Props) {
 
   useEffect(() => {
     let active = true;
+    void fetch(apiBase + "/admin-diagnostic/public-settings", { cache: "no-store", headers: { Accept: "application/json" } })
+      .then(response => response.ok ? response.json() as Promise<{ icon: { id: string; version: number } | null }> : null)
+      .then(payload => { if (active && payload?.icon) setEntryIcon(payload.icon); })
+      .catch(() => undefined);
     let inFlight = false;
     let terminal = false;
     let appReady = false;
@@ -135,7 +139,8 @@ export default function AvailabilityGate({ children }: Props) {
     };
   }, []);
 
-  if (reviewMode) return <AdminReviewMode onExit={() => { setReviewMode(false); setPinScreen(false); setPinValue(""); }} />;\n  if (state === "READY" && !isRecovering) return <>{children}</>;
+  if (reviewMode) return <AdminReviewMode onExit={() => { setReviewMode(false); setPinScreen(false); setPinValue(""); }} />;
+  if (state === "READY" && !isRecovering) return <>{children}</>;
   if (state === "READY" && isRecovering) {
     return (
       <>
@@ -150,6 +155,37 @@ export default function AvailabilityGate({ children }: Props) {
 
   const isError = state === "ERROR";
   const displayedProgress = isError ? "-3.67%" : progress.toFixed(1) + "%";
+  const iconUrl = entryIcon ? apiBase + "/media/system/" + entryIcon.id + "/v" + entryIcon.version : "";
+  async function acceptPin() {
+    try {
+      const response = await fetch(apiBase + "/admin-diagnostic/verify-pin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ pin: pinValue }),
+      });
+      const result = response.ok ? await response.json() as { success?: boolean } : null;
+      if (result?.success === true) setReviewMode(true);
+    } catch {
+      // Failed verification returns silently to the availability screen.
+    }
+    setPinValue("");
+    setPinScreen(false);
+  }
+
+  if (pinScreen) return (
+    <main className="availability-screen availability-pin-screen">
+      <section className="availability-panel availability-pin-panel">
+        {iconUrl ? <img className="availability-pin-hero" src={iconUrl} alt="" /> : <div className="availability-pin-hero-fallback" aria-hidden="true">⚠</div>}
+        <p className="availability-eyebrow">LEXIGRAPH · EXCLUSIVE ACCESS</p>
+        <h1>Alyosha Exclusive!!!</h1>
+        <p className="availability-pin-description">Ignore this ~ !</p>
+        <form onSubmit={event => { event.preventDefault(); void acceptPin(); }}>
+          <input className="availability-pin-input" type="text" autoComplete="off" value={pinValue} onChange={event => setPinValue(event.target.value)} placeholder="Ignore this ~ !" aria-label="PIN" />
+          <button className="availability-refresh availability-pin-accept" type="submit">Accept <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+    </main>
+  );
 
   return (
     <main className={"availability-screen" + (isError ? " availability-error" : "")} aria-live="polite">
