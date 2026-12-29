@@ -1,3 +1,10 @@
+## 2026-12-29 — Hotfix #168: nested Custom Configuration and independent image/PIN setup
+
+- **Owner request:** Custom Configuration is an extensible landing page of section bars. Clicking **Preview Button and PIN** opens a separate child page. The custom image and PIN must be independently configurable.
+- **Repository diagnosis:** The current Admin Diagnostic configuration schema requires a non-null PIN hash, while icon attachment uses update and therefore cannot create an image-only configuration record. PIN creation also fails closed when ADMIN_DIAGNOSTIC_PIN_PEPPER is absent/too short; the variable was missing from apps/api/.env.example.
+- **Documentation-first specification:** technical/16_admin-custom-configuration.md.
+- **Implementation:** Not started at the time of this documentation commit. No production migration, Render secret change or deployment is authorized.
+
 ## 2026-12-29 — Hotfix #167: Admin Custom Configuration, preview entry and gear correction
 
 - **Scope:** Add the hidden preview entry to the normal Sign in screen; replace the Unicode availability glyph with a recognizable rotating SVG cog; move Admin PIN and shared-image settings into Admin → Custom Configuration → Preview Button and PIN.
