@@ -121,10 +121,10 @@ try {
 
   await request("/admin-diagnostic/admin/pin", {
     method: "PUT", token: adminToken, body: { pin: "0420" }, expected: 200,
-  })
+  });
   const configuredSettings = await request("/admin-diagnostic/admin/settings", { token: adminToken });
   assert(configuredSettings.data.pinConfigured === true && configuredSettings.data.pinAvailable === true,
-    "Admin settings did not report the configured PIN and available server secret.");;
+    "Admin settings did not report the configured PIN and available server secret.");
   const publicSettings = await request("/admin-diagnostic/public-settings");
   assert(publicSettings.data.icon === null, "Unconfigured public icon should be null.");
   const successfulVerification = await request("/admin-diagnostic/verify-pin", {
