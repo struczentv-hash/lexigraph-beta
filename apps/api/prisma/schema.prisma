@@ -177,6 +177,7 @@ model User {
   defaultWorkspace    Workspace        @relation("UserDefaultWorkspace", fields: [defaultWorkspaceId, id], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
   ownedWorkspaces     Workspace[]      @relation("WorkspaceOwner")
   adminDiagnosticConfig AdminDiagnosticConfig?
+  adminDiagnosticEvents AdminDiagnosticAudit[]
   importBatches       ImportBatch[]
 }
 
