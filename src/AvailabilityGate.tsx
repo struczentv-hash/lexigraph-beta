@@ -73,20 +73,21 @@ export default function AvailabilityGate({ children }: Props) {
       void poll();
     }, 12_000);
 
-    const switchToWaitingPolling = window.setInterval(() => {
-      if (!waiting || !active || terminal) return;
+    const waitingTimer = window.setTimeout(() => {
+      if (!active || terminal) return;
+      waiting = true;
+      setProgress(99.9);
+      setState("WAITING");
       window.clearInterval(pollTimer);
-      window.clearInterval(switchToWaitingPolling);
       pollTimer = window.setInterval(() => {
         void poll();
       }, 6_000);
-    }, 50);
+    }, 12_000);
 
     return () => {
       active = false;
       window.clearInterval(progressTimer);
       window.clearInterval(pollTimer);
-      window.clearInterval(switchToWaitingPolling);
       window.clearTimeout(waitingTimer);
     };
   }, []);
