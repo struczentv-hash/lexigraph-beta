@@ -34,7 +34,7 @@ describe("AdminDiagnosticsService", () => {
     prisma = {
       adminDiagnosticConfig: {
         findUnique: vi.fn(async () => ({ ...config })),
-        upsert: vi.fn(async () => config),
+        upsert: vi.fn(async ({ create, update }: any) => { config = { ...config, ...(create ?? {}), ...(update ?? {}) }; return config; }),
         update: vi.fn(async () => config),
       },
       adminDiagnosticAudit: { create: vi.fn(async () => ({})) },
@@ -78,6 +78,28 @@ describe("AdminDiagnosticsService", () => {
     config.lockoutCycles = 1;
     for (let attempt = 0; attempt < 5; attempt += 1) await service.verifyPin("9999");
     expect(config.lockedUntil?.getTime()).toBe(now.getTime() + 60 * 60 * 1000);
+  });
+
+  it("clears every rolling failure timestamp when an Admin resets the PIN", async () => {
+    config.failedAttempts = 4;
+    config.failedAttemptTimes = [new Date(now.getTime() - 1000), new Date(now.getTime() - 2000)];
+    config.windowStartedAt = new Date(now.getTime() - 2000);
+    config.lockedUntil = new Date(now.getTime() + 60_000);
+    config.lockoutCycles = 1;
+    await service.setPin(config.adminUserId, "7319");
+    expect(config.failedAttempts).toBe(0);
+    expect(config.failedAttemptTimes).toEqual([]);
+    expect(config.windowStartedAt).toBeNull();
+    expect(config.lockedUntil).toBeNull();
+    expect(config.lockoutCycles).toBe(0);
+  });
+
+  it("fails closed when the server pepper is missing or too short", async () => {
+    delete process.env.ADMIN_DIAGNOSTIC_PIN_PEPPER;
+    await expect(service.setPin(config.adminUserId, "1234")).rejects.toThrow();
+    expect(hasher.hash).not.toHaveBeenCalled();
+    expect(await service.verifyPin("1234")).toEqual({ success: false });
+    expect(hasher.verify).not.toHaveBeenCalled();
   });
 
   it("returns success only for a matching PIN and clears lockout history", async () => {

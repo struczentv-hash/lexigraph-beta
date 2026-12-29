@@ -1,3 +1,13 @@
+## 2026-12-29 — PR #166: test(availability): complete Phase H integration and acceptance
+
+- **Summary:** Adds PostgreSQL-backed HTTP acceptance for Admin Diagnostic PIN authorization, public boolean-only verification, session isolation, rolling lockout/reset/escalation and audit events. Adds Review Mode sequence tests and deterministic playback lifecycle. Fixes complete PIN failure-history reset and retries public Review Mode settings during Cold Start.
+- **PR:** [#166](https://github.com/struczentv-hash/lexigraph-beta/pull/166).
+- **Latest implementation head:** `69a1603720ecd346d97ba66e42d63eecf85387bf`.
+- **Exact-head CI:** Push workflow #2743 and pull-request workflow #2744 both passed. The quality job passed all 33 steps, including 429 unit tests, frontend/backend typechecks and builds, Prisma/PostgreSQL checks, HTTP E2E and dependency audit. The separate Chromium browser job also passed.
+- **Browser acceptance:** Chromium desktop/mobile viewport tests passed for Cold Start, WAITING progress, public-settings retry/shared image, PIN entry, isolated Review Mode sequence and playback, fatal state/progress, reduced motion, Refresh Page, generic HTTP 500 classification and Runtime Recovery preserving the app.
+- **Status:** Open; not merged.
+- **Remaining acceptance:** Physical-device and additional-browser testing remain pending. No production migration, PIN pepper configuration, Render change or deployment.
+
 ## 2026-12-29 — PR #165: feat(admin-diagnostics): implement Admin PIN and Review Mode
 
 - **Summary:** Implements Phase F and G on the latest availability UI. Adds backend Argon2id PIN verifier with server-held pepper, rolling five-failure/15-minute window, 15-minute lockout with one-hour escalation, supplementary IP throttle and non-sensitive audit events. Admin can create/change/reset the PIN and upload the shared system image from Account settings.
@@ -5,7 +15,9 @@
 - **Security boundary:** PIN verification returns only a boolean and grants no token, session, role or API permission. Production pepper configuration, migration rollout, Render changes and deployment remain separately approval-gated.
 - **PR:** [#165](https://github.com/struczentv-hash/lexigraph-beta/pull/165).
 - **CI:** Latest implementation head `d480db6ca354183246bbce7b7058245d67623c2b` passed GitHub push workflow #2705 and pull-request workflow #2706.
-- **Status:** Open; not merged or deployed.
+- **Merge:** `5bad406cf8b09e38e4f7d79c7c68cb0a9044c216`.
+- **Post-merge `main` CI:** Run #2711 passed on the merge commit; all 28 quality, build, Prisma/PostgreSQL and readiness steps completed successfully.
+- **Deployment:** Not deployed; production migration, PIN pepper configuration and Render changes remain separately approval-gated.
 
 ## 2026-12-27 — PR #153: fix(graph): make related Nodes visibly follow a drag
 

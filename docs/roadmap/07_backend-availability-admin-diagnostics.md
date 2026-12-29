@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Backend Availability & Admin Diagnostics Roadmap
 
-**Status:** Active implementation tracking. Phases A–E are merged; Phases F–G are implemented in PR #165; Phase H remains pending.
+**Status:** Phases A–G implemented and merged. Phase H (integration & acceptance) is in progress on `test/backend-availability-phase-h-pr166`.
 **Version:** 2.0.2
 **Date:** 29 December 2026
 **Documented by:** The Grand Prophet
@@ -311,3 +311,28 @@ The custom uploaded image in authenticated ADMIN → Account → Admin is the hi
 ### PIN-screen shared icon clarification
 
 The same custom image uploaded in authenticated ADMIN → Account → Admin is used in two places: (1) the hidden entry button at the bottom-left of the availability screen, and (2) an image displayed above the `Alyosha Exclusive!!!` title in the PIN-entry menu. These are the same configured image asset, not separate uploads. The Accept button keeps its normal icon and is not customized by this setting.
+
+
+## 10. Phase H execution tracking — PR #166
+
+Phase H is being executed on `test/backend-availability-phase-h-pr166`. The pre-implementation audit found several acceptance gaps:
+
+- Existing frontend tests covered the readiness classifier and timing constants, but not the Admin Review Mode sequence as a separately testable state transition.
+- Existing Admin PIN unit tests did not cover reset of the complete rolling-failure history, missing-pepper behavior, or authenticated/public endpoint behavior over HTTP with PostgreSQL.
+- The availability gate fetched the public Review Mode image only once at page load. A sleeping/unavailable Render API could make that request fail permanently for the current page, even after the API became available.
+- Timed Review Mode playback advanced through a nested state update when reaching READY; the playback lifecycle can be expressed more deterministically.
+
+### H implementation in progress
+
+- Added PostgreSQL-backed HTTP acceptance for ADMIN-only settings, USER denial, strict ASCII PIN format, public boolean-only verification, no session/token grant, rolling 15-minute failures, first 15-minute lockout, reset while locked, full reset cleanup, expiry of old attempts, successful verification reset, one-hour escalation, and audit-event coverage.
+- Added a regression test and fix so changing/resetting the PIN clears `failedAttemptTimes` as well as counters and lockout fields.
+- Added fail-closed missing-pepper coverage.
+- Extracted the Review Mode sequence and playback interval into a deterministic module with sequence/terminal-state tests; changed playback to a one-step timeout lifecycle that cleans up on pause, restart, exit and READY.
+- The availability gate now retries public Review Mode settings every six seconds while the initial screen remains active, avoids overlapping settings requests, and stops retrying after a valid settings response or READY.
+
+### Verification boundary
+
+- The existing exact-head PR #165 CI passed, and post-merge `main` workflow #2711 passed on merge commit `5bad406cf8b09e38e4f7d79c7c68cb0a9044c216`.
+- Exact implementation head `33c042d2faa2fdf3d92f9c7dccd78e3cb72260ac` passed push workflow #2729 and pull-request workflow #2730. The full 33-step CI job passed, including 429 unit tests, frontend/backend typechecks and builds, Prisma/PostgreSQL checks, existing HTTP E2E, new Admin Diagnostic HTTP E2E, readiness checks and dependency audit.
+- Chromium browser acceptance passed on both desktop and mobile viewport sizes in exact-head push workflow #2743 and PR workflow #2744. Physical-device testing and additional browser-engine coverage remain explicit acceptance evidence before Phase H can be declared fully complete.
+- No production migration, production pepper configuration, Render setting, data operation, deployment or production test is included.

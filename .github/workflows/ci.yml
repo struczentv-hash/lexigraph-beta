@@ -116,6 +116,9 @@ jobs:
       - name: Verify Spatial Workspace Phase F integration against PostgreSQL and HTTP
         run: node apps/api/scripts/verify-spatial-layout.mjs
 
+      - name: Verify Admin Diagnostic PIN security and Review Mode access against PostgreSQL and HTTP
+        run: node apps/api/scripts/verify-admin-diagnostics-e2e.mjs
+
       - name: Verify Prisma connection, liveness, and database readiness
         run: |
           node apps/api/dist/main.js > /tmp/lexigraph-api.log 2>&1 &
@@ -211,3 +214,31 @@ jobs:
       # failures do not prevent regression tests and typechecks from executing.
       - name: Dependency security audit
         run: npm audit
+
+  availability-browser:
+    name: Availability browser acceptance (Chromium)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install exact dependencies
+        run: npm ci
+
+      - name: Build production frontend
+        run: npm run build
+
+      - name: Install pinned Playwright runtime
+        run: npm install --no-save --package-lock=false playwright@1.56.1
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify availability UX on desktop and mobile viewports
+        run: node apps/api/scripts/verify-availability-browser.mjs

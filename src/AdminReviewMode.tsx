@@ -1,27 +1,30 @@
 import { useEffect, useState } from "react";
-
-type PreviewState = "START" | "WAIT" | "ERROR" | "RECONNECT" | "READY";
-const STEPS: PreviewState[] = ["START", "WAIT", "ERROR", "RECONNECT", "READY"];
+import {
+  ADMIN_REVIEW_PLAYBACK_INTERVAL_MS,
+  ADMIN_REVIEW_STEPS,
+  getNextAdminReviewStep,
+  type AdminReviewStep,
+} from "./admin-review-mode";
 
 export default function AdminReviewMode({ onExit }: { onExit: () => void }) {
-  const [step, setStep] = useState<PreviewState>("START");
+  const [step, setStep] = useState<AdminReviewStep>("START");
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    if (!playing) return;
-    const timer = window.setInterval(() => {
-      setStep(current => {
-        const index = STEPS.indexOf(current);
-        if (index >= STEPS.length - 1) { setPlaying(false); return "READY"; }
-        return STEPS[index + 1];
-      });
-    }, 2600);
-    return () => window.clearInterval(timer);
-  }, [playing]);
+    if (!playing || step === "READY") return;
+    const timer = window.setTimeout(() => {
+      setStep(current => getNextAdminReviewStep(current));
+    }, ADMIN_REVIEW_PLAYBACK_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [playing, step]);
+
+  useEffect(() => {
+    if (playing && step === "READY") setPlaying(false);
+  }, [playing, step]);
 
   function next() {
     setPlaying(false);
-    setStep(current => STEPS[Math.min(STEPS.length - 1, STEPS.indexOf(current) + 1)]);
+    setStep(current => getNextAdminReviewStep(current));
   }
   function restart() { setPlaying(false); setStep("START"); }
 
@@ -40,7 +43,7 @@ export default function AdminReviewMode({ onExit }: { onExit: () => void }) {
       </div>
       <div className="availability-progress-label">{progress}</div>
       <div className="review-step-track" aria-label="Simulation sequence">
-        {STEPS.map((item, index) => <span key={item} className={index <= STEPS.indexOf(step) ? "review-step active" : "review-step"}>{item}</span>)}
+        {ADMIN_REVIEW_STEPS.map((item, index) => <span key={item} className={index <= ADMIN_REVIEW_STEPS.indexOf(step) ? "review-step active" : "review-step"}>{item}</span>)}
       </div>
       <div className="review-controls">
         <button className="quiet-button" type="button" onClick={restart}>↺ Restart</button>

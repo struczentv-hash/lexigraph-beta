@@ -25,10 +25,9 @@ export default function AvailabilityGate({ children }: Props) {
 
   useEffect(() => {
     let active = true;
-    void fetch(apiBase + "/admin-diagnostic/public-settings", { cache: "no-store", headers: { Accept: "application/json" } })
-      .then(response => response.ok ? response.json() as Promise<{ icon: { id: string; version: number } | null }> : null)
-      .then(payload => { if (active && payload?.icon) setEntryIcon(payload.icon); })
-      .catch(() => undefined);
+    let settingsInFlight = false;
+    let settingsLoaded = false;
+    let settingsTimer: number | undefined;
     let inFlight = false;
     let terminal = false;
     let appReady = false;
@@ -41,9 +40,34 @@ export default function AvailabilityGate({ children }: Props) {
     let recoveryTimer: number | undefined;
     const startedAt = Date.now();
 
+    const loadPublicSettings = async () => {
+      if (!active || appReady || settingsLoaded || settingsInFlight) return;
+      settingsInFlight = true;
+      try {
+        const response = await fetch(apiBase + "/admin-diagnostic/public-settings", {
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        });
+        if (!response.ok) return;
+        const payload = await response.json() as { icon?: { id: string; version: number } | null };
+        if (!active || appReady || !payload || !("icon" in payload)) return;
+        settingsLoaded = true;
+        setEntryIcon(payload.icon ?? null);
+        if (settingsTimer !== undefined) window.clearInterval(settingsTimer);
+      } catch {
+        // Retry while the initial availability screen remains active.
+      } finally {
+        settingsInFlight = false;
+      }
+    };
+
+    void loadPublicSettings();
+    settingsTimer = window.setInterval(() => { void loadPublicSettings(); }, WAITING_POLL_INTERVAL_MS);
+
     const finish = (next: "READY" | "ERROR") => {
       terminal = true;
       appReady = next === "READY";
+      if (appReady && settingsTimer !== undefined) window.clearInterval(settingsTimer);
       setState(next);
       if (progressTimer !== undefined) window.clearInterval(progressTimer);
       if (pollTimer !== undefined) window.clearInterval(pollTimer);
@@ -136,6 +160,7 @@ export default function AvailabilityGate({ children }: Props) {
       if (pollTimer !== undefined) window.clearInterval(pollTimer);
       if (waitingTimer !== undefined) window.clearTimeout(waitingTimer);
       if (recoveryTimer !== undefined) window.clearTimeout(recoveryTimer);
+      if (settingsTimer !== undefined) window.clearInterval(settingsTimer);
     };
   }, []);
 

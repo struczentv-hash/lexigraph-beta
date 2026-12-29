@@ -1,0 +1,241 @@
+import { spawn } from "node:child_process";
+import { setTimeout as delay } from "node:timers/promises";
+import { chromium } from "playwright";
+
+const port = 4174;
+const previewUrl = `http://127.0.0.1:${port}`;
+const preview = spawn(process.execPath, [
+  "node_modules/vite/bin/vite.js", "preview",
+  "--host", "127.0.0.1", "--port", String(port), "--strictPort",
+], { cwd: process.cwd(), env: process.env, stdio: ["ignore", "pipe", "pipe"] });
+let previewLog = "";
+preview.stdout.on("data", chunk => { previewLog += chunk.toString(); });
+preview.stderr.on("data", chunk => { previewLog += chunk.toString(); });
+
+let readinessMode = "WAITING";
+let publicSettingsCalls = 0;
+let verifyPinCalls = 0;
+let failSetupStatusOnce = false;
+const readinessRequests = [];
+const unexpectedWrites = [];
+const icon = { id: "00000000-0000-4000-8000-000000000001", version: 1 };
+const corsHeaders = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
+  "access-control-allow-headers": "Content-Type,Authorization",
+  "cache-control": "no-store",
+};
+
+const assert = (condition, message) => {
+  if (!condition) throw new Error(message);
+};
+const json = (route, status, body) => route.fulfill({
+  status, contentType: "application/json", headers: corsHeaders, body: JSON.stringify(body),
+});
+
+async function waitForPreview() {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    if (preview.exitCode !== null) throw new Error(`Vite preview exited early.\n${previewLog}`);
+    try {
+      const response = await fetch(previewUrl);
+      if (response.ok) return;
+    } catch { /* Preview is still starting. */ }
+    await delay(500);
+  }
+  throw new Error(`Vite preview did not start.\n${previewLog}`);
+}
+
+async function attachApiMock(page) {
+  await page.route("https://lexigraph-beta.onrender.com/api/**", async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const path = url.pathname;
+    if (request.method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: corsHeaders, body: "" });
+      return;
+    }
+    if (request.method() !== "GET" && path !== "/api/admin-diagnostic/verify-pin") {
+      unexpectedWrites.push({ method: request.method(), path });
+    }
+
+    if (path === "/api/health/ready" && request.method() === "GET") {
+      readinessRequests.push({ at: Date.now(), mode: readinessMode });
+      if (readinessMode === "READY") {
+        await json(route, 200, {
+          status: "READY", service: "lexigraph-api", dependencies: { database: "READY" },
+        });
+      } else if (readinessMode === "FATAL") {
+        await json(route, 503, {
+          status: "FATAL_ERROR", service: "lexigraph-api",
+          dependencies: { database: "ERROR" }, error: { code: "INITIALIZATION_FAILED" },
+        });
+      } else if (readinessMode === "HTTP_500") {
+        await json(route, 500, { message: "temporary server error" });
+      } else {
+        await json(route, 503, {
+          status: "INITIALIZING", service: "lexigraph-api",
+          dependencies: { database: "INITIALIZING" },
+        });
+      }
+      return;
+    }
+
+    if (path === "/api/admin-diagnostic/public-settings" && request.method() === "GET") {
+      publicSettingsCalls += 1;
+      if (publicSettingsCalls === 1) {
+        await json(route, 503, { message: "API is waking up" });
+      } else {
+        await json(route, 200, { icon });
+      }
+      return;
+    }
+
+    if (path === "/api/admin-diagnostic/verify-pin" && request.method() === "POST") {
+      verifyPinCalls += 1;
+      const body = request.postDataJSON();
+      await json(route, 201, { success: body?.pin === "0420" });
+      return;
+    }
+
+    if (path === "/api/auth/setup-status" && request.method() === "GET") {
+      if (failSetupStatusOnce) {
+        failSetupStatusOnce = false;
+        readinessMode = "WAITING";
+        await json(route, 503, { message: "temporary API outage" });
+      } else {
+        await json(route, 200, { adminExists: false });
+      }
+      return;
+    }
+
+    if (path.startsWith("/api/media/system/") && request.method() === "GET") {
+      await route.fulfill({
+        status: 200, contentType: "image/svg+xml", headers: corsHeaders,
+        body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#6366f1"/></svg>',
+      });
+      return;
+    }
+
+    if (path === "/api/health" && request.method() === "GET") {
+      await json(route, 200, { status: "ok", service: "lexigraph-api" });
+      return;
+    }
+
+    await json(route, 404, { message: "Not found" });
+  });
+}
+
+async function main() {
+  await waitForPreview();
+  const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+  try {
+    // Mobile cold-start, shared image retry, PIN entry and isolated Review Mode.
+    const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await attachApiMock(mobile);
+    await mobile.goto(previewUrl, { waitUntil: "domcontentloaded" });
+    await mobile.getByRole("heading", { name: "Đang thiết lập hệ thống..." }).waitFor();
+    assert(readinessRequests.length >= 1, "Cold Start did not send its first readiness request immediately.");
+
+    await mobile.getByRole("heading", { name: "Đang cấu hình lại hệ thống..." }).waitFor({ timeout: 15_000 });
+    const progress = await mobile.locator(".availability-progress-label").textContent();
+    assert(progress?.trim() === "99.9%", `WAITING progress should hold at 99.9%; got ${progress}.`);
+
+    const hiddenImage = mobile.locator(".availability-hidden-entry img");
+    await hiddenImage.waitFor({ state: "visible", timeout: 8_000 });
+    assert(publicSettingsCalls >= 2, "Public settings were not retried after the first transient failure.");
+    const hiddenImageSrc = await hiddenImage.getAttribute("src");
+    await mobile.locator(".availability-hidden-entry").click();
+    await mobile.getByRole("heading", { name: "Alyosha Exclusive!!!" }).waitFor();
+    const hero = mobile.locator(".availability-pin-hero");
+    await hero.waitFor({ state: "visible" });
+    const heroSrc = await hero.getAttribute("src");
+    assert(hiddenImageSrc && hiddenImageSrc === heroSrc,
+      "The hidden entry and PIN-screen hero must use the exact same configured image URL.");
+
+    await mobile.getByLabel("PIN").fill("0420");
+    await mobile.getByRole("button", { name: /^Accept/ }).click();
+    await mobile.getByText("SIMULATION ONLY · START").waitFor();
+    assert(verifyPinCalls === 1, "Review Mode should verify the PIN exactly once.");
+    assert(unexpectedWrites.length === 0, "Review Mode issued an unexpected application write.");
+
+    for (const step of ["WAIT", "ERROR", "RECONNECT", "READY"]) {
+      await mobile.getByRole("button", { name: /Next step/ }).click();
+      await mobile.getByText(`SIMULATION ONLY · ${step}`).waitFor();
+    }
+    await mobile.getByRole("button", { name: /Restart/ }).click();
+    await mobile.getByText("SIMULATION ONLY · START").waitFor();
+    await mobile.getByRole("button", { name: /Play/ }).click();
+    await mobile.getByText("SIMULATION ONLY · WAIT").waitFor({ timeout: 4_000 });
+    await mobile.getByRole("button", { name: /Pause/ }).click();
+    await mobile.waitForTimeout(2_800);
+    assert(await mobile.getByText("SIMULATION ONLY · WAIT").isVisible(),
+      "Paused Review Mode playback advanced without user action.");
+    assert(await mobile.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      "Review Mode overflows the mobile viewport horizontally.");
+    await mobile.getByRole("button", { name: "Exit Review Mode" }).click();
+    await mobile.getByRole("heading", { name: "Đang cấu hình lại hệ thống..." }).waitFor();
+    console.log("✓ Chromium mobile: Cold Start, WAITING progress, public-settings retry, shared icon, PIN, isolated sequence, playback controls and viewport fit.");
+
+    // Fatal classification, exact message/progress, reduced motion and Refresh Page.
+    readinessMode = "FATAL";
+    const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await attachApiMock(desktop);
+    await desktop.emulateMedia({ reducedMotion: "reduce" });
+    await desktop.goto(previewUrl, { waitUntil: "domcontentloaded" });
+    await desktop.getByRole("heading", { name: "Hệ thống lỗi, vui lòng liên hệ admin." }).waitFor();
+    assert((await desktop.locator(".availability-progress-label").textContent())?.trim() === "-3.67%",
+      "Fatal ERROR did not show the special -3.67% progress state.");
+    const animationName = await desktop.locator(".availability-gear").evaluate(element => getComputedStyle(element).animationName);
+    assert(animationName === "none", `Reduced-motion ERROR gear should not animate; got ${animationName}.`);
+    assert(await desktop.getByRole("button", { name: "Refresh Page" }).isVisible(),
+      "Fatal ERROR is missing the Refresh Page control.");
+    readinessMode = "READY";
+    await desktop.getByRole("button", { name: "Refresh Page" }).click();
+    await desktop.locator(".availability-screen").waitFor({ state: "detached", timeout: 8_000 });
+    console.log("✓ Chromium desktop: explicit fatal state, special progress, reduced motion and functional refresh.");
+
+    // Generic 500 is not a fatal classification.
+    readinessMode = "HTTP_500";
+    const transient = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await attachApiMock(transient);
+    await transient.goto(previewUrl, { waitUntil: "domcontentloaded" });
+    await transient.getByRole("heading", { name: "Đang thiết lập hệ thống..." }).waitFor();
+    await transient.waitForTimeout(700);
+    assert(!(await transient.getByRole("heading", { name: "Hệ thống lỗi, vui lòng liên hệ admin." }).count()),
+      "Generic HTTP 500 was incorrectly classified as fatal ERROR.");
+    await transient.close();
+    console.log("✓ Chromium: generic HTTP 500 remains a transient initialization state.");
+
+    // Runtime Recovery preserves the already-entered application and retries readiness.
+    readinessMode = "READY";
+    failSetupStatusOnce = true;
+    const recovery = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await attachApiMock(recovery);
+    await recovery.goto(previewUrl, { waitUntil: "domcontentloaded" });
+    await recovery.locator(".availability-screen").waitFor({ state: "detached", timeout: 8_000 });
+    await recovery.locator(".availability-recovery-banner").waitFor({ state: "visible", timeout: 5_000 });
+    const beforeProbe = readinessRequests.length;
+    await recovery.waitForTimeout(3_300);
+    assert(readinessRequests.length > beforeProbe, "Runtime Recovery did not perform its first 3-second readiness retry.");
+    assert(await recovery.locator(".availability-screen").count() === 0,
+      "Runtime Recovery replaced the existing application with Cold Start UI.");
+    readinessMode = "READY";
+    await recovery.waitForTimeout(6_300);
+    await recovery.locator(".availability-recovery-banner").waitFor({ state: "detached", timeout: 2_000 });
+    assert(unexpectedWrites.length === 0, "Runtime Recovery replayed or issued an application write.");
+    console.log("✓ Chromium: Runtime Recovery preserves the app, probes readiness and clears the banner after READY.");
+  } finally {
+    await browser.close();
+  }
+}
+
+try {
+  await main();
+} catch (error) {
+  console.error(error);
+  console.error(previewLog);
+  process.exitCode = 1;
+} finally {
+  preview.kill("SIGTERM");
+  await delay(300);
+}
