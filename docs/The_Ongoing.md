@@ -220,3 +220,6 @@ The owner authorizes implementation of Phases F, G and H. Review Mode must simul
 ## Backend Availability & Admin Diagnostic Mode — active implementation (PR #164)
 
 PR #162 (A–C) and PR #163 (D–E) are merged. PR #164 is the active review branch for Phase F implementation, Phase G Admin Review Mode, and Phase H integration/acceptance. The owner-approved PIN-only entry decision (29 December 2026) supersedes the earlier authenticated-ADMIN-session requirement for opening the preview: the PIN unlocks only an isolated client-side simulation and grants no account/API/data privileges. The custom uploaded image is the bottom-left hidden-entry icon. PIN setup/reset and icon upload remain available only to the authenticated ADMIN in Account → Admin. Wrong PIN immediately returns to the main availability screen while incrementing server-side failed-attempt state. No production pepper secret configuration, production migration, deployment or merge is authorized by this implementation task.
+
+
+G UI clarification: the custom hidden-entry image must also appear above `Alyosha Exclusive!!!` in the PIN-entry menu. Both locations use the same uploaded asset; the Accept button is not customized.
