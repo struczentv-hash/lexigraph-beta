@@ -27,7 +27,7 @@ export class AdminDiagnosticsService {
     await this.prisma.adminDiagnosticConfig.upsert({
       where: { id: 1 },
       create: { id: 1, adminUserId, pinHash },
-      update: { adminUserId, pinHash, failedAttempts: 0, windowStartedAt: null, lockedUntil: null, lockoutCycles: 0 },
+      update: { adminUserId, pinHash, failedAttempts: 0, failedAttemptTimes: [], windowStartedAt: null, lockedUntil: null, lockoutCycles: 0 },
     });
     await this.prisma.adminDiagnosticAudit.create({
       data: { adminUserId, eventType: existing ? "PIN_CHANGED_OR_RESET" : "PIN_CONFIGURED", outcome: "SUCCESS" },
