@@ -48,16 +48,16 @@ export type SpatialLink = {
 export const SPATIAL_PHYSICS = {
   preferredDistance: 230,
   // Stiffness in 1/s². About 20 is critically damped with dampingPerFrame below.
-  similaritySpring: 24,
-  wordformSpring: 10,
+  similaritySpring: 28,
+  wordformSpring: 12,
   /** Initial tunable default for attenuation per relationship hop. */
   propagationDecay: 0.68,
   /** Reverse-direction influence when the dragged endpoint is less specific. */
   specificityReverseWeight: 0.35,
-  homeSpring: 6,
-  collisionStrength: 60,
-  dampingPerFrame: 0.82,
-  maxSpeed: 360,
+  homeSpring: 8,
+  collisionStrength: 80,
+  dampingPerFrame: 0.86,
+  maxSpeed: 420,
   /** Retained velocity immediately after releasing a dragged Node. */
   releaseVelocityRetention: 0.55,
   stableSpeed: 4,
