@@ -399,3 +399,13 @@ The owner explicitly changed the Review Mode entry flow: tapping the hidden bott
 ### PIN-screen shared icon clarification
 
 The same custom image uploaded in authenticated ADMIN → Account → Admin is used in two places: (1) the hidden entry button at the bottom-left of the availability screen, and (2) an image displayed above the `Alyosha Exclusive!!!` title in the PIN-entry menu. These are the same configured image asset, not separate uploads. The Accept button keeps its normal icon and is not customized by this setting.
+
+## 2026-12-29 — Admin Custom Configuration and availability UI corrections
+
+- Add **Custom Configuration** as an ADMIN-only child destination under the Admin navigation group.
+- The page is an extensible configuration surface composed of distinct section bars/cards. Its first section is **Preview Button and PIN**, containing independent custom-image upload and four-digit custom-PIN controls.
+- Move diagnostic PIN and shared preview-image configuration out of the previous Account settings location. Admin may change/reset the PIN without entering the current PIN or re-authenticating the password, as already approved.
+- Keep the hidden preview entry on the initial availability screen and add the same entry to the normal Sign in screen. Do not add it to first-time ADMIN setup screens.
+- The entry button and PIN-screen hero must use the same configured image.
+- Replace the Unicode availability glyph with a recognizable SVG cog. Rotate the SVG itself continuously in INITIALIZING, WAITING, ERROR and runtime recovery; use faster motion in ERROR, stop at READY, and preserve reduced-motion accessibility.
+- These are frontend/navigation/configuration-surface corrections. Preserve the existing backend PIN security, readiness contract and isolated Review Mode behavior. No production migration, secret/pepper change, Render configuration, production data operation or deployment is authorized.

@@ -1649,17 +1649,21 @@ body:has(.graph-focus-mode) { overflow: hidden !important; }
 /* Backend availability — initial Cold Start gate */
 .availability-screen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;min-height:100dvh;padding:24px;background:var(--color-canvas,#f4f6fb);color:var(--color-text-primary,#172238)}
 .availability-panel{width:min(100%,460px);display:grid;justify-items:center;text-align:center;padding:34px 28px;border:1px solid var(--color-border,rgba(40,57,86,.14));border-radius:20px;background:var(--color-surface-strong,#fff);box-shadow:0 22px 70px rgba(25,39,65,.08)}
-.availability-gear{position:relative;margin-bottom:20px;color:var(--color-accent,#4f46e5);font-size:54px;line-height:1}
+.availability-gear-wrap{position:relative;display:grid;place-items:center;width:64px;height:64px;margin-bottom:20px;color:var(--color-accent,#4f46e5)}
+.availability-gear{display:block;width:64px;height:64px;transform-box:fill-box;transform-origin:50% 50%}
 .availability-eyebrow{margin:0 0 10px;color:var(--color-text-subtle,#65738b);font-size:10px;font-weight:700;letter-spacing:.16em}
 .availability-panel h1{margin:0;color:var(--color-text-primary,#172238);font-family:Manrope,sans-serif;font-size:clamp(19px,4vw,24px);font-weight:700;letter-spacing:-.035em}
 .availability-progress-track{width:100%;height:7px;overflow:hidden;margin-top:28px;border-radius:999px;background:var(--color-canvas-raised,#edf1f8)}
 .availability-progress-track span{display:block;height:100%;border-radius:inherit;background:var(--color-accent,#4f46e5);transition:width .12s linear}
 .availability-progress-label{margin-top:10px;color:var(--color-text-secondary,#40506a);font-size:11px;font-variant-numeric:tabular-nums}
 .availability-hint{margin:18px 0 0;color:var(--color-text-subtle,#65738b);font-size:11px;line-height:1.6}
-.availability-error .availability-gear{color:var(--color-danger,#a83232)}
+.availability-error .availability-gear-wrap{color:var(--color-danger,#a83232)}
 
 .availability-error .availability-progress-track span{background:var(--color-danger,#a83232)}
 .availability-refresh{margin-top:20px;border:0;border-radius:9px;padding:11px 19px;color:#fff;background:var(--color-accent,#4f46e5);font:600 12px Manrope,sans-serif;cursor:pointer}
 .availability-refresh:hover{filter:brightness(.94)}
 .availability-refresh:focus-visible{outline:3px solid var(--color-focus-ring,rgba(79,70,229,.2));outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.availability-progress-track span{transition:none}}
+
+.custom-configuration-sections{display:grid;gap:16px;min-width:0}
+.custom-configuration-sections .admin-diagnostic-settings{margin-top:0}

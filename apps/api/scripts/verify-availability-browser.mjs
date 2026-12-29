@@ -13,6 +13,7 @@ preview.stdout.on("data", chunk => { previewLog += chunk.toString(); });
 preview.stderr.on("data", chunk => { previewLog += chunk.toString(); });
 
 let readinessMode = "WAITING";
+let adminExists = false;
 let publicSettingsCalls = 0;
 let verifyPinCalls = 0;
 let failSetupStatusOnce = false;
@@ -97,13 +98,43 @@ async function attachApiMock(page) {
       return;
     }
 
+    if (path === "/api/auth/login" && request.method() === "POST") {
+      await json(route, 200, { accessToken: "browser-test-access", refreshToken: "browser-test-refresh", tokenType: "Bearer", expiresIn: 900 });
+      return;
+    }
+
+    if (path === "/api/auth/me" && request.method() === "GET") {
+      await json(route, 200, { id: "00000000-0000-4000-8000-000000000010", username: "owner", role: "ADMIN", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
+      return;
+    }
+
+    if (path === "/api/users/me/appearance" && request.method() === "GET") {
+      await json(route, 200, { mode: "light", accentColor: "#4f46e5" });
+      return;
+    }
+
+    if (path === "/api/workspaces" && request.method() === "GET") {
+      await json(route, 200, []);
+      return;
+    }
+
+    if (path === "/api/media/me" && request.method() === "GET") {
+      await json(route, 200, { avatar: null, avatarInitial: "O", preferences: [] });
+      return;
+    }
+
+    if (path === "/api/admin-diagnostic/admin/settings" && request.method() === "GET") {
+      await json(route, 200, { pinConfigured: true, icon });
+      return;
+    }
+
     if (path === "/api/auth/setup-status" && request.method() === "GET") {
       if (failSetupStatusOnce) {
         failSetupStatusOnce = false;
         readinessMode = "WAITING";
         await json(route, 503, { message: "temporary API outage" });
       } else {
-        await json(route, 200, { adminExists: false });
+        await json(route, 200, { adminExists });
       }
       return;
     }
@@ -137,6 +168,15 @@ async function main() {
     assert(readinessRequests.length >= 1, "Cold Start did not send its first readiness request immediately.");
 
     await mobile.getByRole("heading", { name: "Đang cấu hình lại hệ thống..." }).waitFor({ timeout: 15_000 });
+    const waitingGear = mobile.locator(".availability-gear").first();
+    assert((await waitingGear.evaluate(element => element.tagName.toLowerCase())) === "svg",
+      "The availability indicator must be a dedicated SVG cog, not a Unicode glyph.");
+    const waitingAnimation = await waitingGear.evaluate(element => getComputedStyle(element).animationName);
+    assert(waitingAnimation !== "none", "The WAITING cog should continuously rotate.");
+    const transformBefore = await waitingGear.evaluate(element => getComputedStyle(element).transform);
+    await mobile.waitForTimeout(180);
+    const transformAfter = await waitingGear.evaluate(element => getComputedStyle(element).transform);
+    assert(transformBefore !== transformAfter, "The SVG cog transform did not advance while WAITING.");
     const progress = await mobile.locator(".availability-progress-label").textContent();
     assert(progress?.trim() === "99.9%", `WAITING progress should hold at 99.9%; got ${progress}.`);
 
@@ -175,6 +215,41 @@ async function main() {
     await mobile.getByRole("button", { name: "Exit Review Mode" }).click();
     await mobile.getByRole("heading", { name: "Đang cấu hình lại hệ thống..." }).waitFor();
     console.log("✓ Chromium mobile: Cold Start, WAITING progress, public-settings retry, shared icon, PIN, isolated sequence, playback controls and viewport fit.");
+    // READY exposes the same preview entry on the normal Sign in screen.
+    readinessMode = "READY";
+    adminExists = true;
+    await mobile.reload({ waitUntil: "domcontentloaded" });
+    await mobile.getByRole("heading", { name: "Welcome back." }).waitFor({ timeout: 8_000 });
+    const loginEntry = mobile.locator(".availability-hidden-entry");
+    await loginEntry.waitFor({ state: "visible", timeout: 8_000 });
+    const loginImage = loginEntry.locator("img");
+    await loginImage.waitFor({ state: "visible" });
+    const loginImageSrc = await loginImage.getAttribute("src");
+    await loginEntry.click();
+    await mobile.getByRole("heading", { name: "Alyosha Exclusive!!!" }).waitFor();
+    const loginHeroSrc = await mobile.locator(".availability-pin-hero").getAttribute("src");
+    assert(loginImageSrc && loginImageSrc === loginHeroSrc,
+      "The Sign in entry and PIN-screen hero must use the same configured image.");
+    await mobile.getByLabel("PIN").fill("0420");
+    await mobile.getByRole("button", { name: /^Accept/ }).click();
+    await mobile.getByText("SIMULATION ONLY · START").waitFor();
+    await mobile.getByRole("button", { name: "Exit Review Mode" }).click();
+    await mobile.getByRole("heading", { name: "Welcome back." }).waitFor();
+
+    await mobile.getByLabel("Username").fill("owner");
+    await mobile.getByLabel("Password").fill("test-password");
+    await mobile.getByRole("button", { name: /Sign in/ }).click();
+    await mobile.getByRole("button", { name: /Admin/ }).waitFor();
+    await mobile.getByRole("button", { name: "Admin" }).click();
+    await mobile.getByRole("button", { name: "Custom Configuration" }).click();
+    await mobile.getByRole("heading", { name: "Custom Configuration" }).waitFor();
+    await mobile.getByRole("heading", { name: "Preview Button and PIN" }).waitFor();
+    await mobile.getByLabel("Change Custom PIN").waitFor();
+    assert(await mobile.locator('input[type="file"]').isVisible(),
+      "Custom Configuration must expose the shared preview image upload.");
+    console.log("✓ Chromium mobile: Sign in preview entry, shared image, Admin Custom Configuration, PIN and image controls.");
+    unexpectedWrites.length = 0; // Isolate subsequent Runtime Recovery assertions from the intentional sign-in request.
+
 
     // Fatal classification, exact message/progress, reduced motion and Refresh Page.
     readinessMode = "FATAL";

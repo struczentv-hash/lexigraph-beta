@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AvailabilityGear from "./AvailabilityGear";
 import {
   ADMIN_REVIEW_PLAYBACK_INTERVAL_MS,
   ADMIN_REVIEW_STEPS,
@@ -34,7 +35,7 @@ export default function AdminReviewMode({ onExit }: { onExit: () => void }) {
 
   return <main className={"availability-screen admin-review-screen" + (error ? " availability-error" : "")}>
     <section className="availability-panel admin-review-panel" aria-live="polite">
-      <div className={"availability-gear" + (step === "READY" ? " review-gear-stopped" : "")} aria-hidden="true">⚙</div>
+      <AvailabilityGear stopped={step === "READY"} />
       <p className="availability-eyebrow">LEXIGRAPH · ADMIN REVIEW MODE</p>
       <div className="review-simulation-label">SIMULATION ONLY · {step}</div>
       <h1>{message}</h1>
