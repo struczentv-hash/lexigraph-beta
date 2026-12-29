@@ -22,6 +22,18 @@ export default function AvailabilityGate({ children }: Props) {
 
   useEffect(() => {
     let active = true;
+    let inFlight = false;
+    let terminal = false;
+    let appReady = false;
+    let recoveryActive = false;
+    let recoveryInFlight = false;
+    let recoveryAttempt = 0;
+    let progressTimer: number | undefined;
+    let pollTimer: number | undefined;
+    let waitingTimer: number | undefined;
+    let recoveryTimer: number | undefined;
+    const startedAt = Date.now();
+
     const finish = (next: "READY" | "ERROR") => {
       terminal = true;
       appReady = next === "READY";
