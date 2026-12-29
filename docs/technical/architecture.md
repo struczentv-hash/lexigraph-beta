@@ -71,7 +71,7 @@ These are cohesive modules within the same NestJS application.
 
 ## 5. AI integration boundary
 
-The repository contains an AI job queue and a server-side Gemini integration path for import analysis. Gemini remains disabled unless the owner explicitly enables it after verifying free-tier and billing safety. No paid fallback, automatic upgrade, or payment-required service is permitted.
+The repository contains an AI job queue and a server-side Gemini integration path for import analysis. The configured default model is `gemini-3.5-flash-lite`; the server-side `GEMINI_MODEL` environment variable may override it. Gemini remains disabled unless the owner explicitly enables it after verifying free-tier and billing safety. No paid fallback, automatic upgrade, or payment-required service is permitted.
 
 AI output is untrusted proposal data. The backend validates ownership, canonical identity, supported relationship types, and domain invariants before any activation. AI does not receive direct unrestricted write access to canonical records.
 
