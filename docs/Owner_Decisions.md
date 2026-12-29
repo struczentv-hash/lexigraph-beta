@@ -409,3 +409,11 @@ The same custom image uploaded in authenticated ADMIN → Account → Admin is u
 - The entry button and PIN-screen hero must use the same configured image.
 - Replace the Unicode availability glyph with a recognizable SVG cog. Rotate the SVG itself continuously in INITIALIZING, WAITING, ERROR and runtime recovery; use faster motion in ERROR, stop at READY, and preserve reduced-motion accessibility.
 - These are frontend/navigation/configuration-surface corrections. Preserve the existing backend PIN security, readiness contract and isolated Review Mode behavior. No production migration, secret/pepper change, Render configuration, production data operation or deployment is authorized.
+
+## 2026-12-29 — Custom Configuration child pages and independent Preview/PIN setup
+
+- Custom Configuration is an extensible landing page containing multiple section bars/cards. Selecting **Preview Button and PIN** opens a separate dedicated child page; it is not an inline expansion on the landing page. The child page has an explicit Back control.
+- Custom image upload and custom PIN setup are independent. The image must be configurable before a PIN exists, and the PIN must be configurable without an image.
+- The Admin Diagnostic configuration record must support a nullable PIN hash so image-only configuration is valid. Keep Argon2id and a server-held pepper; do not use a placeholder hash or weaken PIN security.
+- Add ADMIN_DIAGNOSTIC_PIN_PEPPER to environment documentation. Production secret configuration remains a separate owner-controlled action; never expose or request its value in chat.
+- No production migration rollout, Render environment change, production data operation or deployment is authorized by this decision.
