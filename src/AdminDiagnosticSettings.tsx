@@ -6,7 +6,7 @@ type Settings = {
   pinAvailable: boolean;
   icon: { id: string; version: number } | null;
 };
-type UploadIntent = { assetId: string; url: string; method: "PUT"; headers: Record<string, string> };
+const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\\/+$/, "") ?? "";
 const apiBase = configuredApiBase ? configuredApiBase + "/api" : import.meta.env.DEV ? "/api" : "https://lexigraph-beta.onrender.com/api";
 
