@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Post, Put, Req, TooManyRequestsException, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Get, HttpException, Post, Put, Req, UseGuards } from "@nestjs/common";
 import { AuthGuard, type AuthenticatedUser } from "../auth/auth.guard.js";
 import { Roles } from "../auth/roles.decorator.js";
 import { RolesGuard } from "../auth/roles.guard.js";
@@ -16,7 +16,7 @@ function enforceIpLimit(request: PublicRequest) {
   if (!current || now - current.startedAt >= IP_WINDOW_MS) {
     ipAttempts.set(ip, { count: 1, startedAt: now });
   } else {
-    if (current.count >= IP_LIMIT) throw new TooManyRequestsException("Verification temporarily unavailable.");
+    if (current.count >= IP_LIMIT) throw new HttpException("Verification temporarily unavailable.", 429);
     current.count += 1;
   }
   if (ipAttempts.size > 10000) {
