@@ -3,6 +3,7 @@ CREATE TABLE "AdminDiagnosticConfig" (
   "adminUserId" UUID NOT NULL,
   "pinHash" TEXT NOT NULL,
   "failedAttempts" INTEGER NOT NULL DEFAULT 0,
+  "failedAttemptTimes" TIMESTAMP(3)[] NOT NULL DEFAULT ARRAY[]::TIMESTAMP(3)[],
   "windowStartedAt" TIMESTAMP(3),
   "lockedUntil" TIMESTAMP(3),
   "lockoutCycles" INTEGER NOT NULL DEFAULT 0,
