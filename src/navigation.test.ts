@@ -8,6 +8,7 @@ describe("primary navigation", () => {
     expect(getPrimaryNavigation("USER").map(item => item.id)).not.toContain("admin");
     expect(getPrimaryNavigation("ADMIN").map(item => item.id)).toContain("admin");
     expect(getPrimaryNavigation("USER")).toHaveLength(5);
+    expect(getPrimaryNavigation("USER").some(item => item.pages.includes("custom-configuration"))).toBe(false);
     expect(getPrimaryNavigation("ADMIN")).toHaveLength(6);
   });
   it("keeps existing pages grouped under their approved destination", () => {
