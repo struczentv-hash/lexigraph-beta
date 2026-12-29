@@ -456,7 +456,8 @@ export default function App() {
         {notice && <p className="notice-banner" role="status">{notice}</p>}
         {page === "vocabulary" && activeWorkspaceId && <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
-        {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}\n        {page === "custom-configuration" && account.role === "ADMIN" && <AdminCustomConfiguration apiRequest={apiRequest} />}
+        {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}
+        {page === "custom-configuration" && account.role === "ADMIN" && <AdminCustomConfiguration apiRequest={apiRequest} />}
         {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} account={account} />}
         {page === "appearance" && <AppearanceSettings settings={appearance} onPreview={setAppearance} onSave={saveAppearance} />}
         {page === "media" && <MediaWorkspace apiRequest={apiRequest} account={account} onMediaUpdated={handleMediaUpdated} />}
