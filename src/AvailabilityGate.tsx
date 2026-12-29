@@ -10,7 +10,17 @@ export default function AvailabilityGate({ children }: Props) {
   const [progress, setProgress] = useState(0);
   useEffect(() => {
     let active = true, inFlight = false, terminal = false;
+    let progressTimer: number | undefined;
+    let pollTimer: number | undefined;
+    let waitingTimer: number | undefined;
     const startedAt = Date.now();
+    const finish = (next: "READY" | "ERROR") => {
+      terminal = true;
+      setState(next);
+      if (progressTimer !== undefined) window.clearInterval(progressTimer);
+      if (pollTimer !== undefined) window.clearInterval(pollTimer);
+      if (waitingTimer !== undefined) window.clearTimeout(waitingTimer);
+    };
     const poll = async () => {
       if (!active || terminal || inFlight) return;
       inFlight = true;
@@ -20,29 +30,29 @@ export default function AvailabilityGate({ children }: Props) {
         try { payload = await response.json(); } catch { /* Malformed responses remain transient. */ }
         const result = classifyReadinessResponse(response.status, payload);
         if (!active) return;
-        if (result === "READY") { terminal = true; setState("READY"); }
-        else if (result === "FATAL_ERROR") { terminal = true; setState("ERROR"); }
+        if (result === "READY") finish("READY");
+        else if (result === "FATAL_ERROR") finish("ERROR");
       } catch {
         // Network errors and timeouts remain non-fatal WAITING.
       } finally { inFlight = false; }
     };
     void poll();
-    const progressTimer = window.setInterval(() => {
+    progressTimer = window.setInterval(() => {
       if (active && !terminal) setProgress(getInitializationProgress(Date.now() - startedAt));
     }, 100);
-    let pollTimer = window.setInterval(() => { void poll(); }, INITIAL_POLL_INTERVAL_MS);
-    const waitingTimer = window.setTimeout(() => {
+    pollTimer = window.setInterval(() => { void poll(); }, INITIAL_POLL_INTERVAL_MS);
+    waitingTimer = window.setTimeout(() => {
       if (!active || terminal) return;
       setProgress(99.9);
       setState("WAITING");
-      window.clearInterval(pollTimer);
+      if (pollTimer !== undefined) window.clearInterval(pollTimer);
       pollTimer = window.setInterval(() => { void poll(); }, WAITING_POLL_INTERVAL_MS);
     }, WAITING_AFTER_MS);
     return () => {
       active = false;
-      window.clearInterval(progressTimer);
-      window.clearInterval(pollTimer);
-      window.clearTimeout(waitingTimer);
+      if (progressTimer !== undefined) window.clearInterval(progressTimer);
+      if (pollTimer !== undefined) window.clearInterval(pollTimer);
+      if (waitingTimer !== undefined) window.clearTimeout(waitingTimer);
     };
   }, []);
   if (state === "READY") return <>{children}</>;
