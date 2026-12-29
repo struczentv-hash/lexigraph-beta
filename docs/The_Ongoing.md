@@ -5,7 +5,7 @@
 **Documented by:** The Grand Prophet
 
 ## Current major phase
-**Backend Availability & Admin Diagnostics — A–H IMPLEMENTED AND MERGED. PR #166 merged at `3af5fc519c637c97b4bcdb4158d32aa782c9d0c8`; post-merge CI #2750 passed. Automated integration/security acceptance and Chromium desktop/mobile-viewport acceptance passed. Physical-device and additional-browser acceptance remain pending. Hotfix #167 was merged into main at 07f23e1a67a137ad7f38eb587373ad9372a2bf06. Hotfix #168 documents and implements the nested Custom Configuration child page, image-first configuration support, and PIN environment-readiness feedback. Production migration rollout, Render secret configuration and deployment remain separately approval-gated. Production migration, PIN pepper configuration, Render changes and deployment remain separately approval-gated.
+**Backend Availability & Admin Diagnostics — A–H IMPLEMENTED AND MERGED. PR #166 merged at `3af5fc519c637c97b4bcdb4158d32aa782c9d0c8`; post-merge CI #2750 passed. Automated integration/security acceptance and Chromium desktop/mobile-viewport acceptance passed. Physical-device and additional-browser acceptance remain pending. Hotfix #167 merged into `main` at `07f23e1a67a137ad7f38eb587373ad9372a2bf06`. Hotfix #168 implements the separate Preview Button and PIN child page, image-first setup, and explicit PIN-secret readiness. Exact-head CI is pending. Production migration, Render secret configuration and deployment remain separately approval-gated.
 
 **Lexigraph 2.0 core — IMPLEMENTATION COMPLETE (A–G).** Multi-Workspace, TSV import, Vocabulary Packs and integration/acceptance are implemented and merged. Production migration/backfill and deployment remain separately approval-gated.
 
