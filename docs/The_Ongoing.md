@@ -193,3 +193,15 @@ The owner-approved behavior specification is recorded in [Backend Availability, 
 ## Lexigraph 2.0.2 — Backend Availability (PR #162)
 
 PR #162 implemented Phases A + B + C: structured readiness contract, backend initialization/readiness lifecycle, and frontend Cold Start. Exact-head GitHub Actions push run #2608 and pull-request run #2609 both passed on `d3f697a9faf70711d91dac768615c1586765ecf5`. The frontend enters the app only on valid HTTP 200 READY; transient failures remain WAITING and fatal ERROR requires the explicit structured backend code. Runtime Recovery (D), gear animation/smoke (E), Admin PIN security (F), Review Mode (G), and integration (H) remain outside PR #162. No production Render configuration, migration, data operation or deployment was performed.
+
+
+## Lexigraph 2.0.2 — Backend Availability follow-up (PR #163)
+
+PR #162 is merged into main at 7b9651f5834572abaa62296467e39f1ce61b4a65, implementing Phases A–C: structured readiness, backend lifecycle classification and frontend Cold Start.
+
+PR #163 is the current implementation branch for:
+- **Phase D — Runtime Recovery:** preserve the mounted application and displayed data, show a non-blocking connection banner, and probe readiness at 3s → 6s → 12s → 12s after a classified API transport/gateway/service availability failure. Application requests and mutations are never automatically replayed.
+- **Phase E — Availability Animation:** rotate the gear in INITIALIZING, WAITING, ERROR and RUNTIME RECOVERY; accelerate it and show decorative smoke in ERROR; honor prefers-reduced-motion.
+- **Phase F — Security design only:** the Admin PIN proposal is documented in docs/technical/15_admin-pin-security-proposal.md. No PIN implementation is authorized until the owner explicitly approves the proposal.
+
+No production migration, production data operation, Render configuration or secret change, Gemini activation, paid service, merge, or deployment is included in PR #163.
