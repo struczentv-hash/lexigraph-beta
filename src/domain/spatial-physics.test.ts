@@ -43,7 +43,7 @@ describe("spatial physics", () => {
     const releasedMovement = Math.hypot(released[0].x - 100, released[1].x - 300);
     expect(releasedMovement).toBeCloseTo(liveMovement * SPATIAL_PHYSICS.releaseSpringForceScale, 4);
     expect(releasedLinks[0].propagationWeight).toBe(liveLinks[0].propagationWeight);
-    expect(liveLinks[0].releaseForceScale).toBeUndefined();
+    expect("releaseForceScale" in liveLinks[0]).toBe(false);
     expect(releasedLinks[0].releaseForceScale).toBe(0.35);
   });
 
