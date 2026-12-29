@@ -1085,3 +1085,12 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - **Not verified:** physical-device gesture acceptance, browser-level viewport acceptance on representative desktop/mobile devices, production migration, production deployment and production testing.
 - **Follow-up requested by owner:** reduce excessive post-release Graph physics bounce during Node/Cluster drag and reposition. The change must preserve the hybrid relationship/physics model, Workspace layout persistence, anchor behavior and canonical semantic data. No exact force constants were pre-approved; use conservative tuning with regression tests.
 - **Production boundary:** merge of PR #158 does not authorize applying its migration to production or deploying either service.
+
+
+## 2026-12-29 — Post-release Graph spring-force adjustment
+
+- Re-inspected current `main` at `f2400be950faeb2e19e00b5f5820f4d1a387332d`, the spatial physics implementation, Graph Node release lifecycle, regression tests and Spatial Workspace documentation.
+- Owner clarified: adjust the bounce/restoring force after releasing a Node; do not change live drag propagation. The existing distance-based propagation attenuation remains as-is.
+- Implementation adds a post-release-only spring-force scale of 0.35 to the active physics session after pointer release. It is separate from `propagationWeight`; live dragging keeps the existing force formula. Existing residual velocity damping remains in place.
+- Regression test verifies post-release spring response is scaled while propagation weights and live force remain unchanged.
+- PR status and CI results are tracked in the PR; no merge, production migration, deployment or production testing is implied.
