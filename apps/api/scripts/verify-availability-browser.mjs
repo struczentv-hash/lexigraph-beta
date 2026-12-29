@@ -143,11 +143,11 @@ async function main() {
     const hiddenImage = mobile.locator(".availability-hidden-entry img");
     await hiddenImage.waitFor({ state: "visible", timeout: 8_000 });
     assert(publicSettingsCalls >= 2, "Public settings were not retried after the first transient failure.");
+    const hiddenImageSrc = await hiddenImage.getAttribute("src");
     await mobile.locator(".availability-hidden-entry").click();
     await mobile.getByRole("heading", { name: "Alyosha Exclusive!!!" }).waitFor();
     const hero = mobile.locator(".availability-pin-hero");
     await hero.waitFor({ state: "visible" });
-    const hiddenImageSrc = await hiddenImage.getAttribute("src");
     const heroSrc = await hero.getAttribute("src");
     assert(hiddenImageSrc && hiddenImageSrc === heroSrc,
       "The hidden entry and PIN-screen hero must use the exact same configured image URL.");
