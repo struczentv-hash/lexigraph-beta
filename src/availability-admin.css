@@ -1,0 +1,58 @@
+.availability-hidden-entry {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 5;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 12px;
+  background: rgba(22,27,42,.34);
+  color: inherit;
+  opacity: .68;
+  cursor: pointer;
+}
+.availability-hidden-entry img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.availability-hidden-entry:hover, .availability-hidden-entry:focus-visible { opacity: 1; outline: 2px solid currentColor; outline-offset: 3px; }
+.availability-pin-panel { width: min(440px, calc(100vw - 36px)); }
+.availability-pin-hero, .availability-pin-hero-fallback {
+  display: block; width: 112px; height: 112px; object-fit: cover; border-radius: 24px;
+  margin: 0 auto 22px; box-shadow: 0 14px 40px rgba(0,0,0,.18);
+}
+.availability-pin-hero-fallback { display: grid; place-items: center; font-size: 52px; background: rgba(128,128,128,.12); }
+.availability-pin-description { margin: 8px 0 20px; opacity: .78; }
+.availability-pin-panel form { display: grid; gap: 12px; }
+.availability-pin-input {
+  width: 100%; min-height: 48px; box-sizing: border-box; padding: 12px 14px;
+  border: 1px solid var(--border, rgba(128,128,128,.35)); border-radius: 12px;
+  background: var(--surface, rgba(255,255,255,.08)); color: inherit; font: inherit;
+}
+.availability-pin-accept { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.admin-review-panel { width: min(720px, calc(100vw - 36px)); }
+.review-simulation-label {
+  display: inline-flex; margin: 8px auto 14px; padding: 6px 10px; border-radius: 999px;
+  background: rgba(99,102,241,.14); color: inherit; font-size: 11px; letter-spacing: .08em; font-weight: 700;
+}
+.review-step-track { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 22px 0; }
+.review-step { padding: 6px 9px; border: 1px solid rgba(128,128,128,.25); border-radius: 8px; opacity: .48; font-size: 11px; letter-spacing: .04em; }
+.review-step.active { opacity: 1; border-color: rgba(99,102,241,.6); background: rgba(99,102,241,.12); }
+.review-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+.review-exit { margin-top: 14px; }
+.review-safety-note { margin: 18px 0 0; font-size: 12px; opacity: .68; }
+.review-gear-stopped { animation: none !important; }
+.admin-diagnostic-settings { margin-top: 24px; }
+.admin-diagnostic-current { display: flex; align-items: center; gap: 14px; margin: 18px 0; }
+.admin-diagnostic-current img, .admin-diagnostic-current > span { width: 58px; height: 58px; border-radius: 14px; object-fit: cover; display: grid; place-items: center; font-size: 26px; background: rgba(128,128,128,.12); }
+.admin-diagnostic-current div { display: grid; gap: 4px; }
+.admin-diagnostic-current small { opacity: .7; }
+.admin-diagnostic-divider { height: 1px; background: var(--border, rgba(128,128,128,.2)); margin: 22px 0; }
+@media (max-width: 560px) {
+  .availability-hidden-entry { width: 38px; height: 38px; }
+  .availability-pin-hero, .availability-pin-hero-fallback { width: 92px; height: 92px; }
+  .review-controls { display: grid; grid-template-columns: 1fr 1fr; }
+  .review-controls > :last-child { grid-column: 1 / -1; }
+  .review-step { font-size: 9px; padding: 5px 6px; }
+}
