@@ -1,6 +1,6 @@
 # Backend Availability, Cold Start and Admin Diagnostics
 
-**Status:** Owner-approved behavior specification. Phase F and G runtime implementation is tracked in PR #165; production rollout remains separately gated.
+**Status:** Owner-approved behavior specification. Phases A–G are implemented and merged (PR #165); Phase H integration and acceptance is in progress in PR #166. Production rollout remains separately gated.
 **Version:** Lexigraph 2.0.2
 **Documented by:** The Grand Prophet
 
@@ -152,7 +152,7 @@ The implementation is acceptable only when automated tests and browser-level che
 
 ## 10. Delivery boundary
 
-Phases A–E are implemented and merged. Phase F and G implementation is in PR #165, including the Admin PIN verifier, lockout, audit records, Admin settings UI, shared custom image, hidden PIN entry and isolated Review Mode. PR #165 does not authorize production pepper configuration, production migration/data operations, Render changes, merge or deployment.
+Phases A–G are implemented and merged. PR #165 adds the Admin PIN verifier, lockout, audit records, Admin settings UI, shared custom image, hidden PIN entry and isolated Review Mode. Phase H integration and acceptance is tracked separately in PR #166. Production pepper configuration, production migration/data operations, Render changes and deployment remain separately approval-gated.
 
 Keep the existing health/readiness architecture as the baseline and extend it without duplicating or contradicting the current liveness/readiness definitions.
 
