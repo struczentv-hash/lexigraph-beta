@@ -394,3 +394,8 @@ This approval authorizes implementation in PRs. It does not authorize merging, p
 ## 2026-12-29 — Admin Review Mode PIN-only entry and custom hidden icon
 
 The owner explicitly changed the Review Mode entry flow: tapping the hidden bottom-left icon opens the `Alyosha Exclusive!!!` PIN screen. The description/placeholder is exactly `Ignore this ~ !`. The browser input has no character-type or length restriction; validation occurs only on Accept, and the backend accepts only the exact four-digit PIN. A correct PIN opens the isolated UI Preview/Review Mode. An incorrect PIN immediately closes the PIN screen and returns to the main availability screen without an error page, while still counting the failed attempt toward server-side lockout. No Admin username/password login is required for this preview-only flow. This PIN does not grant account access, admin privileges, API authorization or access to user data. The image uploaded in Account → Admin customizes the hidden entry icon at the bottom-left; it does not customize the Accept button. PIN setup/change/reset and icon customization remain behind the authenticated ADMIN Account → Admin area. Review Mode must remain a local simulation and must not mutate real readiness or application data.
+
+
+### PIN-screen shared icon clarification
+
+The same custom image uploaded in authenticated ADMIN → Account → Admin is used in two places: (1) the hidden entry button at the bottom-left of the availability screen, and (2) an image displayed above the `Alyosha Exclusive!!!` title in the PIN-entry menu. These are the same configured image asset, not separate uploads. The Accept button keeps its normal icon and is not customized by this setting.
