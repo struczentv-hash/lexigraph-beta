@@ -10,4 +10,4 @@
 .availability-recovery-gear{color:var(--color-accent,#4f46e5)}
 @keyframes availability-gear-rotate{to{transform:rotate(360deg)}}
 @keyframes availability-smoke{0%{transform:translate(-50%,0) scale(.55);opacity:0}20%{opacity:.65}100%{transform:translate(calc(-50% + 9px),-34px) scale(1.8);opacity:0}}
-@media(prefers-reduced-motion:reduce){.availability-gear,.availability-recovery-gear,.availability-error .availability-gear-wrap::before,.availability-error .availability-gear-wrap::after{animation:none!important}.availability-gear-wrap::before,.availability-gear-wrap::after{display:none}}
+@media(prefers-reduced-motion:reduce){.availability-error .availability-gear-wrap::before,.availability-error .availability-gear-wrap::after{animation:none!important}.availability-gear-wrap::before,.availability-gear-wrap::after{display:none}}
