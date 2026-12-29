@@ -67,8 +67,8 @@ export default function AdminDiagnosticSettings({ apiRequest }: { apiRequest: Ap
     <div className="admin-diagnostic-divider" />
     <form className="stack-form" onSubmit={uploadIcon}>
       <label className="field"><span>Upload shared entry image</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event: ChangeEvent<HTMLInputElement>) => setFile(event.target.files?.[0] ?? null)} /></label>
-      <button className="quiet-button" type="submit" disabled={uploading || !file}>{uploading ? "Uploading…" : "Upload and apply image"}</button>
-      <p className="helper-text">JPEG, PNG or WebP · Maximum 4 MB. Uploading publishes this image to the public system-media library so the availability screen can display it before sign-in.</p>
+      <button className="quiet-button" type="submit" disabled={uploading || !file || !settings?.pinConfigured}>{uploading ? "Uploading…" : "Upload and apply image"}</button>
+      <p className="helper-text">JPEG, PNG or WebP · Maximum 4 MB. Configure the PIN first. The image is published to the public system-media library so it can appear before sign-in.</p>
     </form>
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="notice-banner" role="status">{notice}</p>}
