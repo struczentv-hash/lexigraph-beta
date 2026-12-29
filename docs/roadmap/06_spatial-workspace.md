@@ -489,3 +489,8 @@ PR #158 merged at `bab8a3921e3cd1729bf7c9fdbc762e4843f1dde9`; exact-head CI pass
 ## Graph physics release-bounce follow-up (28 December 2026)
 
 The owner requested a conservative reduction of the excessive bounce/overshoot after releasing a dragged Node or Cluster. Tune post-release spring/collision response and residual momentum without changing the approved hybrid layout model, fixed-anchor behavior, Workspace persistence, or semantic data. Add deterministic regression coverage for the reduced settling response. This is an implementation request for a PR; production migration, deployment and merge remain separately approval-gated.
+
+
+### Post-release bounce tuning — PR follow-up (29 December 2026)
+
+After pointer release, apply a separate spring-force scale of 0.35 during settling to reduce the restoring/bounce response. Do not change live drag propagation, edge/path weights or the existing per-hop distance attenuation. Linked bodies respond through the existing spring equations. Residual velocity damping remains a separate control. Regression tests must prove that post-release force is reduced and live propagation weights remain unchanged.
