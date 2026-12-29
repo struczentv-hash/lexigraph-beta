@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { classifyReadinessResponse, INITIAL_POLL_INTERVAL_MS, WAITING_AFTER_MS, WAITING_POLL_INTERVAL_MS, getInitializationProgress } from "./availability";
 import { getRuntimeRecoveryDelay, RUNTIME_AVAILABILITY_EVENT } from "./runtime-recovery";
+import AdminReviewMode from "./AdminReviewMode";
 
 type GateState = "INITIALIZING" | "WAITING" | "ERROR" | "READY";
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
@@ -17,6 +18,10 @@ export default function AvailabilityGate({ children }: Props) {
   const [state, setState] = useState<GateState>("INITIALIZING");
   const [progress, setProgress] = useState(0);
   const [isRecovering, setIsRecovering] = useState(false);
+  const [pinScreen, setPinScreen] = useState(false);
+  const [pinValue, setPinValue] = useState("");
+  const [reviewMode, setReviewMode] = useState(false);
+  const [entryIcon, setEntryIcon] = useState<{ id: string; version: number } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -130,7 +135,7 @@ export default function AvailabilityGate({ children }: Props) {
     };
   }, []);
 
-  if (state === "READY" && !isRecovering) return <>{children}</>;
+  if (reviewMode) return <AdminReviewMode onExit={() => { setReviewMode(false); setPinScreen(false); setPinValue(""); }} />;\n  if (state === "READY" && !isRecovering) return <>{children}</>;
   if (state === "READY" && isRecovering) {
     return (
       <>
