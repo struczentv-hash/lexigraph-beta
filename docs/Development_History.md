@@ -5,7 +5,9 @@
 - **Security boundary:** PIN verification returns only a boolean and grants no token, session, role or API permission. Production pepper configuration, migration rollout, Render changes and deployment remain separately approval-gated.
 - **PR:** [#165](https://github.com/struczentv-hash/lexigraph-beta/pull/165).
 - **CI:** Latest implementation head `d480db6ca354183246bbce7b7058245d67623c2b` passed GitHub push workflow #2705 and pull-request workflow #2706.
-- **Status:** Open; not merged or deployed.
+- **Merge:** `5bad406cf8b09e38e4f7d79c7c68cb0a9044c216`.
+- **Post-merge `main` CI:** Run #2711 passed on the merge commit; all 28 quality, build, Prisma/PostgreSQL and readiness steps completed successfully.
+- **Deployment:** Not deployed; production migration, PIN pepper configuration and Render changes remain separately approval-gated.
 
 ## 2026-12-27 — PR #153: fix(graph): make related Nodes visibly follow a drag
 
