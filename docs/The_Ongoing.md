@@ -205,3 +205,6 @@ PR #163 is the current implementation branch for:
 - **Phase F — Security design only:** the Admin PIN proposal is documented in docs/technical/15_admin-pin-security-proposal.md. No PIN implementation is authorized until the owner explicitly approves the proposal.
 
 No production migration, production data operation, Render configuration or secret change, Gemini activation, paid service, merge, or deployment is included in PR #163.
+
+
+**PR #163 exact-head verification:** implementation head `6e17fdb0229a13aa8e06cf7f4ad77cc6f2eecf62` passed GitHub Actions push run #2635 and pull-request run #2636. The complete CI job succeeded, including domain tests, frontend/backend typechecks and builds, PostgreSQL migration/integration checks, readiness checks and dependency security audit. Netlify previews for `lexigraph-beta` and `netlify-frontend-ui` succeeded; the separate legacy `hjhjs` preview failed and is not the production frontend host. No production deployment or testing is claimed.
