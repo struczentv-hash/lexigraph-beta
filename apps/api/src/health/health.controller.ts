@@ -1,9 +1,16 @@
 import {
   Controller,
   Get,
+  Header,
   ServiceUnavailableException,
 } from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service.js";
+import { PrismaService, type DatabaseReadinessState } from "../prisma/prisma.service.js";
+
+type ReadinessResponse = {
+  status: "READY";
+  service: "lexigraph-api";
+  dependencies: { database: "READY" };
+};
 
 @Controller("health")
 export class HealthController {
@@ -15,21 +22,50 @@ export class HealthController {
   }
 
   @Get("ready")
-  async getReadiness(): Promise<{
-    status: "ok";
-    service: "lexigraph-api";
-    dependencies: { database: "ok" };
-  }> {
-    const databaseReady = await this.prisma.checkDatabaseReadiness();
+  @Header("Cache-Control", "no-store")
+  async getReadiness(): Promise<ReadinessResponse> {
+    let state = this.prisma.getReadinessState();
 
-    if (!databaseReady) {
-      throw new ServiceUnavailableException("Database is not ready.");
+    if (state === "INITIALIZING" || state === "FATAL_ERROR") {
+      this.throwUnavailable(state);
     }
 
-    return {
-      status: "ok",
+    const databaseReady = await this.prisma.checkDatabaseReadiness();
+    state = this.prisma.getReadinessState();
+
+    if (databaseReady && state === "READY") {
+      return {
+        status: "READY",
+        service: "lexigraph-api",
+        dependencies: { database: "READY" },
+      };
+    }
+
+    this.throwUnavailable(state === "FATAL_ERROR" ? "FATAL_ERROR" : "TEMPORARILY_UNAVAILABLE");
+  }
+
+  private throwUnavailable(state: Exclude<DatabaseReadinessState, "READY">): never {
+    if (state === "INITIALIZING") {
+      throw new ServiceUnavailableException({
+        status: "INITIALIZING",
+        service: "lexigraph-api",
+        dependencies: { database: "INITIALIZING" },
+      });
+    }
+
+    if (state === "FATAL_ERROR") {
+      throw new ServiceUnavailableException({
+        status: "FATAL_ERROR",
+        service: "lexigraph-api",
+        dependencies: { database: "ERROR" },
+        error: { code: "INITIALIZATION_FAILED" },
+      });
+    }
+
+    throw new ServiceUnavailableException({
+      status: "TEMPORARILY_UNAVAILABLE",
       service: "lexigraph-api",
-      dependencies: { database: "ok" },
-    };
+      dependencies: { database: "UNAVAILABLE" },
+    });
   }
 }
