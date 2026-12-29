@@ -205,6 +205,9 @@ export default function AvailabilityGate({ children }: Props) {
           <p className="availability-hint">Đang kết nối với máy chủ. Vui lòng chờ trong giây lát.</p>
         )}
       </section>
+      <button type="button" className="availability-hidden-entry" aria-label="Open exclusive availability preview" onClick={() => { setPinValue(""); setPinScreen(true); }}>
+        {iconUrl ? <img src={iconUrl} alt="" /> : <span aria-hidden="true">⚠</span>}
+      </button>
     </main>
   );
 }
