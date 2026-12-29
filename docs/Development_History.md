@@ -2,10 +2,11 @@
 
 - **Summary:** Adds PostgreSQL-backed HTTP acceptance for Admin Diagnostic PIN authorization, public boolean-only verification, session isolation, rolling lockout/reset/escalation and audit events. Adds Review Mode sequence tests and deterministic playback lifecycle. Fixes complete PIN failure-history reset and retries public Review Mode settings during Cold Start.
 - **PR:** [#166](https://github.com/struczentv-hash/lexigraph-beta/pull/166).
-- **Implementation head:** `33c042d2faa2fdf3d92f9c7dccd78e3cb72260ac`.
-- **Exact-head CI:** Push workflow #2729 and pull-request workflow #2730 both passed. The full 33-step job passed, including 429 unit tests, frontend/backend typechecks and builds, Prisma/PostgreSQL checks, existing HTTP E2E, new Admin Diagnostic HTTP E2E, readiness checks and dependency audit.
+- **Latest implementation head:** `69a1603720ecd346d97ba66e42d63eecf85387bf`.
+- **Exact-head CI:** Push workflow #2743 and pull-request workflow #2744 both passed. The quality job passed all 33 steps, including 429 unit tests, frontend/backend typechecks and builds, Prisma/PostgreSQL checks, HTTP E2E and dependency audit. The separate Chromium browser job also passed.
+- **Browser acceptance:** Chromium desktop/mobile viewport tests passed for Cold Start, WAITING progress, public-settings retry/shared image, PIN entry, isolated Review Mode sequence and playback, fatal state/progress, reduced motion, Refresh Page, generic HTTP 500 classification and Runtime Recovery preserving the app.
 - **Status:** Open; not merged.
-- **Acceptance boundary:** Browser-level desktop/mobile and physical-device checks remain pending. No production migration, PIN pepper configuration, Render change or deployment.
+- **Remaining acceptance:** Physical-device and additional-browser testing remain pending. No production migration, PIN pepper configuration, Render change or deployment.
 
 ## 2026-12-29 — PR #165: feat(admin-diagnostics): implement Admin PIN and Review Mode
 
