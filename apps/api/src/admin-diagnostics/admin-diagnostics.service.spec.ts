@@ -34,7 +34,7 @@ describe("AdminDiagnosticsService", () => {
     prisma = {
       adminDiagnosticConfig: {
         findUnique: vi.fn(async () => ({ ...config })),
-        upsert: vi.fn(async () => config),
+        upsert: vi.fn(async ({ create, update }: any) => { config = { ...config, ...(create ?? {}), ...(update ?? {}) }; return config; }),
         update: vi.fn(async () => config),
       },
       adminDiagnosticAudit: { create: vi.fn(async () => ({})) },
