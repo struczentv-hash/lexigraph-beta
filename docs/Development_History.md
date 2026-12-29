@@ -1,3 +1,9 @@
+## 2026-12-29 — Hotfix #167: Admin Custom Configuration, preview entry and gear correction
+
+- **Scope:** Add the hidden preview entry to the normal Sign in screen; replace the Unicode availability glyph with a recognizable rotating SVG cog; move Admin PIN and shared-image settings into Admin → Custom Configuration → Preview Button and PIN.
+- **Documentation-first commit:** `e6a0de0f45dde25f3b4881dec48d3af8cc95fbf8` adds the authoritative correction specification.
+- **Implementation:** In progress; no production deployment or production configuration change.
+
 ## 2026-12-29 — PR #166: test(availability): complete Phase H integration and acceptance
 
 - **Summary:** Adds PostgreSQL-backed HTTP acceptance for Admin Diagnostic PIN authorization, public boolean-only verification, session isolation, rolling lockout/reset/escalation and audit events. Adds Review Mode sequence tests and deterministic playback lifecycle. Fixes complete PIN failure-history reset and retries public Review Mode settings during Cold Start.
