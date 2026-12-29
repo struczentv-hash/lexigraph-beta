@@ -43,6 +43,8 @@ export type SpatialLink = {
   propagationWeight?: number;
   /** Target minus source position that the spring keeps; without it, only preferredDistance is kept. */
   restOffset?: { x: number; y: number };
+  /** Applied only during post-release settling, never while the pointer drag is active. */
+  releaseForceScale?: number;
 };
 
 export const SPATIAL_PHYSICS = {
@@ -60,6 +62,8 @@ export const SPATIAL_PHYSICS = {
   maxSpeed: 420,
   /** Retained velocity immediately after releasing a dragged Node. */
   releaseVelocityRetention: 0.55,
+  /** Spring-force scale during post-release settling; live drag propagation is unchanged. */
+  releaseSpringForceScale: 0.35,
   stableSpeed: 4,
   maxStepMs: 32,
   stableFrames: 12,
@@ -192,8 +196,9 @@ export function stepSpatialPhysics(
     const errorY = link.restOffset ? dy - link.restOffset.y : dy * stretch;
     totalWeight.set(a.id, (totalWeight.get(a.id) ?? 0) + weight);
     totalWeight.set(b.id, (totalWeight.get(b.id) ?? 0) + weight);
-    const fx = errorX * spring * weight;
-    const fy = errorY * spring * weight;
+    const releaseScale = clamp(link.releaseForceScale ?? 1, 0, 1);
+    const fx = errorX * spring * weight * releaseScale;
+    const fy = errorY * spring * weight * releaseScale;
     if (!a.isAnchor && !a.isKinematic) { ax.set(a.id, ax.get(a.id)! + fx); ay.set(a.id, ay.get(a.id)! + fy); }
     if (!b.isAnchor && !b.isKinematic) { ax.set(b.id, ax.get(b.id)! - fx); ay.set(b.id, ay.get(b.id)! - fy); }
   }
@@ -258,6 +263,11 @@ export function stepSpatialPhysics(
     const vy = clamp((body.vy + ay.get(body.id)! * dt) * damping, -SPATIAL_PHYSICS.maxSpeed, SPATIAL_PHYSICS.maxSpeed);
     return { ...body, x: body.x + vx * dt, y: body.y + vy * dt, vx, vy };
   });
+}
+
+/** Reduces relationship spring force only during settling after pointer release. */
+export function attenuateSpatialReleaseForces(links: SpatialLink[]): SpatialLink[] {
+  return links.map(link => ({ ...link, releaseForceScale: SPATIAL_PHYSICS.releaseSpringForceScale }));
 }
 
 /** Attenuates residual motion once when a direct drag ends, reducing post-release overshoot. */
