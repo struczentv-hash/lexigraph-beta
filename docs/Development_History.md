@@ -10,7 +10,7 @@
 
 - **Owner request:** Custom Configuration is an extensible landing page of section bars. Clicking **Preview Button and PIN** opens a separate child page. The custom image and PIN must be independently configurable.
 - **Repository diagnosis:** The current Admin Diagnostic configuration schema requires a non-null PIN hash, while icon attachment uses update and therefore cannot create an image-only configuration record. PIN creation also fails closed when ADMIN_DIAGNOSTIC_PIN_PEPPER is absent/too short; the variable was missing from apps/api/.env.example.
-- **Current specification:** technical/availability-admin.md.
+- **Current specification:** [Availability & Admin](technical/availability-admin.md).
 - **Implementation:** Added a separate Custom Configuration child page and Back navigation; made the shared icon record creatable with a nullable PIN hash; added `pinAvailable` status and explicit UI feedback; added the PIN pepper to environment examples and production preflight; added image-first/PIN-readiness unit, HTTP and Chromium browser acceptance. Additive migration `20261229030000_allow_admin_diagnostic_icon_without_pin` only relaxes the PIN-hash NOT NULL constraint.
 - **Final merged PR head:** `36df731b5cd4c2f4a289a6c8e0911e499036c70b`.
 - **Exact-head CI:** Push workflow #2833 and PR workflow #2834 both completed successfully. Frontend/backend builds and typechecks, Prisma schema/migration synchronization, PostgreSQL-backed Admin Diagnostic HTTP E2E, and Chromium desktop/mobile-viewport acceptance passed.
@@ -22,7 +22,7 @@
 - **Documentation-first commit:** `e6a0de0f45dde25f3b4881dec48d3af8cc95fbf8` adds the authoritative correction specification.
 - **Implementation:** Completed on `hotfix/admin-custom-configuration-preview-gear-pr167`, final merged PR head `a173a2e742582d02c3e1b40e575b12e15e8fa5e0`.
 - **Exact-head CI:** Push workflow #2789 and pull-request workflow #2790 both completed successfully. Frontend/backend/database checks and Chromium browser acceptance passed, including the sign-in entry, shared image, Admin Custom Configuration, SVG gear rotation and Runtime Recovery regression.
-- **Status:** PR #167 merged into main at `07f23e1a67a137ad7f38eb587373ad9372a2bf06`; exact-head push and pull-request workflows #2783 and #2784 passed. No production configuration change or deployment is claimed.
+- **Status:** PR #167 merged into main at `07f23e1a67a137ad7f38eb587373ad9372a2bf06`; exact-head push and pull-request workflows #2789 and #2790 passed. No production configuration change or deployment is claimed.
 
 ## 2026-12-29 — PR #166: test(availability): complete Phase H integration and acceptance
 
@@ -31,7 +31,7 @@
 - **Final merged PR head:** `d900d33cfeb38479bd99b109acf98041ff6e8f58`.
 - **Exact-head CI:** Push workflow #2748 and pull-request workflow #2749 both passed. The quality job passed all 33 steps, including 429 unit tests, frontend/backend typechecks and builds, Prisma/PostgreSQL checks, HTTP E2E and dependency audit. The separate Chromium browser job also passed.
 - **Browser acceptance:** Chromium desktop/mobile viewport tests passed for Cold Start, WAITING progress, public-settings retry/shared image, PIN entry, isolated Review Mode sequence and playback, fatal state/progress, reduced motion, Refresh Page, generic HTTP 500 classification and Runtime Recovery preserving the app.
-- **Status:** PR #166 merged into main at `3af5fc519c637c97b4bcdb4158d32aa782c9d0c8`; exact-head push and pull-request workflows #2743 and #2744 passed.
+- **Status:** PR #166 merged into main at `3af5fc519c637c97b4bcdb4158d32aa782c9d0c8`; exact-head push and pull-request workflows #2748 and #2749 passed.
 - **Remaining acceptance:** Physical-device and additional-browser testing remain pending. No production migration, PIN pepper configuration, Render change or deployment.
 
 ## 2026-12-29 — PR #165: feat(admin-diagnostics): implement Admin PIN and Review Mode
