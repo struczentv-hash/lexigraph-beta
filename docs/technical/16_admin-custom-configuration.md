@@ -1,6 +1,6 @@
 # Admin Custom Configuration — Extensible Sections and Preview Button/PIN
 
-**Status:** Owner-approved correction specification; implementation is tracked in Hotfix #168.
+**Status:** Implemented in Hotfix #168; awaiting exact-head CI and review. Not merged.
 **Date:** 29 December 2026
 **Documented by:** The Grand Prophet
 
