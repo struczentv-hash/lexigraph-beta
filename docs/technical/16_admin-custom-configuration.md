@@ -1,6 +1,6 @@
 # Admin Custom Configuration — Extensible Sections and Preview Button/PIN
 
-**Status:** Implemented in Hotfix #168; awaiting exact-head CI and review. Not merged.
+**Status:** Implemented in PR #168; exact-head push workflow #2828 and PR workflow #2829 passed. PR remains open and unmerged.
 **Date:** 29 December 2026
 **Documented by:** The Grand Prophet
 
