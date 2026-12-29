@@ -1134,3 +1134,11 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - **Security gate:** docs/technical/15_admin-pin-security-proposal.md is a proposal. PIN storage, endpoints, UI, lockout implementation and Review Mode remain blocked pending explicit owner approval.
 - **Verification:** pending exact-head CI; no production operation or deployment.
 - **Git attribution:** The Grand Prophet.
+
+
+### PR #163 verification update
+- **Implementation head:** `6e17fdb0229a13aa8e06cf7f4ad77cc6f2eecf62`.
+- **GitHub Actions:** push run #2635 and pull-request run #2636 both completed successfully.
+- **Coverage:** domain unit tests, frontend/backend TypeScript checks and builds, Prisma validation/migration synchronization, PostgreSQL integration checks, readiness tests and dependency security audit all passed.
+- **Preview checks:** `netlify-frontend-ui` and `lexigraph-beta` succeeded; legacy `hjhjs` preview failed. This legacy preview is not the production frontend host.
+- **Release boundary:** PR remains open; no merge, Cloudflare production deployment, Render configuration change or production test is claimed.
