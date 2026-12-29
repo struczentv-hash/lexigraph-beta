@@ -282,3 +282,21 @@ PR #162 is the implementation scope for the first three phases. The roadmap's or
 Only HTTP 200 + READY authorizes frontend entry. Only HTTP 503 + FATAL_ERROR + the recognized `INITIALIZATION_FAILED` code authorizes the fatal screen. Other statuses and payloads remain WAITING. The fatal code carries no configuration value, raw exception, credential or stack trace.
 
 PR #162 implemented Phases A/B/C. Exact-head GitHub Actions push run #2608 and pull-request run #2609 both passed on `d3f697a9faf70711d91dac768615c1586765ecf5` (59 test files / 415 tests; frontend/backend typechecks and builds plus PostgreSQL-backed checks passed). Phase D/E/F/G/H remain separate. No PIN or Review Mode work is included. No Render settings, production database, migration or deployment is changed.
+
+
+## 8. PR #163 tracking — Phases D + E and Phase F design gate
+
+PR #163 implements the first Runtime Recovery and Availability Animation delivery:
+- D: global API-fetch failure signaling, narrow transport/502/503/504 classification, non-blocking recovery overlay, readiness-only probes at 3s → 6s → 12s → 12s, and no automatic replay of failed application requests.
+- E: continuously rotating availability gear during pre-READY states and Runtime Recovery, faster ERROR rotation with decorative smoke, and reduced-motion support.
+- F: a security design proposal is added at [Admin Diagnostic PIN Security Proposal](../technical/15_admin-pin-security-proposal.md). It is **proposed only** and is not implementation authorization.
+
+The exact implementation head and CI evidence must be added after verification. No PIN schema, PIN endpoint, setup UI, credential storage, Review Mode, production secret change, migration, Render configuration change, or deployment is included.
+
+
+### PR #163 exact-head verification
+
+- Implementation head `6e17fdb0229a13aa8e06cf7f4ad77cc6f2eecf62` passed GitHub Actions push run #2635 and pull-request run #2636.
+- Full CI job passed, including domain tests, frontend/backend typechecks and builds, Prisma validation/migration checks, PostgreSQL integration tests, readiness checks and dependency security audit.
+- Netlify previews for `lexigraph-beta` and `netlify-frontend-ui` passed. The separate legacy `hjhjs` preview failed and is not the production frontend host.
+- PR #163 remains open. No merge, production deployment or production testing is claimed.

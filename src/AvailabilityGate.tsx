@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { classifyReadinessResponse, INITIAL_POLL_INTERVAL_MS, WAITING_AFTER_MS, WAITING_POLL_INTERVAL_MS, getInitializationProgress } from "./availability";
+import { getRuntimeRecoveryDelay, RUNTIME_AVAILABILITY_EVENT } from "./runtime-recovery";
 
 type GateState = "INITIALIZING" | "WAITING" | "ERROR" | "READY";
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
@@ -15,23 +16,75 @@ type Props = { children: ReactNode };
 export default function AvailabilityGate({ children }: Props) {
   const [state, setState] = useState<GateState>("INITIALIZING");
   const [progress, setProgress] = useState(0);
+  const [isRecovering, setIsRecovering] = useState(false);
 
   useEffect(() => {
     let active = true;
     let inFlight = false;
     let terminal = false;
+    let appReady = false;
+    let recoveryActive = false;
+    let recoveryInFlight = false;
+    let recoveryAttempt = 0;
     let progressTimer: number | undefined;
     let pollTimer: number | undefined;
     let waitingTimer: number | undefined;
+    let recoveryTimer: number | undefined;
     const startedAt = Date.now();
 
     const finish = (next: "READY" | "ERROR") => {
       terminal = true;
+      appReady = next === "READY";
       setState(next);
       if (progressTimer !== undefined) window.clearInterval(progressTimer);
       if (pollTimer !== undefined) window.clearInterval(pollTimer);
       if (waitingTimer !== undefined) window.clearTimeout(waitingTimer);
     };
+
+    const scheduleRecoveryProbe = () => {
+      if (!active || !recoveryActive || recoveryTimer !== undefined) return;
+      const delay = getRuntimeRecoveryDelay(recoveryAttempt);
+      recoveryAttempt += 1;
+      recoveryTimer = window.setTimeout(() => {
+        recoveryTimer = undefined;
+        void probeRecovery();
+      }, delay);
+    };
+
+    const probeRecovery = async () => {
+      if (!active || !recoveryActive || recoveryInFlight) return;
+      recoveryInFlight = true;
+      try {
+        const response = await fetch(apiBase + "/health/ready", {
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        });
+        let payload: unknown = null;
+        try { payload = await response.json(); } catch { /* Unconfirmed remains offline. */ }
+        if (!active || !recoveryActive) return;
+        if (classifyReadinessResponse(response.status, payload) === "READY") {
+          recoveryActive = false;
+          recoveryAttempt = 0;
+          setIsRecovering(false);
+          return;
+        }
+      } catch {
+        // Recovery probes never replay the failed application request.
+      } finally {
+        recoveryInFlight = false;
+      }
+      scheduleRecoveryProbe();
+    };
+
+    const beginRecovery = () => {
+      if (!active || !appReady || recoveryActive) return;
+      recoveryActive = true;
+      recoveryAttempt = 0;
+      setIsRecovering(true);
+      scheduleRecoveryProbe();
+    };
+
+    window.addEventListener(RUNTIME_AVAILABILITY_EVENT, beginRecovery);
 
     const poll = async () => {
       if (!active || terminal || inFlight) return;
@@ -42,11 +95,7 @@ export default function AvailabilityGate({ children }: Props) {
           headers: { Accept: "application/json" },
         });
         let payload: unknown = null;
-        try {
-          payload = await response.json();
-        } catch {
-          // Malformed responses remain transient.
-        }
+        try { payload = await response.json(); } catch { /* Malformed responses remain transient. */ }
         const result = classifyReadinessResponse(response.status, payload);
         if (!active) return;
         if (result === "READY") finish("READY");
@@ -59,36 +108,40 @@ export default function AvailabilityGate({ children }: Props) {
     };
 
     void poll();
-
     progressTimer = window.setInterval(() => {
-      if (active && !terminal) {
-        setProgress(getInitializationProgress(Date.now() - startedAt));
-      }
+      if (active && !terminal) setProgress(getInitializationProgress(Date.now() - startedAt));
     }, 100);
-
-    pollTimer = window.setInterval(() => {
-      void poll();
-    }, INITIAL_POLL_INTERVAL_MS);
-
+    pollTimer = window.setInterval(() => { void poll(); }, INITIAL_POLL_INTERVAL_MS);
     waitingTimer = window.setTimeout(() => {
       if (!active || terminal) return;
       setProgress(99.9);
       setState("WAITING");
       if (pollTimer !== undefined) window.clearInterval(pollTimer);
-      pollTimer = window.setInterval(() => {
-        void poll();
-      }, WAITING_POLL_INTERVAL_MS);
+      pollTimer = window.setInterval(() => { void poll(); }, WAITING_POLL_INTERVAL_MS);
     }, WAITING_AFTER_MS);
 
     return () => {
       active = false;
+      window.removeEventListener(RUNTIME_AVAILABILITY_EVENT, beginRecovery);
       if (progressTimer !== undefined) window.clearInterval(progressTimer);
       if (pollTimer !== undefined) window.clearInterval(pollTimer);
       if (waitingTimer !== undefined) window.clearTimeout(waitingTimer);
+      if (recoveryTimer !== undefined) window.clearTimeout(recoveryTimer);
     };
   }, []);
 
-  if (state === "READY") return <>{children}</>;
+  if (state === "READY" && !isRecovering) return <>{children}</>;
+  if (state === "READY" && isRecovering) {
+    return (
+      <>
+        {children}
+        <div className="availability-recovery-banner" role="status" aria-live="polite">
+          <span className="availability-recovery-gear" aria-hidden="true">⚙</span>
+          <span>Mất kết nối với máy chủ. Đang tự động kết nối lại...</span>
+        </div>
+      </>
+    );
+  }
 
   const isError = state === "ERROR";
   const displayedProgress = isError ? "-3.67%" : progress.toFixed(1) + "%";

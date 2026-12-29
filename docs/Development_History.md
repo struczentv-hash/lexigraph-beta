@@ -1123,3 +1123,22 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - Scope excludes Runtime Recovery, availability animation polish, Admin PIN/Review Mode, production Render configuration, migrations, production data operations and deployment.
 - **Exact-head GitHub Actions CI:** push run #2608 and pull-request run #2609 both passed on `d3f697a9faf70711d91dac768615c1586765ecf5`. Domain suite: 59 test files / 415 tests passed; frontend and backend TypeScript checks/builds and PostgreSQL-backed integration checks passed.
 - **Author:** The Grand Prophet.
+
+
+## 2026-12-29 — PR #163: Runtime Recovery, Availability Animation and Admin PIN design
+
+- **Scope:** Implements Backend Availability Phase D (Runtime Recovery) and Phase E (Availability Animation). Adds the Phase F Admin Diagnostic PIN security proposal as documentation only.
+- **Runtime Recovery:** API transport failures and HTTP 502/503/504 from API requests signal a global availability incident; readiness probes themselves are excluded. The current application remains mounted while readiness is checked at 3s → 6s → 12s → every 12s. The original failed request is never replayed.
+- **Error separation:** 401/403, validation/business responses, 404 and ordinary 500 responses do not trigger global recovery.
+- **Animation:** availability gear rotation, faster ERROR rotation, decorative smoke, and reduced-motion handling.
+- **Security gate:** docs/technical/15_admin-pin-security-proposal.md is a proposal. PIN storage, endpoints, UI, lockout implementation and Review Mode remain blocked pending explicit owner approval.
+- **Verification:** pending exact-head CI; no production operation or deployment.
+- **Git attribution:** The Grand Prophet.
+
+
+### PR #163 verification update
+- **Implementation head:** `6e17fdb0229a13aa8e06cf7f4ad77cc6f2eecf62`.
+- **GitHub Actions:** push run #2635 and pull-request run #2636 both completed successfully.
+- **Coverage:** domain unit tests, frontend/backend TypeScript checks and builds, Prisma validation/migration synchronization, PostgreSQL integration checks, readiness tests and dependency security audit all passed.
+- **Preview checks:** `netlify-frontend-ui` and `lexigraph-beta` succeeded; legacy `hjhjs` preview failed. This legacy preview is not the production frontend host.
+- **Release boundary:** PR remains open; no merge, Cloudflare production deployment, Render configuration change or production test is claimed.
