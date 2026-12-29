@@ -61,7 +61,7 @@ export default function AdminDiagnosticSettings({ apiRequest }: { apiRequest: Ap
       <div><strong>Shared entry image</strong><small>The same image appears on the hidden entry and above the PIN-screen title.</small></div>
     </div>
     <form className="stack-form" onSubmit={savePin}>
-      <label className="field"><span>{settings?.pinConfigured ? "Custom PIN" : "Custom PIN"}</span><input type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={event => setPin(event.target.value)} minLength={4} maxLength={4} pattern="[0-9]{4}" required placeholder="4 digits" /></label>
+      <label className="field"><span>{settings?.pinConfigured ? "Change Custom PIN" : "Create Custom PIN"}</span><input type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={event => setPin(event.target.value)} minLength={4} maxLength={4} pattern="[0-9]{4}" required placeholder="4 digits" /></label>
       <button className="primary-button" type="submit" disabled={savingPin || !/^[0-9]{4}$/.test(pin)}>{savingPin ? "Saving…" : settings?.pinConfigured ? "Update PIN" : "Save PIN"}</button>
     </form>
     <div className="admin-diagnostic-divider" />
