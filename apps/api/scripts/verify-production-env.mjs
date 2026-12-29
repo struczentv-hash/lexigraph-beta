@@ -2,6 +2,7 @@ const required = [
   "DATABASE_URL",
   "DATABASE_URL_UNPOOLED",
   "JWT_ACCESS_SECRET",
+  "ADMIN_DIAGNOSTIC_PIN_PEPPER",
   "CORS_ALLOWED_ORIGINS",
   "NEON_STORAGE_ENDPOINT",
   "NEON_STORAGE_REGION",
@@ -35,6 +36,9 @@ assertPostgresUrl("DATABASE_URL_UNPOOLED");
 
 if (process.env.JWT_ACCESS_SECRET.trim().length < 32) {
   throw new Error("JWT_ACCESS_SECRET must contain at least 32 characters.");
+}
+if (process.env.ADMIN_DIAGNOSTIC_PIN_PEPPER.trim().length < 32) {
+  throw new Error("ADMIN_DIAGNOSTIC_PIN_PEPPER must contain at least 32 characters.");
 }
 const endpoint = new URL(process.env.NEON_STORAGE_ENDPOINT);
 if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password || endpoint.search || endpoint.hash || endpoint.pathname !== "/") {

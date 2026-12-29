@@ -678,7 +678,7 @@ model WorkspaceClusterPosition {
 model AdminDiagnosticConfig {
   id                Int        @id @default(1)
   adminUserId       String     @unique @db.Uuid
-  pinHash           String
+  pinHash           String?    
   failedAttempts    Int        @default(0)
   failedAttemptTimes DateTime[] @default([])
   windowStartedAt   DateTime?

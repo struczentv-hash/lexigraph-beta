@@ -37,7 +37,7 @@ export class AdminDiagnosticsService {
 
   async verifyPin(value: unknown): Promise<{ success: boolean }> {
     const config = await this.prisma.adminDiagnosticConfig.findUnique({ where: { id: 1 } });
-    if (!config) return { success: false };
+    if (!config?.pinHash) return { success: false };
     const now = new Date();
     if (config.lockedUntil && config.lockedUntil > now) return { success: false };
     const pepper = process.env.ADMIN_DIAGNOSTIC_PIN_PEPPER?.trim() ?? "";
@@ -99,8 +99,10 @@ export class AdminDiagnosticsService {
       where: { id: 1 },
       select: { pinHash: true, iconMediaAsset: { select: { id: true, version: true, status: true, visibility: true, publishedAt: true } } },
     });
+    const pepper = process.env.ADMIN_DIAGNOSTIC_PIN_PEPPER?.trim() ?? "";
     return {
       pinConfigured: Boolean(config?.pinHash),
+      pinAvailable: pepper.length >= 32,
       icon: config?.iconMediaAsset?.status === "ACTIVE" && config.iconMediaAsset.visibility === "PUBLIC" && config.iconMediaAsset.publishedAt
         ? { id: config.iconMediaAsset.id, version: config.iconMediaAsset.version }
         : null,
@@ -115,9 +117,10 @@ export class AdminDiagnosticsService {
     if (!asset || asset.source !== "SYSTEM" || asset.category !== "AVATAR" || asset.status !== "ACTIVE" || asset.visibility !== "PUBLIC" || !asset.publishedAt) {
       throw new BadRequestException("Choose a published system image.");
     }
-    await this.prisma.adminDiagnosticConfig.update({
+    await this.prisma.adminDiagnosticConfig.upsert({
       where: { id: 1 },
-      data: { adminUserId, iconMediaAssetId: assetId },
+      create: { adminUserId, pinHash: null, iconMediaAssetId: assetId },
+      update: { adminUserId, iconMediaAssetId: assetId },
     });
     await this.prisma.adminDiagnosticAudit.create({
       data: { adminUserId, eventType: "REVIEW_ICON_UPDATED", outcome: "SUCCESS" },

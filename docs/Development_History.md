@@ -1,3 +1,13 @@
+## 2026-12-29 — Hotfix #168: nested Custom Configuration and independent image/PIN setup
+
+- **Owner request:** Custom Configuration is an extensible landing page of section bars. Clicking **Preview Button and PIN** opens a separate child page. The custom image and PIN must be independently configurable.
+- **Repository diagnosis:** The current Admin Diagnostic configuration schema requires a non-null PIN hash, while icon attachment uses update and therefore cannot create an image-only configuration record. PIN creation also fails closed when ADMIN_DIAGNOSTIC_PIN_PEPPER is absent/too short; the variable was missing from apps/api/.env.example.
+- **Documentation-first specification:** technical/16_admin-custom-configuration.md.
+- **Implementation:** Added a separate Custom Configuration child page and Back navigation; made the shared icon record creatable with a nullable PIN hash; added `pinAvailable` status and explicit UI feedback; added the PIN pepper to environment examples and production preflight; added image-first/PIN-readiness unit, HTTP and Chromium browser acceptance. Additive migration `20261229030000_allow_admin_diagnostic_icon_without_pin` only relaxes the PIN-hash NOT NULL constraint.
+- **Final implementation head before documentation sync:** 88b38b66e247e92c10c70143313b75582382e0f9.
+- **Exact-head CI:** Push workflow #2828 and PR workflow #2829 both completed successfully. Frontend/backend builds and typechecks, Prisma schema/migration synchronization, PostgreSQL-backed Admin Diagnostic HTTP E2E, and Chromium desktop/mobile-viewport acceptance passed.
+- **Status:** PR #168 open and unmerged. Production migration, Render secret change or deployment is not authorized.
+
 ## 2026-12-29 — Hotfix #167: Admin Custom Configuration, preview entry and gear correction
 
 - **Scope:** Add the hidden preview entry to the normal Sign in screen; replace the Unicode availability glyph with a recognizable rotating SVG cog; move Admin PIN and shared-image settings into Admin → Custom Configuration → Preview Button and PIN.

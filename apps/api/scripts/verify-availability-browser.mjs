@@ -19,6 +19,8 @@ let verifyPinCalls = 0;
 let failSetupStatusOnce = false;
 const readinessRequests = [];
 const unexpectedWrites = [];
+const customPinWrites = [];
+const mediaUploadCalls = [];
 const icon = { id: "00000000-0000-4000-8000-000000000001", version: 1 };
 const corsHeaders = {
   "access-control-allow-origin": "*",
@@ -124,7 +126,42 @@ async function attachApiMock(page) {
     }
 
     if (path === "/api/admin-diagnostic/admin/settings" && request.method() === "GET") {
-      await json(route, 200, { pinConfigured: true, icon });
+      await json(route, 200, { pinConfigured: customPinWrites.length > 0, pinAvailable: true, icon });
+      return;
+    }
+
+    if (path === "/api/admin-diagnostic/admin/pin" && request.method() === "PUT") {
+      customPinWrites.push(request.postDataJSON()?.pin);
+      await json(route, 200, { success: true });
+      return;
+    }
+
+    if (path === "/api/media/uploads" && request.method() === "POST") {
+      mediaUploadCalls.push("intent");
+      await json(route, 201, {
+        assetId: "00000000-0000-4000-8000-000000000020",
+        url: "https://storage.test/presigned-upload",
+        method: "PUT",
+        headers: {},
+      });
+      return;
+    }
+
+    if (path === "/api/media/uploads/00000000-0000-4000-8000-000000000020/complete" && request.method() === "POST") {
+      mediaUploadCalls.push("complete");
+      await json(route, 200, { id: "00000000-0000-4000-8000-000000000020" });
+      return;
+    }
+
+    if (path === "/api/media/system/00000000-0000-4000-8000-000000000020/publish" && request.method() === "POST") {
+      mediaUploadCalls.push("publish");
+      await json(route, 200, { success: true });
+      return;
+    }
+
+    if (path === "/api/admin-diagnostic/admin/icon" && request.method() === "PUT") {
+      mediaUploadCalls.push("attach");
+      await json(route, 200, { success: true });
       return;
     }
 
@@ -153,6 +190,26 @@ async function attachApiMock(page) {
     }
 
     await json(route, 404, { message: "Not found" });
+  });
+
+  await page.route("https://storage.test/**", async route => {
+    if (route.request().method() === "OPTIONS") {
+      await route.fulfill({
+        status: 204,
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "PUT,OPTIONS",
+          "access-control-allow-headers": "*",
+        },
+      });
+      return;
+    }
+    if (route.request().method() === "PUT") {
+      mediaUploadCalls.push("storage");
+      await route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, body: "" });
+      return;
+    }
+    await route.fulfill({ status: 405, body: "Method not allowed" });
   });
 }
 
@@ -243,11 +300,31 @@ async function main() {
     await mobile.getByRole("button", { name: "Admin" }).click();
     await mobile.getByRole("button", { name: "Custom Configuration" }).click();
     await mobile.getByRole("heading", { name: "Custom Configuration" }).waitFor();
+    const previewSection = mobile.getByRole("button", { name: /Preview Button and PIN/ });
+    await previewSection.waitFor();
+    assert(await mobile.locator('input[type="file"]').count() === 0,
+      "The Custom Configuration landing page must show section bars, not inline settings.");
+    await previewSection.click();
     await mobile.getByRole("heading", { name: "Preview Button and PIN" }).waitFor();
-    await mobile.getByLabel("Change Custom PIN").waitFor();
-    assert(await mobile.locator('input[type="file"]').isVisible(),
-      "Custom Configuration must expose the shared preview image upload.");
-    console.log("✓ Chromium mobile: Sign in preview entry, shared image, Admin Custom Configuration, PIN and image controls.");
+    await mobile.getByRole("button", { name: /Back to Custom Configuration/ }).click();
+    await mobile.getByRole("heading", { name: "Custom Configuration" }).waitFor();
+    await mobile.getByRole("button", { name: /Preview Button and PIN/ }).click();
+    await mobile.getByRole("heading", { name: "Preview Button and PIN" }).waitFor();
+
+    await mobile.locator('input[type="file"]').setInputFiles({
+      name: "custom-preview.png", mimeType: "image/png", buffer: Buffer.from("browser-test-image"),
+    });
+    await mobile.getByRole("button", { name: "Upload and apply image" }).click();
+    await mobile.getByText("The shared Preview Button and PIN image was updated.").waitFor();
+    assert(mediaUploadCalls.join(",") === "intent,storage,complete,publish,attach",
+      `Image upload stages ran in the wrong order: ${mediaUploadCalls.join(",")}.`);
+
+    await mobile.getByLabel("Create Custom PIN").fill("0420");
+    await mobile.getByRole("button", { name: "Save PIN" }).click();
+    await mobile.getByText("Admin diagnostic PIN saved.").waitFor();
+    assert(customPinWrites.length === 1 && customPinWrites[0] === "0420",
+      "The Custom PIN form did not submit the entered four-digit PIN.");
+    console.log("✓ Chromium mobile: separate Custom Configuration child page, back navigation, image upload pipeline and independent PIN setup.");
     unexpectedWrites.length = 0; // Isolate subsequent Runtime Recovery assertions from the intentional sign-in request.
 
 
