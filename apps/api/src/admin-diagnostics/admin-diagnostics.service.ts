@@ -37,8 +37,9 @@ export class AdminDiagnosticsService {
     const now = new Date();
     if (config.lockedUntil && config.lockedUntil > now) return { success: false };
     const pepper = process.env.ADMIN_DIAGNOSTIC_PIN_PEPPER?.trim() ?? "";
-    const validFormat = typeof value === "string" && PIN_PATTERN.test(value);
-    const matches = Boolean(pepper && validFormat && await this.hasher.verify(pepper + ":" + value, config.pinHash));
+    const candidate = typeof value === "string" ? value : "";
+    const validFormat = PIN_PATTERN.test(candidate);
+    const matches = Boolean(pepper && validFormat && await this.hasher.verify(pepper + ":" + candidate, config.pinHash));
 
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "AdminDiagnosticConfig" WHERE "id" = 1 FOR UPDATE`;
