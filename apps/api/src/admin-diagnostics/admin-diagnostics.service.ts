@@ -22,11 +22,15 @@ export class AdminDiagnosticsService {
       throw new BadRequestException("PIN must contain exactly four ASCII digits.");
     }
     const pepper = this.pepper();
+    const existing = await this.prisma.adminDiagnosticConfig.findUnique({ where: { id: 1 }, select: { id: true } });
     const pinHash = await this.hasher.hash(pepper + ":" + pin);
     await this.prisma.adminDiagnosticConfig.upsert({
       where: { id: 1 },
       create: { id: 1, adminUserId, pinHash },
       update: { adminUserId, pinHash, failedAttempts: 0, windowStartedAt: null, lockedUntil: null, lockoutCycles: 0 },
+    });
+    await this.prisma.adminDiagnosticAudit.create({
+      data: { adminUserId, eventType: existing ? "PIN_CHANGED_OR_RESET" : "PIN_CONFIGURED", outcome: "SUCCESS" },
     });
     return { success: true };
   }
@@ -52,6 +56,9 @@ export class AdminDiagnosticsService {
           where: { id: 1 },
           data: { failedAttempts: 0, failedAttemptTimes: [], windowStartedAt: null, lockedUntil: null, lockoutCycles: 0 },
         });
+        await tx.adminDiagnosticAudit.create({
+          data: { adminUserId: current.adminUserId, eventType: "PIN_VERIFICATION_SUCCEEDED", outcome: "SUCCESS" },
+        });
         return { success: true };
       }
       const recentFailures = current.failedAttemptTimes.filter(
@@ -71,12 +78,18 @@ export class AdminDiagnosticsService {
             lockoutCycles: nextCycles,
           },
         });
+        await tx.adminDiagnosticAudit.create({
+          data: { adminUserId: current.adminUserId, eventType: "PIN_LOCKOUT", outcome: nextCycles >= 2 ? "ESCALATED_1_HOUR" : "LOCKED_15_MINUTES" },
+        });
       } else {
         await tx.adminDiagnosticConfig.update({
           where: { id: 1 },
           data: { failedAttempts: nextAttempts, failedAttemptTimes: recentFailures, windowStartedAt: recentFailures[0] ?? currentTime },
         });
       }
+      await tx.adminDiagnosticAudit.create({
+        data: { adminUserId: current.adminUserId, eventType: "PIN_VERIFICATION_FAILED", outcome: "FAILED" },
+      });
       return { success: false };
     });
   }
