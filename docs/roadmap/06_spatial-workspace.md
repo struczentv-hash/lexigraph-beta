@@ -410,7 +410,7 @@ PR #155 merged at `4bebe8308817d592ee2b6bd5af2ccf882be78154`. Exact-head push wo
 
 ## 16. PR #156 — Graph Drag Propagation and temporary anchor disablement
 
-**Status:** PR #156 is open; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. It is not merged or deployed; implementation is based on main `4bebe8308817d592ee2b6bd5af2ccf882be78154`.
+**Status:** PR #156 merged into main at `624dded2a17a86456d5b3b21e4663b6db8f02269`; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. No production deployment is implied.
 
 ### 16.1 Propagation graph
 - Propagation is unlimited across the full connected component of the dragged SenseNode; no hop cap.
