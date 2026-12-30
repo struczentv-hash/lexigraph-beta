@@ -41,3 +41,14 @@ describe("Building Canvas multi-selection operations", () => {
     expect(moveNodes(original, ["root"], "row", true)).toBe(original);
   });
 });
+
+
+describe("Building Canvas Phase 1 interaction contracts", () => {
+  it("keeps multi-selection roots in document order for Canvas drag", () => {
+    expect(selectionRoots(tree(), ["b", "a"])).toEqual(["a", "b"]);
+  });
+
+  it("keeps nested selections normalized when a parent and child are selected", () => {
+    expect(selectionRoots(tree(), ["a", "row"])).toEqual(["row"]);
+  });
+});

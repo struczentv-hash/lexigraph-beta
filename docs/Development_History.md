@@ -1,3 +1,10 @@
+## 2026-12-31 — Building Module Phase 1 Draft Component Editing Foundation
+
+- Started the owner-requested Phase 1 implementation from main `44bd3c0eb0b7063dcce3700967f9e98a15b33309` after checking the roadmap, owner decisions, ongoing status, latest implementation and prior Canvas/selection PRs.
+- Scope is limited to Canvas modifier-key selection, multi-selection dragging, resize handles and direct Text/Heading editing, with Layers and Properties synchronization retained.
+- Added regression assertions for normalized multi-selection roots. Exact-head CI and browser acceptance are required; no merge or production deployment is included.
+- Git attribution: The Grand Prophet.
+
 ## 2026-12-30 — PR #184 documentation-only Existing Page Edit Mode clarification
 
 - Audited the current Building Module roadmap, Owner Decisions, The Ongoing, technical README, Architecture and Scope, Page Management, and Draft/Preview specifications.
@@ -1475,4 +1482,13 @@ Git attribution: The Grand Prophet.
 - The scaled Canvas is presented through a viewport stage. Zoom state does not enter Draft content, undo history, autosave payloads or Published Version snapshots.
 - Added Chromium acceptance for Zoom In, Zoom Out, Fit Page and 100% Reset.
 - Branch: feat/building-canvas-zoom. Implementation and exact-head CI are pending; no merge or deployment is claimed.
+- Git attribution: The Grand Prophet.
+
+## 2026-12-31 — PR #186 Phase 1 exact-head verification
+
+- Implemented Canvas modifier-key selection, synchronized multi-selection, multi-selection Canvas drag, eight directional resize handles, and direct Text/Heading editing with Enter/blur commit and Escape cancellation. Data-bound text remains read-only.
+- Extended Chromium Building Mode acceptance to verify inline edit commit/cancel, typed resize persistence and multi-selection Canvas drag.
+- Exact-head Push CI #52861098054: **PASS** — frontend/backend/database checks and Chromium Building Mode acceptance.
+- Exact-head PR CI #52861103913: **PASS** — frontend/backend/database checks and Chromium Building Mode acceptance.
+- PR #186 is open and ready for owner review; not merged. No production deployment or production test was performed.
 - Git attribution: The Grand Prophet.

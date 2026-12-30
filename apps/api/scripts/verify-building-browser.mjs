@@ -135,6 +135,39 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent?.root?.children?.some(node => Number(node.props.offsetX) === 36 && Number(node.props.offsetY) === 24), "Direct Canvas drag must persist the Component's new X/Y position.");
 
+    const textNodeId = await canvasText.getAttribute("data-building-node-id");
+    assert(textNodeId, "The inserted Text Component must expose its stable node ID.");
+    const textNode = pageView.locator(`[data-building-node-id="${textNodeId}"]`);
+    await textNode.dblclick();
+    const inlineEditor = textNode.locator('p[contenteditable="true"]');
+    await inlineEditor.waitFor();
+    await inlineEditor.fill("Inline edited text");
+    await inlineEditor.press("Enter");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent?.root?.children?.some(node => node.id === textNodeId && node.props.text === "Inline edited text"), "Double-click inline Text editing must commit through Draft history.");
+
+    await textNode.dblclick();
+    const cancelledEditor = textNode.locator('p[contenteditable="true"]');
+    await cancelledEditor.fill("This edit must be cancelled");
+    await cancelledEditor.press("Escape");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent?.root?.children?.some(node => node.id === textNodeId && node.props.text === "Inline edited text"), "Escape must cancel inline editing without mutating the Draft.");
+
+    const resizeHandle = textNode.locator('[data-resize-handle="se"]');
+    const resizeBox = await resizeHandle.boundingBox();
+    assert(resizeBox, "A selected Component must expose a bottom-right resize handle.");
+    await pageView.mouse.move(resizeBox.x + resizeBox.width / 2, resizeBox.y + resizeBox.height / 2);
+    await pageView.mouse.down();
+    await pageView.mouse.move(resizeBox.x + resizeBox.width / 2 + 40, resizeBox.y + resizeBox.height / 2 + 24, { steps: 4 });
+    await pageView.mouse.up();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const resizedText = savedContent?.root?.children?.find(node => node.id === textNodeId);
+    assert(typeof resizedText?.props.width === "string" && typeof resizedText?.props.height === "string", "Canvas resize must persist typed width and height properties.");
+
+
     await layerButtons.nth(1).click();
     await layerButtons.nth(2).click({ modifiers: ["Control"] });
     await pageView.getByText("2 Components", { exact: true }).waitFor();
@@ -154,6 +187,29 @@ async function main() {
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent.root.children.every(node => node.props.width === "320px"), "One Redo did not restore the entire batch Property transaction.");
+
+    const multiIds = savedContent.root.children.map(node => node.id);
+    assert(multiIds.length >= 2, "Two sibling Components are required for multi-selection drag acceptance.");
+    const firstCanvasNode = pageView.locator(`[data-building-node-id="${multiIds[0]}"]`);
+    const secondCanvasNode = pageView.locator(`[data-building-node-id="${multiIds[1]}"]`);
+    await layerButtons.nth(1).click();
+    await secondCanvasNode.click({ modifiers: ["Shift"] });
+    await pageView.getByText("2 Components", { exact: true }).waitFor();
+    const beforeOffsets = new Map(savedContent.root.children.map(node => [node.id, { x: Number(node.props.offsetX ?? 0), y: Number(node.props.offsetY ?? 0) }]));
+    const firstBeforeMove = await firstCanvasNode.boundingBox();
+    assert(firstBeforeMove, "The first selected Canvas Component must be measurable.");
+    await pageView.mouse.move(firstBeforeMove.x + firstBeforeMove.width / 2, firstBeforeMove.y + firstBeforeMove.height / 2);
+    await pageView.mouse.down();
+    await pageView.mouse.move(firstBeforeMove.x + firstBeforeMove.width / 2 + 18, firstBeforeMove.y + firstBeforeMove.height / 2 + 12, { steps: 3 });
+    await pageView.mouse.up();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const movedSelection = new Map(savedContent.root.children.map(node => [node.id, node]));
+    for (const id of multiIds) {
+      const before = beforeOffsets.get(id), after = movedSelection.get(id);
+      assert(before && Number(after?.props.offsetX) === before.x + 18 && Number(after?.props.offsetY) === before.y + 12, "Canvas dragging one selected Component must move every selected sibling by the same delta.");
+    }
+
 
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Button", exact: true }).click();
