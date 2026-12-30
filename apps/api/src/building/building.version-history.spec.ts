@@ -1,6 +1,6 @@
 import { ConflictException, NotFoundException } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
-import { BuildingService } from "./building.service.js";
+import { BuildingService, collectBuildingPageLinkTargets } from "./building.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 
 function setup() {
@@ -71,5 +71,28 @@ describe("Building Published Version rollback", () => {
 
     await expect(service.rollback("admin-1", "page-1", 3, 3)).rejects.toBeInstanceOf(ConflictException);
     expect(tx.buildingPage.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("Building internal Page Link target validation", () => {
+  it("collects unique internal target slugs from Link components", () => {
+    const content = {
+      schemaVersion: 1,
+      root: { id: "root", type: "Section", props: {}, children: [
+        { id: "link-a", type: "Link", props: { targetSlug: "help-center" }, children: [] },
+        { id: "link-b", type: "Link", props: { targetSlug: "help-center" }, children: [] },
+      ] },
+    };
+    expect(collectBuildingPageLinkTargets(content)).toEqual(["help-center"]);
+  });
+
+  it("rejects malformed or external Page Link targets", () => {
+    const content = {
+      schemaVersion: 1,
+      root: { id: "root", type: "Section", props: {}, children: [
+        { id: "link-a", type: "Link", props: { targetSlug: "https://example.com" }, children: [] },
+      ] },
+    };
+    expect(() => collectBuildingPageLinkTargets(content)).toThrow(/internal Page slug/);
   });
 });

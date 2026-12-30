@@ -54,6 +54,25 @@ function slugify(value: string): string {
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
 }
 
+
+export function collectBuildingPageLinkTargets(value: unknown): string[] {
+  validateBuildingContent(value);
+  const slugs = new Set<string>();
+  const visit = (node: unknown): void => {
+    if (!object(node)) return;
+    if (node.type === "Link" && object(node.props) && node.props.targetSlug !== undefined) {
+      const slug = node.props.targetSlug;
+      if (typeof slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug) || slug.length > 80) {
+        throw new BadRequestException("Page Link target must be a valid internal Page slug.");
+      }
+      slugs.add(slug);
+    }
+    for (const child of (node.children ?? []) as unknown[]) visit(child);
+  };
+  visit((value as JsonObject).root);
+  return [...slugs];
+}
+
 @Injectable()
 export class BuildingService {
   constructor(private readonly prisma: PrismaService) {}
@@ -155,6 +174,20 @@ export class BuildingService {
       if (!page?.draft) throw new NotFoundException("Page or Draft not found.");
       if (page.draft.revision !== expectedRevision) throw new ConflictException("Draft changed. Reload before publishing.");
       validateBuildingContent(page.draft.content);
+      const targetSlugs = collectBuildingPageLinkTargets(page.draft.content);
+      if (targetSlugs.length) {
+        const targets = await tx.buildingPage.findMany({
+          where: { slug: { in: targetSlugs } },
+          select: { slug: true, exposure: true, activeVersionNumber: true },
+        });
+        const bySlug = new Map(targets.map(target => [target.slug, target]));
+        for (const slug of targetSlugs) {
+          const target = bySlug.get(slug);
+          if (!target || target.exposure !== "PAGE_LINK" || target.activeVersionNumber === null) {
+            throw new BadRequestException("Every Page Link target must exist, be published, and use PAGE_LINK exposure.");
+          }
+        }
+      }
       const content = page.draft.content as Prisma.InputJsonValue;
       const serialized = JSON.stringify(content);
       const contentHash = createHash("sha256").update(serialized).digest("hex");
