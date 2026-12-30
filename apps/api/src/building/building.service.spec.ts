@@ -11,6 +11,23 @@ const valid = (): TestContent => ({
   ] },
 });
 
+describe("Building responsive Draft validation", () => {
+  it("accepts typed Tablet and Mobile property overrides", () => {
+    const content = valid();
+    content.root.children[0] = { ...content.root.children[0], type: "Grid", props: { columns: 3 }, responsiveProps: { tablet: { columns: 2 }, mobile: { columns: 1 } } } as TestNode;
+    expect(() => validateBuildingContent(content)).not.toThrow();
+  });
+
+  it("rejects unknown responsive properties and unsupported breakpoint keys", () => {
+    const unknown = valid();
+    Object.assign(unknown.root.children[0], { type: "Grid", props: { columns: 3 }, responsiveProps: { tablet: { unknown: true } } });
+    expect(() => validateBuildingContent(unknown)).toThrow();
+    const desktop = valid();
+    Object.assign(desktop.root, { responsiveProps: { desktop: { background: "#fff" } } });
+    expect(() => validateBuildingContent(desktop)).toThrow();
+  });
+});
+
 describe("Building component document validation", () => {
   it("accepts a valid nested V1 component tree", () => {
     expect(() => validateBuildingContent(valid())).not.toThrow();
