@@ -1476,3 +1476,12 @@ Git attribution: The Grand Prophet.
 - Added Chromium acceptance for Zoom In, Zoom Out, Fit Page and 100% Reset.
 - Branch: feat/building-canvas-zoom. Implementation and exact-head CI are pending; no merge or deployment is claimed.
 - Git attribution: The Grand Prophet.
+
+## 2026-12-31 — Proposed Existing Page Edit Mode roadmap
+
+- Rechecked current `main` after PR #184 merged at `44bd3c0eb0b7063dcce3700967f9e98a15b33309`.
+- Added `docs/roadmap/09_existing-page-edit-mode.md` to turn the clarified future Edit Page intent into staged, gated delivery planning.
+- The roadmap covers Page/asset inventory and eligibility, structured asset preservation, same-Page existing Draft entry, shared Building Module editing, Draft/Preview lifecycle, Publish/security acceptance and controlled release.
+- Added cross-references from the main UI Building Module roadmap and The Ongoing.
+- This is a proposal-only documentation update. No release version was assigned; no owner decision was inferred; no implementation, schema, migration, production data, configuration or deployment change was made.
+- Git attribution: The Grand Prophet.
