@@ -58,7 +58,7 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 - Add three subnavigation destinations:
   - **Create new draft** — authoring workspace.
   - **Draft** — draft management area.
-  - **Edit mode** — entry to the mode intended for editing existing Access/UI.
+  - **Edit mode** — placeholder destination only. It is not a functional editor in 2.1; existing UI/Access editing is deferred to a future child version.
 - Keep the three destinations distinct. Do not silently infer Draft persistence, publish behavior, or Access mutation rules.
 - Build the Editor Shell with a 56px top toolbar, 300px left sidebar, flexible central Canvas and 320px Properties Panel.
 - Preserve ADMIN-only frontend visibility and backend authorization.
@@ -121,7 +121,7 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 - Component schemas and renderer are validated.
 - Draft-scoped IDs remain unique.
 - Circular reusable dependencies are rejected.
-- Archived definitions remain functional for existing instances.
+- Existing Instance snapshots remain functional after permanent parent Definition deletion; there is no Archive/Restore lifecycle.
 - Shared changes preserve instance overrides.
 - All editing operations are covered by interaction and regression tests.
 
@@ -284,7 +284,7 @@ The owner authorized the C–D–E workstream as part of the Page-building found
 - OPEN-037: component property schemas/defaults.
 - OPEN-039: configured State versus transient runtime State persistence boundary.
 - OPEN-041–044: sidebar state, Canvas navigation, nested multi-select and selection lifecycle.
-- Page access/Unlisted behavior, System Page customization matrix, concurrency and Data Binding/Action allowlists remain governed by their existing open specifications.
+- Page access/Unlisted behavior for Admin-authored Pages, concurrency and exact Data Binding/Action allowlists remain governed by their existing open specifications. System Page customization is deferred to a future child version.
 
 
 ## Implementation status — 30 December 2026
