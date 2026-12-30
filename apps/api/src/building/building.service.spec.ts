@@ -1,0 +1,48 @@
+import { BadRequestException } from "@nestjs/common";
+import { describe, expect, it } from "vitest";
+import { validateBuildingContent } from "./building.service.js";
+
+const valid = () => ({
+  schemaVersion: 1,
+  root: { id: "root", type: "Section", props: { background: "#fff" }, children: [
+    { id: "heading-1", type: "Heading", props: { text: "Hello" }, children: [] },
+  ] },
+});
+
+describe("Building component document validation", () => {
+  it("accepts a valid nested V1 component tree", () => {
+    expect(() => validateBuildingContent(valid())).not.toThrow();
+  });
+
+  it("rejects an unsupported component type", () => {
+    const content = valid();
+    content.root.children[0].type = "ArbitraryScript";
+    expect(() => validateBuildingContent(content)).toThrow(BadRequestException);
+  });
+
+  it("rejects duplicate component instance IDs", () => {
+    const content = valid();
+    content.root.children.push({ id: "heading-1", type: "Text", props: {}, children: [] });
+    expect(() => validateBuildingContent(content)).toThrow(/unique/);
+  });
+
+  it("rejects executable and raw HTML properties", () => {
+    const content = valid();
+    content.root.props = { dangerouslySetInnerHTML: "<script>bad()</script>" };
+    expect(() => validateBuildingContent(content)).toThrow(BadRequestException);
+  });
+
+  it("rejects oversized trees and excessive nesting", () => {
+    const content = valid();
+    content.root.children = Array.from({ length: 501 }, (_, index) => ({
+      id: `node-${index}`, type: "Text", props: {}, children: [],
+    }));
+    expect(() => validateBuildingContent(content)).toThrow(/resource limits/);
+  });
+
+  it("rejects invalid notes and non-array children", () => {
+    const content = valid();
+    content.root.notes = "x".repeat(2001);
+    expect(() => validateBuildingContent(content)).toThrow(BadRequestException);
+  });
+});
