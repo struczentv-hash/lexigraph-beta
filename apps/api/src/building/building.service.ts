@@ -38,6 +38,15 @@ export function validateBuildingContent(value: unknown): asserts value is JsonOb
     if (!object(node.props ?? {})) throw new BadRequestException("Component props must be an object.");
     const props = (node.props ?? {}) as JsonObject;
     validateBuildingProperties(node.id, node.type, props);
+    if (node.responsiveProps !== undefined) {
+      if (!object(node.responsiveProps) || Object.keys(node.responsiveProps).some(key => !["tablet", "mobile"].includes(key))) {
+        throw new BadRequestException({ code: "BUILDING_RESPONSIVE_INVALID", message: `Component ${node.id} has invalid responsive overrides.`, componentId: node.id });
+      }
+      for (const [breakpoint, override] of Object.entries(node.responsiveProps)) {
+        if (!object(override)) throw new BadRequestException({ code: "BUILDING_RESPONSIVE_INVALID", message: `Component ${node.id} has invalid ${breakpoint} overrides.`, componentId: node.id, breakpoint });
+        validateBuildingProperties(node.id, node.type, override);
+      }
+    }
     if (node.stateConfig !== undefined) validateComponentStateConfig(node.id, node.type, node.stateConfig);
     if (node.action !== undefined) {
       if (!object(node.action) || Object.keys(node.action).some(key => !["id", "input"].includes(key))

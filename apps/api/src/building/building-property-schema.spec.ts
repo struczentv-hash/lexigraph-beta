@@ -46,6 +46,10 @@ describe("Responsive Property cascade", () => {
   it("falls back to Desktop when Tablet and Mobile are not overridden", () => {
     expect(resolveResponsiveProperty({ desktop: "24px" }, "mobile")).toBe("24px");
   });
+  it("validates responsive override values against the same component schema", () => {
+    expect(() => validateBuildingProperties("grid-1", "Grid", { columns: 3 })).not.toThrow();
+    expect(() => validateBuildingProperties("grid-1", "Grid", { unknown: true })).toThrow(BadRequestException);
+  });
 });
 
 describe("Structured Property Conditions", () => {
