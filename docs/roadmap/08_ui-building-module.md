@@ -354,3 +354,8 @@ PR #176 merged the first implementation increment only. Phase C remains open unt
 6. **Actions and Data Binding:** typed, versioned, stable-ID registries; validated inputs/outputs and roles; approved source/field allowlists with backend authorization and ownership scoping; safe Preview behavior; no arbitrary JavaScript, SQL, URL or HTTP.
 
 Phase C is complete only when API, editor and published renderer behavior agree, regression tests cover the contracts, and exact-head CI/browser acceptance passes. This is implementation scope, not permission to edit existing hard-coded UI or to deploy production.
+
+
+### Focused Property System and Unified State increment — PR #177
+
+The backend increment adds persisted, revision-checked Admin Component Defaults; versioned Shared and Component-specific Custom State Definition sources; explicit Draft adoption as immutable source-versioned snapshots; and deterministic transient State value application. This does not complete all Phase C acceptance. Editor authoring UX, owning-subsystem reference validation, full renderer/browser acceptance, Canvas/hierarchy and Action/Data Binding work remain outstanding.

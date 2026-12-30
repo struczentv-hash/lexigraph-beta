@@ -124,3 +124,13 @@ PR #176 is merged at `f7f2b5285df760e1ce7845a89ba1a1d3e2b257a2`. Its implementat
 PR #177 is scoped to complete Phase C against the existing owner-approved contracts. Remaining acceptance includes complete per-component property contracts and schema lifecycle; typed reference ownership; defaults, declared dependencies and conflict handling; responsive overrides in editor/rendering; shared and component-specific State Definition snapshots and runtime application; full hierarchy manipulation, multi-select, drag/drop, resize, keyboard operations and atomic undo/redo; and usable typed Action/Data Binding composition with server authorization. Existing Pages, Draft snapshots and Published Versions must remain compatible and immutable. No existing hard-coded UI editing, new component types, arbitrary JavaScript/SQL/HTTP, production data operation or deployment is in scope.
 
 Status: **implementation in progress; Phase C is not complete until all acceptance tests pass.**
+
+
+## Phase C focused implementation — Property System and Unified State (PR #177)
+
+- Persisted Admin Property Defaults by Component type with typed partial validation and optimistic revision checks; effective values compose system, Admin and Reusable values in the approved order.
+- Persisted Shared and Component-specific Custom State Definition sources with stable IDs and version checks; explicit adoption copies immutable versioned snapshots into Draft content using revision-checked saves.
+- Source edits/deletion do not mutate existing snapshots. Target Component compatibility is validated on adoption.
+- Added pure runtime application of resolved State overrides without mutating base properties and focused regression tests.
+
+This completes the focused A/B backend implementation increment only. Full Phase C remains open for the other editor, reference ownership, Canvas/hierarchy, Action/Data Binding and end-to-end acceptance requirements. No production migration rollout or deployment is included.

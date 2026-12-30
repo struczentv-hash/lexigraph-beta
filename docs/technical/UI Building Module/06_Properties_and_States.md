@@ -218,3 +218,14 @@ The initial schema and State helpers introduced in PR #176 are foundational only
 - compatibility handling for existing schemaVersion 1 Draft/Published snapshots without mutating historical Published content.
 
 The implementation must not claim complete OPEN-037/039 acceptance until both backend contracts and user-facing editor/renderer behavior are covered by tests.
+
+
+## 10. Property Defaults and State Definition lifecycle — PR #177 focused increment
+
+- Admin Component Defaults are persisted by Component type in the singleton Building Configuration record.
+- Updates use optimistic revision checks and validate partial values against the same typed schema; system-managed/read-only fields cannot be set.
+- Effective defaults resolve as system defaults → Admin Component defaults → Reusable Definition/Instance values.
+- Shared and Component-specific Custom State Definitions are stored with stable IDs and per-definition versions.
+- Explicit adoption copies the definition's condition, values, source ID and source version into the Draft Component through a revision-checked save.
+- Editing or deleting a source does not rewrite or invalidate already-adopted Draft, Reusable or Published snapshots. A newer source version must be explicitly adopted.
+- Runtime State values are temporary overrides over base Component properties and do not mutate the base configuration.

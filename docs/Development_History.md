@@ -1351,3 +1351,14 @@ This remains a partial implementation increment. Full Property/State authoring U
 - Existing hard-coded UI editing, new V1 component types, arbitrary execution/network access, production data operations and deployment are excluded.
 - Implementation and exact-head CI results will be recorded only after verification.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-30 — PR #177 focused Property System and Unified State increment
+
+- Added persisted Admin Component Defaults with partial typed validation and optimistic revision conflict handling.
+- Added versioned Shared and Component-specific Custom State Definition sources, version-checked update/deletion and explicit adoption into Draft Components as source-versioned snapshots.
+- Existing Draft/Reusable/Published snapshots are not rewritten by source edits or deletion.
+- Added runtime State-value resolution as temporary overrides over base Component properties.
+- Added focused regression tests for defaults, definition validation, snapshot metadata and non-mutating override application.
+- Scope is limited to the focused Property System and Unified State backend increment. Remaining Phase C work is not marked complete.
+- Git attribution: The Grand Prophet.

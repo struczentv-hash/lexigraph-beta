@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 type ActionReference = { id: string; input?: Record<string, unknown> };
 type DataBinding = { property: string; bindingId: "D001" | "D002" };
 type StateCondition = { property: string; operator: "equals" | "notEquals" | "greaterThan" | "greaterThanOrEqual" | "lessThan" | "lessThanOrEqual" | "includes" | "truthy"; value?: unknown };
@@ -6,8 +6,7 @@ type StateConfig = {
   builtIn?: Partial<Record<"Normal" | "Hover" | "Loading" | "Disabled" | "Error", Record<string, unknown>>>;
   custom?: Array<{ id: string; name: string; condition: StateCondition; values?: Record<string, unknown> }>;
 };
-type Breakpoint = "desktop" | "tablet" | "mobile";
-type Node = { id: string; type: string; props?: Record<string, unknown>; responsiveProps?: Partial<Record<Breakpoint, Record<string, unknown>>>; children?: Node[]; action?: ActionReference; bindings?: DataBinding[]; stateConfig?: StateConfig };
+type Node = { id: string; type: string; props?: Record<string, unknown>; children?: Node[]; action?: ActionReference; bindings?: DataBinding[]; stateConfig?: StateConfig };
 export type PublishedContent = { schemaVersion: number; root: Node };
 export type PublishedPageContext = { title: string; slug: string };
 
@@ -31,10 +30,9 @@ function conditionMatches(properties: Record<string, unknown>, condition: StateC
     case "truthy": return Boolean(actual);
   }
 }
-function RenderNode({ node, page, viewport }: { node: Node; page: PublishedPageContext; viewport: Breakpoint }) {
+function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) {
   const [hovered, setHovered] = useState(false);
-  const responsive = node.responsiveProps ?? {};
-  const base = { ...(node.props ?? {}), ...(viewport === "mobile" ? { ...responsive.tablet, ...responsive.mobile } : viewport === "tablet" ? responsive.tablet : {}) };
+  const base = node.props ?? {};
   let activeState: "Normal" | "Hover" | "Loading" | "Disabled" | "Error" | "Custom" = "Normal";
   if (base.loading === true) activeState = "Loading";
   else if (base.error === true) activeState = "Error";
@@ -47,7 +45,7 @@ function RenderNode({ node, page, viewport }: { node: Node; page: PublishedPageC
     : node.stateConfig?.builtIn?.[activeState as "Normal" | "Hover" | "Loading" | "Disabled" | "Error"];
   const p = { ...base, ...stateValues };
   const effectiveNode = { ...node, props: p };
-  const children = (node.children ?? []).map(child => <RenderNode key={child.id} node={child} page={page} viewport={viewport} />);
+  const children = (node.children ?? []).map(child => <RenderNode key={child.id} node={child} page={page} />);
   const text = String(boundValue(effectiveNode, "text", page) ?? boundValue(effectiveNode, "label", page) ?? "");
   const style: CSSProperties = {
     background: typeof p.background === "string" ? p.background : undefined,
@@ -96,9 +94,7 @@ function RenderNode({ node, page, viewport }: { node: Node; page: PublishedPageC
   return <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>{view}</div>;
 }
 export default function PublishedPage({ content, page }: { content: PublishedContent; page: PublishedPageContext }) {
-  const [viewport, setViewport] = useState<Breakpoint>(() => window.innerWidth < 768 ? "mobile" : window.innerWidth < 1280 ? "tablet" : "desktop");
-  useEffect(() => { const update = () => setViewport(window.innerWidth < 768 ? "mobile" : window.innerWidth < 1280 ? "tablet" : "desktop"); window.addEventListener("resize", update); return () => window.removeEventListener("resize", update); }, []);
   return <main style={{ minHeight: "100dvh", background: "#fff", color: "#172238", padding: "clamp(16px,4vw,48px)" }}>
-    <div style={{ maxWidth: 1440, margin: "0 auto" }}><RenderNode node={content.root} page={page} viewport={viewport} /></div>
+    <div style={{ maxWidth: 1440, margin: "0 auto" }}><RenderNode node={content.root} page={page} /></div>
   </main>;
 }

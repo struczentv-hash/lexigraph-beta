@@ -129,7 +129,7 @@ export function getBuildingPropertySchema(componentType: string): Record<string,
   return componentProperties[componentType] ?? {};
 }
 
-export function validateBuildingProperties(componentId: string, componentType: string, props: Record<string, unknown>): void {
+export function validateBuildingProperties(componentId: string, componentType: string, props: Record<string, unknown>, options: { requireRequired?: boolean } = {}): void {
   const schema = getBuildingPropertySchema(componentType);
   for (const [key, value] of Object.entries(props)) {
     const definition = schema[key];
@@ -152,9 +152,6 @@ export function validateBuildingProperties(componentId: string, componentType: s
     }
     if (definition.dependsOn && !evaluateBuildingPropertyCondition(props, definition.dependsOn)) {
       throw new BadRequestException({ code: "BUILDING_PROPERTY_DEPENDENCY_CONFLICT", message: `Property "${key}" on Component ${componentId} conflicts with its declared dependency.`, componentId, property: key, dependsOn: definition.dependsOn.property });
-    }
-    if (definition.dependsOn && !evaluateBuildingPropertyCondition(props, definition.dependsOn)) {
-      throw new BadRequestException({ code: "BUILDING_PROPERTY_DEPENDENCY_CONFLICT", message: `Property "${key}" conflicts with its declared dependency.`, componentId, property: key, dependsOn: definition.dependsOn.property });
     }
     let valid = true;
     switch (definition.type) {
@@ -199,7 +196,7 @@ export function validateBuildingProperties(componentId: string, componentType: s
     }
   }
   for (const [key, definition] of Object.entries(schema)) {
-    if (definition.required && props[key] === undefined) {
+    if (options.requireRequired !== false && definition.required && props[key] === undefined) {
       throw new BadRequestException({
         code: "BUILDING_PROPERTY_REQUIRED",
         message: `Component ${componentId} requires Property "${key}".`,

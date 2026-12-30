@@ -81,3 +81,11 @@ describe("Complete Property Schema metadata", () => {
     expect(() => validateBuildingProperties("section-1", "Section", { locked: true })).toThrow(BadRequestException);
   });
 });
+
+
+describe("Admin Property Defaults validation", () => {
+  it("supports partial defaults without requiring every required component property", () => {
+    expect(() => validateBuildingProperties("admin-defaults", "Icon", {}, { requireRequired: false })).not.toThrow();
+    expect(() => validateBuildingProperties("admin-defaults", "Icon", {})).toThrow(BadRequestException);
+  });
+});

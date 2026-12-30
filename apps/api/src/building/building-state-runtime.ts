@@ -64,7 +64,7 @@ export function validateComponentStateConfig(componentId: string, componentType:
       if (!builtInNames.has(state as BuiltInComponentState) || !values || typeof values !== "object" || Array.isArray(values)) {
         throw new BadRequestException({ code: "BUILDING_STATE_CONFIG_INVALID", message: `Component ${componentId} has an invalid built-in State entry.`, componentId, state });
       }
-      validateBuildingProperties(componentId, componentType, values as Record<string, unknown>);
+      validateBuildingProperties(componentId, componentType, values as Record<string, unknown>, { requireRequired: false });
     }
   }
   if (candidate.custom !== undefined) {
@@ -97,7 +97,7 @@ export function validateComponentStateConfig(componentId: string, componentType:
         if (!definition.values || typeof definition.values !== "object" || Array.isArray(definition.values)) {
           throw new BadRequestException({ code: "BUILDING_STATE_CONFIG_INVALID", message: `Custom State values for Component ${componentId} must be an object.`, componentId, stateId: definition.id });
         }
-        validateBuildingProperties(componentId, componentType, definition.values as Record<string, unknown>);
+        validateBuildingProperties(componentId, componentType, definition.values as Record<string, unknown>, { requireRequired: false });
       }
     }
   }
