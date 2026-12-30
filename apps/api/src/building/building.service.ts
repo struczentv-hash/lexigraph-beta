@@ -140,7 +140,7 @@ export class BuildingService {
 
   async publicPage(slug: string) {
     const page = await this.prisma.buildingPage.findUnique({ where: { slug } });
-    if (!page || page.activeVersionNumber === null) throw new NotFoundException("Published Page not found.");
+    if (!page || page.activeVersionNumber === null || page.exposure === "UNLISTED") throw new NotFoundException("Published Page not found.");
     return this.prisma.buildingPublishedVersion.findUnique({
       where: { pageId_versionNumber: { pageId: page.id, versionNumber: page.activeVersionNumber } },
       select: { content: true, versionNumber: true, contentHash: true, createdAt: true },
