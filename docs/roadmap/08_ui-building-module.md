@@ -46,18 +46,62 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 
 ### Phase B — Building Workspace
 
-**Scope**
-- ADMIN-only editor shell.
-- Shared Layers/Components sidebar.
-- Central Canvas.
-- Properties Panel.
-- Desktop/Tablet/Mobile preview controls.
+**Status:** Owner-authorized on 30 December 2026. Documentation first; implementation follows in a separate PR.
+
+**B0 — Documentation and scope alignment**
+- Reconcile the Phase A documentation baseline with the latest merged `main`.
+- Record the owner-approved three-item Building Mode subnavigation.
+- Make Phase B boundaries explicit against Phases C and D and the unresolved Edit mode security/access questions.
+
+**B1 — Building Mode navigation and Editor Shell**
+- Integrate Building Mode under Admin → Custom Configuration.
+- Add three subnavigation destinations:
+  - **Create new draft** — authoring workspace.
+  - **Draft** — draft management area.
+  - **Edit mode** — entry to the mode intended for editing existing Access/UI.
+- Keep the three destinations distinct. Do not silently infer Draft persistence, publish behavior, or Access mutation rules.
+- Build the Editor Shell with a 56px top toolbar, 300px left sidebar, flexible central Canvas and 320px Properties Panel.
+- Preserve ADMIN-only frontend visibility and backend authorization.
+
+**B2 — Layers / Components Sidebar**
+- Add Layers and Components tabs.
+- Layers provides the Page hierarchy/selection surface.
+- Components provides the Component Library browsing surface.
+- Establish shared selection state and clear selected/empty states.
+- Full component insertion, nesting and manipulation remain Phase C.
+
+**B3 — Central Canvas**
+- Establish a grey editor workspace with a 1440×900 content-frame baseline.
+- Default Page background is #FFFFFF.
+- Provide a Canvas surface for the current authoring context and an informative empty state.
+- Keep Canvas editing distinct from user-facing Full Preview.
+- Do not mutate Published Pages.
+
+**B4 — Properties Panel**
+- Establish Content, Style, Advanced and Interactions tabs.
+- Show Page-level guidance when no component is selected.
+- Establish the selected-item context contract for later component-specific properties.
+- Full property editing and component behavior remain in the relevant later phases.
+
+**B5 — Responsive viewport controls**
+- Provide Desktop, Tablet and Mobile preview modes.
+- Switch the editor Canvas viewport without creating separate Page designs.
+- Preserve a usable laptop-first editor and adapt the workspace for smaller screens.
+
+**B6 — Integration and acceptance**
+- Integrate navigation, sidebar, Canvas, Properties and viewport controls.
+- Verify ADMIN authorization and USER denial.
+- Verify navigation state, layout dimensions, keyboard-accessible controls, Light/Dark themes and responsive behavior.
+- Add regression tests and run exact-head CI.
 
 **Exit criteria**
 - Editor shell works at laptop authoring sizes and adapts to smaller viewports.
-- USER cannot access the editor.
-- Selection state is consistent across Canvas, Layers and Properties.
-- No Published Page is mutated by editor interactions.
+- USER cannot access the editor or its protected APIs.
+- Navigation exposes the three owner-defined destinations with distinct purposes.
+- Layers/Components, Canvas and Properties surfaces render and maintain a coherent selection/empty state.
+- Desktop/Tablet/Mobile controls update the preview viewport without creating separate Page designs.
+- No Published Page or canonical vocabulary data is mutated by editor interactions.
+- No Phase C component authoring, Phase D Draft persistence, Publishing or unresolved Access mutation behavior is pulled into Phase B.
 
 ### Phase C — Component System
 
