@@ -163,3 +163,11 @@ Building Workspace provides:
 - Desktop/Tablet/Mobile Page viewport selection.
 
 Live/Full Preview data sources and safety rules are defined in document 09. Switching Page preview widths must not mutate Draft values except for an explicit breakpoint override action.
+
+## 11. Phase C Canvas & Selection implementation
+
+- Batch property edits expose only keys supported by every selected Component; one batch edit is one undoable Draft transaction. Mixed values are not overwritten until the Admin changes the field.
+- Structural multi-selection drag/drop is limited to selection roots sharing one immediate parent. Ancestor/descendant selection roots are normalized, cycles and invalid destinations are rejected, and failed moves leave the tree unchanged.
+- Width, height, translation and rotation are typed schema properties and render consistently in the editor and Published Page.
+- Arrow-key nudge uses 1px or 10px with Shift and does not intercept text/control focus. Undo/Redo shares the same content snapshot history.
+
