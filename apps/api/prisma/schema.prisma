@@ -722,6 +722,7 @@ model BuildingPage {
   draft                   BuildingPageDraft?
   versions                BuildingPublishedVersion[]
   publicationEvents       BuildingPublicationEvent[]
+  navigationTriggers      BuildingNavigationTrigger[]
   @@index([isSystem, exposure])
 }
 
@@ -784,4 +785,18 @@ model BuildingPublicationEvent {
   page                     BuildingPage @relation(fields: [pageId], references: [id], onDelete: Restrict)
   @@index([pageId, createdAt])
   @@index([actorAdminId, createdAt])
+}
+
+
+model BuildingNavigationTrigger {
+  id                String       @id @default(uuid()) @db.Uuid
+  label             String       @db.VarChar(60)
+  pageId            String       @db.Uuid
+  position          Int          @default(0)
+  createdByAdminId  String       @db.Uuid
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  page              BuildingPage @relation(fields: [pageId], references: [id], onDelete: Restrict)
+  @@index([position, createdAt])
+  @@index([pageId])
 }
