@@ -55,7 +55,11 @@ Rollback must:
 
 The rollback record model is tracked in [The Opened](../../The_Opened.md). In either case, historical content must remain immutable.
 
-## 6. Global consistency
+## 6. Navigation Trigger relationship
+
+Navigation Triggers are separate from Published Versions and Page content. A Trigger can be created only after its target Page has an active Published Version. Publishing or rolling back the target Page changes the content resolved by the existing Trigger without changing its label, target Page identity or position. A Trigger is never part of the immutable Page content snapshot. Removing a Trigger does not delete or unpublish its Page.
+
+## 7. Global consistency
 
 The product intent is immediate global application. Implementation must define how application instances observe the active version and how cache invalidation/refresh occurs without serving partially activated content.
 
