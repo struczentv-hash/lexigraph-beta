@@ -92,6 +92,7 @@ async function main() {
     assert(savedContent?.root?.children?.length === 2, "Batch selection did not preserve both Components.");
     assert(savedContent.root.children.every(node => node.props.width === "320px"), "Batch width edit did not apply atomically to every selected Component.");
 
+    await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Button", exact: true }).click();
     await pageView.getByRole("button", { name: "interactions", exact: true }).click();
     const actionSelect = pageView.getByLabel("Registered Action");
