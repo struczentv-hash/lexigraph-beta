@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 type ApiRequest=<T,>(path:string,init?:RequestInit)=>Promise<T>;
 type Kind="Section"|"Container"|"Column"|"Row"|"Grid"|"Stack"|"Spacer"|"Text"|"Heading"|"Image"|"Icon"|"Divider"|"Badge"|"Link"|"Button"|"Input"|"Select"|"Empty State"|"Error State";
 type Node={id:string;type:Kind;props:Record<string,unknown>;children:Node[];notes?:string};
@@ -17,7 +17,7 @@ function parentOf(n:Node,target:string):string|null{for(const c of n.children){i
 function Preview({node,selected,onSelect,readonly=false}:{node:Node;selected:string;onSelect:(id:string)=>void;readonly?:boolean}){
  const p=node.props,txt=String(p.text??p.label??node.type),style:CSSProperties={background:typeof p.background==="string"?p.background:undefined,color:typeof p.color==="string"?p.color:undefined,padding:typeof p.padding==="string"?p.padding:undefined};
  const kids=node.children.map(c=><Preview key={c.id} node={c} selected={selected} onSelect={onSelect} readonly={readonly}/>);
- let view:React.ReactNode;
+ let view:ReactNode;
  switch(node.type){
  case "Section":case "Container":case "Stack":view=<div style={{...style,display:"flex",flexDirection:"column",gap:12,minHeight:node.type==="Section"?80:undefined}}>{kids}</div>;break;
  case "Row":view=<div style={{...style,display:"flex",gap:12,alignItems:"center",flexWrap:"wrap"}}>{kids}</div>;break;
