@@ -364,3 +364,8 @@ The backend increment adds persisted, revision-checked Admin Component Defaults;
 ### Property and State editor integration — PR #177
 
 Admin can save/clear per-Component defaults and newly inserted Components inherit those defaults. The Interactions tab exposes versioned Shared and Component-specific State Definition creation/editing, explicit Draft adoption and source deletion. Live/Full Preview applies State overrides; published rendering resolves the same snapshot contract. Exact-head Push and PR CI passed for this integration.
+
+## Phase C — PR #178 completion scope
+
+PR #177 merged the A/B Property and Unified State implementation. PR #178 completes the remaining Canvas & Selection and Action Registry & Data Binding scope. Exit requires schema-aware batch Property editing, compatible multi-selection structural moves, atomic undo/redo, typed size/transform and keyboard controls, backend validation of typed Action/Data Binding references and published targets, safe Preview/Published runtime behavior, regression tests and Chromium acceptance. The registry remains allowlisted: no arbitrary JavaScript, SQL, URLs or unrestricted HTTP. No production deployment or data operation.
+
