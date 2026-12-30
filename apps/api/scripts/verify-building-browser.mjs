@@ -19,9 +19,26 @@ let page = { id: pageId, title: "Browser Test Page", slug: "browser-test-page", 
 let savedContent = null;
 const publishedTarget = { id: "00000000-0000-4000-8000-000000000112", title: "Published Target", slug: targetSlug, exposure: "PAGE_LINK", activeVersionNumber: 1, draft: null };
 const pages = [publishedTarget, page];
-const shared = { text: { type: "String" }, label: { type: "String" }, background: { type: "Color" }, color: { type: "Color" }, padding: { type: "String" }, width: { type: "String" }, height: { type: "String" }, offsetX: { type: "Number" }, offsetY: { type: "Number" }, rotation: { type: "Number" } };
+const shared = { text: { type: "String", group: "Content" }, label: { type: "String", group: "Content" }, background: { type: "Color", group: "Appearance" }, color: { type: "Color", group: "Appearance" }, padding: { type: "String", group: "Layout" }, width: { type: "String", group: "Layout" }, height: { type: "String", group: "Layout" }, offsetX: { type: "Number", group: "Layout" }, offsetY: { type: "Number", group: "Layout" }, rotation: { type: "Number", group: "Layout" }, hidden: { type: "Boolean", group: "Advanced" } };
 const types = ["Section","Container","Column","Row","Grid","Stack","Spacer","Text","Heading","Image","Icon","Divider","Badge","Link","Button","Input","Select","Empty State","Error State"];
-const schemas = Object.fromEntries(types.map(type => [type, { ...shared, ...(type === "Spacer" ? { height: { type: "String" } } : {}) }]));
+const schemas = Object.fromEntries(types.map(type => [type, {
+  ...shared,
+  ...(type === "Spacer" ? { height: { type: "String", group: "Layout" } } : {}),
+  ...(["Column","Row","Grid","Stack"].includes(type) ? { gap: { type: "String", group: "Layout" } } : {}),
+  ...(type === "Row" ? { align: { type: "Enum", group: "Layout", values: ["start","center","end","stretch"] } } : {}),
+  ...(type === "Grid" ? { columns: { type: "Number", group: "Layout", min: 1, max: 12, step: 1 } } : {}),
+  ...(["Text","Heading"].includes(type) ? { fontSize: { type: "String", group: "Appearance", units: ["px","rem"] } } : {}),
+  ...(type === "Heading" ? { level: { type: "Enum", group: "Content", values: ["h1","h2","h3","h4","h5","h6"] } } : {}),
+  ...(type === "Image" ? { src: { type: "ImageReference", group: "Content" }, alt: { type: "String", group: "Content" }, fit: { type: "Enum", group: "Appearance", values: ["contain","cover","fill"] } } : {}),
+  ...(type === "Icon" ? { name: { type: "String", group: "Content" } } : {}),
+  ...(type === "Divider" ? { thickness: { type: "Number", group: "Appearance", min: 1, max: 12, step: 1 } } : {}),
+  ...(["Badge","Button"].includes(type) ? { variant: { type: "Enum", group: "Appearance", values: type === "Badge" ? ["neutral","info","success","warning","danger"] : ["primary","secondary","tertiary"] } } : {}),
+  ...(type === "Link" ? { targetSlug: { type: "String", group: "Behavior" }, openInNewTab: { type: "Boolean", group: "Behavior" } } : {}),
+  ...(["Button","Input","Select"].includes(type) ? { disabled: { type: "Boolean", group: "Behavior" } } : {}),
+  ...(type === "Input" || type === "Select" ? { placeholder: { type: "String", group: "Content" }, required: { type: "Boolean", group: "Behavior" } } : {}),
+  ...(type === "Select" ? { options: { type: "Array", group: "Content" } } : {}),
+  ...(["Empty State","Error State"].includes(type) ? { description: { type: "String", group: "Content" } } : {}),
+}]));
 
 async function main() {
   for (let i = 0; i < 60; i += 1) {
