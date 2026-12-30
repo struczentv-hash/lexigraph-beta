@@ -87,3 +87,11 @@ The initial registry currently exposes:
 - `D002` — read the current Page slug.
 
 Page content validation rejects unknown Action IDs and unapproved Data Binding IDs. This is intentionally a narrow initial allowlist, not completion of the full Action Registry or all Lexigraph Data Binding sources. Additional Actions and data fields must be derived from inspected, authorized existing contracts and tested for role/ownership scope before registration.
+
+## 10. PR #178 Action and Data Binding validation
+
+- Data Binding references resolve only through the system-managed registry; output types must be compatible with target Property types.
+- A001 navigation targets must resolve to an already-published Page during Draft save and Publish. Published runtime navigates only through the internal `/p/:slug` route.
+- Preview does not execute production mutations. No arbitrary JavaScript, SQL, external URL, or HTTP source is accepted.
+- Backend registry and authorization checks remain authoritative; client-provided role or ownership claims are not trusted.
+
