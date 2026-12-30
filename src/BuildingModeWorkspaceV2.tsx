@@ -13,12 +13,36 @@ type VersionDetail=PublishedVersion&{content:Content};
 type PublicationEvent={id:string;action:"PUBLISHED"|"ROLLED_BACK";activatedVersionNumber:number;previousVersionNumber:number|null;actorAdminId:string;createdAt:string};
 type NavigationTrigger={id:string;label:string;pageId:string;position:number;page:{title:string;slug:string;activeVersionNumber:number}};
 type StateDefinition={id:string;name:string;scope:"SHARED"|"COMPONENT";componentType?:Kind;condition:StateCondition;values?:Record<string,unknown>;version:number};
-type PropertySchema={type:string;readOnly?:boolean;systemManaged?:boolean};
+type PropertySchema={type:string;readOnly?:boolean;systemManaged?:boolean;group?:string;min?:number;max?:number;step?:number;units?:string[];values?:string[]};
 type ActionDefinition={id:string;key:string;version:number;roles:readonly string[];sideEffect:"NONE"|"NAVIGATION"|"MUTATION";preview:"SIMULATE"|"DISABLE"|"READ_ONLY"};
 type DataBindingDefinition={id:string;key:string;type:string};
 const kinds:Kind[]=["Section","Container","Column","Row","Grid","Stack","Spacer","Text","Heading","Image","Icon","Divider","Badge","Link","Button","Input","Select","Empty State","Error State"];
 const blank=():Content=>({schemaVersion:1,root:{id:"root",type:"Section",props:{background:"#FFFFFF",padding:"24px"},children:[]}});
+function SchemaPropertyField({name,schema,value,mixed=false,onChange}:{name:string;schema:PropertySchema;value:unknown;mixed?:boolean;onChange:(value:unknown)=>void}){
+ const title=name.replace(/([A-Z])/g," $1").replace(/^./,value=>value.toUpperCase());
+ if(schema.type==="Boolean")return <label className="building-schema-toggle">{title}<input type="checkbox" checked={!mixed&&value===true} onChange={event=>onChange(event.target.checked)}/>{mixed&&<small>Mixed values</small>}</label>;
+ if(schema.type==="Enum")return <label>{title}<select value={mixed?"__mixed__":String(value??"")} onChange={event=>onChange(event.target.value)}><option value="__mixed__" disabled>Mixed values</option>{(schema.values??[]).map(option=><option key={option} value={option}>{option}</option>)}</select></label>;
+ return <label>{title}<input type={schema.type==="Number"?"number":"text"} min={schema.min} max={schema.max} step={schema.step} value={mixed?"":String(value??"")} placeholder={mixed?"Mixed values":schema.units?.length?"Units: "+schema.units.join(", "):""} onChange={event=>onChange(schema.type==="Number"?Number(event.target.value):event.target.value)}/></label>;
+}
 const id=()=>crypto.randomUUID();
+function cloneWithNewIds(node:Node):Node{return {...node,id:id(),children:node.children.map(cloneWithNewIds)};}
+export function wrapNodes(root:Node,sourceIds:string[],wrapperId:string):Node{
+ const roots=selectionRoots(root,sourceIds).filter(value=>value!=="root");if(roots.length<2)return root;
+ const parents=roots.map(value=>parentOf(root,value));if(parents.some(value=>!value)||new Set(parents).size!==1)return root;
+ const parentId=parents[0] as string,parent=locate(root,parentId);if(!parent||!container(parent.type))return root;
+ const selectedSet=new Set(roots),children:Node[]=[],nextChildren:Node[]=[];let inserted=false;
+ for(const child of parent.children){if(selectedSet.has(child.id)){children.push(child);if(!inserted){nextChildren.push({id:wrapperId,type:"Container",props:{},children});inserted=true;}else{const wrapper=nextChildren.find(value=>value.id===wrapperId);if(wrapper)wrapper.children.push(child);}}else nextChildren.push(child);}
+ return !inserted||children.length!==roots.length?root:patch(root,parentId,current=>({...current,children:nextChildren}));
+}
+export function unwrapNode(root:Node,targetId:string):Node{
+ if(targetId==="root")return root;const target=locate(root,targetId),parentId=parentOf(root,targetId);if(!target||!parentId||!container(target.type))return root;
+ return patch(root,parentId,parent=>({...parent,children:parent.children.flatMap(child=>child.id===targetId?target.children:[child])}));
+}
+export function duplicateNodes(root:Node,sourceIds:string[]):{root:Node;ids:string[]}{
+ const roots=selectionRoots(root,sourceIds).filter(value=>value!=="root");if(!roots.length)return {root,ids:[]};const selectedSet=new Set(roots),ids:string[]=[];
+ const next=(node:Node):Node=>({...node,children:node.children.flatMap(child=>{const updated=next(child);if(!selectedSet.has(child.id))return [updated];const copy=cloneWithNewIds(child);const collect=(item:Node)=>{ids.push(item.id);item.children.forEach(collect);};collect(copy);return [updated,copy];})});
+ return {root:next(root),ids};
+}
 const container=(k:Kind)=>["Section","Container","Column","Row","Grid","Stack"].includes(k);
 function patch(n:Node,target:string,fn:(n:Node)=>Node):Node{return n.id===target?fn(n):{...n,children:n.children.map(c=>patch(c,target,fn))};}
 function remove(n:Node,target:string):Node{return {...n,children:n.children.filter(c=>c.id!==target).map(c=>remove(c,target))};}
