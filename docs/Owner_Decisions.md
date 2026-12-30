@@ -621,3 +621,24 @@ These entries record Owner decisions only. Engineering defaults for OPEN-040 and
 ## 2026-12-30 — Building Module Background Image scope
 
 The owner selected **Option C — Hybrid** for Background Image behavior: use the Global Background by default, while allowing individual Pages or areas to override it with their own background. If no local override exists, the Global Background remains visible; a configured local override takes precedence. This decision is approved product direction. It does not authorize a new storage provider, new billing, or changes to the existing Media System safeguards.
+
+## 2026-12-30 — Existing Page Edit Mode product clarification
+
+The owner clarified the intended future Edit Mode experience. This records product direction for a future child version; it does **not** expand Lexigraph 2.1 or authorize implementation.
+
+- The “hidden UI” described by the owner is an **Admin-only Edit Page control/button** on an existing Page. It is not a hidden content Component inside the Page. Ordinary visitors must not see this control.
+- When the Admin activates Edit Page for Page A, the system opens the **existing Draft belonging to Page A** in the same Building Module visual editor. It must not create a new Page, open an unrelated Draft, or directly mutate the currently Published Page.
+- The Draft must retain the original structured, editable UI/asset composition that was created for the Page by the assistant/system. It must not be reduced to a flattened screenshot or render-only output if the intent is to reposition or restyle individual elements.
+- The Admin then uses the Building Module's common visual editing capabilities: reposition, resize, recolor/restyle, add/remove Components, change layout and configure supported interactions. The user should not need to write Web code for ordinary visual customization.
+- Building Module remains the shared editor. Edit Mode is an entry/access flow that opens the Page's existing Draft; it is not a second independent editor or a separate asset-authoring architecture.
+- Saving remains within the existing Draft lifecycle. Published content remains unchanged until the existing Publish process successfully activates a new Published Version. This clarification does not redefine autosave, version history, rollback or publishing behavior.
+- The earlier phrase “hidden UI” must not be interpreted as a hidden Component that the Admin toggles on inside the Page. The intended hidden element is the Admin-only Edit Page control.
+
+### Scope and unresolved boundaries
+
+- This direction concerns Pages whose original UI is represented by editable Building Module assets/Components. It does not automatically authorize arbitrary hard-coded React/System UI conversion or mutation.
+- System Page inventory, protected/locked regions, conversion/adaptation of legacy hard-coded UI, access policy, and the behavior when a Page has no existing Draft require a separate technical design and owner review.
+- The Phase B Edit mode destination remains a placeholder until that future child-version work is separately authorized.
+- No implementation, migration, production operation, configuration change, merge or deployment is authorized by this product clarification alone.
+
+Authoritative technical references: [Architecture and Scope](technical/UI%20Building%20Module/01_Architecture_and_Scope.md), [Page Management](technical/UI%20Building%20Module/02_Page_Management.md), and [Draft and Preview](technical/UI%20Building%20Module/09_Draft_and_Preview.md).
