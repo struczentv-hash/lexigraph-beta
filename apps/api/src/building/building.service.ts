@@ -4,7 +4,7 @@ import { Prisma } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { getBuildingPropertyDefaults, getBuildingPropertySchema, validateBuildingProperties } from "./building-property-schema.js";
 import { snapshotBuildingStateDefinition, validateAdminPropertyDefaults, validateBuildingStateDefinition, validateStateDefinitionForComponent, type BuildingStateDefinition } from "./building-configuration.js";
-import { validateBuildingAction } from "./building-action-registry.js";
+import { validateBuildingAction, validateBuildingDataBinding } from "./building-action-registry.js";
 import { validateComponentStateConfig } from "./building-state-runtime.js";
 
 const COMPONENTS = new Set([
@@ -50,6 +50,7 @@ export function validateBuildingContent(value: unknown): asserts value is JsonOb
     }
     if (node.stateConfig !== undefined) validateComponentStateConfig(node.id, node.type, node.stateConfig);
     if (node.action !== undefined) {
+      if (node.type !== "Button") throw new BadRequestException({ code: "BUILDING_ACTION_COMPONENT_UNSUPPORTED", message: `Component ${node.id} cannot host an Action; only Button is supported.`, componentId: node.id });
       if (!object(node.action) || Object.keys(node.action).some(key => !["id", "input"].includes(key))
         || typeof node.action.id !== "string") {
         throw new BadRequestException({ code: "BUILDING_ACTION_INVALID", message: `Component ${node.id} has an invalid Action reference.`, componentId: node.id });
@@ -67,9 +68,7 @@ export function validateBuildingContent(value: unknown): asserts value is JsonOb
           || !schema[binding.property] || !["String", "DataBindingReference"].includes(schema[binding.property].type)) {
           throw new BadRequestException({ code: "BUILDING_BINDING_INVALID", message: `Component ${node.id} has an invalid Data Binding target.`, componentId: node.id });
         }
-        if (!["D001", "D002"].includes(binding.bindingId)) {
-          throw new BadRequestException({ code: "BUILDING_BINDING_UNKNOWN", message: `Component ${node.id} references an unapproved Data Binding.`, componentId: node.id, bindingId: binding.bindingId });
-        }
+        validateBuildingDataBinding(binding.bindingId, schema[binding.property].type, "ADMIN");
       }
     }
     for (const key of Object.keys(props)) {
@@ -133,6 +132,18 @@ export function assertPublishedNavigationTarget(
 ): asserts page is { id: string; activeVersionNumber: number } {
   if (!page || page.activeVersionNumber === null) {
     throw new BadRequestException("A Navigation Trigger can target only an already-published Page.");
+  }
+}
+
+export function assertBuildingActionTargets(targetSlugs: string[], publishedSlugs: string[]): void {
+  const published = new Set(publishedSlugs);
+  for (const slug of targetSlugs) {
+    if (!published.has(slug)) throw new BadRequestException({
+      code: "BUILDING_ACTION_TARGET_UNAVAILABLE",
+      message: `Action A001 target "${slug}" does not resolve to a published Page.`,
+      actionId: "A001",
+      slug,
+    });
   }
 }
 
@@ -382,6 +393,7 @@ export class BuildingService {
     }
     const page = await this.prisma.buildingPage.findUnique({ where: { id: pageId }, select: { id: true } });
     if (!page) throw new NotFoundException("Page not found.");
+    await this.validateBuildingReferences(content);
     const json = content as Prisma.InputJsonValue;
     if (expectedRevision === 0) {
       try {
@@ -413,12 +425,27 @@ export class BuildingService {
     }
   }
 
+  private async validateBuildingReferences(content: unknown): Promise<void> {
+    validateBuildingContent(content);
+    const slugs = new Set<string>();
+    const visit = (node: unknown): void => {
+      if (!object(node)) return;
+      if (object(node.action) && node.action.id === "A001" && object(node.action.input) && typeof node.action.input.slug === "string") slugs.add(node.action.input.slug);
+      for (const child of (Array.isArray(node.children) ? node.children : [])) visit(child);
+    };
+    visit((content as JsonObject).root);
+    if (!slugs.size) return;
+    const targets = await this.prisma.buildingPage.findMany({ where: { slug: { in: [...slugs] }, activeVersionNumber: { not: null } }, select: { slug: true } });
+    assertBuildingActionTargets([...slugs], targets.map(item => item.slug));
+  }
+
   async publish(adminId: string, pageId: string, expectedRevision: number) {
     return this.prisma.$transaction(async tx => {
       const page = await tx.buildingPage.findUnique({ where: { id: pageId }, include: { draft: true } });
       if (!page?.draft) throw new NotFoundException("Page or Draft not found.");
       if (page.draft.revision !== expectedRevision) throw new ConflictException("Draft changed. Reload before publishing.");
       validateBuildingContent(page.draft.content);
+      await this.validateBuildingReferences(page.draft.content);
       const targetSlugs = collectBuildingPageLinkTargets(page.draft.content);
       if (targetSlugs.length) {
         const targets = await tx.buildingPage.findMany({

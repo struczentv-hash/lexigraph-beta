@@ -51,6 +51,8 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
     background: typeof p.background === "string" ? p.background : undefined,
     color: typeof p.color === "string" ? p.color : undefined,
     padding: typeof p.padding === "string" ? p.padding : undefined,
+    width: typeof p.width === "string" ? p.width : undefined,
+    height: typeof p.height === "string" ? p.height : undefined,
   };
   const navigate = () => {
     if (node.action?.id !== "A001") return;
@@ -69,7 +71,7 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
       view = <div style={{ ...style, display: "flex", gap: 12, flexWrap: "wrap" }}>{children}</div>; break;
     case "Grid":
       view = <div style={{ ...style, display: "grid", gridTemplateColumns: `repeat(${Math.max(1, Math.min(6, Number(p.columns) || 2))},minmax(0,1fr))`, gap: 12 }}>{children}</div>; break;
-    case "Spacer": view = <div style={{ height: String(p.height ?? "24px") }} />; break;
+    case "Spacer": view = <div style={{ ...style, height: String(p.height ?? "24px") }} />; break;
     case "Heading": view = <h2 style={style}>{text}</h2>; break;
     case "Text": view = <p style={style}>{text}</p>; break;
     case "Image":
@@ -77,21 +79,21 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
         ? <img src={p.src} alt={String(p.alt ?? "")} style={{ maxWidth: "100%", ...style }} />
         : <div style={style}>Image unavailable</div>; break;
     case "Icon": view = <span style={style}>{String(p.name ?? "✦")}</span>; break;
-    case "Divider": view = <hr />; break;
+    case "Divider": view = <hr style={style} />; break;
     case "Badge": view = <span style={{ display: "inline-block", padding: "4px 10px", borderRadius: 99, background: "#e8eaff", color: "#3730a3", ...style }}>{text}</span>; break;
     case "Link":
       view = typeof p.targetSlug === "string" && /^[a-z0-9-]+$/i.test(p.targetSlug)
         ? <a href={"/p/" + encodeURIComponent(p.targetSlug)} style={{ color: "#4f46e5", textDecoration: "underline", ...style }}>{text}</a>
         : <span style={{ color: "#4f46e5", textDecoration: "underline", ...style }}>{text}</span>; break;
     case "Button":
-      view = <button type="button" disabled={activeState === "Loading" || activeState === "Disabled" || node.action?.id !== "A001"} onClick={navigate}>{text}</button>; break;
-    case "Input": view = <input disabled placeholder={String(p.placeholder ?? "")} />; break;
-    case "Select": view = <select disabled><option>{String(p.placeholder ?? "Select")}</option></select>; break;
-    case "Empty State": view = <p>{text || "Nothing here yet"}</p>; break;
-    case "Error State": view = <p role="status">{text || "Something went wrong"}</p>; break;
+      view = <button type="button" style={style} disabled={activeState === "Loading" || activeState === "Disabled" || node.action?.id !== "A001"} onClick={navigate}>{text}</button>; break;
+    case "Input": view = <input disabled placeholder={String(p.placeholder ?? "")} style={style} />; break;
+    case "Select": view = <select disabled style={style}><option>{String(p.placeholder ?? "Select")}</option></select>; break;
+    case "Empty State": view = <p style={style}>{text || "Nothing here yet"}</p>; break;
+    case "Error State": view = <p role="status" style={style}>{text || "Something went wrong"}</p>; break;
     default: view = null;
   }
-  return <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>{view}</div>;
+  return <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{ transform: `translate(${Number(p.offsetX) || 0}px, ${Number(p.offsetY) || 0}px) rotate(${Number(p.rotation) || 0}deg)`, transformOrigin: "center" }}>{view}</div>;
 }
 export default function PublishedPage({ content, page }: { content: PublishedContent; page: PublishedPageContext }) {
   return <main style={{ minHeight: "100dvh", background: "#fff", color: "#172238", padding: "clamp(16px,4vw,48px)" }}>

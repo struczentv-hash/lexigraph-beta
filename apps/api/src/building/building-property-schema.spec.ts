@@ -34,6 +34,30 @@ describe("Building Unified Property Schema registry", () => {
     expect(() => validateBuildingProperties("heading-1", "Heading", { text: 42 }))
       .toThrow(BadRequestException);
   });
+
+  it("accepts only numeric values followed by declared units or auto", () => {
+    expect(() => validateBuildingProperties("section-1", "Section", { padding: "0" })).not.toThrow();
+    expect(() => validateBuildingProperties("section-1", "Section", { padding: "12px 24px" })).not.toThrow();
+    expect(() => validateBuildingProperties("section-1", "Section", { padding: "1rem 2px 3% 0" })).not.toThrow();
+    expect(() => validateBuildingProperties("section-1", "Section", { width: "12px 24px" })).toThrow(BadRequestException);
+    expect(() => validateBuildingProperties("section-1", "Section", { height: "12px 24px" })).toThrow(BadRequestException);
+    expect(() => validateBuildingProperties("section-1", "Section", { padding: "abcpx" })).toThrow(BadRequestException);
+    expect(() => validateBuildingProperties("section-1", "Section", { width: "320px" })).not.toThrow();
+    expect(() => validateBuildingProperties("section-1", "Section", { width: ".5rem" })).not.toThrow();
+    expect(() => validateBuildingProperties("section-1", "Section", { width: "auto" })).not.toThrow();
+    expect(() => validateBuildingProperties("section-1", "Section", { padding: "auto" })).toThrow(BadRequestException);
+    expect(() => validateBuildingProperties("section-1", "Section", { width: "abcpx" })).toThrow(BadRequestException);
+    expect(() => validateBuildingProperties("section-1", "Section", { width: "320px-extra" })).toThrow(BadRequestException);
+    expect(() => validateBuildingProperties("section-1", "Section", { width: "px" })).toThrow(BadRequestException);
+  });
+
+  it("validates typed Canvas size and transform properties", () => {
+    expect(() => validateBuildingProperties("section-1", "Section", {
+      width: "80%", height: "640px", offsetX: 12, offsetY: -8, rotation: 45,
+    })).not.toThrow();
+    expect(() => validateBuildingProperties("section-1", "Section", { rotation: 361 })).toThrow(BadRequestException);
+    expect(() => validateBuildingProperties("section-1", "Section", { offsetX: 10001 })).toThrow(BadRequestException);
+  });
 });
 
 describe("Responsive Property cascade", () => {

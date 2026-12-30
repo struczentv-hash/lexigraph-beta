@@ -1371,3 +1371,26 @@ This remains a partial implementation increment. Full Property/State authoring U
 - Integrated State-value overrides into Live/Full editor Preview; PublishedPage already resolves built-in and custom State values from the same snapshot structure.
 - Verified exact-head Push CI and PR CI after the editor integration; both workflow suites passed.
 - Git attribution: The Grand Prophet.
+
+## 2026-12-30 — PR #178: Phase C Canvas & Selection and Action/Data Binding
+
+- Continues from PR #177's merged A/B implementation.
+- Adds typed Canvas width/height, translation and rotation schema properties and applies them in editor and Published rendering.
+- Adds batch common-property editing, one-snapshot undo transactions, keyboard nudge, and multi-selection sibling drag/drop with hierarchy validation.
+- Adds typed Data Binding output/target compatibility validation and rejects Action A001 references to missing or unpublished Pages during Draft save and Publish.
+- Adds regression coverage for transform constraints and incompatible Data Binding targets.
+- Full Phase C completion requires exact-head Push/PR CI and Chromium acceptance; no production deployment or data operation.
+- Git attribution: The Grand Prophet.
+
+
+
+## 2026-12-30 — PR #178 pre-merge correction pass
+
+- Fixed keyboard shortcut filtering so Layers row buttons no longer suppress Arrow/Delete/Undo, while text inputs, textareas, selects and contenteditable controls retain native keyboard behavior.
+- Suppressed editor shortcuts while the Version History modal is open to prevent background Component mutation.
+- Moved Published Page transforms to the outer Component wrapper to match editor Preview and correctly transform inline/form controls around their center.
+- Replaced A001 free-text slug entry with a selector populated only by Pages that have an active Published Version.
+- Tightened unit validation to require a numeric value followed by one of the Property's declared units, or `auto`; added malformed suffix regressions.
+- Added targeted browser and unit tests for each reported defect. Exact-head CI verification remains the acceptance gate.
+- No production migration, production data operation, configuration change, merge or deployment.
+- Git attribution: The Grand Prophet.

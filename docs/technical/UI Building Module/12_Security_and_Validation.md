@@ -106,3 +106,10 @@ Any future implementation must preserve existing user data, use backend authoriz
 | Publish fails before activation | Active Published Version unchanged |
 | Preview attempts unsafe mutation | Simulated or blocked |
 | Permanent deletion while instances remain | Rejected |
+
+## 10. PR #178 security acceptance
+
+- Draft save and Publish reject Action A001 references whose slug does not resolve to an already-published Page.
+- Data Binding IDs must exist in the approved registry and output types must match target Property types (or a typed DataBindingReference).
+- Registry references remain allowlisted and cannot execute arbitrary code or unrestricted network/database operations.
+

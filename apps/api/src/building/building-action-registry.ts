@@ -64,6 +64,16 @@ export function listApprovedBuildingDataBindings(): ApprovedBuildingDataBinding[
   return dataBindings.map(binding => ({ ...binding }));
 }
 
+export function validateBuildingDataBinding(bindingId: string, propertyType: string, role: BuildingRole): ApprovedBuildingDataBinding {
+  const binding = dataBindings.find(item => item.id === bindingId);
+  if (!binding) throw new BadRequestException({ code: "BUILDING_BINDING_UNKNOWN", message: "Data Binding is not approved.", bindingId });
+  if (!role) throw new ForbiddenException("A role is required to resolve a Data Binding.");
+  if (binding.type !== propertyType && propertyType !== "DataBindingReference") {
+    throw new BadRequestException({ code: "BUILDING_BINDING_TYPE_MISMATCH", message: `Data Binding ${bindingId} outputs ${binding.type}, incompatible with Property type ${propertyType}.`, bindingId, expectedType: binding.type, propertyType });
+  }
+  return { ...binding };
+}
+
 export function resolvePageDataBinding(bindingId: string, page: { title: string; slug: string }): string {
   switch (bindingId) {
     case "D001": return page.title;

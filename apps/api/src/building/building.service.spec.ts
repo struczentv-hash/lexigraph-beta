@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
-import { assertPublishedNavigationTarget, isSerializationConflict, isUniqueConstraintConflict, nextVariationName, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
+import { assertBuildingActionTargets, assertPublishedNavigationTarget, isSerializationConflict, isUniqueConstraintConflict, nextVariationName, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
 
 type TestNode = { id: string; type: string; props: Record<string, unknown>; children: TestNode[]; notes?: string };
 type TestContent = { schemaVersion: number; root: TestNode };
@@ -48,13 +48,20 @@ describe("Building component document validation", () => {
     expect(() => validateBuildingContent(content)).toThrow(/resource limits/);
   });
 
-  it("accepts typed Actions and approved Page Data Bindings", () => {
+  it("accepts typed Actions on Buttons and approved Page Data Bindings", () => {
     const content = valid();
+    content.root.children[0].type = "Button";
     Object.assign(content.root.children[0], {
       action: { id: "A001", input: { slug: "about-us" } },
       bindings: [{ property: "text", bindingId: "D001" }],
     });
     expect(() => validateBuildingContent(content)).not.toThrow();
+  });
+
+  it("rejects Action references on unsupported Component types", () => {
+    const content = valid();
+    Object.assign(content.root.children[0], { action: { id: "A001", input: { slug: "about-us" } } });
+    expect(() => validateBuildingContent(content)).toThrow(/only Button is supported/);
   });
 
   it("rejects unknown Actions and unapproved Data Bindings", () => {
@@ -66,6 +73,12 @@ describe("Building component document validation", () => {
     expect(() => validateBuildingContent(bindingContent)).toThrow(BadRequestException);
   });
 
+  it("rejects a registered Data Binding when its output type does not match the target Property", () => {
+    const content = valid();
+    Object.assign(content.root.children[0], { bindings: [{ property: "background", bindingId: "D001" }] });
+    expect(() => validateBuildingContent(content)).toThrow(BadRequestException);
+  });
+
   it("rejects invalid notes and non-array children", () => {
     const content = valid();
     Object.assign(content.root, { notes: "x".repeat(2001) });
@@ -73,6 +86,13 @@ describe("Building component document validation", () => {
   });
 });
 
+
+describe("Typed Action target validation", () => {
+  it("accepts only already-published Page slugs", () => {
+    expect(() => assertBuildingActionTargets(["about-us"], ["about-us", "contact"])).not.toThrow();
+    expect(() => assertBuildingActionTargets(["missing-page"], ["about-us"])).toThrow(/does not resolve to a published Page/);
+  });
+});
 
 describe("Building Navigation Trigger validation", () => {
   it("allows only Pages with an active Published Version as Trigger targets", () => {
