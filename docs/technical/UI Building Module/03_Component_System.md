@@ -1,6 +1,6 @@
 # 03 — Component System
 
-**Status:** Component model direction approved; detailed schemas are not approved  
+**Status:** Component model and OPEN-037/039 contracts documented; implementation acceptance remains in progress  
 **Documented by:** The Grand Prophet
 
 ## 1. Component role
@@ -72,13 +72,22 @@ The initial Component Library V1 inventory is exactly the 19 selected items in d
 
 Reusable Components are a separate capability described in document 05. A reusable definition may contain regular components and other reusable definitions, subject to circular-dependency prevention.
 
-## 6. States
+## 6. Unified State System
 
-Components support both:
-- **Visual States:** presentation changes such as default, hover, focus, disabled, selected, loading or error where meaningful;
-- **Logic States:** behavior/state changes that affect enabled actions, visibility or interaction.
+The Component System uses one **Unified State System**. Do not create separate Visual State and Logic State subsystems. A State may contain visual properties, logical behavior, or both.
 
-This does not mean every component must implement every state. State availability is component-specific and must be declared by its definition.
+The five built-in States are exactly:
+- `Normal`
+- `Hover`
+- `Loading`
+- `Disabled`
+- `Error`
+
+Admin-defined Custom States are also supported. Custom State Definitions use a Hybrid scope: shared Definitions can be reused across Component types, while Component-specific Definitions can be declared where needed. Each Component type declares which built-in and Custom States it supports.
+
+Exactly one State is active on a Component at a time. Loading already blocks duplicate interaction; a second simultaneous Disabled State is not applied. No Admin-configurable State Priority exists. State activation conflicts are handled by the deterministic runtime contract in document 06.
+
+Configured State Definitions, activation conditions and State property values belong to the Component configuration. The currently active runtime State is transient and Page-scoped.
 
 ## 7. Behavior configuration
 
@@ -99,12 +108,6 @@ A Component Instance must be validated for:
 
 A complete Page Draft must also pass Page-level validation before Publish.
 
-## 9. Open technical questions
+## 9. Remaining engineering specifications
 
-- Exact component schema and serialization format.
-- Runtime renderer strategy and compatibility guarantees.
-- Component schema evolution and migration.
-- Allowed parent/child combinations, if any.
-- Undo/Redo transaction boundaries.
-- Maximum practical rendering/resource limits.
-- How component state is initialized, persisted and reset.
+The State scope and persistence boundary are specified in document 06. Implementation must still define and test the serializable schema/runtime contracts, allowed parent/child composition, Undo/Redo transaction boundaries and practical rendering/resource limits. These are engineering acceptance criteria, not additional Owner questions.
