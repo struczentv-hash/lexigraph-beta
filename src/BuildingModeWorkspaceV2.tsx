@@ -153,9 +153,9 @@ export default function BuildingModeWorkspace({apiRequest}:{apiRequest:ApiReques
     }else if(selectedIds.length===1&&parent?.type==="Column"){
      if(event.key==="ArrowUp")moveSelected(-1);else if(event.key==="ArrowDown")moveSelected(1);
     }else if(selectedIds.length===1&&parent?.type==="Grid"){
-     const step=event.shiftKey?Math.max(1,Number(parent.props.columns)||2):1;
+     const rowStep=Math.max(1,Number(parent.props.columns)||2);
      if(event.key==="ArrowLeft")moveSelected(-1);else if(event.key==="ArrowRight")moveSelected(1);
-     else if(event.key==="ArrowUp")moveSelected(-step);else if(event.key==="ArrowDown")moveSelected(step);
+     else if(event.key==="ArrowUp")moveSelected(-rowStep);else if(event.key==="ArrowDown")moveSelected(rowStep);
     }else{
      const amount=event.shiftKey?10:1;
      nudgeSelection(event.key==="ArrowLeft"?-amount:event.key==="ArrowRight"?amount:0,event.key==="ArrowUp"?-amount:event.key==="ArrowDown"?amount:0);
