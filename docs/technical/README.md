@@ -19,7 +19,7 @@ Current technical source of truth for the implemented Lexigraph system. Each Mar
 - [02 Page Management](UI%20Building%20Module/02_Page_Management.md) — official Pages, exposure modes, System Page protection, and Page lifecycle.
 - [03 Component System](UI%20Building%20Module/03_Component_System.md) — component instances, composition, nesting, editing, and validation boundaries.
 - [04 Component Library V1](UI%20Building%20Module/04_Component_Library_V1.md) — the selected 19-component V1 inventory and component responsibilities.
-- [05 Reusable Components](UI%20Building%20Module/05_Reusable_Components.md) — shared definitions, instances, overrides, archive/restore, and Sync to Children.
+- [05 Reusable Components](UI%20Building%20Module/05_Reusable_Components.md) — shared Definitions, independent Instance snapshots, Custom Variations and permanent deletion.
 - [06 Properties and States](UI%20Building%20Module/06_Properties_and_States.md) — shared/component-specific properties, Appearance, Behavior, and component states.
 - [07 Responsive Layout](UI%20Building%20Module/07_Responsive_Layout.md) — responsive defaults, breakpoint overrides, and viewport adaptation.
 - [08 Building Workspace](UI%20Building%20Module/08_Building_Workspace.md) — Layers/Components sidebar, Canvas, Properties Panel, and editor interaction model.
