@@ -14,7 +14,7 @@ type PublicationEvent={id:string;action:"PUBLISHED"|"ROLLED_BACK";activatedVersi
 type NavigationTrigger={id:string;label:string;pageId:string;position:number;page:{title:string;slug:string;activeVersionNumber:number}};
 type StateDefinition={id:string;name:string;scope:"SHARED"|"COMPONENT";componentType?:Kind;condition:StateCondition;values?:Record<string,unknown>;version:number};
 type PropertySchema={type:string;readOnly?:boolean;systemManaged?:boolean};
-type ActionDefinition={id:string;key:string;version:number;roles:string[];sideEffect:"NONE"|"NAVIGATION"|"MUTATION";preview:"SIMULATE"|"DISABLE"|"READ_ONLY"};
+type ActionDefinition={id:string;key:string;version:number;roles:readonly string[];sideEffect:"NONE"|"NAVIGATION"|"MUTATION";preview:"SIMULATE"|"DISABLE"|"READ_ONLY"};
 type DataBindingDefinition={id:string;key:string;type:string};
 const kinds:Kind[]=["Section","Container","Column","Row","Grid","Stack","Spacer","Text","Heading","Image","Icon","Divider","Badge","Link","Button","Input","Select","Empty State","Error State"];
 const blank=():Content=>({schemaVersion:1,root:{id:"root",type:"Section",props:{background:"#FFFFFF",padding:"24px"},children:[]}});
