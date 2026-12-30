@@ -94,3 +94,10 @@ At minimum:
 ## 8. Open questions
 
 The authoritative unresolved Page-management questions are tracked in [The Opened](../../The_Opened.md).
+
+
+## 9. Phase G Page Link implementation status — PR #173
+
+The V1 Link component can select a published Page whose exposure is PAGE_LINK. The published renderer resolves that selected internal target through the existing /p/:slug route; the server-side resolver remains authoritative for whether the target can be served.
+
+This does not implement global Navigation placement, ordering, grouping or role visibility. It also does not resolve Unlisted direct-access behavior or the System Page customization/protection matrix. Those remain owner-decision gates and must not be inferred from the Page Link implementation.
