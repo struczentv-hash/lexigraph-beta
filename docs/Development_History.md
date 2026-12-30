@@ -1382,3 +1382,15 @@ This remains a partial implementation increment. Full Property/State authoring U
 - Full Phase C completion requires exact-head Push/PR CI and Chromium acceptance; no production deployment or data operation.
 - Git attribution: The Grand Prophet.
 
+
+
+## 2026-12-30 — PR #178 pre-merge correction pass
+
+- Fixed keyboard shortcut filtering so Layers row buttons no longer suppress Arrow/Delete/Undo, while text inputs, textareas, selects and contenteditable controls retain native keyboard behavior.
+- Suppressed editor shortcuts while the Version History modal is open to prevent background Component mutation.
+- Moved Published Page transforms to the outer Component wrapper to match editor Preview and correctly transform inline/form controls around their center.
+- Replaced A001 free-text slug entry with a selector populated only by Pages that have an active Published Version.
+- Tightened unit validation to require a numeric value followed by one of the Property's declared units, or `auto`; added malformed suffix regressions.
+- Added targeted browser and unit tests for each reported defect. Exact-head CI verification remains the acceptance gate.
+- No production migration, production data operation, configuration change, merge or deployment.
+- Git attribution: The Grand Prophet.
