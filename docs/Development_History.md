@@ -1,4 +1,4 @@
-## 2026-12-30 — UI Building Module Phase F and safe Phase G integration (PR #173, in progress)
+## 2026-12-30 — UI Building Module Phase F and Phase G Navigation Triggers (PR #173, merged)
 
 - Added immutable Published Version history and version-detail endpoints guarded by the existing ADMIN controller guard.
 - Added a publication activation audit model for Publish and Rollback events, recording the target version, previous active version, Admin actor and timestamp.
@@ -8,6 +8,7 @@
 - Added rollback regression tests for success, stale active version, missing target version and already-active target.
 - Migration is additive. No production migration, production data operation or deployment was run.
 - Phase G remains partially gated: global Navigation behavior, Unlisted direct access, System Page protection and complete C–E integration require unresolved owner decisions/acceptance.
+- **Merge:** PR #173 merged into `main` at `f02205489c5cea79742febf4de378014b01321b6`.
 - Git attribution: The Grand Prophet.
 
 ## 2026-12-29 — Technical documentation consolidation (PR #170, in progress)
