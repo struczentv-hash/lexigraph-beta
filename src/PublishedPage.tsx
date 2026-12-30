@@ -1,7 +1,9 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 type ActionReference={id:string;input?:Record<string,unknown>};
 type DataBinding={property:string;bindingId:"D001"|"D002"};
-type StateCondition={property:string;operator:"equals"|"notEquals"|"greaterThan"|"greaterThanOrEqual"|"lessThan"|"lessThanOrEqual"|"includes"|"truthy";value?:unknown};\ntype StateConfig={builtIn?:Partial<Record<"Normal"|"Hover"|"Loading"|"Disabled"|"Error",Record<string,unknown>>>;custom?:Array<{id:string;name:string;condition:StateCondition;values?:Record<string,unknown>}>};\ntype Node={id:string;type:string;props?:Record<string,unknown>;children?:Node[];action?:ActionReference;bindings?:DataBinding[];stateConfig?:StateConfig};
+type StateCondition={property:string;operator:"equals"|"notEquals"|"greaterThan"|"greaterThanOrEqual"|"lessThan"|"lessThanOrEqual"|"includes"|"truthy";value?:unknown};
+type StateConfig={builtIn?:Partial<Record<"Normal"|"Hover"|"Loading"|"Disabled"|"Error",Record<string,unknown>>>;custom?:Array<{id:string;name:string;condition:StateCondition;values?:Record<string,unknown>}>};
+type Node={id:string;type:string;props?:Record<string,unknown>;children?:Node[];action?:ActionReference;bindings?:DataBinding[];stateConfig?:StateConfig};
 export type PublishedContent={schemaVersion:number;root:Node};
 export type PublishedPageContext={title:string;slug:string};
 function boundValue(node:Node,property:string,page:PublishedPageContext):unknown{
