@@ -32,7 +32,7 @@ async function main() {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   try {
     const pageView = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await pageView.route("https://mock-media.test/**", route => route.fulfill({ status: 200, contentType: "image/png", body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/c9sAAAAASUVORK5CYII=", "base64") }));
+    await pageView.route("https://mock-media.test/**", route => route.fulfill({ status: 200, contentType: "image/png", headers: { "access-control-allow-origin": "*" }, body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/c9sAAAAASUVORK5CYII=", "base64") }));
     await pageView.route("https://lexigraph-beta.onrender.com/api/**", async route => {
       const request = route.request(), url = new URL(request.url()), path = url.pathname, method = request.method();
       if (method === "OPTIONS") return route.fulfill({ status: 204, headers, body: "" });
@@ -86,6 +86,7 @@ async function main() {
     assert(shellBox && shellBox.x === 0 && shellBox.y === 0 && shellBox.width === 1440 && shellBox.height === 900, "Building editor must occupy the full viewport and cover the application Navigation Bar.");
     const taskbars = pageView.locator(".building-mode-subnav > button");
     assert(await taskbars.count() === 3, "Building Mode must expose exactly three taskbar destinations.");
+    assert(await taskbars.first().evaluate(element => getComputedStyle(element.parentElement!).flexDirection) === "column", "Building Mode destinations must be presented as horizontal taskbar rows.");
     await taskbars.nth(1).click();
     assert(pageView.url().endsWith("/admin/custom-configuration/building-mode/drafts"), "Draft must open its own routed Page.");
     await pageView.goBack();
