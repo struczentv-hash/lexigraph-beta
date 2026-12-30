@@ -9,6 +9,11 @@ const sections: Array<{
   description: string;
 }> = [
   {
+    page: "building-mode",
+    title: "Building Mode",
+    description: "Create new drafts, manage drafts and access the protected Edit mode workspace.",
+  },
+  {
     page: "custom-configuration-preview-pin",
     title: "Preview Button and PIN",
     description: "Configure the hidden preview entry image and its four-digit access PIN.",

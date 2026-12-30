@@ -2,7 +2,7 @@ export type NavigationRole = "ADMIN" | "USER";
 export type NavigationPage =
   | "vocabulary" | "graph" | "add" | "tsv-import" | "packs"
   | "account" | "media" | "history" | "appearance"
-  | "overview" | "users" | "custom-configuration" | "custom-configuration-preview-pin" | "workspaces";
+  | "overview" | "users" | "custom-configuration" | "custom-configuration-preview-pin" | "building-mode" | "workspaces";
 export type NavigationChild = { page: NavigationPage; label: string };
 export type PrimaryNavigationItem = {
   id: "vocabulary" | "graph" | "add" | "account" | "appearance" | "admin";

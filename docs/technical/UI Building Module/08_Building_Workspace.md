@@ -79,3 +79,54 @@ The detailed behavior of these modes is specified in document 09.
 ## 8. Open questions
 
 Building Workspace panel geometry, sidebar state, Canvas navigation, nested multi-select, and selection lifecycle questions are tracked in [The Opened](../../The_Opened.md).
+
+
+## 9. Phase B workspace shell contract
+
+### Building Mode subnavigation
+
+The Building Mode navigation under Admin → Custom Configuration contains exactly these owner-defined destinations:
+
+- **Create new draft:** authoring/building workspace.
+- **Draft:** Draft management area.
+- **Edit mode:** mode intended to let Admin leave the Builder flow and edit existing Access settings and UI.
+
+These names and purposes are distinct. This document does not define additional access privileges, persistence rules, or save/publish behavior.
+
+### Editor Shell geometry
+
+- Top toolbar: 56px high.
+- Left sidebar: 300px fixed width.
+- Central Canvas: flexible remaining width.
+- Right Properties Panel: 320px fixed width.
+- Canvas workspace background: neutral grey.
+- Default Page content frame: 1440×900.
+- Default Page background: #FFFFFF.
+- Authoring is Laptop-first; smaller viewport adaptations must retain access to the editor's core controls.
+
+### Sidebar
+
+- Tabs: **Layers** and **Components**.
+- Layers is the Page hierarchy and selection surface.
+- Components is the Component Library browsing surface.
+- Phase B establishes the shell, browsing and selection context. Full insertion, nesting, drag/drop and manipulation belong to Phase C.
+
+### Properties Panel
+
+- Tabs: **Content**, **Style**, **Advanced**, **Interactions**.
+- With no selected component, show Page-level context or a useful empty state.
+- The selected object is the source of truth for the panel context.
+- Full component-specific property editing and behavior composition are not implied by the shell.
+
+### Viewport controls
+
+- Provide **Desktop**, **Tablet** and **Mobile** preview choices.
+- Viewport switching changes the Canvas preview frame only; it does not create separate Page designs.
+- Keep editor controls usable while previewing narrower Page widths.
+
+### Phase boundaries
+
+- Phase B does not implement Draft autosave, recovery, persistence or complete Draft lifecycle management (Phase D).
+- Phase B does not implement the full component system, insertion, nesting or manipulation (Phase C).
+- The Edit mode destination must not bypass backend authorization or protected System Page rules. Actual Access/UI mutation behavior remains subject to the unresolved policies in [The Opened](../../The_Opened.md).
+- No Published Page is mutated by editor-shell interactions.

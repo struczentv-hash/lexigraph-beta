@@ -474,3 +474,35 @@ The owner explicitly overrides the previous reduced-motion rule for the availabi
 - Publish failure must not affect the currently active Published Version. Rollback to a prior Published Version is supported.
 
 These decisions establish product direction and documentation scope only. They do not authorize implementation, database/schema changes, migrations, production operations, merge or deployment. Exact technical contracts and unresolved questions must be documented for owner review before the affected implementation phases.
+
+## 2026-12-30 — UI Building Module Phase B authorization
+
+The owner explicitly authorized Phase B — Building Workspace implementation after Phase A documentation PR #170 merged into `main` at `68beac14827a2aab7ba49efb4c2c6e34412cfa82`.
+
+### Building Mode navigation
+
+Under **Admin → Custom Configuration → Building Mode**, provide three subnavigation destinations:
+
+1. **Create new draft** — the area for building/authoring a new Draft.
+2. **Draft** — the area for managing Drafts.
+3. **Edit mode** — enables Admin to leave the Builder flow and edit existing Access settings and UI.
+
+Preserve the distinction between creating a Draft, managing Drafts, and editing existing Access/UI. Do not infer additional permissions or save/publish behavior.
+
+### Phase B implementation scope
+
+- ADMIN-only Editor Shell.
+- Shared Layers/Components sidebar.
+- Central Canvas.
+- Properties Panel.
+- Desktop/Tablet/Mobile viewport preview controls.
+- Laptop-first responsive editor layout.
+- Integrate the three Building Mode subnavigation destinations.
+
+### Phase boundaries
+
+- Draft persistence, recovery and actual Draft lifecycle/management are Phase D.
+- Full component authoring, nesting and manipulation are Phase C.
+- Edit mode's actual Access/UI mutation mechanics must not bypass unresolved access policies, backend authorization or System Page protection. Phase B may establish the navigation/shell surface, but must not invent or silently implement unresolved security semantics.
+- No production migration, production data operation, production deployment, paid service or Gemini activation is authorized.
+- Documentation first; exact-head CI required; stop before merge/deployment unless separately approved.
