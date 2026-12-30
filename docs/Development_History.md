@@ -1,3 +1,15 @@
+## 2026-12-30 — UI Building Module Phase F and safe Phase G integration (PR #173, in progress)
+
+- Added immutable Published Version history and version-detail endpoints guarded by the existing ADMIN controller guard.
+- Added a publication activation audit model for Publish and Rollback events, recording the target version, previous active version, Admin actor and timestamp.
+- Added serializable rollback with an expected-active-version guard. Rollback changes the Page active-version pointer only; it does not rewrite historical snapshots or the current Draft.
+- Added Admin Version History UI with snapshot hash, timestamp, active-version indicator, rollback confirmation and activation audit.
+- Added internal Page Link target selection for published PAGE_LINK Pages and safe /p/:slug rendering.
+- Added rollback regression tests for success, stale active version, missing target version and already-active target.
+- Migration is additive. No production migration, production data operation or deployment was run.
+- Phase G remains partially gated: global Navigation behavior, Unlisted direct access, System Page protection and complete C–E integration require unresolved owner decisions/acceptance.
+- Git attribution: The Grand Prophet.
+
 ## 2026-12-29 — Technical documentation consolidation (PR #170, in progress)
 
 - Reorganizes docs/technical into one current source-of-truth set and consolidates Workspace, Spatial Graph, Availability/Admin, Media Storage, and UI specifications.
