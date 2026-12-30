@@ -1,4 +1,5 @@
-import { evaluateBuildingPropertyCondition, type BuildingPropertyCondition } from "./building-property-schema.js";
+import { BadRequestException } from "@nestjs/common";
+import { evaluateBuildingPropertyCondition, validateBuildingProperties, type BuildingPropertyCondition } from "./building-property-schema.js";
 
 export type BuiltInComponentState = "Normal" | "Hover" | "Loading" | "Disabled" | "Error";
 export type CustomComponentStateDefinition = {
@@ -38,4 +39,59 @@ export function resolveComponentState(inputs: ComponentStateInputs): ComponentSt
     };
   }
   return { state: "Normal", diagnostics: [] };
+}
+
+export type ComponentStateConfig = {
+  builtIn?: Partial<Record<BuiltInComponentState, Record<string, unknown>>>;
+  custom?: Array<{ id: string; name: string; condition: BuildingPropertyCondition; values?: Record<string, unknown> }>;
+};
+
+export function validateComponentStateConfig(componentId: string, componentType: string, config: unknown): asserts config is ComponentStateConfig {
+  if (!config || typeof config !== "object" || Array.isArray(config)) {
+    throw new BadRequestException({ code: "BUILDING_STATE_CONFIG_INVALID", message: `State configuration for Component ${componentId} must be an object.`, componentId });
+  }
+  const candidate = config as Record<string, unknown>;
+  const allowedKeys = new Set(["builtIn", "custom"]);
+  if (Object.keys(candidate).some(key => !allowedKeys.has(key))) {
+    throw new BadRequestException({ code: "BUILDING_STATE_CONFIG_INVALID", message: `Component ${componentId} contains an unsupported State configuration field.`, componentId });
+  }
+  const builtInNames = new Set<BuiltInComponentState>(["Normal", "Hover", "Loading", "Disabled", "Error"]);
+  if (candidate.builtIn !== undefined) {
+    if (!candidate.builtIn || typeof candidate.builtIn !== "object" || Array.isArray(candidate.builtIn)) {
+      throw new BadRequestException({ code: "BUILDING_STATE_CONFIG_INVALID", message: `Built-in States for Component ${componentId} must be an object.`, componentId });
+    }
+    for (const [state, values] of Object.entries(candidate.builtIn as Record<string, unknown>)) {
+      if (!builtInNames.has(state as BuiltInComponentState) || !values || typeof values !== "object" || Array.isArray(values)) {
+        throw new BadRequestException({ code: "BUILDING_STATE_CONFIG_INVALID", message: `Component ${componentId} has an invalid built-in State entry.`, componentId, state });
+      }
+      validateBuildingProperties(componentId, componentType, values as Record<string, unknown>);
+    }
+  }
+  if (candidate.custom !== undefined) {
+    if (!Array.isArray(candidate.custom)) {
+      throw new BadRequestException({ code: "BUILDING_STATE_CONFIG_INVALID", message: `Custom States for Component ${componentId} must be an array.`, componentId });
+    }
+    const ids = new Set<string>();
+    for (const item of candidate.custom) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        throw new BadRequestException({ code: "BUILDING_STATE_CONFIG_INVALID", message: `Component ${componentId} has an invalid Custom State.`, componentId });
+      }
+      const definition = item as Record<string, unknown>;
+      const condition = definition.condition as Record<string, unknown> | undefined;
+      const operators = new Set(["equals", "notEquals", "greaterThan", "greaterThanOrEqual", "lessThan", "lessThanOrEqual", "includes", "truthy"]);
+      if (typeof definition.id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(definition.id) || ids.has(definition.id)
+        || typeof definition.name !== "string" || !definition.name.trim() || definition.name.length > 80
+        || !condition || typeof condition.property !== "string" || !condition.property.trim()
+        || typeof condition.operator !== "string" || !operators.has(condition.operator)) {
+        throw new BadRequestException({ code: "BUILDING_STATE_CONFIG_INVALID", message: `Component ${componentId} has an invalid Custom State definition or condition.`, componentId });
+      }
+      ids.add(definition.id);
+      if (definition.values !== undefined) {
+        if (!definition.values || typeof definition.values !== "object" || Array.isArray(definition.values)) {
+          throw new BadRequestException({ code: "BUILDING_STATE_CONFIG_INVALID", message: `Custom State values for Component ${componentId} must be an object.`, componentId, stateId: definition.id });
+        }
+        validateBuildingProperties(componentId, componentType, definition.values as Record<string, unknown>);
+      }
+    }
+  }
 }
