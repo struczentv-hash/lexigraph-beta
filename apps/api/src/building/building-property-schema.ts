@@ -42,6 +42,11 @@ const shared = {
   background: prop("Color", "Appearance", { defaultValue: "#FFFFFF" }),
   color: prop("Color", "Appearance", { defaultValue: "#172238" }),
   padding: prop("String", "Layout", { maxLength: 80, units: ["px", "rem", "%"], defaultValue: "0px" }),
+  width: prop("String", "Layout", { maxLength: 80, units: ["px", "rem", "%", "vw", "auto"], defaultValue: "auto" }),
+  height: prop("String", "Layout", { maxLength: 80, units: ["px", "rem", "%", "vh", "auto"], defaultValue: "auto" }),
+  offsetX: prop("Number", "Layout", { min: -10000, max: 10000, step: 1, defaultValue: 0 }),
+  offsetY: prop("Number", "Layout", { min: -10000, max: 10000, step: 1, defaultValue: 0 }),
+  rotation: prop("Number", "Layout", { min: -360, max: 360, step: 1, defaultValue: 0 }),
   hidden: prop("Boolean", "Advanced", { defaultValue: false }),
   locked: prop("Boolean", "Advanced", { defaultValue: false, systemManaged: true }),
 } satisfies Record<string, BuildingPropertySchema>;

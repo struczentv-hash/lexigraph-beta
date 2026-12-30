@@ -51,6 +51,10 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
     background: typeof p.background === "string" ? p.background : undefined,
     color: typeof p.color === "string" ? p.color : undefined,
     padding: typeof p.padding === "string" ? p.padding : undefined,
+    width: typeof p.width === "string" ? p.width : undefined,
+    height: typeof p.height === "string" ? p.height : undefined,
+    transform: `translate(${Number(p.offsetX) || 0}px, ${Number(p.offsetY) || 0}px) rotate(${Number(p.rotation) || 0}deg)`,
+    transformOrigin: "center",
   };
   const navigate = () => {
     if (node.action?.id !== "A001") return;

@@ -13,6 +13,7 @@ type VersionDetail=PublishedVersion&{content:Content};
 type PublicationEvent={id:string;action:"PUBLISHED"|"ROLLED_BACK";activatedVersionNumber:number;previousVersionNumber:number|null;actorAdminId:string;createdAt:string};
 type NavigationTrigger={id:string;label:string;pageId:string;position:number;page:{title:string;slug:string;activeVersionNumber:number}};
 type StateDefinition={id:string;name:string;scope:"SHARED"|"COMPONENT";componentType?:Kind;condition:StateCondition;values?:Record<string,unknown>;version:number};
+type PropertySchema={type:string;readOnly?:boolean;systemManaged?:boolean};
 const kinds:Kind[]=["Section","Container","Column","Row","Grid","Stack","Spacer","Text","Heading","Image","Icon","Divider","Badge","Link","Button","Input","Select","Empty State","Error State"];
 const blank=():Content=>({schemaVersion:1,root:{id:"root",type:"Section",props:{background:"#FFFFFF",padding:"24px"},children:[]}});
 const id=()=>crypto.randomUUID();
@@ -30,7 +31,7 @@ function isWithin(node:Node,ancestorId:string,targetId:string):boolean{const anc
 function insertAfter(node:Node,parentId:string,targetId:string,child:Node):Node{if(node.id===parentId){const index=node.children.findIndex(item=>item.id===targetId);const children=[...node.children];children.splice(index+1,0,child);return {...node,children};}return {...node,children:node.children.map(item=>insertAfter(item,parentId,targetId,child))};}
 function moveNode(root:Node,sourceId:string,targetId:string,asChild:boolean):Node{if(sourceId==="root"||sourceId===targetId||isWithin(root,sourceId,targetId))return root;const source=locate(root,sourceId);if(!source)return root;const detached=removeNode(root,sourceId);if(!detached.removed)return root;if(asChild){const target=locate(detached.root,targetId);if(!target||!container(target.type))return root;return append(detached.root,targetId,detached.removed);}const parent=parentOf(detached.root,targetId);if(!parent)return root;return insertAfter(detached.root,parent,targetId,detached.removed);}
 function Preview({node,selected,onSelect,readonly=false,page}:{node:Node;selected:string;onSelect:(id:string)=>void;readonly?:boolean;page?:{title:string;slug:string}}){
- const [hovered,setHovered]=useState(false);const base=node.props,stateConfig=node.stateConfig;let active:"Normal"|"Hover"|"Loading"|"Disabled"|"Error"="Normal";if(base.loading===true)active="Loading";else if(base.error===true)active="Error";else if(base.disabled===true)active="Disabled";else if(hovered)active="Hover";const matches=(stateConfig?.custom??[]).filter(item=>{const actual=base[item.condition.property],value=item.condition.value;switch(item.condition.operator){case "equals":return actual===value;case "notEquals":return actual!==value;case "greaterThan":return typeof actual==="number"&&typeof value==="number"&&actual>value;case "greaterThanOrEqual":return typeof actual==="number"&&typeof value==="number"&&actual>=value;case "lessThan":return typeof actual==="number"&&typeof value==="number"&&actual<value;case "lessThanOrEqual":return typeof actual==="number"&&typeof value==="number"&&actual<=value;case "includes":return Array.isArray(actual)&&actual.includes(value);case "truthy":return Boolean(actual);}});const custom=active==="Normal"&&matches.length===1?matches[0]:undefined;const p={...base,...(custom?.values??stateConfig?.builtIn?.[active])};const binding=node.bindings?.find(item=>item.property==="text"||item.property==="label"),bound=binding?.bindingId==="D001"?page?.title:binding?.bindingId==="D002"?page?.slug:undefined,txt=String(bound??p.text??p.label??node.type),style:CSSProperties={background:typeof p.background==="string"?p.background:undefined,color:typeof p.color==="string"?p.color:undefined,padding:typeof p.padding==="string"?p.padding:undefined};
+ const [hovered,setHovered]=useState(false);const base=node.props,stateConfig=node.stateConfig;let active:"Normal"|"Hover"|"Loading"|"Disabled"|"Error"="Normal";if(base.loading===true)active="Loading";else if(base.error===true)active="Error";else if(base.disabled===true)active="Disabled";else if(hovered)active="Hover";const matches=(stateConfig?.custom??[]).filter(item=>{const actual=base[item.condition.property],value=item.condition.value;switch(item.condition.operator){case "equals":return actual===value;case "notEquals":return actual!==value;case "greaterThan":return typeof actual==="number"&&typeof value==="number"&&actual>value;case "greaterThanOrEqual":return typeof actual==="number"&&typeof value==="number"&&actual>=value;case "lessThan":return typeof actual==="number"&&typeof value==="number"&&actual<value;case "lessThanOrEqual":return typeof actual==="number"&&typeof value==="number"&&actual<=value;case "includes":return Array.isArray(actual)&&actual.includes(value);case "truthy":return Boolean(actual);}});const custom=active==="Normal"&&matches.length===1?matches[0]:undefined;const p={...base,...(custom?.values??stateConfig?.builtIn?.[active])};const binding=node.bindings?.find(item=>item.property==="text"||item.property==="label"),bound=binding?.bindingId==="D001"?page?.title:binding?.bindingId==="D002"?page?.slug:undefined,txt=String(bound??p.text??p.label??node.type),style:CSSProperties={background:typeof p.background==="string"?p.background:undefined,color:typeof p.color==="string"?p.color:undefined,padding:typeof p.padding==="string"?p.padding:undefined,width:typeof p.width==="string"?p.width:undefined,height:typeof p.height==="string"?p.height:undefined,transform:`translate(${Number(p.offsetX)||0}px,${Number(p.offsetY)||0}px) rotate(${Number(p.rotation)||0}deg)`,transformOrigin:"center"};
  const kids=node.children.map(c=><Preview key={c.id} node={c} selected={selected} onSelect={onSelect} readonly={readonly} page={page}/>);
  let view:ReactNode;
  switch(node.type){
@@ -58,22 +59,31 @@ function Layers({node,selectedIds,onSelect,onDrop}:{node:Node;selectedIds:string
 
 export default function BuildingModeWorkspace({apiRequest}:{apiRequest:ApiRequest}){
  const [destination,setDestination]=useState<"create"|"drafts"|"edit">("create"),[viewport,setViewport]=useState<"desktop"|"tablet"|"mobile">("desktop"),[sidebar,setSidebar]=useState<"layers"|"components">("layers"),[tab,setTab]=useState("content");
- const [pages,setPages]=useState<Page[]>([]),[definitions,setDefinitions]=useState<Definition[]>([]),[stateDefinitions,setStateDefinitions]=useState<StateDefinition[]>([]),[propertyDefaults,setPropertyDefaults]=useState<Record<string,Record<string,unknown>>>({}),[configRevision,setConfigRevision]=useState(1),[page,setPage]=useState<Page|null>(null),[title,setTitle]=useState(""),[content,setContent]=useState<Content>(blank),[saved,setSaved]=useState<Content|null>(null),[revision,setRevision]=useState(0),[selected,setSelected]=useState("root"),[selectedIds,setSelectedIds]=useState<string[]>(["root"]),[status,setStatus]=useState("Saved"),[error,setError]=useState(""),[busy,setBusy]=useState(false),[preview,setPreview]=useState<"edit"|"live"|"full">("edit");
+ const [pages,setPages]=useState<Page[]>([]),[definitions,setDefinitions]=useState<Definition[]>([]),[stateDefinitions,setStateDefinitions]=useState<StateDefinition[]>([]),[propertySchemas,setPropertySchemas]=useState<Record<string,Record<string,PropertySchema>>>({}),[propertyDefaults,setPropertyDefaults]=useState<Record<string,Record<string,unknown>>>({}),[configRevision,setConfigRevision]=useState(1),[page,setPage]=useState<Page|null>(null),[title,setTitle]=useState(""),[content,setContent]=useState<Content>(blank),[saved,setSaved]=useState<Content|null>(null),[revision,setRevision]=useState(0),[selected,setSelected]=useState("root"),[selectedIds,setSelectedIds]=useState<string[]>(["root"]),[status,setStatus]=useState("Saved"),[error,setError]=useState(""),[busy,setBusy]=useState(false),[preview,setPreview]=useState<"edit"|"live"|"full">("edit");
  const [historyOpen,setHistoryOpen]=useState(false),[historyLoading,setHistoryLoading]=useState(false),[historyError,setHistoryError]=useState(""),[versions,setVersions]=useState<PublishedVersion[]>([]),[events,setEvents]=useState<PublicationEvent[]>([]),[viewingVersion,setViewingVersion]=useState<VersionDetail|null>(null);
  const [localRecovery,setLocalRecovery]=useState<{revision:number;content:Content}|null>(null);
  const [triggers,setTriggers]=useState<NavigationTrigger[]>([]),[triggerLabel,setTriggerLabel]=useState(""),[triggerPageId,setTriggerPageId]=useState(""),[triggerBusy,setTriggerBusy]=useState(false),[triggerError,setTriggerError]=useState(""),[editingTriggerId,setEditingTriggerId]=useState(""),[editingTriggerLabel,setEditingTriggerLabel]=useState(""),[editingTriggerPageId,setEditingTriggerPageId]=useState("");
  const ref=useRef(content),rev=useRef(0),dirty=useRef(false);
  const undoStack=useRef<Content[]>([]),redoStack=useRef<Content[]>([]);
  const selectedNode=useMemo(()=>locate(content.root,selected),[content,selected]);
+ const selectedNodes=useMemo(()=>selectionRoots(content.root,selectedIds).map(nodeId=>locate(content.root,nodeId)).filter((node):node is Node=>!!node),[content,selectedIds]);
+ const commonProperties=useMemo(()=>{
+  if(!selectedNodes.length)return [];
+  const first=propertySchemas[selectedNodes[0].type]??{};
+  return Object.keys(first).filter(key=>!first[key].readOnly&&!first[key].systemManaged&&selectedNodes.every(node=>{
+   const definition=propertySchemas[node.type]?.[key];return !!definition&&!definition.readOnly&&!definition.systemManaged;
+  }));
+ },[propertySchemas,selectedNodes]);
  const load=useCallback(async()=>{const rows=await apiRequest<Page[]>("/building/pages");setPages(rows);},[apiRequest]);
  const loadDefinitions=useCallback(async()=>{const rows=await apiRequest<Definition[]>("/building/components");setDefinitions(rows);},[apiRequest]);
  const loadTriggers=useCallback(async()=>{const rows=await apiRequest<NavigationTrigger[]>("/building/navigation-triggers");setTriggers(rows);},[apiRequest]);
  const loadPropertyAndStateConfig=useCallback(async()=>{
-  const [defaults,states]=await Promise.all([
+  const [defaults,states,schemas]=await Promise.all([
    apiRequest<{revision:number;defaults:Record<string,Record<string,unknown>>}>("/building/property-defaults"),
-   apiRequest<{revision:number;definitions:StateDefinition[]}>("/building/state-definitions")
+   apiRequest<{revision:number;definitions:StateDefinition[]}>("/building/state-definitions"),
+   apiRequest<{schemaVersion:number;components:Record<string,Record<string,PropertySchema>>}>("/building/property-schemas")
   ]);
-  setPropertyDefaults(defaults.defaults??{});setStateDefinitions(states.definitions??[]);setConfigRevision(Math.max(defaults.revision,states.revision));
+  setPropertyDefaults(defaults.defaults??{});setStateDefinitions(states.definitions??[]);setPropertySchemas(schemas.components??{});setConfigRevision(Math.max(defaults.revision,states.revision));
  },[apiRequest]);
  const open=useCallback(async(id:string)=>{setBusy(true);setError("");setLocalRecovery(null);try{const p=await apiRequest<Page&{draft:Draft|null}>(`/building/pages/${id}`);let c=p.draft?.content??blank();setPage(p);setTitle(p.title);undoStack.current=[];redoStack.current=[];rev.current=p.draft?.revision??0;setRevision(rev.current);dirty.current=false;setStatus("Saved");try{const raw=localStorage.getItem(`lexigraph:building-draft:${p.id}`);if(raw){const backup=JSON.parse(raw) as {revision:number;content:Content};if(Number.isSafeInteger(backup.revision)&&backup.content?.schemaVersion===1&&backup.content.root){if(backup.revision===rev.current&&window.confirm("Recover unsaved local changes for this Draft?")){c=backup.content;dirty.current=true;setStatus("Unsaved");}else{setLocalRecovery(backup);if(backup.revision!==rev.current)setStatus("Conflict");}}}}catch{}setContent(c);ref.current=c;setSaved(p.draft?.content??blank());setSelected(c.root.id);setSelectedIds([c.root.id]);setPreview("edit");setDestination("create");}catch(e){setError(e instanceof Error?e.message:"Could not load Draft.");}finally{setBusy(false);}},[apiRequest]);
  useEffect(()=>{void load().catch(e=>setError(e instanceof Error?e.message:"Could not load Pages."));void loadDefinitions().catch(e=>setError(e instanceof Error?e.message:"Could not load Components."));void loadTriggers().catch(e=>setTriggerError(e instanceof Error?e.message:"Could not load Navigation Triggers."));void loadPropertyAndStateConfig().catch(e=>setError(e instanceof Error?e.message:"Could not load Building configuration."));},[load,loadDefinitions,loadTriggers,loadPropertyAndStateConfig]);
@@ -99,7 +109,35 @@ export default function BuildingModeWorkspace({apiRequest}:{apiRequest:ApiReques
  const editDefinition=async(definition:Definition)=>{const name=window.prompt("Definition name",definition.name);if(!name?.trim())return;try{await apiRequest(`/building/components/${definition.id}`,{method:"PATCH",body:JSON.stringify({name,description:definition.description,content:definition.content})});await loadDefinitions();}catch(e){setError(e instanceof Error?e.message:"Could not update Definition.");}};
  const deleteDefinition=async(definition:Definition)=>{const warning=definition.parentDefinitionId?"Delete this Custom Variation? Existing Instances remain unchanged.":"Delete this parent Definition and its linked Variations? Existing Instances remain unchanged.";if(!window.confirm(warning))return;try{await apiRequest(`/building/components/${definition.id}`,{method:"DELETE"});await loadDefinitions();}catch(e){setError(e instanceof Error?e.message:"Could not delete Definition.");}};
  const insertReusable=(definition:Definition)=>{const clone=(n:Node):Node=>({...n,id:id(),children:n.children.map(clone)});const parent=selectedNode&&container(selectedNode.type)?selected:"root";const node=clone(definition.content.root);change({...content,root:append(content.root,parent,node)});setSelected(node.id);};
- const update=(key:string,value:string|number)=>{if(selectedNode)change({...content,root:patch(content.root,selected,n=>({...n,props:{...n.props,[key]:value}}))});};
+ const update=(key:string,value:string|number)=>{
+  const roots=selectionRoots(content.root,selectedIds);
+  if(!roots.length||roots.some(nodeId=>{const node=locate(content.root,nodeId);const definition=node?propertySchemas[node.type]?.[key]:undefined;return !definition||definition.readOnly||definition.systemManaged;}))return;
+  let nextRoot=content.root;
+  for(const nodeId of roots)nextRoot=patch(nextRoot,nodeId,node=>({...node,props:{...node.props,[key]:value}}));
+  change({...content,root:nextRoot});
+ };
+ const nudgeSelection=(dx:number,dy:number)=>{
+  const roots=selectionRoots(content.root,selectedIds).filter(value=>value!=="root");
+  if(!roots.length||roots.some(nodeId=>{const node=locate(content.root,nodeId);return !node||!propertySchemas[node.type]?.offsetX||!propertySchemas[node.type]?.offsetY;}))return;
+  let nextRoot=content.root;
+  for(const nodeId of roots)nextRoot=patch(nextRoot,nodeId,node=>({...node,props:{...node.props,offsetX:Number(node.props.offsetX??0)+dx,offsetY:Number(node.props.offsetY??0)+dy}}));
+  change({...content,root:nextRoot});
+ };
+ useEffect(()=>{
+  const onKeyDown=(event:KeyboardEvent)=>{
+   const target=event.target as HTMLElement|null;
+   if(target&&(target.isContentEditable||["INPUT","TEXTAREA","SELECT","BUTTON"].includes(target.tagName)))return;
+   const mod=event.ctrlKey||event.metaKey;
+   if(mod&&event.key.toLowerCase()==="z"){event.preventDefault();if(event.shiftKey)redo();else undo();return;}
+   if((event.key==="Delete"||event.key==="Backspace")&&selectedIds.some(value=>value!=="root")){event.preventDefault();deleteSelection();return;}
+   if(event.key==="Escape"&&selectedIds.length>1){event.preventDefault();setSelectedIds([selected]);return;}
+   if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)&&selectedIds.some(value=>value!=="root")){
+    event.preventDefault();const amount=event.shiftKey?10:1;
+    nudgeSelection(event.key==="ArrowLeft"?-amount:event.key==="ArrowRight"?amount:0,event.key==="ArrowUp"?-amount:event.key==="ArrowDown"?amount:0);
+   }
+  };
+  window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);
+ },[selectedIds,selected,content,propertySchemas]);
  const saveComponentDefaults=async(clear=false)=>{
   if(!selectedNode)return;
   try{const result=await apiRequest<{revision:number;defaults:Record<string,Record<string,unknown>>}>(`/building/property-defaults/${encodeURIComponent(selectedNode.type)}`,{method:"PUT",body:JSON.stringify({expectedRevision:configRevision,values:clear?{}:selectedNode.props})});setConfigRevision(result.revision);setPropertyDefaults(result.defaults??{});setError(clear?"Component defaults cleared.":"Component defaults saved.");}
