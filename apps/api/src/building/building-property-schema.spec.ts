@@ -1,0 +1,59 @@
+import { BadRequestException } from "@nestjs/common";
+import { describe, expect, it } from "vitest";
+import { evaluateBuildingPropertyCondition, getBuildingPropertySchema, resolveResponsiveProperty, validateBuildingProperties } from "./building-property-schema.js";
+
+describe("Building Unified Property Schema registry", () => {
+  it("exposes shared and component-specific typed properties", () => {
+    expect(getBuildingPropertySchema("Section").background.type).toBe("Color");
+    expect(getBuildingPropertySchema("Grid").columns).toMatchObject({ type: "Number", min: 1, max: 12, step: 1 });
+    expect(getBuildingPropertySchema("Image").src.type).toBe("ImageReference");
+  });
+
+  it("accepts supported values and empty optional properties", () => {
+    expect(() => validateBuildingProperties("grid-1", "Grid", {
+      background: "#ffffff", padding: "24px", columns: 3,
+    })).not.toThrow();
+    expect(() => validateBuildingProperties("text-1", "Text", { text: "", color: "" })).not.toThrow();
+  });
+
+  it("rejects properties not declared by the component schema", () => {
+    expect(() => validateBuildingProperties("text-1", "Text", { onClick: "run" }))
+      .toThrow(BadRequestException);
+  });
+
+  it("rejects invalid colors, units and numeric constraints", () => {
+    expect(() => validateBuildingProperties("section-1", "Section", { background: "not-a-color" }))
+      .toThrow(BadRequestException);
+    expect(() => validateBuildingProperties("section-1", "Section", { padding: "2em" }))
+      .toThrow(BadRequestException);
+    expect(() => validateBuildingProperties("grid-1", "Grid", { columns: 13 }))
+      .toThrow(BadRequestException);
+  });
+
+  it("rejects non-string values for string properties", () => {
+    expect(() => validateBuildingProperties("heading-1", "Heading", { text: 42 }))
+      .toThrow(BadRequestException);
+  });
+});
+
+describe("Responsive Property cascade", () => {
+  const values = { desktop: "24px", tablet: "16px", mobile: undefined };
+  it("uses the nearest explicit breakpoint override", () => {
+    expect(resolveResponsiveProperty(values, "desktop")).toBe("24px");
+    expect(resolveResponsiveProperty(values, "tablet")).toBe("16px");
+    expect(resolveResponsiveProperty(values, "mobile")).toBe("16px");
+  });
+  it("falls back to Desktop when Tablet and Mobile are not overridden", () => {
+    expect(resolveResponsiveProperty({ desktop: "24px" }, "mobile")).toBe("24px");
+  });
+});
+
+describe("Structured Property Conditions", () => {
+  const values = { columns: 3, enabled: true, tags: ["a", "b"] };
+  it("evaluates typed comparisons without executable expressions", () => {
+    expect(evaluateBuildingPropertyCondition(values, { property: "columns", operator: "greaterThan", value: 2 })).toBe(true);
+    expect(evaluateBuildingPropertyCondition(values, { property: "enabled", operator: "truthy" })).toBe(true);
+    expect(evaluateBuildingPropertyCondition(values, { property: "tags", operator: "includes", value: "b" })).toBe(true);
+    expect(evaluateBuildingPropertyCondition(values, { property: "columns", operator: "lessThan", value: 2 })).toBe(false);
+  });
+});

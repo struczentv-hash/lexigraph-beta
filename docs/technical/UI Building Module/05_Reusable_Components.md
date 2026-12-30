@@ -62,3 +62,10 @@ Cycle validation must consider the complete dependency graph before saving a Def
 The Property Schema and Unified State System design questions OPEN-037 and OPEN-039 were resolved on 30 December 2026. Their authoritative contracts are in [Properties and States](06_Properties_and_States.md); unresolved implementation and acceptance work must not be described as an open Owner decision.
 
 Shared State Definitions used by a Draft or Reusable Instance follow the snapshot lifecycle in document 06: later edits affect future uses only, deletion does not invalidate existing snapshots, and adopting a newer version in an existing Draft requires an explicit update.
+
+
+## Implementation note — Phase C increment
+
+The current C–D implementation increment adds parent-linked Custom Variation records. A Variation is created from a customized Component snapshot, remains linked to its parent Definition, and receives an automatic numeric suffix when its requested sibling name is already in use. Variations can be edited, renamed and deleted. Deleting a parent Definition cascades to its linked Variations; existing Instances embedded in Page Drafts or Published snapshots remain independent and unchanged. Archive/Restore endpoints and status are not part of this lifecycle.
+
+This implementation increment does not yet constitute full Phase C acceptance. The complete editor authoring/manipulation, Property/State runtime, and Action/Data Binding acceptance remain outstanding.

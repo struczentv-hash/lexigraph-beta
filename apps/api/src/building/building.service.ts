@@ -2,6 +2,9 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { createHash, randomUUID } from "node:crypto";
 import { Prisma } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { getBuildingPropertySchema, validateBuildingProperties } from "./building-property-schema.js";
+import { validateBuildingAction } from "./building-action-registry.js";
+import { validateComponentStateConfig } from "./building-state-runtime.js";
 
 const COMPONENTS = new Set([
   "Section", "Container", "Column", "Row", "Grid", "Stack", "Spacer",
@@ -34,6 +37,31 @@ export function validateBuildingContent(value: unknown): asserts value is JsonOb
     }
     if (!object(node.props ?? {})) throw new BadRequestException("Component props must be an object.");
     const props = (node.props ?? {}) as JsonObject;
+    validateBuildingProperties(node.id, node.type, props);
+    if (node.stateConfig !== undefined) validateComponentStateConfig(node.id, node.type, node.stateConfig);
+    if (node.action !== undefined) {
+      if (!object(node.action) || Object.keys(node.action).some(key => !["id", "input"].includes(key))
+        || typeof node.action.id !== "string") {
+        throw new BadRequestException({ code: "BUILDING_ACTION_INVALID", message: `Component ${node.id} has an invalid Action reference.`, componentId: node.id });
+      }
+      validateBuildingAction(node.action.id, "ADMIN", node.action.input ?? {});
+    }
+    if (node.bindings !== undefined) {
+      if (!Array.isArray(node.bindings)) {
+        throw new BadRequestException({ code: "BUILDING_BINDING_INVALID", message: `Component ${node.id} bindings must be an array.`, componentId: node.id });
+      }
+      const schema = getBuildingPropertySchema(node.type);
+      for (const binding of node.bindings) {
+        if (!object(binding) || Object.keys(binding).some(key => !["property", "bindingId"].includes(key))
+          || typeof binding.property !== "string" || typeof binding.bindingId !== "string"
+          || !schema[binding.property] || !["String", "DataBindingReference"].includes(schema[binding.property].type)) {
+          throw new BadRequestException({ code: "BUILDING_BINDING_INVALID", message: `Component ${node.id} has an invalid Data Binding target.`, componentId: node.id });
+        }
+        if (!["D001", "D002"].includes(binding.bindingId)) {
+          throw new BadRequestException({ code: "BUILDING_BINDING_UNKNOWN", message: `Component ${node.id} references an unapproved Data Binding.`, componentId: node.id, bindingId: binding.bindingId });
+        }
+      }
+    }
     for (const key of Object.keys(props)) {
       if (/^on[A-Z]/.test(key) || ["dangerouslysetinnerhtml", "html", "script", "javascript"].includes(key.toLowerCase())) {
         throw new BadRequestException("Executable or raw HTML component properties are not allowed.");
@@ -49,6 +77,23 @@ export function validateBuildingContent(value: unknown): asserts value is JsonOb
   };
   visit(value.root, 0);
 }
+export function nextVariationName(requestedName: string, existingNames: string[]): string {
+  const clean = requestedName.trim();
+  if (!clean) throw new BadRequestException("Variation name is required.");
+  const names = new Set(existingNames);
+  if (!names.has(clean)) return clean;
+  const base = clean.replace(/ \(\d+\)$/, "");
+  let suffix = 2;
+  while (names.has(`${base} (${suffix})`)) suffix += 1;
+  return `${base} (${suffix})`;
+}
+export function isSerializationConflict(error: unknown): boolean {
+  return object(error) && error.code === "P2034";
+}
+export function isUniqueConstraintConflict(error: unknown): boolean {
+  return object(error) && error.code === "P2002";
+}
+
 function slugify(value: string): string {
   return value.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
@@ -126,28 +171,88 @@ export class BuildingService {
     });
   }
 
-  async listDefinitions(includeArchived = false) {
+  async listDefinitions() {
     return this.prisma.buildingReusableDefinition.findMany({
-      where: includeArchived ? {} : { status: "ACTIVE" },
-      orderBy: { name: "asc" },
+      orderBy: [{ parentDefinitionId: "asc" }, { name: "asc" }],
     });
   }
 
-  async createDefinition(adminId: string, name: string, description: string | null, content: unknown) {
+  async createDefinition(adminId: string, name: string, description: string | null, content: unknown, parentDefinitionId: string | null = null) {
+    const requestedName = name.trim();
+    if (!requestedName || requestedName.length > 80) throw new BadRequestException("Reusable Component name must contain 1–80 characters.");
+    validateBuildingContent(content);
+    try {
+      return await this.prisma.$transaction(async tx => {
+        if (parentDefinitionId) {
+          const parent = await tx.buildingReusableDefinition.findUnique({
+            where: { id: parentDefinitionId }, select: { id: true, parentDefinitionId: true },
+          });
+          if (!parent || parent.parentDefinitionId !== null) {
+            throw new BadRequestException("A Custom Variation must reference an existing parent Definition, not another Variation.");
+          }
+        }
+        let clean = requestedName;
+        if (parentDefinitionId) {
+          const siblings = await tx.buildingReusableDefinition.findMany({
+            where: { parentDefinitionId }, select: { name: true },
+          });
+          clean = nextVariationName(clean, siblings.map(item => item.name));
+        }
+        return tx.buildingReusableDefinition.create({
+          data: {
+            name: clean,
+            description: description?.trim() || null,
+            content: content as Prisma.InputJsonValue,
+            createdByAdminId: adminId,
+            parentDefinitionId,
+          },
+        });
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    } catch (error) {
+      if (error instanceof ConflictException) throw error;
+      if (isSerializationConflict(error)) {
+        throw new ConflictException("Reusable Components changed concurrently. Retry the operation.");
+      }
+      throw error;
+    }
+  }
+
+  async updateDefinition(id: string, name: string, description: string | null, content: unknown) {
     const clean = name.trim();
     if (!clean || clean.length > 80) throw new BadRequestException("Reusable Component name must contain 1–80 characters.");
     validateBuildingContent(content);
-    return this.prisma.buildingReusableDefinition.create({
-      data: { name: clean, description: description?.trim() || null, content: content as Prisma.InputJsonValue, createdByAdminId: adminId },
-    });
+    try {
+      return await this.prisma.$transaction(async tx => {
+        const existing = await tx.buildingReusableDefinition.findUnique({
+          where: { id }, select: { id: true, parentDefinitionId: true },
+        });
+        if (!existing) throw new NotFoundException("Reusable Component definition not found.");
+        let finalName = clean;
+        if (existing.parentDefinitionId) {
+          const siblings = await tx.buildingReusableDefinition.findMany({
+            where: { parentDefinitionId: existing.parentDefinitionId, id: { not: id } },
+            select: { name: true },
+          });
+          finalName = nextVariationName(clean, siblings.map(item => item.name));
+        }
+        return tx.buildingReusableDefinition.update({
+          where: { id },
+          data: { name: finalName, description: description?.trim() || null, content: content as Prisma.InputJsonValue },
+        });
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    } catch (error) {
+      if (error instanceof ConflictException) throw error;
+      if (isSerializationConflict(error)) {
+        throw new ConflictException("Reusable Components changed concurrently. Reload and retry the edit.");
+      }
+      throw error;
+    }
   }
 
-  async setDefinitionArchived(id: string, archived: boolean) {
-    const definition = await this.prisma.buildingReusableDefinition.findUnique({ where: { id }, select: { id: true } });
-    if (!definition) throw new NotFoundException("Reusable Component definition not found.");
-    return this.prisma.buildingReusableDefinition.update({
-      where: { id }, data: { status: archived ? "ARCHIVED" : "ACTIVE" },
-    });
+  async deleteDefinition(id: string) {
+    const deleted = await this.prisma.buildingReusableDefinition.deleteMany({ where: { id } });
+    if (deleted.count !== 1) throw new NotFoundException("Reusable Component definition not found.");
+    return { success: true as const };
   }
 
   async updateSettings(id: string, title: string, exposure: "NAVIGATION" | "PAGE_LINK" | "UNLISTED") {
@@ -179,16 +284,29 @@ export class BuildingService {
         return await this.prisma.buildingPageDraft.create({
           data: { pageId, content: json, revision: 1, updatedByAdminId: adminId },
         });
-      } catch {
-        throw new ConflictException("Draft already exists. Reload the latest revision before saving.");
+      } catch (error) {
+        if (isUniqueConstraintConflict(error) || isSerializationConflict(error)) {
+          throw new ConflictException("Draft already exists or changed concurrently. Reload the latest revision before saving.");
+        }
+        throw error;
       }
     }
-    const changed = await this.prisma.buildingPageDraft.updateMany({
-      where: { pageId, revision: expectedRevision },
-      data: { content: json, revision: { increment: 1 }, updatedByAdminId: adminId },
-    });
-    if (changed.count !== 1) throw new ConflictException("Draft revision changed. Reload before saving.");
-    return this.prisma.buildingPageDraft.findUniqueOrThrow({ where: { pageId } });
+    try {
+      return await this.prisma.$transaction(async tx => {
+        const changed = await tx.buildingPageDraft.updateMany({
+          where: { pageId, revision: expectedRevision },
+          data: { content: json, revision: { increment: 1 }, updatedByAdminId: adminId },
+        });
+        if (changed.count !== 1) throw new ConflictException("Draft revision changed. Reload before saving.");
+        return tx.buildingPageDraft.findUniqueOrThrow({ where: { pageId } });
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    } catch (error) {
+      if (error instanceof ConflictException) throw error;
+      if (isSerializationConflict(error)) {
+        throw new ConflictException("Draft revision changed during a concurrent save. Reload before saving.");
+      }
+      throw error;
+    }
   }
 
   async publish(adminId: string, pageId: string, expectedRevision: number) {
@@ -353,9 +471,11 @@ export class BuildingService {
       const trigger = await this.prisma.buildingNavigationTrigger.findFirst({ where: { pageId: page.id }, select: { id: true } });
       if (!trigger) throw new NotFoundException("Published Page not found.");
     }
-    return this.prisma.buildingPublishedVersion.findUnique({
+    const version = await this.prisma.buildingPublishedVersion.findUnique({
       where: { pageId_versionNumber: { pageId: page.id, versionNumber: page.activeVersionNumber } },
       select: { content: true, versionNumber: true, contentHash: true, createdAt: true },
     });
+    if (!version) throw new NotFoundException("Published Page snapshot not found.");
+    return { ...version, page: { title: page.title, slug: page.slug } };
   }
 }

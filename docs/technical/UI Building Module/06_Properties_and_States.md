@@ -197,3 +197,10 @@ Visual properties must not be the sole carrier of meaning. Interactive Component
 ## 7. Implementation boundaries
 
 These are design/specification contracts, not a claim that the complete Property or State runtime is implemented. Implementation must preserve immutable Published snapshots, Draft isolation, backend authority, the typed Action/Data Binding boundaries and all existing user data.
+
+
+## 8. Implementation status — PR #176
+
+An initial code-level Property Schema registry now validates the V1 component properties on the backend, and helper functions implement the approved responsive cascade and typed condition operators. The initial Unified State resolver applies the fixed built-in precedence and resolves multiple simultaneously true custom conditions to Normal with diagnostics. Page content validation checks persisted built-in/custom State configuration.
+
+This is not full OPEN-037/039 implementation. Per-component schema completeness, Admin-configurable defaults, Reference ownership validation, dependency conflict UX, conditional Property editor UX, shared State Definition version lifecycle, State-specific property mapping in the renderer, and browser acceptance remain outstanding.

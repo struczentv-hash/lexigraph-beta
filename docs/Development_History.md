@@ -1322,3 +1322,22 @@ PR #172 now contains additive Page/Draft/Published Version/Reusable Definition p
 - Removed obsolete Archive/Restore and Sync to Children behavior from Security/Validation §7 and its acceptance matrix; corrected the technical documentation index and resolved-status references.
 - Documentation only. No source code, schema, migration, production data operation, configuration change or deployment.
 - **Git attribution:** The Grand Prophet.
+
+
+## 2026-12-30 — Phase C–D implementation increment
+
+- Started branch `feat/building-phase-cd-completion` from main `c3a3f88a565879533f2c8f2069f1dc64bb93d5c2`.
+- Added parent-linked Custom Variations to Reusable Definitions, automatic numeric suffixes for duplicate sibling names, edit/delete API operations and database cascade deletion of Variations when a parent Definition is deleted. Existing Page/Draft/Published snapshots remain independent.
+- Removed obsolete Archive/Restore status and endpoints.
+- Made Draft revision-checked writes transactional and serializable.
+- Preserved local recovery data on revision mismatch; added explicit server reload and separate Page-copy recovery actions, offline status and bounded autosave retries.
+- This is a partial C–D implementation increment. It does not claim full phase completion or acceptance. Remaining work includes complete Property/State runtime, editor manipulation/multi-select, Action/Data Binding, structured validation feedback and end-to-end browser/concurrency acceptance.
+- No merge, production migration, production data operation or deployment.
+- **Git attribution:** The Grand Prophet.
+
+
+## 2026-12-30 — PR #176 continued Phase C–D implementation
+
+On branch `feat/building-phase-cd-completion`, added a typed Property Schema registry and backend validation for V1 component properties; responsive property cascade and typed property-condition helpers; deterministic Unified State resolution and persisted State configuration validation; Layers multi-select, batch deletion and safe drag/drop nesting/reordering foundations; and a narrow typed Action/Data Binding registry with public Page renderer support. Improved Prisma serializable Draft conflict classification and added focused tests.
+
+This remains a partial implementation increment. Full Property/State authoring UX and lifecycle, comprehensive component-specific contracts, resize and complete hierarchy operations, expanded approved Action/Data Binding inventory, structured validation navigation, and full Draft/offline/concurrency/Preview browser acceptance remain outstanding. No merge or production deployment was performed.

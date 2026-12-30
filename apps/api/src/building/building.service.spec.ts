@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
-import { assertPublishedNavigationTarget, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
+import { assertPublishedNavigationTarget, isSerializationConflict, isUniqueConstraintConflict, nextVariationName, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
 
 type TestNode = { id: string; type: string; props: Record<string, unknown>; children: TestNode[]; notes?: string };
 type TestContent = { schemaVersion: number; root: TestNode };
@@ -48,6 +48,24 @@ describe("Building component document validation", () => {
     expect(() => validateBuildingContent(content)).toThrow(/resource limits/);
   });
 
+  it("accepts typed Actions and approved Page Data Bindings", () => {
+    const content = valid();
+    Object.assign(content.root.children[0], {
+      action: { id: "A001", input: { slug: "about-us" } },
+      bindings: [{ property: "text", bindingId: "D001" }],
+    });
+    expect(() => validateBuildingContent(content)).not.toThrow();
+  });
+
+  it("rejects unknown Actions and unapproved Data Bindings", () => {
+    const actionContent = valid();
+    Object.assign(actionContent.root.children[0], { action: { id: "A999", input: {} } });
+    expect(() => validateBuildingContent(actionContent)).toThrow(BadRequestException);
+    const bindingContent = valid();
+    Object.assign(bindingContent.root.children[0], { bindings: [{ property: "text", bindingId: "D999" }] });
+    expect(() => validateBuildingContent(bindingContent)).toThrow(BadRequestException);
+  });
+
   it("rejects invalid notes and non-array children", () => {
     const content = valid();
     Object.assign(content.root, { notes: "x".repeat(2001) });
@@ -81,5 +99,44 @@ describe("Building Navigation Trigger validation", () => {
     expect(() => validateNavigationTriggerOrder(["a", "a"], ["a", "b"])).toThrow(BadRequestException);
     expect(() => validateNavigationTriggerOrder(["a"], ["a", "b"])).toThrow(/changed/);
     expect(() => validateNavigationTriggerOrder(["a", "c"], ["a", "b"])).toThrow(/changed/);
+  });
+});
+
+
+describe("Reusable Custom Variation naming", () => {
+  it("keeps a unique requested name unchanged", () => {
+    expect(nextVariationName("Compact", ["Wide"])).toBe("Compact");
+  });
+
+  it("adds the next numeric suffix when a sibling already uses the name", () => {
+    expect(nextVariationName("Compact", ["Compact", "Compact (2)", "Compact (4)"])).toBe("Compact (3)");
+  });
+
+  it("normalizes a repeated suffixed name before choosing the next suffix", () => {
+    expect(nextVariationName("Compact (2)", ["Compact", "Compact (2)"])).toBe("Compact (3)");
+  });
+});
+
+
+describe("Draft serializable conflict classification", () => {
+  it("recognizes Prisma serialization conflicts", () => {
+    expect(isSerializationConflict({ code: "P2034" })).toBe(true);
+  });
+
+  it("does not classify unrelated errors as revision conflicts", () => {
+    expect(isSerializationConflict({ code: "P2002" })).toBe(false);
+    expect(isSerializationConflict(new Error("network error"))).toBe(false);
+    expect(isSerializationConflict(null)).toBe(false);
+  });
+});
+
+describe("Initial Draft save conflict classification", () => {
+  it("recognizes unique constraint conflicts", () => {
+    expect(isUniqueConstraintConflict({ code: "P2002" })).toBe(true);
+  });
+
+  it("does not convert unrelated database failures into conflicts", () => {
+    expect(isUniqueConstraintConflict({ code: "P1001" })).toBe(false);
+    expect(isUniqueConstraintConflict(new Error("database unavailable"))).toBe(false);
   });
 });
