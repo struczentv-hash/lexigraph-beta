@@ -127,22 +127,86 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 
 ### Phase D — Draft & Preview
 
-**Status:** Owner-authorized on 30 December 2026; depends on the component model from Phase C. Draft persistence and Preview contracts must be resolved before implementation.
+**Status:** Owner-authorized. This is a large, independently gated workstream. PR #176 provides a partial implementation foundation; it does not close Phase D. This roadmap completes D without pulling Phase E Publishing into scope.
 
+**Goal:** Make Draft editing durable, recoverable, conflict-safe and understandable, and make Preview faithful to its declared source while isolated from Production data.
 
-**Scope**
-- Draft autosave and recovery.
-- Save status and failure recovery.
-- Live Preview and Full Preview.
-- Responsive preview.
-- Component/Page validation feedback.
+#### D0 — Baseline audit and acceptance contract
+- Inspect merged Phase B/C implementation and current Draft, Page, Preview, recovery and validation code before changing it.
+- Map each approved requirement to existing code, missing behavior, automated tests and browser acceptance. Mark each item Existing, Partial, Missing or Verified; do not count a helper or UI label as a complete workflow.
+- Preserve the approved model: one current recoverable Draft per Page; ADMIN ownership and backend authorization; 800 ms autosave debounce; revision-checked writes; bounded retry/backoff; local recovery; Live Preview from current editor state; Full Preview from latest server-confirmed Draft.
+- Define stable Draft revision semantics, save acknowledgement semantics, retryable vs terminal failures, validation severity, and Preview isolation boundaries in the technical specification.
+- Record genuinely product-impacting ambiguity as an OPEN item before implementation; do not invent multi-Draft or collaboration features.
+**Deliverables:** traceable acceptance matrix, verified baseline report, updated Draft/Preview technical contract.
 
-**Exit criteria**
-- Draft survives reload/recovery according to the approved persistence contract.
-- Draft changes never alter Published content.
-- Full Preview uses the latest saved Draft.
-- Unsafe actions are simulated or blocked in Preview.
-- Serious validation errors block Publish.
+#### D1 — Durable Draft Save Lifecycle
+- Complete the save-state lifecycle: Unsaved → Saving → Saved, with explicit Offline, Save Failed and Conflict branches.
+- Keep the 800 ms debounce. Ensure repeated edits during an in-flight save are not lost and the UI only reports Saved when the exact corresponding content/revision is confirmed by the server.
+- Keep bounded retry/backoff for transient failures; do not retry validation, authorization or revision conflicts as transport failures.
+- Preserve the last server-confirmed Draft on all failed writes.
+- Ensure navigation/reload/closing behavior does not falsely imply unsaved work was persisted. Use explicit status and recovery affordances.
+- Validate Page ownership and ADMIN authorization on every write; never trust client revision or identity without server checks.
+**Acceptance:** rapid consecutive edits, slow responses, duplicate acknowledgements, failed requests and retry exhaustion produce a correct status and never silently lose the latest local edit or corrupt the confirmed Draft.
+
+#### D2 — Offline Editing and Local Recovery
+- Continue editing offline and maintain a recoverable local copy associated with the correct Page and base server revision.
+- On reconnect, compare the base revision with the current server Draft before attempting synchronization.
+- If revisions match, synchronize safely and remove local recovery only after the server confirms equivalent content.
+- If revisions differ, preserve both copies and enter Conflict. Offer explicit Reload server Draft and Recover local work as separate Page copy; never silently overwrite, merge, discard or replace either side.
+- Handle browser reload, tab close/reopen, network loss during request, server commit with lost response, expired authentication, storage quota/unavailable local storage, malformed/stale recovery records and repeated recovery attempts.
+- Make recovery idempotent: repeating the same recovery action must not create duplicate Pages or destroy the source recovery copy before confirmation.
+- Clearly distinguish local recovery from a server-saved Draft.
+**Acceptance:** each interruption point has a deterministic result; server Draft and local work remain recoverable; recovery actions are explicit, repeat-safe and ownership-safe.
+
+#### D3 — Structured Validation and Error Navigation
+- Apply the approved Unified Property Schema and component contracts at three distinct boundaries: editor Input feedback, Draft Save validation and Publish-readiness validation. Phase D implements Input and Draft Save feedback; Phase E owns the actual Publish operation.
+- Validate Page structure and Component properties using the backend as final authority, including required values, typed references, units/constraints, responsive overrides, State configuration, declared dependencies and Action/Data Binding references available from approved registries.
+- Present inline errors at the affected Component/Property and a consolidated validation list.
+- Each issue identifies the Component, Property or Page-level source, explains the failure, and supports navigation/focus to the relevant editor control.
+- Separate blocking errors from explicitly classified non-blocking warnings. Do not invent warning exemptions for serious errors.
+- Preserve user input when validation fails; show server validation results without replacing the Draft with a partial or invalid payload.
+- Revalidate affected content after a relevant edit and clear an issue only when its condition is actually resolved.
+**Acceptance:** invalid values are rejected consistently by server validation; errors point to the correct editor location; consolidated and inline views agree; valid corrections clear only resolved issues; failed validation preserves prior confirmed Draft and current local edits.
+
+#### D4 — Live Preview and Full Preview
+- Live Preview renders current in-memory editor state, including unsaved changes, and updates as edits occur.
+- Full Preview renders only the latest server-confirmed Draft revision. Show revision/source status so Admin can distinguish it from Live Preview and the Published Page.
+- Prevent stale Full Preview responses from being presented as newer than the requested/current confirmed revision.
+- Keep Preview responsive across Desktop, Tablet and Mobile using one Page definition and the approved responsive cascade; switching viewport must not mutate Page properties.
+- Apply the same typed Component, State and Data Binding rendering contracts as editor and Published renderer where the contract permits.
+- Keep Preview isolated from Production data. Actions with side effects must be simulated, disabled or run only in a separately approved isolated test context. No real user-data mutation, arbitrary JavaScript, SQL, URL or HTTP execution.
+- Make Preview failures visible and recoverable without changing Draft or Published state.
+**Acceptance:** unsaved edits appear in Live Preview but not Full Preview until server confirmation; Full Preview matches the exact saved revision; responsive switching is non-mutating; Preview actions cannot mutate Production data.
+
+#### D5 — Concurrency, Transaction and Failure Resilience
+- Verify simultaneous saves from multiple tabs/sessions and multiple Admin editing contexts against the one-Draft-per-Page model.
+- Treat stale revisions and database serialization conflicts as explicit Conflict outcomes, not generic success or silent last-write-wins.
+- Ensure the transaction boundary covers revision comparison and content update atomically.
+- Handle ambiguous network outcomes where the server may have committed but the client did not receive the response; reconcile by reading authoritative server revision/content before retrying.
+- Ensure retry is idempotent or guarded by revision/operation identity so duplicate requests cannot create inconsistent revision history.
+- Verify failures during validation, transaction commit, response serialization and reconnect.
+- Preserve auditability of revision transitions without expanding into Phase F audit/history features.
+**Acceptance:** no lost update, silent overwrite, partial write, false Saved status or duplicate content mutation under tested concurrency/failure scenarios.
+
+#### D6 — End-to-End Integration and Phase D Exit
+- Run the full path: create Page → edit nested Components → save → reload → recover offline work → resolve conflict explicitly → validate → Live Preview → Full Preview.
+- Verify ADMIN-only access and cross-owner isolation for Draft reads/writes and recovery actions.
+- Verify Draft/Preview cannot mutate active Published content, existing hard-coded System Pages or canonical vocabulary data.
+- Verify Desktop, Tablet and Mobile behavior, keyboard/focus accessibility, clear save status, error navigation and recovery affordances.
+- Add unit, API/integration, database concurrency/failure and Chromium browser acceptance coverage.
+- Run all required exact-head Push CI and PR CI to completion. Fix failures on the same PR and re-run against the final head.
+- Update The_Ongoing, Development_History, Owner_Decisions only when a new owner decision exists, and relevant technical documentation with verified outcomes.
+
+**Phase D exit criteria**
+- Every D0–D6 acceptance item is Verified, with automated/browser evidence.
+- Draft durability, offline recovery, conflict handling and concurrency preserve both server-confirmed and local work without silent loss.
+- Save states accurately represent server persistence.
+- Inline and consolidated validation are consistent and navigable.
+- Live Preview and Full Preview use their exact approved sources and remain isolated from Production.
+- No Draft/Preview operation changes Published content or unrelated application data.
+- Exact-head CI passes. Phase D may then be reported complete; merge, Phase E work, production data operations and deployment remain separately gated by explicit owner approval.
+
+**Explicit exclusions:** Global Publish/activation, Published Version lifecycle changes, rollback, Navigation Trigger policy changes, multi-user collaborative merge, multiple parallel Drafts per Page, arbitrary scripting/network access, existing hard-coded UI editing and new Component types.
 
 ### Phase E — Global Publishing
 
@@ -246,18 +310,17 @@ The owner authorized the C–D–E workstream as part of the Page-building found
 - Implement saved Definitions, independent snapshot Instances, Custom Variations, permanent parent deletion and preservation of existing snapshots. Do not implement Sync to Children or Archive/Restore.
 - Add cycle, resource-limit, accessibility and property validation tests.
 
-### D0 — Draft persistence and Preview contracts
-- Define the Page/Draft persistence model, one current recoverable Draft per Page, revision/concurrency handling and ownership constraints.
-- Implement the owner-approved 800 ms autosave/recovery contract, offline editing with revision checks, and Live/Full Preview source-of-truth recorded in technical document 09.
-- Define failure behavior so the last confirmed server Draft is never silently lost.
-- Define safe Preview behavior for actions that could mutate user data.
-
-### D1 — Draft & Preview implementation
-- Implement authenticated ADMIN Draft APIs and durable storage.
-- Implement 800 ms debounced autosave with explicit status, bounded retry/backoff, offline recovery and conflict-safe preservation.
-- Implement Live Preview from current editor state and Full Preview from the latest server-confirmed Draft.
-- Implement responsive preview and actionable validation feedback.
-- Verify Draft changes never mutate active Published content.
+### D0–D6 — Large Phase D delivery
+- D0: baseline audit and acceptance contract.
+- D1: durable Draft Save Lifecycle.
+- D2: Offline Editing and Local Recovery.
+- D3: Structured Validation and Error Navigation.
+- D4: Live Preview and Full Preview.
+- D5: Concurrency, Transaction and Failure Resilience.
+- D6: End-to-End Integration and Phase D Exit.
+- PR #176 is a partial foundation only; implementation must close acceptance gaps and provide evidence for each D0–D6 workstream.
+- Full scope and exit criteria are authoritative in the Phase D section above and technical document 09.
+- Phase E Publish/activation remains excluded from Phase D.
 
 ### E0 — Publication architecture and validation contract
 - Specify immutable Published Version representation and content/asset references.
