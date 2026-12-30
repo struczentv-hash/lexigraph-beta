@@ -56,3 +56,50 @@ describe("Published Building component transforms and Data Bindings", () => {
     expect(html).not.toContain("Fallback");
   });
 });
+
+
+describe("Published Building Phase 2 layout and visibility", () => {
+  it("omits hidden Components and their descendants from Published output", () => {
+    const html = renderToStaticMarkup(
+      <PublishedPage
+        page={{ title: "Visibility", slug: "visibility" }}
+        content={{
+          schemaVersion: 1,
+          root: {
+            id: "root",
+            type: "Section",
+            props: {},
+            children: [
+              { id: "hidden", type: "Container", props: { hidden: true }, children: [
+                { id: "child", type: "Text", props: { text: "Secret child" }, children: [] },
+              ] },
+              { id: "visible", type: "Text", props: { text: "Visible text" }, children: [] },
+            ],
+          },
+        }}
+      />,
+    );
+    expect(html).not.toContain("Secret child");
+    expect(html).toContain("Visible text");
+  });
+
+  it("renders schema-supported container gap, Row alignment and typography", () => {
+    const html = renderToStaticMarkup(
+      <PublishedPage
+        page={{ title: "Layout", slug: "layout" }}
+        content={{
+          schemaVersion: 1,
+          root: {
+            id: "root",
+            type: "Row",
+            props: { gap: "18px", align: "start", fontSize: "20px" },
+            children: [{ id: "text", type: "Text", props: { text: "Layout text", fontSize: "20px" }, children: [] }],
+          },
+        }}
+      />,
+    );
+    expect(html).toContain("gap:18px");
+    expect(html).toContain("align-items:flex-start");
+    expect(html).toContain("font-size:20px");
+  });
+});
