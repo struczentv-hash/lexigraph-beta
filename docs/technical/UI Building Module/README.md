@@ -21,7 +21,7 @@ The Admin authors primarily on a Laptop. The editor adapts to Tablet and Mobile 
 | [02 — Page Management](02_Page_Management.md) | Official Pages, creation, exposure modes and System Page protection |
 | [03 — Component System](03_Component_System.md) | Component instances, nesting, editing and identity |
 | [04 — Component Library V1](04_Component_Library_V1.md) | The selected 19-component V1 inventory |
-| [05 — Reusable Components](05_Reusable_Components.md) | Shared definitions, instances, overrides, lifecycle and synchronization |
+| [05 — Reusable Components](05_Reusable_Components.md) | Shared Definitions, independent Instance snapshots, Custom Variations and permanent deletion |
 | [06 — Properties and States](06_Properties_and_States.md) | Appearance, Behavior, identification and component states |
 | [07 — Responsive Layout](07_Responsive_Layout.md) | Hybrid responsive behavior and breakpoint overrides |
 | [08 — Building Workspace](08_Building_Workspace.md) | Layers/Components sidebar, Canvas and Properties Panel |
@@ -71,4 +71,4 @@ Phase B is implemented and merged. The current product stage is **Lexigraph 2.1 
 
 ## Current C–D decision status — 30 December 2026
 
-The owner-approved details are authoritative in documents [05 — Reusable Components](05_Reusable_Components.md), [06 — Properties and States](06_Properties_and_States.md), [09 — Draft and Preview](09_Draft_and_Preview.md), and [10 — Data Binding and Actions](10_Data_Binding_and_Actions.md). The complete C–D behavior is not thereby marked implemented. Remaining open contracts include component property schemas (OPEN-037), State persistence (OPEN-039), and editor interaction details (OPEN-041–044).
+The owner-approved details are authoritative in documents [05 — Reusable Components](05_Reusable_Components.md), [06 — Properties and States](06_Properties_and_States.md), [09 — Draft and Preview](09_Draft_and_Preview.md), and [10 — Data Binding and Actions](10_Data_Binding_and_Actions.md). The complete C–D behavior is not thereby marked implemented. OPEN-037 and OPEN-039 are design-resolved; OPEN-040–044 have documented engineering contracts. Implementation and acceptance remain outstanding where not yet verified.
