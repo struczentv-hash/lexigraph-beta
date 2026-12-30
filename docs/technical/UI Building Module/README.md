@@ -1,6 +1,6 @@
 # UI Building Module
 
-**Status:** Phase A baseline and Phase B implementation merged; Phases C, D and E authorized on 30 December 2026  
+**Status:** Phase B and initial C–G slices merged; C–D owner contracts clarified on 30 December 2026; full phase acceptance remains incomplete  
 **Product direction:** Owner-approved during discussion on 29 December 2026  
 **Implementation:** Phase B merged and CI passed; Phases C–E authorized, with technical-contract gates before affected implementation  
 **Documented by:** The Grand Prophet
@@ -38,13 +38,13 @@ The Admin authors primarily on a Laptop. The editor adapts to Tablet and Mobile 
 - System Pages must be protected against accidental deletion or breakage while allowing explicitly supported customization.
 - Component Library V1 contains the 19 components listed in document 04.
 - Components support unlimited nesting. Reusable Components use a shared Library across Lexigraph.
-- Reusable Definitions support Active and Archived states; archived definitions remain usable by existing instances but cannot be selected for new instances.
-- Properties use a hybrid shared/component-specific model. Appearance and Behavior are separate.
+- Reusable Definitions are saved parent templates. Instances are independent snapshots; Custom Variations remain linked to a parent. Parent deletion permanently deletes linked Variations but preserves existing Instances. No Sync to Children or Archive/Restore.
+- Properties use a hybrid shared/component-specific model. One Unified State System supports built-in and Admin-defined custom States; a State may contain visual properties, logical behavior, or both.
 - Responsive behavior is automatic by default, with selected Admin overrides at breakpoints.
 - Building Workspace uses a shared sidebar with Layers and Components tabs, a central Canvas, and a Properties Panel.
 - Multi-select, group operations, Undo/Redo, Copy/Paste, Duplicate, Delete, Drag & Drop, Resize and Reorder are baseline editing capabilities.
-- Draft autosaves and can be recovered. Live Preview reflects editor changes; Full Preview uses the latest saved Draft.
-- Data Binding and Actions use approved APIs and allowlisted capabilities only. No arbitrary JavaScript or unrestricted API access.
+- Draft autosaves with an 800 ms debounce baseline, bounded retry and conflict-safe recovery. Offline editing is supported with revision checks. Live Preview reflects current editor state; Full Preview uses the latest server-confirmed Draft. Validation appears inline and in a consolidated list.
+- Data Binding uses Lexigraph system-approved data and registered/approved external sources only. Actions use a typed Action Registry; Admin does not author JavaScript. Arbitrary URLs and unrestricted API access are prohibited.
 - Publish applies globally immediately. Each Publish creates an immutable Published Version. A failed Publish must not disturb the active version. Rollback is supported.
 
 ## Delivery roadmap
@@ -67,3 +67,8 @@ Phase B is implemented and merged. The owner has authorized Phases C, D and E in
 
 
 **C–D–E implementation note (30 December 2026):** PR #172 contains the first implementation slice and exact-head CI passed. Full phase acceptance is still in progress; see PR #172 for remaining gaps and release boundaries.
+
+
+## Current C–D decision status — 30 December 2026
+
+The owner-approved details are authoritative in documents [05 — Reusable Components](05_Reusable_Components.md), [06 — Properties and States](06_Properties_and_States.md), [09 — Draft and Preview](09_Draft_and_Preview.md), and [10 — Data Binding and Actions](10_Data_Binding_and_Actions.md). The complete C–D behavior is not thereby marked implemented. Remaining open contracts include component property schemas (OPEN-037), State persistence (OPEN-039), and editor interaction details (OPEN-041–044).
