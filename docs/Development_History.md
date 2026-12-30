@@ -1433,3 +1433,13 @@ This remains a partial implementation increment. Full Property/State authoring U
 - Corrected the CSS so the landing page remains in normal workspace flow; the active Draft Editor retains its dedicated `.building-editor-fullscreen` fixed layer.
 - This is a corrective implementation proposal, not a verified fix. CI and browser acceptance remain pending.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-30 — HF#A regression audit and test correction
+
+- Audited PR #181 and found the HF-01 legacy CSS selector still applied fixed viewport positioning to `.building-mode-page`; PR #181 removed the route-wide React fullscreen return but did not remove this independent CSS overlay. This explains why HF#A-1 remained broken after merge.
+- PR #182 changes the landing page to normal flow and retains fixed positioning on the dedicated editor class only.
+- First PR #182 CI run #3426: frontend/backend/database job passed; Chromium job failed because the existing browser test still asserted that the landing page itself must be fullscreen (the old HF-04 expectation), contradicting HF#A-1. This was a test-contract conflict, not evidence that the CSS correction passed browser acceptance.
+- Expanded Chromium regression coverage to assert landing Navigation Bar visibility/hit-testing, conditional Draft fullscreen and Navigation Bar coverage, Exit restoration, and saved Draft persistence after reopening.
+- Exact-head CI and owner browser confirmation remain pending. No merge or production deployment is claimed.
+- Git attribution: The Grand Prophet.
