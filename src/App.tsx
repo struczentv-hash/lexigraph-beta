@@ -15,7 +15,7 @@ import { contrastingTextColor, DEFAULT_APPEARANCE, type AppearancePreferences } 
 import AdminDiagnosticEntry from "./AdminDiagnosticEntry";
 import AdminCustomConfiguration from "./AdminCustomConfiguration";
 import BuildingModeWorkspace from "./BuildingModeWorkspaceV2";
-import PublishedPage, { type PublishedContent } from "./PublishedPage";
+import PublishedPage, { type PublishedContent, type PublishedPageContext } from "./PublishedPage";
 
 type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string; avatarMediaAsset?: { id: string; version: number } | null };
@@ -65,7 +65,7 @@ async function errorMessage(response: Response): Promise<string> {
 
 export default function App() {
   const [account, setAccount] = useState<Account | null>(null);
-  const [publishedContent, setPublishedContent] = useState<PublishedContent | null>(null);
+  const [publishedContent, setPublishedContent] = useState<{ content: PublishedContent; page: PublishedPageContext } | null>(null);
   const [publishedRouteState, setPublishedRouteState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [navigationTriggers, setNavigationTriggers] = useState<NavigationTrigger[]>([]);
   const [customPage, setCustomPage] = useState<{ title: string; slug: string; content: PublishedContent } | null>(null);
@@ -116,9 +116,9 @@ export default function App() {
     void fetch(apiUrl(`/building/public/${encodeURIComponent(match[1])}`))
       .then(async response => {
         if (!response.ok) throw new Error("This Page is unavailable or has not been published.");
-        return response.json() as Promise<{ content: PublishedContent }>;
+        return response.json() as Promise<{ content: PublishedContent; page: PublishedPageContext }>;
       })
-      .then(result => { if (active) { setPublishedContent(result.content); setPublishedRouteState("ready"); } })
+      .then(result => { if (active) { setPublishedContent({ content: result.content, page: result.page }); setPublishedRouteState("ready"); } })
       .catch(() => { if (active) setPublishedRouteState("error"); });
     return () => { active = false; };
   }, []);
@@ -412,7 +412,7 @@ export default function App() {
 
   if (publishedRouteState === "loading") return <main className="auth-screen"><section className="login-card"><h1>Loading Page…</h1></section></main>;
   if (publishedRouteState === "error") return <main className="auth-screen"><section className="login-card"><h1>Page unavailable</h1><p>This Page is not published or is not publicly exposed.</p></section></main>;
-  if (publishedContent) return <PublishedPage content={publishedContent} />;
+  if (publishedContent) return <PublishedPage content={publishedContent.content} page={publishedContent.page} />;
 
   if (!account || !tokens) {
     if (setupStatus === null) return <main className="auth-screen auth-layout"><aside className="auth-story" aria-label="About Lexigraph">
@@ -518,7 +518,7 @@ export default function App() {
         {notice && <p className="notice-banner" role="status">{notice}</p>}
         {customPageLoading && <section className="content-card"><p role="status">Opening Page…</p></section>}
         {customPageError && <section className="content-card"><p className="form-error" role="alert">{customPageError}</p></section>}
-        {customPage && <PublishedPage content={customPage.content} />}
+        {customPage && <PublishedPage content={customPage.content} page={{ title: customPage.title, slug: customPage.slug }} />}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
         {!customPage && !customPageLoading && !customPageError && <>
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
