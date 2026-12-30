@@ -97,3 +97,8 @@ Technical contract required before implementation:
 - Work on one PR at a time. Documentation first. Exact-head CI must pass.
 - Gemini remains disabled unless separately approved; no paid fallback or paid infrastructure.
 - No merge without explicit owner approval.
+
+
+## Direct implementation update — 30 December 2026
+
+Owner requested implementation of C–D–E immediately without a pre-implementation documentation gate. PR #172 now contains the first implementation slice. Exact-head CI passed on dd9c8f15f0c271bafce8385f8b642fede4a0c896. Remaining acceptance gaps are tracked in PR #172; do not mark C, D or E fully complete yet. No merge or production deployment.
