@@ -195,6 +195,7 @@ async function main() {
     await layerButtons.nth(1).click();
     await secondCanvasNode.click({ modifiers: ["Shift"] });
     await pageView.getByText("2 Components", { exact: true }).waitFor();
+    const beforeOffsets = new Map(savedContent.root.children.map(node => [node.id, { x: Number(node.props.offsetX ?? 0), y: Number(node.props.offsetY ?? 0) }]));
     const firstBeforeMove = await firstCanvasNode.boundingBox();
     assert(firstBeforeMove, "The first selected Canvas Component must be measurable.");
     await pageView.mouse.move(firstBeforeMove.x + firstBeforeMove.width / 2, firstBeforeMove.y + firstBeforeMove.height / 2);
@@ -204,8 +205,10 @@ async function main() {
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     const movedSelection = new Map(savedContent.root.children.map(node => [node.id, node]));
-    assert(Number(movedSelection.get(multiIds[0])?.props.offsetX) === Number(savedContent.root.children.find(node => node.id === multiIds[0])?.props.offsetX), "The dragged selected Component must remain in the Draft.");
-    assert(Number(movedSelection.get(multiIds[1])?.props.offsetX) === 18 && Number(movedSelection.get(multiIds[1])?.props.offsetY) === 12, "Canvas dragging one selected Component must move the full selected sibling set.");
+    for (const id of multiIds) {
+      const before = beforeOffsets.get(id), after = movedSelection.get(id);
+      assert(before && Number(after?.props.offsetX) === before.x + 18 && Number(after?.props.offsetY) === before.y + 12, "Canvas dragging one selected Component must move every selected sibling by the same delta.");
+    }
 
 
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
