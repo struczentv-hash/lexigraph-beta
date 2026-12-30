@@ -84,6 +84,14 @@ export class BuildingService {
     });
   }
 
+  async updateSettings(id: string, title: string, exposure: "NAVIGATION" | "PAGE_LINK" | "UNLISTED") {
+    const clean = title.trim();
+    if (!clean || clean.length > 100) throw new BadRequestException("Page title must contain 1–100 characters.");
+    const exists = await this.prisma.buildingPage.findUnique({ where: { id }, select: { id: true } });
+    if (!exists) throw new NotFoundException("Page not found.");
+    return this.prisma.buildingPage.update({ where: { id }, data: { title: clean, exposure } });
+  }
+
   async get(id: string) {
     const page = await this.prisma.buildingPage.findUnique({
       where: { id }, include: { draft: true, versions: { orderBy: { versionNumber: "desc" }, take: 10 } },
