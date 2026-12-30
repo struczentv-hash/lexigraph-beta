@@ -86,7 +86,7 @@ async function main() {
     assert(shellBox && shellBox.x === 0 && shellBox.y === 0 && shellBox.width === 1440 && shellBox.height === 900, "Building editor must occupy the full viewport and cover the application Navigation Bar.");
     const taskbars = pageView.locator(".building-mode-subnav > button");
     assert(await taskbars.count() === 3, "Building Mode must expose exactly three taskbar destinations.");
-    assert(await taskbars.first().evaluate(element => getComputedStyle(element.parentElement!).flexDirection) === "column", "Building Mode destinations must be presented as horizontal taskbar rows.");
+    assert(await taskbars.first().evaluate(element => getComputedStyle(element.parentElement).flexDirection) === "column", "Building Mode destinations must be presented as horizontal taskbar rows.");
     await taskbars.nth(1).click();
     assert(pageView.url().endsWith("/admin/custom-configuration/building-mode/drafts"), "Draft must open its own routed Page.");
     await pageView.goBack();
