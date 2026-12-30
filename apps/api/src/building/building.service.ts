@@ -49,6 +49,16 @@ export function validateBuildingContent(value: unknown): asserts value is JsonOb
   };
   visit(value.root, 0);
 }
+export function nextVariationName(requestedName: string, existingNames: string[]): string {
+  const clean = requestedName.trim();
+  if (!clean) throw new BadRequestException("Variation name is required.");
+  const names = new Set(existingNames);
+  if (!names.has(clean)) return clean;
+  const base = clean.replace(/ \(\d+\)$/, "");
+  let suffix = 2;
+  while (names.has(`${base} (${suffix})`)) suffix += 1;
+  return `${base} (${suffix})`;
+}
 function slugify(value: string): string {
   return value.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
@@ -150,13 +160,7 @@ export class BuildingService {
         const siblings = await tx.buildingReusableDefinition.findMany({
           where: { parentDefinitionId }, select: { name: true },
         });
-        const names = new Set(siblings.map(item => item.name));
-        if (names.has(clean)) {
-          const base = clean.replace(/ \(\d+\)$/, "");
-          let suffix = 2;
-          while (names.has(`${base} (${suffix})`)) suffix += 1;
-          clean = `${base} (${suffix})`;
-        }
+        clean = nextVariationName(clean, siblings.map(item => item.name));
       }
       return tx.buildingReusableDefinition.create({
         data: {
@@ -174,12 +178,24 @@ export class BuildingService {
     const clean = name.trim();
     if (!clean || clean.length > 80) throw new BadRequestException("Reusable Component name must contain 1–80 characters.");
     validateBuildingContent(content);
-    const exists = await this.prisma.buildingReusableDefinition.findUnique({ where: { id }, select: { id: true } });
-    if (!exists) throw new NotFoundException("Reusable Component definition not found.");
-    return this.prisma.buildingReusableDefinition.update({
-      where: { id },
-      data: { name: clean, description: description?.trim() || null, content: content as Prisma.InputJsonValue },
-    });
+    return this.prisma.$transaction(async tx => {
+      const existing = await tx.buildingReusableDefinition.findUnique({
+        where: { id }, select: { id: true, parentDefinitionId: true },
+      });
+      if (!existing) throw new NotFoundException("Reusable Component definition not found.");
+      let finalName = clean;
+      if (existing.parentDefinitionId) {
+        const siblings = await tx.buildingReusableDefinition.findMany({
+          where: { parentDefinitionId: existing.parentDefinitionId, id: { not: id } },
+          select: { name: true },
+        });
+        finalName = nextVariationName(clean, siblings.map(item => item.name));
+      }
+      return tx.buildingReusableDefinition.update({
+        where: { id },
+        data: { name: finalName, description: description?.trim() || null, content: content as Prisma.InputJsonValue },
+      });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
   }
 
   async deleteDefinition(id: string) {

@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
-import { assertPublishedNavigationTarget, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
+import { assertPublishedNavigationTarget, nextVariationName, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
 
 type TestNode = { id: string; type: string; props: Record<string, unknown>; children: TestNode[]; notes?: string };
 type TestContent = { schemaVersion: number; root: TestNode };
@@ -81,5 +81,20 @@ describe("Building Navigation Trigger validation", () => {
     expect(() => validateNavigationTriggerOrder(["a", "a"], ["a", "b"])).toThrow(BadRequestException);
     expect(() => validateNavigationTriggerOrder(["a"], ["a", "b"])).toThrow(/changed/);
     expect(() => validateNavigationTriggerOrder(["a", "c"], ["a", "b"])).toThrow(/changed/);
+  });
+});
+
+
+describe("Reusable Custom Variation naming", () => {
+  it("keeps a unique requested name unchanged", () => {
+    expect(nextVariationName("Compact", ["Wide"])).toBe("Compact");
+  });
+
+  it("adds the next numeric suffix when a sibling already uses the name", () => {
+    expect(nextVariationName("Compact", ["Compact", "Compact (2)", "Compact (4)"])).toBe("Compact (3)");
+  });
+
+  it("normalizes a repeated suffixed name before choosing the next suffix", () => {
+    expect(nextVariationName("Compact (2)", ["Compact", "Compact (2)"])).toBe("Compact (3)");
   });
 });
