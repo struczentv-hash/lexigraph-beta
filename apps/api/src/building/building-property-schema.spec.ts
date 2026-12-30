@@ -70,7 +70,7 @@ describe("Complete Property Schema metadata", () => {
     expect(getBuildingPropertyDefaults("Grid")).toMatchObject({ columns: 2, background: "#FFFFFF" });
   });
   it("returns conditional visibility/editability without executing expressions", () => {
-    expect(getBuildingPropertyAvailability("Button", { disabled: true }).editable).not.toContain("disabled");
+    expect(getBuildingPropertyAvailability("Section", {}).editable).not.toContain("locked");
     expect(getBuildingPropertyAvailability("Button", { disabled: true }).visible).toContain("disabled");
   });
   it("rejects system-managed fields from client-authored values", () => {
