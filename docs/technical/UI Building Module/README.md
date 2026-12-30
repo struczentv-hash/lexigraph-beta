@@ -64,3 +64,6 @@ All unresolved product and technical questions are tracked in [The Opened](../..
 ## Approval and implementation boundary
 
 Phase B is implemented and merged. The owner has authorized Phases C, D and E in sequence. This authorization does not resolve the open technical contracts or authorize unreviewed architecture. Documentation must precede implementation; resolve affected open decisions before coding. Exact-head CI is required. Merge, production schema migrations/data operations, configuration changes and deployment remain separately gated.
+
+
+**C–D–E implementation note (30 December 2026):** PR #172 contains the first implementation slice and exact-head CI passed. Full phase acceptance is still in progress; see PR #172 for remaining gaps and release boundaries.
