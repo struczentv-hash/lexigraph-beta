@@ -66,6 +66,12 @@ describe("Building component document validation", () => {
     expect(() => validateBuildingContent(bindingContent)).toThrow(BadRequestException);
   });
 
+  it("rejects a registered Data Binding when its output type does not match the target Property", () => {
+    const content = valid();
+    Object.assign(content.root.children[0], { bindings: [{ property: "background", bindingId: "D001" }] });
+    expect(() => validateBuildingContent(content)).toThrow(BadRequestException);
+  });
+
   it("rejects invalid notes and non-array children", () => {
     const content = valid();
     Object.assign(content.root, { notes: "x".repeat(2001) });
