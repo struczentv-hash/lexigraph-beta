@@ -82,7 +82,12 @@ Shortcuts are active only when focus is not inside a text input, editable Proper
 - `+` / `-`: zoom in/out.
 - `0`: reset to 100%.
 - `Shift + 1`: Fit Page.
-- `Arrow keys`: nudge selected Component by 1 editor pixel; `Shift + Arrow` nudges by 10 pixels.
+- `Arrow keys` / `Shift + Arrow` are layout-aware:
+  - **Free/absolute positioning:** move the selected Component by 1 editor pixel; with Shift, move by 10 pixels.
+  - **Row:** Left/Right moves the Component to the previous/next sibling position in the Row. Up/Down does not change its position because it is perpendicular to the Row's main axis.
+  - **Column:** Up/Down moves the Component to the previous/next sibling position in the Column. Left/Right does not change its position because it is perpendicular to the Column's main axis.
+  - **Grid:** move the Component to the adjacent valid Grid cell in the requested direction, updating its Grid placement/order rather than assigning free coordinates. If the destination cell is unavailable or invalid, do nothing.
+  - For Row, Column and Grid, Shift + Arrow moves/reorders by the next valid sibling/cell step; it does not create pixel offsets.
 - `Ctrl/Cmd + Z`: Undo; `Ctrl/Cmd + Shift + Z`: Redo.
 - `Esc`: cancel the active drag/transform or close the current transient Canvas tool before clearing selection.
 
