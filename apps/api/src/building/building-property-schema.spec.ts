@@ -39,6 +39,7 @@ describe("Building Unified Property Schema registry", () => {
     expect(() => validateBuildingProperties("section-1", "Section", { width: "320px" })).not.toThrow();
     expect(() => validateBuildingProperties("section-1", "Section", { width: ".5rem" })).not.toThrow();
     expect(() => validateBuildingProperties("section-1", "Section", { width: "auto" })).not.toThrow();
+    expect(() => validateBuildingProperties("section-1", "Section", { padding: "auto" })).toThrow(BadRequestException);
     expect(() => validateBuildingProperties("section-1", "Section", { width: "abcpx" })).toThrow(BadRequestException);
     expect(() => validateBuildingProperties("section-1", "Section", { width: "320px-extra" })).toThrow(BadRequestException);
     expect(() => validateBuildingProperties("section-1", "Section", { width: "px" })).toThrow(BadRequestException);
