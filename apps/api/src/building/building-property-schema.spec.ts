@@ -34,6 +34,14 @@ describe("Building Unified Property Schema registry", () => {
     expect(() => validateBuildingProperties("heading-1", "Heading", { text: 42 }))
       .toThrow(BadRequestException);
   });
+
+  it("validates typed Canvas size and transform properties", () => {
+    expect(() => validateBuildingProperties("section-1", "Section", {
+      width: "80%", height: "640px", offsetX: 12, offsetY: -8, rotation: 45,
+    })).not.toThrow();
+    expect(() => validateBuildingProperties("section-1", "Section", { rotation: 361 })).toThrow(BadRequestException);
+    expect(() => validateBuildingProperties("section-1", "Section", { offsetX: 10001 })).toThrow(BadRequestException);
+  });
 });
 
 describe("Responsive Property cascade", () => {
