@@ -1,0 +1,149 @@
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+import { createHash, randomUUID } from "node:crypto";
+import { Prisma } from "../generated/prisma/client.js";
+import { PrismaService } from "../prisma/prisma.service.js";
+
+const COMPONENTS = new Set([
+  "Section", "Container", "Column", "Row", "Grid", "Stack", "Spacer",
+  "Text", "Heading", "Image", "Icon", "Divider", "Badge", "Link",
+  "Button", "Input", "Select", "Empty State", "Error State",
+]);
+const MAX_NODES = 500;
+const MAX_DEPTH = 30;
+
+type JsonObject = Record<string, unknown>;
+function object(value: unknown): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function validateContent(value: unknown): asserts value is JsonObject {
+  if (!object(value) || value.schemaVersion !== 1 || !object(value.root)) {
+    throw new BadRequestException("Page content must use schemaVersion 1 and contain a root component.");
+  }
+  let count = 0;
+  const ids = new Set<string>();
+  const visit = (node: unknown, depth: number): void => {
+    if (!object(node)) throw new BadRequestException("Every component must be an object.");
+    count += 1;
+    if (count > MAX_NODES || depth > MAX_DEPTH) throw new BadRequestException("Page exceeds component resource limits.");
+    if (typeof node.id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(node.id) || ids.has(node.id)) {
+      throw new BadRequestException("Component IDs must be unique, non-empty and at most 80 safe characters.");
+    }
+    ids.add(node.id);
+    if (typeof node.type !== "string" || !COMPONENTS.has(node.type)) {
+      throw new BadRequestException("Unsupported V1 component type.");
+    }
+    if (!object(node.props ?? {})) throw new BadRequestException("Component props must be an object.");
+    const props = (node.props ?? {}) as JsonObject;
+    for (const key of Object.keys(props)) {
+      if (/^(on[A-Z]|dangerouslySetInnerHTML|html|script|javascript)$/i.test(key)) {
+        throw new BadRequestException("Executable or raw HTML component properties are not allowed.");
+      }
+    }
+    if (node.notes !== undefined && (typeof node.notes !== "string" || node.notes.length > 2000)) {
+      throw new BadRequestException("Component notes must be plain text up to 2,000 characters.");
+    }
+    if (node.children !== undefined && !Array.isArray(node.children)) {
+      throw new BadRequestException("Component children must be an array.");
+    }
+    for (const child of (node.children ?? []) as unknown[]) visit(child, depth + 1);
+  };
+  visit(value.root, 0);
+}
+function slugify(value: string): string {
+  return value.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
+}
+
+@Injectable()
+export class BuildingService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async list() {
+    return this.prisma.buildingPage.findMany({
+      orderBy: { updatedAt: "desc" },
+      include: { draft: { select: { revision: true, updatedAt: true } } },
+    });
+  }
+
+  async create(adminId: string, title: string) {
+    const clean = title.trim();
+    if (!clean || clean.length > 100) throw new BadRequestException("Page title must contain 1–100 characters.");
+    const base = slugify(clean);
+    if (!base) throw new BadRequestException("Page title must contain letters or numbers.");
+    const slug = base + "-" + randomUUID().slice(0, 8);
+    const content = {
+      schemaVersion: 1,
+      root: { id: "root", type: "Section", props: { background: "#FFFFFF" }, children: [] },
+    } as Prisma.InputJsonValue;
+    return this.prisma.$transaction(async tx => {
+      const page = await tx.buildingPage.create({ data: { title: clean, slug, createdByAdminId: adminId } });
+      const draft = await tx.buildingPageDraft.create({
+        data: { pageId: page.id, content, updatedByAdminId: adminId },
+      });
+      return { ...page, draft };
+    });
+  }
+
+  async get(id: string) {
+    const page = await this.prisma.buildingPage.findUnique({
+      where: { id }, include: { draft: true, versions: { orderBy: { versionNumber: "desc" }, take: 10 } },
+    });
+    if (!page) throw new NotFoundException("Page not found.");
+    return page;
+  }
+
+  async saveDraft(adminId: string, pageId: string, content: unknown, expectedRevision: number) {
+    validateContent(content);
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
+      throw new BadRequestException("expectedRevision must be a non-negative integer.");
+    }
+    const page = await this.prisma.buildingPage.findUnique({ where: { id: pageId }, select: { id: true } });
+    if (!page) throw new NotFoundException("Page not found.");
+    const json = content as Prisma.InputJsonValue;
+    if (expectedRevision === 0) {
+      try {
+        return await this.prisma.buildingPageDraft.create({
+          data: { pageId, content: json, revision: 1, updatedByAdminId: adminId },
+        });
+      } catch {
+        throw new ConflictException("Draft already exists. Reload the latest revision before saving.");
+      }
+    }
+    const changed = await this.prisma.buildingPageDraft.updateMany({
+      where: { pageId, revision: expectedRevision },
+      data: { content: json, revision: { increment: 1 }, updatedByAdminId: adminId },
+    });
+    if (changed.count !== 1) throw new ConflictException("Draft revision changed. Reload before saving.");
+    return this.prisma.buildingPageDraft.findUniqueOrThrow({ where: { pageId } });
+  }
+
+  async publish(adminId: string, pageId: string, expectedRevision: number) {
+    return this.prisma.$transaction(async tx => {
+      const page = await tx.buildingPage.findUnique({ where: { id: pageId }, include: { draft: true } });
+      if (!page?.draft) throw new NotFoundException("Page or Draft not found.");
+      if (page.draft.revision !== expectedRevision) throw new ConflictException("Draft changed. Reload before publishing.");
+      validateContent(page.draft.content);
+      const content = page.draft.content as Prisma.InputJsonValue;
+      const serialized = JSON.stringify(content);
+      const contentHash = createHash("sha256").update(serialized).digest("hex");
+      const versionNumber = (page.activeVersionNumber ?? 0) + 1;
+      const version = await tx.buildingPublishedVersion.create({
+        data: { pageId, versionNumber, content, contentHash, publishedByAdminId: adminId },
+      });
+      await tx.buildingPage.update({
+        where: { id: pageId },
+        data: { activeVersionNumber: versionNumber },
+      });
+      return { version, activeVersionNumber: versionNumber };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  }
+
+  async publicPage(slug: string) {
+    const page = await this.prisma.buildingPage.findUnique({ where: { slug } });
+    if (!page || page.activeVersionNumber === null) throw new NotFoundException("Published Page not found.");
+    return this.prisma.buildingPublishedVersion.findUnique({
+      where: { pageId_versionNumber: { pageId: page.id, versionNumber: page.activeVersionNumber } },
+      select: { content: true, versionNumber: true, contentHash: true, createdAt: true },
+    });
+  }
+}
