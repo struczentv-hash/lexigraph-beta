@@ -95,3 +95,4 @@ Page content validation rejects unknown Action IDs and unapproved Data Binding I
 - Preview does not execute production mutations. No arbitrary JavaScript, SQL, external URL, or HTTP source is accepted.
 - Backend registry and authorization checks remain authoritative; client-provided role or ownership claims are not trusted.
 
+The editor fetches Action and Data Binding choices from the backend registry at runtime. Client-side option lists are not an authorization boundary; backend allowlist, role checks, typed Property compatibility, and published-target checks remain authoritative.
