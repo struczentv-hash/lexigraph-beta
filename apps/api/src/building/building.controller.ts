@@ -79,8 +79,8 @@ export class BuildingController {
   @Post("pages/:id/rollback")
   rollback(@Req() req: RequestWithUser, @Param("id") id: string, @Body() raw: unknown) {
     const data = body(raw);
-    if (typeof data.versionNumber !== "number" ||
-        !(data.expectedActiveVersionNumber === null || typeof data.expectedActiveVersionNumber === "number")) {
+    if (typeof data.versionNumber !== "number" || !Number.isSafeInteger(data.versionNumber) || data.versionNumber < 1 ||
+        !(data.expectedActiveVersionNumber === null || (typeof data.expectedActiveVersionNumber === "number" && Number.isSafeInteger(data.expectedActiveVersionNumber) && data.expectedActiveVersionNumber >= 1))) {
       throw new BadRequestException("versionNumber and expectedActiveVersionNumber are required.");
     }
     return this.building.rollback(req.user.id, uuid(id), data.versionNumber, data.expectedActiveVersionNumber);

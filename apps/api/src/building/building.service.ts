@@ -178,7 +178,7 @@ export class BuildingService {
     const page = await this.prisma.buildingPage.findUnique({ where: { id: pageId }, select: { id: true } });
     if (!page) throw new NotFoundException("Page not found.");
     const [versions, events] = await Promise.all([
-      this.prisma.buildingPublishedVersion.findMany({ where: { pageId }, orderBy: { versionNumber: "desc" } }),
+      this.prisma.buildingPublishedVersion.findMany({ where: { pageId }, orderBy: { versionNumber: "desc" }, select: { id: true, versionNumber: true, contentHash: true, publishedByAdminId: true, createdAt: true } }),
       this.prisma.buildingPublicationEvent.findMany({ where: { pageId }, orderBy: { createdAt: "desc" } }),
     ]);
     return { versions, events };
