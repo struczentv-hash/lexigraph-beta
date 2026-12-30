@@ -1443,3 +1443,10 @@ This remains a partial implementation increment. Full Property/State authoring U
 - Expanded Chromium regression coverage to assert landing Navigation Bar visibility/hit-testing, conditional Draft fullscreen and Navigation Bar coverage, Exit restoration, and saved Draft persistence after reopening.
 - Exact-head CI and owner browser confirmation remain pending. No merge or production deployment is claimed.
 - Git attribution: The Grand Prophet.
+
+
+### PR #182 CI run #3439 follow-up
+
+- Frontend/backend/database checks passed; availability browser acceptance passed.
+- Building Mode Chromium acceptance reached the Draft reopen check and failed because `.building-layer-tree` matched four nested elements, causing a Playwright strict-mode violation at the persistence assertion. This is a test locator defect, not evidence of a product runtime failure.
+- Updated the assertion to read the first/root layer tree explicitly. Exact-head CI for the corrective commit remains pending.
