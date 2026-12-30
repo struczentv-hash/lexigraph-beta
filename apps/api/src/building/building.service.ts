@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { createHash, randomUUID } from "node:crypto";
 import { Prisma } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import { validateBuildingProperties } from "./building-property-schema.js";
 
 const COMPONENTS = new Set([
   "Section", "Container", "Column", "Row", "Grid", "Stack", "Spacer",
@@ -34,6 +35,7 @@ export function validateBuildingContent(value: unknown): asserts value is JsonOb
     }
     if (!object(node.props ?? {})) throw new BadRequestException("Component props must be an object.");
     const props = (node.props ?? {}) as JsonObject;
+    validateBuildingProperties(node.id, node.type, props);
     for (const key of Object.keys(props)) {
       if (/^on[A-Z]/.test(key) || ["dangerouslysetinnerhtml", "html", "script", "javascript"].includes(key.toLowerCase())) {
         throw new BadRequestException("Executable or raw HTML component properties are not allowed.");
