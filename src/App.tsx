@@ -502,7 +502,7 @@ export default function App() {
           </div>;
         })}
         {navigationTriggers.map(trigger => <div className="nav-group" key={trigger.id}>
-          <button type="button" className={customPage?.slug === trigger.page.slug ? "nav-item nav-primary active" : "nav-item nav-primary"} aria-current={customPage?.title === trigger.page.title ? "page" : undefined} onClick={() => void openNavigationTrigger(trigger)}>
+          <button type="button" className={customPage?.slug === trigger.page.slug ? "nav-item nav-primary active" : "nav-item nav-primary"} aria-current={customPage?.slug === trigger.page.slug ? "page" : undefined} onClick={() => void openNavigationTrigger(trigger)}>
             <span aria-hidden="true">↗</span><span className="nav-label">{trigger.label}</span>
           </button>
         </div>)}
