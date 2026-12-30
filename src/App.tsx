@@ -160,10 +160,6 @@ export default function App() {
   }, [apiRequest]);
 
   useEffect(() => {
-    if (publishedRouteState === "loading") return <main className="auth-screen"><section className="login-card"><h1>Loading Page…</h1></section></main>;
-  if (publishedRouteState === "error") return <main className="auth-screen"><section className="login-card"><h1>Page unavailable</h1><p>This Page is not published or is not publicly exposed.</p></section></main>;
-  if (publishedContent) return <PublishedPage content={publishedContent} />;
-
   if (!account || !tokens) {
       setWorkspaces([]);
       setActiveWorkspaceId("");
@@ -379,6 +375,10 @@ export default function App() {
     const saved = await apiRequest<AppearancePreferences>("/users/me/appearance", { method: "PATCH", body: JSON.stringify(next) });
     setAppearance(saved);
   }
+
+  if (publishedRouteState === "loading") return <main className="auth-screen"><section className="login-card"><h1>Loading Page…</h1></section></main>;
+  if (publishedRouteState === "error") return <main className="auth-screen"><section className="login-card"><h1>Page unavailable</h1><p>This Page is not published or is not publicly exposed.</p></section></main>;
+  if (publishedContent) return <PublishedPage content={publishedContent} />;
 
   if (!account || !tokens) {
     if (setupStatus === null) return <main className="auth-screen auth-layout"><aside className="auth-story" aria-label="About Lexigraph">
