@@ -520,3 +520,8 @@ This authorizes the phased workstream, not unreviewed technical decisions. Prese
 Before implementing affected behavior, document and resolve the open contracts listed in OPEN-032–039 and OPEN-041–047, along with the typed Data Binding/Action Registry allowlist and atomic publication design. Do not infer answers from broad roadmap wording. Where a decision affects data model, authorization, public Page access, protected System Pages, or global activation, stop for owner review before implementation.
 
 Delivery order is C → D → E, documentation first, one PR at a time. Exact-head CI is required. This authorization does not approve merging, production migrations/data operations, production configuration changes, or deployment.
+
+
+## 2026-12-30 — Direct implementation update for C–D–E
+
+The owner requested direct implementation without a pre-implementation documentation gate. PR #172 contains the initial implementation slice; exact-head CI passed on dd9c8f15f0c271bafce8385f8b642fede4a0c896. Remaining acceptance gaps are listed in PR #172. This does not authorize merge or production deployment.
