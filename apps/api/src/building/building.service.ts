@@ -35,7 +35,7 @@ export function validateBuildingContent(value: unknown): asserts value is JsonOb
     if (!object(node.props ?? {})) throw new BadRequestException("Component props must be an object.");
     const props = (node.props ?? {}) as JsonObject;
     for (const key of Object.keys(props)) {
-      if (/^(on[A-Z]|dangerouslySetInnerHTML|html|script|javascript)$/i.test(key)) {
+      if (/^on[A-Z]/.test(key) || ["dangerouslysetinnerhtml", "html", "script", "javascript"].includes(key.toLowerCase())) {
         throw new BadRequestException("Executable or raw HTML component properties are not allowed.");
       }
     }
