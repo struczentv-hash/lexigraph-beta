@@ -191,7 +191,9 @@ async function main() {
     await pageView.keyboard.press("Delete");
     assert(savedContent?.root?.children?.some(node => node.type === "Button"), "Delete shortcut leaked through the Version History dialog.");
     await pageView.getByRole("button", { name: "Close" }).click();
-    console.log("✓ Chromium Building Mode: batch properties, atomic Undo/Redo, resize/transform controls, keyboard nudge, dynamic registries and published-target validation.");
+    await pageView.goBack();
+    await pageView.getByRole("heading", { name: "Custom Configuration" }).waitFor();
+    console.log("✓ Chromium Building Mode: background layers, full-viewport route navigation/history, direct Canvas drag, batch properties, atomic Undo/Redo, keyboard nudge and typed registries.");
   } finally {
     await browser.close();
   }
