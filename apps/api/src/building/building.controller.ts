@@ -28,14 +28,23 @@ export class BuildingController {
     const data = body(raw);
     if (typeof data.name !== "string") throw new BadRequestException("name is required.");
     if (data.description !== undefined && data.description !== null && typeof data.description !== "string") throw new BadRequestException("description must be text.");
-    return this.building.createDefinition(req.user.id, data.name, typeof data.description === "string" ? data.description : null, data.content);
+    if (data.parentDefinitionId !== undefined && data.parentDefinitionId !== null && typeof data.parentDefinitionId !== "string") throw new BadRequestException("parentDefinitionId must be a UUID.");
+    return this.building.createDefinition(
+      req.user.id, data.name, typeof data.description === "string" ? data.description : null,
+      data.content, typeof data.parentDefinitionId === "string" ? uuid(data.parentDefinitionId) : null,
+    );
   }
 
-  @Patch("components/:id/archive")
-  archiveDefinition(@Param("id") id: string) { return this.building.setDefinitionArchived(uuid(id), true); }
+  @Patch("components/:id")
+  updateDefinition(@Param("id") id: string, @Body() raw: unknown) {
+    const data = body(raw);
+    if (typeof data.name !== "string") throw new BadRequestException("name is required.");
+    if (data.description !== undefined && data.description !== null && typeof data.description !== "string") throw new BadRequestException("description must be text.");
+    return this.building.updateDefinition(uuid(id), data.name, typeof data.description === "string" ? data.description : null, data.content);
+  }
 
-  @Patch("components/:id/restore")
-  restoreDefinition(@Param("id") id: string) { return this.building.setDefinitionArchived(uuid(id), false); }
+  @Delete("components/:id")
+  deleteDefinition(@Param("id") id: string) { return this.building.deleteDefinition(uuid(id)); }
 
   @Get("navigation-triggers")
   listNavigationTriggers() { return this.building.listNavigationTriggers(); }
