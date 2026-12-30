@@ -20,6 +20,23 @@ function uuid(value: string): string {
 export class BuildingController {
   constructor(private readonly building: BuildingService) {}
 
+  @Get("components")
+  listDefinitions() { return this.building.listDefinitions(); }
+
+  @Post("components")
+  createDefinition(@Req() req: RequestWithUser, @Body() raw: unknown) {
+    const data = body(raw);
+    if (typeof data.name !== "string") throw new BadRequestException("name is required.");
+    if (data.description !== undefined && data.description !== null && typeof data.description !== "string") throw new BadRequestException("description must be text.");
+    return this.building.createDefinition(req.user.id, data.name, typeof data.description === "string" ? data.description : null, data.content);
+  }
+
+  @Patch("components/:id/archive")
+  archiveDefinition(@Param("id") id: string) { return this.building.setDefinitionArchived(uuid(id), true); }
+
+  @Patch("components/:id/restore")
+  restoreDefinition(@Param("id") id: string) { return this.building.setDefinitionArchived(uuid(id), false); }
+
   @Get("pages")
   list() { return this.building.list(); }
 
