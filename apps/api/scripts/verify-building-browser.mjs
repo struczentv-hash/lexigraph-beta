@@ -250,7 +250,7 @@ async function main() {
     await pageView.getByRole("button", { name: "Layers", exact: true }).click();
     const phase2Layers = pageView.locator(".building-layer-tree > button");
     await phase2Layers.nth(1).click();
-    const hiddenNodeId = await phase2Layers.nth(1).getAttribute("data-building-node-id");
+    const hiddenNodeId = await phase2Layers.nth(1).getAttribute("data-building-layer-node-id");
     await pageView.getByRole("button", { name: "advanced", exact: true }).click();
     await pageView.getByLabel("Hidden").check();
     await pageView.getByRole("button", { name: "Save now" }).click();
