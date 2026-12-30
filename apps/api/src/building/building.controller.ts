@@ -66,6 +66,26 @@ export class BuildingController {
     return this.building.saveDraft(req.user.id, uuid(id), data.content, data.expectedRevision);
   }
 
+  @Get("pages/:id/versions")
+  versionHistory(@Param("id") id: string) { return this.building.versionHistory(uuid(id)); }
+
+  @Get("pages/:id/versions/:versionNumber")
+  getVersion(@Param("id") id: string, @Param("versionNumber") rawVersion: string) {
+    const versionNumber = Number(rawVersion);
+    if (!Number.isSafeInteger(versionNumber) || versionNumber < 1) throw new BadRequestException("versionNumber must be a positive integer.");
+    return this.building.getVersion(uuid(id), versionNumber);
+  }
+
+  @Post("pages/:id/rollback")
+  rollback(@Req() req: RequestWithUser, @Param("id") id: string, @Body() raw: unknown) {
+    const data = body(raw);
+    if (typeof data.versionNumber !== "number" ||
+        !(data.expectedActiveVersionNumber === null || typeof data.expectedActiveVersionNumber === "number")) {
+      throw new BadRequestException("versionNumber and expectedActiveVersionNumber are required.");
+    }
+    return this.building.rollback(req.user.id, uuid(id), data.versionNumber, data.expectedActiveVersionNumber);
+  }
+
   @Post("pages/:id/publish")
   publish(@Req() req: RequestWithUser, @Param("id") id: string, @Body() raw: unknown) {
     const revision = body(raw).expectedRevision;

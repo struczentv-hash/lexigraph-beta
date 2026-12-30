@@ -162,11 +162,59 @@ export class BuildingService {
       const version = await tx.buildingPublishedVersion.create({
         data: { pageId, versionNumber, content, contentHash, publishedByAdminId: adminId },
       });
+      const previousVersionNumber = page.activeVersionNumber;
       await tx.buildingPage.update({
         where: { id: pageId },
         data: { activeVersionNumber: versionNumber },
       });
+      await tx.buildingPublicationEvent.create({
+        data: { pageId, action: "PUBLISHED", activatedVersionNumber: versionNumber, previousVersionNumber, actorAdminId: adminId },
+      });
       return { version, activeVersionNumber: versionNumber };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  }
+
+  async versionHistory(pageId: string) {
+    const page = await this.prisma.buildingPage.findUnique({ where: { id: pageId }, select: { id: true } });
+    if (!page) throw new NotFoundException("Page not found.");
+    const [versions, events] = await Promise.all([
+      this.prisma.buildingPublishedVersion.findMany({ where: { pageId }, orderBy: { versionNumber: "desc" } }),
+      this.prisma.buildingPublicationEvent.findMany({ where: { pageId }, orderBy: { createdAt: "desc" } }),
+    ]);
+    return { versions, events };
+  }
+
+  async getVersion(pageId: string, versionNumber: number) {
+    const version = await this.prisma.buildingPublishedVersion.findUnique({
+      where: { pageId_versionNumber: { pageId, versionNumber } },
+    });
+    if (!version) throw new NotFoundException("Published Version not found.");
+    return version;
+  }
+
+  async rollback(adminId: string, pageId: string, versionNumber: number, expectedActiveVersionNumber: number | null) {
+    if (!Number.isSafeInteger(versionNumber) || versionNumber < 1) {
+      throw new BadRequestException("versionNumber must be a positive integer.");
+    }
+    return this.prisma.$transaction(async tx => {
+      const page = await tx.buildingPage.findUnique({ where: { id: pageId } });
+      if (!page) throw new NotFoundException("Page not found.");
+      if (page.activeVersionNumber !== expectedActiveVersionNumber) {
+        throw new ConflictException("The active Published Version changed. Reload history before rolling back.");
+      }
+      const target = await tx.buildingPublishedVersion.findUnique({
+        where: { pageId_versionNumber: { pageId, versionNumber } },
+      });
+      if (!target) throw new NotFoundException("Published Version not found for this Page.");
+      if (page.activeVersionNumber === versionNumber) {
+        throw new ConflictException("This version is already active.");
+      }
+      const previousVersionNumber = page.activeVersionNumber;
+      await tx.buildingPage.update({ where: { id: pageId }, data: { activeVersionNumber: versionNumber } });
+      const event = await tx.buildingPublicationEvent.create({
+        data: { pageId, action: "ROLLED_BACK", activatedVersionNumber: versionNumber, previousVersionNumber, actorAdminId: adminId },
+      });
+      return { activeVersionNumber: versionNumber, event };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
   }
 
