@@ -102,3 +102,10 @@ export function validateComponentStateConfig(componentId: string, componentType:
     }
   }
 }
+
+
+export function resolveComponentStateProperties(baseProperties: Record<string, unknown>, config: ComponentStateConfig | undefined, resolution: ComponentStateResolution): Record<string, unknown> {
+  if (!config) return { ...baseProperties };
+  const overrides = typeof resolution.state === "string" ? config.builtIn?.[resolution.state] : config.custom?.find(item => item.id === resolution.state.id)?.values;
+  return { ...baseProperties, ...(overrides ?? {}) };
+}
