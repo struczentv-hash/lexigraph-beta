@@ -62,3 +62,10 @@ The product intent is immediate global application. Implementation must define h
 ## 7. Open questions
 
 The authoritative unresolved Publishing and Rollback questions are tracked in [The Opened](../../The_Opened.md).
+
+
+## 8. Phase F implementation status — PR #173
+
+The implementation adds an Admin version-history view, version-detail retrieval, and an append-only activation audit for successful Publish and Rollback operations. Rollback uses a serializable transaction and an expected-active-version guard. It changes only the Page's active-version pointer; the selected historical snapshot and the current Draft remain unchanged. The actor, previous active version, activated version and event timestamp are retained.
+
+The additive migration and code are in PR #173. Production migration and deployment have not been run. Exact-head CI and end-to-end acceptance remain pending.
