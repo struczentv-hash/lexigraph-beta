@@ -27,17 +27,17 @@ Admin may:
 
 The initial “existing Pages only” restriction is superseded by the owner's later clarification approving new official Pages. This is a product-scope clarification, not implementation approval.
 
-## 3. Exposure modes
+## 3. Existing Page exposure field
 
-Each Page has one Admin-selected exposure mode:
+The current schema retains the Page exposure field for compatibility and for the separate Page Link component behavior:
 
-| Mode | Meaning |
+| Value | Current behavior |
 |---|---|
-| Navigation | Page is exposed as a navigation destination |
-| Page Link | Page is intended to be reached through links from another Page |
-| Unlisted | Page is not exposed in Navigation by default |
+| NAVIGATION | Legacy exposure value. It does not create, label or order a Navigation Trigger. |
+| PAGE_LINK | Allows the Page to be selected by Page Link components inside Page content, subject to the published-target validation. |
+| UNLISTED | A published Page is not directly resolved unless it is explicitly exposed by a Navigation Trigger. |
 
-These modes describe product exposure, not necessarily authorization.
+Navigation placement is controlled by Navigation Trigger records, not by this Page field. These exposure values do not independently define user authorization.
 
 ### Unresolved direct-access policy
 
