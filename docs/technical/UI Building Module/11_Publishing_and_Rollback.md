@@ -68,4 +68,4 @@ The authoritative unresolved Publishing and Rollback questions are tracked in [T
 
 The implementation adds an Admin version-history view, version-detail retrieval, and an append-only activation audit for successful Publish and Rollback operations. Rollback uses a serializable transaction and an expected-active-version guard. It changes only the Page's active-version pointer; the selected historical snapshot and the current Draft remain unchanged. The actor, previous active version, activated version and event timestamp are retained.
 
-The additive migration and code are in PR #173. Production migration and deployment have not been run. Exact-head CI and end-to-end acceptance remain pending.
+The additive migration and code are in PR #173. Production migration and deployment have not been run. Exact-head Lexigraph CI passed on `4a37242bfde33f5f52267bdbd80a6fe55c4f1dc6` (push run #3017 and PR run #3018). Building-specific end-to-end acceptance and owner review remain pending.
