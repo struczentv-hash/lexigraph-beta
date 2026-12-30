@@ -135,6 +135,39 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent?.root?.children?.some(node => Number(node.props.offsetX) === 36 && Number(node.props.offsetY) === 24), "Direct Canvas drag must persist the Component's new X/Y position.");
 
+    const textNodeId = await canvasText.getAttribute("data-building-node-id");
+    assert(textNodeId, "The inserted Text Component must expose its stable node ID.");
+    const textNode = pageView.locator(`[data-building-node-id="${textNodeId}"]`);
+    await textNode.dblclick();
+    const inlineEditor = textNode.locator('p[contenteditable="true"]');
+    await inlineEditor.waitFor();
+    await inlineEditor.fill("Inline edited text");
+    await inlineEditor.press("Enter");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent?.root?.children?.some(node => node.id === textNodeId && node.props.text === "Inline edited text"), "Double-click inline Text editing must commit through Draft history.");
+
+    await textNode.dblclick();
+    const cancelledEditor = textNode.locator('p[contenteditable="true"]');
+    await cancelledEditor.fill("This edit must be cancelled");
+    await cancelledEditor.press("Escape");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent?.root?.children?.some(node => node.id === textNodeId && node.props.text === "Inline edited text"), "Escape must cancel inline editing without mutating the Draft.");
+
+    const resizeHandle = textNode.locator('[data-resize-handle="se"]');
+    const resizeBox = await resizeHandle.boundingBox();
+    assert(resizeBox, "A selected Component must expose a bottom-right resize handle.");
+    await pageView.mouse.move(resizeBox.x + resizeBox.width / 2, resizeBox.y + resizeBox.height / 2);
+    await pageView.mouse.down();
+    await pageView.mouse.move(resizeBox.x + resizeBox.width / 2 + 40, resizeBox.y + resizeBox.height / 2 + 24, { steps: 4 });
+    await pageView.mouse.up();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const resizedText = savedContent?.root?.children?.find(node => node.id === textNodeId);
+    assert(typeof resizedText?.props.width === "string" && typeof resizedText?.props.height === "string", "Canvas resize must persist typed width and height properties.");
+
+
     await layerButtons.nth(1).click();
     await layerButtons.nth(2).click({ modifiers: ["Control"] });
     await pageView.getByText("2 Components", { exact: true }).waitFor();
