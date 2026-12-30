@@ -33,7 +33,7 @@ The Admin authors primarily on a Laptop. The editor adapts to Tablet and Mobile 
 ## Approved product baseline
 
 - Building Mode is ADMIN-only.
-- Admin may create new official Lexigraph Pages. Existing UI customization is a future child-version scope, not a 2.1 capability. The clarified future flow is documented in [Page Management](02_Page_Management.md#8-future-existing-page-edit-mode--owner-clarification-30-december-2026).
+- Admin may create new official Lexigraph Pages. Existing UI customization is a future child-version scope, not a 2.1 capability. The clarified future flow is documented in [Page Management](02_Page_Management.md#10-future-existing-page-edit-mode--owner-clarification-30-december-2026).
 - Each Page can be exposed through Navigation, linked from another Page, or left Unlisted.
 - Existing System Pages are outside the 2.1 editing surface and must not be mutated by the Page-building foundation. Any future customization rules require a separate child-version specification.
 - Component Library V1 contains the 19 components listed in document 04.
