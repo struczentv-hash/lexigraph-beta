@@ -111,7 +111,13 @@ export default function BuildingModeWorkspace({apiRequest}:{apiRequest:ApiReques
  const editDefinition=async(definition:Definition)=>{const name=window.prompt("Definition name",definition.name);if(!name?.trim())return;try{await apiRequest(`/building/components/${definition.id}`,{method:"PATCH",body:JSON.stringify({name,description:definition.description,content:definition.content})});await loadDefinitions();}catch(e){setError(e instanceof Error?e.message:"Could not update Definition.");}};
  const deleteDefinition=async(definition:Definition)=>{const warning=definition.parentDefinitionId?"Delete this Custom Variation? Existing Instances remain unchanged.":"Delete this parent Definition and its linked Variations? Existing Instances remain unchanged.";if(!window.confirm(warning))return;try{await apiRequest(`/building/components/${definition.id}`,{method:"DELETE"});await loadDefinitions();}catch(e){setError(e instanceof Error?e.message:"Could not delete Definition.");}};
  const insertReusable=(definition:Definition)=>{const clone=(n:Node):Node=>({...n,id:id(),children:n.children.map(clone)});const parent=selectedNode&&container(selectedNode.type)?selected:"root";const node=clone(definition.content.root);change({...content,root:append(content.root,parent,node)});setSelected(node.id);};
- const update=(key:string,value:unknown)=>{if(selectedNode)change({...content,root:patch(content.root,selected,n=>viewport==="desktop"?({...n,props:{...n.props,[key]:value}}):({...n,responsiveProps:{...n.responsiveProps,[viewport]:{...(n.responsiveProps?.[viewport]??{}),[key]:value}}})))};};
+ const update=(key:string,value:unknown)=>{
+  if(!selectedNode)return;
+  change({...content,root:patch(content.root,selected,node=>{
+   if(viewport==="desktop")return {...node,props:{...node.props,[key]:value}};
+   return {...node,responsiveProps:{...node.responsiveProps,[viewport]:{...(node.responsiveProps?.[viewport]??{}),[key]:value}}};
+  })});
+ };
  const updateAction=(actionId:string,slug:string)=>{if(!selectedNode)return;change({...content,root:patch(content.root,selected,node=>({...node,action:actionId?{id:actionId,input:{slug}}:undefined}))});};
  const updateBinding=(bindingId:string)=>{if(!selectedNode)return;change({...content,root:patch(content.root,selected,node=>({...node,bindings:bindingId?[{property:"text",bindingId:bindingId as "D001"|"D002"}]:[]}))});};
  const reloadServerDraft=async()=>{if(!page)return;try{localStorage.removeItem(`lexigraph:building-draft:${page.id}`);}catch{}setLocalRecovery(null);await open(page.id);};
