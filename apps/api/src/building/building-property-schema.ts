@@ -126,13 +126,21 @@ function validColor(value: unknown): boolean {
   return typeof value === "string" && /^(#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%deg]+\))$/.test(value);
 }
 
-function validUnit(value: string, units: readonly string[]): boolean {
+function validUnit(value: string, units: readonly string[], property: string): boolean {
   const normalized = value.trim();
-  if (normalized === "auto") return units.includes("auto");
-  return units.filter(unit => unit !== "auto").some(unit => {
-    const numericPart = normalized.endsWith(unit) ? normalized.slice(0, -unit.length) : "";
-    return /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(numericPart);
-  });
+  if (normalized === "auto") return property !== "padding" && units.includes("auto");
+
+  const isLength = (token: string): boolean => {
+    if (token === "0") return true;
+    return units.filter(unit => unit !== "auto").some(unit => {
+      const numericPart = token.endsWith(unit) ? token.slice(0, -unit.length) : "";
+      return /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(numericPart);
+    });
+  };
+
+  const values = normalized.split(/\s+/);
+  if (property === "padding") return values.length >= 1 && values.length <= 4 && values.every(isLength);
+  return values.length === 1 && isLength(normalized);
 }
 
 export function getBuildingPropertySchema(componentType: string): Record<string, BuildingPropertySchema> {
@@ -194,7 +202,7 @@ export function validateBuildingProperties(componentId: string, componentType: s
         valid = typeof value === "object" && value !== null && !Array.isArray(value);
         break;
     }
-    if (valid && definition.units && typeof value === "string") valid = validUnit(value, definition.units);
+    if (valid && definition.units && typeof value === "string") valid = validUnit(value, definition.units, key);
     if (!valid) {
       throw new BadRequestException({
         code: "BUILDING_PROPERTY_INVALID",
