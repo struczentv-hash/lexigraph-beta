@@ -1,58 +1,52 @@
 # 10 — Data Binding and Actions
 
-**Status:** Guardrails approved; detailed registry and contracts open  
+**Status:** Owner-approved source boundaries; detailed typed registries remain an engineering contract  
 **Documented by:** The Grand Prophet
 
 ## 1. Purpose
 
-Data Binding lets supported Components display data from existing Lexigraph capabilities. Actions let Admin configure supported interactions and workflows using approved application operations.
+Data Binding lets supported Components display data from approved Lexigraph capabilities and approved external sources. Actions let Admin configure supported interactions and workflows using a typed, system-managed registry.
 
-These capabilities make Building Mode composable, but they must not become an unrestricted programming or API console.
+Building Mode is not an unrestricted programming or API console. Admin does not need to write JavaScript to configure supported behavior.
 
-## 2. Binding and API boundaries
+## 2. Data Binding source categories
 
-Approved baseline:
-- components may receive data from approved APIs;
-- bindings may combine approved data for presentation;
-- conditional visibility may depend on supported data/state;
-- configured actions may invoke approved operations;
-- backend authorization and domain validation remain authoritative.
+### 2.1 Lexigraph system-approved data
 
-Prohibited:
+Components may bind to data exposed by Lexigraph through explicitly approved, typed data contracts. Examples may include permitted User profile fields, Workspace information, vocabulary records, Graph data and application settings.
+
+These examples do not automatically authorize every field or endpoint. Each source must be explicitly exposed, and the backend's existing ownership, role and domain authorization rules remain authoritative. A User may only receive data that the User is entitled to access.
+
+### 2.2 Approved external sources
+
+V1 may use external data sources only when those sources have been registered and approved by the system.
+
+- Admin may select/configure an approved source through its supported contract.
+- Admin may not enter an arbitrary URL and cause the application to fetch it.
+- External-source credentials must remain server-side and must never be exposed to Page content or the browser.
+- External integrations must respect authorization, validation, rate/resource limits, timeout, error handling and the project's free-tier/no-paid-service constraints.
+- A source is not available merely because it is technically reachable; it must be explicitly approved.
+
+## 3. Prohibited Data Binding behavior
+
+- arbitrary URLs or unrestricted HTTP requests;
 - arbitrary JavaScript or executable snippets;
-- arbitrary API URLs or unrestricted HTTP requests;
 - raw SQL or direct database access;
 - bypassing ownership, role checks or domain invariants;
-- exposing secrets or privileged server configuration to the frontend.
+- exposing secrets or privileged server configuration to the frontend;
+- automatically exposing an entire controller or database model without field-level review.
 
-## 3. Action Registry — candidate taxonomy
+## 4. Typed Action Registry
 
-The following categories are a candidate organization for supported actions, not a finalized complete registry:
+Actions are selected from a system-managed, typed registry. Each registered Action must declare its stable identifier, inputs, outputs, permitted roles, validation, side-effect classification, failure behavior and Preview behavior.
 
-- **Navigate:** navigate to an approved Page or route.
-- **Open Modal:** open an approved dialog/surface if such a host capability is provided.
-- **Toggle:** change a supported local/UI state.
-- **API Action:** invoke a specific allowlisted backend operation.
-- **Form Submission:** validate and submit supported input values.
-- **Conditional Action:** choose among approved actions based on supported conditions.
-- **Composite Action:** execute an ordered or conditional composition of approved actions.
+Candidate action families include navigation, opening supported surfaces, changing supported UI State, approved API operations and form submission. These categories do not imply that every action is already implemented.
 
-Each concrete action must declare its inputs, outputs, permissions, failure behavior and whether it is safe in Preview.
+Admin does not write JavaScript. If a needed operation is not available, the owner may describe the desired function and request/assign a stable identifier (for example, `A019`). Engineering then designs, implements, tests and registers that Action. The identifier is a registry reference, not executable code.
 
-## 4. Example workflow
+## 5. Binding and Action contract
 
-A conceptual Button workflow may be:
-
-1. Validate Form.
-2. Call an approved API operation.
-3. Show a success message.
-4. Refresh the Word List.
-
-This is an explanatory composition example, not a promise that these exact actions or endpoint contracts are already implemented.
-
-## 5. Data Binding contract
-
-Before an API or binding is exposed to Building Mode, its contract must specify:
+Before an API, external source or Action is exposed to Building Mode, its contract must specify:
 - stable identifier and version;
 - permitted roles;
 - input schema and validation;
@@ -64,7 +58,7 @@ Before an API or binding is exposed to Building Mode, its contract must specify:
 - Preview behavior;
 - compatibility and deprecation policy.
 
-The exact allowlist must be created from inspected, existing Lexigraph APIs. Do not invent endpoints or expose an entire controller automatically.
+The exact allowlist must be built from inspected existing Lexigraph APIs and individually approved external sources. Do not invent endpoints or expose an entire controller automatically.
 
 ## 6. Action execution safety
 
@@ -78,14 +72,8 @@ The exact allowlist must be created from inspected, existing Lexigraph APIs. Do 
 
 ## 7. Preview safety
 
-Preview must not accidentally mutate real user data. For each action, specify whether Preview:
-- simulates the action;
-- disables the action;
-- runs against an isolated test context;
-- permits a read-only operation.
+Preview must not accidentally mutate real user data. For each Action, specify whether Preview simulates it, disables it, runs against an isolated test context, or permits a read-only operation. No real mutation should be performed in Preview unless a separate explicit safe test mechanism is designed and approved.
 
-No real mutation should be performed in Preview unless a separate explicit safe test mechanism is designed and approved.
+## 8. Remaining engineering work
 
-## 8. Open questions
-
-The authoritative unresolved Data Binding, Action Registry, and Preview questions are tracked in [The Opened](../../The_Opened.md).
+The owner has decided the source categories and registry direction. The exact system-data field allowlist, approved external-source catalogue, endpoint contracts, Action inventory and runtime implementation remain engineering work and must be reviewed against current APIs and security constraints.
