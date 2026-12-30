@@ -74,7 +74,7 @@ export default function App() {
   const [customPageLoading, setCustomPageLoading] = useState(false);
   const [customPageError, setCustomPageError] = useState("");
   const [tokens, setTokens] = useState<Tokens | null>(null);
-  const [page, setPage] = useState<Page>("vocabulary");
+  const [page, setPage] = useState<Page>(window.location.pathname.startsWith("/admin/custom-configuration/building-mode") ? "building-mode" : "vocabulary");
   const [workspaces, setWorkspaces] = useState<WorkspaceOption[]>([]);
   const [activeWorkspaceId, setActiveWorkspaceId] = useState("");
   const [appearance, setAppearance] = useState<AppearancePreferences>(DEFAULT_APPEARANCE);
@@ -485,6 +485,8 @@ export default function App() {
       <AdminDiagnosticEntry apiBase={API} />
     </main>;
   }
+
+  if (window.location.pathname.startsWith("/admin/custom-configuration/building-mode") && account.role === "ADMIN") return <main className="building-fullscreen-shell"><BuildingModeWorkspace apiRequest={apiRequest} /></main>;
 
   return <main className="admin-shell">
     <aside className="sidebar">
