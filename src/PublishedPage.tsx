@@ -53,8 +53,6 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
     padding: typeof p.padding === "string" ? p.padding : undefined,
     width: typeof p.width === "string" ? p.width : undefined,
     height: typeof p.height === "string" ? p.height : undefined,
-    transform: `translate(${Number(p.offsetX) || 0}px, ${Number(p.offsetY) || 0}px) rotate(${Number(p.rotation) || 0}deg)`,
-    transformOrigin: "center",
   };
   const navigate = () => {
     if (node.action?.id !== "A001") return;
@@ -95,7 +93,7 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
     case "Error State": view = <p role="status" style={style}>{text || "Something went wrong"}</p>; break;
     default: view = null;
   }
-  return <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>{view}</div>;
+  return <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{ transform: `translate(${Number(p.offsetX) || 0}px, ${Number(p.offsetY) || 0}px) rotate(${Number(p.rotation) || 0}deg)`, transformOrigin: "center" }}>{view}</div>;
 }
 export default function PublishedPage({ content, page }: { content: PublishedContent; page: PublishedPageContext }) {
   return <main style={{ minHeight: "100dvh", background: "#fff", color: "#172238", padding: "clamp(16px,4vw,48px)" }}>
