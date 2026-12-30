@@ -4,31 +4,49 @@
 **Source:** Owner-uploaded `Lỗi.pdf` (5 pages)  
 **Status:** Approved hotfix scope; implementation and acceptance pending.
 
+## HF-01 — Background Image coverage and precedence
 
+- The approved Hybrid model uses the existing APPLICATION background as the default across Custom Configuration and Building Mode.
+- Existing Page/area PANEL background settings override the global background only in their own area. Without a local image, the global image remains visible.
+- Background image fit, position, opacity and blur continue to use the existing Media System settings and signed asset URLs. No new storage provider, upload pathway, quota or billing model is introduced.
+- Surface colors must remain translucent enough to reveal the configured background; dark/opaque theme surfaces must not unintentionally cover it.
+- Acceptance: test both layers loaded, global-only fallback, local override precedence, and image coverage at desktop and mobile viewports.
 
-## Building Mode hotfix — PDF-reported HF items (2026-12-30)
+## HF-02 — Building Mode destination taskbars
 
-The owner directed that the five issues documented in the uploaded `Lỗi.pdf` be fixed before continuing the 2.1 workstream. This hotfix is limited to the Admin Building Mode authoring experience and must not expand the deferred Existing UI Editing scope.
+- Replace the three small card/tab controls with full-width horizontal taskbar rows for **Create new draft**, **Draft**, and **Edit mode**.
+- Each row has a clear label, supporting description, active state, hover state and keyboard focus indicator.
+- Preserve exactly these three destinations and their distinct roles.
 
-| ID | Reported issue | Required acceptance |
-|---|---|---|
-| HF-01 | Global Background Image does not cover the Custom Configuration / Building Mode areas; Appearance background/color surfaces remain visible as dark regions. | Global Background Image is the default across the Admin Custom Configuration and Building Mode surfaces. A Page/area override wins locally; without an override the global image is used. Background sizing/positioning covers the intended viewport without uncovered dark gaps, and Appearance color/mode must not paint over the image. |
-| HF-02 | Create new draft, Draft and Edit mode are presented as small cards/tabs rather than taskbar-like rows. | Present the three destinations as clear horizontal taskbar rows, matching the supplied PDF reference, with visible labels and active/hover/focus states. Preserve their distinct destinations and existing scope boundaries. |
-| HF-03 | Selecting a Building Mode destination replaces content in-place instead of opening a separate Page. | Each destination opens its own routed Page within the existing Lexigraph application. Browser back/forward and direct route refresh work; the Building Mode landing page is not retained behind an in-place content swap. Edit mode remains a placeholder and must not implement Existing UI Editing. |
-| HF-04 | The authoring editor occupies only a constrained portion of the application and leaves the main Navigation Bar visible. | The editor route uses the full browser viewport, including the area otherwise occupied by the application Navigation Bar. No inherited max-width/container/padding constrains the editor. Internal editor toolbar and responsive panels remain usable. |
-| HF-05 | Components cannot be dragged/repositioned directly on the Draft Canvas. | Pointer drag on a Component moves it directly on Canvas and updates its persisted Draft position. Dragging empty Canvas remains available for Canvas navigation where supported; interactive controls inside Components must not initiate a move. Pointer cancellation, bounds/coordinates, selection and autosave must be handled safely. |
+## HF-03 — Separate destination Pages
 
-### Scope and non-goals
+- Each destination uses its own internal application route and renders as a distinct Page, rather than swapping content inside the same Building Mode landing view.
+- Direct route refresh and browser back/forward must behave consistently.
+- **Edit mode remains a placeholder.** It must not implement Existing UI Editing or mutate protected System Pages.
+- No separate domain, microsite, or application shell is created.
 
-- Background behavior follows the approved Hybrid decision: Global Background by default, with Page/area-level overrides taking precedence. Do not introduce a second competing background system.
-- HF-02 and HF-03 apply to the existing three Building Mode destinations. They do not authorize functional Existing UI Editing.
-- HF-04 is a full-viewport authoring shell, not a new domain, microsite, or separate application.
-- HF-05 changes only Draft Component layout metadata; it must not mutate canonical vocabulary data or Published Versions. Use the existing Draft persistence/revision safeguards.
-- Input and Select runtime functionality is not part of this hotfix; keep their current scope unchanged.
-- No production data operation, production configuration change, migration, merge or deployment is authorized by this hotfix instruction.
+## HF-04 — Full-viewport authoring editor
 
-### Regression gate
+- Building Mode authoring occupies the full browser viewport (100vw × 100dvh), including the area otherwise occupied by the primary Navigation Bar.
+- The editor must not inherit the normal page-content max-width, outer padding, topbar, sidebar or card constraints.
+- Keep the editor's own toolbar, Layers/Components, Canvas and Properties Panel usable and responsive.
 
-Add browser-level coverage for global/local background precedence and coverage; taskbar presentation; distinct routed destinations and browser navigation; full-viewport editor geometry with app navigation hidden; and pointer drag repositioning with saved Draft coordinates. Retain existing API, frontend, database, accessibility/keyboard and Chromium acceptance checks. A fix is not complete merely because unit CI passes.
+## HF-05 — Direct Canvas drag/reposition
 
-**Status at documentation time:** Reported issues are recorded as required fixes, not yet marked implemented or verified.
+- Admin can drag a Component directly on the Draft Canvas to reposition it.
+- Pointer movement previews the position; release commits one X/Y offset change through the existing Draft change/autosave flow.
+- Dragging a Component preserves its identity and selection. Dragging a selected Component must not discard an existing multi-selection.
+- Interactive descendants (buttons, inputs, selects, textareas, links and contenteditable elements) must retain their native pointer interaction and must not initiate Component movement.
+- Pointer cancellation must discard the transient drag preview without committing an unintended offset.
+- The operation changes Draft presentation metadata only. It must not mutate canonical vocabulary records or immutable Published Versions.
+
+## Scope boundaries
+
+- No Input/Select runtime expansion; the owner stated this is not currently needed.
+- No Existing UI Editing implementation; Edit mode remains a protected placeholder.
+- No database migration, production data operation, production configuration change, merge or deployment is authorized by this hotfix.
+- Reuse the existing Media System and its authorization, ownership, quota, upload verification and signed-read safeguards.
+
+## Regression gate
+
+Chromium acceptance must verify HF-01 global/local background behavior and coverage; HF-02 taskbar presentation; HF-03 separate route and browser history behavior; HF-04 full viewport with app navigation hidden; and HF-05 direct Canvas drag persistence, selection preservation, interactive-child exclusion and pointer cancellation. Keep all existing frontend, backend, database and browser regression checks.
