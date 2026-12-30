@@ -113,3 +113,29 @@ The authoritative unresolved Page-management questions are tracked in [The Opene
 The existing PR #173 Page Link slice is not the final Navigation model. It must be reconciled with the independent Navigation Trigger design above. In particular, a Page's exposure value must not automatically create a Navigation entry, and a Page Link component must not be used as a substitute for a Navigation Trigger.
 
 Unlisted direct-access behavior remains an owner-decision gate for authored Pages. System Page customization/protection belongs to a future child version. Navigation Trigger creation is ADMIN-only; public rendering continues to enforce the server-side Page access policy.
+
+## 8. Future Existing Page Edit Mode — owner clarification (30 December 2026)
+
+This section records the intended future experience only. Existing UI Editing remains outside Lexigraph 2.1 and is not authorized for implementation by this documentation update.
+
+### Admin entry control
+- On an eligible existing Page, an **Edit Page** control is available to ADMIN only.
+- Ordinary visitors do not see the control. Its absence from the visitor UI is presentation behavior, not the authorization boundary; the destination and all editing APIs must independently enforce ADMIN authorization.
+- The owner's earlier description of “hidden UI” means this Admin-only Edit Page button, not a hidden Component within Page A.
+
+### Open the existing Page Draft
+- Activating Edit Page opens the **existing Draft for that same Page** in the shared Building Module editor.
+- It does not create a new Page, select a different Page's Draft, or edit the currently Published Version in place.
+- The Page's original assistant/system-created UI must be retained as structured, editable asset/Component data. A flattened screenshot or render-only asset cannot satisfy the intended element-level editing workflow.
+- Once opened, the Admin uses the ordinary Building Module visual editing model to reposition and resize elements, change colors/styles, add/remove Components, modify layout and configure supported interactions.
+- The shared editor must be reused; Edit Mode is an entry flow, not a parallel editor.
+
+### Save and publication boundary
+- Changes are Draft changes and must preserve the existing Draft revision/conflict/recovery safeguards.
+- Save does not itself replace the active Published Version. Existing Publish and immutable Published Version rules continue to govern when visitors receive the updated Page.
+- This section does not introduce new autosave, history, rollback or publication semantics.
+
+### Explicit non-scope and unresolved design
+- This direction does not automatically make arbitrary hard-coded React UI or every System Page editable.
+- Eligibility and migration/adaptation of legacy hard-coded Pages, protected/locked System Page regions, detailed access policy, and behavior when no existing Draft is available remain for a separately reviewed future child-version design.
+- The current Phase B Edit mode placeholder remains non-functional until that future work is explicitly authorized.
