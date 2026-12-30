@@ -1276,3 +1276,16 @@ PR #172 now contains additive Page/Draft/Published Version/Reusable Definition p
 - Admin controls the Trigger label and its position in the existing Main Navigation. Trigger activation opens the published Page within the existing application shell. Removing a Trigger does not delete or unpublish its Page.
 - Page Link components remain separate from Navigation Triggers. Grouping, role visibility, nested navigation and additional Trigger locations remain out of scope pending further owner decisions.
 - Documentation-first update on the existing PR #173 branch; implementation follows in the same PR. No merge or deployment is authorized.
+
+
+## 2026-12-30 — UI Building Module C–D owner-decision documentation hotfix
+
+- Reconciles Reusable Components with the owner-approved snapshot model: existing Instances remain independent; parent edits affect future Instances only; Custom Variations remain linked to the parent; parent deletion removes Variations but preserves existing Instances; Sync to Children and Archive/Restore are removed.
+- Records Custom Variation rename/edit/delete and automatic numeric suffixes for duplicate names.
+- Replaces separate Visual/Logic State categories with one Unified State System supporting built-in and Admin-defined custom States.
+- Records the typed Action Registry direction and the owner's proposed identifier-based workflow for requesting new Actions without writing JavaScript.
+- Defines Data Binding sources as Lexigraph system-approved data plus registered/approved external sources; arbitrary URL/API calls remain prohibited.
+- Resolves Draft/Preview decisions: offline editing with revision-checked recovery, Live Preview from current editor state, Full Preview from the latest server-confirmed Draft, bounded autosave retry, recovery preservation and inline plus consolidated validation feedback.
+- Removes resolved OPEN-032–036, OPEN-038 and OPEN-045–047. OPEN-037, OPEN-039 and OPEN-040–044 remain open.
+- Documentation-only. No source code, Prisma schema, migration, production data operation, secret/configuration change, merge or deployment is included.
+- Git attribution: The Grand Prophet.
