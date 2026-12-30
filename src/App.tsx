@@ -126,6 +126,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const onPopState = () => {
+      if (page === "building-mode" && !window.location.pathname.startsWith("/admin/custom-configuration/building-mode")) {
+        setPage("custom-configuration");
+        setCustomPage(null);
+        setNotice("");
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [page]);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = appearance.mode;
     document.documentElement.style.setProperty("--user-accent", appearance.accentColor);
     document.documentElement.style.setProperty("--user-accent-foreground", contrastingTextColor(appearance.accentColor));
@@ -527,7 +539,7 @@ export default function App() {
         {!customPage && !customPageLoading && !customPageError && <>
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
         {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}
-        {(page === "custom-configuration" || page === "custom-configuration-preview-pin") && account.role === "ADMIN" && <AdminCustomConfiguration apiRequest={apiRequest} page={page} onNavigate={setPage} />}
+        {(page === "custom-configuration" || page === "custom-configuration-preview-pin") && account.role === "ADMIN" && <AdminCustomConfiguration apiRequest={apiRequest} page={page} onNavigate={next => { if (next === "building-mode") window.history.pushState({ buildingMode: true, destination: "create" }, "", "/admin/custom-configuration/building-mode/create"); setPage(next); }} />}
         {page === "building-mode" && account.role === "ADMIN" && <BuildingModeWorkspace apiRequest={apiRequest} />}
         {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} account={account} />}
         {page === "appearance" && <AppearanceSettings settings={appearance} onPreview={setAppearance} onSave={saveAppearance} />}
