@@ -78,7 +78,7 @@ async function main() {
     await pageView.locator(".workspace-main").evaluate(element => { element.style.setProperty("--media-workspace-image", 'url("https://background.test/global.png")'); element.style.setProperty("--media-workspace-fit", "cover"); });
     assert((await pageView.locator(".workspace-main").evaluate(element => getComputedStyle(element, "::before").backgroundImage)).includes("global.png"), "The Global APPLICATION background must cover Custom Configuration.");
     await pageView.getByRole("button", { name: /Building Mode/ }).click();
-    await pageView.getByRole("heading", { name: "Building Mode" }).waitFor();
+    await pageView.locator(".building-mode-subnav").waitFor();
     const editorShell = pageView.locator(".building-mode-page");
     await pageView.locator(".building-mode-page").evaluate(element => { element.style.setProperty("--media-workspace-image", 'url("https://background.test/global.png")'); element.style.setProperty("--media-workspace-fit", "cover"); element.style.setProperty("--media-panel-image", 'url("https://background.test/local.png")'); element.style.setProperty("--media-panel-fit", "cover"); });
     assert((await pageView.locator(".building-mode-page").evaluate(element => getComputedStyle(element, "::before").backgroundImage)).includes("global.png"), "The Global APPLICATION background must cover Building Mode.");
