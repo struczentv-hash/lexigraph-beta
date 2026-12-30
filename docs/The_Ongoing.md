@@ -141,3 +141,14 @@ PR #177 is merged at `913bc60933c5782123ac37ef46732d6c04b731d2` and completed th
 
 Current PR #178 implementation includes typed width/height/translation/rotation properties, editor and Published renderer support, schema-aware batch Property updates through one undo snapshot, keyboard nudge, multi-selection sibling drag/drop, typed Data Binding output compatibility, and server validation that A001 targets an already-published Page. Exact-head Push/PR CI and expanded browser acceptance remain required before completion. No production deployment or data operation is included.
 
+
+
+## PR #178 pre-merge correction pass — five owner-reported defects
+
+- Keyboard shortcuts now remain available when a Layers row button owns focus, while native text/select controls retain their own key behavior; Version History modal suppresses editor shortcuts.
+- Published component transforms are applied to the same outer wrapper layer as editor Preview, including inline and form controls.
+- A001 target selection uses only already-published Pages instead of a free-text slug.
+- Property unit validation requires a numeric value followed by a declared unit, or `auto`; suffix-only strings are rejected.
+- Added focused regressions for Layer Arrow/Delete/Undo, dialog shortcut isolation, Published wrapper transforms, A001 published-target selection, and malformed units. Exact-head CI is required before considering this correction pass verified.
+- PR remains open and unmerged; no production operation or deployment.
+- Git attribution: The Grand Prophet.
