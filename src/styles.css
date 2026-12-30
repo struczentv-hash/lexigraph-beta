@@ -1731,3 +1731,15 @@ body:has(.graph-focus-mode) { overflow: hidden !important; }
 .building-editor-exit:hover{border-color:var(--color-accent);color:var(--color-accent)}
 .building-editor-exit:focus-visible{outline:3px solid var(--color-focus-ring,rgba(79,70,229,.25));outline-offset:2px}
 @media(max-width:760px){.building-editor-fullscreen>.building-editor{grid-template-rows:auto minmax(0,1fr)}}
+
+
+/* OPEN-042 — Draft Canvas zoom is editor viewport state, never Page content. */
+.building-canvas-zoom-controls{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-canvas-raised)}
+.building-editor-toolbar .building-canvas-zoom-controls button{min-width:30px;padding:6px 8px;border:0;border-radius:5px;color:var(--color-text-secondary);font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
+.building-editor-toolbar .building-canvas-zoom-controls button[aria-label="Reset zoom to 100 percent"]{min-width:52px}
+.building-editor-toolbar .building-canvas-zoom-controls button:hover:not(:disabled){background:var(--color-accent-soft);color:var(--color-accent)}
+.building-editor-toolbar .building-canvas-zoom-controls button:disabled{opacity:.4;cursor:not-allowed}
+.building-canvas-stage{position:relative;flex:none}
+.building-canvas-stage>.building-page-frame{position:absolute;top:0;left:0;margin:0;transform-origin:top left;transition:transform .12s ease}
+@media(prefers-reduced-motion:reduce){.building-canvas-stage>.building-page-frame{transition:none}}
+@media(max-width:760px){.building-canvas-zoom-controls{order:3}.building-editor-toolbar .building-canvas-zoom-controls button{padding:6px}}
