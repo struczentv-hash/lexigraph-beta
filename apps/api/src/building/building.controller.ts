@@ -1,0 +1,82 @@
+import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Put, Req, UseGuards } from "@nestjs/common";
+import { AuthGuard, type AuthenticatedUser } from "../auth/auth.guard.js";
+import { Roles } from "../auth/roles.decorator.js";
+import { RolesGuard } from "../auth/roles.guard.js";
+import { BuildingService } from "./building.service.js";
+
+interface RequestWithUser { user: AuthenticatedUser; }
+function body(value: unknown): Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new BadRequestException("Request body must be an object.");
+  return value as Record<string, unknown>;
+}
+function uuid(value: string): string {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) throw new BadRequestException("id must be a UUID.");
+  return value;
+}
+
+@Controller("building")
+@UseGuards(AuthGuard, RolesGuard)
+@Roles("ADMIN")
+export class BuildingController {
+  constructor(private readonly building: BuildingService) {}
+
+  @Get("components")
+  listDefinitions() { return this.building.listDefinitions(); }
+
+  @Post("components")
+  createDefinition(@Req() req: RequestWithUser, @Body() raw: unknown) {
+    const data = body(raw);
+    if (typeof data.name !== "string") throw new BadRequestException("name is required.");
+    if (data.description !== undefined && data.description !== null && typeof data.description !== "string") throw new BadRequestException("description must be text.");
+    return this.building.createDefinition(req.user.id, data.name, typeof data.description === "string" ? data.description : null, data.content);
+  }
+
+  @Patch("components/:id/archive")
+  archiveDefinition(@Param("id") id: string) { return this.building.setDefinitionArchived(uuid(id), true); }
+
+  @Patch("components/:id/restore")
+  restoreDefinition(@Param("id") id: string) { return this.building.setDefinitionArchived(uuid(id), false); }
+
+  @Get("pages")
+  list() { return this.building.list(); }
+
+  @Post("pages")
+  create(@Req() req: RequestWithUser, @Body() raw: unknown) {
+    const value = body(raw).title;
+    if (typeof value !== "string") throw new BadRequestException("title is required.");
+    return this.building.create(req.user.id, value);
+  }
+
+  @Patch("pages/:id")
+  updateSettings(@Param("id") id: string, @Body() raw: unknown) {
+    const data = body(raw);
+    if (typeof data.title !== "string" || !["NAVIGATION", "PAGE_LINK", "UNLISTED"].includes(String(data.exposure))) {
+      throw new BadRequestException("title and a valid exposure mode are required.");
+    }
+    return this.building.updateSettings(uuid(id), data.title, data.exposure as "NAVIGATION" | "PAGE_LINK" | "UNLISTED");
+  }
+
+  @Get("pages/:id")
+  get(@Param("id") id: string) { return this.building.get(uuid(id)); }
+
+  @Put("pages/:id/draft")
+  saveDraft(@Req() req: RequestWithUser, @Param("id") id: string, @Body() raw: unknown) {
+    const data = body(raw);
+    if (typeof data.expectedRevision !== "number") throw new BadRequestException("expectedRevision is required.");
+    return this.building.saveDraft(req.user.id, uuid(id), data.content, data.expectedRevision);
+  }
+
+  @Post("pages/:id/publish")
+  publish(@Req() req: RequestWithUser, @Param("id") id: string, @Body() raw: unknown) {
+    const revision = body(raw).expectedRevision;
+    if (typeof revision !== "number") throw new BadRequestException("expectedRevision is required.");
+    return this.building.publish(req.user.id, uuid(id), revision);
+  }
+}
+
+@Controller("building/public")
+export class BuildingPublicController {
+  constructor(private readonly building: BuildingService) {}
+  @Get(":slug")
+  get(@Param("slug") slug: string) { return this.building.publicPage(slug); }
+}

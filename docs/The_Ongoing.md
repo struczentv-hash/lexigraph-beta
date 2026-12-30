@@ -1,54 +1,104 @@
 # The Ongoing
 
 **Updated at:** 30 December 2026  
-**Current main:** `68beac14827a2aab7ba49efb4c2c6e34412cfa82`  
+**Current main:** `887a5e1af9ee49eaee7ee0c0219aa2cf85364428`  
 **Documented by:** The Grand Prophet
 
 ## Active workstream
 
-**UI Building Module — Phase B: Building Workspace.** PR #170 was merged into `main` at `68beac14827a2aab7ba49efb4c2c6e34412cfa82`. Phase A documentation baseline is now on main. The owner has authorized Phase B implementation.
+**UI Building Module — Phases C, D and E: Component System, Draft & Preview, Global Publishing.**
 
-Current delivery sequence:
-1. Phase B documentation/scope alignment.
-2. Phase B Building Workspace implementation in a separate PR.
-3. Exact-head CI and acceptance review.
-4. Stop before merge or deployment pending owner approval.
+Phase B was implemented and merged through PR #171 at `887a5e1af9ee49eaee7ee0c0219aa2cf85364428`. Exact-head GitHub Actions run #2915 completed successfully for both required jobs. This verifies CI, not production deployment or production testing.
 
-## Phase B scope
+The owner has authorized work on Phases C, D and E. Delivery remains sequential and documentation-first, with one PR at a time:
 
-- ADMIN-only Building Mode navigation under Admin → Custom Configuration → Building Mode.
-- Three subnavigation destinations: **Create new draft**, **Draft**, and **Edit mode**.
-- Building Editor shell: 56px top toolbar, 300px left sidebar, flexible Canvas, 320px Properties Panel.
-- Layers/Components sidebar, Canvas workspace, Properties Panel and Desktop/Tablet/Mobile viewport controls.
-- Canvas content frame baseline: 1440×900; default Page background: #FFFFFF.
-- Laptop-first editor layout with responsive adaptation for smaller viewports.
-- Keep Draft, Edit mode and Builder navigation distinct.
+1. CDE technical contract and unresolved owner decisions.
+2. Phase C Component System implementation and acceptance.
+3. Phase D Draft & Preview implementation and acceptance.
+4. Phase E Global Publishing implementation and acceptance.
+5. Stop for owner review; merge and production deployment remain separately gated.
 
-Phase B provides the workspace shell and navigation surfaces. Draft persistence/management behavior belongs to Phase D. Full component authoring/manipulation belongs to Phase C. Edit mode's actual Access/UI mutation rules remain subject to the existing unresolved access and System Page protection policies; Phase B must not bypass them.
+## Phase B verified baseline
+
+- ADMIN-only Building Mode entry under Admin → Custom Configuration.
+- Three Building Mode destinations: Create new draft, Draft, and Edit mode.
+- Editor shell: 56px toolbar, 300px left sidebar, flexible Canvas, 320px Properties Panel.
+- Layers/Components tabs, central Canvas and Content/Style/Advanced/Interactions Properties tabs.
+- Desktop/Tablet/Mobile viewport controls, 1440×900 Page frame and #FFFFFF default Page background.
+- Phase B deliberately leaves component authoring to C, Draft persistence/lifecycle to D, and actual Edit mode Access/UI mutation gated by unresolved security policies.
+
+## Phase C — Component System
+
+Authorized scope:
+- The selected 19 V1 component types; do not expand the inventory.
+- Component Instance identity, Draft-scoped IDs and non-executable Notes.
+- Component hierarchy, nesting, selection, editing operations and group operations.
+- Reusable Definitions and instances, selective overrides, archive/restore/delete and explicit Sync to Children.
+- Visual/Logic States and supported Action composition.
+- Typed validation, accessibility, resource limits and circular reusable dependency prevention.
+
+Implementation blockers requiring explicit contract resolution before affected code:
+- OPEN-032–036: reusable override conflicts, definition edit lifecycle, Sync impact preview, incompatible child structures, categories and archived references.
+- OPEN-037–039: component property schemas/defaults, state transitions, and persisted versus runtime-derived state.
+- OPEN-041–044: independent sidebar state, Canvas navigation/shortcuts, nested multi-select boundaries, and selection lifecycle.
+- Data Binding and Action Registry contracts in technical document 10 are candidate guardrails, not a finalized allowlist. Do not implement arbitrary API access, JavaScript or raw SQL.
+
+## Phase D — Draft & Preview
+
+Authorized scope:
+- One recoverable current Draft per Page unless a later owner decision changes the model.
+- Autosave, confirmed save status, retry and recovery.
+- Live Preview and Full Preview, responsive viewport preview.
+- Draft/Page validation feedback and safe Preview action isolation.
+
+Implementation blockers:
+- OPEN-045: autosave debounce/interval and save-status vocabulary.
+- OPEN-046: offline editing and local recovery boundary.
+- OPEN-047: Live Preview treatment of unsaved in-memory changes versus Full Preview of latest confirmed saved Draft.
+- Concurrent editing and mutating-action Preview policies must remain explicitly constrained; do not infer unsupported behavior.
+
+## Phase E — Global Publishing
+
+Authorized scope:
+- Server-side ADMIN authorization and complete validation before publication.
+- Immutable Published Version snapshots.
+- Global activation of a successful Publish.
+- Failure isolation: a failed Publish must leave the currently active version unchanged.
+- Protect the active Published Version.
+
+Technical contract required before implementation:
+- Define Page/Draft/Published Version persistence and references.
+- Define atomic activation and transaction/failure-recovery semantics against the actual Neon PostgreSQL/Prisma stack.
+- Define asset/reference snapshot integrity and how the renderer resolves the active Published Version.
+- Keep rollback/version-history UI and lifecycle in Phase F unless required minimal foundations are explicitly specified for E.
+- Do not expose incomplete Draft content to Users or allow USER Publish API access.
 
 ## Current technical source of truth
 
-- [Technical documentation index](technical/README.md)
 - [UI Building Module README](technical/UI%20Building%20Module/README.md)
-- [Building Workspace specification](technical/UI%20Building%20Module/08_Building_Workspace.md)
-- [UI Building Module roadmap](roadmap/08_ui-building-module.md)
-- Unresolved questions: [The Opened](The_Opened.md)
+- [Roadmap](roadmap/08_ui-building-module.md)
+- [Component System](technical/UI%20Building%20Module/03_Component_System.md)
+- [Component Library V1](technical/UI%20Building%20Module/04_Component_Library_V1.md)
+- [Reusable Components](technical/UI%20Building%20Module/05_Reusable_Components.md)
+- [Properties and States](technical/UI%20Building%20Module/06_Properties_and_States.md)
+- [Draft and Preview](technical/UI%20Building%20Module/09_Draft_and_Preview.md)
+- [Data Binding and Actions](technical/UI%20Building%20Module/10_Data_Binding_and_Actions.md)
+- [Publishing and Rollback](technical/UI%20Building%20Module/11_Publishing_and_Rollback.md)
+- [Security and Validation](technical/UI%20Building%20Module/12_Security_and_Validation.md)
+- [Unresolved decisions](The_Opened.md)
 
-## Operational and security gates
+## Binding project and release constraints
 
-- Building Mode is ADMIN-only; backend authorization remains mandatory.
-- No arbitrary JavaScript, unrestricted API access, paid services, or Gemini activation.
-- No production schema migration, production data operation, credential/configuration change, or deployment is included in Phase B.
-- Do not mutate Published Pages from Draft/editor interactions.
-- Do not implement Access/UI mutations in Edit mode until the relevant authorization, protected-page and access-policy contracts are resolved.
-- Work on one PR at a time. Documentation first, implementation second.
-- CI must pass on the exact final PR head. Never claim unverified tests, merge, deployment or production testing.
+- ADMIN authorization must be enforced by the backend, not merely by hiding UI.
+- No arbitrary JavaScript, unrestricted API/HTTP access, raw SQL, or bypass of existing domain authorization.
+- Draft/editor/Preview operations must not mutate active Published Pages or canonical vocabulary data.
+- Preserve all existing user data; use transactions and test ownership/authorization boundaries.
+- No production migration, production data operation, secret/configuration change or deployment without separate explicit owner approval.
+- Work on one PR at a time. Documentation first. Exact-head CI must pass.
+- Gemini remains disabled unless separately approved; no paid fallback or paid infrastructure.
+- No merge without explicit owner approval.
 
-## Binding project constraints
 
-- One canonical vocabulary database per User. Workspaces reference canonical records and never duplicate them.
-- ALL includes current and future senses; CUSTOM includes explicitly selected senses only.
-- Cluster membership is shared canonical data; warn about global effects when editing.
-- TSV Import requires preview and explicit commit. Never fabricate Vietnamese meanings or silently overwrite user corrections.
-- Gemini remains disabled unless explicitly approved; no paid fallback.
-- Prefer free services. No mandatory payment card, automatic billing, pay-as-you-go, paid upgrade, or Cloudflare R2.
+## Direct implementation update — 30 December 2026
+
+Owner requested implementation of C–D–E immediately without a pre-implementation documentation gate. PR #172 now contains the first implementation slice. Exact-head CI passed on dd9c8f15f0c271bafce8385f8b642fede4a0c896. Remaining acceptance gaps are tracked in PR #172; do not mark C, D or E fully complete yet. No merge or production deployment.

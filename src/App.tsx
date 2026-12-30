@@ -14,7 +14,8 @@ import { clearMediaObjectUrlCache, getMediaObjectUrl, getMediaObjectUrls } from 
 import { contrastingTextColor, DEFAULT_APPEARANCE, type AppearancePreferences } from "./appearance";
 import AdminDiagnosticEntry from "./AdminDiagnosticEntry";
 import AdminCustomConfiguration from "./AdminCustomConfiguration";
-import BuildingModeWorkspace from "./BuildingModeWorkspace";
+import BuildingModeWorkspace from "./BuildingModeWorkspaceV2";
+import PublishedPage, { type PublishedContent } from "./PublishedPage";
 
 type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string; avatarMediaAsset?: { id: string; version: number } | null };
@@ -63,6 +64,8 @@ async function errorMessage(response: Response): Promise<string> {
 
 export default function App() {
   const [account, setAccount] = useState<Account | null>(null);
+  const [publishedContent, setPublishedContent] = useState<PublishedContent | null>(null);
+  const [publishedRouteState, setPublishedRouteState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [tokens, setTokens] = useState<Tokens | null>(null);
   const [page, setPage] = useState<Page>("vocabulary");
   const [workspaces, setWorkspaces] = useState<WorkspaceOption[]>([]);
@@ -99,6 +102,21 @@ export default function App() {
   }, []);
 
   useEffect(() => { void checkSetupStatus(); }, [checkSetupStatus]);
+
+  useEffect(() => {
+    const match = window.location.pathname.match(/^\/p\/([a-z0-9-]+)\/?$/i);
+    if (!match) return;
+    let active = true;
+    setPublishedRouteState("loading");
+    void fetch(apiUrl(`/building/public/${encodeURIComponent(match[1])}`))
+      .then(async response => {
+        if (!response.ok) throw new Error("This Page is unavailable or has not been published.");
+        return response.json() as Promise<{ content: PublishedContent }>;
+      })
+      .then(result => { if (active) { setPublishedContent(result.content); setPublishedRouteState("ready"); } })
+      .catch(() => { if (active) setPublishedRouteState("error"); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = appearance.mode;
@@ -142,7 +160,7 @@ export default function App() {
   }, [apiRequest]);
 
   useEffect(() => {
-    if (!account || !tokens) {
+  if (!account || !tokens) {
       setWorkspaces([]);
       setActiveWorkspaceId("");
       return;
@@ -358,6 +376,10 @@ export default function App() {
     setAppearance(saved);
   }
 
+  if (publishedRouteState === "loading") return <main className="auth-screen"><section className="login-card"><h1>Loading Page…</h1></section></main>;
+  if (publishedRouteState === "error") return <main className="auth-screen"><section className="login-card"><h1>Page unavailable</h1><p>This Page is not published or is not publicly exposed.</p></section></main>;
+  if (publishedContent) return <PublishedPage content={publishedContent} />;
+
   if (!account || !tokens) {
     if (setupStatus === null) return <main className="auth-screen auth-layout"><aside className="auth-story" aria-label="About Lexigraph">
         <div className="auth-story-brand"><span className="brand-mark">L</span><span>LEXIGRAPH</span></div>
@@ -459,7 +481,7 @@ export default function App() {
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
         {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}
         {(page === "custom-configuration" || page === "custom-configuration-preview-pin") && account.role === "ADMIN" && <AdminCustomConfiguration apiRequest={apiRequest} page={page} onNavigate={setPage} />}
-        {page === "building-mode" && account.role === "ADMIN" && <BuildingModeWorkspace />}
+        {page === "building-mode" && account.role === "ADMIN" && <BuildingModeWorkspace apiRequest={apiRequest} />}
         {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} account={account} />}
         {page === "appearance" && <AppearanceSettings settings={appearance} onPreview={setAppearance} onSave={saveAppearance} />}
         {page === "media" && <MediaWorkspace apiRequest={apiRequest} account={account} onMediaUpdated={handleMediaUpdated} />}

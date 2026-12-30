@@ -1,8 +1,8 @@
 # UI Building Module
 
-**Status:** Phase A baseline merged; Phase B authorized on 30 December 2026  
+**Status:** Phase A baseline and Phase B implementation merged; Phases C, D and E authorized on 30 December 2026  
 **Product direction:** Owner-approved during discussion on 29 December 2026  
-**Implementation:** Phase B authorized; subsequent phases remain separately gated  
+**Implementation:** Phase B merged and CI passed; Phases C–E authorized, with technical-contract gates before affected implementation  
 **Documented by:** The Grand Prophet
 
 ## Purpose
@@ -63,4 +63,7 @@ All unresolved product and technical questions are tracked in [The Opened](../..
 
 ## Approval and implementation boundary
 
-This document records the current product direction and design baseline. It does not authorize implementation, schema changes, migrations, production data operations, merging or deployment. Each implementation phase requires its own scope review and explicit owner authorization.
+Phase B is implemented and merged. The owner has authorized Phases C, D and E in sequence. This authorization does not resolve the open technical contracts or authorize unreviewed architecture. Documentation must precede implementation; resolve affected open decisions before coding. Exact-head CI is required. Merge, production schema migrations/data operations, configuration changes and deployment remain separately gated.
+
+
+**C–D–E implementation note (30 December 2026):** PR #172 contains the first implementation slice and exact-head CI passed. Full phase acceptance is still in progress; see PR #172 for remaining gaps and release boundaries.
