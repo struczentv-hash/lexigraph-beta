@@ -35,7 +35,7 @@ function Preview({node,selected,onSelect,readonly=false}:{node:Node;selected:str
  case "Icon":view=<span style={style}>{String(p.name??"✦")}</span>;break;
  case "Divider":view=<hr/>;break;
  case "Badge":view=<span style={{display:"inline-block",borderRadius:99,padding:"4px 10px",background:"#e8eaff",color:"#3730a3",...style}}>{txt}</span>;break;
- case "Link":view=typeof p.targetSlug==="string"&&/^[a-z0-9-]+$/i.test(p.targetSlug)?<a href={"/p/"+encodeURIComponent(p.targetSlug)} style={{color:"#4f46e5",textDecoration:"underline",...style}}>{txt}</a>:<span style={{color:"#4f46e5",textDecoration:"underline",...style}}>{txt}</span>;break;
+ case "Link":view=readonly&&typeof p.targetSlug==="string"&&/^[a-z0-9-]+$/i.test(p.targetSlug)?<a href={"/p/"+encodeURIComponent(p.targetSlug)} style={{color:"#4f46e5",textDecoration:"underline",...style}}>{txt}</a>:<span style={{color:"#4f46e5",textDecoration:"underline",...style}}>{txt}</span>;break;
  case "Button":view=<button type="button" disabled>{txt}</button>;break;
  case "Input":view=<input disabled placeholder={String(p.placeholder??"Input")}/>;break;
  case "Select":view=<select disabled><option>{String(p.placeholder??"Select")}</option></select>;break;
