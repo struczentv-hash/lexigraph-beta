@@ -20,6 +20,12 @@ describe("Building Canvas multi-selection operations", () => {
     expect(row.children.map(child => child.id)).toEqual(["c", "a", "b"]);
   });
 
+  it("moves sibling selection roots into a valid Container as one operation", () => {
+    const result = moveNodes(tree(), ["a", "b"], "other", true);
+    expect(result.children[0].children.map(child => child.id)).toEqual(["c"]);
+    expect(result.children[1].children.map(child => child.id)).toEqual(["d", "a", "b"]);
+  });
+
   it("rejects structural moves across different immediate parents", () => {
     const original = tree();
     expect(moveNodes(original, ["a", "d"], "c", false)).toBe(original);
