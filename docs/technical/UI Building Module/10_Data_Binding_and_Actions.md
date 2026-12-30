@@ -77,3 +77,13 @@ Preview must not accidentally mutate real user data. For each Action, specify wh
 ## 8. Remaining engineering work
 
 The owner has decided the source categories and registry direction. The exact system-data field allowlist, approved external-source catalogue, endpoint contracts, Action inventory and runtime implementation remain engineering work and must be reviewed against current APIs and security constraints.
+
+
+## 9. Initial implementation status — PR #176
+
+The initial registry currently exposes:
+- `A001` — navigate to a published Page by validated internal slug; Preview simulates/disables execution and the published renderer performs only this registered navigation action.
+- `D001` — read the current Page title.
+- `D002` — read the current Page slug.
+
+Page content validation rejects unknown Action IDs and unapproved Data Binding IDs. This is intentionally a narrow initial allowlist, not completion of the full Action Registry or all Lexigraph Data Binding sources. Additional Actions and data fields must be derived from inspected, authorized existing contracts and tested for role/ownership scope before registration.

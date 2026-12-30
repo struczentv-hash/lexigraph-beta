@@ -335,3 +335,8 @@ The implementation increment based on main `c3a3f88a565879533f2c8f2069f1dc64bb93
 - Local recovery preservation across revision conflicts, explicit reload-server / recover-as-separate-Page-copy choices, offline status and bounded autosave retries.
 
 **Status: Partial implementation only.** Do not mark Phase C or D complete. Full property/state schema/runtime, complete editor operations, typed Action/Data Binding, structured validation UI and end-to-end recovery/concurrency acceptance remain outstanding. Exact-head CI is required.
+
+
+## 12. Phase C–D implementation status — PR #176
+
+The current PR #176 branch has added an initial typed Property Schema registry and server validation, responsive cascade/condition helpers, deterministic State resolution and State-config validation, Layers multi-select and drag/drop foundations, and a narrow safe Action/Data Binding registry. These are implementation increments only. They do not satisfy the complete OPEN-037/039 contracts or all editor/Phase D acceptance criteria. Continue implementation and tests until all technical contracts and end-to-end acceptance gates are met; do not mark C or D complete prematurely.
