@@ -385,7 +385,7 @@ This direction does not authorize arbitrary hard-coded React/System Page convers
 
 ## 14. Draft Component Editing Foundation — owner-requested Phase 1
 
-**Status:** Implementation in progress on a dedicated PR from main `44bd3c0eb0b7063dcce3700967f9e98a15b33309`. Phase 1 is not complete until exact-head CI and browser acceptance pass.
+**Status:** Implemented on PR #186 from main `44bd3c0eb0b7063dcce3700967f9e98a15b33309`; exact-head Push CI #52861098054 and PR CI #52861103913 passed, including Chromium Building Mode acceptance. PR is open and ready for owner review; not merged.
 
 ### Phase 1 scope
 - Canvas selection, including modifier-key multi-selection, with selected state synchronized to Layers and Properties.

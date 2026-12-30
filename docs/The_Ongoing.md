@@ -240,5 +240,5 @@ Latest CI run #3446 (head `3e1c947`): frontend/backend/database checks passed. C
 
 - Current baseline inspected: `main` at `44bd3c0eb0b7063dcce3700967f9e98a15b33309`; no open PRs were present at inspection.
 - Phase 1 implementation scope: Canvas selection with modifier-key multi-select, multi-selection Canvas drag, resize handles, and direct Text/Heading editing. Existing Layers drag/drop, Canvas drag and Properties editing are preserved.
-- The implementation is proposed on a dedicated PR; exact-head CI and browser acceptance remain required before declaring Phase 1 complete.
+- Phase 1 is implemented on PR #186. Exact-head Push CI #52861098054 and PR CI #52861103913 passed, including the Chromium Building Mode acceptance for Canvas drag, modifier-key multi-selection, multi-selection drag, resize, inline Text editing, Escape cancellation and Draft persistence.
 - Phase 2–7 and Existing Page Edit Mode are not included. No merge or production deployment is authorized.

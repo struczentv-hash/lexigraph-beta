@@ -1483,3 +1483,12 @@ Git attribution: The Grand Prophet.
 - Added Chromium acceptance for Zoom In, Zoom Out, Fit Page and 100% Reset.
 - Branch: feat/building-canvas-zoom. Implementation and exact-head CI are pending; no merge or deployment is claimed.
 - Git attribution: The Grand Prophet.
+
+## 2026-12-31 — PR #186 Phase 1 exact-head verification
+
+- Implemented Canvas modifier-key selection, synchronized multi-selection, multi-selection Canvas drag, eight directional resize handles, and direct Text/Heading editing with Enter/blur commit and Escape cancellation. Data-bound text remains read-only.
+- Extended Chromium Building Mode acceptance to verify inline edit commit/cancel, typed resize persistence and multi-selection Canvas drag.
+- Exact-head Push CI #52861098054: **PASS** — frontend/backend/database checks and Chromium Building Mode acceptance.
+- Exact-head PR CI #52861103913: **PASS** — frontend/backend/database checks and Chromium Building Mode acceptance.
+- PR #186 is open and ready for owner review; not merged. No production deployment or production test was performed.
+- Git attribution: The Grand Prophet.
