@@ -173,7 +173,7 @@ async function main() {
     await pageView.getByText("2 Components", { exact: true }).waitFor();
     const selectedCanvasNodes = await pageView.locator(".building-page-frame div").evaluateAll(elements => elements.filter(element => getComputedStyle(element).outlineWidth === "2px").length);
     assert(selectedCanvasNodes >= 2, "Canvas did not visually indicate every selected Component.");
-    await pageView.getByRole("button", { name: "style", exact: true }).click();
+    await pageView.getByRole("button", { name: "layout", exact: true }).click();
     await pageView.getByLabel("Width").fill("320px");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
@@ -208,8 +208,76 @@ async function main() {
     for (const id of multiIds) {
       const before = beforeOffsets.get(id), after = movedSelection.get(id);
       assert(before && Number(after?.props.offsetX) === before.x + 18 && Number(after?.props.offsetY) === before.y + 12, "Canvas dragging one selected Component must move every selected sibling by the same delta.");
+
     }
 
+    await pageView.getByRole("button", { name: "advanced", exact: true }).click();
+    await pageView.getByRole("button", { name: "Group in Container" }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const grouped = savedContent.root.children.find(node => node.type === "Container");
+    assert(grouped?.children.length === 2 && grouped.children.every(node => multiIds.includes(node.id)), "Grouping must wrap the selected siblings in one Container without replacing child IDs.");
+    await pageView.getByRole("button", { name: "Undo" }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.length === 2, "Undo must restore the pre-group hierarchy in one transaction.");
+    await pageView.getByRole("button", { name: "Redo" }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.some(node => node.type === "Container"), "Redo must restore the grouped Container.");
+    await pageView.getByRole("button", { name: "Ungroup Container" }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.length === 2 && multiIds.every(id => savedContent.root.children.some(node => node.id === id)), "Ungroup must lift the original children into the same parent.");
+
+    await pageView.getByRole("button", { name: "Copy selection" }).click();
+    await pageView.getByRole("button", { name: "Paste (2)" }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.length === 4, "Paste must add a copy of each selected hierarchy root.");
+    const allIdsAfterPaste = savedContent.root.children.map(node => node.id);
+    assert(new Set(allIdsAfterPaste).size === 4 && multiIds.every(id => allIdsAfterPaste.includes(id)), "Paste must generate unique IDs while preserving source Components.");
+
+    await pageView.getByRole("button", { name: "Duplicate selection" }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.length === 6 && new Set(savedContent.root.children.map(node => node.id)).size === 6, "Multi-selection duplicate must clone every selected sibling with unique IDs.");
+    await pageView.getByRole("button", { name: "Delete selection" }).last().click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.length === 4, "Multi-selection delete must remove all selected roots in one transaction.");
+
+    await pageView.getByRole("button", { name: "Layers", exact: true }).click();
+    const phase2Layers = pageView.locator(".building-layer-tree > button");
+    await phase2Layers.nth(1).click();
+    const hiddenNodeId = await phase2Layers.nth(1).getAttribute("data-building-node-id");
+    await pageView.getByRole("button", { name: "advanced", exact: true }).click();
+    await pageView.getByLabel("Hidden").check();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const hiddenNode = savedContent.root.children.find(node => node.props.hidden === true);
+    assert(hiddenNode && hiddenNode.id === hiddenNodeId, "Hidden must persist as a property while retaining the Component in the Draft.");
+    await pageView.getByRole("button", { name: "Live Preview", exact: true }).click();
+    assert(await pageView.locator(`[data-building-node-id="${hiddenNodeId}"]`).count() === 0, "Hidden Components must be omitted from Live Preview.");
+    await pageView.getByRole("button", { name: "Edit", exact: true }).click();
+    await pageView.getByRole("button", { name: "advanced", exact: true }).click();
+    await pageView.getByLabel("Hidden").uncheck();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.some(node => node.id === hiddenNodeId && node.props.hidden === false), "Restoring visibility must preserve the same Component identity.");
+
+    await pageView.getByRole("button", { name: "Components", exact: true }).click();
+    await pageView.getByRole("button", { name: "Row", exact: true }).click();
+    await pageView.getByRole("button", { name: "layout", exact: true }).click();
+    await pageView.getByLabel("Gap").fill("18px");
+    await pageView.getByLabel("Align").selectOption("start");
+    await pageView.getByRole("button", { name: "style", exact: true }).click();
+    await pageView.getByLabel("Background").fill("#F1F5F9");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const configuredRow = savedContent.root.children.find(node => node.type === "Row");
+    assert(configuredRow?.props.gap === "18px" && configuredRow.props.align === "start", "Schema-driven Layout properties must persist and drive Row spacing/alignment.");
+    assert(configuredRow?.props.background === "#F1F5F9", "Schema-driven Appearance properties must persist for the Canvas renderer.");
 
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Button", exact: true }).click();
