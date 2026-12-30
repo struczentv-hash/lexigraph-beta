@@ -280,3 +280,12 @@ The owner authorized all three phases. This is authorization to execute the work
 ## Implementation status — 30 December 2026
 
 The initial C–D–E implementation slice is on PR #172 and exact-head CI passed on dd9c8f15f0c271bafce8385f8b642fede4a0c896. Remaining acceptance gaps: reusable-definition editing and Sync/override handling; multi-select/full drag-drop/resize; complete property/state contracts; typed Action Registry; public Navigation/Page Link integration and remaining Page access policies. Do not label C, D or E fully complete until these are implemented and tested.
+
+
+## 8. Phase F / G implementation status — 30 December 2026
+
+PR #173 contains code and documentation for:
+- Phase F: Published Version history/detail APIs, Admin history UI, activation audit events for Publish/Rollback, and serializable rollback guarded by the expected active version. Historical snapshots and current Draft are preserved.
+- Phase G safe slice: internal Page Link target selection for published PAGE_LINK Pages, resolved by the existing public Page route.
+
+Phase F acceptance still requires exact-head CI and integrated browser/API testing. Phase G is not complete: global Navigation behavior, Unlisted direct-access policy, System Page protection, and full end-to-end integration remain gated by unresolved owner decisions and C–E acceptance gaps. PR #173 is open; no merge or production deployment is claimed.
