@@ -128,7 +128,7 @@ function validColor(value: unknown): boolean {
 
 function validUnit(value: string, units: readonly string[]): boolean {
   const normalized = value.trim();
-  if (normalized === "auto") return true;
+  if (normalized === "auto") return units.includes("auto");
   return units.filter(unit => unit !== "auto").some(unit => {
     const numericPart = normalized.endsWith(unit) ? normalized.slice(0, -unit.length) : "";
     return /^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(numericPart);
