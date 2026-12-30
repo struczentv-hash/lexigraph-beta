@@ -47,6 +47,7 @@ export default function BuildingModeWorkspace({apiRequest}:{apiRequest:ApiReques
  const [destination,setDestination]=useState<"create"|"drafts"|"edit">("create"),[viewport,setViewport]=useState<"desktop"|"tablet"|"mobile">("desktop"),[sidebar,setSidebar]=useState<"layers"|"components">("layers"),[tab,setTab]=useState("content");
  const [pages,setPages]=useState<Page[]>([]),[definitions,setDefinitions]=useState<Definition[]>([]),[page,setPage]=useState<Page|null>(null),[title,setTitle]=useState(""),[content,setContent]=useState<Content>(blank),[saved,setSaved]=useState<Content|null>(null),[revision,setRevision]=useState(0),[selected,setSelected]=useState("root"),[status,setStatus]=useState("Saved"),[error,setError]=useState(""),[busy,setBusy]=useState(false),[preview,setPreview]=useState<"edit"|"live"|"full">("edit");
  const ref=useRef(content),rev=useRef(0),dirty=useRef(false);
+ const undoStack=useRef<Content[]>([]),redoStack=useRef<Content[]>([]);
  const selectedNode=useMemo(()=>locate(content.root,selected),[content,selected]);
  const load=useCallback(async()=>{const rows=await apiRequest<Page[]>("/building/pages");setPages(rows);},[apiRequest]);
  const loadDefinitions=useCallback(async()=>{const rows=await apiRequest<Definition[]>("/building/components");setDefinitions(rows);},[apiRequest]);
