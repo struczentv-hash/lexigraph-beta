@@ -118,7 +118,7 @@ async function main() {
     assert(await bindingSelect.locator('option[value="D001"]').count() === 1, "Data Binding selector did not load D001 from the backend registry.");
     await bindingSelect.selectOption("D001");
     await pageView.getByRole("button", { name: "Save now" }).click();
-    await pageView.getByText("Saved", { exact: true }).first().waitFor();
+    await pageView.getByText(/^Saved/).first().waitFor();
     const button = savedContent?.root?.children?.find(node => node.type === "Button");
     assert(button?.action?.id === "A001" && button.action.input.slug === targetSlug, "The validated Action reference was not saved.");
     assert(button?.bindings?.some(binding => binding.bindingId === "D001"), "The registered Data Binding was not saved.");
