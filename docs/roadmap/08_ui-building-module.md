@@ -275,3 +275,8 @@ The owner authorized all three phases. This is authorization to execute the work
 - OPEN-041–044: sidebar state, Canvas navigation, nested multi-select and selection lifecycle.
 - OPEN-045–047: autosave, offline recovery and Preview source-of-truth.
 - Page access/Unlisted behavior, System Page customization matrix, concurrency and Data Binding/Action allowlists remain governed by their existing open specifications.
+
+
+## Implementation status — 30 December 2026
+
+The initial C–D–E implementation slice is on PR #172 and exact-head CI passed on dd9c8f15f0c271bafce8385f8b642fede4a0c896. Remaining acceptance gaps: reusable-definition editing and Sync/override handling; multi-select/full drag-drop/resize; complete property/state contracts; typed Action Registry; public Navigation/Page Link integration and remaining Page access policies. Do not label C, D or E fully complete until these are implemented and tested.
