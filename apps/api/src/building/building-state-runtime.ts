@@ -6,6 +6,9 @@ export type CustomComponentStateDefinition = {
   id: string;
   name: string;
   condition: BuildingPropertyCondition;
+  values?: Record<string, unknown>;
+  sourceDefinitionId?: string;
+  sourceVersion?: number;
 };
 export type ComponentStateInputs = {
   loading?: boolean;
@@ -43,7 +46,7 @@ export function resolveComponentState(inputs: ComponentStateInputs): ComponentSt
 
 export type ComponentStateConfig = {
   builtIn?: Partial<Record<BuiltInComponentState, Record<string, unknown>>>;
-  custom?: Array<{ id: string; name: string; condition: BuildingPropertyCondition; values?: Record<string, unknown> }>;
+  custom?: Array<{ id: string; name: string; condition: BuildingPropertyCondition; values?: Record<string, unknown>; sourceDefinitionId?: string; sourceVersion?: number }>;
 };
 
 export function validateComponentStateConfig(componentId: string, componentType: string, config: unknown): asserts config is ComponentStateConfig {
@@ -106,6 +109,6 @@ export function validateComponentStateConfig(componentId: string, componentType:
 
 export function resolveComponentStateProperties(baseProperties: Record<string, unknown>, config: ComponentStateConfig | undefined, resolution: ComponentStateResolution): Record<string, unknown> {
   if (!config) return { ...baseProperties };
-  const overrides = typeof resolution.state === "string" ? config.builtIn?.[resolution.state] : config.custom?.find(item => item.id === resolution.state.id)?.values;
+  const overrides = "kind" in resolution.state ? config.custom?.find(item => item.id === resolution.state.id)?.values : config.builtIn?.[resolution.state];
   return { ...baseProperties, ...(overrides ?? {}) };
 }
