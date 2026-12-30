@@ -1,132 +1,160 @@
 # 08 — Building Workspace
 
-**Status:** Workspace composition approved  
+**Status:** Workspace composition approved; OPEN-040–044 contracts specified on 30 December 2026  
 **Documented by:** The Grand Prophet
 
 ## 1. Editor layout
 
-The owner selected a hybrid Building Workspace with:
-- a shared sidebar;
+The Building Workspace uses:
+- a shared left sidebar;
 - a central Canvas;
-- a Properties Panel.
+- a right Properties Panel.
 
 The sidebar has two tabs:
 - **Layers:** the current Page component hierarchy and selection structure;
-- **Components:** the available Component Library and reusable definitions.
+- **Components:** the available Component Library and Reusable Definitions.
 
 The Canvas is the central authoring surface. The Properties Panel edits the selected Component Instance or Page-level settings.
 
-## 2. Laptop-first authoring
+## 2. Laptop-first authoring and responsive editor layout — OPEN-040
 
-Admin authors primarily on Laptop. The editor should make the Canvas, hierarchy and properties usable together at laptop widths.
+Admin authors primarily on Laptop. Page responsiveness and editor-shell responsiveness are separate concerns: this section describes the editor UI only and does not create separate Page designs.
 
-At Tablet and Mobile widths, the workspace itself must adapt responsively. This does not create separate Page designs. The exact editor-panel collapse/stack behavior remains an implementation design item.
+Keep the 56px top toolbar. Use these editor breakpoints:
+- **Wide editor (≥1280px):** show the 300px Layers/Components sidebar, flexible Canvas and 320px Properties Panel together.
+- **Compact editor (768–1279px):** keep the Canvas visible and dock only one side panel at a time. Layers/Components and Properties are mutually exclusive docked panels; each uses a compact width around 280px. Switching panels preserves its prior state.
+- **Narrow editor (<768px):** Canvas occupies the available workspace. Layers/Components or Properties opens as a mutually exclusive full-height overlay; close returns to the same Canvas viewport and selection. Do not stack both panels over the Canvas.
 
-## 3. Selection and hierarchy
+Keep the toolbar at 56px. At narrow widths, retain essential navigation and the current Page context; move secondary commands into an overflow menu instead of shrinking controls until they become unusable. Panel transitions must not reset Draft data, selection, tab state or Canvas viewport.
 
-V1 supports:
-- selecting a single component;
-- Ctrl/Shift multi-select;
-- group operations;
-- selecting components through Layers or Canvas;
-- reflecting the current selection consistently in Layers, Canvas and Properties.
+## 3. Sidebar tab state — OPEN-041
 
-The editor must preserve clear selection feedback and must distinguish selecting a nested child from selecting its parent.
+The owner selected **Option A — Preserve**.
 
-## 4. Editing baseline
+Layers and Components maintain independent tab-local state when switching:
+- selected row/item within that tab;
+- scroll position;
+- search/filter query;
+- expanded/collapsed tree or library groups;
+- other non-document browsing state.
 
-The following are assumed V1 baseline capabilities:
-- Undo/Redo;
-- Copy/Paste;
-- Duplicate;
-- Delete;
-- Drag & Drop;
-- Move;
+Switching tabs must not reset the inactive tab. Each tab preserves its own browsing selection.
+
+The selected Page Component is still one shared editor selection used by the Canvas and Properties Panel. A Components Library item selection is a library/browsing selection and does not replace the selected Page Component until the Admin actually inserts or applies that item.
+
+## 4. Selection and hierarchy — OPEN-043
+
+V1 supports single-select and multi-select through Layers and Canvas, using standard Ctrl/Cmd-click and Shift-range selection where the surface supports it.
+
+Selection rules:
+- Multi-select may include Components from different branches for safe batch operations such as copy, duplicate-in-place, property changes that are compatible, and delete.
+- A selected ancestor and one of its descendants must not both remain effective selection roots. When an ancestor is selected, descendant selections are suppressed from the effective operation set. This prevents duplicate or contradictory subtree operations.
+- The selection model preserves the actual hierarchy; multi-select does not flatten or rewrite the component tree.
+
+Structural operations have stricter boundaries:
+- Group, reorder and move-as-a-set are enabled only when selected Components are compatible siblings with the same immediate parent and the destination accepts them.
+- If selected Components come from different parents, keep the selection but disable structural group/reorder operations and explain the constraint inline.
+- Batch property editing shows only properties common to all selected Component types. A change applies to all selected items only when the property is supported and the value is valid for each; mixed values are shown as mixed until explicitly changed.
+- Grouping is an editor operation over existing Components; it does not add a new V1 Group Component. Use an existing supported Container when an actual wrapper is required.
+
+Every batch operation is one undoable editor transaction. Validation failure must not leave only part of a multi-selection operation applied.
+
+## 5. Canvas navigation — OPEN-042
+
+Canvas navigation is presentation state of the editor, not Page content and not a mutation of Component layout.
+
+### Zoom
+- Zoom range: **25%–200%**.
+- Zoom is anchored to the pointer position on desktop/trackpad so the content under the pointer remains stable.
+- Provide explicit **Zoom In**, **Zoom Out**, **100% Reset** and **Fit Page** controls.
+- Fit Page is an explicit action. Opening a Page may use Fit Page once when that Page has no prior editor viewport state; do not repeatedly auto-fit after ordinary edits or panel switches.
+
+### Pan
+- Desktop: hold **Space** and drag to pan; middle-mouse drag is an alternative. A normal drag on a Component remains a Component move.
+- Empty Canvas drag may pan when no Component hit target is under the pointer.
+- Trackpad pinch zooms; supported horizontal/vertical trackpad gestures pan without changing Component positions.
+- Mobile/Tablet touch: one-finger drag on empty Canvas pans; dragging a Component moves it; two-finger pinch zooms and simultaneous two-finger translation pans.
+- Pointer-count changes during pinch/pan must not cause a viewport jump.
+
+### Keyboard shortcuts
+Shortcuts are active only when focus is not inside a text input, editable Property, or other control that owns the keystroke:
+- `Space + Drag`: pan Canvas.
+- `+` / `-`: zoom in/out.
+- `0`: reset to 100%.
+- `Shift + 1`: Fit Page.
+- `Arrow keys`: nudge selected Component by 1 editor pixel; `Shift + Arrow` nudges by 10 pixels.
+- `Ctrl/Cmd + Z`: Undo; `Ctrl/Cmd + Shift + Z`: Redo.
+- `Esc`: cancel the active drag/transform or close the current transient Canvas tool before clearing selection.
+
+The shortcut map must be discoverable from the editor UI and must not intercept normal text entry or browser/system shortcuts unexpectedly.
+
+## 6. Selection lifecycle — OPEN-044
+
+### Hiding
+
+Hiding a Component does not remove it from the Draft or Layers:
+- preserve its selection in Layers and keep its Properties available;
+- show a hidden indicator in Layers and a clear hidden-state message in Properties/Canvas context;
+- the hidden Component is not rendered in the user-facing Page/Preview;
+- descendants hidden by an ancestor remain available through Layers, with the ancestor-hidden relationship indicated.
+
+This allows Admin to inspect and restore hidden content without losing the selection.
+
+### Deleting
+
+After deleting the selected Component:
+1. select the next surviving sibling, if one exists;
+2. otherwise select the previous surviving sibling;
+3. otherwise select the nearest surviving parent;
+4. otherwise fall back to Page-level selection.
+
+Deleting a parent removes its descendant subtree as one undoable transaction. Any selected descendants are pruned from the selection before the fallback is chosen.
+
+### Moving outside the current viewport
+
+Moving a selected Component outside the current visible Canvas does not clear the selection or silently change zoom/pan. Keep the selection in Layers and Properties. Provide an explicit **Reveal in Canvas** action that scrolls/pans the viewport to the selected Component without changing its Page layout.
+
+Selecting an offscreen Component from Layers may retain the current viewport; the Admin can invoke Reveal when needed. Moving an item to another valid parent updates its hierarchy location but preserves its identity and selection.
+
+## 7. Editing baseline
+
+V1 includes:
+- Add and Delete;
+- Drag & Drop and Move;
 - Resize;
 - Reorder;
-- Multi-select;
-- Group operations.
+- Edit Properties;
+- Duplicate;
+- Copy/Paste;
+- Undo/Redo;
+- Multi-select and Group operations.
 
-Do not ask the owner to approve these ordinary baseline operations individually. Their precise interaction contracts should be specified and tested during Phase B/C.
+These are baseline editor capabilities and do not require separate Owner approval one by one. All structural and batch operations obey the hierarchy constraints above.
 
-## 5. Canvas responsibilities
+## 8. Canvas responsibilities
 
-Canvas should:
+Canvas must:
 - render the current Draft composition;
 - show selection and editing affordances;
 - support component placement and manipulation;
-- reflect responsive viewport preview;
+- reflect responsive Page viewport preview;
 - communicate invalid or constrained layouts;
-- avoid mutating the Published Page while editing.
+- avoid mutating the Published Page while editing;
+- keep editor camera/viewport state separate from Page content.
 
-Canvas is an editor surface, not itself the final user-facing Full Preview.
+Canvas is an editor surface, not the final user-facing Full Preview.
 
-## 6. Properties Panel responsibilities
+## 9. Properties Panel responsibilities
 
-The Properties Panel uses the hybrid model in document 06. It displays only relevant property groups for the selected item and keeps Appearance separate from Behavior.
+The Properties Panel uses the hybrid Property model in document 06. It displays only relevant Property groups for the selected item and distinguishes Appearance from Behavior.
 
-For reusable instances it must distinguish inherited properties from instance overrides.
+For Reusable Instances it must distinguish snapshot values and instance-level edits. Editing an Instance does not write back to its parent Definition.
 
-## 7. Preview controls
+## 10. Preview controls
 
-Building Workspace provides access to:
+Building Workspace provides:
 - Live Preview;
 - Full Preview;
-- Desktop/Tablet/Mobile viewport selection.
+- Desktop/Tablet/Mobile Page viewport selection.
 
-The detailed behavior of these modes is specified in document 09.
-
-## 8. Open questions
-
-Building Workspace panel geometry, sidebar state, Canvas navigation, nested multi-select, and selection lifecycle questions are tracked in [The Opened](../../The_Opened.md).
-
-
-## 9. Phase B workspace shell contract
-
-### Building Mode subnavigation
-
-The Building Mode navigation under Admin → Custom Configuration contains exactly these owner-defined destinations:
-
-- **Create new draft:** authoring/building workspace.
-- **Draft:** Draft management area.
-- **Edit mode:** mode intended to let Admin leave the Builder flow and edit existing Access settings and UI.
-
-These names and purposes are distinct. This document does not define additional access privileges, persistence rules, or save/publish behavior.
-
-### Editor Shell geometry
-
-- Top toolbar: 56px high.
-- Left sidebar: 300px fixed width.
-- Central Canvas: flexible remaining width.
-- Right Properties Panel: 320px fixed width.
-- Canvas workspace background: neutral grey.
-- Default Page content frame: 1440×900.
-- Default Page background: #FFFFFF.
-- Authoring is Laptop-first; smaller viewport adaptations must retain access to the editor's core controls.
-
-### Sidebar
-
-- Tabs: **Layers** and **Components**.
-- Layers is the Page hierarchy and selection surface.
-- Components is the Component Library browsing surface.
-- Phase B establishes the shell, browsing and selection context. Full insertion, nesting, drag/drop and manipulation belong to Phase C.
-
-### Properties Panel
-
-- Tabs: **Content**, **Style**, **Advanced**, **Interactions**.
-- With no selected component, show Page-level context or a useful empty state.
-- The selected object is the source of truth for the panel context.
-- Full component-specific property editing and behavior composition are not implied by the shell.
-
-### Viewport controls
-
-- Provide **Desktop**, **Tablet** and **Mobile** preview choices.
-- Viewport switching changes the Canvas preview frame only; it does not create separate Page designs.
-- Keep editor controls usable while previewing narrower Page widths.
-
-### Phase boundaries
-
-- Phase B does not implement Draft autosave, recovery, persistence or complete Draft lifecycle management (Phase D).
-- Phase B does not implement the full component system, insertion, nesting or manipulation (Phase C).
-- The Edit mode destination must not bypass backend authorization or protected System Page rules. Actual Access/UI mutation behavior remains subject to the unresolved policies in [The Opened](../../The_Opened.md).
-- No Published Page is mutated by editor-shell interactions.
+Live/Full Preview data sources and safety rules are defined in document 09. Switching Page preview widths must not mutate Draft values except for an explicit breakpoint override action.
