@@ -17,14 +17,14 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 - System Pages are protected against accidental deletion or breakage.
 - Component Library V1 includes the 19 components specified in `docs/technical/UI Building Module/04_Component_Library_V1.md`.
 - Components support unlimited nesting. Reusable Components are centrally shared across Lexigraph and prevent circular dependencies.
-- Reusable Definitions support Active/Archived/Restore lifecycle; permanent deletion requires zero remaining instances.
-- Shared Definition + instance-level overrides; explicit Sync to Children; preserve overrides.
+- Reusable Definitions are saved parent templates. Instances are independent snapshots; linked Custom Variations are deleted with the parent, while existing Instances survive parent deletion.
+- Instance customization never writes back to the parent. Parent edits affect future Instances only. Sync to Children is not part of the model.
 - Properties Panel uses a hybrid shared/component-specific model. Appearance and Behavior are separate.
 - Responsive behavior is automatic by default, with selected breakpoint overrides. One Page design serves Desktop, Tablet and Mobile.
 - Building Workspace uses Layers/Components tabs, central Canvas and Properties Panel.
 - V1 editing baseline includes Undo/Redo, Copy/Paste, Duplicate, Delete, Drag & Drop, Move, Resize, Reorder, Multi-select and group operations.
 - Draft autosaves and can be recovered. Live Preview reflects editing; Full Preview uses the latest saved Draft.
-- Data Binding and Actions use approved APIs and allowlisted capabilities only. No arbitrary JavaScript or unrestricted API access.
+- Data Binding uses Lexigraph system-approved data and registered/approved external sources. Actions use a typed Action Registry; no arbitrary JavaScript or unrestricted API access.
 - Publish immediately applies globally; every successful Publish creates an immutable Published Version. Publish failure preserves the active version. Rollback is supported.
 
 ## 3. Phases and exit criteria
@@ -113,8 +113,8 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 - Component instances, IDs and Notes.
 - Editing operations and multi-select/group behavior.
 - Unlimited nested components with resource safeguards.
-- Reusable Definitions, instances, overrides, archive/restore/delete lifecycle and Sync to Children.
-- Visual and Logic States.
+- Reusable Definitions, independent snapshot Instances, linked Custom Variations and permanent parent deletion. No Archive/Restore or Sync to Children.
+- One Unified State System with built-in and Admin-defined custom States; each State may contain visual properties, logical behavior, or both.
 - Supported Action composition.
 
 **Exit criteria**
