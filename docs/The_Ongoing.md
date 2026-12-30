@@ -1,12 +1,12 @@
 # The Ongoing
 
 **Updated at:** 30 December 2026  
-**Current main:** `887a5e1af9ee49eaee7ee0c0219aa2cf85364428`  
+**Current main:** `b4a62eb3e178f579c14292e742c2b533a65a546e`  
 **Documented by:** The Grand Prophet
 
 ## Active workstream
 
-**UI Building Module — Phases C, D and E: Component System, Draft & Preview, Global Publishing.**
+**UI Building Module — Phase F Version History & Rollback, plus safe Phase G Page Link integration.**
 
 Phase B was implemented and merged through PR #171 at `887a5e1af9ee49eaee7ee0c0219aa2cf85364428`. Exact-head GitHub Actions run #2915 completed successfully for both required jobs. This verifies CI, not production deployment or production testing.
 
@@ -102,3 +102,13 @@ Technical contract required before implementation:
 ## Direct implementation update — 30 December 2026
 
 Owner requested implementation of C–D–E immediately without a pre-implementation documentation gate. PR #172 now contains the first implementation slice. Exact-head CI passed on dd9c8f15f0c271bafce8385f8b642fede4a0c896. Remaining acceptance gaps are tracked in PR #172; do not mark C, D or E fully complete yet. No merge or production deployment.
+
+
+## Active implementation — PR #173
+
+Owner authorized Phases F and G. PR #173 implements:
+- Published Version history and version detail APIs, Admin history UI, and append-only Publish/Rollback activation audit events.
+- Serializable rollback with an optimistic active-version guard. Rollback only changes the active version pointer; it does not rewrite snapshots or the current Draft.
+- Internal Page Link target selection for published Pages with PAGE_LINK exposure, resolved through the existing published-page route.
+
+Phase G is not fully accepted: global Navigation ordering/grouping/role visibility, Unlisted direct-access policy, System Page protection matrix, and full C–E-to-G end-to-end acceptance remain gated by unresolved owner decisions and earlier phase gaps. No production migration or deployment has been run. PR #173 remains open pending exact-head CI and owner review.
