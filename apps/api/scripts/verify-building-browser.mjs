@@ -206,7 +206,8 @@ async function main() {
     await pageView.getByRole("button", { name: /Browser Test Page/ }).click();
     await pageView.locator(".building-editor-fullscreen").waitFor();
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Browser Test Page"), "Reopening the Draft after Exit must restore the same Page.");
-    assert(savedContent?.root?.children?.some(node => node.type === "Text") && savedContent?.root?.children?.some(node => node.type === "Button"), "Saved Draft content must remain available after Exit and reopening.");
+    const reopenedLayers = await pageView.locator(".building-layer-tree").innerText();
+    assert(reopenedLayers.includes("Text") && reopenedLayers.includes("Button"), "Saved Draft Components must be restored from the server after Exit and reopening.");
     await pageView.goBack();
     await pageView.getByRole("heading", { name: "Custom Configuration" }).waitFor();
     console.log("✓ Chromium Building Mode: HF#A landing Navigation Bar, conditional fullscreen Draft Editor, Exit/reopen persistence, background layers, taskbar routes/history, Canvas drag, batch properties, Undo/Redo, keyboard nudge and typed registries.");
