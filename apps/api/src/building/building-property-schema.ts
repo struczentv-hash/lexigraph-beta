@@ -132,3 +132,33 @@ export function validateBuildingProperties(componentId: string, componentType: s
     }
   }
 }
+
+export type BuildingBreakpoint = "desktop" | "tablet" | "mobile";
+export type ResponsiveProperty<T> = { desktop: T; tablet?: T; mobile?: T };
+export function resolveResponsiveProperty<T>(values: ResponsiveProperty<T>, breakpoint: BuildingBreakpoint): T {
+  if (breakpoint === "desktop") return values.desktop;
+  if (breakpoint === "tablet") return values.tablet ?? values.desktop;
+  return values.mobile ?? values.tablet ?? values.desktop;
+}
+
+export type BuildingPropertyCondition = {
+  property: string;
+  operator: "equals" | "notEquals" | "greaterThan" | "greaterThanOrEqual" | "lessThan" | "lessThanOrEqual" | "includes" | "truthy";
+  value?: unknown;
+};
+export function evaluateBuildingPropertyCondition(
+  values: Record<string, unknown>,
+  condition: BuildingPropertyCondition,
+): boolean {
+  const actual = values[condition.property];
+  switch (condition.operator) {
+    case "equals": return actual === condition.value;
+    case "notEquals": return actual !== condition.value;
+    case "greaterThan": return typeof actual === "number" && typeof condition.value === "number" && actual > condition.value;
+    case "greaterThanOrEqual": return typeof actual === "number" && typeof condition.value === "number" && actual >= condition.value;
+    case "lessThan": return typeof actual === "number" && typeof condition.value === "number" && actual < condition.value;
+    case "lessThanOrEqual": return typeof actual === "number" && typeof condition.value === "number" && actual <= condition.value;
+    case "includes": return Array.isArray(actual) && actual.includes(condition.value);
+    case "truthy": return Boolean(actual);
+  }
+}
