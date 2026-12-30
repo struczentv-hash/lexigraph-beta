@@ -206,7 +206,7 @@ async function main() {
     await pageView.getByRole("button", { name: /Browser Test Page/ }).click();
     await pageView.locator(".building-editor-fullscreen").waitFor();
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Browser Test Page"), "Reopening the Draft after Exit must restore the same Page.");
-    const reopenedLayers = await pageView.locator(".building-layer-tree").innerText();
+    const reopenedLayers = await pageView.locator(".building-layer-tree").first().innerText();
     assert(reopenedLayers.includes("Text") && reopenedLayers.includes("Button"), "Saved Draft Components must be restored from the server after Exit and reopening.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".sidebar")), "Exit from the reopened Draft must restore the Navigation Bar.");
