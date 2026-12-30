@@ -403,6 +403,8 @@ This direction does not authorize arbitrary hard-coded React/System Page convers
 
 ## 15. Advanced Component Editing — owner-requested Phase 2
 
+**Implementation status:** Draft PR #187 is open; exact-head CI and Chromium acceptance are being finalized. It is not merged.
+
 **Scope:** Extend the shared Draft Editor using the existing V1 component/property schema and Draft transaction model. No new component types, backend persistence contract, or Published Page mutation.
 
 ### Property and layout editing

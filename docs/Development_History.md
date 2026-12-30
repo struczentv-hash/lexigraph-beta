@@ -1503,3 +1503,13 @@ Git attribution: The Grand Prophet.
 - Added the Phase 2 scope and acceptance gates to the Building Module roadmap before implementation.
 - No production deployment or production test was performed.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-31 — Phase 2 Draft PR #187
+
+- Created Draft PR #187, feat(building): implement Phase 2 Advanced Component Editing, from merged main commit c67c978890432d9de177a49ac949a2f8a6a28072.
+- Implemented schema-driven Layout/Appearance property controls, Container group/ungroup, recursive multi-selection duplicate and local-Draft copy/paste, multi-selection delete with fallback selection, and hidden Component handling in both Draft Preview and PublishedPage.
+- Added unit tests for tree hierarchy operations and PublishedPage visibility/layout tests; extended Chromium acceptance for property editing, group/ungroup, duplicate, copy/paste, delete, visibility and Draft persistence.
+- The initial browser acceptance exposed missing group metadata in its API fixture; updated the fixture to mirror the V1 property schema. The latest CI run is pending.
+- PR #187 remains Draft and unmerged. No production deployment or production test was performed.
+- Git attribution: The Grand Prophet.
