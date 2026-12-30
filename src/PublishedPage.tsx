@@ -18,7 +18,7 @@ function RenderNode({node}:{node:Node}){
  case "Icon":view=<span style={style}>{String(p.name??"✦")}</span>;break;
  case "Divider":view=<hr/>;break;
  case "Badge":view=<span style={{display:"inline-block",padding:"4px 10px",borderRadius:99,background:"#e8eaff",color:"#3730a3",...style}}>{text}</span>;break;
- case "Link":view=<span style={{color:"#4f46e5",textDecoration:"underline",...style}}>{text}</span>;break;
+ case "Link":view=typeof p.targetSlug==="string"&&/^[a-z0-9-]+$/i.test(p.targetSlug)?<a href={"/p/"+encodeURIComponent(p.targetSlug)} style={{color:"#4f46e5",textDecoration:"underline",...style}}>{text}</a>:<span style={{color:"#4f46e5",textDecoration:"underline",...style}}>{text}</span>;break;
  case "Button":view=<button type="button" disabled>{text}</button>;break;
  case "Input":view=<input disabled placeholder={String(p.placeholder??"")}/>;break;
  case "Select":view=<select disabled><option>{String(p.placeholder??"Select")}</option></select>;break;
