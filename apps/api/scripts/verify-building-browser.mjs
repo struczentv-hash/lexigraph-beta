@@ -120,7 +120,14 @@ async function main() {
     const button = savedContent?.root?.children?.find(node => node.type === "Button");
     assert(button?.action?.id === "A001" && button.action.input.slug === targetSlug, "The validated Action reference was not saved.");
     assert(button?.bindings?.some(binding => binding.bindingId === "D001"), "The registered Data Binding was not saved.");
-    console.log("✓ Chromium Building Mode: batch properties, one Draft transaction, resize controls, dynamic Action/Data Binding registry, and published-target validation.");
+    await pageView.locator(".building-canvas-meta").click();
+    await pageView.keyboard.press("ArrowRight");
+    await pageView.keyboard.press("Shift+ArrowDown");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const nudgedButton = savedContent?.root?.children?.find(node => node.type === "Button");
+    assert(nudgedButton?.props.offsetX === 1 && nudgedButton.props.offsetY === 10, "Keyboard nudge did not apply the 1px / 10px steps.");
+    console.log("✓ Chromium Building Mode: batch properties, atomic Undo/Redo, resize/transform controls, keyboard nudge, dynamic registries and published-target validation.");
   } finally {
     await browser.close();
   }
