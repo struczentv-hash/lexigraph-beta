@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listApprovedBuildingDataBindings, listBuildingActions, resolvePageDataBinding, validateBuildingAction } from "./building-action-registry.js";
+import { listApprovedBuildingDataBindings, listBuildingActions, resolvePageDataBinding, validateBuildingAction, validateBuildingDataBinding } from "./building-action-registry.js";
 
 describe("Typed Building Action Registry", () => {
   it("exposes only role-approved registered Actions", () => {
@@ -20,5 +20,8 @@ describe("Approved Page Data Bindings", () => {
     expect(resolvePageDataBinding("D001", { title: "About", slug: "about" })).toBe("About");
     expect(resolvePageDataBinding("D002", { title: "About", slug: "about" })).toBe("about");
     expect(() => resolvePageDataBinding("D999", { title: "About", slug: "about" })).toThrow();
+    expect(validateBuildingDataBinding("D001", "String", "ADMIN").id).toBe("D001");
+    expect(() => validateBuildingDataBinding("D001", "Color", "ADMIN")).toThrow(/incompatible/);
+    expect(() => validateBuildingDataBinding("D999", "String", "ADMIN")).toThrow();
   });
 });
