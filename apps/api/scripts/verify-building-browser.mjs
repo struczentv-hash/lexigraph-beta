@@ -83,8 +83,11 @@ async function main() {
     await pageView.locator(".building-mode-page").evaluate(element => { element.style.setProperty("--media-workspace-image", 'url("https://background.test/global.png")'); element.style.setProperty("--media-workspace-fit", "cover"); element.style.setProperty("--media-panel-image", 'url("https://background.test/local.png")'); element.style.setProperty("--media-panel-fit", "cover"); });
     assert((await pageView.locator(".building-mode-page").evaluate(element => getComputedStyle(element, "::before").backgroundImage)).includes("global.png"), "The Global APPLICATION background must cover Building Mode.");
     assert((await pageView.locator(".building-mode-page").evaluate(element => getComputedStyle(element, "::after").backgroundImage)).includes("local.png"), "The PANEL background must be available as a local override.");
-    const shellBox = await editorShell.boundingBox();
-    assert(shellBox && shellBox.x === 0 && shellBox.y === 0 && shellBox.width === 1440 && shellBox.height === 900, "Building editor must occupy the full viewport and cover the application Navigation Bar.");
+    const landingBox = await editorShell.boundingBox();
+    const landingNav = pageView.locator(".sidebar");
+    assert(landingBox && getComputedStyle(await editorShell.elementHandle()).position !== "fixed", "Building Mode landing page must remain in normal application layout, not use the fullscreen editor overlay.");
+    assert(await landingNav.isVisible(), "The primary Navigation Bar must remain visible on the Building Mode landing page.");
+    assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".sidebar")), "The primary Navigation Bar must remain hit-testable on the Building Mode landing page.");
     const taskbars = pageView.locator(".building-mode-subnav > button");
     assert(await taskbars.count() === 3, "Building Mode must expose exactly three taskbar destinations.");
     assert(await taskbars.first().evaluate(element => getComputedStyle(element.parentElement).flexDirection) === "column", "Building Mode destinations must be presented as horizontal taskbar rows.");
@@ -99,6 +102,10 @@ async function main() {
     await pageView.locator(".building-editor").waitFor();
     const editorHeading = await pageView.locator(".building-editor-toolbar strong").textContent();
     assert(editorHeading?.includes("Browser Test Page"), "Created Page did not open in the Building editor.");
+    assert(await pageView.locator(".building-mode-page").evaluate(element => element.classList.contains("building-editor-fullscreen")), "An opened Draft Editor must activate the dedicated fullscreen shell.");
+    const editorBox = await pageView.locator(".building-editor-fullscreen").boundingBox();
+    assert(editorBox && editorBox.x === 0 && editorBox.y === 0 && editorBox.width === 1440 && editorBox.height === 900, "An opened Draft Editor must occupy the full viewport.");
+    assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".building-editor-fullscreen")), "The fullscreen Draft Editor must cover the application Navigation Bar.");
 
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
@@ -190,9 +197,19 @@ async function main() {
     await pageView.keyboard.press("Delete");
     assert(savedContent?.root?.children?.some(node => node.type === "Button"), "Delete shortcut leaked through the Version History dialog.");
     await pageView.getByRole("button", { name: "Close" }).click();
+    await pageView.getByRole("button", { name: "Exit", exact: true }).click();
+    await pageView.waitForURL(/\\/admin\\/custom-configuration\\/building-mode$/);
+    assert(await pageView.locator(".sidebar").isVisible(), "Exit must restore the application Navigation Bar.");
+    assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".sidebar")), "The Navigation Bar must become hit-testable again after Exit.");
+    await pageView.locator(".building-mode-subnav > button").nth(1).click();
+    await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
+    await pageView.getByRole("button", { name: /Browser Test Page/ }).click();
+    await pageView.locator(".building-editor-fullscreen").waitFor();
+    assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Browser Test Page"), "Reopening the Draft after Exit must restore the same Page.");
+    assert(savedContent?.root?.children?.some(node => node.type === "Text") && savedContent?.root?.children?.some(node => node.type === "Button"), "Saved Draft content must remain available after Exit and reopening.");
     await pageView.goBack();
     await pageView.getByRole("heading", { name: "Custom Configuration" }).waitFor();
-    console.log("✓ Chromium Building Mode: background layers, full-viewport route navigation/history, direct Canvas drag, batch properties, atomic Undo/Redo, keyboard nudge and typed registries.");
+    console.log("✓ Chromium Building Mode: HF#A landing Navigation Bar, conditional fullscreen Draft Editor, Exit/reopen persistence, background layers, taskbar routes/history, Canvas drag, batch properties, Undo/Redo, keyboard nudge and typed registries.");
   } finally {
     await browser.close();
   }
