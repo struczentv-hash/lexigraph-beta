@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
-import { validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
+import { assertPublishedNavigationTarget, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
 
 type TestNode = { id: string; type: string; props: Record<string, unknown>; children: TestNode[]; notes?: string };
 type TestContent = { schemaVersion: number; root: TestNode };
@@ -57,6 +57,12 @@ describe("Building component document validation", () => {
 
 
 describe("Building Navigation Trigger validation", () => {
+  it("allows only Pages with an active Published Version as Trigger targets", () => {
+    expect(() => assertPublishedNavigationTarget(null)).toThrow(/already-published/);
+    expect(() => assertPublishedNavigationTarget({ id: "draft-page", activeVersionNumber: null })).toThrow(/already-published/);
+    expect(() => assertPublishedNavigationTarget({ id: "published-page", activeVersionNumber: 1 })).not.toThrow();
+  });
+
   it("trims a valid label and accepts the 60-character limit", () => {
     expect(validateNavigationTriggerLabel("  Abc  ")).toBe("Abc");
     expect(validateNavigationTriggerLabel("x".repeat(60))).toHaveLength(60);
