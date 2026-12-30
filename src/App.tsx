@@ -58,8 +58,10 @@ async function rotateRefreshToken(refreshToken: string): Promise<Tokens> {
 
 async function errorMessage(response: Response): Promise<string> {
   try {
-    const data = await response.json() as { message?: string | string[]; error?: string };
-    return Array.isArray(data.message) ? data.message.join(" ") : data.message || data.error || `Request failed (${response.status}).`;
+    const data = await response.json() as { message?: string | string[]; error?: string; componentId?: string; property?: string };
+    const message = Array.isArray(data.message) ? data.message.join(" ") : data.message || data.error || `Request failed (${response.status}).`;
+    const location = data.componentId ? ` Component ${data.componentId}${data.property ? ` · Property ${data.property}` : ""}.` : "";
+    return message + location;
   } catch { return `Request failed (${response.status}).`; }
 }
 
