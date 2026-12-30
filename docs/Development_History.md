@@ -1,3 +1,14 @@
+## 2026-12-30 — UI Building Module OPEN-037/039/040–044 design consolidation
+
+- Recorded the Owner-approved OPEN-037 Property Schema decisions: unified schemas and supported primitive/reference types, hybrid defaults, staged validation, responsive cascade, per-property constraints, structured conditional visibility/editability, declared dependencies, system-managed/read-only fields and schema compatibility.
+- Closed OPEN-039 with the Owner's State scope and lifecycle decisions: one active State per Component, no configurable Priority, Page-scoped State, Published Version pinning per active session, and Hybrid shared/Component-specific Custom State Definitions. The technical persistence boundary stores configuration in Draft/Published snapshots and keeps active runtime State transient.
+- Recorded OPEN-041 Owner Option A: preserve Layers and Components tab-local selection/browsing state independently.
+- Specified engineering defaults for OPEN-040 and OPEN-042–044: responsive editor panels, Canvas zoom/pan and shortcuts, safe nested multi-select/group boundaries, and deterministic selection lifecycle.
+- Updated The Opened, Owner Decisions, the Component/Properties/Building Workspace technical specifications, roadmap and ongoing status.
+- Documentation-only change. No frontend/backend source, database schema, migration, production data, secrets, service configuration or deployment change.
+- All implementation and acceptance gates remain separate; this entry does not claim these contracts are implemented.
+- Git attribution: The Grand Prophet.
+
 ## 2026-12-30 — Lexigraph 2.1 UI Building Module scope clarification (PR #174 documentation update)
 
 - Owner clarified that the current 2.1 stage focuses only on the foundation for building new official Admin-authored Pages.
