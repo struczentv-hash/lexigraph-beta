@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moveNodes, selectionRoots, type Node } from "./BuildingModeWorkspaceV2.js";
+import { duplicateNodes, moveNodes, selectionRoots, unwrapNode, wrapNodes, type Node } from "./BuildingModeWorkspaceV2.js";
 
 const node = (id: string, type: Node["type"] = "Text", children: Node[] = []): Node => ({
   id, type, props: {}, children,
@@ -50,5 +50,62 @@ describe("Building Canvas Phase 1 interaction contracts", () => {
 
   it("keeps nested selections normalized when a parent and child are selected", () => {
     expect(selectionRoots(tree(), ["a", "row"])).toEqual(["row"]);
+  });
+});
+
+
+describe("Building Canvas Phase 2 component management", () => {
+  it("groups compatible sibling Components in a Container without changing their IDs or order", () => {
+    const original = tree();
+    const grouped = wrapNodes(original, ["a", "b"], "group-1");
+    const row = grouped.children[0];
+    expect(row.children.map(child => child.id)).toEqual(["group-1", "c"]);
+    expect(row.children[0].type).toBe("Container");
+    expect(row.children[0].children.map(child => child.id)).toEqual(["a", "b"]);
+  });
+
+  it("rejects grouping across different parents", () => {
+    const original = tree();
+    expect(wrapNodes(original, ["a", "d"], "group-1")).toBe(original);
+  });
+
+  it("ungroups a Container by lifting children into the same parent in order", () => {
+    const grouped = wrapNodes(tree(), ["a", "b"], "group-1");
+    const ungrouped = unwrapNode(grouped, "group-1");
+    expect(ungrouped.children[0].children.map(child => child.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("does not ungroup the Page root", () => {
+    const original = tree();
+    expect(unwrapNode(original, "root")).toBe(original);
+  });
+
+  it("duplicates selected subtrees in place and regenerates every nested ID", () => {
+    const original = tree();
+    const result = duplicateNodes(original, ["row"]);
+    const originalIds = new Set<string>();
+    const copyIds = new Set(result.ids);
+    const collect = (node: Node, target: Set<string>) => {
+      target.add(node.id);
+      node.children.forEach(child => collect(child, target));
+    };
+    collect(original.children[0], originalIds);
+    expect(result.root.children[0].id).toBe("row");
+    expect(result.root.children[1].id).not.toBe("row");
+    expect(result.ids).toHaveLength(4);
+    expect(result.ids.every(id => !originalIds.has(id))).toBe(true);
+    expect(copyIds.size).toBe(4);
+  });
+
+  it("duplicates multiple selected roots from different parents without flattening hierarchy", () => {
+    const result = duplicateNodes(tree(), ["a", "d"]);
+    expect(result.root.children[0].children.map(child => child.id)).toHaveLength(4);
+    expect(result.root.children[1].children.map(child => child.id)).toHaveLength(2);
+    expect(result.ids).toHaveLength(2);
+  });
+
+  it("rejects duplicate operations on the Page root", () => {
+    const original = tree();
+    expect(duplicateNodes(original, ["root"])).toEqual({ root: original, ids: [] });
   });
 });
