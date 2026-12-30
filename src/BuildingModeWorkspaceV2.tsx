@@ -52,19 +52,19 @@ function Preview({node,selected,selectedIds,onSelect,readonly=false,page}:{node:
  case "Row":view=<div style={{...style,display:"flex",gap:12,alignItems:"center",flexWrap:"wrap"}}>{kids}</div>;break;
  case "Column":view=<div style={{...style,display:"flex",flexDirection:"column",gap:12}}>{kids}</div>;break;
  case "Grid":view=<div style={{...style,display:"grid",gridTemplateColumns:`repeat(${Math.max(1,Math.min(6,Number(p.columns)||2))},minmax(0,1fr))`,gap:12}}>{kids}</div>;break;
- case "Spacer":view=<div style={{height:String(p.height??"24px")}}/>;break;
+ case "Spacer":view=<div style={{...style,height:String(p.height??"24px")}}/>;break;
  case "Heading":view=<h2 style={style}>{txt}</h2>;break;
  case "Text":view=<p style={style}>{txt}</p>;break;
  case "Image":view=<div style={{...style,padding:20,border:"1px dashed #aab2c2"}}>{typeof p.src==="string"&&p.src.startsWith("https://")?<img src={p.src} alt={String(p.alt??"")} style={{maxWidth:"100%"}}/>:"Image placeholder"}</div>;break;
  case "Icon":view=<span style={style}>{String(p.name??"✦")}</span>;break;
- case "Divider":view=<hr/>;break;
+ case "Divider":view=<hr style={style}/>;break;
  case "Badge":view=<span style={{display:"inline-block",borderRadius:99,padding:"4px 10px",background:"#e8eaff",color:"#3730a3",...style}}>{txt}</span>;break;
  case "Link":view=readonly&&typeof p.targetSlug==="string"&&/^[a-z0-9-]+$/i.test(p.targetSlug)?<a href={"/p/"+encodeURIComponent(p.targetSlug)} style={{color:"#4f46e5",textDecoration:"underline",...style}}>{txt}</a>:<span style={{color:"#4f46e5",textDecoration:"underline",...style}}>{txt}</span>;break;
- case "Button":view=<button type="button" disabled>{txt}</button>;break;
- case "Input":view=<input disabled placeholder={String(p.placeholder??"Input")}/>;break;
- case "Select":view=<select disabled><option>{String(p.placeholder??"Select")}</option></select>;break;
- case "Empty State":view=<p style={{padding:20,textAlign:"center"}}>{txt||"Nothing here yet"}</p>;break;
- case "Error State":view=<p role="status" style={{padding:16,color:"#a22",border:"1px solid #e7a5a5"}}>{txt||"Something went wrong"}</p>;break;
+ case "Button":view=<button type="button" disabled style={style}>{txt}</button>;break;
+ case "Input":view=<input disabled placeholder={String(p.placeholder??"Input")} style={style}/>;break;
+ case "Select":view=<select disabled style={style}><option>{String(p.placeholder??"Select")}</option></select>;break;
+ case "Empty State":view=<p style={{padding:20,textAlign:"center",...style}}>{txt||"Nothing here yet"}</p>;break;
+ case "Error State":view=<p role="status" style={{padding:16,color:"#a22",border:"1px solid #e7a5a5",...style}}>{txt||"Something went wrong"}</p>;break;
  }
  return <div onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onClick={e=>{if(!readonly){e.stopPropagation();onSelect(node.id);}}} style={{transform:`translate(${Number(p.offsetX)||0}px,${Number(p.offsetY)||0}px) rotate(${Number(p.rotation)||0}deg)`,transformOrigin:"center",...(!readonly?{outline:isSelected?"2px solid #4f46e5":"1px dashed transparent",outlineOffset:2,cursor:"pointer"}:{})}}>{view}</div>;
 }
