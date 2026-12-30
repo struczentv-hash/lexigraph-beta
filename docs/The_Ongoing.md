@@ -40,7 +40,7 @@ Authorized scope:
 Implementation blockers requiring explicit contract resolution before affected code:
 - OPEN-037: component property schemas/defaults; OPEN-039: configured State versus transient runtime State persistence boundary.
 - OPEN-041–044: independent sidebar state, Canvas navigation/shortcuts, nested multi-select boundaries, and selection lifecycle.
-- Data Binding and Action Registry contracts in technical document 10 are candidate guardrails, not a finalized allowlist. Do not implement arbitrary API access, JavaScript or raw SQL.
+- Data Binding source boundaries and the typed Action Registry direction are owner-approved in technical document 10. Exact field/source/action allowlists remain engineering work; arbitrary API access, JavaScript and raw SQL remain prohibited.
 
 ## Phase D — Draft & Preview
 
@@ -114,7 +114,7 @@ Phase G is not fully accepted: global Navigation ordering/grouping/role visibili
 ## Current continuation — PR #173
 
 - `main` was verified at `b4a62eb3e178f579c14292e742c2b533a65a546e` (PR #172 merge).
-- PR #173 remains open; its existing Phase F and Page Link implementation is not merged. Exact-head PR CI on `6e673aecce10a3ee7e55a624b3fa2295a043c2b0` passed before this continuation.
+- PR #173 was merged into `main` at `f02205489c5cea79742febf4de378014b01321b6`. Its exact-head CI passed; this does not establish production deployment or production testing.
 - Owner has clarified that Pages are internal Lexigraph application Pages, rendered on the existing project domain and within the existing app shell.
 - Owner-approved Navigation Trigger model: independent from Page; Admin creates a Trigger only after its target Page has an active Published Version; Admin sets its label, published Page target and Main Navigation order; removing a Trigger does not delete/unpublish the Page. Page Link components remain separate.
 - This continuation updates PR #173 documentation first, then implements the trigger lifecycle and app-shell navigation. Grouping, role visibility, nested navigation and other Trigger locations remain out of scope. No merge or deployment is authorized.
