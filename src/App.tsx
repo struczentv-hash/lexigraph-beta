@@ -498,8 +498,6 @@ export default function App() {
     </main>;
   }
 
-  if (window.location.pathname.startsWith("/admin/custom-configuration/building-mode") && account.role === "ADMIN") return <main className="building-fullscreen-shell"><BuildingModeWorkspace apiRequest={apiRequest} /></main>;
-
   return <main className="admin-shell">
     <aside className="sidebar">
       <a className="brand sidebar-brand" href="/"><span className="brand-mark">L</span><span>Lexigraph</span></a>

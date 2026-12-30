@@ -1410,6 +1410,17 @@ This remains a partial implementation increment. Full Property/State authoring U
 - Implemented HF-01 through HF-05 on PR #180: global/application background with local panel override; taskbar-style destination rows; distinct internal routes with browser history; full-viewport authoring; direct Canvas pointer drag and persisted X/Y offsets.
 - Added Chromium regression checks for Custom Configuration and Building Mode background layers, full viewport, taskbar destinations, route/back navigation, Canvas drag persistence and returning to Custom Configuration.
 - Exact-head commit `50fbd01f115edd426c69d3e1da9d77baeafcf67f`: push CI and PR CI both passed frontend, backend, database and browser jobs.
-- PR #180 remains open/unmerged. No deployment or production test.
+- PR #180 was merged into main at `71b0f28c9c45d9b198c1b4c3e1738599400f232f`. No production deployment or production test is claimed.
 - Input/Select runtime expansion and Existing UI Editing remain out of scope.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-30 — PR: Building Mode HF#A navigation visibility and editor exit
+
+- Recorded HF#A-1 and HF#A-2 in the hotfix requirements and ongoing status documents.
+- Removed the route-wide fullscreen takeover that hid the primary Navigation Bar across all Building Mode routes.
+- Limited fullscreen takeover to an opened Draft Editor; the Building Mode landing page now remains in the regular application shell with Navigation Bar visible.
+- Added an explicit Exit control in the Draft Editor toolbar. Exit returns to the Building Mode landing route and does not delete the Draft.
+- Updated editor viewport sizing to use the full browser viewport, with responsive toolbar/body sizing.
+- Git attribution: The Grand Prophet.
+- CI and browser acceptance are pending; no merge, production deployment or production test is claimed.

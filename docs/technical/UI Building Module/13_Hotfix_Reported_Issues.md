@@ -50,3 +50,27 @@
 ## Regression gate
 
 Chromium acceptance must verify HF-01 global/local background behavior and coverage; HF-02 taskbar presentation; HF-03 separate route and browser history behavior; HF-04 full viewport with app navigation hidden; and HF-05 direct Canvas drag persistence, selection preservation, interactive-child exclusion and pointer cancellation. Keep all existing frontend, backend, database and browser regression checks.
+
+
+## HF#A-1 — Navigation Bar visibility on Building Mode landing page
+
+- The application Navigation Bar remains visible on the Building Mode landing route `/admin/custom-configuration/building-mode`.
+- Do not apply the fullscreen editor shell to the entire Building Mode route prefix.
+- Hide the application Navigation Bar only while a Draft is actively open in the Draft Editor.
+- Returning from the editor restores the regular application shell and Navigation Bar.
+
+## HF#A-2 — Fullscreen Draft Editor and Exit control
+
+- An opened Draft Editor occupies the full viewport (100vw × 100dvh), including the area normally occupied by the application Navigation Bar.
+- The editor's own toolbar, Layers/Components, Canvas and Properties Panel remain inside the fullscreen viewport and responsive.
+- Provide a clearly labelled **Exit** control in the editor toolbar.
+- Exit returns to the Building Mode landing route without deleting the Draft or changing Published Versions.
+- Do not conflate the Draft list route with an opened Draft Editor; the fullscreen shell is conditional on an actual active Draft.
+
+### HF#A regression gate
+
+- Confirm the primary Navigation Bar is visible on the Building Mode landing route.
+- Open an existing Draft and confirm the primary Navigation Bar is hidden and the editor fills the viewport.
+- Confirm Exit returns to the landing route and restores the primary Navigation Bar.
+- Confirm Draft content remains available after exiting and reopening.
+- Run existing frontend/backend/database checks and Chromium browser acceptance. No production deployment is part of this PR.
