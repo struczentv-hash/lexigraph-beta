@@ -1,0 +1,72 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+type ApiRequest=<T,>(path:string,init?:RequestInit)=>Promise<T>;
+type Kind="Section"|"Container"|"Column"|"Row"|"Grid"|"Stack"|"Spacer"|"Text"|"Heading"|"Image"|"Icon"|"Divider"|"Badge"|"Link"|"Button"|"Input"|"Select"|"Empty State"|"Error State";
+type Node={id:string;type:Kind;props:Record<string,unknown>;children:Node[];notes?:string};
+type Content={schemaVersion:1;root:Node};
+type Draft={revision:number;content:Content};
+type Page={id:string;title:string;slug:string;activeVersionNumber:number|null;draft?:Draft|null};
+const kinds:Kind[]=["Section","Container","Column","Row","Grid","Stack","Spacer","Text","Heading","Image","Icon","Divider","Badge","Link","Button","Input","Select","Empty State","Error State"];
+const blank=():Content=>({schemaVersion:1,root:{id:"root",type:"Section",props:{background:"#FFFFFF",padding:"24px"},children:[]}});
+const id=()=>crypto.randomUUID();
+const container=(k:Kind)=>["Section","Container","Column","Row","Grid","Stack"].includes(k);
+function patch(n:Node,target:string,fn:(n:Node)=>Node):Node{return n.id===target?fn(n):{...n,children:n.children.map(c=>patch(c,target,fn))};}
+function remove(n:Node,target:string):Node{return {...n,children:n.children.filter(c=>c.id!==target).map(c=>remove(c,target))};}
+function locate(n:Node,target:string):Node|null{if(n.id===target)return n;for(const c of n.children){const x=locate(c,target);if(x)return x;}return null;}
+function append(n:Node,parent:string,child:Node):Node{return n.id===parent?{...n,children:[...n.children,child]}:{...n,children:n.children.map(c=>append(c,parent,child))};}
+function parentOf(n:Node,target:string):string|null{for(const c of n.children){if(c.id===target)return n.id;const p=parentOf(c,target);if(p)return p;}return null;}
+function Preview({node,selected,onSelect,readonly=false}:{node:Node;selected:string;onSelect:(id:string)=>void;readonly?:boolean}){
+ const p=node.props,txt=String(p.text??p.label??node.type),style:CSSProperties={background:typeof p.background==="string"?p.background:undefined,color:typeof p.color==="string"?p.color:undefined,padding:typeof p.padding==="string"?p.padding:undefined};
+ const kids=node.children.map(c=><Preview key={c.id} node={c} selected={selected} onSelect={onSelect} readonly={readonly}/>);
+ let view:React.ReactNode;
+ switch(node.type){
+ case "Section":case "Container":case "Stack":view=<div style={{...style,display:"flex",flexDirection:"column",gap:12,minHeight:node.type==="Section"?80:undefined}}>{kids}</div>;break;
+ case "Row":view=<div style={{...style,display:"flex",gap:12,alignItems:"center",flexWrap:"wrap"}}>{kids}</div>;break;
+ case "Column":view=<div style={{...style,display:"flex",flexDirection:"column",gap:12}}>{kids}</div>;break;
+ case "Grid":view=<div style={{...style,display:"grid",gridTemplateColumns:`repeat(${Math.max(1,Math.min(6,Number(p.columns)||2))},minmax(0,1fr))`,gap:12}}>{kids}</div>;break;
+ case "Spacer":view=<div style={{height:String(p.height??"24px")}}/>;break;
+ case "Heading":view=<h2 style={style}>{txt}</h2>;break;
+ case "Text":view=<p style={style}>{txt}</p>;break;
+ case "Image":view=<div style={{...style,padding:20,border:"1px dashed #aab2c2"}}>{typeof p.src==="string"&&p.src.startsWith("https://")?<img src={p.src} alt={String(p.alt??"")} style={{maxWidth:"100%"}}/>:"Image placeholder"}</div>;break;
+ case "Icon":view=<span style={style}>{String(p.name??"✦")}</span>;break;
+ case "Divider":view=<hr/>;break;
+ case "Badge":view=<span style={{display:"inline-block",borderRadius:99,padding:"4px 10px",background:"#e8eaff",color:"#3730a3",...style}}>{txt}</span>;break;
+ case "Link":view=<span style={{color:"#4f46e5",textDecoration:"underline",...style}}>{txt}</span>;break;
+ case "Button":view=<button type="button" disabled>{txt}</button>;break;
+ case "Input":view=<input disabled placeholder={String(p.placeholder??"Input")}/>;break;
+ case "Select":view=<select disabled><option>{String(p.placeholder??"Select")}</option></select>;break;
+ case "Empty State":view=<p style={{padding:20,textAlign:"center"}}>{txt||"Nothing here yet"}</p>;break;
+ case "Error State":view=<p role="status" style={{padding:16,color:"#a22",border:"1px solid #e7a5a5"}}>{txt||"Something went wrong"}</p>;break;
+ }
+ return <div onClick={e=>{if(!readonly){e.stopPropagation();onSelect(node.id);}}} style={!readonly?{outline:selected===node.id?"2px solid #4f46e5":"1px dashed transparent",outlineOffset:2,cursor:"pointer"}:undefined}>{view}</div>;
+}
+function Layers({node,selected,onSelect}:{node:Node;selected:string;onSelect:(id:string)=>void}){return <div className="building-layer-tree"><button type="button" className={selected===node.id?"selected":""} onClick={()=>onSelect(node.id)}>{node.type} {node.id==="root"?"· Page":""}</button>{node.children.map(c=><div className="building-layer-child" key={c.id}><Layers node={c} selected={selected} onSelect={onSelect}/></div>)}</div>;}
+
+export default function BuildingModeWorkspace({apiRequest}:{apiRequest:ApiRequest}){
+ const [destination,setDestination]=useState<"create"|"drafts"|"edit">("create"),[viewport,setViewport]=useState<"desktop"|"tablet"|"mobile">("desktop"),[sidebar,setSidebar]=useState<"layers"|"components">("layers"),[tab,setTab]=useState("content");
+ const [pages,setPages]=useState<Page[]>([]),[page,setPage]=useState<Page|null>(null),[title,setTitle]=useState(""),[content,setContent]=useState<Content>(blank),[saved,setSaved]=useState<Content|null>(null),[revision,setRevision]=useState(0),[selected,setSelected]=useState("root"),[status,setStatus]=useState("Saved"),[error,setError]=useState(""),[busy,setBusy]=useState(false),[preview,setPreview]=useState<"edit"|"live"|"full">("edit");
+ const ref=useRef(content),rev=useRef(0),dirty=useRef(false);
+ const selectedNode=useMemo(()=>locate(content.root,selected),[content,selected]);
+ const load=useCallback(async()=>{const rows=await apiRequest<Page[]>("/building/pages");setPages(rows);},[apiRequest]);
+ const open=useCallback(async(id:string)=>{setBusy(true);setError("");try{const p=await apiRequest<Page&{draft:Draft|null}>(`/building/pages/${id}`);const c=p.draft?.content??blank();setPage(p);setTitle(p.title);setContent(c);ref.current=c;setSaved(c);rev.current=p.draft?.revision??0;setRevision(rev.current);dirty.current=false;setStatus("Saved");setSelected(c.root.id);setPreview("edit");setDestination("create");}catch(e){setError(e instanceof Error?e.message:"Could not load Draft.");}finally{setBusy(false);}},[apiRequest]);
+ useEffect(()=>{void load().catch(e=>setError(e instanceof Error?e.message:"Could not load Pages."));},[load]);
+ const save=useCallback(async()=>{if(!page||!dirty.current)return;setStatus("Saving…");try{const d=await apiRequest<Draft>(`/building/pages/${page.id}/draft`,{method:"PUT",body:JSON.stringify({content:ref.current,expectedRevision:rev.current})});rev.current=d.revision;setRevision(d.revision);setSaved(ref.current);dirty.current=false;setStatus("Saved");}catch(e){setStatus("Save failed");setError(e instanceof Error?e.message:"Draft save failed.");}},[apiRequest,page]);
+ useEffect(()=>{if(!page||!dirty.current)return;setStatus("Unsaved changes");const timer=window.setTimeout(()=>void save(),800);return()=>window.clearTimeout(timer);},[content,page,save]);
+ const change=(c:Content)=>{ref.current=c;dirty.current=true;setContent(c);};
+ const create=async()=>{setBusy(true);try{const p=await apiRequest<Page>("/building/pages",{method:"POST",body:JSON.stringify({title})});await load();await open(p.id);}catch(e){setError(e instanceof Error?e.message:"Could not create Page.");}finally{setBusy(false);}};
+ const add=(kind:Kind)=>{const n:Node={id:id(),type:kind,props:["Text","Heading","Button","Badge","Link"].includes(kind)?{text:kind}:{},children:[]};const parent=selectedNode&&container(selectedNode.type)?selected:"root";change({...content,root:append(content.root,parent,n)});setSelected(n.id);setSidebar("layers");};
+ const update=(key:string,value:string)=>{if(selectedNode)change({...content,root:patch(content.root,selected,n=>({...n,props:{...n.props,[key]:value}}))});};
+ const publish=async()=>{if(!page)return;if(dirty.current)await save();if(dirty.current||status==="Save failed")return;setBusy(true);try{const out=await apiRequest<{activeVersionNumber:number}>(`/building/pages/${page.id}/publish`,{method:"POST",body:JSON.stringify({expectedRevision:rev.current})});setPage({...page,activeVersionNumber:out.activeVersionNumber});await load();}catch(e){setError(e instanceof Error?e.message:"Publish failed.");}finally{setBusy(false);}};
+ const width=viewport==="desktop"?1440:viewport==="tablet"?768:390,shown=preview==="full"&&saved?saved:content;
+ return <section className="building-mode-page">
+ <header className="building-mode-heading"><div><p className="eyebrow">ADMIN CONSOLE / CUSTOM CONFIGURATION / BUILDING MODE</p><h1>Building Mode</h1><p>Author, save, preview and publish official Lexigraph Pages.</p></div><span className="role-tag">ADMIN ONLY</span></header>
+ <nav className="building-mode-subnav"><button type="button" className={destination==="create"?"active":""} onClick={()=>setDestination("create")}><strong>Create new draft</strong><small>Author a Page.</small></button><button type="button" className={destination==="drafts"?"active":""} onClick={()=>{setDestination("drafts");void load();}}><strong>Draft</strong><small>Manage existing Drafts.</small></button><button type="button" className={destination==="edit"?"active":""} onClick={()=>setDestination("edit")}><strong>Edit mode</strong><small>Protected Access/UI entry.</small></button></nav>
+ {error&&<p className="form-error" role="alert">{error}</p>}
+ {destination==="drafts"?<section className="content-card building-draft-list"><h2>Drafts</h2>{pages.map(p=><button type="button" key={p.id} onClick={()=>void open(p.id)}><strong>{p.title}</strong><small>/{p.slug} · {p.activeVersionNumber?`Published v${p.activeVersionNumber}`:"Not published"}</small></button>)}{!pages.length&&<p>No Pages yet.</p>}</section>
+ :destination==="edit"?<section className="content-card building-mode-placeholder"><h2>Edit mode</h2><p>Access and existing UI editing remain disabled until protected-page and authorization policies are resolved.</p></section>
+ :!page?<section className="content-card building-create-page"><h2>Create a Page Draft</h2><label>Page title<input value={title} onChange={e=>setTitle(e.target.value)} maxLength={100}/></label><button className="primary-button" disabled={busy||!title.trim()} onClick={()=>void create()}>Create Page and Draft</button></section>
+ :<div className="building-editor"><header className="building-editor-toolbar"><strong>{page.title}<small>{status} · r{revision}</small></strong><div><button type="button" onClick={()=>setPreview("edit")}>Edit</button><button type="button" onClick={()=>setPreview("live")}>Live Preview</button><button type="button" onClick={()=>setPreview("full")}>Full Preview</button></div><div>{(["desktop","tablet","mobile"] as const).map(v=><button key={v} type="button" className={viewport===v?"active":""} onClick={()=>setViewport(v)}>{v}</button>)}</div><button type="button" onClick={()=>void save()}>Save now</button><button type="button" className="primary-button" disabled={busy||status==="Save failed"} onClick={()=>void publish()}>Publish globally</button></header>
+ <div className="building-editor-body"><aside className="building-editor-sidebar"><div className="building-tabs"><button type="button" className={sidebar==="layers"?"active":""} onClick={()=>setSidebar("layers")}>Layers</button><button type="button" className={sidebar==="components"?"active":""} onClick={()=>setSidebar("components")}>Components</button></div>{sidebar==="layers"?<Layers node={content.root} selected={selected} onSelect={setSelected}/>:<div className="building-component-grid">{kinds.map(k=><button type="button" key={k} onClick={()=>add(k)}>{k}</button>)}</div>}</aside>
+ <main className="building-canvas-area"><div className="building-canvas-meta">{preview==="full"?"FULL PREVIEW · SAVED DRAFT":preview==="live"?"LIVE PREVIEW · CURRENT EDITS":"PAGE CANVAS"} · {width}px</div><div className="building-canvas-scroll"><div className={"building-page-frame "+viewport} style={{width}}><Preview node={shown.root} selected={preview==="edit"?selected:""} onSelect={setSelected} readonly={preview!=="edit"}/></div></div><footer>1440 × 900 <span>Published v{page.activeVersionNumber??"—"}</span></footer></main>
+ <aside className="building-editor-properties"><strong className="building-properties-title">Properties <small>{selectedNode?.type??"PAGE"}</small></strong><div className="building-tabs building-properties-tabs">{["content","style","advanced","interactions"].map(t=><button type="button" key={t} className={tab===t?"active":""} onClick={()=>setTab(t)}>{t}</button>)}</div>{selectedNode&&tab==="content"? <label>Text / Label<input value={String(selectedNode.props.text??selectedNode.props.label??"")} onChange={e=>update("text",e.target.value)}/></label>:null}{selectedNode&&tab==="style"? <><label>Background<input value={String(selectedNode.props.background??"")} onChange={e=>update("background",e.target.value)}/></label><label>Text color<input value={String(selectedNode.props.color??"")} onChange={e=>update("color",e.target.value)}/></label><label>Padding<input value={String(selectedNode.props.padding??"")} onChange={e=>update("padding",e.target.value)}/></label></>:null}{selectedNode&&tab==="advanced"?<><p className="building-muted">Instance ID: {selectedNode.id}</p><label>Notes<textarea value={selectedNode.notes??""} onChange={e=>change({...content,root:patch(content.root,selected,n=>({...n,notes:e.target.value}))})}/></label><button type="button" disabled={selected==="root"} onClick={()=>{if(selectedNode){const copy=JSON.parse(JSON.stringify(selectedNode)) as Node;const reset=(n:Node):Node=>({...n,id:id(),children:n.children.map(reset)});change({...content,root:append(content.root,parentOf(content.root,selected)??"root",reset(copy))});}}>Duplicate</button><button type="button" disabled={selected==="root"} onClick={()=>{change({...content,root:remove(content.root,selected)});setSelected("root");}}>Delete</button></>:null}{tab==="interactions"&&<p className="building-muted">Actions are inert. Only approved typed actions can run.</p>}</aside></div></div>}
+ </section>;
+}
