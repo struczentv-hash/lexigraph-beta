@@ -28,7 +28,7 @@ describe("Building component document validation", () => {
 
   it("rejects executable and raw HTML properties", () => {
     const content = valid();
-    content.root.props = { dangerouslySetInnerHTML: "<script>bad()</script>" };
+    Object.assign(content.root.props, { dangerouslySetInnerHTML: "<script>bad()</script>" });
     expect(() => validateBuildingContent(content)).toThrow(BadRequestException);
   });
 
@@ -42,7 +42,7 @@ describe("Building component document validation", () => {
 
   it("rejects invalid notes and non-array children", () => {
     const content = valid();
-    content.root.notes = "x".repeat(2001);
+    Object.assign(content.root, { notes: "x".repeat(2001) });
     expect(() => validateBuildingContent(content)).toThrow(BadRequestException);
   });
 });
