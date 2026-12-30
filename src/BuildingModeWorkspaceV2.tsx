@@ -31,7 +31,7 @@ export function wrapNodes(root:Node,sourceIds:string[],wrapperId:string):Node{
  const parents=roots.map(value=>parentOf(root,value));if(parents.some(value=>!value)||new Set(parents).size!==1)return root;
  const parentId=parents[0] as string,parent=locate(root,parentId);if(!parent||!container(parent.type))return root;
  const selectedSet=new Set(roots),children:Node[]=[],nextChildren:Node[]=[];let inserted=false;
- for(const child of parent.children){if(selectedSet.has(child.id)){children.push(child);if(!inserted){nextChildren.push({id:wrapperId,type:"Container",props:{},children});inserted=true;}else{const wrapper=nextChildren.find(value=>value.id===wrapperId);if(wrapper)wrapper.children.push(child);}}else nextChildren.push(child);}
+ for(const child of parent.children){if(selectedSet.has(child.id)){children.push(child);if(!inserted){nextChildren.push({id:wrapperId,type:"Container",props:{},children});inserted=true;}}else nextChildren.push(child);}
  return !inserted||children.length!==roots.length?root:patch(root,parentId,current=>({...current,children:nextChildren}));
 }
 export function unwrapNode(root:Node,targetId:string):Node{
