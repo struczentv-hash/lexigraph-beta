@@ -188,7 +188,7 @@ Add browser-level coverage for global/local background precedence and coverage; 
 - HF-01–HF-05 implementation and Chromium regression coverage are present on the PR branch.
 - Exact-head commit at verification: `50fbd01f115edd426c69d3e1da9d77baeafcf67f`.
 - Push CI run #3395 and PR CI run #3396 passed all required frontend, backend, database and Chromium jobs.
-- PR #180 remains open and unmerged. No production deployment or production test is claimed. The production-rollout workflow failed before creating any jobs.
+- PR #180 was merged into main at `71b0f28c9c45d9b198c1b4c3e1738599400f232f`. Production deployment and production verification are not claimed. The production-rollout workflow failed before creating any jobs.
 - Phase D and later 2.1 work remain paused until this hotfix is reviewed and accepted.
 - Git attribution: The Grand Prophet.
 
