@@ -105,6 +105,9 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 
 ### Phase C — Component System
 
+**Status:** Owner-authorized on 30 December 2026. Technical contracts and unresolved decisions must be documented before affected implementation; see the Phase C–E delivery gates below.
+
+
 **Scope**
 - Implement the 19 V1 component types.
 - Component instances, IDs and Notes.
@@ -124,6 +127,9 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 
 ### Phase D — Draft & Preview
 
+**Status:** Owner-authorized on 30 December 2026; depends on the component model from Phase C. Draft persistence and Preview contracts must be resolved before implementation.
+
+
 **Scope**
 - Draft autosave and recovery.
 - Save status and failure recovery.
@@ -139,6 +145,9 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 - Serious validation errors block Publish.
 
 ### Phase E — Global Publishing
+
+**Status:** Owner-authorized on 30 December 2026; depends on a validated Draft from Phase D. Atomic activation and immutable snapshot contracts require technical review before implementation.
+
 
 **Scope**
 - Server-side validation and authorization.
@@ -205,3 +214,64 @@ The authoritative unresolved product and technical questions are tracked in [The
 - No merge, production migration, production data operation or deployment without separate explicit owner approval.
 - Free-tier/no-payment constraints remain binding. No new paid service, mandatory card, automatic billing or paid fallback.
 - Gemini remains disabled unless explicitly approved.
+
+
+## 7. C–D–E delivery gates (owner authorization: 30 December 2026)
+
+The owner authorized all three phases. This is authorization to execute the workstream, not approval of unrecorded technical details.
+
+### C0 — Contract and component schema baseline
+- Inspect the merged Phase B implementation and preserve its editor shell.
+- Specify the serializable component tree, the exact 19 V1 component definitions, shared and component-specific properties, defaults, validation, accessibility and allowed parent/child composition.
+- Specify Draft-scoped instance IDs, Notes as inert text, reusable Definition identity, overrides, lifecycle and cycle detection.
+- Specify editing transactions, undo/redo, clipboard behavior, multi-select and selection lifecycle.
+- Specify Visual/Logic State transitions and the boundary between persisted configuration and runtime state.
+- Specify typed Data Binding and Action Registry allowlists. No arbitrary scripts, raw SQL, arbitrary URLs or unrestricted HTTP.
+- Resolve OPEN-032–039 and OPEN-041–044 before the corresponding implementation.
+
+### C1 — Component runtime and editing
+- Implement the component registry/schema validator and safe renderer for exactly the 19 V1 types.
+- Implement hierarchy, add/remove, move/reorder, resize where applicable, duplicate, copy/paste, undo/redo and multi-select/group operations.
+- Implement reusable definitions, instances, override preservation, archive/restore, guarded permanent deletion and explicit Sync to Children.
+- Add cycle, resource-limit, accessibility and property validation tests.
+
+### D0 — Draft persistence and Preview contracts
+- Define the Page/Draft persistence model, one current recoverable Draft per Page, revision/concurrency handling and ownership constraints.
+- Resolve OPEN-045–047: autosave timing/status, offline/recovery boundaries and Live versus Full Preview source-of-truth.
+- Define failure behavior so the last confirmed server Draft is never silently lost.
+- Define safe Preview behavior for actions that could mutate user data.
+
+### D1 — Draft & Preview implementation
+- Implement authenticated ADMIN Draft APIs and durable storage.
+- Implement debounced autosave with confirmed status, bounded retry and recovery.
+- Implement Live Preview and separate Full Preview from the latest confirmed Draft.
+- Implement responsive preview and actionable validation feedback.
+- Verify Draft changes never mutate active Published content.
+
+### E0 — Publication architecture and validation contract
+- Specify immutable Published Version representation and content/asset references.
+- Specify validation completeness and error classification.
+- Specify atomic global activation using the existing database stack, including concurrency, transaction failure and recovery behavior.
+- Specify how runtime Page resolution obtains only the active Published Version.
+- Keep history/rollback capabilities in Phase F except for the minimum immutable records and active-version pointer required by E.
+
+### E1 — Global Publishing implementation
+- Implement server-side ADMIN-only Publish authorization.
+- Validate the complete candidate snapshot before activation.
+- Create an immutable Published Version and atomically activate it.
+- Guarantee a failed Publish cannot change the active version.
+- Add concurrency, authorization, immutability, asset integrity and failure-injection tests.
+
+### E2 — Integration and phase acceptance
+- Verify C → D → E as a complete authoring-to-publication path.
+- Verify USER denial, ADMIN ownership, System Page constraints and safe Page rendering.
+- Verify Draft isolation, recovery, Preview isolation and atomic Publish.
+- Run exact-head CI and report each phase status separately.
+- Stop before merge/deployment pending explicit owner approval.
+
+### Unresolved owner decisions (must not be guessed)
+- OPEN-032–036: reusable conflicts, edit lifecycle, Sync impact, incompatible structures and archive references.
+- OPEN-037–039: component property schemas/defaults and component state/persistence contracts.
+- OPEN-041–044: sidebar state, Canvas navigation, nested multi-select and selection lifecycle.
+- OPEN-045–047: autosave, offline recovery and Preview source-of-truth.
+- Page access/Unlisted behavior, System Page customization matrix, concurrency and Data Binding/Action allowlists remain governed by their existing open specifications.

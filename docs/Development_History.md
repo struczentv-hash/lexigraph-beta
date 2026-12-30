@@ -1230,3 +1230,23 @@ The owner authorized implementation of Phases G and H on existing PR #164. The o
 - No production migration, production data operation, paid service, Gemini activation, merge or deployment is authorized by this Phase B approval.
 - **Status:** Documentation scope being recorded before implementation. CI/implementation/merge/deployment are not claimed.
 - **Git attribution:** The Grand Prophet.
+
+
+## 2026-12-30 — UI Building Module Phase B merged and verified
+
+- PR #171 implemented the Phase B Building Workspace shell and was merged into main at `887a5e1af9ee49eaee7ee0c0219aa2cf85364428`.
+- The implementation includes Building Mode navigation, the three owner-defined destinations, Editor Shell, Layers/Components, Canvas, Properties tabs and Desktop/Tablet/Mobile viewport controls.
+- Exact-head GitHub Actions run #2915 completed successfully: Frontend/backend/database checks and Chromium availability browser acceptance both passed.
+- Phase boundaries remain: component authoring in C, Draft persistence/Preview in D, actual Edit mode Access/UI mutation gated by unresolved policies.
+- No production deployment or production test is claimed.
+- Git attribution: The Grand Prophet.
+
+## 2026-12-30 — Owner authorization for UI Building Module Phases C, D and E
+
+- The owner authorized proceeding with Phase C (Component System), Phase D (Draft & Preview) and Phase E (Global Publishing).
+- Delivery must remain documentation-first and one PR at a time, with C → D → E dependencies respected.
+- Existing owner-approved product direction remains binding: 19 V1 component types, central reusable library, selective instance overrides, archive/restore/delete lifecycle, autosave/recovery, Live/Full Preview, global Publish and immutable Published Versions.
+- OPEN-032–039 and OPEN-041–047 remain unresolved technical/product contracts. This authorization does not silently resolve them or authorize engineering to invent their behavior.
+- Phase E requires an explicit technical design for atomic activation and failure isolation before code.
+- Merge, production schema migration/data operation, configuration change and deployment remain separately gated.
+- Git attribution: The Grand Prophet.
