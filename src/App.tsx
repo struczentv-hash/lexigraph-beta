@@ -104,7 +104,7 @@ export default function App() {
   useEffect(() => { void checkSetupStatus(); }, [checkSetupStatus]);
 
   useEffect(() => {
-    const match = window.location.pathname.match(/^\\/p\\/([a-z0-9-]+)\\/?$/i);
+    const match = window.location.pathname.match(/^\/p\/([a-z0-9-]+)\/?$/i);
     if (!match) return;
     let active = true;
     setPublishedRouteState("loading");
