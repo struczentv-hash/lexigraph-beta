@@ -45,6 +45,14 @@ describe("Persisted Component State configuration", () => {
     })).not.toThrow();
   });
 
+  it("rejects Custom State conditions that reference unknown or incompatible Properties", () => {
+    expect(() => validateComponentStateConfig("button-1", "Button", {
+      custom: [{ id: "unknown", name: "Unknown", condition: { property: "notAProperty", operator: "truthy" } }],
+    })).toThrow();
+    expect(() => validateComponentStateConfig("button-1", "Button", {
+      custom: [{ id: "numeric", name: "Numeric", condition: { property: "text", operator: "greaterThan", value: 2 } }],
+    })).toThrow();
+  });
   it("rejects unknown built-in States and malformed custom conditions", () => {
     expect(() => validateComponentStateConfig("button-1", "Button", { builtIn: { Active: { text: "Active" } } }))
       .toThrow();
