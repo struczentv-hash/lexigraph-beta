@@ -1699,3 +1699,14 @@ body:has(.graph-focus-mode) { overflow: hidden !important; }
 .building-fullscreen-shell .building-editor{flex:1;min-height:0;grid-template-rows:56px minmax(0,1fr);border:0;border-radius:0;overflow:hidden}
 .building-fullscreen-shell .building-editor-body{min-height:0}.building-fullscreen-shell .building-canvas-scroll{overscroll-behavior:contain}
 @media(max-width:760px){.building-mode-subnav button{align-items:flex-start;flex-direction:column;gap:4px}.building-fullscreen-shell .building-editor{grid-template-rows:auto minmax(0,1fr)}.building-fullscreen-shell .building-editor-body{grid-template-rows:minmax(0,1fr)}}
+
+/* HF-01: mirror the existing APPLICATION background and allow the PANEL layer to override it. */
+.building-fullscreen-shell,.building-mode-page{position:fixed;inset:0;z-index:1200;min-width:320px;min-height:100dvh;overflow:hidden;background:transparent}
+.building-fullscreen-shell::before,.building-mode-page::before,.building-fullscreen-shell::after,.building-mode-page::after{content:"";position:absolute;inset:0;pointer-events:none}
+.building-fullscreen-shell::before,.building-mode-page::before{z-index:0;background-image:var(--media-workspace-image,none);background-size:var(--media-workspace-fit,cover);background-position:var(--media-workspace-position,center);background-repeat:no-repeat;opacity:var(--media-workspace-opacity,1);filter:blur(var(--media-workspace-blur,0px))}
+.building-fullscreen-shell::after,.building-mode-page::after{z-index:0;background-image:linear-gradient(color-mix(in srgb,var(--media-panel-overlay,transparent) 22%,transparent),color-mix(in srgb,var(--media-panel-overlay,transparent) 22%,transparent)),var(--media-panel-image,none);background-size:cover,var(--media-panel-fit,cover);background-position:center,var(--media-panel-position,center);background-repeat:no-repeat;opacity:var(--media-panel-opacity,1);filter:blur(var(--media-panel-blur,0px))}
+.building-fullscreen-shell>.building-mode-page,.building-mode-page>*{position:relative;z-index:1}
+.building-fullscreen-shell>.building-mode-page{position:relative;inset:auto}
+.building-mode-page{display:flex;flex-direction:column;gap:0;width:100%;height:100%;padding:0;background:transparent}
+.building-fullscreen-shell .building-mode-page{height:100%;min-height:0;overflow:auto}
+.building-fullscreen-shell .building-mode-heading,.building-mode-page .building-mode-heading{display:none}
