@@ -48,13 +48,20 @@ describe("Building component document validation", () => {
     expect(() => validateBuildingContent(content)).toThrow(/resource limits/);
   });
 
-  it("accepts typed Actions and approved Page Data Bindings", () => {
+  it("accepts typed Actions on Buttons and approved Page Data Bindings", () => {
     const content = valid();
+    content.root.children[0].type = "Button";
     Object.assign(content.root.children[0], {
       action: { id: "A001", input: { slug: "about-us" } },
       bindings: [{ property: "text", bindingId: "D001" }],
     });
     expect(() => validateBuildingContent(content)).not.toThrow();
+  });
+
+  it("rejects Action references on unsupported Component types", () => {
+    const content = valid();
+    Object.assign(content.root.children[0], { action: { id: "A001", input: { slug: "about-us" } } });
+    expect(() => validateBuildingContent(content)).toThrow(/only Button is supported/);
   });
 
   it("rejects unknown Actions and unapproved Data Bindings", () => {
