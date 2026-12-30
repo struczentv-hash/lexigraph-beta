@@ -76,6 +76,17 @@ async function main() {
     await pageView.getByRole("button", { name: "Custom Configuration" }).click();
     await pageView.getByRole("button", { name: /Building Mode/ }).click();
     await pageView.getByRole("heading", { name: "Building Mode" }).waitFor();
+    const editorShell = pageView.locator(".building-mode-page");
+    const shellBox = await editorShell.boundingBox();
+    assert(shellBox && shellBox.x === 0 && shellBox.y === 0 && shellBox.width === 1440 && shellBox.height === 900, "Building editor must occupy the full viewport and cover the application Navigation Bar.");
+    const taskbars = pageView.locator(".building-mode-subnav > button");
+    assert(await taskbars.count() === 3, "Building Mode must expose exactly three taskbar destinations.");
+    await taskbars.nth(1).click();
+    assert(pageView.url().endsWith("/admin/custom-configuration/building-mode/drafts"), "Draft must open its own routed Page.");
+    await pageView.goBack();
+    await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/create$/);
+    assert(await pageView.locator(".building-mode-subnav > button").nth(0).getAttribute("aria-current") === "page", "Browser history must restore the Create new draft Page.");
+
     await pageView.getByLabel("Page title").fill("Browser Test Page");
     await pageView.getByRole("button", { name: "Create Page and Draft" }).click();
     await pageView.locator(".building-editor").waitFor();
@@ -87,6 +98,17 @@ async function main() {
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
     const layerButtons = pageView.locator(".building-layer-tree > button");
+    const canvasText = pageView.locator('[data-building-node-id]').filter({ hasText: "Text" }).last();
+    const beforeDrag = await canvasText.boundingBox();
+    assert(beforeDrag, "Inserted Canvas Component must be measurable for pointer-drag acceptance.");
+    await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2, beforeDrag.y + beforeDrag.height / 2);
+    await pageView.mouse.down();
+    await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2 + 36, beforeDrag.y + beforeDrag.height / 2 + 24, { steps: 4 });
+    await pageView.mouse.up();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent?.root?.children?.some(node => Number(node.props.offsetX) === 36 && Number(node.props.offsetY) === 24), "Direct Canvas drag must persist the Component's new X/Y position.");
+
     await layerButtons.nth(1).click();
     await layerButtons.nth(2).click({ modifiers: ["Control"] });
     await pageView.getByText("2 Components", { exact: true }).waitFor();
