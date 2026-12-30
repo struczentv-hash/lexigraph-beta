@@ -359,3 +359,8 @@ Phase C is complete only when API, editor and published renderer behavior agree,
 ### Focused Property System and Unified State increment — PR #177
 
 The backend increment adds persisted, revision-checked Admin Component Defaults; versioned Shared and Component-specific Custom State Definition sources; explicit Draft adoption as immutable source-versioned snapshots; and deterministic transient State value application. This does not complete all Phase C acceptance. Editor authoring UX, owning-subsystem reference validation, full renderer/browser acceptance, Canvas/hierarchy and Action/Data Binding work remain outstanding.
+
+
+### Property and State editor integration — PR #177
+
+Admin can save/clear per-Component defaults and newly inserted Components inherit those defaults. The Interactions tab exposes versioned Shared and Component-specific State Definition creation/editing, explicit Draft adoption and source deletion. Live/Full Preview applies State overrides; published rendering resolves the same snapshot contract. Exact-head Push and PR CI passed for this integration.

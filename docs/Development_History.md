@@ -1362,3 +1362,12 @@ This remains a partial implementation increment. Full Property/State authoring U
 - Added focused regression tests for defaults, definition validation, snapshot metadata and non-mutating override application.
 - Scope is limited to the focused Property System and Unified State backend increment. Remaining Phase C work is not marked complete.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-30 — PR #177 Property and State editor integration
+
+- Connected Admin Property Defaults to the Building Mode editor: new Component insertion inherits configured defaults, and Admin can save or clear the selected Component's defaults from the Properties Panel.
+- Added Custom State Definition management to the Interactions tab: create/edit versioned Shared or Component-specific definitions, adopt snapshots into Draft Components and delete source definitions without mutating existing snapshots.
+- Integrated State-value overrides into Live/Full editor Preview; PublishedPage already resolves built-in and custom State values from the same snapshot structure.
+- Verified exact-head Push CI and PR CI after the editor integration; both workflow suites passed.
+- Git attribution: The Grand Prophet.

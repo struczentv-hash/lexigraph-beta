@@ -229,3 +229,12 @@ The implementation must not claim complete OPEN-037/039 acceptance until both ba
 - Explicit adoption copies the definition's condition, values, source ID and source version into the Draft Component through a revision-checked save.
 - Editing or deleting a source does not rewrite or invalidate already-adopted Draft, Reusable or Published snapshots. A newer source version must be explicitly adopted.
 - Runtime State values are temporary overrides over base Component properties and do not mutate the base configuration.
+
+
+### Editor and renderer integration
+- The Properties Panel can save the selected Component's current typed properties as Admin defaults for that Component type or clear those defaults.
+- Newly inserted Components inherit Admin defaults; existing Component instances are not retroactively changed.
+- The Interactions tab can create, edit, list, adopt and delete Shared or Component-specific Custom State Definition sources.
+- Adoption writes a source-versioned snapshot into the current Draft using the Draft revision guard.
+- Live and Full Preview apply the resolved built-in or single matching Custom State values as temporary property overrides. Published rendering uses the same State-value contract.
+- Multiple matching Custom State conditions do not activate a Custom State; the renderer falls back to the built-in Normal configuration.
