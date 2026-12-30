@@ -93,6 +93,14 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent?.root?.children?.length === 2, "Batch selection did not preserve both Components.");
     assert(savedContent.root.children.every(node => node.props.width === "320px"), "Batch width edit did not apply atomically to every selected Component.");
+    await pageView.getByRole("button", { name: "Undo" }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.every(node => node.props.width !== "320px"), "One Undo did not revert the entire batch Property transaction.");
+    await pageView.getByRole("button", { name: "Redo" }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.every(node => node.props.width === "320px"), "One Redo did not restore the entire batch Property transaction.");
 
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Button", exact: true }).click();
