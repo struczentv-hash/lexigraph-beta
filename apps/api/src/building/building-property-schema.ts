@@ -62,6 +62,7 @@ export function validateBuildingProperties(componentId: string, componentType: s
   const schema = getBuildingPropertySchema(componentType);
   for (const [key, value] of Object.entries(props)) {
     const definition = schema[key];
+    if (value === "" && definition && !definition.required) continue;
     if (!definition) {
       throw new BadRequestException({
         code: "BUILDING_PROPERTY_UNKNOWN",
