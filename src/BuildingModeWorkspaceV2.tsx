@@ -142,8 +142,20 @@ export default function BuildingModeWorkspace({apiRequest}:{apiRequest:ApiReques
    if((event.key==="Delete"||event.key==="Backspace")&&selectedIds.some(value=>value!=="root")){event.preventDefault();deleteSelection();return;}
    if(event.key==="Escape"&&selectedIds.length>1){event.preventDefault();setSelectedIds([selected]);return;}
    if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)&&selectedIds.some(value=>value!=="root")){
-    event.preventDefault();const amount=event.shiftKey?10:1;
-    nudgeSelection(event.key==="ArrowLeft"?-amount:event.key==="ArrowRight"?amount:0,event.key==="ArrowUp"?-amount:event.key==="ArrowDown"?amount:0);
+    event.preventDefault();
+    const node=locate(content.root,selected),parentId=node?parentOf(content.root,node.id):null,parent=parentId?locate(content.root,parentId):null;
+    if(selectedIds.length===1&&parent?.type==="Row"){
+     if(event.key==="ArrowLeft")moveSelected(-1);else if(event.key==="ArrowRight")moveSelected(1);
+    }else if(selectedIds.length===1&&parent?.type==="Column"){
+     if(event.key==="ArrowUp")moveSelected(-1);else if(event.key==="ArrowDown")moveSelected(1);
+    }else if(selectedIds.length===1&&parent?.type==="Grid"){
+     const step=event.shiftKey?Math.max(1,Number(parent.props.columns)||2):1;
+     if(event.key==="ArrowLeft")moveSelected(-1);else if(event.key==="ArrowRight")moveSelected(1);
+     else if(event.key==="ArrowUp")moveSelected(-step);else if(event.key==="ArrowDown")moveSelected(step);
+    }else{
+     const amount=event.shiftKey?10:1;
+     nudgeSelection(event.key==="ArrowLeft"?-amount:event.key==="ArrowRight"?amount:0,event.key==="ArrowUp"?-amount:event.key==="ArrowDown"?amount:0);
+    }
    }
   };
   window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);
