@@ -1394,3 +1394,22 @@ This remains a partial implementation increment. Full Property/State authoring U
 - Added targeted browser and unit tests for each reported defect. Exact-head CI verification remains the acceptance gate.
 - No production migration, production data operation, configuration change, merge or deployment.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-30 — Building Mode PDF hotfix scope recorded
+
+- Recorded HF-01 through HF-05 from the owner's uploaded `Lỗi.pdf`: global/local Background Image coverage; taskbar-style Building Mode destinations; separate routed Pages; full-viewport authoring editor; and direct Canvas drag/reposition.
+- Captured acceptance criteria, boundaries and browser regression requirements in `docs/technical/UI Building Module/13_Hotfix_Reported_Issues.md`.
+- Background uses the previously approved Hybrid rule (global default, Page/area override); Input/Select runtime expansion and Existing UI Editing remain out of scope.
+- This is a documentation baseline only. No implementation, merge, production configuration change or deployment is implied.
+- Git attribution: The Grand Prophet.
+
+
+## 2026-12-30 — Building Mode PDF hotfix implementation
+
+- Implemented HF-01 through HF-05 on PR #180: global/application background with local panel override; taskbar-style destination rows; distinct internal routes with browser history; full-viewport authoring; direct Canvas pointer drag and persisted X/Y offsets.
+- Added Chromium regression checks for Custom Configuration and Building Mode background layers, full viewport, taskbar destinations, route/back navigation, Canvas drag persistence and returning to Custom Configuration.
+- Exact-head commit `50fbd01f115edd426c69d3e1da9d77baeafcf67f`: push CI and PR CI both passed frontend, backend, database and browser jobs.
+- PR #180 remains open/unmerged. No deployment or production test.
+- Input/Select runtime expansion and Existing UI Editing remain out of scope.
+- Git attribution: The Grand Prophet.

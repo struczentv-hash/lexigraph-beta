@@ -74,7 +74,7 @@ export default function App() {
   const [customPageLoading, setCustomPageLoading] = useState(false);
   const [customPageError, setCustomPageError] = useState("");
   const [tokens, setTokens] = useState<Tokens | null>(null);
-  const [page, setPage] = useState<Page>("vocabulary");
+  const [page, setPage] = useState<Page>(window.location.pathname.startsWith("/admin/custom-configuration/building-mode") ? "building-mode" : "vocabulary");
   const [workspaces, setWorkspaces] = useState<WorkspaceOption[]>([]);
   const [activeWorkspaceId, setActiveWorkspaceId] = useState("");
   const [appearance, setAppearance] = useState<AppearancePreferences>(DEFAULT_APPEARANCE);
@@ -124,6 +124,18 @@ export default function App() {
       .catch(() => { if (active) setPublishedRouteState("error"); });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (page === "building-mode" && !window.location.pathname.startsWith("/admin/custom-configuration/building-mode")) {
+        setPage("custom-configuration");
+        setCustomPage(null);
+        setNotice("");
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [page]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = appearance.mode;
@@ -387,7 +399,7 @@ export default function App() {
         appearanceLoadWarning = "We couldn't load your saved appearance preferences. Your saved settings have not been changed. Please refresh and try signing in again.";
       }
       setAppearance(savedAppearance);
-      setAccount(me); setPage("vocabulary"); setPassword("");
+      setAccount(me); setPage(window.location.pathname.startsWith("/admin/custom-configuration/building-mode") ? "building-mode" : "vocabulary"); setPassword("");
       setNotice(appearanceLoadWarning);
     } catch (error) {
       setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE);
@@ -486,6 +498,8 @@ export default function App() {
     </main>;
   }
 
+  if (window.location.pathname.startsWith("/admin/custom-configuration/building-mode") && account.role === "ADMIN") return <main className="building-fullscreen-shell"><BuildingModeWorkspace apiRequest={apiRequest} /></main>;
+
   return <main className="admin-shell">
     <aside className="sidebar">
       <a className="brand sidebar-brand" href="/"><span className="brand-mark">L</span><span>Lexigraph</span></a>
@@ -525,7 +539,7 @@ export default function App() {
         {!customPage && !customPageLoading && !customPageError && <>
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
         {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}
-        {(page === "custom-configuration" || page === "custom-configuration-preview-pin") && account.role === "ADMIN" && <AdminCustomConfiguration apiRequest={apiRequest} page={page} onNavigate={setPage} />}
+        {(page === "custom-configuration" || page === "custom-configuration-preview-pin") && account.role === "ADMIN" && <AdminCustomConfiguration apiRequest={apiRequest} page={page} onNavigate={next => { if (next === "building-mode") window.history.pushState({ buildingMode: true, destination: "create" }, "", "/admin/custom-configuration/building-mode/create"); setPage(next); }} />}
         {page === "building-mode" && account.role === "ADMIN" && <BuildingModeWorkspace apiRequest={apiRequest} />}
         {page === "account" && <AccountSettings apiRequest={apiRequest} onPasswordChanged={signOut} account={account} />}
         {page === "appearance" && <AppearanceSettings settings={appearance} onPreview={setAppearance} onSave={saveAppearance} />}

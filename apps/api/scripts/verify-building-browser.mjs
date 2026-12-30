@@ -42,6 +42,7 @@ async function main() {
       if (path === "/api/users/me/appearance") return json(route, 200, { mode: "light", accentColor: "#4f46e5" });
       if (path === "/api/workspaces") return json(route, 200, []);
       if (path === "/api/media/me") return json(route, 200, { avatar: null, avatarInitial: "O", preferences: [] });
+      if (path.startsWith("/api/media/assets/") && path.endsWith("/read-url")) return json(route, 200, { url: `https://mock-media.test/${path.split("/")[4]}` });
       if (path === "/api/admin-diagnostic/public-settings") return json(route, 200, { icon: null });
       if (path === "/api/building/public/navigation-triggers") return json(route, 200, []);
       if (path === "/api/building/pages" && method === "GET") return json(route, 200, pages.map(item => ({ ...item, draft: item.draft ? { revision: item.draft.revision, updatedAt: new Date().toISOString() } : null })));
@@ -74,8 +75,25 @@ async function main() {
     await pageView.getByRole("button", { name: "Admin" }).waitFor();
     await pageView.getByRole("button", { name: "Admin" }).click();
     await pageView.getByRole("button", { name: "Custom Configuration" }).click();
+    await pageView.locator(".workspace-main").evaluate(element => { element.style.setProperty("--media-workspace-image", 'url("https://background.test/global.png")'); element.style.setProperty("--media-workspace-fit", "cover"); });
+    assert((await pageView.locator(".workspace-main").evaluate(element => getComputedStyle(element, "::before").backgroundImage)).includes("global.png"), "The Global APPLICATION background must cover Custom Configuration.");
     await pageView.getByRole("button", { name: /Building Mode/ }).click();
-    await pageView.getByRole("heading", { name: "Building Mode" }).waitFor();
+    await pageView.locator(".building-mode-subnav").waitFor();
+    const editorShell = pageView.locator(".building-mode-page");
+    await pageView.locator(".building-mode-page").evaluate(element => { element.style.setProperty("--media-workspace-image", 'url("https://background.test/global.png")'); element.style.setProperty("--media-workspace-fit", "cover"); element.style.setProperty("--media-panel-image", 'url("https://background.test/local.png")'); element.style.setProperty("--media-panel-fit", "cover"); });
+    assert((await pageView.locator(".building-mode-page").evaluate(element => getComputedStyle(element, "::before").backgroundImage)).includes("global.png"), "The Global APPLICATION background must cover Building Mode.");
+    assert((await pageView.locator(".building-mode-page").evaluate(element => getComputedStyle(element, "::after").backgroundImage)).includes("local.png"), "The PANEL background must be available as a local override.");
+    const shellBox = await editorShell.boundingBox();
+    assert(shellBox && shellBox.x === 0 && shellBox.y === 0 && shellBox.width === 1440 && shellBox.height === 900, "Building editor must occupy the full viewport and cover the application Navigation Bar.");
+    const taskbars = pageView.locator(".building-mode-subnav > button");
+    assert(await taskbars.count() === 3, "Building Mode must expose exactly three taskbar destinations.");
+    assert(await taskbars.first().evaluate(element => getComputedStyle(element.parentElement).flexDirection) === "column", "Building Mode destinations must be presented as horizontal taskbar rows.");
+    await taskbars.nth(1).click();
+    assert(pageView.url().endsWith("/admin/custom-configuration/building-mode/drafts"), "Draft must open its own routed Page.");
+    await pageView.goBack();
+    await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/create$/);
+    assert(await pageView.locator(".building-mode-subnav > button").nth(0).getAttribute("aria-current") === "page", "Browser history must restore the Create new draft Page.");
+
     await pageView.getByLabel("Page title").fill("Browser Test Page");
     await pageView.getByRole("button", { name: "Create Page and Draft" }).click();
     await pageView.locator(".building-editor").waitFor();
@@ -87,6 +105,17 @@ async function main() {
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
     const layerButtons = pageView.locator(".building-layer-tree > button");
+    const canvasText = pageView.locator('[data-building-node-id]').filter({ hasText: "Text" }).last();
+    const beforeDrag = await canvasText.boundingBox();
+    assert(beforeDrag, "Inserted Canvas Component must be measurable for pointer-drag acceptance.");
+    await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2, beforeDrag.y + beforeDrag.height / 2);
+    await pageView.mouse.down();
+    await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2 + 36, beforeDrag.y + beforeDrag.height / 2 + 24, { steps: 4 });
+    await pageView.mouse.up();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent?.root?.children?.some(node => Number(node.props.offsetX) === 36 && Number(node.props.offsetY) === 24), "Direct Canvas drag must persist the Component's new X/Y position.");
+
     await layerButtons.nth(1).click();
     await layerButtons.nth(2).click({ modifiers: ["Control"] });
     await pageView.getByText("2 Components", { exact: true }).waitFor();
@@ -161,7 +190,9 @@ async function main() {
     await pageView.keyboard.press("Delete");
     assert(savedContent?.root?.children?.some(node => node.type === "Button"), "Delete shortcut leaked through the Version History dialog.");
     await pageView.getByRole("button", { name: "Close" }).click();
-    console.log("✓ Chromium Building Mode: batch properties, atomic Undo/Redo, resize/transform controls, keyboard nudge, dynamic registries and published-target validation.");
+    await pageView.goBack();
+    await pageView.getByRole("heading", { name: "Custom Configuration" }).waitFor();
+    console.log("✓ Chromium Building Mode: background layers, full-viewport route navigation/history, direct Canvas drag, batch properties, atomic Undo/Redo, keyboard nudge and typed registries.");
   } finally {
     await browser.close();
   }

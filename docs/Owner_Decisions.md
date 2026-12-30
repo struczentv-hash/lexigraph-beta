@@ -616,3 +616,8 @@ Authoritative specification: [Properties and States](technical/UI%20Building%20M
 The owner selected **Option A — Preserve**. Layers and Components retain their own tab-local selection and browsing state when switching between tabs. Authoritative specification: [Building Workspace](technical/UI%20Building%20Module/08_Building_Workspace.md).
 
 These entries record Owner decisions only. Engineering defaults for OPEN-040 and OPEN-042–044 are documented in the Building Workspace specification and are not represented as additional Owner choices.
+
+
+## 2026-12-30 — Building Module Background Image scope
+
+The owner selected **Option C — Hybrid** for Background Image behavior: use the Global Background by default, while allowing individual Pages or areas to override it with their own background. If no local override exists, the Global Background remains visible; a configured local override takes precedence. This decision is approved product direction. It does not authorize a new storage provider, new billing, or changes to the existing Media System safeguards.
