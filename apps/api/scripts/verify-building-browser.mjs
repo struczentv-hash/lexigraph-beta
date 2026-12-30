@@ -47,6 +47,7 @@ async function main() {
       if (path === "/api/building/pages" && method === "GET") return json(route, 200, pages.map(item => ({ ...item, draft: item.draft ? { revision: item.draft.revision, updatedAt: new Date().toISOString() } : null })));
       if (path === "/api/building/pages" && method === "POST") return json(route, 201, page);
       if (path === `/api/building/pages/${pageId}` && method === "GET") return json(route, 200, page);
+      if (path === `/api/building/pages/${pageId}/versions` && method === "GET") return json(route, 200, { versions: [], events: [] });
       if (path === `/api/building/pages/${pageId}/draft` && method === "PUT") {
         const body = request.postDataJSON();
         const action = body?.content?.root?.children?.find(node => node.type === "Button")?.action;
@@ -112,10 +113,10 @@ async function main() {
     const actionSelect = pageView.getByLabel("Registered Action");
     assert(await actionSelect.locator('option[value="A001"]').count() === 1, "Action selector did not load A001 from the backend registry.");
     await actionSelect.selectOption("A001");
-    await pageView.getByLabel("Published Page slug").fill("not-published");
-    await pageView.getByRole("button", { name: "Save now" }).click();
-    await pageView.getByRole("alert").filter({ hasText: "does not resolve to a published Page" }).waitFor();
-    await pageView.getByLabel("Published Page slug").fill(targetSlug);
+    const publishedPageSelect = pageView.getByLabel("Published Page");
+    assert(await publishedPageSelect.locator("option").count() === 2, "A001 must offer only the placeholder and already-published Pages.");
+    assert(await pageView.getByLabel("Published Page slug").count() === 0, "A001 must not expose a free-text slug input.");
+    await publishedPageSelect.selectOption(targetSlug);
     const bindingSelect = pageView.getByLabel("Text Data Binding");
     assert(await bindingSelect.locator('option[value="D001"]').count() === 1, "Data Binding selector did not load D001 from the backend registry.");
     await bindingSelect.selectOption("D001");
@@ -131,6 +132,34 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     const nudgedButton = savedContent?.root?.children?.find(node => node.type === "Button");
     assert(nudgedButton?.props.offsetX === 1 && nudgedButton.props.offsetY === 10, "Keyboard nudge did not apply the 1px / 10px steps.");
+
+    const layerRows = pageView.locator(".building-layer-tree > button");
+    await layerRows.nth(3).click();
+    await pageView.keyboard.press("ArrowRight");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const layerNudged = savedContent?.root?.children?.find(node => node.type === "Button");
+    assert(layerNudged?.props.offsetX === 1, "Arrow shortcut did not run while a Layers row button had focus.");
+    await layerRows.nth(3).click();
+    await pageView.keyboard.press("Control+z");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent?.root?.children?.find(node => node.type === "Button")?.props.offsetX === 0, "Undo shortcut did not run while a Layers row button had focus.");
+    await layerRows.nth(3).click();
+    await pageView.keyboard.press("Delete");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(!savedContent?.root?.children?.some(node => node.type === "Button"), "Delete shortcut did not run while a Layers row button had focus.");
+    await pageView.keyboard.press("Control+z");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent?.root?.children?.some(node => node.type === "Button"), "Undo did not restore the Component deleted from Layers.");
+
+    await pageView.getByRole("button", { name: "Version History" }).click();
+    await pageView.getByRole("heading", { name: /Version History/ }).click();
+    await pageView.keyboard.press("Delete");
+    assert(savedContent?.root?.children?.some(node => node.type === "Button"), "Delete shortcut leaked through the Version History dialog.");
+    await pageView.getByRole("button", { name: "Close" }).click();
     console.log("✓ Chromium Building Mode: batch properties, atomic Undo/Redo, resize/transform controls, keyboard nudge, dynamic registries and published-target validation.");
   } finally {
     await browser.close();
