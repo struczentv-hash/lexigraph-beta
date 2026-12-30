@@ -197,10 +197,10 @@ Add browser-level coverage for global/local background precedence and coverage; 
 
 | ID | Reported issue | Required behavior | Implementation status |
 |---|---|---|---|
-| HF#A-1 | Navigation Bar is hidden on the Building Mode landing page. | Keep the application Navigation Bar visible on `/admin/custom-configuration/building-mode`; hide it only while an existing/new Draft is open in the Draft Editor. | Root cause identified: the HF-01 selector unconditionally fixed the landing page at z-index 1200. CSS correction is in PR #182. Browser regression now explicitly checks Navigation Bar visibility and hit-testing on landing; exact-head CI pending. |
-| HF#A-2 | Draft Editor does not occupy the full viewport and has no dedicated Exit control. | An opened Draft Editor occupies the full viewport (100vw × 100dvh), independent of the application shell, and exposes an Exit control returning to the Building Mode landing page without losing the Draft. | Existing implementation adds a conditional `.building-editor-fullscreen` class only when a Page is open and an Exit control. Browser regression is being expanded to verify full viewport, Navigation Bar occlusion, Exit, restoration and Draft persistence; exact-head CI pending. |
+| HF#A-1 | Navigation Bar is hidden on the Building Mode landing page. | Keep the application Navigation Bar visible on `/admin/custom-configuration/building-mode`; hide it only while an existing/new Draft is open in the Draft Editor. | Implemented and merged in PR #182; exact-head PR CI #3451 passed. Production deployment/acceptance is not claimed. |
+| HF#A-2 | Draft Editor does not occupy the full viewport and has no dedicated Exit control. | An opened Draft Editor occupies the full viewport (100vw × 100dvh), independent of the application shell, and exposes an Exit control returning to the Building Mode landing page without losing the Draft. | Implemented and merged in PR #182; exact-head PR CI #3451 passed. Production deployment/acceptance is not claimed. |
 
-The accidental note “Thêm nội dung văn bản” from the source document is excluded. The Building Mode landing page remains within the normal application shell; only the active Draft Editor receives the fullscreen overlay. Exit returns to the landing route without deleting the Draft. No merge or production rollout is included in this change.
+The accidental note “Thêm nội dung văn bản” from the source document is excluded. The Building Mode landing page remains within the normal application shell; only the active Draft Editor receives the fullscreen overlay. Exit returns to the landing route without deleting the Draft. PR #182 is merged; no production rollout is included.
 
 
 ## 2026-12-30 — HF#A-1 corrective follow-up
@@ -221,3 +221,13 @@ Latest CI follow-up: PR #182 run #3439 passed all frontend/backend/database chec
 
 
 Latest CI run #3446 (head `3e1c947`): frontend/backend/database checks passed. Chromium reached the end of the Building Mode acceptance flow, then timed out trying to click `Custom Configuration` after the second Draft Exit. Root cause: the test assumed the Admin navigation child remains expanded, but `building-mode` is intentionally not part of the Admin navigation group's active-page list, so the Admin group is collapsed when returning to the Building Mode landing route. The Navigation Bar itself was restored; the test omitted the required Admin expansion step. Updated the browser test to click `Admin` first, then `Custom Configuration`. This is a browser-test navigation-precondition correction, not a product navigation-button restoration. Exact-head CI must be rerun; HF#A remains unverified until it passes.
+
+## 2026-12-30 — Building Mode Canvas Zoom follow-up
+
+- Owner requested Zoom In/Zoom Out for the Canvas while authoring a Draft.
+- The approved OPEN-042 contract already defines Canvas zoom at 25%–200%, pointer-anchored desktop/trackpad zoom, Zoom In/Out, 100% Reset, Fit Page, and the + / - / 0 / Shift+1 shortcuts. No new product decision is required.
+- Main inspection found that BuildingModeWorkspaceV2 had no Canvas zoom state, controls, wheel/pinch handling or keyboard zoom shortcuts despite the documented contract.
+- Implementation is being delivered in PR for feat/building-canvas-zoom: editor-only zoom state, bounded scale, pointer-anchored Ctrl/Meta-wheel zoom, toolbar controls and keyboard shortcuts. Zoom is not written to Draft content.
+- Browser acceptance covers Zoom In, Zoom Out, Fit Page and 100% Reset. Exact-head CI is required before calling this implemented/verified. No merge or production deployment is authorized by this update.
+- PR #182 merged at e1218b51178e27e9f83f44b85937dbeebfd165d8; exact-head PR CI run #3451 passed. No production deployment or production test is claimed.
+- Git attribution: The Grand Prophet.

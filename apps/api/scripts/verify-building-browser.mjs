@@ -106,6 +106,18 @@ async function main() {
     const editorBox = await pageView.locator(".building-editor-fullscreen").boundingBox();
     assert(editorBox && editorBox.x === 0 && editorBox.y === 0 && editorBox.width === 1440 && editorBox.height === 900, "An opened Draft Editor must occupy the full viewport.");
     assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".building-editor-fullscreen")), "The fullscreen Draft Editor must cover the application Navigation Bar.");
+    const zoomValue = pageView.getByRole("button", { name: "Reset zoom to 100 percent" });
+    const canvasStage = pageView.locator(".building-canvas-stage");
+    assert(await zoomValue.innerText() === "100%", "A newly opened Draft must start at 100% Canvas zoom.");
+    await pageView.getByRole("button", { name: "Zoom in" }).click();
+    assert(await zoomValue.innerText() === "110%", "Zoom In must increase Canvas scale by one step.");
+    assert(await canvasStage.evaluate(element => element.getBoundingClientRect().width) > 1440, "Zoom In must visually scale the Canvas without changing the Page frame width.");
+    await pageView.getByRole("button", { name: "Zoom out" }).click();
+    assert(await zoomValue.innerText() === "100%", "Zoom Out must return the Canvas to its prior scale.");
+    await pageView.getByRole("button", { name: "Fit page" }).click();
+    assert(await zoomValue.innerText() !== "100%", "Fit Page must calculate a scale for the available Canvas viewport.");
+    await zoomValue.click();
+    assert(await zoomValue.innerText() === "100%", "The 100% control must reset Canvas zoom.");
 
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Text", exact: true }).click();

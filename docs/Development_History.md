@@ -1455,3 +1455,13 @@ This remains a partial implementation increment. Full Property/State authoring U
 Latest CI run #3446 (head `3e1c947`): frontend/backend/database checks passed. Chromium reached the end of the Building Mode acceptance flow, then timed out trying to click `Custom Configuration` after the second Draft Exit. Root cause: the test assumed the Admin navigation child remains expanded, but `building-mode` is intentionally not part of the Admin navigation group's active-page list, so the Admin group is collapsed when returning to the Building Mode landing route. The Navigation Bar itself was restored; the test omitted the required Admin expansion step. Updated the browser test to click `Admin` first, then `Custom Configuration`. This is a browser-test navigation-precondition correction, not a product navigation-button restoration. Exact-head CI must be rerun; HF#A remains unverified until it passes.
 
 Git attribution: The Grand Prophet.
+
+## 2026-12-30 — Building Mode Canvas Zoom implementation
+
+- Owner requested Canvas Zoom In/Zoom Out in the Draft Editor.
+- Verified that OPEN-042 in docs/technical/UI Building Module/08_Building_Workspace.md already defines the complete viewport interaction contract: 25%–200%, pointer-anchored zoom, Zoom In/Out, 100% Reset, Fit Page and keyboard shortcuts. This work implements the existing approved contract; it does not introduce a new product decision.
+- Added editor-local zoom state and toolbar controls; bounded scale to 25%–200%; added Fit Page calculation, pointer-anchored Ctrl/Meta-wheel zoom and keyboard shortcuts (+, -, 0, Shift+1).
+- The scaled Canvas is presented through a viewport stage. Zoom state does not enter Draft content, undo history, autosave payloads or Published Version snapshots.
+- Added Chromium acceptance for Zoom In, Zoom Out, Fit Page and 100% Reset.
+- Branch: feat/building-canvas-zoom. Implementation and exact-head CI are pending; no merge or deployment is claimed.
+- Git attribution: The Grand Prophet.
