@@ -79,7 +79,7 @@ async function main() {
     await pageView.getByRole("button", { name: /Building Mode/ }).click();
     await pageView.getByRole("heading", { name: "Building Mode" }).waitFor();
     const editorShell = pageView.locator(".building-mode-page");
-    await pageView.waitForFunction(() => getComputedStyle(document.querySelector(".building-mode-page")!, "::before").backgroundImage.includes("blob:"));
+    await pageView.waitForFunction(() => getComputedStyle(document.querySelector(".building-mode-page"), "::before").backgroundImage.includes("blob:"));
     assert((await pageView.locator(".building-mode-page").evaluate(element => getComputedStyle(element, "::before").backgroundImage)).includes("blob:"), "The Global APPLICATION background must cover Building Mode.");
     assert((await pageView.locator(".building-mode-page").evaluate(element => getComputedStyle(element, "::after").backgroundImage)).includes("blob:"), "The PANEL background must be available as a local override.");
     const shellBox = await editorShell.boundingBox();
