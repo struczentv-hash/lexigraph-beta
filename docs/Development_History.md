@@ -1413,3 +1413,14 @@ This remains a partial implementation increment. Full Property/State authoring U
 - PR #180 remains open/unmerged. No deployment or production test.
 - Input/Select runtime expansion and Existing UI Editing remain out of scope.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-30 — PR: Building Mode HF#A navigation visibility and editor exit
+
+- Recorded HF#A-1 and HF#A-2 in the hotfix requirements and ongoing status documents.
+- Removed the route-wide fullscreen takeover that hid the primary Navigation Bar across all Building Mode routes.
+- Limited fullscreen takeover to an opened Draft Editor; the Building Mode landing page now remains in the regular application shell with Navigation Bar visible.
+- Added an explicit Exit control in the Draft Editor toolbar. Exit returns to the Building Mode landing route and does not delete the Draft.
+- Updated editor viewport sizing to use the full browser viewport, with responsive toolbar/body sizing.
+- Git attribution: The Grand Prophet.
+- CI and browser acceptance are pending; no merge, production deployment or production test is claimed.
