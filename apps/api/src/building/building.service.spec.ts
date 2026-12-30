@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
-import { assertPublishedNavigationTarget, isSerializationConflict, isUniqueConstraintConflict, nextVariationName, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
+import { assertBuildingActionTargets, assertPublishedNavigationTarget, isSerializationConflict, isUniqueConstraintConflict, nextVariationName, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
 
 type TestNode = { id: string; type: string; props: Record<string, unknown>; children: TestNode[]; notes?: string };
 type TestContent = { schemaVersion: number; root: TestNode };
@@ -86,6 +86,13 @@ describe("Building component document validation", () => {
   });
 });
 
+
+describe("Typed Action target validation", () => {
+  it("accepts only already-published Page slugs", () => {
+    expect(() => assertBuildingActionTargets(["about-us"], ["about-us", "contact"])).not.toThrow();
+    expect(() => assertBuildingActionTargets(["missing-page"], ["about-us"])).toThrow(/does not resolve to a published Page/);
+  });
+});
 
 describe("Building Navigation Trigger validation", () => {
   it("allows only Pages with an active Published Version as Trigger targets", () => {
