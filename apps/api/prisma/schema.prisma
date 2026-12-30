@@ -701,3 +701,49 @@ model AdminDiagnosticAudit {
   adminUser   User     @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
   @@index([adminUserId, createdAt])
 }
+
+
+enum BuildingPageExposure {
+  NAVIGATION
+  PAGE_LINK
+  UNLISTED
+}
+
+model BuildingPage {
+  id                      String   @id @default(uuid()) @db.Uuid
+  title                   String
+  slug                    String   @unique
+  isSystem                Boolean  @default(false)
+  exposure                BuildingPageExposure @default(UNLISTED)
+  activeVersionNumber     Int?
+  createdByAdminId        String   @db.Uuid
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  draft                   BuildingPageDraft?
+  versions                BuildingPublishedVersion[]
+  @@index([isSystem, exposure])
+}
+
+model BuildingPageDraft {
+  id             String   @id @default(uuid()) @db.Uuid
+  pageId         String   @unique @db.Uuid
+  content        Json     @db.JsonB
+  revision       Int      @default(1)
+  updatedByAdminId String @db.Uuid
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  page           BuildingPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+}
+
+model BuildingPublishedVersion {
+  id                String   @id @default(uuid()) @db.Uuid
+  pageId            String   @db.Uuid
+  versionNumber     Int
+  content           Json     @db.JsonB
+  contentHash       String   @db.VarChar(64)
+  publishedByAdminId String  @db.Uuid
+  createdAt         DateTime @default(now())
+  page              BuildingPage @relation(fields: [pageId], references: [id], onDelete: Restrict)
+  @@unique([pageId, versionNumber])
+  @@index([pageId, createdAt])
+}
