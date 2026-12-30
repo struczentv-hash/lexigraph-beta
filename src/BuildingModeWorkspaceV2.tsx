@@ -3,7 +3,7 @@ type ApiRequest=<T,>(path:string,init?:RequestInit)=>Promise<T>;
 type Kind="Section"|"Container"|"Column"|"Row"|"Grid"|"Stack"|"Spacer"|"Text"|"Heading"|"Image"|"Icon"|"Divider"|"Badge"|"Link"|"Button"|"Input"|"Select"|"Empty State"|"Error State";
 type StateCondition={property:string;operator:"equals"|"notEquals"|"greaterThan"|"greaterThanOrEqual"|"lessThan"|"lessThanOrEqual"|"includes"|"truthy";value?:unknown};
 type StateConfig={builtIn?:Partial<Record<"Normal"|"Hover"|"Loading"|"Disabled"|"Error",Record<string,unknown>>>;custom?:Array<{id:string;name:string;condition:StateCondition;values?:Record<string,unknown>;sourceDefinitionId?:string;sourceVersion?:number}>};
-type Node={id:string;type:Kind;props:Record<string,unknown>;children:Node[];notes?:string;action?:{id:string;input?:Record<string,unknown>};bindings?:{property:string;bindingId:"D001"|"D002"}[];stateConfig?:StateConfig};
+export type Node={id:string;type:Kind;props:Record<string,unknown>;children:Node[];notes?:string;action?:{id:string;input?:Record<string,unknown>};bindings?:{property:string;bindingId:"D001"|"D002"}[];stateConfig?:StateConfig};
 type Content={schemaVersion:1;root:Node};
 type Draft={revision:number;content:Content};
 type Page={id:string;title:string;slug:string;exposure:"NAVIGATION"|"PAGE_LINK"|"UNLISTED";activeVersionNumber:number|null;draft?:Draft|null};
@@ -24,10 +24,10 @@ function locate(n:Node,target:string):Node|null{if(n.id===target)return n;for(co
 function append(n:Node,parent:string,child:Node):Node{return n.id===parent?{...n,children:[...n.children,child]}:{...n,children:n.children.map(c=>append(c,parent,child))};}
 function reorder(n:Node,target:string,delta:number):Node{const i=n.children.findIndex(c=>c.id===target);if(i>=0){const next=[...n.children],j=Math.max(0,Math.min(next.length-1,i+delta));const [item]=next.splice(i,1);next.splice(j,0,item);return {...n,children:next};}return {...n,children:n.children.map(c=>reorder(c,target,delta))};}
 function parentOf(n:Node,target:string):string|null{for(const c of n.children){if(c.id===target)return n.id;const p=parentOf(c,target);if(p)return p;}return null;}
-function selectionRoots(root:Node,ids:string[]):string[]{const selectedSet=new Set(ids);const roots:string[]=[];const visit=(node:Node,ancestorSelected:boolean)=>{const active=selectedSet.has(node.id);if(active&&!ancestorSelected)roots.push(node.id);for(const child of node.children)visit(child,ancestorSelected||active);};visit(root,false);return roots;}
+export function selectionRoots(root:Node,ids:string[]):string[]{const selectedSet=new Set(ids);const roots:string[]=[];const visit=(node:Node,ancestorSelected:boolean)=>{const active=selectedSet.has(node.id);if(active&&!ancestorSelected)roots.push(node.id);for(const child of node.children)visit(child,ancestorSelected||active);};visit(root,false);return roots;}
 function removeMany(node:Node,ids:Set<string>):Node{return {...node,children:node.children.filter(child=>!ids.has(child.id)).map(child=>removeMany(child,ids))};}
 function isWithin(node:Node,ancestorId:string,targetId:string):boolean{const ancestor=locate(node,ancestorId);return !!ancestor&&!!locate(ancestor,targetId);}
-function moveNodes(root:Node,sourceIds:string[],targetId:string,asChild:boolean):Node{
+export function moveNodes(root:Node,sourceIds:string[],targetId:string,asChild:boolean):Node{
  const roots=selectionRoots(root,sourceIds).filter(value=>value!=="root");
  if(!roots.length||roots.includes(targetId)||roots.some(sourceId=>isWithin(root,sourceId,targetId)))return root;
  const parents=roots.map(sourceId=>parentOf(root,sourceId));
