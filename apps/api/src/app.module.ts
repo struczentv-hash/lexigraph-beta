@@ -9,6 +9,7 @@ import { MediaModule } from "./media/media.module.js";
 import { ObjectStorageModule } from "./storage/object-storage.module.js";
 import { UsersModule } from "./users/users.module.js";
 import { WorkspacesModule } from "./workspaces/workspaces.module.js";
+import { BuildingModule } from "./building/building.module.js";
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { WorkspacesModule } from "./workspaces/workspaces.module.js";
     ObjectStorageModule,
     UsersModule,
     WorkspacesModule,
+    BuildingModule,
   ],
 })
 export class AppModule {}
