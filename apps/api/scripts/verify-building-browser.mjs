@@ -87,6 +87,8 @@ async function main() {
     await layerButtons.nth(1).click();
     await layerButtons.nth(2).click({ modifiers: ["Control"] });
     await pageView.getByText("2 Components", { exact: true }).waitFor();
+    const selectedCanvasNodes = await pageView.locator(".building-page-frame div").evaluateAll(elements => elements.filter(element => getComputedStyle(element).outlineWidth === "2px").length);
+    assert(selectedCanvasNodes >= 2, "Canvas did not visually indicate every selected Component.");
     await pageView.getByRole("button", { name: "style", exact: true }).click();
     await pageView.getByLabel("Width").fill("320px");
     await pageView.getByRole("button", { name: "Save now" }).click();
