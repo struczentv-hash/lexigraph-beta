@@ -3,6 +3,8 @@ import { AuthGuard, type AuthenticatedUser } from "../auth/auth.guard.js";
 import { Roles } from "../auth/roles.decorator.js";
 import { RolesGuard } from "../auth/roles.guard.js";
 import { BuildingService } from "./building.service.js";
+import { listBuildingPropertySchemas } from "./building-property-schema.js";
+import { listApprovedBuildingDataBindings, listBuildingActions } from "./building-action-registry.js";
 
 interface RequestWithUser { user: AuthenticatedUser; }
 function body(value: unknown): Record<string, unknown> {
@@ -19,6 +21,15 @@ function uuid(value: string): string {
 @Roles("ADMIN")
 export class BuildingController {
   constructor(private readonly building: BuildingService) {}
+
+  @Get("property-schemas")
+  listPropertySchemas() { return { schemaVersion: 1, components: listBuildingPropertySchemas() }; }
+
+  @Get("actions")
+  listActions() { return listBuildingActions("ADMIN"); }
+
+  @Get("data-bindings")
+  listDataBindings() { return listApprovedBuildingDataBindings(); }
 
   @Get("components")
   listDefinitions() { return this.building.listDefinitions(); }

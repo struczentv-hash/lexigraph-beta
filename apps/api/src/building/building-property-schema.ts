@@ -142,13 +142,16 @@ export function validateBuildingProperties(componentId: string, componentType: s
         property: key,
       });
     }
-    if (definition.readOnly) {
+    if (definition.readOnly || definition.systemManaged) {
       throw new BadRequestException({
         code: "BUILDING_PROPERTY_READ_ONLY",
         message: `Property "${key}" on Component ${componentId} is system-managed.`,
         componentId,
         property: key,
       });
+    }
+    if (definition.dependsOn && !evaluateBuildingPropertyCondition(props, definition.dependsOn)) {
+      throw new BadRequestException({ code: "BUILDING_PROPERTY_DEPENDENCY_CONFLICT", message: `Property "${key}" on Component ${componentId} is not available under its declared dependency.`, componentId, property: key, dependsOn: definition.dependsOn.property });
     }
     let valid = true;
     switch (definition.type) {

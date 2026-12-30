@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
-import { evaluateBuildingPropertyCondition, getBuildingPropertySchema, resolveResponsiveProperty, validateBuildingProperties } from "./building-property-schema.js";
+import { evaluateBuildingPropertyCondition, getBuildingPropertyAvailability, getBuildingPropertyDefaults, getBuildingPropertySchema, listBuildingPropertySchemas, resolveResponsiveProperty, validateBuildingProperties } from "./building-property-schema.js";
 
 describe("Building Unified Property Schema registry", () => {
   it("exposes shared and component-specific typed properties", () => {
@@ -55,5 +55,25 @@ describe("Structured Property Conditions", () => {
     expect(evaluateBuildingPropertyCondition(values, { property: "enabled", operator: "truthy" })).toBe(true);
     expect(evaluateBuildingPropertyCondition(values, { property: "tags", operator: "includes", value: "b" })).toBe(true);
     expect(evaluateBuildingPropertyCondition(values, { property: "columns", operator: "lessThan", value: 2 })).toBe(false);
+  });
+});
+
+
+describe("Complete Property Schema metadata", () => {
+  it("publishes versioned schemas for all 19 V1 component types", () => {
+    const schemas = listBuildingPropertySchemas();
+    expect(Object.keys(schemas)).toHaveLength(19);
+    for (const schema of Object.values(schemas)) for (const definition of Object.values(schema)) expect(definition.schemaVersion).toBe(1);
+  });
+  it("resolves hybrid defaults in system, Admin, then reusable order", () => {
+    expect(getBuildingPropertyDefaults("Grid", { columns: 4 }, { columns: 3, background: "#eeeeee" })).toMatchObject({ columns: 3, background: "#eeeeee" });
+    expect(getBuildingPropertyDefaults("Grid")).toMatchObject({ columns: 2, background: "#FFFFFF" });
+  });
+  it("returns conditional visibility/editability without executing expressions", () => {
+    expect(getBuildingPropertyAvailability("Button", { disabled: true }).editable).not.toContain("disabled");
+    expect(getBuildingPropertyAvailability("Button", { disabled: true }).visible).toContain("disabled");
+  });
+  it("rejects system-managed fields from client-authored values", () => {
+    expect(() => validateBuildingProperties("section-1", "Section", { locked: true })).toThrow(BadRequestException);
   });
 });
