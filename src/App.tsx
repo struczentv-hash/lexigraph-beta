@@ -399,7 +399,7 @@ export default function App() {
         appearanceLoadWarning = "We couldn't load your saved appearance preferences. Your saved settings have not been changed. Please refresh and try signing in again.";
       }
       setAppearance(savedAppearance);
-      setAccount(me); setPage("vocabulary"); setPassword("");
+      setAccount(me); setPage(window.location.pathname.startsWith("/admin/custom-configuration/building-mode") ? "building-mode" : "vocabulary"); setPassword("");
       setNotice(appearanceLoadWarning);
     } catch (error) {
       setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE);
