@@ -1,0 +1,56 @@
+import { BadRequestException, Body, Controller, Get, Param, Post, Put, Req, UseGuards } from "@nestjs/common";
+import { AuthGuard, type AuthenticatedUser } from "../auth/auth.guard.js";
+import { Roles } from "../auth/roles.decorator.js";
+import { RolesGuard } from "../auth/roles.guard.js";
+import { BuildingService } from "./building.service.js";
+
+interface RequestWithUser { user: AuthenticatedUser; }
+function body(value: unknown): Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) throw new BadRequestException("Request body must be an object.");
+  return value as Record<string, unknown>;
+}
+function uuid(value: string): string {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) throw new BadRequestException("id must be a UUID.");
+  return value;
+}
+
+@Controller("building")
+@UseGuards(AuthGuard, RolesGuard)
+@Roles("ADMIN")
+export class BuildingController {
+  constructor(private readonly building: BuildingService) {}
+
+  @Get("pages")
+  list() { return this.building.list(); }
+
+  @Post("pages")
+  create(@Req() req: RequestWithUser, @Body() raw: unknown) {
+    const value = body(raw).title;
+    if (typeof value !== "string") throw new BadRequestException("title is required.");
+    return this.building.create(req.user.id, value);
+  }
+
+  @Get("pages/:id")
+  get(@Param("id") id: string) { return this.building.get(uuid(id)); }
+
+  @Put("pages/:id/draft")
+  saveDraft(@Req() req: RequestWithUser, @Param("id") id: string, @Body() raw: unknown) {
+    const data = body(raw);
+    if (typeof data.expectedRevision !== "number") throw new BadRequestException("expectedRevision is required.");
+    return this.building.saveDraft(req.user.id, uuid(id), data.content, data.expectedRevision);
+  }
+
+  @Post("pages/:id/publish")
+  publish(@Req() req: RequestWithUser, @Param("id") id: string, @Body() raw: unknown) {
+    const revision = body(raw).expectedRevision;
+    if (typeof revision !== "number") throw new BadRequestException("expectedRevision is required.");
+    return this.building.publish(req.user.id, uuid(id), revision);
+  }
+}
+
+@Controller("building/public")
+export class BuildingPublicController {
+  constructor(private readonly building: BuildingService) {}
+  @Get(":slug")
+  get(@Param("slug") slug: string) { return this.building.publicPage(slug); }
+}
