@@ -77,7 +77,9 @@ async function main() {
     await pageView.getByRole("heading", { name: "Building Mode" }).waitFor();
     await pageView.getByLabel("Page title").fill("Browser Test Page");
     await pageView.getByRole("button", { name: "Create Page and Draft" }).click();
-    await pageView.getByText("Browser Test Page", { exact: true }).first().waitFor();
+    await pageView.locator(".building-editor").waitFor();
+    const editorHeading = await pageView.locator(".building-editor-toolbar strong").textContent();
+    assert(editorHeading?.includes("Browser Test Page"), "Created Page did not open in the Building editor.");
 
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
