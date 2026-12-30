@@ -41,7 +41,7 @@ describe("Persisted Component State configuration", () => {
   it("accepts supported built-in and typed Custom State definitions", () => {
     expect(() => validateComponentStateConfig("button-1", "Button", {
       builtIn: { Loading: { text: "Loading…" }, Disabled: { color: "#999999" } },
-      custom: [{ id: "custom-1", name: "Expanded", condition: { property: "expanded", operator: "truthy" }, values: { background: "#ffffff" } }],
+      custom: [{ id: "custom-1", name: "Expanded", condition: { property: "disabled", operator: "truthy" }, values: { background: "#ffffff" } }],
     })).not.toThrow();
   });
 
