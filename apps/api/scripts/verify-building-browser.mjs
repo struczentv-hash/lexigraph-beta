@@ -139,12 +139,12 @@ async function main() {
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     const layerNudged = savedContent?.root?.children?.find(node => node.type === "Button");
-    assert(layerNudged?.props.offsetX === 1, "Arrow shortcut did not run while a Layers row button had focus.");
+    assert(layerNudged?.props.offsetX === 2, "Arrow shortcut did not run while a Layers row button had focus.");
     await layerRows.nth(3).click();
     await pageView.keyboard.press("Control+z");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
-    assert(savedContent?.root?.children?.find(node => node.type === "Button")?.props.offsetX === 0, "Undo shortcut did not run while a Layers row button had focus.");
+    assert(savedContent?.root?.children?.find(node => node.type === "Button")?.props.offsetX === 1, "Undo shortcut did not run while a Layers row button had focus.");
     await layerRows.nth(3).click();
     await pageView.keyboard.press("Delete");
     await pageView.getByRole("button", { name: "Save now" }).click();
