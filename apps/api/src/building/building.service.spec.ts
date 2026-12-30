@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
-import { assertPublishedNavigationTarget, nextVariationName, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
+import { assertPublishedNavigationTarget, isSerializationConflict, nextVariationName, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
 
 type TestNode = { id: string; type: string; props: Record<string, unknown>; children: TestNode[]; notes?: string };
 type TestContent = { schemaVersion: number; root: TestNode };
@@ -96,5 +96,18 @@ describe("Reusable Custom Variation naming", () => {
 
   it("normalizes a repeated suffixed name before choosing the next suffix", () => {
     expect(nextVariationName("Compact (2)", ["Compact", "Compact (2)"])).toBe("Compact (3)");
+  });
+});
+
+
+describe("Draft serializable conflict classification", () => {
+  it("recognizes Prisma serialization conflicts", () => {
+    expect(isSerializationConflict({ code: "P2034" })).toBe(true);
+  });
+
+  it("does not classify unrelated errors as revision conflicts", () => {
+    expect(isSerializationConflict({ code: "P2002" })).toBe(false);
+    expect(isSerializationConflict(new Error("network error"))).toBe(false);
+    expect(isSerializationConflict(null)).toBe(false);
   });
 });
