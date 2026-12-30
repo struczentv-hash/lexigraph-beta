@@ -198,7 +198,7 @@ async function main() {
     assert(savedContent?.root?.children?.some(node => node.type === "Button"), "Delete shortcut leaked through the Version History dialog.");
     await pageView.getByRole("button", { name: "Close" }).click();
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
-    await pageView.waitForURL(/\\/admin\\/custom-configuration\\/building-mode$/);
+    await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode$/);
     assert(await pageView.locator(".sidebar").isVisible(), "Exit must restore the application Navigation Bar.");
     assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".sidebar")), "The Navigation Bar must become hit-testable again after Exit.");
     await pageView.locator(".building-mode-subnav > button").nth(1).click();
