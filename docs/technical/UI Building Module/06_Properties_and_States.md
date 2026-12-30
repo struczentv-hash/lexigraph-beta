@@ -238,3 +238,7 @@ The implementation must not claim complete OPEN-037/039 acceptance until both ba
 - Adoption writes a source-versioned snapshot into the current Draft using the Draft revision guard.
 - Live and Full Preview apply the resolved built-in or single matching Custom State values as temporary property overrides. Published rendering uses the same State-value contract.
 - Multiple matching Custom State conditions do not activate a Custom State; the renderer falls back to the built-in Normal configuration.
+
+## 9. Canvas transform properties — PR #178
+
+The shared Property schema includes `width`, `height`, `offsetX`, `offsetY`, and `rotation`. Width and height accept only their declared units and `auto`; offsets are bounded numeric pixel deltas; rotation is bounded to -360 through 360 degrees. The editor and Published renderer apply these values consistently. These are ordinary typed Properties and are validated on the server; they do not mutate canonical vocabulary records.
