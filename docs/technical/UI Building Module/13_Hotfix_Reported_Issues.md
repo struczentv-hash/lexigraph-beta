@@ -2,7 +2,7 @@
 
 **Date:** 30 December 2026  
 **Source:** Owner-uploaded `Lỗi.pdf` (5 pages)  
-**Status:** Implemented on PR #180; exact-head push and PR CI passed. PR remains open/unmerged; no production deployment or production test.
+**Status:** HF-01–HF-05 implemented and PR #180 merged. HF#A-1/HF#A-2 remain under corrective verification in PR #182; no production deployment or production test is claimed.
 
 ## HF-01 — Background Image coverage and precedence
 
@@ -74,3 +74,16 @@ Chromium acceptance must verify HF-01 global/local background behavior and cover
 - Confirm Exit returns to the landing route and restores the primary Navigation Bar.
 - Confirm Draft content remains available after exiting and reopening.
 - Run existing frontend/backend/database checks and Chromium browser acceptance. No production deployment is part of this PR.
+
+
+### Regression correction after PR #182 CI run #3426
+
+The initial PR #182 Chromium run failed at the previous HF-04 assertion that the Building Mode landing page must cover the Navigation Bar. This assertion is no longer valid after the owner-approved HF#A-1 distinction: landing must show the Navigation Bar; only an actively opened Draft Editor covers it. The browser test is updated to verify both states, Exit restoration, and Draft persistence after reopening. Do not mark either HF#A item verified until exact-head CI passes and the owner confirms the preview behavior.
+
+
+### PR #182 — CI run #3439 follow-up
+
+The Building Mode Chromium test failed at the Draft reopen persistence check because the selector `.building-layer-tree` matched four nested elements and Playwright strict mode rejected `innerText()`. The test now selects the first/root layer tree. Re-run exact-head CI before considering HF#A verified.
+
+
+Latest CI run #3446 (head `3e1c947`): frontend/backend/database checks passed. Chromium reached the end of the Building Mode acceptance flow, then timed out trying to click `Custom Configuration` after the second Draft Exit. Root cause: the test assumed the Admin navigation child remains expanded, but `building-mode` is intentionally not part of the Admin navigation group's active-page list, so the Admin group is collapsed when returning to the Building Mode landing route. The Navigation Bar itself was restored; the test omitted the required Admin expansion step. Updated the browser test to click `Admin` first, then `Custom Configuration`. This is a browser-test navigation-precondition correction, not a product navigation-button restoration. Exact-head CI must be rerun; HF#A remains unverified until it passes.

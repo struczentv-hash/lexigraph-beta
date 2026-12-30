@@ -1701,7 +1701,9 @@ body:has(.graph-focus-mode) { overflow: hidden !important; }
 @media(max-width:760px){.building-mode-subnav button{align-items:flex-start;flex-direction:column;gap:4px}.building-fullscreen-shell .building-editor{grid-template-rows:auto minmax(0,1fr)}.building-fullscreen-shell .building-editor-body{grid-template-rows:minmax(0,1fr)}}
 
 /* HF-01: mirror the existing APPLICATION background and allow the PANEL layer to override it. */
-.building-fullscreen-shell,.building-mode-page{position:fixed;inset:0;z-index:1200;min-width:320px;min-height:100dvh;overflow:hidden;background:transparent}
+.building-fullscreen-shell{position:fixed;inset:0;z-index:1200;min-width:320px;min-height:100dvh;overflow:hidden;background:transparent}
+/* The Building Mode landing page must remain in the normal admin workspace flow. Only the active editor receives the fixed fullscreen layer via .building-editor-fullscreen. */
+.building-mode-page{position:relative;inset:auto;z-index:auto;min-width:0;min-height:0;overflow:visible;background:transparent}
 .building-mode-page::before,.building-mode-page::after{content:"";position:absolute;inset:0;pointer-events:none}
 .building-mode-page::before{z-index:0;background-image:var(--media-workspace-image,none);background-size:var(--media-workspace-fit,cover);background-position:var(--media-workspace-position,center);background-repeat:no-repeat;opacity:var(--media-workspace-opacity,1);filter:blur(var(--media-workspace-blur,0px))}
 .building-mode-page::after{z-index:0;background-image:linear-gradient(color-mix(in srgb,var(--media-panel-overlay,transparent) 22%,transparent),color-mix(in srgb,var(--media-panel-overlay,transparent) 22%,transparent)),var(--media-panel-image,none);background-size:cover,var(--media-panel-fit,cover);background-position:center,var(--media-panel-position,center);background-repeat:no-repeat;opacity:var(--media-panel-opacity,1);filter:blur(var(--media-panel-blur,0px))}

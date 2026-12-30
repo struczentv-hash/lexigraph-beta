@@ -1424,3 +1424,34 @@ This remains a partial implementation increment. Full Property/State authoring U
 - Updated editor viewport sizing to use the full browser viewport, with responsive toolbar/body sizing.
 - Git attribution: The Grand Prophet.
 - CI and browser acceptance are pending; no merge, production deployment or production test is claimed.
+
+
+## 2026-12-30 — HF#A-1 root-cause correction
+
+- Owner reported that the primary Navigation Bar remained hidden after PR #181 was merged.
+- Inspection of `main` identified the missed cause: the HF-01 `.building-mode-page` CSS selector still applied fixed viewport positioning and `z-index: 1200` to the landing page, covering the application Navigation Bar.
+- Corrected the CSS so the landing page remains in normal workspace flow; the active Draft Editor retains its dedicated `.building-editor-fullscreen` fixed layer.
+- This is a corrective implementation proposal, not a verified fix. CI and browser acceptance remain pending.
+- Git attribution: The Grand Prophet.
+
+
+## 2026-12-30 — HF#A regression audit and test correction
+
+- Audited PR #181 and found the HF-01 legacy CSS selector still applied fixed viewport positioning to `.building-mode-page`; PR #181 removed the route-wide React fullscreen return but did not remove this independent CSS overlay. This explains why HF#A-1 remained broken after merge.
+- PR #182 changes the landing page to normal flow and retains fixed positioning on the dedicated editor class only.
+- First PR #182 CI run #3426: frontend/backend/database job passed; Chromium job failed because the existing browser test still asserted that the landing page itself must be fullscreen (the old HF-04 expectation), contradicting HF#A-1. This was a test-contract conflict, not evidence that the CSS correction passed browser acceptance.
+- Expanded Chromium regression coverage to assert landing Navigation Bar visibility/hit-testing, conditional Draft fullscreen and Navigation Bar coverage, Exit restoration, and saved Draft persistence after reopening.
+- Exact-head CI and owner browser confirmation remain pending. No merge or production deployment is claimed.
+- Git attribution: The Grand Prophet.
+
+
+### PR #182 CI run #3439 follow-up
+
+- Frontend/backend/database checks passed; availability browser acceptance passed.
+- Building Mode Chromium acceptance reached the Draft reopen check and failed because `.building-layer-tree` matched four nested elements, causing a Playwright strict-mode violation at the persistence assertion. This is a test locator defect, not evidence of a product runtime failure.
+- Updated the assertion to read the first/root layer tree explicitly. Exact-head CI for the corrective commit remains pending.
+
+
+Latest CI run #3446 (head `3e1c947`): frontend/backend/database checks passed. Chromium reached the end of the Building Mode acceptance flow, then timed out trying to click `Custom Configuration` after the second Draft Exit. Root cause: the test assumed the Admin navigation child remains expanded, but `building-mode` is intentionally not part of the Admin navigation group's active-page list, so the Admin group is collapsed when returning to the Building Mode landing route. The Navigation Bar itself was restored; the test omitted the required Admin expansion step. Updated the browser test to click `Admin` first, then `Custom Configuration`. This is a browser-test navigation-precondition correction, not a product navigation-button restoration. Exact-head CI must be rerun; HF#A remains unverified until it passes.
+
+Git attribution: The Grand Prophet.
