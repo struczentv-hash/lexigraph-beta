@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
-import { validateBuildingContent } from "./building.service.js";
+import { assertPublishedNavigationTarget, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
 
 type TestNode = { id: string; type: string; props: Record<string, unknown>; children: TestNode[]; notes?: string };
 type TestContent = { schemaVersion: number; root: TestNode };
@@ -52,5 +52,34 @@ describe("Building component document validation", () => {
     const content = valid();
     Object.assign(content.root, { notes: "x".repeat(2001) });
     expect(() => validateBuildingContent(content)).toThrow(BadRequestException);
+  });
+});
+
+
+describe("Building Navigation Trigger validation", () => {
+  it("allows only Pages with an active Published Version as Trigger targets", () => {
+    expect(() => assertPublishedNavigationTarget(null)).toThrow(/already-published/);
+    expect(() => assertPublishedNavigationTarget({ id: "draft-page", activeVersionNumber: null })).toThrow(/already-published/);
+    expect(() => assertPublishedNavigationTarget({ id: "published-page", activeVersionNumber: 1 })).not.toThrow();
+  });
+
+  it("trims a valid label and accepts the 60-character limit", () => {
+    expect(validateNavigationTriggerLabel("  Abc  ")).toBe("Abc");
+    expect(validateNavigationTriggerLabel("x".repeat(60))).toHaveLength(60);
+  });
+
+  it("rejects empty and oversized labels", () => {
+    expect(() => validateNavigationTriggerLabel("   ")).toThrow(BadRequestException);
+    expect(() => validateNavigationTriggerLabel("x".repeat(61))).toThrow(BadRequestException);
+  });
+
+  it("accepts an exact reorder of every existing Trigger", () => {
+    expect(validateNavigationTriggerOrder(["b", "a"], ["a", "b"])).toEqual(["b", "a"]);
+  });
+
+  it("rejects duplicate, missing and unknown Trigger IDs", () => {
+    expect(() => validateNavigationTriggerOrder(["a", "a"], ["a", "b"])).toThrow(BadRequestException);
+    expect(() => validateNavigationTriggerOrder(["a"], ["a", "b"])).toThrow(/changed/);
+    expect(() => validateNavigationTriggerOrder(["a", "c"], ["a", "b"])).toThrow(/changed/);
   });
 });

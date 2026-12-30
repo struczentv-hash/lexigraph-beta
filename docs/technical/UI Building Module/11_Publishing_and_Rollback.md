@@ -55,10 +55,21 @@ Rollback must:
 
 The rollback record model is tracked in [The Opened](../../The_Opened.md). In either case, historical content must remain immutable.
 
-## 6. Global consistency
+## 6. Navigation Trigger relationship
+
+Navigation Triggers are separate from Published Versions and Page content. A Trigger can be created only after its target Page has an active Published Version. Publishing or rolling back the target Page changes the content resolved by the existing Trigger without changing its label, target Page identity or position. A Trigger is never part of the immutable Page content snapshot. Removing a Trigger does not delete or unpublish its Page.
+
+## 7. Global consistency
 
 The product intent is immediate global application. Implementation must define how application instances observe the active version and how cache invalidation/refresh occurs without serving partially activated content.
 
 ## 7. Open questions
 
 The authoritative unresolved Publishing and Rollback questions are tracked in [The Opened](../../The_Opened.md).
+
+
+## 8. Phase F implementation status — PR #173
+
+The implementation adds an Admin version-history view, version-detail retrieval, and an append-only activation audit for successful Publish and Rollback operations. Rollback uses a serializable transaction and an expected-active-version guard. It changes only the Page's active-version pointer; the selected historical snapshot and the current Draft remain unchanged. The actor, previous active version, activated version and event timestamp are retained.
+
+The additive migration and code are in PR #173. Production migration and deployment have not been run. Exact-head Lexigraph CI passed on `4a37242bfde33f5f52267bdbd80a6fe55c4f1dc6` (push run #3017 and PR run #3018). Building-specific end-to-end acceptance and owner review remain pending.

@@ -13,7 +13,7 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 ## 2. Approved product baseline
 
 - Admin may create new official Pages and customize existing Pages.
-- Page exposure is configured as Navigation, Page Link or Unlisted.
+- Navigation entries are independent Admin-managed Triggers. A Trigger can target only an already-published Page and has an explicit persisted Main Navigation position. Page Link components remain separate. Unlisted direct-access policy remains open.
 - System Pages are protected against accidental deletion or breakage.
 - Component Library V1 includes the 19 components specified in `docs/technical/UI Building Module/04_Component_Library_V1.md`.
 - Components support unlimited nesting. Reusable Components are centrally shared across Lexigraph and prevent circular dependencies.
@@ -178,6 +178,15 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 
 ### Phase G — Integration & Acceptance
 
+**Owner clarification — Navigation Trigger model (30 December 2026)**
+- A newly created Page is a Draft and is not automatically added to Navigation.
+- Admin may add a separate Main Navigation Trigger only after the target Page is published.
+- Admin controls Trigger label, published Page target and order.
+- Trigger activation opens the target Page inside the existing Lexigraph app shell and project domain.
+- Deleting a Trigger does not delete/unpublish its Page. Page Link components remain distinct.
+- Do not implement grouping, role visibility, nested navigation or other Trigger locations without further owner specification.
+
+
 **Scope**
 - Integrate Building Mode with supported existing and Admin-created Pages.
 - Verify role authorization, API allowlists and ownership boundaries.
@@ -280,3 +289,12 @@ The owner authorized all three phases. This is authorization to execute the work
 ## Implementation status — 30 December 2026
 
 The initial C–D–E implementation slice is on PR #172 and exact-head CI passed on dd9c8f15f0c271bafce8385f8b642fede4a0c896. Remaining acceptance gaps: reusable-definition editing and Sync/override handling; multi-select/full drag-drop/resize; complete property/state contracts; typed Action Registry; public Navigation/Page Link integration and remaining Page access policies. Do not label C, D or E fully complete until these are implemented and tested.
+
+
+## 8. Phase F / G implementation status — 30 December 2026
+
+PR #173 contains code and documentation for:
+- Phase F: Published Version history/detail APIs, Admin history UI, activation audit events for Publish/Rollback, and serializable rollback guarded by the expected active version. Historical snapshots and current Draft are preserved.
+- Phase G safe slice: internal Page Link target selection for published PAGE_LINK Pages, resolved by the existing public Page route.
+
+Exact-head Lexigraph CI passed on `4a37242bfde33f5f52267bdbd80a6fe55c4f1dc6` (push run #3017 and PR run #3018). Phase F still requires Building-specific integrated browser/API acceptance. Phase G is not complete: global Navigation behavior, Unlisted direct-access policy, System Page protection, and full end-to-end integration remain gated by unresolved owner decisions and C–E acceptance gaps. PR #173 is open; no merge or production deployment is claimed.

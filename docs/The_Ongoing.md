@@ -1,12 +1,12 @@
 # The Ongoing
 
 **Updated at:** 30 December 2026  
-**Current main:** `887a5e1af9ee49eaee7ee0c0219aa2cf85364428`  
+**Current main:** `b4a62eb3e178f579c14292e742c2b533a65a546e`  
 **Documented by:** The Grand Prophet
 
 ## Active workstream
 
-**UI Building Module — Phases C, D and E: Component System, Draft & Preview, Global Publishing.**
+**UI Building Module — Phase F Version History & Rollback, plus safe Phase G Page Link integration.**
 
 Phase B was implemented and merged through PR #171 at `887a5e1af9ee49eaee7ee0c0219aa2cf85364428`. Exact-head GitHub Actions run #2915 completed successfully for both required jobs. This verifies CI, not production deployment or production testing.
 
@@ -102,3 +102,22 @@ Technical contract required before implementation:
 ## Direct implementation update — 30 December 2026
 
 Owner requested implementation of C–D–E immediately without a pre-implementation documentation gate. PR #172 now contains the first implementation slice. Exact-head CI passed on dd9c8f15f0c271bafce8385f8b642fede4a0c896. Remaining acceptance gaps are tracked in PR #172; do not mark C, D or E fully complete yet. No merge or production deployment.
+
+
+## Active implementation — PR #173
+
+Owner authorized Phases F and G. PR #173 implements:
+- Published Version history and version detail APIs, Admin history UI, and append-only Publish/Rollback activation audit events.
+- Serializable rollback with an optimistic active-version guard. Rollback only changes the active version pointer; it does not rewrite snapshots or the current Draft.
+- Internal Page Link target selection for published Pages with PAGE_LINK exposure, resolved through the existing published-page route.
+
+Phase G is not fully accepted: global Navigation ordering/grouping/role visibility, Unlisted direct-access policy, System Page protection matrix, and full C–E-to-G end-to-end acceptance remain gated by unresolved owner decisions and earlier phase gaps. No production migration or deployment has been run. Exact-head Lexigraph CI passed on `4a37242bfde33f5f52267bdbd80a6fe55c4f1dc6` (push run #3017 and PR run #3018; both required jobs succeeded). PR #173 remains open for owner review and Building-specific end-to-end acceptance; no merge or production deployment.
+
+
+## Current continuation — PR #173
+
+- `main` was verified at `b4a62eb3e178f579c14292e742c2b533a65a546e` (PR #172 merge).
+- PR #173 remains open; its existing Phase F and Page Link implementation is not merged. Exact-head PR CI on `6e673aecce10a3ee7e55a624b3fa2295a043c2b0` passed before this continuation.
+- Owner has clarified that Pages are internal Lexigraph application Pages, rendered on the existing project domain and within the existing app shell.
+- Owner-approved Navigation Trigger model: independent from Page; Admin creates a Trigger only after its target Page has an active Published Version; Admin sets its label, published Page target and Main Navigation order; removing a Trigger does not delete/unpublish the Page. Page Link components remain separate.
+- This continuation updates PR #173 documentation first, then implements the trigger lifecycle and app-shell navigation. Grouping, role visibility, nested navigation and other Trigger locations remain out of scope. No merge or deployment is authorized.

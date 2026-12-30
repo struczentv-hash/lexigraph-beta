@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Put, Req, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Put, Req, UseGuards } from "@nestjs/common";
 import { AuthGuard, type AuthenticatedUser } from "../auth/auth.guard.js";
 import { Roles } from "../auth/roles.decorator.js";
 import { RolesGuard } from "../auth/roles.guard.js";
@@ -37,6 +37,41 @@ export class BuildingController {
   @Patch("components/:id/restore")
   restoreDefinition(@Param("id") id: string) { return this.building.setDefinitionArchived(uuid(id), false); }
 
+  @Get("navigation-triggers")
+  listNavigationTriggers() { return this.building.listNavigationTriggers(); }
+
+  @Post("navigation-triggers")
+  createNavigationTrigger(@Req() req: RequestWithUser, @Body() raw: unknown) {
+    const data = body(raw);
+    if (typeof data.label !== "string" || typeof data.pageId !== "string") {
+      throw new BadRequestException("label and pageId are required.");
+    }
+    return this.building.createNavigationTrigger(req.user.id, data.label, uuid(data.pageId));
+  }
+
+  @Patch("navigation-triggers/:id")
+  updateNavigationTrigger(@Param("id") id: string, @Body() raw: unknown) {
+    const data = body(raw);
+    if (typeof data.label !== "string" || typeof data.pageId !== "string") {
+      throw new BadRequestException("label and pageId are required.");
+    }
+    return this.building.updateNavigationTrigger(uuid(id), data.label, uuid(data.pageId));
+  }
+
+  @Put("navigation-triggers/order")
+  reorderNavigationTriggers(@Body() raw: unknown) {
+    const ids = body(raw).ids;
+    if (!Array.isArray(ids) || ids.some(value => typeof value !== "string")) {
+      throw new BadRequestException("ids must be an array of Trigger UUIDs.");
+    }
+    return this.building.reorderNavigationTriggers(ids.map(value => uuid(value)));
+  }
+
+  @Delete("navigation-triggers/:id")
+  deleteNavigationTrigger(@Param("id") id: string) {
+    return this.building.deleteNavigationTrigger(uuid(id));
+  }
+
   @Get("pages")
   list() { return this.building.list(); }
 
@@ -66,6 +101,26 @@ export class BuildingController {
     return this.building.saveDraft(req.user.id, uuid(id), data.content, data.expectedRevision);
   }
 
+  @Get("pages/:id/versions")
+  versionHistory(@Param("id") id: string) { return this.building.versionHistory(uuid(id)); }
+
+  @Get("pages/:id/versions/:versionNumber")
+  getVersion(@Param("id") id: string, @Param("versionNumber") rawVersion: string) {
+    const versionNumber = Number(rawVersion);
+    if (!Number.isSafeInteger(versionNumber) || versionNumber < 1) throw new BadRequestException("versionNumber must be a positive integer.");
+    return this.building.getVersion(uuid(id), versionNumber);
+  }
+
+  @Post("pages/:id/rollback")
+  rollback(@Req() req: RequestWithUser, @Param("id") id: string, @Body() raw: unknown) {
+    const data = body(raw);
+    if (typeof data.versionNumber !== "number" || !Number.isSafeInteger(data.versionNumber) || data.versionNumber < 1 ||
+        !(data.expectedActiveVersionNumber === null || (typeof data.expectedActiveVersionNumber === "number" && Number.isSafeInteger(data.expectedActiveVersionNumber) && data.expectedActiveVersionNumber >= 1))) {
+      throw new BadRequestException("versionNumber and expectedActiveVersionNumber are required.");
+    }
+    return this.building.rollback(req.user.id, uuid(id), data.versionNumber, data.expectedActiveVersionNumber);
+  }
+
   @Post("pages/:id/publish")
   publish(@Req() req: RequestWithUser, @Param("id") id: string, @Body() raw: unknown) {
     const revision = body(raw).expectedRevision;
@@ -77,6 +132,8 @@ export class BuildingController {
 @Controller("building/public")
 export class BuildingPublicController {
   constructor(private readonly building: BuildingService) {}
+  @Get("navigation-triggers")
+  navigationTriggers() { return this.building.listNavigationTriggers(); }
   @Get(":slug")
   get(@Param("slug") slug: string) { return this.building.publicPage(slug); }
 }

@@ -721,6 +721,8 @@ model BuildingPage {
   updatedAt               DateTime @updatedAt
   draft                   BuildingPageDraft?
   versions                BuildingPublishedVersion[]
+  publicationEvents       BuildingPublicationEvent[]
+  navigationTriggers      BuildingNavigationTrigger[]
   @@index([isSystem, exposure])
 }
 
@@ -764,4 +766,37 @@ model BuildingReusableDefinition {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
   @@index([status, name])
+}
+
+
+enum BuildingPublicationAction {
+  PUBLISHED
+  ROLLED_BACK
+}
+
+model BuildingPublicationEvent {
+  id                       String   @id @default(uuid()) @db.Uuid
+  pageId                   String   @db.Uuid
+  action                   BuildingPublicationAction
+  activatedVersionNumber   Int
+  previousVersionNumber    Int?
+  actorAdminId             String   @db.Uuid
+  createdAt                DateTime @default(now())
+  page                     BuildingPage @relation(fields: [pageId], references: [id], onDelete: Restrict)
+  @@index([pageId, createdAt])
+  @@index([actorAdminId, createdAt])
+}
+
+
+model BuildingNavigationTrigger {
+  id                String       @id @default(uuid()) @db.Uuid
+  label             String       @db.VarChar(60)
+  pageId            String       @db.Uuid
+  position          Int          @default(0)
+  createdByAdminId  String       @db.Uuid
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  page              BuildingPage @relation(fields: [pageId], references: [id], onDelete: Restrict)
+  @@index([position, createdAt])
+  @@index([pageId])
 }
