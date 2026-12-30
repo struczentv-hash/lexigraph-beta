@@ -134,3 +134,8 @@ Status: **implementation in progress; Phase C is not complete until all acceptan
 - Added pure runtime application of resolved State overrides without mutating base properties and focused regression tests.
 
 The Admin editor now exposes the defaults and State Definition workflows: new Components inherit Admin defaults, selected Properties can be saved/cleared as defaults, and State Definitions can be created, edited, adopted and deleted. Live/Full Preview applies State overrides, and published rendering uses the same contract. This completes the focused A/B implementation increment. Full Phase C remains open for reference ownership, remaining Canvas/hierarchy, Action/Data Binding and end-to-end acceptance requirements. No production migration rollout or deployment is included.
+
+
+## Phase D large roadmap — 30 December 2026
+
+Phase D is organized into D0–D6: baseline audit/acceptance contract; durable Draft Save Lifecycle; Offline Editing and Local Recovery; structured validation/error navigation; Live and Full Preview; concurrency/transaction/failure resilience; and end-to-end integration/exit. PR #176 supplies a partial foundation only. The roadmap is documented in the Phase D section of the UI Building Module roadmap and technical document 09. Phase E Global Publishing/activation, existing hard-coded UI editing, multi-Draft collaboration and arbitrary script/network execution remain excluded. No implementation, merge or deployment is authorized by this roadmap documentation alone.
