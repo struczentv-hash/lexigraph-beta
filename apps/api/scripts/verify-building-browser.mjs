@@ -85,7 +85,7 @@ async function main() {
     assert((await pageView.locator(".building-mode-page").evaluate(element => getComputedStyle(element, "::after").backgroundImage)).includes("local.png"), "The PANEL background must be available as a local override.");
     const landingBox = await editorShell.boundingBox();
     const landingNav = pageView.locator(".sidebar");
-    assert(landingBox && getComputedStyle(await editorShell.elementHandle()).position !== "fixed", "Building Mode landing page must remain in normal application layout, not use the fullscreen editor overlay.");
+    assert(landingBox && await editorShell.evaluate(element => getComputedStyle(element).position !== "fixed"), "Building Mode landing page must remain in normal application layout, not use the fullscreen editor overlay.");
     assert(await landingNav.isVisible(), "The primary Navigation Bar must remain visible on the Building Mode landing page.");
     assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".sidebar")), "The primary Navigation Bar must remain hit-testable on the Building Mode landing page.");
     const taskbars = pageView.locator(".building-mode-subnav > button");
