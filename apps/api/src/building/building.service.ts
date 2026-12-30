@@ -251,9 +251,91 @@ export class BuildingService {
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
   }
 
+  async listNavigationTriggers() {
+    return this.prisma.buildingNavigationTrigger.findMany({
+      where: { page: { activeVersionNumber: { not: null } } },
+      orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+      select: {
+        id: true, label: true, pageId: true, position: true, createdAt: true, updatedAt: true,
+        page: { select: { title: true, slug: true, activeVersionNumber: true } },
+      },
+    });
+  }
+
+  async createNavigationTrigger(adminId: string, label: string, pageId: string) {
+    const clean = label.trim();
+    if (!clean || clean.length > 60) throw new BadRequestException("Trigger label must contain 1–60 characters.");
+    return this.prisma.$transaction(async tx => {
+      const page = await tx.buildingPage.findUnique({ where: { id: pageId }, select: { id: true, activeVersionNumber: true } });
+      if (!page || page.activeVersionNumber === null) {
+        throw new BadRequestException("A Navigation Trigger can target only an already-published Page.");
+      }
+      const position = await tx.buildingNavigationTrigger.count();
+      return tx.buildingNavigationTrigger.create({
+        data: { label: clean, pageId, position, createdByAdminId: adminId },
+        select: {
+          id: true, label: true, pageId: true, position: true, createdAt: true, updatedAt: true,
+          page: { select: { title: true, slug: true, activeVersionNumber: true } },
+        },
+      });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  }
+
+  async updateNavigationTrigger(id: string, label: string, pageId: string) {
+    const clean = label.trim();
+    if (!clean || clean.length > 60) throw new BadRequestException("Trigger label must contain 1–60 characters.");
+    return this.prisma.$transaction(async tx => {
+      const existing = await tx.buildingNavigationTrigger.findUnique({ where: { id }, select: { id: true } });
+      if (!existing) throw new NotFoundException("Navigation Trigger not found.");
+      const page = await tx.buildingPage.findUnique({ where: { id: pageId }, select: { id: true, activeVersionNumber: true } });
+      if (!page || page.activeVersionNumber === null) {
+        throw new BadRequestException("A Navigation Trigger can target only an already-published Page.");
+      }
+      return tx.buildingNavigationTrigger.update({
+        where: { id }, data: { label: clean, pageId },
+        select: {
+          id: true, label: true, pageId: true, position: true, createdAt: true, updatedAt: true,
+          page: { select: { title: true, slug: true, activeVersionNumber: true } },
+        },
+      });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  }
+
+  async reorderNavigationTriggers(ids: string[]) {
+    if (new Set(ids).size !== ids.length) throw new BadRequestException("Trigger order contains duplicate IDs.");
+    return this.prisma.$transaction(async tx => {
+      const existing = await tx.buildingNavigationTrigger.findMany({ select: { id: true } });
+      const known = new Set(existing.map(item => item.id));
+      if (ids.length !== known.size || ids.some(id => !known.has(id))) {
+        throw new ConflictException("Navigation Triggers changed. Reload before reordering.");
+      }
+      for (let position = 0; position < ids.length; position += 1) {
+        await tx.buildingNavigationTrigger.update({ where: { id: ids[position] }, data: { position } });
+      }
+      return tx.buildingNavigationTrigger.findMany({
+        where: { page: { activeVersionNumber: { not: null } } },
+        orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+        select: {
+          id: true, label: true, pageId: true, position: true, createdAt: true, updatedAt: true,
+          page: { select: { title: true, slug: true, activeVersionNumber: true } },
+        },
+      });
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  }
+
+  async deleteNavigationTrigger(id: string) {
+    const deleted = await this.prisma.buildingNavigationTrigger.deleteMany({ where: { id } });
+    if (deleted.count !== 1) throw new NotFoundException("Navigation Trigger not found.");
+    return { success: true as const };
+  }
+
   async publicPage(slug: string) {
     const page = await this.prisma.buildingPage.findUnique({ where: { slug } });
-    if (!page || page.activeVersionNumber === null || page.exposure === "UNLISTED") throw new NotFoundException("Published Page not found.");
+    if (!page || page.activeVersionNumber === null) throw new NotFoundException("Published Page not found.");
+    if (page.exposure === "UNLISTED") {
+      const trigger = await this.prisma.buildingNavigationTrigger.findFirst({ where: { pageId: page.id }, select: { id: true } });
+      if (!trigger) throw new NotFoundException("Published Page not found.");
+    }
     return this.prisma.buildingPublishedVersion.findUnique({
       where: { pageId_versionNumber: { pageId: page.id, versionNumber: page.activeVersionNumber } },
       select: { content: true, versionNumber: true, contentHash: true, createdAt: true },
