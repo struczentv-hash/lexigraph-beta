@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Param, Post, Put, Req, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Put, Req, UseGuards } from "@nestjs/common";
 import { AuthGuard, type AuthenticatedUser } from "../auth/auth.guard.js";
 import { Roles } from "../auth/roles.decorator.js";
 import { RolesGuard } from "../auth/roles.guard.js";
@@ -28,6 +28,15 @@ export class BuildingController {
     const value = body(raw).title;
     if (typeof value !== "string") throw new BadRequestException("title is required.");
     return this.building.create(req.user.id, value);
+  }
+
+  @Patch("pages/:id")
+  updateSettings(@Param("id") id: string, @Body() raw: unknown) {
+    const data = body(raw);
+    if (typeof data.title !== "string" || !["NAVIGATION", "PAGE_LINK", "UNLISTED"].includes(String(data.exposure))) {
+      throw new BadRequestException("title and a valid exposure mode are required.");
+    }
+    return this.building.updateSettings(uuid(id), data.title, data.exposure as "NAVIGATION" | "PAGE_LINK" | "UNLISTED");
   }
 
   @Get("pages/:id")
