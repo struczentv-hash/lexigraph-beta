@@ -385,7 +385,7 @@ This direction does not authorize arbitrary hard-coded React/System Page convers
 
 ## 14. Draft Component Editing Foundation — owner-requested Phase 1
 
-**Status:** Implemented on PR #186 from main `44bd3c0eb0b7063dcce3700967f9e98a15b33309`; exact-head Push CI #52861098054 and PR CI #52861103913 passed, including Chromium Building Mode acceptance. PR is open and ready for owner review; not merged.
+**Status:** Implemented and merged in PR #186 at `c67c978890432d9de177a49ac949a2f8a6a28072`. Exact-head Push CI #52861493302 and PR CI #52861495947 passed, including Chromium Building Mode acceptance. No production deployment or production test is claimed.
 
 ### Phase 1 scope
 - Canvas selection, including modifier-key multi-selection, with selected state synchronized to Layers and Properties.
@@ -399,3 +399,30 @@ This direction does not authorize arbitrary hard-coded React/System Page convers
 - Do not add new component types, arbitrary script execution, new persistence semantics or a second editor.
 - Phase 2 advanced layout and Component management, Phase 3 reliability/responsive expansion, and Phase 5–7 Existing Page Edit Mode remain out of scope.
 - No merge or production deployment without separate owner approval.
+
+
+## 15. Advanced Component Editing — owner-requested Phase 2
+
+**Scope:** Extend the shared Draft Editor using the existing V1 component/property schema and Draft transaction model. No new component types, backend persistence contract, or Published Page mutation.
+
+### Property and layout editing
+- Expose schema-supported Layout and Appearance properties in the Properties Panel with correct control types, bounds, units, enum choices and read-only/system-managed restrictions.
+- Layout controls include width, height, padding, offsets, rotation, container gap, Row alignment and Grid column count.
+- Appearance controls include background, text color, typography fields and existing component-specific appearance values.
+- Canvas rendering must reflect the supported gap/alignment/appearance values instead of fixed defaults.
+- Mixed multi-selection values remain visibly mixed until explicitly changed; only properties supported by every selected Component are editable as a batch.
+
+### Component and hierarchy management
+- Duplicate and delete single or multiple selected Components as one undoable transaction; preserve source hierarchy and regenerate unique IDs recursively.
+- Copy and paste selected hierarchy roots within the current Draft; paste creates new IDs and preserves safe Component content, registered Action/Data Binding references and State configuration.
+- Group compatible sibling selections by wrapping them in an existing Container; ungroup a selected non-root Container by lifting its children into the same parent. Preserve child IDs/order and reject invalid cross-parent/cycle/root operations.
+- Keep Layer reorder and valid move/nesting behavior synchronized with Canvas and Properties selection.
+- Implement hidden-state editing and visibility feedback: hidden Components remain selectable/editable in Layers and Properties, while hidden content is omitted from Preview/Published rendering. Do not conflate hidden with deletion.
+- Preserve OPEN-041 independent Layers/Components browsing state and OPEN-043 effective selection-root rules.
+
+### Phase 2 acceptance
+- Browser acceptance verifies schema-driven Layout/Appearance controls and Canvas rendering, multi-selection duplicate/delete, copy/paste identity regeneration, group/ungroup structure preservation, Layer ordering, hidden-state behavior, Draft save/reopen and Undo/Redo.
+- Unit tests cover safe tree operations, cross-parent rejection, root protection and ID regeneration.
+- No Existing Page Edit Mode, arbitrary code execution, new component types, production deployment or production data operations.
+
+**Exit gate:** all Phase 2 acceptance and exact-head CI pass. Phase 3 reliability/responsive work remains separate.
