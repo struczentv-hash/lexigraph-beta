@@ -64,6 +64,9 @@ export function nextVariationName(requestedName: string, existingNames: string[]
 export function isSerializationConflict(error: unknown): boolean {
   return object(error) && error.code === "P2034";
 }
+export function isUniqueConstraintConflict(error: unknown): boolean {
+  return object(error) && error.code === "P2002";
+}
 
 function slugify(value: string): string {
   return value.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g, "")
@@ -255,8 +258,11 @@ export class BuildingService {
         return await this.prisma.buildingPageDraft.create({
           data: { pageId, content: json, revision: 1, updatedByAdminId: adminId },
         });
-      } catch {
-        throw new ConflictException("Draft already exists. Reload the latest revision before saving.");
+      } catch (error) {
+        if (isUniqueConstraintConflict(error) || isSerializationConflict(error)) {
+          throw new ConflictException("Draft already exists or changed concurrently. Reload the latest revision before saving.");
+        }
+        throw error;
       }
     }
     try {
