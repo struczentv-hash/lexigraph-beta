@@ -25,6 +25,18 @@ describe("Published Building component transforms and Data Bindings", () => {
     expect(html).toContain("translate(12px, -8px) rotate(45deg)");
   });
 
+  it("applies transforms to outer wrappers for inline and form components", () => {
+    const nodes = (["Icon", "Link", "Button", "Input", "Select"] as const).map((type, index) => ({
+      id: type, type, props: { name: type, text: type, label: type, offsetX: index + 1, offsetY: 2, rotation: 30 }, children: [],
+    }));
+    const html = renderToStaticMarkup(
+      <PublishedPage page={{ title: "Transforms", slug: "transforms" }} content={{ schemaVersion: 1, root: { id: "root", type: "Section", props: {}, children: nodes } }} />,
+    );
+    expect(html.match(/transform:translate\\(/g)).toHaveLength(5);
+    expect(html).toContain("<button type=\\\"button\\\" style=\\\"\\\">Icon</button>");
+    expect(html).toContain("transform-origin:center");
+  });
+
   it("renders only approved Page-context Data Bindings", () => {
     const html = renderToStaticMarkup(
       <PublishedPage
