@@ -77,6 +77,7 @@ async function main() {
     await pageView.getByRole("button", { name: "Create Page and Draft" }).click();
     await pageView.getByText("Browser Test Page", { exact: true }).first().waitFor();
 
+    await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
     const layerButtons = pageView.locator(".building-layer-tree > button");
@@ -86,7 +87,7 @@ async function main() {
     await pageView.getByRole("button", { name: "style", exact: true }).click();
     await pageView.getByLabel("Width").fill("320px");
     await pageView.getByRole("button", { name: "Save now" }).click();
-    await pageView.getByText("Saved", { exact: true }).first().waitFor();
+    await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent?.root?.children?.length === 2, "Batch selection did not preserve both Components.");
     assert(savedContent.root.children.every(node => node.props.width === "320px"), "Batch width edit did not apply atomically to every selected Component.");
 
