@@ -236,7 +236,7 @@ The owner authorized the C–D–E workstream as part of the Page-building found
 - Specify the serializable component tree, the exact 19 V1 component definitions, shared and component-specific properties, defaults, validation, accessibility and allowed parent/child composition.
 - Specify Draft-scoped instance IDs, Notes as inert text, reusable Definition identity, overrides, lifecycle and cycle detection.
 - Specify editing transactions, undo/redo, clipboard behavior, multi-select and selection lifecycle.
-- Specify the Unified State System: built-in and Admin-defined custom States with activation conditions. Resolve the remaining configured-State versus runtime-State persistence boundary.
+- Specify the Unified State System: built-in and Admin-defined custom States with activation conditions. Persist configured State contracts in Draft/Published snapshots and keep active runtime State transient and Page-scoped, as defined in technical document 06.
 - Specify typed Data Binding and Action Registry allowlists. No arbitrary scripts, raw SQL, arbitrary URLs or unrestricted HTTP.
 - Resolved owner decisions are recorded in Owner Decisions and technical documents 05, 06 and 10. OPEN-037, OPEN-039 and OPEN-041 are resolved; the engineering contracts for OPEN-040 and OPEN-042–044 are specified in technical document 08. Treat these items as design-resolved, while implementation and acceptance remain gated by the applicable phase.
 
@@ -283,7 +283,7 @@ The owner authorized the C–D–E workstream as part of the Page-building found
 ### Remaining gated product/engineering questions
 - Page access and Unlisted direct-access policy for Admin-authored Pages remain governed by their separate specifications.
 - Draft concurrency and exact Data Binding/Action allowlists remain engineering gates within the approved security boundaries.
-- OPEN-037, OPEN-039 and OPEN-041 are resolved by owner decisions recorded in Owner Decisions and technical documents 06 and 08.
+- OPEN-037 and OPEN-039 are resolved by Owner decisions recorded in Owner Decisions and technical document 06; OPEN-041 is resolved by Owner Option A in technical document 08.
 - OPEN-040 and OPEN-042–044 have implementation contracts in technical document 08; they are not additional Owner decision gates.
 - System Page customization is deferred to a future child version.
 
