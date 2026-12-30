@@ -1394,3 +1394,12 @@ This remains a partial implementation increment. Full Property/State authoring U
 - Added targeted browser and unit tests for each reported defect. Exact-head CI verification remains the acceptance gate.
 - No production migration, production data operation, configuration change, merge or deployment.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-30 — Building Mode PDF hotfix scope recorded
+
+- Recorded HF-01 through HF-05 from the owner's uploaded `Lỗi.pdf`: global/local Background Image coverage; taskbar-style Building Mode destinations; separate routed Pages; full-viewport authoring editor; and direct Canvas drag/reposition.
+- Captured acceptance criteria, boundaries and browser regression requirements in `docs/technical/UI Building Module/13_Hotfix_Reported_Issues.md`.
+- Background uses the previously approved Hybrid rule (global default, Page/area override); Input/Select runtime expansion and Existing UI Editing remain out of scope.
+- This is a documentation baseline only. No implementation, merge, production configuration change or deployment is implied.
+- Git attribution: The Grand Prophet.
