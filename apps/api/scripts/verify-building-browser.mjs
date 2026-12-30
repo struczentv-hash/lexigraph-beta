@@ -133,6 +133,7 @@ async function main() {
     const nudgedButton = savedContent?.root?.children?.find(node => node.type === "Button");
     assert(nudgedButton?.props.offsetX === 1 && nudgedButton.props.offsetY === 10, "Keyboard nudge did not apply the 1px / 10px steps.");
 
+    await pageView.getByRole("button", { name: "Layers", exact: true }).click();
     const layerRows = pageView.locator(".building-layer-tree > button");
     await layerRows.nth(3).click();
     await pageView.keyboard.press("ArrowRight");
