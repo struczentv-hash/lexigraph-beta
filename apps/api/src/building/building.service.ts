@@ -2,7 +2,8 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { createHash, randomUUID } from "node:crypto";
 import { Prisma } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
-import { validateBuildingProperties } from "./building-property-schema.js";
+import { getBuildingPropertySchema, validateBuildingProperties } from "./building-property-schema.js";
+import { validateBuildingAction } from "./building-action-registry.js";
 import { validateComponentStateConfig } from "./building-state-runtime.js";
 
 const COMPONENTS = new Set([
@@ -38,6 +39,29 @@ export function validateBuildingContent(value: unknown): asserts value is JsonOb
     const props = (node.props ?? {}) as JsonObject;
     validateBuildingProperties(node.id, node.type, props);
     if (node.stateConfig !== undefined) validateComponentStateConfig(node.id, node.type, node.stateConfig);
+    if (node.action !== undefined) {
+      if (!object(node.action) || Object.keys(node.action).some(key => !["id", "input"].includes(key))
+        || typeof node.action.id !== "string") {
+        throw new BadRequestException({ code: "BUILDING_ACTION_INVALID", message: `Component ${node.id} has an invalid Action reference.`, componentId: node.id });
+      }
+      validateBuildingAction(node.action.id, "ADMIN", node.action.input ?? {});
+    }
+    if (node.bindings !== undefined) {
+      if (!Array.isArray(node.bindings)) {
+        throw new BadRequestException({ code: "BUILDING_BINDING_INVALID", message: `Component ${node.id} bindings must be an array.`, componentId: node.id });
+      }
+      const schema = getBuildingPropertySchema(node.type);
+      for (const binding of node.bindings) {
+        if (!object(binding) || Object.keys(binding).some(key => !["property", "bindingId"].includes(key))
+          || typeof binding.property !== "string" || typeof binding.bindingId !== "string"
+          || !schema[binding.property] || !["String", "DataBindingReference"].includes(schema[binding.property].type)) {
+          throw new BadRequestException({ code: "BUILDING_BINDING_INVALID", message: `Component ${node.id} has an invalid Data Binding target.`, componentId: node.id });
+        }
+        if (!["D001", "D002"].includes(binding.bindingId)) {
+          throw new BadRequestException({ code: "BUILDING_BINDING_UNKNOWN", message: `Component ${node.id} references an unapproved Data Binding.`, componentId: node.id, bindingId: binding.bindingId });
+        }
+      }
+    }
     for (const key of Object.keys(props)) {
       if (/^on[A-Z]/.test(key) || ["dangerouslysetinnerhtml", "html", "script", "javascript"].includes(key.toLowerCase())) {
         throw new BadRequestException("Executable or raw HTML component properties are not allowed.");
