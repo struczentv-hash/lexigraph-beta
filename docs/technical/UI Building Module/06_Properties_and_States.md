@@ -130,13 +130,33 @@ Exactly one State may be active on a Component at a time. The Component runtime 
 
 Loading already prevents duplicate interaction; the system must not add a simultaneous Disabled State merely to repeat the same interaction lock.
 
-No Admin-configurable State Priority exists. The system owns conflict handling:
-- built-in lifecycle States are driven by their owning system events;
-- Custom State activation conditions are validated and evaluated through the approved typed condition model;
-- when multiple Custom State conditions are simultaneously true, retain the current State only if it remains eligible; otherwise reject the ambiguous transition, fall back to `Normal`, and emit a runtime diagnostic;
-- never choose an arbitrary Custom State based on object order or creation time.
+No Admin-configurable State Priority exists. The system owns a fixed built-in precedence order, from highest to lowest:
 
-This is conflict handling, not an exposed or configurable State Priority system.
+1. `Loading`
+2. `Error`
+3. `Disabled`
+4. `Hover`
+5. `Normal`
+
+The order is system-managed and cannot be configured by Admin. A lower-precedence built-in State cannot replace an active higher-precedence State. For example, pointer hover does not replace `Disabled` or `Error`; when a higher-precedence State ends, the runtime reevaluates the currently applicable States.
+
+Custom State conditions are evaluated independently of prior runtime history:
+- If exactly one Custom State condition is true and no higher-precedence built-in State applies, activate that Custom State.
+- If no Custom State condition is true, resolve to `Normal` (unless a built-in State applies).
+- If multiple Custom State conditions are true simultaneously, do not retain a previously active Custom State or choose by object order/creation time. Resolve to `Normal` (unless a built-in State applies) and emit a runtime diagnostic identifying the ambiguous Component/Definitions.
+- The same current data, Page configuration and runtime inputs must produce the same State after reload or reevaluation.
+
+This is deterministic conflict handling, not an exposed or configurable State Priority system.
+
+### Shared State Definition lifecycle
+
+A Draft that uses a Shared State Definition stores a snapshot of that Definition's configuration at the time it is added or explicitly updated. The same snapshot rule applies when a Reusable Instance is created: its State configuration is part of the Instance snapshot and is independent of later parent changes.
+
+- Editing a Shared State Definition creates a new source version for future uses. It does not silently alter existing Draft snapshots, Reusable Instances or Published Version snapshots.
+- Deleting a Shared State Definition prevents new use of that source but does not invalidate snapshots already stored in Drafts, Instances or Published Versions.
+- Admin must explicitly replace/update the snapshot in an existing Draft to adopt a newer Definition version.
+- Published Version snapshots remain immutable.
+- A Reusable Instance's State configuration remains independently editable and does not write back to its parent Definition.
 
 ### Configured State versus runtime State persistence
 
