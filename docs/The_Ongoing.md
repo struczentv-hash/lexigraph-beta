@@ -235,3 +235,9 @@ Latest CI run #3446 (head `3e1c947`): frontend/backend/database checks passed. C
 - Browser acceptance covers Zoom In, Zoom Out, Fit Page and 100% Reset. Exact-head CI is required before calling this implemented/verified. No merge or production deployment is authorized by this update.
 - PR #182 merged at e1218b51178e27e9f83f44b85937dbeebfd165d8; exact-head PR CI run #3451 passed. No production deployment or production test is claimed.
 - Git attribution: The Grand Prophet.
+
+## Future Existing Page Edit Mode roadmap
+
+The clarified future product direction from PR #184 now has a staged proposal in [Future Existing Page Edit Mode Roadmap](roadmap/09_existing-page-edit-mode.md). It separates inventory and design gates, structured asset preservation, same-Page Draft entry, shared editor integration, Draft/Preview lifecycle, Publish/security acceptance and controlled release.
+
+**Status: PROPOSED only.** No release version is assigned and no implementation is authorized. Existing UI editing remains outside Lexigraph 2.1. Eligibility, legacy adaptation, protected System Page regions, authorization details and the no-existing-Draft case remain design gates requiring owner review.
