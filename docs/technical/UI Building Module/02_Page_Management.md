@@ -7,11 +7,13 @@
 
 A Page created through Building Mode is an official part of Lexigraph. It is not an external microsite, temporary preview route or detached custom page.
 
-The same conceptual Page is:
-- authored by Admin in Building Mode;
+The 2.1 lifecycle for a newly authored Page is:
+- created by Admin in Building Mode;
 - edited as a Draft;
 - published as a user-facing Page;
 - rendered to Users according to its exposure configuration.
+
+Editing existing hard-coded Lexigraph/System Pages is deferred to a future child version and is not part of 2.1.
 
 Draft changes must never leak into the live Published Page.
 
@@ -19,13 +21,12 @@ Draft changes must never leak into the live Published Page.
 
 Admin may:
 - create a new Page;
-- customize supported content and layout of an existing Page;
 - edit Page metadata and exposure configuration;
 - preview the Page at supported viewport sizes;
 - publish a valid Draft;
 - inspect Published Version history and roll back to a prior version.
 
-The initial “existing Pages only” restriction is superseded by the owner's later clarification approving new official Pages. This is a product-scope clarification, not implementation approval.
+Current 2.1 scope covers creation and lifecycle management of Admin-authored Pages. Existing UI customization is a future extension, not an implied capability of the Page model or current Building Mode.
 
 ## 3. Existing Page exposure field
 
@@ -71,11 +72,11 @@ System Pages are core product destinations and must be protected against acciden
 
 The protection model must distinguish:
 - operations that are always prohibited (for example, deleting a required core Page);
-- supported customization operations;
+- any future supported customization operations, defined only in a separately approved child version;
 - fields or structural regions that may be locked;
 - operations requiring explicit confirmation.
 
-The protected-page inventory and per-Page customization matrix are tracked in [The Opened](../../The_Opened.md). Do not assume every property of a System Page is editable or that every System Page is entirely immutable.
+The protected-page inventory and per-Page customization matrix are future child-version work. Do not assume any existing System Page is editable in 2.1, nor that every System Page is entirely immutable.
 
 ## 6. Page lifecycle
 
@@ -89,14 +90,15 @@ At minimum:
 
 ## 7. Acceptance requirements
 
-- ADMIN can create an official Page and edit supported existing Pages.
+- ADMIN can create, draft, preview, publish and manage supported Admin-authored Pages.
+- Existing hard-coded/System Page editing is excluded from 2.1 and requires a separately approved child version.
 - USER cannot enter Building Mode or invoke its APIs.
 - Admin can create, rename, retarget and reorder Main Navigation Triggers; a Trigger can target only a Page with an active Published Version.
 - Publishing a Page does not automatically add a Trigger; deleting a Trigger does not delete its Page.
 - Trigger activation opens the target Page within the existing Lexigraph application shell and domain.
 - Page Link components remain distinct from Navigation Triggers.
 - Resolve Unlisted direct URL behavior as tracked in [The Opened](../../The_Opened.md) before release.
-- Protected System Pages cannot be accidentally deleted or structurally broken.
+- Building Mode 2.1 cannot mutate existing System Pages or their hard-coded UI.
 - Links to Pages resolve safely and do not bypass access checks.
 - Draft edits do not affect Published rendering.
 - Publishing and rollback preserve Page identity and references.
@@ -110,4 +112,4 @@ The authoritative unresolved Page-management questions are tracked in [The Opene
 
 The existing PR #173 Page Link slice is not the final Navigation model. It must be reconciled with the independent Navigation Trigger design above. In particular, a Page's exposure value must not automatically create a Navigation entry, and a Page Link component must not be used as a substitute for a Navigation Trigger.
 
-Unlisted direct-access behavior and the System Page customization/protection matrix remain owner-decision gates. Navigation Trigger creation is ADMIN-only; public rendering continues to enforce the server-side Page access policy.
+Unlisted direct-access behavior remains an owner-decision gate for authored Pages. System Page customization/protection belongs to a future child version. Navigation Trigger creation is ADMIN-only; public rendering continues to enforce the server-side Page access policy.
