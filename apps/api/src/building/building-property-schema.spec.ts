@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
-import { getBuildingPropertySchema, validateBuildingProperties } from "./building-property-schema.js";
+import { evaluateBuildingPropertyCondition, getBuildingPropertySchema, resolveResponsiveProperty, validateBuildingProperties } from "./building-property-schema.js";
 
 describe("Building Unified Property Schema registry", () => {
   it("exposes shared and component-specific typed properties", () => {
@@ -33,5 +33,27 @@ describe("Building Unified Property Schema registry", () => {
   it("rejects non-string values for string properties", () => {
     expect(() => validateBuildingProperties("heading-1", "Heading", { text: 42 }))
       .toThrow(BadRequestException);
+  });
+});
+
+describe("Responsive Property cascade", () => {
+  const values = { desktop: "24px", tablet: "16px", mobile: undefined };
+  it("uses the nearest explicit breakpoint override", () => {
+    expect(resolveResponsiveProperty(values, "desktop")).toBe("24px");
+    expect(resolveResponsiveProperty(values, "tablet")).toBe("16px");
+    expect(resolveResponsiveProperty(values, "mobile")).toBe("16px");
+  });
+  it("falls back to Desktop when Tablet and Mobile are not overridden", () => {
+    expect(resolveResponsiveProperty({ desktop: "24px" }, "mobile")).toBe("24px");
+  });
+});
+
+describe("Structured Property Conditions", () => {
+  const values = { columns: 3, enabled: true, tags: ["a", "b"] };
+  it("evaluates typed comparisons without executable expressions", () => {
+    expect(evaluateBuildingPropertyCondition(values, { property: "columns", operator: "greaterThan", value: 2 })).toBe(true);
+    expect(evaluateBuildingPropertyCondition(values, { property: "enabled", operator: "truthy" })).toBe(true);
+    expect(evaluateBuildingPropertyCondition(values, { property: "tags", operator: "includes", value: "b" })).toBe(true);
+    expect(evaluateBuildingPropertyCondition(values, { property: "columns", operator: "lessThan", value: 2 })).toBe(false);
   });
 });
