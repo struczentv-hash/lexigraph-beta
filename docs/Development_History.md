@@ -1,3 +1,10 @@
+## 2026-12-31 — Building Module Phase 1 Draft Component Editing Foundation
+
+- Started the owner-requested Phase 1 implementation from main `44bd3c0eb0b7063dcce3700967f9e98a15b33309` after checking the roadmap, owner decisions, ongoing status, latest implementation and prior Canvas/selection PRs.
+- Scope is limited to Canvas modifier-key selection, multi-selection dragging, resize handles and direct Text/Heading editing, with Layers and Properties synchronization retained.
+- Added regression assertions for normalized multi-selection roots. Exact-head CI and browser acceptance are required; no merge or production deployment is included.
+- Git attribution: The Grand Prophet.
+
 ## 2026-12-30 — PR #184 documentation-only Existing Page Edit Mode clarification
 
 - Audited the current Building Module roadmap, Owner Decisions, The Ongoing, technical README, Architecture and Scope, Page Management, and Draft/Preview specifications.

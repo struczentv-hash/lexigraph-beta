@@ -382,3 +382,20 @@ The owner clarified the intended Edit Mode experience. This is a future child-ve
 The owner's earlier phrase “hidden UI” refers to the Admin-only Edit Page control, not a hidden content Component that is toggled visible inside the Page.
 
 This direction does not authorize arbitrary hard-coded React/System Page conversion or mutation. Legacy UI adaptation, protected/locked System Page regions, eligibility/access policy and behavior when no existing Draft is available require separate design and owner review. The Phase B Edit mode placeholder remains non-functional until a future child-version implementation is explicitly authorized.
+
+## 14. Draft Component Editing Foundation — owner-requested Phase 1
+
+**Status:** Implementation in progress on a dedicated PR from main `44bd3c0eb0b7063dcce3700967f9e98a15b33309`. Phase 1 is not complete until exact-head CI and browser acceptance pass.
+
+### Phase 1 scope
+- Canvas selection, including modifier-key multi-selection, with selected state synchronized to Layers and Properties.
+- Direct Canvas drag for selected Component roots, with movement represented as Draft property changes and preserved through the existing Draft save/recovery lifecycle.
+- Resize handles for supported Components, committing typed width/height values through the existing property schema constraints.
+- Double-click inline editing for Text and Heading, with Enter/blur commit and Escape cancel. Data-bound text remains read-only in the Canvas.
+- Visible hover/selection/drag/resize feedback and regression coverage.
+
+### Phase 1 boundaries
+- Preserve existing Layers drag/drop, keyboard nudge, Undo/Redo, Canvas zoom, property schema validation and Draft revision/concurrency behavior.
+- Do not add new component types, arbitrary script execution, new persistence semantics or a second editor.
+- Phase 2 advanced layout and Component management, Phase 3 reliability/responsive expansion, and Phase 5–7 Existing Page Edit Mode remain out of scope.
+- No merge or production deployment without separate owner approval.

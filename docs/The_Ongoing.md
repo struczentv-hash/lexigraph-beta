@@ -235,3 +235,10 @@ Latest CI run #3446 (head `3e1c947`): frontend/backend/database checks passed. C
 - Browser acceptance covers Zoom In, Zoom Out, Fit Page and 100% Reset. Exact-head CI is required before calling this implemented/verified. No merge or production deployment is authorized by this update.
 - PR #182 merged at e1218b51178e27e9f83f44b85937dbeebfd165d8; exact-head PR CI run #3451 passed. No production deployment or production test is claimed.
 - Git attribution: The Grand Prophet.
+
+## Building Module — Phase 1 Draft Component Editing Foundation (in progress)
+
+- Current baseline inspected: `main` at `44bd3c0eb0b7063dcce3700967f9e98a15b33309`; no open PRs were present at inspection.
+- Phase 1 implementation scope: Canvas selection with modifier-key multi-select, multi-selection Canvas drag, resize handles, and direct Text/Heading editing. Existing Layers drag/drop, Canvas drag and Properties editing are preserved.
+- The implementation is proposed on a dedicated PR; exact-head CI and browser acceptance remain required before declaring Phase 1 complete.
+- Phase 2–7 and Existing Page Edit Mode are not included. No merge or production deployment is authorized.
