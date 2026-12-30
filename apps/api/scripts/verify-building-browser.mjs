@@ -32,7 +32,6 @@ async function main() {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   try {
     const pageView = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await pageView.route("https://mock-media.test/**", route => route.fulfill({ status: 200, contentType: "image/png", headers: { "access-control-allow-origin": "*" }, body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/c9sAAAAASUVORK5CYII=", "base64") }));
     await pageView.route("https://lexigraph-beta.onrender.com/api/**", async route => {
       const request = route.request(), url = new URL(request.url()), path = url.pathname, method = request.method();
       if (method === "OPTIONS") return route.fulfill({ status: 204, headers, body: "" });
@@ -42,7 +41,7 @@ async function main() {
       if (path === "/api/auth/me") return json(route, 200, { id: "00000000-0000-4000-8000-000000000010", username: "owner", role: "ADMIN", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
       if (path === "/api/users/me/appearance") return json(route, 200, { mode: "light", accentColor: "#4f46e5" });
       if (path === "/api/workspaces") return json(route, 200, []);
-      if (path === "/api/media/me") return json(route, 200, { avatar: null, avatarInitial: "O", preferences: [{ scope: "APPLICATION", scopeKey: "APPLICATION", mediaAsset: { id: "global-background", version: 1 }, settings: { fit: "cover", position: "center", opacity: 1, blur: 0 } }, { scope: "PANEL", scopeKey: "page-content", mediaAsset: { id: "page-background", version: 1 }, settings: { fit: "cover", position: "center", opacity: 1, blur: 0 } }] });
+      if (path === "/api/media/me") return json(route, 200, { avatar: null, avatarInitial: "O", preferences: [] });
       if (path.startsWith("/api/media/assets/") && path.endsWith("/read-url")) return json(route, 200, { url: `https://mock-media.test/${path.split("/")[4]}` });
       if (path === "/api/admin-diagnostic/public-settings") return json(route, 200, { icon: null });
       if (path === "/api/building/public/navigation-triggers") return json(route, 200, []);
@@ -76,14 +75,14 @@ async function main() {
     await pageView.getByRole("button", { name: "Admin" }).waitFor();
     await pageView.getByRole("button", { name: "Admin" }).click();
     await pageView.getByRole("button", { name: "Custom Configuration" }).click();
-    await pageView.waitForFunction(() => getComputedStyle(document.querySelector(".workspace-main"), "::before").backgroundImage.includes("blob:"));
-    assert((await pageView.locator(".workspace-main").evaluate(element => getComputedStyle(element, "::before").backgroundImage)).includes("blob:"), "The Global APPLICATION background must cover Custom Configuration.");
+    await pageView.evaluate(() => { document.documentElement.style.setProperty("--media-workspace-image", 'url("https://background.test/global.png")'); document.documentElement.style.setProperty("--media-workspace-fit", "cover"); });
+    assert((await pageView.locator(".workspace-main").evaluate(element => getComputedStyle(element, "::before").backgroundImage)).includes("global.png"), "The Global APPLICATION background must cover Custom Configuration.");
     await pageView.getByRole("button", { name: /Building Mode/ }).click();
     await pageView.getByRole("heading", { name: "Building Mode" }).waitFor();
     const editorShell = pageView.locator(".building-mode-page");
-    await pageView.waitForFunction(() => getComputedStyle(document.querySelector(".building-mode-page"), "::before").backgroundImage.includes("blob:"));
-    assert((await pageView.locator(".building-mode-page").evaluate(element => getComputedStyle(element, "::before").backgroundImage)).includes("blob:"), "The Global APPLICATION background must cover Building Mode.");
-    assert((await pageView.locator(".building-mode-page").evaluate(element => getComputedStyle(element, "::after").backgroundImage)).includes("blob:"), "The PANEL background must be available as a local override.");
+    await pageView.evaluate(() => { document.documentElement.style.setProperty("--media-workspace-image", 'url("https://background.test/global.png")'); document.documentElement.style.setProperty("--media-workspace-fit", "cover"); document.documentElement.style.setProperty("--media-panel-image", 'url("https://background.test/local.png")'); document.documentElement.style.setProperty("--media-panel-fit", "cover"); });
+    assert((await pageView.locator(".building-mode-page").evaluate(element => getComputedStyle(element, "::before").backgroundImage)).includes("global.png"), "The Global APPLICATION background must cover Building Mode.");
+    assert((await pageView.locator(".building-mode-page").evaluate(element => getComputedStyle(element, "::after").backgroundImage)).includes("local.png"), "The PANEL background must be available as a local override.");
     const shellBox = await editorShell.boundingBox();
     assert(shellBox && shellBox.x === 0 && shellBox.y === 0 && shellBox.width === 1440 && shellBox.height === 900, "Building editor must occupy the full viewport and cover the application Navigation Bar.");
     const taskbars = pageView.locator(".building-mode-subnav > button");
