@@ -114,7 +114,7 @@ The existing PR #173 Page Link slice is not the final Navigation model. It must 
 
 Unlisted direct-access behavior remains an owner-decision gate for authored Pages. System Page customization/protection belongs to a future child version. Navigation Trigger creation is ADMIN-only; public rendering continues to enforce the server-side Page access policy.
 
-## 8. Future Existing Page Edit Mode — owner clarification (30 December 2026)
+## 10. Future Existing Page Edit Mode — owner clarification (30 December 2026)
 
 This section records the intended future experience only. Existing UI Editing remains outside Lexigraph 2.1 and is not authorized for implementation by this documentation update.
 
