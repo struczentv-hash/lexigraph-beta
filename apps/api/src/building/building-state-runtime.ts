@@ -111,7 +111,8 @@ export function resolveComponentStateProperties(baseProperties: Record<string, u
   if (!config) return { ...baseProperties };
   let overrides: Record<string, unknown> | undefined;
   if (typeof resolution.state === "object") {
-    overrides = config.custom?.find(item => item.id === resolution.state.id)?.values;
+    const customState = resolution.state as { kind: "custom"; id: string; name: string };
+    overrides = config.custom?.find(item => item.id === customState.id)?.values;
   } else {
     overrides = config.builtIn?.[resolution.state];
   }
