@@ -234,26 +234,26 @@ The owner authorized all three phases. This is authorization to execute the work
 - Specify the serializable component tree, the exact 19 V1 component definitions, shared and component-specific properties, defaults, validation, accessibility and allowed parent/child composition.
 - Specify Draft-scoped instance IDs, Notes as inert text, reusable Definition identity, overrides, lifecycle and cycle detection.
 - Specify editing transactions, undo/redo, clipboard behavior, multi-select and selection lifecycle.
-- Specify Visual/Logic State transitions and the boundary between persisted configuration and runtime state.
+- Specify the Unified State System: built-in and Admin-defined custom States with activation conditions. Resolve the remaining configured-State versus runtime-State persistence boundary.
 - Specify typed Data Binding and Action Registry allowlists. No arbitrary scripts, raw SQL, arbitrary URLs or unrestricted HTTP.
-- Resolve OPEN-032–039 and OPEN-041–044 before the corresponding implementation.
+- Resolved owner decisions are recorded in Owner Decisions and technical documents 05, 06 and 10. OPEN-037, OPEN-039 and OPEN-041–044 remain open before affected implementation.
 
 ### C1 — Component runtime and editing
 - Implement the component registry/schema validator and safe renderer for exactly the 19 V1 types.
 - Implement hierarchy, add/remove, move/reorder, resize where applicable, duplicate, copy/paste, undo/redo and multi-select/group operations.
-- Implement reusable definitions, instances, override preservation, archive/restore, guarded permanent deletion and explicit Sync to Children.
+- Implement saved Definitions, independent snapshot Instances, Custom Variations, permanent parent deletion and preservation of existing snapshots. Do not implement Sync to Children or Archive/Restore.
 - Add cycle, resource-limit, accessibility and property validation tests.
 
 ### D0 — Draft persistence and Preview contracts
 - Define the Page/Draft persistence model, one current recoverable Draft per Page, revision/concurrency handling and ownership constraints.
-- Resolve OPEN-045–047: autosave timing/status, offline/recovery boundaries and Live versus Full Preview source-of-truth.
+- Implement the owner-approved 800 ms autosave/recovery contract, offline editing with revision checks, and Live/Full Preview source-of-truth recorded in technical document 09.
 - Define failure behavior so the last confirmed server Draft is never silently lost.
 - Define safe Preview behavior for actions that could mutate user data.
 
 ### D1 — Draft & Preview implementation
 - Implement authenticated ADMIN Draft APIs and durable storage.
-- Implement debounced autosave with confirmed status, bounded retry and recovery.
-- Implement Live Preview and separate Full Preview from the latest confirmed Draft.
+- Implement 800 ms debounced autosave with explicit status, bounded retry/backoff, offline recovery and conflict-safe preservation.
+- Implement Live Preview from current editor state and Full Preview from the latest server-confirmed Draft.
 - Implement responsive preview and actionable validation feedback.
 - Verify Draft changes never mutate active Published content.
 
@@ -279,10 +279,9 @@ The owner authorized all three phases. This is authorization to execute the work
 - Stop before merge/deployment pending explicit owner approval.
 
 ### Unresolved owner decisions (must not be guessed)
-- OPEN-032–036: reusable conflicts, edit lifecycle, Sync impact, incompatible structures and archive references.
-- OPEN-037–039: component property schemas/defaults and component state/persistence contracts.
+- OPEN-037: component property schemas/defaults.
+- OPEN-039: configured State versus transient runtime State persistence boundary.
 - OPEN-041–044: sidebar state, Canvas navigation, nested multi-select and selection lifecycle.
-- OPEN-045–047: autosave, offline recovery and Preview source-of-truth.
 - Page access/Unlisted behavior, System Page customization matrix, concurrency and Data Binding/Action allowlists remain governed by their existing open specifications.
 
 
@@ -297,4 +296,13 @@ PR #173 contains code and documentation for:
 - Phase F: Published Version history/detail APIs, Admin history UI, activation audit events for Publish/Rollback, and serializable rollback guarded by the expected active version. Historical snapshots and current Draft are preserved.
 - Phase G safe slice: internal Page Link target selection for published PAGE_LINK Pages, resolved by the existing public Page route.
 
-Exact-head Lexigraph CI passed on `4a37242bfde33f5f52267bdbd80a6fe55c4f1dc6` (push run #3017 and PR run #3018). Phase F still requires Building-specific integrated browser/API acceptance. Phase G is not complete: global Navigation behavior, Unlisted direct-access policy, System Page protection, and full end-to-end integration remain gated by unresolved owner decisions and C–E acceptance gaps. PR #173 is open; no merge or production deployment is claimed.
+Exact-head Lexigraph CI passed on `4a37242bfde33f5f52267bdbd80a6fe55c4f1dc6` (push run #3017 and PR run #3018). Phase F still requires Building-specific integrated browser/API acceptance. Phase G is not complete: global Navigation behavior, Unlisted direct-access policy, System Page protection, and full end-to-end integration remain gated by unresolved owner decisions and C–E acceptance gaps. PR #173 was merged into main at `f02205489c5cea79742febf4de378014b01321b6`. No production deployment or production testing is claimed.
+
+
+## 9. Owner decisions recorded on 30 December 2026 — C and D
+
+Phase C decisions: reusable Definitions are saved parent templates; each Instance is an independent snapshot; parent edits affect future Instances only; Custom Variations are linked to the parent, can be renamed/edited/deleted, and duplicate names receive automatic numeric suffixes; deleting a parent permanently deletes its Variations but preserves existing Instances; Sync to Children and Archive/Restore do not exist. States use one Unified State System with built-in and Admin-defined custom States. Actions use a typed registry, with no Admin-authored JavaScript. Data Binding is limited to Lexigraph system-approved data and registered/approved external sources.
+
+Phase D decisions: offline editing is supported with revision-checked recovery; Live Preview reflects current editor state including unsaved changes; Full Preview uses the latest server-confirmed Draft; Preview is isolated from Production mutations; autosave uses the 800 ms debounce baseline, bounded retry/backoff, explicit save states and recovery preservation; validation appears inline and in a consolidated list with navigation to the affected Component.
+
+These are design decisions, not evidence that the complete behavior has been implemented or accepted. Remaining OPEN items: OPEN-037, OPEN-039 and OPEN-041–044.
