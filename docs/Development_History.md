@@ -1312,3 +1312,13 @@ PR #172 now contains additive Page/Draft/Published Version/Reusable Definition p
 - Removes resolved OPEN-032–036, OPEN-038 and OPEN-045–047. OPEN-037, OPEN-039 and OPEN-040–044 remain open.
 - Documentation-only. No source code, Prisma schema, migration, production data operation, secret/configuration change, merge or deployment is included.
 - Git attribution: The Grand Prophet.
+
+## 2026-12-30 — PR #175 documentation correction after Owner review
+
+- Added a system-managed built-in State precedence order: Loading → Error → Disabled → Hover → Normal. Admin cannot configure this order.
+- Made Custom State resolution independent of prior runtime history: exactly one eligible Custom State activates; none or multiple eligible Custom States resolve to Normal (unless a higher-precedence built-in State applies), with diagnostics for ambiguity.
+- Defined Shared State Definition snapshot lifecycle: editing/deleting the shared source does not mutate or invalidate adopted Draft, Instance or Published snapshots; existing Drafts adopt a newer version only through an explicit update.
+- Clarified layout-aware Arrow shortcuts for free positioning, Row, Column and Grid.
+- Removed obsolete Archive/Restore and Sync to Children behavior from Security/Validation §7 and its acceptance matrix; corrected the technical documentation index and resolved-status references.
+- Documentation only. No source code, schema, migration, production data operation, configuration change or deployment.
+- **Git attribution:** The Grand Prophet.
