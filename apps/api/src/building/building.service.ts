@@ -59,6 +59,10 @@ export function nextVariationName(requestedName: string, existingNames: string[]
   while (names.has(`${base} (${suffix})`)) suffix += 1;
   return `${base} (${suffix})`;
 }
+export function isSerializationConflict(error: unknown): boolean {
+  return object(error) && error.code === "P2034";
+}
+
 function slugify(value: string): string {
   return value.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
@@ -237,14 +241,22 @@ export class BuildingService {
         throw new ConflictException("Draft already exists. Reload the latest revision before saving.");
       }
     }
-    return this.prisma.$transaction(async tx => {
-      const changed = await tx.buildingPageDraft.updateMany({
-        where: { pageId, revision: expectedRevision },
-        data: { content: json, revision: { increment: 1 }, updatedByAdminId: adminId },
-      });
-      if (changed.count !== 1) throw new ConflictException("Draft revision changed. Reload before saving.");
-      return tx.buildingPageDraft.findUniqueOrThrow({ where: { pageId } });
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    try {
+      return await this.prisma.$transaction(async tx => {
+        const changed = await tx.buildingPageDraft.updateMany({
+          where: { pageId, revision: expectedRevision },
+          data: { content: json, revision: { increment: 1 }, updatedByAdminId: adminId },
+        });
+        if (changed.count !== 1) throw new ConflictException("Draft revision changed. Reload before saving.");
+        return tx.buildingPageDraft.findUniqueOrThrow({ where: { pageId } });
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    } catch (error) {
+      if (error instanceof ConflictException) throw error;
+      if (isSerializationConflict(error)) {
+        throw new ConflictException("Draft revision changed during a concurrent save. Reload before saving.");
+      }
+      throw error;
+    }
   }
 
   async publish(adminId: string, pageId: string, expectedRevision: number) {
