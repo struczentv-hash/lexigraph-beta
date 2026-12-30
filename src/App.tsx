@@ -23,6 +23,7 @@ type RecoveryRequest = { id: string; userId: string; username: string; reason: s
 type Tokens = { accessToken: string; refreshToken: string; tokenType: "Bearer"; expiresIn: number };
 type Page = NavigationPage;
 type WorkspaceOption = { id: string; name: string; isDefault: boolean; _count?: { wordProfiles: number } };
+type NavigationTrigger = { id: string; label: string; pageId: string; position: number; page: { title: string; slug: string; activeVersionNumber: number } };
 const configuredApiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "") ?? "";
 // Relative /api requests are used only in Vite development, where vite.config.ts
 // proxies them to the local NestJS server. Production defaults to the Render API,
@@ -66,6 +67,10 @@ export default function App() {
   const [account, setAccount] = useState<Account | null>(null);
   const [publishedContent, setPublishedContent] = useState<PublishedContent | null>(null);
   const [publishedRouteState, setPublishedRouteState] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [navigationTriggers, setNavigationTriggers] = useState<NavigationTrigger[]>([]);
+  const [customPage, setCustomPage] = useState<{ title: string; content: PublishedContent } | null>(null);
+  const [customPageLoading, setCustomPageLoading] = useState(false);
+  const [customPageError, setCustomPageError] = useState("");
   const [tokens, setTokens] = useState<Tokens | null>(null);
   const [page, setPage] = useState<Page>("vocabulary");
   const [workspaces, setWorkspaces] = useState<WorkspaceOption[]>([]);
@@ -148,6 +153,35 @@ export default function App() {
     if (!response.ok) throw new Error(await errorMessage(response));
     return response.status === 204 ? undefined as T : response.json() as Promise<T>;
   }, [tokens]);
+
+  const openNavigationTrigger = useCallback(async (trigger: NavigationTrigger) => {
+    setCustomPage(null);
+    setCustomPageError("");
+    setCustomPageLoading(true);
+    try {
+      const result = await apiRequest<{ content: PublishedContent }>(`/building/public/${encodeURIComponent(trigger.page.slug)}`);
+      setCustomPage({ title: trigger.page.title, content: result.content });
+      setNotice("");
+    } catch (error) {
+      setCustomPageError(getApiErrorMessage(error, "Unable to open this Page."));
+    } finally {
+      setCustomPageLoading(false);
+    }
+  }, [apiRequest]);
+
+  useEffect(() => {
+    let active = true;
+    if (!account || !tokens) {
+      setNavigationTriggers([]);
+      setCustomPage(null);
+      setCustomPageError("");
+      return () => { active = false; };
+    }
+    void apiRequest<NavigationTrigger[]>("/building/public/navigation-triggers")
+      .then(rows => { if (active) setNavigationTriggers(rows); })
+      .catch(error => { if (active) setNotice(getApiErrorMessage(error, "Unable to load Navigation.")); });
+    return () => { active = false; };
+  }, [account?.id, tokens?.accessToken, apiRequest]);
 
   const refreshWorkspaces = useCallback(async (preferredId?: string) => {
     const rows = await apiRequest<WorkspaceOption[]>("/workspaces");
@@ -458,15 +492,20 @@ export default function App() {
         {getPrimaryNavigation(account.role).map(item => {
           const active = isPrimaryNavigationActive(item, page);
           return <div className="nav-group" key={item.id}>
-            <button type="button" className={active ? "nav-item nav-primary active" : "nav-item nav-primary"} aria-current={page === item.landingPage ? "page" : undefined} aria-expanded={item.children.length > 0 ? active : undefined} onClick={() => { setPage(item.landingPage); setNotice(""); }}>
+            <button type="button" className={active ? "nav-item nav-primary active" : "nav-item nav-primary"} aria-current={page === item.landingPage ? "page" : undefined} aria-expanded={item.children.length > 0 ? active : undefined} onClick={() => { setCustomPage(null); setCustomPageError(""); setPage(item.landingPage); setNotice(""); }}>
               <span aria-hidden="true">{item.icon}</span><span className="nav-label">{item.label}</span>
               {item.children.length > 0 && <span className="nav-chevron" aria-hidden="true">{active ? "⌄" : "›"}</span>}
             </button>
             {active && item.children.length > 0 && <div className="nav-subnav" aria-label={item.label + " pages"}>
-              {item.children.map(child => { const childActive = page === child.page || (child.page === "custom-configuration" && page === "custom-configuration-preview-pin"); return <button type="button" key={child.page} className={childActive ? "nav-subitem active" : "nav-subitem"} aria-current={childActive ? "page" : undefined} onClick={() => { setPage(child.page); setNotice(""); }}>{child.label}</button>; })}
+              {item.children.map(child => { const childActive = page === child.page || (child.page === "custom-configuration" && page === "custom-configuration-preview-pin"); return <button type="button" key={child.page} className={childActive ? "nav-subitem active" : "nav-subitem"} aria-current={childActive ? "page" : undefined} onClick={() => { setCustomPage(null); setCustomPageError(""); setPage(child.page); setNotice(""); }}>{child.label}</button>; })}
             </div>}
           </div>;
         })}
+        {navigationTriggers.map(trigger => <div className="nav-group" key={trigger.id}>
+          <button type="button" className={customPage?.title === trigger.page.title ? "nav-item nav-primary active" : "nav-item nav-primary"} aria-current={customPage?.title === trigger.page.title ? "page" : undefined} onClick={() => void openNavigationTrigger(trigger)}>
+            <span aria-hidden="true">↗</span><span className="nav-label">{trigger.label}</span>
+          </button>
+        </div>)}
       </nav>
       <div className="sidebar-bottom">
         <div className="profile-chip"><span className="avatar">{avatarImageUrl ? <img src={avatarImageUrl} alt="" /> : (avatarInitial || account.username.slice(0,1).toUpperCase())}</span><span className="profile-text"><strong>{account.username}</strong><small>{account.role}</small></span></div>
@@ -474,10 +513,14 @@ export default function App() {
       </div>
     </aside>
     <section className="workspace-main">
-      <header className="workspace-topbar"><div className="topbar-location"><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span><span>{page === "overview" ? "Admin overview" : page === "users" ? "User management" : page === "custom-configuration-preview-pin" ? "Preview Button and PIN" : page === "custom-configuration" ? "Custom Configuration" : page === "building-mode" ? "Building Mode" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "media" ? "Profile & Media" : page === "graph" ? "Graph workspace" : page === "vocabulary" ? "Vocabulary" : page === "add" ? "Add vocabulary" : page === "history" ? "Change history" : page === "workspaces" ? "Workspaces" : page === "tsv-import" ? "TSV import" : page === "packs" ? "Vocabulary Packs" : "Workspace"}</span></div><div className="topbar-user">{workspaces.length > 0 && <><label className="topbar-workspace-switcher"><span>Workspace</span><select aria-label="Active Workspace" value={activeWorkspaceId} onChange={event => setActiveWorkspaceId(event.target.value)}>{workspaces.map(item => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? " · Default" : ""}</option>)}</select></label><button type="button" className="workspace-manage-link" onClick={() => { setPage("workspaces"); setNotice(""); }}>Manage</button></>}<span className="status-dot" /> <span className="topbar-signed-in">Signed in as</span><strong>{account.username}</strong></div></header>
+      <header className="workspace-topbar"><div className="topbar-location"><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span><span>{customPage?.title ?? (page === "overview" ? "Admin overview" : page === "users" ? "User management" : page === "custom-configuration-preview-pin" ? "Preview Button and PIN" : page === "custom-configuration" ? "Custom Configuration" : page === "building-mode" ? "Building Mode" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "media" ? "Profile & Media" : page === "graph" ? "Graph workspace" : page === "vocabulary" ? "Vocabulary" : page === "add" ? "Add vocabulary" : page === "history" ? "Change history" : page === "workspaces" ? "Workspaces" : page === "tsv-import" ? "TSV import" : page === "packs" ? "Vocabulary Packs" : "Workspace")}</span></div><div className="topbar-user">{workspaces.length > 0 && <><label className="topbar-workspace-switcher"><span>Workspace</span><select aria-label="Active Workspace" value={activeWorkspaceId} onChange={event => setActiveWorkspaceId(event.target.value)}>{workspaces.map(item => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? " · Default" : ""}</option>)}</select></label><button type="button" className="workspace-manage-link" onClick={() => { setPage("workspaces"); setNotice(""); }}>Manage</button></>}<span className="status-dot" /> <span className="topbar-signed-in">Signed in as</span><strong>{account.username}</strong></div></header>
       <div className="page-content" data-media-panel="page-content">
         {notice && <p className="notice-banner" role="status">{notice}</p>}
-        {page === "vocabulary" && activeWorkspaceId && <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
+        {customPageLoading && <section className="content-card"><p role="status">Opening Page…</p></section>}
+        {customPageError && <section className="content-card"><p className="form-error" role="alert">{customPageError}</p></section>}
+        {customPage && <PublishedPage content={customPage.content} />}
+        {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
+        {!customPage && !customPageLoading && !customPageError && <>
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
         {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}
         {(page === "custom-configuration" || page === "custom-configuration-preview-pin") && account.role === "ADMIN" && <AdminCustomConfiguration apiRequest={apiRequest} page={page} onNavigate={setPage} />}
@@ -491,6 +534,7 @@ export default function App() {
         {page === "packs" && activeWorkspaceId && <VocabularyPackWorkspace apiRequest={apiRequest} activeWorkspaceId={activeWorkspaceId} />}
         {page === "graph" && activeWorkspaceId && <GraphWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
         {page === "history" && <HistoryWorkspace apiRequest={apiRequest} isAdmin={account.role === "ADMIN"} />}
+        </>}
       </div>
     </section>
   </main>;
