@@ -84,6 +84,30 @@ export class BuildingService {
     });
   }
 
+  async listDefinitions(includeArchived = false) {
+    return this.prisma.buildingReusableDefinition.findMany({
+      where: includeArchived ? {} : { status: "ACTIVE" },
+      orderBy: { name: "asc" },
+    });
+  }
+
+  async createDefinition(adminId: string, name: string, description: string | null, content: unknown) {
+    const clean = name.trim();
+    if (!clean || clean.length > 80) throw new BadRequestException("Reusable Component name must contain 1–80 characters.");
+    validateBuildingContent(content);
+    return this.prisma.buildingReusableDefinition.create({
+      data: { name: clean, description: description?.trim() || null, content: content as Prisma.InputJsonValue, createdByAdminId: adminId },
+    });
+  }
+
+  async setDefinitionArchived(id: string, archived: boolean) {
+    const definition = await this.prisma.buildingReusableDefinition.findUnique({ where: { id }, select: { id: true } });
+    if (!definition) throw new NotFoundException("Reusable Component definition not found.");
+    return this.prisma.buildingReusableDefinition.update({
+      where: { id }, data: { status: archived ? "ARCHIVED" : "ACTIVE" },
+    });
+  }
+
   async updateSettings(id: string, title: string, exposure: "NAVIGATION" | "PAGE_LINK" | "UNLISTED") {
     const clean = title.trim();
     if (!clean || clean.length > 100) throw new BadRequestException("Page title must contain 1–100 characters.");
