@@ -134,3 +134,10 @@ Status: **implementation in progress; Phase C is not complete until all acceptan
 - Added pure runtime application of resolved State overrides without mutating base properties and focused regression tests.
 
 The Admin editor now exposes the defaults and State Definition workflows: new Components inherit Admin defaults, selected Properties can be saved/cleared as defaults, and State Definitions can be created, edited, adopted and deleted. Live/Full Preview applies State overrides, and published rendering uses the same contract. This completes the focused A/B implementation increment. Full Phase C remains open for reference ownership, remaining Canvas/hierarchy, Action/Data Binding and end-to-end acceptance requirements. No production migration rollout or deployment is included.
+
+## Phase C — PR #178 current implementation
+
+PR #177 is merged at `913bc60933c5782123ac37ef46732d6c04b731d2` and completed the focused A/B Property and State implementation. PR #178 targets the remaining C — Canvas & Selection and D — Action Registry & Data Binding acceptance.
+
+Current PR #178 implementation includes typed width/height/translation/rotation properties, editor and Published renderer support, schema-aware batch Property updates through one undo snapshot, keyboard nudge, multi-selection sibling drag/drop, typed Data Binding output compatibility, and server validation that A001 targets an already-published Page. Exact-head Push/PR CI and expanded browser acceptance remain required before completion. No production deployment or data operation is included.
+
