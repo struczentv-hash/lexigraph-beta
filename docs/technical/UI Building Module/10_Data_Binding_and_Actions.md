@@ -87,3 +87,8 @@ The initial registry currently exposes:
 - `D002` — read the current Page slug.
 
 Page content validation rejects unknown Action IDs and unapproved Data Binding IDs. This is intentionally a narrow initial allowlist, not completion of the full Action Registry or all Lexigraph Data Binding sources. Additional Actions and data fields must be derived from inspected, authorized existing contracts and tested for role/ownership scope before registration.
+
+
+## 10. Phase C completion acceptance — PR #177
+
+The initial A001/D001/D002 allowlist from PR #176 is not full registry acceptance. Every Action/Data Binding entry exposed to the editor must have a stable ID and version, typed input/output contract, explicit roles, validation, ownership scope, failure behavior and Preview policy. Data Binding must validate both the binding ID and the target Property's compatible reference type, and resolve only fields explicitly registered for the current Page/runtime context. Action execution must resolve through the registry rather than executing data supplied by Page content. No arbitrary JavaScript, SQL, URL or HTTP is allowed. Additions must be grounded in existing authorized Lexigraph capabilities; do not invent broad endpoint access to inflate the registry.

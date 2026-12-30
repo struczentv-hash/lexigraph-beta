@@ -163,3 +163,10 @@ Building Workspace provides:
 - Desktop/Tablet/Mobile Page viewport selection.
 
 Live/Full Preview data sources and safety rules are defined in document 09. Switching Page preview widths must not mutate Draft values except for an explicit breakpoint override action.
+
+
+## 11. Phase C editor completion acceptance — PR #177
+
+The existing Phase B shell and initial Phase C editing controls are not full hierarchy-editor acceptance. The editor must implement the complete approved baseline: multi-select across branches, effective selection roots, valid sibling structural operations, Canvas/Layers drag-and-drop and nesting, resize/transform, copy/paste/duplicate, layout-aware keyboard movement, hide/lock, delete fallback, offscreen Reveal, and one atomic undoable transaction per operation. Layers and Components preserve independent browsing state while the Page Component selection remains shared. Responsive editor breakpoints and Canvas camera behavior must preserve selection and Page content.
+
+The Canvas, Layers, Properties Panel and published renderer must consume the same validated component model; UI-only changes that bypass server validation are not acceptable.
