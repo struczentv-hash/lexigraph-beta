@@ -35,6 +35,15 @@ describe("Building Unified Property Schema registry", () => {
       .toThrow(BadRequestException);
   });
 
+  it("accepts only numeric values followed by declared units or auto", () => {
+    expect(() => validateBuildingProperties("section-1", "Section", { width: "320px" })).not.toThrow();
+    expect(() => validateBuildingProperties("section-1", "Section", { width: ".5rem" })).not.toThrow();
+    expect(() => validateBuildingProperties("section-1", "Section", { width: "auto" })).not.toThrow();
+    expect(() => validateBuildingProperties("section-1", "Section", { width: "abcpx" })).toThrow(BadRequestException);
+    expect(() => validateBuildingProperties("section-1", "Section", { width: "320px-extra" })).toThrow(BadRequestException);
+    expect(() => validateBuildingProperties("section-1", "Section", { width: "px" })).toThrow(BadRequestException);
+  });
+
   it("validates typed Canvas size and transform properties", () => {
     expect(() => validateBuildingProperties("section-1", "Section", {
       width: "80%", height: "640px", offsetX: 12, offsetY: -8, rotation: 45,
