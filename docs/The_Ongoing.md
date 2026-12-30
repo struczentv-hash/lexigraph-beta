@@ -11,7 +11,11 @@
 
 **Existing UI editing is excluded from 2.1.** The Phase B Edit mode placeholder is not a functional editing system. Editing existing hard-coded Lexigraph/System Pages will be scoped as a future child version only when the owner requests it. Do not begin its survey, migration design or implementation under 2.1.
 
+**Future Edit Mode intent clarified (documentation only):** an Admin-only Edit Page button on an eligible existing Page opens that same Page's existing Draft in the shared Building Module editor. Its original structured assets remain editable (reposition, resize, restyle, add/remove Components and adjust layout). The control is hidden from visitors; it is not a hidden content Component. Save changes the Draft, while the existing Publish process controls visitor-facing activation. This remains future child-version direction: no arbitrary hard-coded/System UI conversion or implementation is authorized.
+
 ## Verified implementation baseline
+
+- PR #183 merged at `73ccf2347afd1c0bf2a93482b2912dba6ab53c5e`; it implements the existing OPEN-042 Draft Canvas zoom controls. Exact-head Push/PR CI passed; no production deployment or production test is claimed.
 
 - Phase B Editor Shell merged in PR #171; exact-head CI passed.
 - Initial Component/Draft/Publishing implementation slice merged in PR #172; full C–E acceptance remains incomplete.

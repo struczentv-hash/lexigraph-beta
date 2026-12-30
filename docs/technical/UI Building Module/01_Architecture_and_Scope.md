@@ -110,3 +110,15 @@ This baseline does not approve:
 - How to handle Pages whose component schema becomes unsupported in a later release.
 
 These are design tasks, not reasons to invent architecture in Phase A.
+
+## 10. Future Existing Page Edit Mode — owner clarification (30 December 2026)
+
+The owner clarified a future Edit Mode entry flow, without expanding the current 2.1 Page-building foundation or authorizing implementation.
+
+- An existing Page exposes an **Admin-only Edit Page button/control**. It is hidden from ordinary visitors. “Hidden UI” refers to this control, not to a hidden Page Component.
+- Activating the control opens that same Page's **existing Draft** in the shared Building Module editor. It does not create a new Page or mutate Published content directly.
+- The original Page UI must remain represented as editable structured assets/Components so the Admin can reposition, resize, restyle, add/remove elements, and adjust supported layout/interaction behavior. A flattened screenshot/render is not an adequate editable source.
+- Building Module is the single shared visual editor. Edit Mode is the route/entry mechanism for opening the existing Page Draft, not a separate editor.
+- Save remains a Draft operation. Existing Publish semantics are unchanged; Published UI changes only after successful Publish.
+
+This direction applies to Pages with an editable structured asset representation. It does not authorize arbitrary hard-coded React/System Page conversion or mutation. Legacy Page migration/adaptation, System Page protection/locked regions, authorization details and the no-existing-Draft case require separate technical design and owner review. Until a future child version is authorized, the Phase B Edit mode placeholder remains non-functional.

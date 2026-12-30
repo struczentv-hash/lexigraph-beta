@@ -75,3 +75,9 @@ Each issue identifies the affected Component, explains the invalid or missing co
 Draft saves now perform revision-checked writes inside a serializable transaction. The editor retains local recovery content when its base revision differs from the server instead of deleting it. The Admin can explicitly reload the server Draft or create a separate recovered Page copy; no automatic overwrite or discard occurs. Autosave retries are bounded with backoff, and the editor exposes Offline and Conflict states in addition to the existing save feedback.
 
 Live Preview continues to use the current editor content; Full Preview uses the last server-confirmed saved Draft. Structured component/property validation navigation and complete browser/concurrency acceptance remain outstanding; this increment is not Phase D completion.
+
+## 9. Existing Page Edit Mode relationship — future child version
+
+The owner clarified that a future Admin-only **Edit Page** control on an existing Page should open that Page's existing Draft in the shared Building Module editor. It is an entry flow into the current Draft model, not a new Draft editor or a direct Published-Page mutation path.
+
+The existing Draft must preserve the Page's original structured, editable asset/Component composition so individual elements can be repositioned, resized, restyled, added or removed. Saving remains a Draft operation; only the established Publish process may activate the changes for visitors. This clarification does not change the current autosave, conflict recovery, Preview, Publish or Version History contracts. The feature remains outside 2.1 and is not authorized for implementation. See [Page Management](02_Page_Management.md#10-future-existing-page-edit-mode--owner-clarification-30-december-2026).

@@ -7,7 +7,7 @@
 
 ## Purpose
 
-UI Building Module is an ADMIN-only visual authoring system. **Lexigraph 2.1 focuses on the foundation for building new official Lexigraph Pages.** Editing existing hard-coded Lexigraph UI is deferred to a future child version and is not part of 2.1. It is part of Lexigraph itself, not a separate microsite or an unrestricted page scripting environment.
+UI Building Module is an ADMIN-only visual authoring system. **Lexigraph 2.1 focuses on the foundation for building new official Lexigraph Pages.** Existing hard-coded Lexigraph UI editing remains outside 2.1. The owner has now clarified the intended future Edit Mode entry: an Admin-only Edit Page control opens that Page's existing Draft in this same visual editor, preserving its structured editable assets. This is future child-version product direction, not current implementation scope or authorization to migrate arbitrary hard-coded/System UI. The module remains part of Lexigraph itself, not a separate microsite or unrestricted scripting environment.
 
 Entry point: **Admin → Custom Configuration → Building Mode**.
 
@@ -33,7 +33,7 @@ The Admin authors primarily on a Laptop. The editor adapts to Tablet and Mobile 
 ## Approved product baseline
 
 - Building Mode is ADMIN-only.
-- Admin may create new official Lexigraph Pages. Existing UI customization is a future child-version scope, not a 2.1 capability.
+- Admin may create new official Lexigraph Pages. Existing UI customization is a future child-version scope, not a 2.1 capability. The clarified future flow is documented in [Page Management](02_Page_Management.md#10-future-existing-page-edit-mode--owner-clarification-30-december-2026).
 - Each Page can be exposed through Navigation, linked from another Page, or left Unlisted.
 - Existing System Pages are outside the 2.1 editing surface and must not be mutated by the Page-building foundation. Any future customization rules require a separate child-version specification.
 - Component Library V1 contains the 19 components listed in document 04.
@@ -63,7 +63,7 @@ All unresolved product and technical questions are tracked in [The Opened](../..
 
 ## Approval and implementation boundary
 
-Phase B is implemented and merged. The current product stage is **Lexigraph 2.1 — Page-building foundation**. Phases C–G complete and validate this foundation for Admin-authored Pages; they do not include editing existing hard-coded UI. That capability is deferred to a future child version, to be scoped only when requested by the owner. This authorization does not resolve the open technical contracts or authorize unreviewed architecture. Documentation must precede implementation; resolve affected open decisions before coding. Exact-head CI is required. Merge, production schema migrations/data operations, configuration changes and deployment remain separately gated.
+Phase B is implemented and merged. The current product stage is **Lexigraph 2.1 — Page-building foundation**. Phases C–G complete and validate this foundation for Admin-authored Pages; they do not include editing existing hard-coded UI. The intended future Edit Mode entry has been clarified: an Admin-only Edit Page control opens the same Page's existing Draft in this shared editor, with its original structured assets preserved for direct visual editing. This remains deferred to a future child version; legacy hard-coded/System UI conversion and mutation are not automatically included. This authorization does not resolve the open technical contracts or authorize unreviewed architecture. Documentation must precede implementation; resolve affected open decisions before coding. Exact-head CI is required. Merge, production schema migrations/data operations, configuration changes and deployment remain separately gated.
 
 
 **C–D–E implementation note (30 December 2026):** PR #172 contains the first implementation slice and exact-head CI passed. Full phase acceptance is still in progress; see PR #172 for remaining gaps and release boundaries.
