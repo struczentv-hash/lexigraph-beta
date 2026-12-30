@@ -1,3 +1,14 @@
+## 2026-12-30 — PR #184 documentation-only Existing Page Edit Mode clarification
+
+- Audited the current Building Module roadmap, Owner Decisions, The Ongoing, technical README, Architecture and Scope, Page Management, and Draft/Preview specifications.
+- Reconciled the earlier “hidden UI” description: it means an Admin-only **Edit Page** control on an eligible existing Page, hidden from ordinary visitors; it is not a hidden content Component.
+- Clarified that activating the control opens the existing Draft for that same Page in the shared Building Module editor. The original structured assistant/system-created assets remain editable, enabling direct visual repositioning, resizing, restyling, adding/removing Components and layout changes.
+- Confirmed that Save changes the Draft only; the existing Publish process controls when changes become visitor-facing. The Edit Mode flow is not a separate editor and does not directly mutate Published UI.
+- Preserved the 2.1 boundary: this is future child-version product direction only. Arbitrary hard-coded React/System Page conversion, protected regions, detailed access policy and the no-existing-Draft case remain separate design gates. No implementation was authorized.
+- PR #183 merged at `73ccf2347afd1c0bf2a93482b2912dba6ab53c5e`; exact-head Push CI #52772176483 and PR CI #52772197430 passed, including frontend/backend/database and Chromium Building Mode acceptance.
+- Documentation-only: no source code, schema, migration, production data, credentials, service configuration or deployment changes.
+- Git attribution: The Grand Prophet.
+
 ## 2026-12-30 — UI Building Module OPEN-037/039/040–044 design consolidation
 
 - Recorded the Owner-approved OPEN-037 Property Schema decisions: unified schemas and supported primitive/reference types, hybrid defaults, staged validation, responsive cascade, per-property constraints, structured conditional visibility/editability, declared dependencies, system-managed/read-only fields and schema compatibility.
