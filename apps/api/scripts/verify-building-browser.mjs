@@ -42,6 +42,8 @@ async function main() {
       if (path === "/api/users/me/appearance") return json(route, 200, { mode: "light", accentColor: "#4f46e5" });
       if (path === "/api/workspaces") return json(route, 200, []);
       if (path === "/api/media/me") return json(route, 200, { avatar: null, avatarInitial: "O", preferences: [] });
+      if (path === "/api/admin-diagnostic/public-settings") return json(route, 200, { icon: null });
+      if (path === "/api/building/public/navigation-triggers") return json(route, 200, []);
       if (path === "/api/building/pages" && method === "GET") return json(route, 200, pages.map(item => ({ ...item, draft: item.draft ? { revision: item.draft.revision, updatedAt: new Date().toISOString() } : null })));
       if (path === "/api/building/pages" && method === "POST") return json(route, 201, page);
       if (path === `/api/building/pages/${pageId}` && method === "GET") return json(route, 200, page);
