@@ -86,3 +86,17 @@ Owner-approved contracts:
 - [UI Building Module Technical README](technical/UI%20Building%20Module/README.md)
 - [Owner Decisions](Owner_Decisions.md)
 - [Unresolved questions](The_Opened.md)
+
+
+## Phase C–D implementation update — PR preparation (30 December 2026)
+
+The current implementation branch `feat/building-phase-cd-completion` is based on main commit `c3a3f88a565879533f2c8f2069f1dc64bb93d5c2`.
+
+Implemented in this branch:
+- Reusable Definitions now support parent-linked Custom Variations. Variation creation and rename automatically select the next numeric suffix when a sibling name is already used.
+- Parent Definition deletion cascades to linked Variations at the database level. Existing Page/Draft/Published component snapshots remain independent JSON content and are not rewritten by Definition deletion or editing.
+- Removed the reusable Definition Archive/Restore lifecycle from the Prisma model and Admin API.
+- Draft writes use revision-checked serializable transactions.
+- Offline/local recovery no longer deletes a backup merely because its revision differs from the server. The editor exposes explicit reload-server or recover-as-separate-Page-copy actions, and autosave uses bounded retry/backoff with Offline/Conflict states.
+
+This is a partial C–D implementation increment, not phase completion. Remaining C work includes the complete Unified Property Schema/runtime validation and responsive property cascade, Unified State runtime, full editor hierarchy/drag-drop/resize/multi-select/undo transaction acceptance, and typed Action/Data Binding implementation. Remaining D work includes structured component/property validation feedback, broader failure/concurrency browser acceptance and verification of every recovery path. Exact-head CI and phase acceptance must pass before C or D can be marked complete.

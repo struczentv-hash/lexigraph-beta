@@ -68,3 +68,10 @@ Each issue identifies the affected Component, explains the invalid or missing co
 - Preview must not write Production user data.
 - Publish is the operation that activates the Draft for all Users.
 - A failed save or Preview action must not corrupt the last confirmed Draft or active Published Version.
+
+
+## Implementation note — Phase D increment
+
+Draft saves now perform revision-checked writes inside a serializable transaction. The editor retains local recovery content when its base revision differs from the server instead of deleting it. The Admin can explicitly reload the server Draft or create a separate recovered Page copy; no automatic overwrite or discard occurs. Autosave retries are bounded with backoff, and the editor exposes Offline and Conflict states in addition to the existing save feedback.
+
+Live Preview continues to use the current editor content; Full Preview uses the last server-confirmed saved Draft. Structured component/property validation navigation and complete browser/concurrency acceptance remain outstanding; this increment is not Phase D completion.
