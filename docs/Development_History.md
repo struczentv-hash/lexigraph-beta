@@ -1,4 +1,15 @@
-## 2026-12-30 — UI Building Module Phase F and safe Phase G integration (PR #173, in progress)
+## 2026-12-30 — Lexigraph 2.1 UI Building Module scope clarification (PR #174 documentation update)
+
+- Owner clarified that the current 2.1 stage focuses only on the foundation for building new official Admin-authored Pages.
+- Existing hard-coded Lexigraph UI/System Page editing is explicitly excluded from 2.1.
+- The Phase B Edit mode destination is a placeholder, not a functional existing-UI editor.
+- Existing UI Editing, React Page migration, editable/locked System Page regions and Access/UI mutation are deferred to a future child version, only when requested by the owner.
+- Reconciled the Roadmap, Technical README, Architecture and Page Management specifications, The Ongoing and Owner Decisions to remove conflicting implications that existing UI editing is part of current scope.
+- The remaining Phase C–G roadmap describes the Page-building foundation and its acceptance, not existing UI customization.
+- Documentation-only update; no source code, schema, migration, production data operation, configuration or deployment change.
+- Git attribution: The Grand Prophet.
+
+## 2026-12-30 — UI Building Module Phase F and Phase G Navigation Triggers (PR #173, merged)
 
 - Added immutable Published Version history and version-detail endpoints guarded by the existing ADMIN controller guard.
 - Added a publication activation audit model for Publish and Rollback events, recording the target version, previous active version, Admin actor and timestamp.
@@ -8,6 +19,7 @@
 - Added rollback regression tests for success, stale active version, missing target version and already-active target.
 - Migration is additive. No production migration, production data operation or deployment was run.
 - Phase G remains partially gated: global Navigation behavior, Unlisted direct access, System Page protection and complete C–E integration require unresolved owner decisions/acceptance.
+- **Merge:** PR #173 merged into `main` at `f02205489c5cea79742febf4de378014b01321b6`.
 - Git attribution: The Grand Prophet.
 
 ## 2026-12-29 — Technical documentation consolidation (PR #170, in progress)
@@ -1276,3 +1288,16 @@ PR #172 now contains additive Page/Draft/Published Version/Reusable Definition p
 - Admin controls the Trigger label and its position in the existing Main Navigation. Trigger activation opens the published Page within the existing application shell. Removing a Trigger does not delete or unpublish its Page.
 - Page Link components remain separate from Navigation Triggers. Grouping, role visibility, nested navigation and additional Trigger locations remain out of scope pending further owner decisions.
 - Documentation-first update on the existing PR #173 branch; implementation follows in the same PR. No merge or deployment is authorized.
+
+
+## 2026-12-30 — UI Building Module C–D owner-decision documentation hotfix
+
+- Reconciles Reusable Components with the owner-approved snapshot model: existing Instances remain independent; parent edits affect future Instances only; Custom Variations remain linked to the parent; parent deletion removes Variations but preserves existing Instances; Sync to Children and Archive/Restore are removed.
+- Records Custom Variation rename/edit/delete and automatic numeric suffixes for duplicate names.
+- Replaces separate Visual/Logic State categories with one Unified State System supporting built-in and Admin-defined custom States.
+- Records the typed Action Registry direction and the owner's proposed identifier-based workflow for requesting new Actions without writing JavaScript.
+- Defines Data Binding sources as Lexigraph system-approved data plus registered/approved external sources; arbitrary URL/API calls remain prohibited.
+- Resolves Draft/Preview decisions: offline editing with revision-checked recovery, Live Preview from current editor state, Full Preview from the latest server-confirmed Draft, bounded autosave retry, recovery preservation and inline plus consolidated validation feedback.
+- Removes resolved OPEN-032–036, OPEN-038 and OPEN-045–047. OPEN-037, OPEN-039 and OPEN-040–044 remain open.
+- Documentation-only. No source code, Prisma schema, migration, production data operation, secret/configuration change, merge or deployment is included.
+- Git attribution: The Grand Prophet.

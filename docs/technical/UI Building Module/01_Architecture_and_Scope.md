@@ -19,11 +19,9 @@ Admin authors on Laptop. The workspace is optimized for that environment while r
 
 ## 2. Scope evolution
 
-The initial direction restricted the first scope to customization of existing Pages. The owner later clarified that Admin-created Pages are official parts of the Lexigraph product and explicitly expanded the intended product direction to include both:
-- creating new Pages; and
-- customizing existing Pages.
+The long-term product direction includes both creating official Pages and, in a later extension, customizing supported existing Lexigraph UI. The current **Lexigraph 2.1** scope is limited to the foundation for building new Pages. Existing UI editing, System Page conversion and Access/UI mutation are explicitly out of scope for 2.1 and will be specified as a separate child version only when the owner requests it.
 
-This clarification supersedes the earlier “existing Pages only; no new Pages” restriction. It does not authorize implementation.
+Admin-created Pages are first-class parts of Lexigraph, not separate microsites. This 2.1 boundary supersedes any broad wording elsewhere that could imply existing-Page editing is included now.
 
 The Admin controls each published Page's exposure mode:
 - **Navigation:** exposed as a navigation destination;
@@ -105,7 +103,7 @@ This baseline does not approve:
 
 - Persistence representation for Page Drafts and Published Versions.
 - How to render a Page schema safely and compatibly.
-- How to migrate or wrap existing hard-coded System Pages without disrupting them.
+- Future child-version investigation: how to migrate or wrap existing hard-coded System Pages without disrupting them. This is not a 2.1 implementation task.
 - How to identify and version the Component Definition schema.
 - How to resolve concurrent Draft edits.
 - How to activate a Published Version atomically across application instances.

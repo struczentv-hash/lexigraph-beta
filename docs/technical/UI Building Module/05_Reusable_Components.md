@@ -1,78 +1,62 @@
 # 05 — Reusable Components
 
-**Status:** Reusable Component product model approved for design  
+**Status:** Owner-approved snapshot and Custom Variation model (30 December 2026)  
 **Documented by:** The Grand Prophet
 
 ## 1. Purpose and scope
 
-Reusable Components let Admin define a composition once and instantiate it in multiple Pages. The Reusable Components Library is central and shared across Lexigraph, not scoped to an individual Page.
+Reusable Components let Admin save a composition as a Definition and create independent Instances from it. The Library is central and shared across Lexigraph.
 
-A Reusable Definition may contain:
-- regular Component Instances;
-- other Reusable Component Instances;
-- nested reusable compositions to unlimited depth, subject to cycle prevention.
+A Definition may contain regular Component Instances and other Reusable Component Instances. Nested reusable compositions are supported subject to circular-dependency prevention.
 
-## 2. Definition and instance identity
+## 2. Definition and Instance
 
-Keep these identities separate:
+- **Definition:** the saved parent template and source for future Instances.
+- **Instance:** an independent snapshot of the Definition at the time it is created.
+- **Override/customization:** an edit made to one Instance only. It never writes back to the parent Definition.
+- Editing and saving the parent Definition affects only future Instances. Existing Instances remain unchanged.
+- Existing Instances must remain functional without requiring the parent Definition to continue existing.
 
-- **Reusable Definition ID:** identifies the shared reusable composition.
-- **Component Instance ID:** identifies one placed occurrence in a Page Draft.
+There is no live inherited-property relationship after Instance creation and no propagation of later parent edits into existing Instances.
 
-A single definition may have many instances, each with its own Draft-scoped instance ID and optional instance-level overrides.
+## 3. Custom Variations
 
-## 3. Shared Definition + Instance-level Override
+Admin may save a customized child Instance as a **Custom Variation** of its parent Definition.
 
-The approved model is shared Definition plus selective instance overrides.
+- A Variation is linked to its parent Definition.
+- A Variation is an alternative snapshot/source offered when creating future Instances.
+- Saving or editing a Variation does not modify the parent Definition or already-created Instances.
+- Admin may rename, edit or delete a Variation independently.
+- Variation names are unique within their parent. If a requested name already exists, the system automatically adds a numeric suffix, such as `abCd (2)` or `abCd (3)`.
+- When creating a new Instance, Admin may choose the original parent Definition or one of its saved Custom Variations.
 
-- Common properties are inherited from the Reusable Definition.
-- An instance may override selected properties.
-- Removing an override returns that property to the shared definition's inherited value.
-- Updating a shared definition may affect all instances that inherit the changed properties.
-- Existing instance-level overrides must be preserved when the shared definition changes.
+## 4. Lifecycle and deletion
 
-The editor should make inherited versus overridden values understandable. Exact UI presentation remains an implementation detail.
+Definitions are created and saved. They do not have Archive/Restore states.
 
-## 4. Nested definitions and cycle prevention
+- Deleting a Definition is permanent.
+- Deleting a parent Definition also deletes all Custom Variations linked to it.
+- Existing Instances created from the Definition or its Variations are preserved as independent snapshots and continue functioning.
+- After parent deletion, no new Instance can be created from that Definition or its deleted Variations.
+- There is no Restore operation.
 
-Reusable Components may contain other Reusable Components with unlimited nesting.
+## 5. Synchronization
+
+**Sync to Children is not part of the product model and must not be implemented.**
+
+Parent edits affect future Instances only. Existing Instances are independent snapshots, so there is no child synchronization or parent/child override conflict resolution during synchronization.
+
+## 6. Nested definitions and cycle prevention
+
+Reusable Components may contain other Reusable Components with unlimited nesting, subject to resource limits.
 
 The system must reject circular dependency graphs, including:
 - A contains A;
 - A contains B and B contains A;
 - longer cycles such as A → B → C → A.
 
-Cycle validation must consider the complete dependency graph before saving or publishing a definition.
+Cycle validation must consider the complete dependency graph before saving a Definition or Variation.
 
-## 5. Synchronization to children
+## 7. Open questions
 
-The owner selected a simple explicit synchronization model:
-- Admin may choose **Sync to Children** on a parent reusable definition.
-- Synchronization updates child instances from the parent definition.
-- Existing instance-level overrides are preserved according to the shared-definition/override model.
-- Do not introduce elaborate per-instance version pinning or complex version histories for children.
-
-The conflict UI for a parent-definition change and child override is tracked in [The Opened](../../The_Opened.md). The approved safe baseline is to preserve the instance override.
-
-## 6. Lifecycle
-
-Reusable Definitions support:
-
-| State | Behavior |
-|---|---|
-| Active | Available for new instances and existing instances |
-| Archived | Cannot be selected for new instances; existing instances continue functioning |
-| Restored | An archived definition can be returned to Active |
-| Permanently deleted | Allowed only when no instances remain |
-
-Archiving must not break Pages or existing instances. Permanent deletion must be blocked while references remain.
-
-## 7. Change impact
-
-Because the Library is shared across Lexigraph, changing a reusable definition can affect instances in multiple Pages and Workspaces.
-
-Before a shared change is saved or synchronized, the editor should make its global impact clear. A change must not silently overwrite instance-level overrides.
-
-## 8. Open questions
-
-Reusable Definition lifecycle, Sync impact preview, incompatible child structures, and archive-reference questions are tracked in [The Opened](../../The_Opened.md).
+The detailed component property schemas/defaults and state persistence contract remain open in [The Opened](../../The_Opened.md). These do not change the snapshot and Custom Variation lifecycle defined above.

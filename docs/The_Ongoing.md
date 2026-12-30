@@ -1,123 +1,79 @@
 # The Ongoing
 
 **Updated at:** 30 December 2026  
-**Current main:** `b4a62eb3e178f579c14292e742c2b533a65a546e`  
 **Documented by:** The Grand Prophet
 
-## Active workstream
+## Current product stage
 
-**UI Building Module — Phase F Version History & Rollback, plus safe Phase G Page Link integration.**
+**Lexigraph 2.1 — UI Building Module: Page-building foundation.**
 
-Phase B was implemented and merged through PR #171 at `887a5e1af9ee49eaee7ee0c0219aa2cf85364428`. Exact-head GitHub Actions run #2915 completed successfully for both required jobs. This verifies CI, not production deployment or production testing.
+2.1 focuses on the controlled mechanism for Admin-authored Pages: Component Library, reusable Definitions/Variations, Draft and Preview, approved Data Binding/Actions, Publishing, Version History/Rollback, Navigation integration and acceptance.
 
-The owner has authorized work on Phases C, D and E. Delivery remains sequential and documentation-first, with one PR at a time:
+**Existing UI editing is excluded from 2.1.** The Phase B Edit mode placeholder is not a functional editing system. Editing existing hard-coded Lexigraph/System Pages will be scoped as a future child version only when the owner requests it. Do not begin its survey, migration design or implementation under 2.1.
 
-1. CDE technical contract and unresolved owner decisions.
-2. Phase C Component System implementation and acceptance.
-3. Phase D Draft & Preview implementation and acceptance.
-4. Phase E Global Publishing implementation and acceptance.
-5. Stop for owner review; merge and production deployment remain separately gated.
+## Verified implementation baseline
 
-## Phase B verified baseline
-
-- ADMIN-only Building Mode entry under Admin → Custom Configuration.
-- Three Building Mode destinations: Create new draft, Draft, and Edit mode.
-- Editor shell: 56px toolbar, 300px left sidebar, flexible Canvas, 320px Properties Panel.
-- Layers/Components tabs, central Canvas and Content/Style/Advanced/Interactions Properties tabs.
-- Desktop/Tablet/Mobile viewport controls, 1440×900 Page frame and #FFFFFF default Page background.
-- Phase B deliberately leaves component authoring to C, Draft persistence/lifecycle to D, and actual Edit mode Access/UI mutation gated by unresolved security policies.
+- Phase B Editor Shell merged in PR #171; exact-head CI passed.
+- Initial Component/Draft/Publishing implementation slice merged in PR #172; full C–E acceptance remains incomplete.
+- Phase F Version History/Rollback and Phase G Navigation Trigger implementation merged in PR #173; full integration acceptance remains incomplete.
+- PR #174 is the documentation hotfix for C–D owner decisions and the 2.1 scope correction. It remains subject to exact-head CI and owner review.
+- No production deployment or production acceptance is claimed by these merge/CI records.
 
 ## Phase C — Component System
 
-Authorized scope:
-- The selected 19 V1 component types; do not expand the inventory.
-- Component Instance identity, Draft-scoped IDs and non-executable Notes.
-- Component hierarchy, nesting, selection, editing operations and group operations.
-- Reusable Definitions and instances, selective overrides, archive/restore/delete and explicit Sync to Children.
-- Visual/Logic States and supported Action composition.
-- Typed validation, accessibility, resource limits and circular reusable dependency prevention.
+Owner-approved contracts:
+- 19 V1 component types; nested component tree and editing operations.
+- Reusable Definitions are saved parent templates. Instances are independent snapshots; parent edits affect future Instances only.
+- Custom Variations are linked to a parent, independently editable, and available as sources for future Instances.
+- Deleting a parent permanently deletes its Variations but preserves existing Instance snapshots.
+- No Sync to Children and no Archive/Restore.
+- Unified State System: built-in and Admin-defined custom States.
+- Typed, system-managed Action Registry; Admin does not author JavaScript.
 
-Implementation blockers requiring explicit contract resolution before affected code:
-- OPEN-032–036: reusable override conflicts, definition edit lifecycle, Sync impact preview, incompatible child structures, categories and archived references.
-- OPEN-037–039: component property schemas/defaults, state transitions, and persisted versus runtime-derived state.
-- OPEN-041–044: independent sidebar state, Canvas navigation/shortcuts, nested multi-select boundaries, and selection lifecycle.
-- Data Binding and Action Registry contracts in technical document 10 are candidate guardrails, not a finalized allowlist. Do not implement arbitrary API access, JavaScript or raw SQL.
+Remaining contracts: OPEN-037 (component property schemas/defaults), OPEN-039 (configured versus runtime State persistence), OPEN-041–044 (editor interaction details). Exact data/action allowlists remain engineering work within the approved security boundaries.
 
 ## Phase D — Draft & Preview
 
-Authorized scope:
-- One recoverable current Draft per Page unless a later owner decision changes the model.
-- Autosave, confirmed save status, retry and recovery.
-- Live Preview and Full Preview, responsive viewport preview.
-- Draft/Page validation feedback and safe Preview action isolation.
-
-Implementation blockers:
-- OPEN-045: autosave debounce/interval and save-status vocabulary.
-- OPEN-046: offline editing and local recovery boundary.
-- OPEN-047: Live Preview treatment of unsaved in-memory changes versus Full Preview of latest confirmed saved Draft.
-- Concurrent editing and mutating-action Preview policies must remain explicitly constrained; do not infer unsupported behavior.
+Owner-approved contracts:
+- Offline editing with local recovery and revision-checked synchronization.
+- Conflict preserves both server Draft and local work; no silent overwrite/discard.
+- 800 ms autosave debounce, explicit save states, bounded retry/backoff.
+- Live Preview uses current editor state including unsaved changes.
+- Full Preview uses latest server-confirmed Draft.
+- Preview must not mutate Production data.
+- Validation is inline and consolidated, with navigation to the affected Component.
 
 ## Phase E — Global Publishing
 
-Authorized scope:
-- Server-side ADMIN authorization and complete validation before publication.
-- Immutable Published Version snapshots.
-- Global activation of a successful Publish.
-- Failure isolation: a failed Publish must leave the currently active version unchanged.
-- Protect the active Published Version.
+- ADMIN-only server authorization and complete validation.
+- Immutable Published Version snapshots and atomic global activation.
+- Failed Publish leaves the active version unchanged.
+- Component-specific, asset integrity, concurrency and full runtime acceptance remain part of the outstanding work.
 
-Technical contract required before implementation:
-- Define Page/Draft/Published Version persistence and references.
-- Define atomic activation and transaction/failure-recovery semantics against the actual Neon PostgreSQL/Prisma stack.
-- Define asset/reference snapshot integrity and how the renderer resolves the active Published Version.
-- Keep rollback/version-history UI and lifecycle in Phase F unless required minimal foundations are explicitly specified for E.
-- Do not expose incomplete Draft content to Users or allow USER Publish API access.
+## Phase F — Version History & Rollback
 
-## Current technical source of truth
+- Initial history/detail APIs and Admin UI exist.
+- Rollback uses a guarded transaction and preserves historical snapshots and current Draft.
+- Building-specific browser/API acceptance and deeper failure/concurrency tests remain.
 
-- [UI Building Module README](technical/UI%20Building%20Module/README.md)
-- [Roadmap](roadmap/08_ui-building-module.md)
-- [Component System](technical/UI%20Building%20Module/03_Component_System.md)
-- [Component Library V1](technical/UI%20Building%20Module/04_Component_Library_V1.md)
-- [Reusable Components](technical/UI%20Building%20Module/05_Reusable_Components.md)
-- [Properties and States](technical/UI%20Building%20Module/06_Properties_and_States.md)
-- [Draft and Preview](technical/UI%20Building%20Module/09_Draft_and_Preview.md)
-- [Data Binding and Actions](technical/UI%20Building%20Module/10_Data_Binding_and_Actions.md)
-- [Publishing and Rollback](technical/UI%20Building%20Module/11_Publishing_and_Rollback.md)
-- [Security and Validation](technical/UI%20Building%20Module/12_Security_and_Validation.md)
-- [Unresolved decisions](The_Opened.md)
+## Phase G — Integration & Acceptance
 
-## Binding project and release constraints
+- Navigation Triggers target only already-published Pages and open them in the Lexigraph app shell.
+- Page Link remains separate from Navigation Trigger.
+- Remaining work includes navigation refresh/placement integration, access-policy decisions for authored Pages, security checks and the complete C→G end-to-end acceptance path.
+- Do not expand this phase into editing existing hard-coded UI.
 
-- ADMIN authorization must be enforced by the backend, not merely by hiding UI.
-- No arbitrary JavaScript, unrestricted API/HTTP access, raw SQL, or bypass of existing domain authorization.
-- Draft/editor/Preview operations must not mutate active Published Pages or canonical vocabulary data.
-- Preserve all existing user data; use transactions and test ownership/authorization boundaries.
-- No production migration, production data operation, secret/configuration change or deployment without separate explicit owner approval.
-- Work on one PR at a time. Documentation first. Exact-head CI must pass.
-- Gemini remains disabled unless separately approved; no paid fallback or paid infrastructure.
-- No merge without explicit owner approval.
+## Delivery gates
 
+- One PR at a time; documentation before implementation.
+- Exact-head CI must pass.
+- No merge, production migration/data operation, configuration change or deployment without separate explicit owner approval.
+- Preserve existing user data and backend authorization.
+- No paid/card-required services or paid fallback; Gemini remains disabled unless separately approved.
 
-## Direct implementation update — 30 December 2026
+## Sources of truth
 
-Owner requested implementation of C–D–E immediately without a pre-implementation documentation gate. PR #172 now contains the first implementation slice. Exact-head CI passed on dd9c8f15f0c271bafce8385f8b642fede4a0c896. Remaining acceptance gaps are tracked in PR #172; do not mark C, D or E fully complete yet. No merge or production deployment.
-
-
-## Active implementation — PR #173
-
-Owner authorized Phases F and G. PR #173 implements:
-- Published Version history and version detail APIs, Admin history UI, and append-only Publish/Rollback activation audit events.
-- Serializable rollback with an optimistic active-version guard. Rollback only changes the active version pointer; it does not rewrite snapshots or the current Draft.
-- Internal Page Link target selection for published Pages with PAGE_LINK exposure, resolved through the existing published-page route.
-
-Phase G is not fully accepted: global Navigation ordering/grouping/role visibility, Unlisted direct-access policy, System Page protection matrix, and full C–E-to-G end-to-end acceptance remain gated by unresolved owner decisions and earlier phase gaps. No production migration or deployment has been run. Exact-head Lexigraph CI passed on `4a37242bfde33f5f52267bdbd80a6fe55c4f1dc6` (push run #3017 and PR run #3018; both required jobs succeeded). PR #173 remains open for owner review and Building-specific end-to-end acceptance; no merge or production deployment.
-
-
-## Current continuation — PR #173
-
-- `main` was verified at `b4a62eb3e178f579c14292e742c2b533a65a546e` (PR #172 merge).
-- PR #173 remains open; its existing Phase F and Page Link implementation is not merged. Exact-head PR CI on `6e673aecce10a3ee7e55a624b3fa2295a043c2b0` passed before this continuation.
-- Owner has clarified that Pages are internal Lexigraph application Pages, rendered on the existing project domain and within the existing app shell.
-- Owner-approved Navigation Trigger model: independent from Page; Admin creates a Trigger only after its target Page has an active Published Version; Admin sets its label, published Page target and Main Navigation order; removing a Trigger does not delete/unpublish the Page. Page Link components remain separate.
-- This continuation updates PR #173 documentation first, then implements the trigger lifecycle and app-shell navigation. Grouping, role visibility, nested navigation and other Trigger locations remain out of scope. No merge or deployment is authorized.
+- [UI Building Module Roadmap](roadmap/08_ui-building-module.md)
+- [UI Building Module Technical README](technical/UI%20Building%20Module/README.md)
+- [Owner Decisions](Owner_Decisions.md)
+- [Unresolved questions](The_Opened.md)

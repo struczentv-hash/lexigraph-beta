@@ -444,7 +444,7 @@ The owner explicitly overrides the previous reduced-motion rule for the availabi
 ### Product scope and Pages
 - Building Mode is ADMIN-only and is located at **Admin → Custom Configuration → Building Mode**.
 - Admin authors primarily on Laptop. The Building Workspace adapts responsively to Tablet/Mobile and supports viewport preview; Pages do not have separate device-specific designs.
-- Admin may create new Pages and customize existing Pages. Admin-created Pages are official parts of Lexigraph, not separate microsites. This explicitly supersedes the initial existing-Pages-only/no-new-Pages restriction.
+- Admin-created Pages are official parts of Lexigraph, not separate microsites. The long-term product direction may include both new Pages and customization of existing UI; however, Lexigraph 2.1 is limited to the foundation for building new Pages. Existing hard-coded UI/System Page editing is deferred to a future child version and is not authorized or in scope now.
 - Each Page's exposure mode is configured as Navigation, Page Link or Unlisted. Unlisted means not exposed in Navigation by default; direct URL access policy remains undecided.
 - System Pages must be protected against accidental deletion or breakage while retaining supported customization.
 
@@ -485,7 +485,7 @@ Under **Admin → Custom Configuration → Building Mode**, provide three subnav
 
 1. **Create new draft** — the area for building/authoring a new Draft.
 2. **Draft** — the area for managing Drafts.
-3. **Edit mode** — enables Admin to leave the Builder flow and edit existing Access settings and UI.
+3. **Edit mode** — an earlier placeholder destination for a future capability. It is not functional in 2.1; actual existing UI/Access editing is deferred to a future child version, only when requested by the owner.
 
 Preserve the distinction between creating a Draft, managing Drafts, and editing existing Access/UI. Do not infer additional permissions or save/publish behavior.
 
@@ -537,3 +537,44 @@ The owner requested direct implementation without a pre-implementation documenta
 - Page Link components inside Page content remain separate from Navigation Triggers.
 - This decision does not resolve Unlisted direct-access policy, System Page protection, role visibility, grouping, nested navigation, or additional Trigger locations.
 - Authoritative specification: [UI Building Module — Page Management](technical/UI%20Building%20Module/02_Page_Management.md).
+
+
+## 2026-12-30 — UI Building Module C–D owner decisions (documentation hotfix)
+The owner resolved the following C–D design questions during the 30 December 2026 discussion. These are product/technical design decisions; this documentation PR does not implement them.
+
+### Phase C — Reusable Components
+- A Reusable Definition is created and saved as the parent template.
+- Every Instance created from a Definition is an independent snapshot of that Definition at creation time. Instances may be customized/overridden; overrides never write back to the parent.
+- Editing a Definition affects only Instances created in the future. Existing Instances do not change.
+- **Sync to Children is removed**; no synchronization operation exists.
+- A Custom Variation may be saved from a customized child Instance. A Variation remains linked to its parent Definition and is available as an alternative source when creating future Instances.
+- Variations can be renamed, edited and deleted independently. If a requested Variation name already exists under the same parent, the system automatically adds a numeric suffix, e.g. `abCd`, `abCd (2)`, `abCd (3)`.
+- Deleting a parent Definition is permanent and also deletes its linked Custom Variations. Existing Instances remain intact and functional because they are independent snapshots. There is no Archive or Restore lifecycle.
+- State uses one **Unified State System**, not separate Visual State and Logic State systems. A State may define visual properties, logical behavior, or both.
+- V1 supports built-in system States and Admin-created custom States with configurable names and activation conditions.
+- Actions use a typed, system-managed Action Registry. Arbitrary JavaScript is not an Admin authoring feature. The owner may describe a needed operation and assign/request a stable action identifier (for example `A019`); implementation and registration are engineering work.
+- Data Binding supports Lexigraph system-approved data and approved external sources registered/approved by the system. Arbitrary URL/API calls are not allowed.
+
+### Phase D — Draft & Preview
+- Offline editing is supported. Local edits are retained while offline; reconnect synchronization must perform revision/concurrency checks. A conflict must not silently overwrite either the server Draft or local work.
+- Live Preview reflects the current editor state, including unsaved changes. Full Preview uses the latest server-confirmed saved Draft.
+- Preview is isolated from Production data. Actions that could mutate real data are simulated, disabled, or otherwise safely isolated; Preview must not accidentally perform real mutations.
+- Autosave retains the current 800 ms debounce baseline and must expose clear save states, including Unsaved, Saving, Saved, Offline, Save Failed and Conflict.
+- Autosave retries are bounded with backoff. Local recovery data must not be deleted until the server confirms equivalent content. On revision conflict, preserve both sides and let the Admin explicitly choose to reload the server Draft or recover local work as a separate edit copy.
+- Validation uses inline component-level feedback plus a consolidated error list. Selecting an error navigates to the affected Component/configuration.
+
+These decisions supersede conflicting earlier Building Module wording about shared live inheritance, Sync to Children, Archive/Restore, separate Visual/Logic State categories, unrestricted external binding, and unresolved autosave/offline/Preview questions. They do not resolve component-specific property schemas (OPEN-037), the detailed state persistence boundary (OPEN-039), or the remaining editor interaction questions (OPEN-040–044).
+
+
+## 2026-12-30 — Lexigraph 2.1 UI Building Module scope
+
+The owner clarified the current product stage:
+
+- **Lexigraph 2.1 focuses only on the foundation of the Page-building mechanism** for Admin-authored official Pages.
+- The 2.1 foundation includes the controlled Component System, Reusable Definitions and Custom Variations, Draft/Preview, approved Data Binding and typed Actions, Publishing, Version History/Rollback, Navigation integration and end-to-end acceptance.
+- **Editing existing hard-coded Lexigraph UI/System Pages is not part of 2.1.**
+- The existing Phase B **Edit mode** destination is only a placeholder and must not be treated as implemented functionality.
+- Existing UI editing, React Page migration, editable/locked System Page regions and Access/UI mutation will be introduced as a **future child version** of the roadmap only when the owner explicitly requests it.
+- Do not begin implementation or pre-emptively expand the 2.1 scope into Existing UI Editing.
+
+Authoritative roadmap: [UI Building Module Roadmap](roadmap/08_ui-building-module.md).

@@ -6,25 +6,25 @@ Status: ACTIVE
 
 ## 1. Product goal
 
-Deliver an ADMIN-only Building Mode inside Lexigraph that allows the Admin to create official Pages and customize supported existing Pages using a controlled Component Library and approved application capabilities.
+Deliver an ADMIN-only foundation inside Lexigraph for creating, editing, previewing, publishing and managing official Admin-authored Pages using a controlled Component Library and approved application capabilities. Existing hard-coded UI editing is deferred to a future child version.
 
 Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 
 ## 2. Approved product baseline
 
-- Admin may create new official Pages and customize existing Pages.
+- In Lexigraph 2.1, Admin may create and manage new official Pages. Editing existing hard-coded Lexigraph/System Pages is explicitly excluded and reserved for a future child version.
 - Navigation entries are independent Admin-managed Triggers. A Trigger can target only an already-published Page and has an explicit persisted Main Navigation position. Page Link components remain separate. Unlisted direct-access policy remains open.
-- System Pages are protected against accidental deletion or breakage.
+- The 2.1 Page-building foundation must not mutate existing hard-coded System Pages.
 - Component Library V1 includes the 19 components specified in `docs/technical/UI Building Module/04_Component_Library_V1.md`.
 - Components support unlimited nesting. Reusable Components are centrally shared across Lexigraph and prevent circular dependencies.
-- Reusable Definitions support Active/Archived/Restore lifecycle; permanent deletion requires zero remaining instances.
-- Shared Definition + instance-level overrides; explicit Sync to Children; preserve overrides.
+- Reusable Definitions are saved parent templates. Instances are independent snapshots; linked Custom Variations are deleted with the parent, while existing Instances survive parent deletion.
+- Instance customization never writes back to the parent. Parent edits affect future Instances only. Sync to Children is not part of the model.
 - Properties Panel uses a hybrid shared/component-specific model. Appearance and Behavior are separate.
 - Responsive behavior is automatic by default, with selected breakpoint overrides. One Page design serves Desktop, Tablet and Mobile.
 - Building Workspace uses Layers/Components tabs, central Canvas and Properties Panel.
 - V1 editing baseline includes Undo/Redo, Copy/Paste, Duplicate, Delete, Drag & Drop, Move, Resize, Reorder, Multi-select and group operations.
 - Draft autosaves and can be recovered. Live Preview reflects editing; Full Preview uses the latest saved Draft.
-- Data Binding and Actions use approved APIs and allowlisted capabilities only. No arbitrary JavaScript or unrestricted API access.
+- Data Binding uses Lexigraph system-approved data and registered/approved external sources. Actions use a typed Action Registry; no arbitrary JavaScript or unrestricted API access.
 - Publish immediately applies globally; every successful Publish creates an immutable Published Version. Publish failure preserves the active version. Rollback is supported.
 
 ## 3. Phases and exit criteria
@@ -58,7 +58,7 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 - Add three subnavigation destinations:
   - **Create new draft** — authoring workspace.
   - **Draft** — draft management area.
-  - **Edit mode** — entry to the mode intended for editing existing Access/UI.
+  - **Edit mode** — placeholder destination only. It is not a functional editor in 2.1; existing UI/Access editing is deferred to a future child version.
 - Keep the three destinations distinct. Do not silently infer Draft persistence, publish behavior, or Access mutation rules.
 - Build the Editor Shell with a 56px top toolbar, 300px left sidebar, flexible central Canvas and 320px Properties Panel.
 - Preserve ADMIN-only frontend visibility and backend authorization.
@@ -113,15 +113,15 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 - Component instances, IDs and Notes.
 - Editing operations and multi-select/group behavior.
 - Unlimited nested components with resource safeguards.
-- Reusable Definitions, instances, overrides, archive/restore/delete lifecycle and Sync to Children.
-- Visual and Logic States.
+- Reusable Definitions, independent snapshot Instances, linked Custom Variations and permanent parent deletion. No Archive/Restore or Sync to Children.
+- One Unified State System with built-in and Admin-defined custom States; each State may contain visual properties, logical behavior, or both.
 - Supported Action composition.
 
 **Exit criteria**
 - Component schemas and renderer are validated.
 - Draft-scoped IDs remain unique.
 - Circular reusable dependencies are rejected.
-- Archived definitions remain functional for existing instances.
+- Existing Instance snapshots remain functional after permanent parent Definition deletion; there is no Archive/Restore lifecycle.
 - Shared changes preserve instance overrides.
 - All editing operations are covered by interaction and regression tests.
 
@@ -188,11 +188,12 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 
 
 **Scope**
-- Integrate Building Mode with supported existing and Admin-created Pages.
+- Integrate the Page-building foundation with Admin-authored Pages and approved Navigation Trigger/Page Link behavior.
 - Verify role authorization, API allowlists and ownership boundaries.
 - Verify responsive rendering.
 - Verify Draft, Preview, Publish, failure handling, version history and rollback.
-- Verify System Page protection and existing user-data integrity.
+- Verify that Building Mode does not mutate existing hard-coded System Pages or canonical user data.
+- Existing UI editing/migration is not part of Phase G or Lexigraph 2.1.
 
 **Exit criteria**
 - Full end-to-end acceptance matrix passes.
@@ -208,7 +209,8 @@ Building Mode entry: **Admin → Custom Configuration → Building Mode**.
 - Phase C establishes the component model used by Phase D.
 - Phase D establishes safe Draft/Preview and validation before Phase E.
 - Phase E creates the Published Version lifecycle consumed by Phase F.
-- Phase G validates the integrated system after preceding capabilities are available.
+- Phase G validates the integrated Page-building foundation after preceding capabilities are available.
+- Existing UI Editing is a future child version of the Building Module roadmap. It has no implementation scope or delivery date until the owner explicitly requests it.
 
 ## 5. Open decisions to resolve before affected implementation
 
@@ -227,33 +229,33 @@ The authoritative unresolved product and technical questions are tracked in [The
 
 ## 7. C–D–E delivery gates (owner authorization: 30 December 2026)
 
-The owner authorized all three phases. This is authorization to execute the workstream, not approval of unrecorded technical details.
+The owner authorized the C–D–E workstream as part of the Page-building foundation. The current product stage is **Lexigraph 2.1**. Scope is limited to building new official Pages; existing hard-coded UI editing is deferred to a future child version. Phase authorization is not approval of unrecorded technical details.
 
 ### C0 — Contract and component schema baseline
 - Inspect the merged Phase B implementation and preserve its editor shell.
 - Specify the serializable component tree, the exact 19 V1 component definitions, shared and component-specific properties, defaults, validation, accessibility and allowed parent/child composition.
 - Specify Draft-scoped instance IDs, Notes as inert text, reusable Definition identity, overrides, lifecycle and cycle detection.
 - Specify editing transactions, undo/redo, clipboard behavior, multi-select and selection lifecycle.
-- Specify Visual/Logic State transitions and the boundary between persisted configuration and runtime state.
+- Specify the Unified State System: built-in and Admin-defined custom States with activation conditions. Resolve the remaining configured-State versus runtime-State persistence boundary.
 - Specify typed Data Binding and Action Registry allowlists. No arbitrary scripts, raw SQL, arbitrary URLs or unrestricted HTTP.
-- Resolve OPEN-032–039 and OPEN-041–044 before the corresponding implementation.
+- Resolved owner decisions are recorded in Owner Decisions and technical documents 05, 06 and 10. OPEN-037, OPEN-039 and OPEN-041–044 remain open before affected implementation.
 
 ### C1 — Component runtime and editing
 - Implement the component registry/schema validator and safe renderer for exactly the 19 V1 types.
 - Implement hierarchy, add/remove, move/reorder, resize where applicable, duplicate, copy/paste, undo/redo and multi-select/group operations.
-- Implement reusable definitions, instances, override preservation, archive/restore, guarded permanent deletion and explicit Sync to Children.
+- Implement saved Definitions, independent snapshot Instances, Custom Variations, permanent parent deletion and preservation of existing snapshots. Do not implement Sync to Children or Archive/Restore.
 - Add cycle, resource-limit, accessibility and property validation tests.
 
 ### D0 — Draft persistence and Preview contracts
 - Define the Page/Draft persistence model, one current recoverable Draft per Page, revision/concurrency handling and ownership constraints.
-- Resolve OPEN-045–047: autosave timing/status, offline/recovery boundaries and Live versus Full Preview source-of-truth.
+- Implement the owner-approved 800 ms autosave/recovery contract, offline editing with revision checks, and Live/Full Preview source-of-truth recorded in technical document 09.
 - Define failure behavior so the last confirmed server Draft is never silently lost.
 - Define safe Preview behavior for actions that could mutate user data.
 
 ### D1 — Draft & Preview implementation
 - Implement authenticated ADMIN Draft APIs and durable storage.
-- Implement debounced autosave with confirmed status, bounded retry and recovery.
-- Implement Live Preview and separate Full Preview from the latest confirmed Draft.
+- Implement 800 ms debounced autosave with explicit status, bounded retry/backoff, offline recovery and conflict-safe preservation.
+- Implement Live Preview from current editor state and Full Preview from the latest server-confirmed Draft.
 - Implement responsive preview and actionable validation feedback.
 - Verify Draft changes never mutate active Published content.
 
@@ -279,11 +281,10 @@ The owner authorized all three phases. This is authorization to execute the work
 - Stop before merge/deployment pending explicit owner approval.
 
 ### Unresolved owner decisions (must not be guessed)
-- OPEN-032–036: reusable conflicts, edit lifecycle, Sync impact, incompatible structures and archive references.
-- OPEN-037–039: component property schemas/defaults and component state/persistence contracts.
+- OPEN-037: component property schemas/defaults.
+- OPEN-039: configured State versus transient runtime State persistence boundary.
 - OPEN-041–044: sidebar state, Canvas navigation, nested multi-select and selection lifecycle.
-- OPEN-045–047: autosave, offline recovery and Preview source-of-truth.
-- Page access/Unlisted behavior, System Page customization matrix, concurrency and Data Binding/Action allowlists remain governed by their existing open specifications.
+- Page access/Unlisted behavior for Admin-authored Pages, concurrency and exact Data Binding/Action allowlists remain governed by their existing open specifications. System Page customization is deferred to a future child version.
 
 
 ## Implementation status — 30 December 2026
@@ -297,4 +298,28 @@ PR #173 contains code and documentation for:
 - Phase F: Published Version history/detail APIs, Admin history UI, activation audit events for Publish/Rollback, and serializable rollback guarded by the expected active version. Historical snapshots and current Draft are preserved.
 - Phase G safe slice: internal Page Link target selection for published PAGE_LINK Pages, resolved by the existing public Page route.
 
-Exact-head Lexigraph CI passed on `4a37242bfde33f5f52267bdbd80a6fe55c4f1dc6` (push run #3017 and PR run #3018). Phase F still requires Building-specific integrated browser/API acceptance. Phase G is not complete: global Navigation behavior, Unlisted direct-access policy, System Page protection, and full end-to-end integration remain gated by unresolved owner decisions and C–E acceptance gaps. PR #173 is open; no merge or production deployment is claimed.
+Exact-head Lexigraph CI passed on `4a37242bfde33f5f52267bdbd80a6fe55c4f1dc6` (push run #3017 and PR run #3018). Phase F still requires Building-specific integrated browser/API acceptance. Phase G is not complete: global Navigation behavior, Unlisted direct-access policy, System Page protection, and full end-to-end integration remain gated by unresolved owner decisions and C–E acceptance gaps. PR #173 was merged into main at `f02205489c5cea79742febf4de378014b01321b6`. No production deployment or production testing is claimed.
+
+
+## 9. Owner decisions recorded on 30 December 2026 — C and D
+
+Phase C decisions: reusable Definitions are saved parent templates; each Instance is an independent snapshot; parent edits affect future Instances only; Custom Variations are linked to the parent, can be renamed/edited/deleted, and duplicate names receive automatic numeric suffixes; deleting a parent permanently deletes its Variations but preserves existing Instances; Sync to Children and Archive/Restore do not exist. States use one Unified State System with built-in and Admin-defined custom States. Actions use a typed registry, with no Admin-authored JavaScript. Data Binding is limited to Lexigraph system-approved data and registered/approved external sources.
+
+Phase D decisions: offline editing is supported with revision-checked recovery; Live Preview reflects current editor state including unsaved changes; Full Preview uses the latest server-confirmed Draft; Preview is isolated from Production mutations; autosave uses the 800 ms debounce baseline, bounded retry/backoff, explicit save states and recovery preservation; validation appears inline and in a consolidated list with navigation to the affected Component.
+
+These are design decisions, not evidence that the complete behavior has been implemented or accepted. Remaining OPEN items: OPEN-037, OPEN-039 and OPEN-041–044.
+
+
+## 10. Lexigraph 2.1 scope clarification — 30 December 2026
+
+**Current stage: Page-building foundation only.** The 2.1 objective is to establish the complete controlled mechanism for Admin-authored Pages: component composition, reusable Definitions and Variations, Draft persistence and recovery, Preview, safe Data Binding and Actions, Publishing, Version History, Rollback, Navigation integration and acceptance.
+
+The following are explicitly outside 2.1:
+- Editing existing hard-coded Lexigraph UI or System Pages.
+- Migrating existing React Pages into Building Components.
+- Defining editable/locked regions or a System Page customization matrix for an Edit Mode.
+- Implementing Access/UI mutation through the Phase B Edit mode placeholder.
+
+Existing UI Editing will be introduced only as a **future child version** of the roadmap when the owner requests it. Do not start its architecture survey, migration design or implementation as part of 2.1. The existing Phase B Edit mode placeholder does not imply functional editing capability.
+
+The remaining phases C–G above continue to describe the foundation work and its acceptance. They must not be interpreted as authorization to edit existing UI.
