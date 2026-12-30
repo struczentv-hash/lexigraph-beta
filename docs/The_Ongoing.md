@@ -16,7 +16,7 @@
 - Phase B Editor Shell merged in PR #171; exact-head CI passed.
 - Initial Component/Draft/Publishing implementation slice merged in PR #172; full C–E acceptance remains incomplete.
 - Phase F Version History/Rollback and Phase G Navigation Trigger implementation merged in PR #173; full integration acceptance remains incomplete.
-- PR #174 is the documentation hotfix for C–D owner decisions and the 2.1 scope correction. It remains subject to exact-head CI and owner review.
+- PR #174 is merged at `b1caf33b05076706240d940a2dc212e2ffe7ae78`; exact-head push/PR CI passed. Its separate production-rollout workflow failed, and no production deployment occurred.
 - No production deployment or production acceptance is claimed by these merge/CI records.
 
 ## Phase C — Component System
@@ -30,7 +30,16 @@ Owner-approved contracts:
 - Unified State System: built-in and Admin-defined custom States.
 - Typed, system-managed Action Registry; Admin does not author JavaScript.
 
-Remaining contracts: OPEN-037 (component property schemas/defaults), OPEN-039 (configured versus runtime State persistence), OPEN-041–044 (editor interaction details). Exact data/action allowlists remain engineering work within the approved security boundaries.
+Property and State contracts are design-resolved: OPEN-037 and OPEN-039. Sidebar and editor interaction contracts are also resolved: OPEN-041 by Owner Option A; OPEN-040 and OPEN-042–044 by documented engineering defaults. Implementation and acceptance remain outstanding. Exact data/action allowlists remain engineering work within the approved security boundaries.
+
+## Property, State and editor interaction decision baseline
+
+- OPEN-037: all ten Property Schema decisions are recorded in Owner Decisions and technical document 06.
+- OPEN-039: one active State per Component; five built-in States; Hybrid shared/Component-specific Custom State Definitions; Page-scoped runtime State; configured State data stored in Draft/Published snapshots while active runtime State remains transient; active sessions use their loaded Published Version until reload.
+- OPEN-041: Layers and Components preserve independent tab-local state, with one shared selected Page Component for Canvas/Properties.
+- OPEN-040 and OPEN-042–044: responsive editor layout, Canvas navigation, nested multi-select, and selection lifecycle contracts are in technical document 08.
+
+These are design contracts, not evidence of full implementation. No existing Page or production behavior is changed by this documentation update.
 
 ## Phase D — Draft & Preview
 
