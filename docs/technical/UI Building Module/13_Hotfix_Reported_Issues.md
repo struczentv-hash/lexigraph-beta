@@ -79,3 +79,8 @@ Chromium acceptance must verify HF-01 global/local background behavior and cover
 ### Regression correction after PR #182 CI run #3426
 
 The initial PR #182 Chromium run failed at the previous HF-04 assertion that the Building Mode landing page must cover the Navigation Bar. This assertion is no longer valid after the owner-approved HF#A-1 distinction: landing must show the Navigation Bar; only an actively opened Draft Editor covers it. The browser test is updated to verify both states, Exit restoration, and Draft persistence after reopening. Do not mark either HF#A item verified until exact-head CI passes and the owner confirms the preview behavior.
+
+
+### PR #182 — CI run #3439 follow-up
+
+The Building Mode Chromium test failed at the Draft reopen persistence check because the selector `.building-layer-tree` matched four nested elements and Playwright strict mode rejected `innerText()`. The test now selects the first/root layer tree. Re-run exact-head CI before considering HF#A verified.
