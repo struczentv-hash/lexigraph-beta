@@ -45,7 +45,6 @@ export function duplicateNodes(root:Node,sourceIds:string[]):{root:Node;ids:stri
 }
 const container=(k:Kind)=>["Section","Container","Column","Row","Grid","Stack"].includes(k);
 function patch(n:Node,target:string,fn:(n:Node)=>Node):Node{return n.id===target?fn(n):{...n,children:n.children.map(c=>patch(c,target,fn))};}
-function remove(n:Node,target:string):Node{return {...n,children:n.children.filter(c=>c.id!==target).map(c=>remove(c,target))};}
 function locate(n:Node,target:string):Node|null{if(n.id===target)return n;for(const c of n.children){const x=locate(c,target);if(x)return x;}return null;}
 function append(n:Node,parent:string,child:Node):Node{return n.id===parent?{...n,children:[...n.children,child]}:{...n,children:n.children.map(c=>append(c,parent,child))};}
 function reorder(n:Node,target:string,delta:number):Node{const i=n.children.findIndex(c=>c.id===target);if(i>=0){const next=[...n.children],j=Math.max(0,Math.min(next.length-1,i+delta));const [item]=next.splice(i,1);next.splice(j,0,item);return {...n,children:next};}return {...n,children:n.children.map(c=>reorder(c,target,delta))};}
