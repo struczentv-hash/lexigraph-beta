@@ -382,3 +382,9 @@ The owner clarified the intended Edit Mode experience. This is a future child-ve
 The owner's earlier phrase “hidden UI” refers to the Admin-only Edit Page control, not a hidden content Component that is toggled visible inside the Page.
 
 This direction does not authorize arbitrary hard-coded React/System Page conversion or mutation. Legacy UI adaptation, protected/locked System Page regions, eligibility/access policy and behavior when no existing Draft is available require separate design and owner review. The Phase B Edit mode placeholder remains non-functional until a future child-version implementation is explicitly authorized.
+
+## 14. Future Existing Page Edit Mode delivery roadmap
+
+PR #184 records the clarified product direction: an Admin-only Edit Page control opens the same Page's existing Draft in the shared Building Module editor, preserving structured editable assets. The proposed staged delivery plan is maintained separately in [Future Existing Page Edit Mode Roadmap](09_existing-page-edit-mode.md).
+
+The new roadmap is a **proposal only**. It does not expand Lexigraph 2.1, assign a release version, resolve the outstanding eligibility/asset/System Page/access/no-existing-Draft design gates, or authorize implementation. The current Phase B Edit mode placeholder remains non-functional until a future child-version scope is explicitly approved.
