@@ -1,7 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 type ActionReference={id:string;input?:Record<string,unknown>};
 type DataBinding={property:string;bindingId:"D001"|"D002"};
-type Node={id:string;type:string;props?:Record<string,unknown>;children?:Node[];action?:ActionReference;bindings?:DataBinding[]};
+type StateCondition={property:string;operator:"equals"|"notEquals"|"greaterThan"|"greaterThanOrEqual"|"lessThan"|"lessThanOrEqual"|"includes"|"truthy";value?:unknown};\ntype StateConfig={builtIn?:Partial<Record<"Normal"|"Hover"|"Loading"|"Disabled"|"Error",Record<string,unknown>>>;custom?:Array<{id:string;name:string;condition:StateCondition;values?:Record<string,unknown>}>};\ntype Node={id:string;type:string;props?:Record<string,unknown>;children?:Node[];action?:ActionReference;bindings?:DataBinding[];stateConfig?:StateConfig};
 export type PublishedContent={schemaVersion:number;root:Node};
 export type PublishedPageContext={title:string;slug:string};
 function boundValue(node:Node,property:string,page:PublishedPageContext):unknown{
@@ -30,14 +30,14 @@ function RenderNode({node,page}:{node:Node;page:PublishedPageContext}){
  case "Divider":view=<hr/>;break;
  case "Badge":view=<span style={{display:"inline-block",padding:"4px 10px",borderRadius:99,background:"#e8eaff",color:"#3730a3",...style}}>{text}</span>;break;
  case "Link":view=typeof p.targetSlug==="string"&&/^[a-z0-9-]+$/i.test(p.targetSlug)?<a href={"/p/"+encodeURIComponent(p.targetSlug)} style={{color:"#4f46e5",textDecoration:"underline",...style}}>{text}</a>:<span style={{color:"#4f46e5",textDecoration:"underline",...style}}>{text}</span>;break;
- case "Button":view=<button type="button" disabled={node.action?.id!=="A001"} onClick={navigate}>{text}</button>;break;
+ case "Button":view=<button type="button" disabled={activeState==="Loading"||activeState==="Disabled"||node.action?.id!=="A001"} onClick={navigate}>{text}</button>;break;
  case "Input":view=<input disabled placeholder={String(p.placeholder??"")}/>;break;
  case "Select":view=<select disabled><option>{String(p.placeholder??"Select")}</option></select>;break;
  case "Empty State":view=<p>{text||"Nothing here yet"}</p>;break;
  case "Error State":view=<p role="status">{text||"Something went wrong"}</p>;break;
  default:view=null;
  }
- return <>{view}</>;
+ return <div onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)}>{view}</div>;
 }
 export default function PublishedPage({content,page}:{content:PublishedContent;page:PublishedPageContext}){
  return <main style={{minHeight:"100dvh",background:"#fff",color:"#172238",padding:"clamp(16px,4vw,48px)"}}><div style={{maxWidth:1440,margin:"0 auto"}}><RenderNode node={content.root} page={page}/></div></main>;
