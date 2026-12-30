@@ -2,7 +2,9 @@ import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 import { validateBuildingContent } from "./building.service.js";
 
-const valid = () => ({
+type TestNode = { id: string; type: string; props: Record<string, unknown>; children: TestNode[]; notes?: string };
+type TestContent = { schemaVersion: number; root: TestNode };
+const valid = (): TestContent => ({
   schemaVersion: 1,
   root: { id: "root", type: "Section", props: { background: "#fff" }, children: [
     { id: "heading-1", type: "Heading", props: { text: "Hello" }, children: [] },
