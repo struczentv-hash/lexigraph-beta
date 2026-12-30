@@ -76,6 +76,8 @@ async function main() {
     await pageView.getByRole("button", { name: "Admin" }).waitFor();
     await pageView.getByRole("button", { name: "Admin" }).click();
     await pageView.getByRole("button", { name: "Custom Configuration" }).click();
+    await pageView.waitForFunction(() => getComputedStyle(document.querySelector(".workspace-main"), "::before").backgroundImage.includes("blob:"));
+    assert((await pageView.locator(".workspace-main").evaluate(element => getComputedStyle(element, "::before").backgroundImage)).includes("blob:"), "The Global APPLICATION background must cover Custom Configuration.");
     await pageView.getByRole("button", { name: /Building Mode/ }).click();
     await pageView.getByRole("heading", { name: "Building Mode" }).waitFor();
     const editorShell = pageView.locator(".building-mode-page");
