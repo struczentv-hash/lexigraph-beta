@@ -1,22 +1,22 @@
 # The Ongoing
 
 **Updated at:** 30 December 2026  
-**Current main:** `b4a62eb3e178f579c14292e742c2b533a65a546e`  
+**Current main at documentation-hotfix start:** `f02205489c5cea79742febf4de378014b01321b6`  
 **Documented by:** The Grand Prophet
 
 ## Active workstream
 
-**UI Building Module — Phase F Version History & Rollback, plus safe Phase G Page Link integration.**
+**UI Building Module — C–D owner-decision documentation hotfix.**
 
 Phase B was implemented and merged through PR #171 at `887a5e1af9ee49eaee7ee0c0219aa2cf85364428`. Exact-head GitHub Actions run #2915 completed successfully for both required jobs. This verifies CI, not production deployment or production testing.
 
 The owner has authorized work on Phases C, D and E. Delivery remains sequential and documentation-first, with one PR at a time:
 
-1. CDE technical contract and unresolved owner decisions.
-2. Phase C Component System implementation and acceptance.
-3. Phase D Draft & Preview implementation and acceptance.
-4. Phase E Global Publishing implementation and acceptance.
-5. Stop for owner review; merge and production deployment remain separately gated.
+1. Record the newly resolved Phase C and D owner decisions in the authoritative specifications.
+2. Reconcile stale reusable-component, State, Data Binding, autosave, offline recovery and Preview wording.
+3. Preserve remaining OPEN items for property schemas, State persistence and editor interactions.
+4. Submit this documentation-only hotfix for owner review.
+5. Any follow-up implementation remains a separate task and approval; no production deployment is included.
 
 ## Phase B verified baseline
 
@@ -33,13 +33,12 @@ Authorized scope:
 - The selected 19 V1 component types; do not expand the inventory.
 - Component Instance identity, Draft-scoped IDs and non-executable Notes.
 - Component hierarchy, nesting, selection, editing operations and group operations.
-- Reusable Definitions and instances, selective overrides, archive/restore/delete and explicit Sync to Children.
-- Visual/Logic States and supported Action composition.
+- Reusable Definitions, independent snapshot Instances, Custom Variations, permanent parent deletion and typed Actions.
+- Unified State System with built-in and Admin-defined custom States; typed Action Registry.
 - Typed validation, accessibility, resource limits and circular reusable dependency prevention.
 
 Implementation blockers requiring explicit contract resolution before affected code:
-- OPEN-032–036: reusable override conflicts, definition edit lifecycle, Sync impact preview, incompatible child structures, categories and archived references.
-- OPEN-037–039: component property schemas/defaults, state transitions, and persisted versus runtime-derived state.
+- OPEN-037: component property schemas/defaults; OPEN-039: configured State versus transient runtime State persistence boundary.
 - OPEN-041–044: independent sidebar state, Canvas navigation/shortcuts, nested multi-select boundaries, and selection lifecycle.
 - Data Binding and Action Registry contracts in technical document 10 are candidate guardrails, not a finalized allowlist. Do not implement arbitrary API access, JavaScript or raw SQL.
 
@@ -52,9 +51,7 @@ Authorized scope:
 - Draft/Page validation feedback and safe Preview action isolation.
 
 Implementation blockers:
-- OPEN-045: autosave debounce/interval and save-status vocabulary.
-- OPEN-046: offline editing and local recovery boundary.
-- OPEN-047: Live Preview treatment of unsaved in-memory changes versus Full Preview of latest confirmed saved Draft.
+- These decisions are now resolved: 800 ms autosave debounce and save states; offline editing with revision-checked recovery; Live Preview uses current editor state and Full Preview uses the latest server-confirmed Draft.
 - Concurrent editing and mutating-action Preview policies must remain explicitly constrained; do not infer unsupported behavior.
 
 ## Phase E — Global Publishing
@@ -111,7 +108,7 @@ Owner authorized Phases F and G. PR #173 implements:
 - Serializable rollback with an optimistic active-version guard. Rollback only changes the active version pointer; it does not rewrite snapshots or the current Draft.
 - Internal Page Link target selection for published Pages with PAGE_LINK exposure, resolved through the existing published-page route.
 
-Phase G is not fully accepted: global Navigation ordering/grouping/role visibility, Unlisted direct-access policy, System Page protection matrix, and full C–E-to-G end-to-end acceptance remain gated by unresolved owner decisions and earlier phase gaps. No production migration or deployment has been run. Exact-head Lexigraph CI passed on `4a37242bfde33f5f52267bdbd80a6fe55c4f1dc6` (push run #3017 and PR run #3018; both required jobs succeeded). PR #173 remains open for owner review and Building-specific end-to-end acceptance; no merge or production deployment.
+Phase G is not fully accepted: global Navigation ordering/grouping/role visibility, Unlisted direct-access policy, System Page protection matrix, and full C–E-to-G end-to-end acceptance remain gated by unresolved owner decisions and earlier phase gaps. No production migration or deployment has been run. Exact-head Lexigraph CI passed on `4a37242bfde33f5f52267bdbd80a6fe55c4f1dc6` (push run #3017 and PR run #3018; both required jobs succeeded). PR #173 was merged into main at `f02205489c5cea79742febf4de378014b01321b6`. Its merge does not establish production deployment or production testing.
 
 
 ## Current continuation — PR #173
@@ -121,3 +118,8 @@ Phase G is not fully accepted: global Navigation ordering/grouping/role visibili
 - Owner has clarified that Pages are internal Lexigraph application Pages, rendered on the existing project domain and within the existing app shell.
 - Owner-approved Navigation Trigger model: independent from Page; Admin creates a Trigger only after its target Page has an active Published Version; Admin sets its label, published Page target and Main Navigation order; removing a Trigger does not delete/unpublish the Page. Page Link components remain separate.
 - This continuation updates PR #173 documentation first, then implements the trigger lifecycle and app-shell navigation. Grouping, role visibility, nested navigation and other Trigger locations remain out of scope. No merge or deployment is authorized.
+
+
+## Documentation hotfix — C–D owner decisions (30 December 2026)
+
+The owner has now resolved the reusable Definition/Instance/Variation lifecycle, unified State model, Action Registry direction, Data Binding source boundary, offline editing, Live/Full Preview source-of-truth, autosave/recovery safeguards and validation feedback. See [Owner Decisions](Owner_Decisions.md) and the authoritative technical documents 05, 06, 09 and 10. OPEN-032–036, OPEN-038 and OPEN-045–047 are resolved and removed. OPEN-037, OPEN-039 and OPEN-040–044 remain open. This hotfix changes documentation only; it does not implement the newly specified behavior.
