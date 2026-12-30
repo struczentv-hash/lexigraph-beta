@@ -218,3 +218,6 @@ The first PR #182 CI run exposed a stale Chromium assertion: the shared HF-04 te
 
 
 Latest CI follow-up: PR #182 run #3439 passed all frontend/backend/database checks and availability browser checks, but the Building Mode Chromium test failed at the Draft-reopen persistence assertion because `.building-layer-tree` matched four nested elements (Playwright strict-mode violation). The assertion now targets the first/root layer tree explicitly. A new exact-head CI run is pending; do not mark HF#A complete until it passes.
+
+
+Latest CI run #3446 (head `3e1c947`): frontend/backend/database checks passed. Chromium reached the end of the Building Mode acceptance flow, then timed out trying to click `Custom Configuration` after the second Draft Exit. Root cause: the test assumed the Admin navigation child remains expanded, but `building-mode` is intentionally not part of the Admin navigation group's active-page list, so the Admin group is collapsed when returning to the Building Mode landing route. The Navigation Bar itself was restored; the test omitted the required Admin expansion step. Updated the browser test to click `Admin` first, then `Custom Configuration`. This is a browser-test navigation-precondition correction, not a product navigation-button restoration. Exact-head CI must be rerun; HF#A remains unverified until it passes.
