@@ -73,6 +73,21 @@ export function collectBuildingPageLinkTargets(value: unknown): string[] {
   return [...slugs];
 }
 
+export function validateNavigationTriggerLabel(label: string): string {
+  const clean = label.trim();
+  if (!clean || clean.length > 60) throw new BadRequestException("Trigger label must contain 1–60 characters.");
+  return clean;
+}
+
+export function validateNavigationTriggerOrder(ids: string[], existingIds: string[]): string[] {
+  if (new Set(ids).size !== ids.length) throw new BadRequestException("Trigger order contains duplicate IDs.");
+  const known = new Set(existingIds);
+  if (ids.length !== known.size || ids.some(id => !known.has(id))) {
+    throw new ConflictException("Navigation Triggers changed. Reload before reordering.");
+  }
+  return ids;
+}
+
 @Injectable()
 export class BuildingService {
   constructor(private readonly prisma: PrismaService) {}
@@ -263,14 +278,14 @@ export class BuildingService {
   }
 
   async createNavigationTrigger(adminId: string, label: string, pageId: string) {
-    const clean = label.trim();
-    if (!clean || clean.length > 60) throw new BadRequestException("Trigger label must contain 1–60 characters.");
+    const clean = validateNavigationTriggerLabel(label);
     return this.prisma.$transaction(async tx => {
       const page = await tx.buildingPage.findUnique({ where: { id: pageId }, select: { id: true, activeVersionNumber: true } });
       if (!page || page.activeVersionNumber === null) {
         throw new BadRequestException("A Navigation Trigger can target only an already-published Page.");
       }
-      const position = await tx.buildingNavigationTrigger.count();
+      const last = await tx.buildingNavigationTrigger.findFirst({ orderBy: { position: "desc" }, select: { position: true } });
+      const position = (last?.position ?? -1) + 1;
       return tx.buildingNavigationTrigger.create({
         data: { label: clean, pageId, position, createdByAdminId: adminId },
         select: {
@@ -282,8 +297,7 @@ export class BuildingService {
   }
 
   async updateNavigationTrigger(id: string, label: string, pageId: string) {
-    const clean = label.trim();
-    if (!clean || clean.length > 60) throw new BadRequestException("Trigger label must contain 1–60 characters.");
+    const clean = validateNavigationTriggerLabel(label);
     return this.prisma.$transaction(async tx => {
       const existing = await tx.buildingNavigationTrigger.findUnique({ where: { id }, select: { id: true } });
       if (!existing) throw new NotFoundException("Navigation Trigger not found.");
@@ -305,10 +319,7 @@ export class BuildingService {
     if (new Set(ids).size !== ids.length) throw new BadRequestException("Trigger order contains duplicate IDs.");
     return this.prisma.$transaction(async tx => {
       const existing = await tx.buildingNavigationTrigger.findMany({ select: { id: true } });
-      const known = new Set(existing.map(item => item.id));
-      if (ids.length !== known.size || ids.some(id => !known.has(id))) {
-        throw new ConflictException("Navigation Triggers changed. Reload before reordering.");
-      }
+      validateNavigationTriggerOrder(ids, existing.map(item => item.id));
       for (let position = 0; position < ids.length; position += 1) {
         await tx.buildingNavigationTrigger.update({ where: { id: ids[position] }, data: { position } });
       }
