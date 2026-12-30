@@ -1743,3 +1743,14 @@ body:has(.graph-focus-mode) { overflow: hidden !important; }
 .building-canvas-stage>.building-page-frame{position:absolute;top:0;left:0;margin:0;transform-origin:top left;transition:transform .12s ease}
 @media(prefers-reduced-motion:reduce){.building-canvas-stage>.building-page-frame{transition:none}}
 @media(max-width:760px){.building-canvas-zoom-controls{order:3}.building-editor-toolbar .building-canvas-zoom-controls button{padding:6px}}
+
+
+/* Building Module Phase 2 — schema-driven property controls and hierarchy actions. */
+.building-editor-properties .building-schema-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-canvas-raised)}
+.building-editor-properties .building-schema-toggle input{width:18px;height:18px;accent-color:var(--color-accent)}
+.building-management-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px}
+.building-management-actions button{min-height:36px;padding:8px;border:1px solid var(--color-border);border-radius:7px;background:var(--color-canvas-raised);color:var(--color-text-primary);font-size:11px;cursor:pointer}
+.building-management-actions button:disabled{opacity:.45;cursor:not-allowed}
+.building-management-actions button:hover:not(:disabled){border-color:var(--color-accent);background:var(--color-accent-soft)}
+.building-layer-tree>button[aria-pressed="true"]{font-weight:700}
+@media(max-width:760px){.building-management-actions{grid-template-columns:1fr 1fr}}
