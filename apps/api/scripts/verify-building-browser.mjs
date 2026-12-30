@@ -208,7 +208,9 @@ async function main() {
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Browser Test Page"), "Reopening the Draft after Exit must restore the same Page.");
     const reopenedLayers = await pageView.locator(".building-layer-tree").innerText();
     assert(reopenedLayers.includes("Text") && reopenedLayers.includes("Button"), "Saved Draft Components must be restored from the server after Exit and reopening.");
-    await pageView.goBack();
+    await pageView.getByRole("button", { name: "Exit", exact: true }).click();
+    assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".sidebar")), "Exit from the reopened Draft must restore the Navigation Bar.");
+    await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
     await pageView.getByRole("heading", { name: "Custom Configuration" }).waitFor();
     console.log("✓ Chromium Building Mode: HF#A landing Navigation Bar, conditional fullscreen Draft Editor, Exit/reopen persistence, background layers, taskbar routes/history, Canvas drag, batch properties, Undo/Redo, keyboard nudge and typed registries.");
   } finally {
