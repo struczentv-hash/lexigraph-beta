@@ -48,6 +48,24 @@ describe("Building component document validation", () => {
     expect(() => validateBuildingContent(content)).toThrow(/resource limits/);
   });
 
+  it("accepts typed Actions and approved Page Data Bindings", () => {
+    const content = valid();
+    Object.assign(content.root.children[0], {
+      action: { id: "A001", input: { slug: "about-us" } },
+      bindings: [{ property: "text", bindingId: "D001" }],
+    });
+    expect(() => validateBuildingContent(content)).not.toThrow();
+  });
+
+  it("rejects unknown Actions and unapproved Data Bindings", () => {
+    const actionContent = valid();
+    Object.assign(actionContent.root.children[0], { action: { id: "A999", input: {} } });
+    expect(() => validateBuildingContent(actionContent)).toThrow(BadRequestException);
+    const bindingContent = valid();
+    Object.assign(bindingContent.root.children[0], { bindings: [{ property: "text", bindingId: "D999" }] });
+    expect(() => validateBuildingContent(bindingContent)).toThrow(BadRequestException);
+  });
+
   it("rejects invalid notes and non-array children", () => {
     const content = valid();
     Object.assign(content.root, { notes: "x".repeat(2001) });
