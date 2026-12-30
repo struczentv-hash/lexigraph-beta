@@ -563,7 +563,7 @@ The owner resolved the following C–D design questions during the 30 December 2
 - Autosave retries are bounded with backoff. Local recovery data must not be deleted until the server confirms equivalent content. On revision conflict, preserve both sides and let the Admin explicitly choose to reload the server Draft or recover local work as a separate edit copy.
 - Validation uses inline component-level feedback plus a consolidated error list. Selecting an error navigates to the affected Component/configuration.
 
-These decisions supersede conflicting earlier Building Module wording about shared live inheritance, Sync to Children, Archive/Restore, separate Visual/Logic State categories, unrestricted external binding, and unresolved autosave/offline/Preview questions. They do not resolve component-specific property schemas (OPEN-037), the detailed state persistence boundary (OPEN-039), or the remaining editor interaction questions (OPEN-040–044).
+These decisions supersede conflicting earlier Building Module wording about shared live inheritance, Sync to Children, Archive/Restore, separate Visual/Logic State categories, unrestricted external binding, and unresolved autosave/offline/Preview questions. At the time this record was written, OPEN-037, OPEN-039 and OPEN-040–044 were still being finalized; their later 30 December 2026 resolutions are recorded below and in the linked technical specifications. The statement about OPEN-037, OPEN-039 and OPEN-040–044 being in progress is historical and was superseded later on 30 December 2026: OPEN-037 and OPEN-039 are now design-resolved, OPEN-041 has an Owner decision, and OPEN-040/042–044 have engineering contracts.
 
 
 ## 2026-12-30 — Lexigraph 2.1 UI Building Module scope
@@ -578,3 +578,41 @@ The owner clarified the current product stage:
 - Do not begin implementation or pre-emptively expand the 2.1 scope into Existing UI Editing.
 
 Authoritative roadmap: [UI Building Module Roadmap](roadmap/08_ui-building-module.md).
+
+
+## 2026-12-30 — UI Building Module Property Schema, State and Sidebar decisions
+
+### OPEN-037 — Unified Property Schema System
+
+The owner approved all ten Property Schema decisions:
+
+1. One Unified Property Schema System serves shared and Component-specific Properties; their functional classifications remain distinct.
+2. Supported data types are String, Number, Boolean, Color, Enum, Array and Object, plus Image Reference, Action Reference, Data Binding Reference and Component Reference.
+3. Defaults use the hybrid model: system initial defaults, Admin-configurable Component defaults, and Reusable Definition values inherited by newly created Instances.
+4. Validation occurs at input, save and publish stages. Errors identify the affected Component and Property.
+5. Responsive values cascade Desktop → Tablet → Mobile; Tablet inherits Desktop, Mobile inherits Tablet, and a breakpoint override also applies to smaller breakpoints unless separately overridden.
+6. Units and constraints are declared per Property, including supported units, Min, Max, Step and valid special values.
+7. Conditional visibility/editability uses structured conditions over Properties or Component States, never arbitrary JavaScript.
+8. Property dependencies are declared. A Property change cannot silently overwrite another; conflicts are detected and surfaced.
+9. Read-only and system-managed Properties are supported; backend authorization and validation remain authoritative.
+10. Schemas are versioned and compatibility/migration is required when schemas change. No silent data loss is allowed; Published Version snapshots remain immutable.
+
+Authoritative specification: [Properties and States](technical/UI%20Building%20Module/06_Properties_and_States.md).
+
+### OPEN-039 — State scope and lifecycle
+
+The owner confirmed:
+- Exactly one State may be active on a Component at a time.
+- No Admin-configurable State Priority is required; the system owns deterministic conflict handling.
+- State is Page-scoped and is refreshed/reinitialized for the current Page on navigation/re-entry.
+- An active session continues using its current Published Version; reload obtains the latest Published Version.
+- Custom State Definitions use a Hybrid scope: shared Definitions may be used by multiple Component types, while Component-specific Definitions remain available.
+- The built-in State set is exactly `Normal`, `Hover`, `Loading`, `Disabled` and `Error`. Do not add further built-in States without owner approval.
+
+Authoritative specification: [Properties and States](technical/UI%20Building%20Module/06_Properties_and_States.md).
+
+### OPEN-041 — Sidebar tab state
+
+The owner selected **Option A — Preserve**. Layers and Components retain their own tab-local selection and browsing state when switching between tabs. Authoritative specification: [Building Workspace](technical/UI%20Building%20Module/08_Building_Workspace.md).
+
+These entries record Owner decisions only. Engineering defaults for OPEN-040 and OPEN-042–044 are documented in the Building Workspace specification and are not represented as additional Owner choices.

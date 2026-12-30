@@ -236,9 +236,9 @@ The owner authorized the C–D–E workstream as part of the Page-building found
 - Specify the serializable component tree, the exact 19 V1 component definitions, shared and component-specific properties, defaults, validation, accessibility and allowed parent/child composition.
 - Specify Draft-scoped instance IDs, Notes as inert text, reusable Definition identity, overrides, lifecycle and cycle detection.
 - Specify editing transactions, undo/redo, clipboard behavior, multi-select and selection lifecycle.
-- Specify the Unified State System: built-in and Admin-defined custom States with activation conditions. Resolve the remaining configured-State versus runtime-State persistence boundary.
+- Specify the Unified State System: built-in and Admin-defined custom States with activation conditions. Persist configured State contracts in Draft/Published snapshots and keep active runtime State transient and Page-scoped, as defined in technical document 06.
 - Specify typed Data Binding and Action Registry allowlists. No arbitrary scripts, raw SQL, arbitrary URLs or unrestricted HTTP.
-- Resolved owner decisions are recorded in Owner Decisions and technical documents 05, 06 and 10. OPEN-037, OPEN-039 and OPEN-041–044 remain open before affected implementation.
+- Resolved owner decisions are recorded in Owner Decisions and technical documents 05, 06 and 10. OPEN-037, OPEN-039 and OPEN-041 are resolved; the engineering contracts for OPEN-040 and OPEN-042–044 are specified in technical document 08. Treat these items as design-resolved, while implementation and acceptance remain gated by the applicable phase.
 
 ### C1 — Component runtime and editing
 - Implement the component registry/schema validator and safe renderer for exactly the 19 V1 types.
@@ -280,16 +280,17 @@ The owner authorized the C–D–E workstream as part of the Page-building found
 - Run exact-head CI and report each phase status separately.
 - Stop before merge/deployment pending explicit owner approval.
 
-### Unresolved owner decisions (must not be guessed)
-- OPEN-037: component property schemas/defaults.
-- OPEN-039: configured State versus transient runtime State persistence boundary.
-- OPEN-041–044: sidebar state, Canvas navigation, nested multi-select and selection lifecycle.
-- Page access/Unlisted behavior for Admin-authored Pages, concurrency and exact Data Binding/Action allowlists remain governed by their existing open specifications. System Page customization is deferred to a future child version.
+### Remaining gated product/engineering questions
+- Page access and Unlisted direct-access policy for Admin-authored Pages remain governed by their separate specifications.
+- Draft concurrency and exact Data Binding/Action allowlists remain engineering gates within the approved security boundaries.
+- OPEN-037 and OPEN-039 are resolved by Owner decisions recorded in Owner Decisions and technical document 06; OPEN-041 is resolved by Owner Option A in technical document 08.
+- OPEN-040 and OPEN-042–044 have implementation contracts in technical document 08; they are not additional Owner decision gates.
+- System Page customization is deferred to a future child version.
 
 
 ## Implementation status — 30 December 2026
 
-The initial C–D–E implementation slice is on PR #172 and exact-head CI passed on dd9c8f15f0c271bafce8385f8b642fede4a0c896. Remaining acceptance gaps: reusable-definition editing and Sync/override handling; multi-select/full drag-drop/resize; complete property/state contracts; typed Action Registry; public Navigation/Page Link integration and remaining Page access policies. Do not label C, D or E fully complete until these are implemented and tested.
+The initial C–D–E implementation slice is on PR #172 and exact-head CI passed on dd9c8f15f0c271bafce8385f8b642fede4a0c896. Remaining acceptance gaps: complete reusable-definition editing and snapshot/variation lifecycle acceptance; multi-select/full drag-drop/resize; complete Property/State runtime implementation; typed Action Registry; public Navigation/Page Link integration and remaining Page access policies. Do not label C, D or E fully complete until these are implemented and tested.
 
 
 ## 8. Phase F / G implementation status — 30 December 2026
@@ -307,7 +308,7 @@ Phase C decisions: reusable Definitions are saved parent templates; each Instanc
 
 Phase D decisions: offline editing is supported with revision-checked recovery; Live Preview reflects current editor state including unsaved changes; Full Preview uses the latest server-confirmed Draft; Preview is isolated from Production mutations; autosave uses the 800 ms debounce baseline, bounded retry/backoff, explicit save states and recovery preservation; validation appears inline and in a consolidated list with navigation to the affected Component.
 
-These are design decisions, not evidence that the complete behavior has been implemented or accepted. Remaining OPEN items: OPEN-037, OPEN-039 and OPEN-041–044.
+These are design decisions, not evidence that the complete behavior has been implemented or accepted. Property/State and editor interaction contracts were subsequently completed in the 30 December 2026 OPEN-037/039/041–044 consolidation; implementation and acceptance remain outstanding.
 
 
 ## 10. Lexigraph 2.1 scope clarification — 30 December 2026

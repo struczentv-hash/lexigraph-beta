@@ -1,3 +1,14 @@
+## 2026-12-30 — UI Building Module OPEN-037/039/040–044 design consolidation
+
+- Recorded the Owner-approved OPEN-037 Property Schema decisions: unified schemas and supported primitive/reference types, hybrid defaults, staged validation, responsive cascade, per-property constraints, structured conditional visibility/editability, declared dependencies, system-managed/read-only fields and schema compatibility.
+- Closed OPEN-039 with the Owner's State scope and lifecycle decisions: one active State per Component, no configurable Priority, Page-scoped State, Published Version pinning per active session, and Hybrid shared/Component-specific Custom State Definitions. The technical persistence boundary stores configuration in Draft/Published snapshots and keeps active runtime State transient.
+- Recorded OPEN-041 Owner Option A: preserve Layers and Components tab-local selection/browsing state independently.
+- Specified engineering defaults for OPEN-040 and OPEN-042–044: responsive editor panels, Canvas zoom/pan and shortcuts, safe nested multi-select/group boundaries, and deterministic selection lifecycle.
+- Updated The Opened, Owner Decisions, the Component/Properties/Building Workspace technical specifications, roadmap and ongoing status.
+- Documentation-only change. No frontend/backend source, database schema, migration, production data, secrets, service configuration or deployment change.
+- All implementation and acceptance gates remain separate; this entry does not claim these contracts are implemented.
+- Git attribution: The Grand Prophet.
+
 ## 2026-12-30 — Lexigraph 2.1 UI Building Module scope clarification (PR #174 documentation update)
 
 - Owner clarified that the current 2.1 stage focuses only on the foundation for building new official Admin-authored Pages.
@@ -1301,3 +1312,13 @@ PR #172 now contains additive Page/Draft/Published Version/Reusable Definition p
 - Removes resolved OPEN-032–036, OPEN-038 and OPEN-045–047. OPEN-037, OPEN-039 and OPEN-040–044 remain open.
 - Documentation-only. No source code, Prisma schema, migration, production data operation, secret/configuration change, merge or deployment is included.
 - Git attribution: The Grand Prophet.
+
+## 2026-12-30 — PR #175 documentation correction after Owner review
+
+- Added a system-managed built-in State precedence order: Loading → Error → Disabled → Hover → Normal. Admin cannot configure this order.
+- Made Custom State resolution independent of prior runtime history: exactly one eligible Custom State activates; none or multiple eligible Custom States resolve to Normal (unless a higher-precedence built-in State applies), with diagnostics for ambiguity.
+- Defined Shared State Definition snapshot lifecycle: editing/deleting the shared source does not mutate or invalidate adopted Draft, Instance or Published snapshots; existing Drafts adopt a newer version only through an explicit update.
+- Clarified layout-aware Arrow shortcuts for free positioning, Row, Column and Grid.
+- Removed obsolete Archive/Restore and Sync to Children behavior from Security/Validation §7 and its acceptance matrix; corrected the technical documentation index and resolved-status references.
+- Documentation only. No source code, schema, migration, production data operation, configuration change or deployment.
+- **Git attribution:** The Grand Prophet.

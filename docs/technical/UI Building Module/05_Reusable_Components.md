@@ -57,6 +57,8 @@ The system must reject circular dependency graphs, including:
 
 Cycle validation must consider the complete dependency graph before saving a Definition or Variation.
 
-## 7. Open questions
+## 7. Related contracts and decision status
 
-The detailed component property schemas/defaults and state persistence contract remain open in [The Opened](../../The_Opened.md). These do not change the snapshot and Custom Variation lifecycle defined above.
+The Property Schema and Unified State System design questions OPEN-037 and OPEN-039 were resolved on 30 December 2026. Their authoritative contracts are in [Properties and States](06_Properties_and_States.md); unresolved implementation and acceptance work must not be described as an open Owner decision.
+
+Shared State Definitions used by a Draft or Reusable Instance follow the snapshot lifecycle in document 06: later edits affect future uses only, deletion does not invalidate existing snapshots, and adopting a newer version in an existing Draft requires an explicit update.
