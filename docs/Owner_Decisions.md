@@ -525,3 +525,15 @@ Delivery order is C → D → E, documentation first, one PR at a time. Exact-he
 ## 2026-12-30 — Direct implementation update for C–D–E
 
 The owner requested direct implementation without a pre-implementation documentation gate. PR #172 contains the initial implementation slice; exact-head CI passed on dd9c8f15f0c271bafce8385f8b642fede4a0c896. Remaining acceptance gaps are listed in PR #172. This does not authorize merge or production deployment.
+
+
+## 2026-12-30 — Building Mode Navigation Trigger lifecycle
+
+- A Building-created Page is saved as a Draft and is not automatically inserted into Navigation when created or published.
+- Admin may create a separate Navigation Trigger only after the target Page has an active Published Version. A Draft Page cannot be selected; backend validation must enforce this.
+- Admin controls the Trigger label, target published Page, and persisted position in the existing Main Navigation.
+- Activating a Trigger opens its target Page inside the existing Lexigraph application and navigation shell, on the existing project domain. It does not create a separate website or domain.
+- Navigation Trigger and Page are independent records. Removing a Trigger does not delete or unpublish its target Page. Retargeting is allowed only to another already-published Page.
+- Page Link components inside Page content remain separate from Navigation Triggers.
+- This decision does not resolve Unlisted direct-access policy, System Page protection, role visibility, grouping, nested navigation, or additional Trigger locations.
+- Authoritative specification: [UI Building Module — Page Management](technical/UI%20Building%20Module/02_Page_Management.md).
