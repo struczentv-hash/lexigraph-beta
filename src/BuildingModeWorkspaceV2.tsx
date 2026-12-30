@@ -224,9 +224,9 @@ export default function BuildingModeWorkspace({apiRequest}:{apiRequest:ApiReques
  },[canvasZoom]);
  const fitCanvas=useCallback(()=>{
   const element=canvasScrollRef.current;if(!element)return;
-  const availableWidth=Math.max(1,element.clientWidth-40),availableHeight=Math.max(1,element.clientHeight-40);
-  setCanvasZoom(Math.min(2,Math.max(.25,Math.min(availableWidth/width,availableHeight/900))));
- },[width]);
+  const pageWidth=viewport==="desktop"?1440:viewport==="tablet"?768:390,availableWidth=Math.max(1,element.clientWidth-40),availableHeight=Math.max(1,element.clientHeight-40);
+  setCanvasZoom(Math.min(2,Math.max(.25,Math.min(availableWidth/pageWidth,availableHeight/900))));
+ },[viewport]);
  useEffect(()=>{
   const element=canvasScrollRef.current;if(!page||!element)return;
   const onWheel=(event:WheelEvent)=>{if(!event.ctrlKey&&!event.metaKey)return;event.preventDefault();zoomCanvas(canvasZoom*Math.exp(-event.deltaY*.01),{x:event.clientX,y:event.clientY});};
