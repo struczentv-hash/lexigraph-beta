@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Backend Availability & Admin Diagnostics Roadmap
 
-**Status:** Phases A–H implemented and merged. PR #166 completed automated integration/security acceptance and Chromium desktop/mobile-viewport acceptance. Physical-device and additional-browser acceptance remain pending. Hotfix #167 was merged into main at 07f23e1a67a137ad7f38eb587373ad9372a2bf06. Follow-up Hotfix #168 implements the nested Custom Configuration child-page flow, nullable PIN hash for image-first configuration, explicit PIN-secret readiness feedback and regression coverage. Exact-head push workflow #2828 and PR workflow #2829 passed, including PostgreSQL-backed Admin Diagnostic HTTP E2E and Chromium browser acceptance. PR #168 remains open and unmerged.
+Status: ACTIVE
 **Version:** 2.0.2
 **Date:** 29 December 2026
 **Documented by:** The Grand Prophet
@@ -9,7 +9,7 @@
 
 Deliver a reliable availability experience across initial Render cold starts, confirmed fatal initialization failures, and runtime outages after the user has entered Lexigraph. Provide an Admin-only, isolated UI Review Mode to preview the availability states without changing the real backend or user data.
 
-The authoritative behavior baseline is [Backend Availability, Cold Start and Admin Diagnostics](../technical/14_backend-availability.md). Owner-approved PIN and Review Mode decisions are recorded in [Owner Decisions](../Owner_Decisions.md).
+The authoritative behavior baseline is [Backend Availability, Cold Start and Admin Diagnostics](../technical/availability-admin.md). Owner-approved PIN and Review Mode decisions are recorded in [Owner Decisions](../Owner_Decisions.md).
 
 ## 2. Scope and invariants
 
@@ -288,7 +288,7 @@ PR #162 implemented Phases A/B/C. Exact-head GitHub Actions push run #2608 and p
 PR #163 implements the first Runtime Recovery and Availability Animation delivery:
 - D: global API-fetch failure signaling, narrow transport/502/503/504 classification, non-blocking recovery overlay, readiness-only probes at 3s → 6s → 12s → 12s, and no automatic replay of failed application requests.
 - E: continuously rotating availability gear during pre-READY states and Runtime Recovery, faster ERROR rotation with decorative smoke, and reduced-motion support.
-- F: a security design proposal is added at [Admin Diagnostic PIN Security Proposal](../technical/15_admin-pin-security-proposal.md). It is **proposed only** and is not implementation authorization.
+- F: a security design proposal is added at [Admin Diagnostic PIN Security Proposal](../technical/availability-admin.md). It is **proposed only** and is not implementation authorization.
 
 The exact implementation head and CI evidence must be added after verification. No PIN schema, PIN endpoint, setup UI, credential storage, Review Mode, production secret change, migration, Render configuration change, or deployment is included.
 

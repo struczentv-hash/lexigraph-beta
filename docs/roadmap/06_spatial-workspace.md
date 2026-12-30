@@ -1,6 +1,6 @@
 # Lexigraph 2.0.2 — Spatial Workspace Roadmap
 
-**Status:** Phases A–F, Graph hotfixes #147–#155 and Graph Navigation PR #158 merged; release-bounce tuning follow-up in progress  
+Status: ACTIVE
 **Version:** 2.0.2  
 **Date:** 26 December 2026  
 **Documented by:** The Grand Prophet
@@ -410,7 +410,7 @@ PR #155 merged at `4bebe8308817d592ee2b6bd5af2ccf882be78154`. Exact-head push wo
 
 ## 16. PR #156 — Graph Drag Propagation and temporary anchor disablement
 
-**Status:** PR #156 is open; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. It is not merged or deployed; implementation is based on main `4bebe8308817d592ee2b6bd5af2ccf882be78154`.
+**Status:** PR #156 merged into main at `624dded2a17a86456d5b3b21e4663b6db8f02269`; exact-head CI passed on `ee3ac7e7f30315cb027d549b1db01f5684a98751`. No production deployment is implied.
 
 ### 16.1 Propagation graph
 - Propagation is unlimited across the full connected component of the dragged SenseNode; no hop cap.
@@ -474,7 +474,7 @@ This section supersedes earlier transient-camera and mobile-only interaction con
 
 ### 17.5 Implementation design gate
 
-The owner has requested implementation. Before adding camera persistence, approve a Workspace-owned representation, API validation, concurrency/revision semantics, and client save/restore lifecycle. The documentation-only options analysis and recommendation are in [Graph Navigation and Workspace Camera Design](../technical/13_graph-navigation-camera-design.md). No schema, API or storage option is approved by this roadmap update. After approval, deliver one implementation PR with desktop/mobile gesture regression tests, camera isolation tests, Focus Mode viewport tests, and camera-vs-layout non-mutation assertions.
+The owner has requested implementation. Before adding camera persistence, approve a Workspace-owned representation, API validation, concurrency/revision semantics, and client save/restore lifecycle. The documentation-only options analysis and recommendation are in [Graph Navigation and Workspace Camera Design](../technical/spatial-graph.md). No schema, API or storage option is approved by this roadmap update. After approval, deliver one implementation PR with desktop/mobile gesture regression tests, camera isolation tests, Focus Mode viewport tests, and camera-vs-layout non-mutation assertions.
 
 
 ## Graph Navigation — Workspace camera persistence (28 December 2026)

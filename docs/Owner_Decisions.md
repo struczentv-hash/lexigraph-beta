@@ -4,10 +4,10 @@ This index records decisions explicitly stated or approved by the owner. Detaile
 
 ## Approved
 
-- **Date unknown — Single-ADMIN invariant.** Exactly one ADMIN account may exist; normal account creation is USER-only, and the sole ADMIN cannot be deleted or demoted. Authoritative specification: [Technical Architecture — Account model](technical/01_architecture.md#4-account-model).
-- **Date unknown — Production frontend hosting.** Production uses one Cloudflare Workers Static Assets Worker. Do not redirect this project to Cloudflare Pages. Authoritative specification: [Technical Architecture — approved technology choices and deployment boundary](technical/01_architecture.md#2-approved-technology-choices).
-- **Date unknown — Gemini disabled / AI provider restrictions.** Production Gemini remains disabled until the owner explicitly changes that decision and free-tier/billing safety is verified. No Ollama, paid AI provider, paid fallback, or automatic paid usage. Authoritative specification: [Technical Architecture — AI integration and zero-cost protection](technical/01_architecture.md#7-ai-integration-and-proposal-lifecycle).
-- **2026-12-12 — Gemini default model compatibility setting.** Backend default is `gemini-3.5-flash-lite`; server-side `GEMINI_MODEL` may override it. This setting does not enable Gemini or establish free-tier eligibility. Authoritative specification: [Technical Architecture — AI integration](technical/01_architecture.md#7-ai-integration-and-proposal-lifecycle).
+- **Date unknown — Single-ADMIN invariant.** Exactly one ADMIN account may exist; normal account creation is USER-only, and the sole ADMIN cannot be deleted or demoted. Authoritative specification: [Technical Architecture — Account model](technical/architecture.md).
+- **Date unknown — Production frontend hosting.** Production uses one Cloudflare Workers Static Assets Worker. Do not redirect this project to Cloudflare Pages. Authoritative specification: [Technical Architecture — approved technology choices and deployment boundary](technical/architecture.md).
+- **Date unknown — Gemini disabled / AI provider restrictions.** Production Gemini remains disabled until the owner explicitly changes that decision and free-tier/billing safety is verified. No Ollama, paid AI provider, paid fallback, or automatic paid usage. Authoritative specification: [Technical Architecture — AI integration and zero-cost protection](technical/architecture.md).
+- **2026-12-12 — Gemini default model compatibility setting.** Backend default is `gemini-3.5-flash-lite`; server-side `GEMINI_MODEL` may override it. This setting does not enable Gemini or establish free-tier eligibility. Authoritative specification: [Technical Architecture — AI integration](technical/architecture.md).
 - **2026-12-12 — UI Rework decisions.** The owner confirmed the UI Rework scope and its named options, including Graph Focus Mode Option A, Bond Management Option B, and Background Scope C. The full approved UI decisions and detailed behavior are maintained only in the [UI Rework roadmap](roadmap/03_ui-rework.md).
 - **2026-12-16 — Media panel-key policy A.** Only `page-content` and `content-card` are valid panel keys; arbitrary/custom panel keys are rejected. Authoritative specification: [Media System — object-key namespaces and cleanup timing](features/07_media_system.md#3-object-key-namespaces-and-cleanup-timing).
 - **2026-12-17 — No-payment-method policy.** Do not use services requiring a payment method, pay-as-you-go billing, automatic upgrades, paid overage, or paid add-ons. Free-tier limits must fail closed. Authoritative specification: [Media System — storage-provider selection](features/07_media_system.md#11-storage-provider-selection).
@@ -15,7 +15,22 @@ This index records decisions explicitly stated or approved by the owner. Detaile
 - **2026-12-17 — Neon transition implementation N1–N7 authorized.** Proceed through audit, abstraction, adapter, media operations, quota/egress safeguards, isolated integration tests, and migration-readiness work in sequential PRs; require CI on each exact final PR head. N8 production rollout remains subject to separate explicit approval. Authoritative roadmap: [Media System N1–N8](roadmap/04_media-system.md#provider-transition-roadmap-n1n8).
 - **2026-12-24 — Media System phase closure accepted.** The owner declared the major Media System phase complete after testing the official production website and reporting no remaining bugs. PR #121's Graph background and ADMIN User Management avatar fixes are merged and deployed. This closes the owner-accepted product phase; it does not claim that the separate Neon live-QA workflow or read-only ACTIVE MediaAsset inventory was executed. Authoritative record: [Media System Roadmap](roadmap/04_media-system.md).
 
-## 2026-12-27 — Graph layout reliability hotfix #149 approved scope\n\nThe owner requested implementation of the following Graph corrections, in priority order:\n\n1. A pointer gesture that does not move must not create or persist a position; every persisted entry must contain finite `x` and `y`.\n2. Filter Node and Cluster layout payloads to entities currently present in the active Workspace projection before saving.\n3. On Workspace changes, cancel prior animation/drag work, clear old layout state, and prevent saves when the new Workspace layout failed to load.\n4. Attach wheel zoom with a native non-passive listener so page scrolling is prevented only while zooming the canvas.\n5. Render success/error feedback inside the Settings overlay when it is open.\n6. Coalesce focus/visibility refreshes, refresh without replacing the canvas with a loading state, and avoid restarting physics when graph data is unchanged.\n7. Add explicit Node unpin and layout reset controls; only an actual drag creates a manual anchor.\n8. Send only changed layout entries and batch Node/Cluster upserts in the existing transactional API.\n\nEvery logic fix requires regression coverage. This is a bounded frontend/API reliability change: no Prisma schema or migration, no canonical vocabulary/relationship mutation, no paid service, no Gemini activation, no production data operation or deployment. Merge and production deployment remain owner-controlled.\n\n## Planned
+## 2026-12-27 — Graph layout reliability hotfix #149 approved scope
+
+The owner requested implementation of the following Graph corrections, in priority order:
+
+1. A pointer gesture that does not move must not create or persist a position; every persisted entry must contain finite `x` and `y`.
+2. Filter Node and Cluster layout payloads to entities currently present in the active Workspace projection before saving.
+3. On Workspace changes, cancel prior animation/drag work, clear old layout state, and prevent saves when the new Workspace layout failed to load.
+4. Attach wheel zoom with a native non-passive listener so page scrolling is prevented only while zooming the canvas.
+5. Render success/error feedback inside the Settings overlay when it is open.
+6. Coalesce focus/visibility refreshes, refresh without replacing the canvas with a loading state, and avoid restarting physics when graph data is unchanged.
+7. Add explicit Node unpin and layout reset controls; only an actual drag creates a manual anchor.
+8. Send only changed layout entries and batch Node/Cluster upserts in the existing transactional API.
+
+Every logic fix requires regression coverage. This is a bounded frontend/API reliability change: no Prisma schema or migration, no canonical vocabulary/relationship mutation, no paid service, no Gemini activation, no production data operation or deployment. Merge and production deployment remain owner-controlled.
+
+## Planned
 
 - **2026-12-12 — End-user Guide.** The owner will author and maintain the step-by-step end-user Guide personally. The Guide Content / Guide Renderer / Guide UI separation, Markdown as a candidate source, and undecided schema are documented in the [UI Rework roadmap](roadmap/03_ui-rework.md).
 - **Date unknown — Similarity benchmark.** Run the offline 60-example Similarity benchmark when the owner has a laptop available. Tracking: [The Opened](The_Opened.md).
@@ -91,14 +106,14 @@ Authoritative delivery plan: [UI Rework 2.0.1 roadmap](roadmap/03_ui-rework.md).
 
 The owner supplied a mobile screenshot as the structural reference for the Vocabulary page: compact Word List and search on the left, selected Word Profile on the right, and a distinct Meanings section with individually scannable meaning cards. The owner authorized a focused visual hotfix after judging the current post-PR #136 page visually poor.
 
-This is a presentation-only refinement. Preserve Light-first neutral + Indigo, Dark Mode, existing lexical data semantics, Workspace filtering, search and all existing actions. No backend/API/schema/migration/domain or production change is authorized. Authoritative scope: [Hotfix #137 technical note](technical/06_vocabulary-workspace-visual-hotfix.md).
+This is a presentation-only refinement. Preserve Light-first neutral + Indigo, Dark Mode, existing lexical data semantics, Workspace filtering, search and all existing actions. No backend/API/schema/migration/domain or production change is authorized. Authoritative scope: [Current UI contract](technical/ui.md).
 
 
 ## 2026-12-25 — Vocabulary Workspace structure and interaction decisions (Hotfix #138)
 
 The owner clarified the required Vocabulary page hierarchy and selected the following design: global Search at the top; Word List in the left column; the largest region belongs to the selected WordProfile; each Sense uses an accordion; WordProfile-level information is placed below the Sense list; Search covers Headword, Vietnamese meaning, and English definition. On mobile, keep Word List on the left and WordProfile on the right (two-column Option C), rather than stacking or collapsing the list.
 
-These are presentation/interaction decisions only. Preserve canonical vocabulary semantics, Workspace filtering, existing actions/API contracts, Light-first neutral + Indigo, and Dark Mode. No backend/schema/migration/production changes, merge, or deployment are authorized by this design decision. Authoritative scope: [Hotfix #138 technical note](technical/07_vocabulary-workspace-structure-hotfix.md).
+These are presentation/interaction decisions only. Preserve canonical vocabulary semantics, Workspace filtering, existing actions/API contracts, Light-first neutral + Indigo, and Dark Mode. No backend/schema/migration/production changes, merge, or deployment are authorized by this design decision. Authoritative scope: [Current UI contract](technical/ui.md).
 
 
 ## 2026-12-26 — Vocabulary WordProfile header and Sense hierarchy refinement (Hotfix #139)
@@ -172,7 +187,7 @@ The owner officially opened **Lexigraph 2.0.2 — Spatial Workspace** and approv
 
 **Approval boundary:** This approves the 2.0.2 milestone and the six behavior principles, and authorizes the documentation-first roadmap/architecture PR. It does not approve a specific database schema, API contract, physics constants/algorithm implementation, new dependency, production migration, data backfill, deployment, paid service, payment/billing change, or Gemini activation. Those require architecture review and any applicable separate owner approval.
 
-Authoritative proposal: [Spatial Workspace Roadmap](roadmap/06_spatial-workspace.md) and [Spatial Workspace Architecture](technical/12_spatial-workspace-architecture.md).
+Authoritative proposal: [Spatial Workspace Roadmap](roadmap/06_spatial-workspace.md) and [Spatial Workspace Architecture](technical/spatial-graph.md).
 
 
 ## 2026-12-26 — Spatial Workspace PR #144 implementation approval
@@ -364,7 +379,7 @@ The owner approved **Option B: a separate `WorkspaceGraphCamera` model/table** f
 - **Availability gear:** show a continuously rotating gear in INITIALIZING, WAITING, ERROR and RUNTIME RECOVERY; stop in READY. ERROR uses faster rotation and decorative smoke.
 - **Admin Review Mode:** add a hidden warning-sign entry at the bottom-left of the initial screen. PIN length is exactly four digits. The Admin creates the PIN from Account → Admin. Review Mode previews START → WAIT → ERROR → RECONNECT → READY without changing real backend state or user data.
 
-Authoritative behavior and acceptance criteria: [Backend Availability, Cold Start and Admin Diagnostics](technical/14_backend-availability.md).
+Authoritative behavior and acceptance criteria: [Backend Availability, Cold Start and Admin Diagnostics](technical/availability-admin.md).
 
 ### Pending design / not approved as implementation details
 
@@ -422,3 +437,40 @@ The same custom image uploaded in authenticated ADMIN → Account → Admin is u
 ## 2026-12-29 — Availability gear must always spin
 
 The owner explicitly overrides the previous reduced-motion rule for the availability gear: it must continuously rotate in INITIALIZING, WAITING, ERROR and RUNTIME RECOVERY even when `prefers-reduced-motion: reduce` is active. ERROR remains faster, and READY remains static. This override applies to the availability gear in the live availability UI and all five Admin Review Mode preview states (START, WAIT, ERROR, RECONNECT, READY), with READY as the sole stopped state. Other decorative effects, including ERROR smoke, may continue to respect reduced-motion preferences. No other application animation policy is changed.
+
+
+## 2026-12-29 — UI Building Module product direction and design baseline
+
+### Product scope and Pages
+- Building Mode is ADMIN-only and is located at **Admin → Custom Configuration → Building Mode**.
+- Admin authors primarily on Laptop. The Building Workspace adapts responsively to Tablet/Mobile and supports viewport preview; Pages do not have separate device-specific designs.
+- Admin may create new Pages and customize existing Pages. Admin-created Pages are official parts of Lexigraph, not separate microsites. This explicitly supersedes the initial existing-Pages-only/no-new-Pages restriction.
+- Each Page's exposure mode is configured as Navigation, Page Link or Unlisted. Unlisted means not exposed in Navigation by default; direct URL access policy remains undecided.
+- System Pages must be protected against accidental deletion or breakage while retaining supported customization.
+
+### Component System and Library
+- Component Library uses four groups: Layout, Content, Interactive, and Data & Actions.
+- The selected V1 inventory contains 19 components: Section, Container, Column, Row, Grid, Stack, Spacer; Text, Heading, Image, Icon, Divider, Badge, Link; Button, Input, Select; Empty State, Error State. The inventory is a design/specification baseline, not an implementation claim.
+- Components support unlimited nesting. Reusable Components may contain other Reusable Components; circular dependencies must be prevented.
+- Reusable Components Library is central and shared across Lexigraph.
+- Reusable Definitions use shared properties with selective instance-level overrides. Removing an override restores inheritance; shared updates preserve overrides.
+- Reusable Definitions may be Active or Archived. Archived definitions cannot be used for new instances, existing instances continue working, definitions can be restored, and permanent deletion is allowed only when no instances remain.
+- Admin may explicitly choose Sync to Children. Do not add elaborate per-instance version pinning; preserve instance-level overrides during synchronization.
+- Component Instance ID is separate from Reusable Definition ID. Instance IDs are unique within a Draft, may repeat across Drafts, and duplicate instances require a new ID or explicit resolution. Notes are descriptive and never executable.
+- Components have separate Appearance and Behavior. Component States include Visual States and Logic States.
+
+### Building Workspace, responsive and preview
+- Properties Panel uses a hybrid model: shared sensible properties plus component-specific properties; not every component needs every section.
+- Responsive behavior is automatic by default, with selected Admin overrides at breakpoints; no separate device-specific Page designs.
+- Building Workspace uses a shared sidebar with Layers and Components tabs, central Canvas and Properties Panel.
+- V1 includes multi-select (Ctrl/Shift) and group operations. Baseline editing capabilities include Undo/Redo, Copy/Paste, Duplicate, Delete, Drag & Drop, Move, Resize and Reorder.
+- Preview uses a hybrid model: Live Preview reflects editing; Full Preview is a separate realistic user-facing view using the latest saved Draft. Neither changes Published UI.
+- Draft autosaves and the current Draft can be recovered. There is no requirement to store every intermediate editing action as a separate Draft revision.
+
+### Data, publishing and safeguards
+- Components may bind to approved API data and compose supported actions, but only through approved APIs/allowlisted operations. Arbitrary JavaScript and unrestricted API access are prohibited.
+- Draft validation is required before Publish; serious errors block publishing.
+- Publish applies immediately to all Users. Every successful Publish creates an immutable Published Version and history is retained for rollback.
+- Publish failure must not affect the currently active Published Version. Rollback to a prior Published Version is supported.
+
+These decisions establish product direction and documentation scope only. They do not authorize implementation, database/schema changes, migrations, production operations, merge or deployment. Exact technical contracts and unresolved questions must be documented for owner review before the affected implementation phases.

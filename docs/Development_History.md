@@ -1,29 +1,37 @@
+## 2026-12-29 — Technical documentation consolidation (PR #170, in progress)
+
+- Reorganizes docs/technical into one current source-of-truth set and consolidates Workspace, Spatial Graph, Availability/Admin, Media Storage, and UI specifications.
+- Reconciles the database schema documentation against the current Prisma schema (33 models and 22 enums) and current implementation.
+- Moves historical UI hotfix and Neon storage audit snapshots into docs/archive/ while retaining their effective decisions in current specifications.
+- Centralizes unresolved Building Mode questions in The Opened, updates affected feature/roadmap/history/archive links, and reconciles stale merged-state records for the availability/Admin work.
+- Documentation-only work on the existing open PR #170. No source code, Prisma schema, migration, production data operation, secret change, or deployment.
+
 ## 2026-12-29 — Hotfix #168: nested Custom Configuration and independent image/PIN setup
 
 - **Owner request:** Custom Configuration is an extensible landing page of section bars. Clicking **Preview Button and PIN** opens a separate child page. The custom image and PIN must be independently configurable.
 - **Repository diagnosis:** The current Admin Diagnostic configuration schema requires a non-null PIN hash, while icon attachment uses update and therefore cannot create an image-only configuration record. PIN creation also fails closed when ADMIN_DIAGNOSTIC_PIN_PEPPER is absent/too short; the variable was missing from apps/api/.env.example.
-- **Documentation-first specification:** technical/16_admin-custom-configuration.md.
+- **Current specification:** [Availability & Admin](technical/availability-admin.md).
 - **Implementation:** Added a separate Custom Configuration child page and Back navigation; made the shared icon record creatable with a nullable PIN hash; added `pinAvailable` status and explicit UI feedback; added the PIN pepper to environment examples and production preflight; added image-first/PIN-readiness unit, HTTP and Chromium browser acceptance. Additive migration `20261229030000_allow_admin_diagnostic_icon_without_pin` only relaxes the PIN-hash NOT NULL constraint.
-- **Final implementation head before documentation sync:** 88b38b66e247e92c10c70143313b75582382e0f9.
-- **Exact-head CI:** Push workflow #2828 and PR workflow #2829 both completed successfully. Frontend/backend builds and typechecks, Prisma schema/migration synchronization, PostgreSQL-backed Admin Diagnostic HTTP E2E, and Chromium desktop/mobile-viewport acceptance passed.
-- **Status:** PR #168 open and unmerged. Production migration, Render secret change or deployment is not authorized.
+- **Final merged PR head:** `36df731b5cd4c2f4a289a6c8e0911e499036c70b`.
+- **Exact-head CI:** Push workflow #2833 and PR workflow #2834 both completed successfully. Frontend/backend builds and typechecks, Prisma schema/migration synchronization, PostgreSQL-backed Admin Diagnostic HTTP E2E, and Chromium desktop/mobile-viewport acceptance passed.
+- **Status:** PR #168 merged into main at `2fe5e37a24c19b94e9aed9a3e2a6eab9fae085ba`; exact-head push and pull-request workflows #2833 and #2834 passed. Production migration, Render secret change or deployment remains separately approval-gated.
 
 ## 2026-12-29 — Hotfix #167: Admin Custom Configuration, preview entry and gear correction
 
 - **Scope:** Add the hidden preview entry to the normal Sign in screen; replace the Unicode availability glyph with a recognizable rotating SVG cog; move Admin PIN and shared-image settings into Admin → Custom Configuration → Preview Button and PIN.
 - **Documentation-first commit:** `e6a0de0f45dde25f3b4881dec48d3af8cc95fbf8` adds the authoritative correction specification.
-- **Implementation:** Completed on `hotfix/admin-custom-configuration-preview-gear-pr167`, final head `716e61f09e7eab8ebd46080bf3c03e5a1c463194`.
-- **Exact-head CI:** Push workflow #2783 and pull-request workflow #2784 both completed successfully. Frontend/backend/database checks and Chromium browser acceptance passed, including the sign-in entry, shared image, Admin Custom Configuration, SVG gear rotation and Runtime Recovery regression.
-- **Status:** PR #167 open; not merged. No production configuration change or deployment.
+- **Implementation:** Completed on `hotfix/admin-custom-configuration-preview-gear-pr167`, final merged PR head `a173a2e742582d02c3e1b40e575b12e15e8fa5e0`.
+- **Exact-head CI:** Push workflow #2789 and pull-request workflow #2790 both completed successfully. Frontend/backend/database checks and Chromium browser acceptance passed, including the sign-in entry, shared image, Admin Custom Configuration, SVG gear rotation and Runtime Recovery regression.
+- **Status:** PR #167 merged into main at `07f23e1a67a137ad7f38eb587373ad9372a2bf06`; exact-head push and pull-request workflows #2789 and #2790 passed. No production configuration change or deployment is claimed.
 
 ## 2026-12-29 — PR #166: test(availability): complete Phase H integration and acceptance
 
 - **Summary:** Adds PostgreSQL-backed HTTP acceptance for Admin Diagnostic PIN authorization, public boolean-only verification, session isolation, rolling lockout/reset/escalation and audit events. Adds Review Mode sequence tests and deterministic playback lifecycle. Fixes complete PIN failure-history reset and retries public Review Mode settings during Cold Start.
 - **PR:** [#166](https://github.com/struczentv-hash/lexigraph-beta/pull/166).
-- **Latest implementation head:** `69a1603720ecd346d97ba66e42d63eecf85387bf`.
-- **Exact-head CI:** Push workflow #2743 and pull-request workflow #2744 both passed. The quality job passed all 33 steps, including 429 unit tests, frontend/backend typechecks and builds, Prisma/PostgreSQL checks, HTTP E2E and dependency audit. The separate Chromium browser job also passed.
+- **Final merged PR head:** `d900d33cfeb38479bd99b109acf98041ff6e8f58`.
+- **Exact-head CI:** Push workflow #2748 and pull-request workflow #2749 both passed. The quality job passed all 33 steps, including 429 unit tests, frontend/backend typechecks and builds, Prisma/PostgreSQL checks, HTTP E2E and dependency audit. The separate Chromium browser job also passed.
 - **Browser acceptance:** Chromium desktop/mobile viewport tests passed for Cold Start, WAITING progress, public-settings retry/shared image, PIN entry, isolated Review Mode sequence and playback, fatal state/progress, reduced motion, Refresh Page, generic HTTP 500 classification and Runtime Recovery preserving the app.
-- **Status:** Open; not merged.
+- **Status:** PR #166 merged into main at `3af5fc519c637c97b4bcdb4158d32aa782c9d0c8`; exact-head push and pull-request workflows #2748 and #2749 passed.
 - **Remaining acceptance:** Physical-device and additional-browser testing remain pending. No production migration, PIN pepper configuration, Render change or deployment.
 
 ## 2026-12-29 — PR #165: feat(admin-diagnostics): implement Admin PIN and Review Mode
@@ -899,7 +907,7 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 
 - **Summary:** One PR implements the active Workspace switcher and management UI, WordProfile membership and ALL/CUSTOM SenseNode controls, Workspace-filtered graph rendering, and strict TSV column mapping, preview, row validation, canonical reuse/create, explicit commit, idempotency, and ImportBatch/ImportBatchRow provenance.
 - **Data integrity:** Canonical vocabulary remains user-owned and shared across Workspaces. Preview does not create canonical records; invalid rows are retained as invalid and skipped at commit. Missing Vietnamese meanings are never fabricated, existing user data is not overwritten, and AI is not required.
-- **Documentation:** Added `docs/technical/04_lexigraph-2.0-d-e_workspace-ui-and-tsv-import.md` and updated the roadmap and ongoing status.
+- **Documentation:** Added `docs/technical/workspace.md` and updated the roadmap and ongoing status.
 - **Validation:** Full exact-head CI run #51729815082 passed on consolidated head `d216161`, including unit tests, frontend/backend typechecks and builds, Prisma validation/migration synchronization, PostgreSQL migrations/constraints/integration, readiness checks, and security audit. PR #130 is Ready for Review; owner review and merge are pending. Vocabulary Packs (2.0-F) remain out of scope.
 - **Safety:** Gemini remains disabled. No production migration, production backfill, deployment, provider configuration, payment, or billing changes.
 
@@ -907,7 +915,7 @@ The owner-provided Render build/deploy logs confirmed that the twelve Prisma mig
 ## 2026-12-25 — Hotfix #138: restructure Vocabulary Workspace around WordProfile
 
 - **PR:** [#138](https://github.com/struczentv-hash/lexigraph-beta/pull/138), branch `hotfix/vocabulary-workspace-structure-pr138`.
-- **Documentation-first:** recorded the approved page hierarchy and responsive/accessibility acceptance in `docs/The_Ongoing.md`, `docs/Owner_Decisions.md`, `docs/roadmap/03_ui-rework.md`, and `docs/technical/07_vocabulary-workspace-structure-hotfix.md` before implementation.
+- **Documentation-first:** recorded the approved page hierarchy and responsive/accessibility acceptance in `docs/The_Ongoing.md`, `docs/Owner_Decisions.md`, `docs/roadmap/03_ui-rework.md`, and `docs/archive/07_vocabulary-workspace-structure-hotfix.md` before implementation.
 - **Implementation:** global Search moved to the top row; Word List remains the left column with no duplicate search field; page heading, editor and dominant WordProfile occupy the right column; SenseNodes are accessible single-open accordions; WordProfile-level pronunciation, lexical type, CEFR and POS summary appear after the Sense list. Mobile preserves both columns.
 - **Commits:** documentation baseline `9c17285b4c5c54975294d61adf4efaa5178179b6`; implementation commits `1faa7d871d703d85be34ef1b90a00264685b2f44` and `18d8b5857c17951fc6f13146559f1014ae2f6eb9`.
 - **Preservation:** existing search matching, Workspace filtering, canonical records, API contracts and CRUD actions remain unchanged. No backend/schema/migration/production/Gemini/payment changes.
@@ -1146,7 +1154,7 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 
 ## 2026-12-29 — Backend Availability & Admin Diagnostics Roadmap
 
-- Added `docs/roadmap/07_backend-availability-admin-diagnostics.md` to sequence the owner-approved behavior baseline in `docs/technical/14_backend-availability.md` into Phases A–H: Readiness Contract, Backend Lifecycle, Frontend Cold Start, Runtime Recovery, Availability Animation, Admin PIN Security Design, Admin Review Mode, and Integration & Acceptance.
+- Added `docs/roadmap/07_backend-availability-admin-diagnostics.md` to sequence the owner-approved behavior baseline in `docs/technical/availability-admin.md` into Phases A–H: Readiness Contract, Backend Lifecycle, Frontend Cold Start, Runtime Recovery, Availability Animation, Admin PIN Security Design, Admin Review Mode, and Integration & Acceptance.
 - Defined phase dependencies, acceptance criteria, security and mutation-safety gates, and a proposed one-PR-at-a-time implementation sequence.
 - Phase F is a hard approval gate: PIN implementation must not begin before the owner approves the security design. Post-READY warning-entry visibility and detailed Review Mode controls remain unresolved.
 - Documentation only. No source code, API contract, database migration, Render configuration, production data operation, merge, or deployment is included or authorized.
@@ -1170,8 +1178,8 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - **Runtime Recovery:** API transport failures and HTTP 502/503/504 from API requests signal a global availability incident; readiness probes themselves are excluded. The current application remains mounted while readiness is checked at 3s → 6s → 12s → every 12s. The original failed request is never replayed.
 - **Error separation:** 401/403, validation/business responses, 404 and ordinary 500 responses do not trigger global recovery.
 - **Animation:** availability gear rotation, faster ERROR rotation, decorative smoke, and reduced-motion handling.
-- **Security gate:** docs/technical/15_admin-pin-security-proposal.md is a proposal. PIN storage, endpoints, UI, lockout implementation and Review Mode remain blocked pending explicit owner approval.
-- **Verification:** pending exact-head CI; no production operation or deployment.
+- **Security gate at the time:** The Admin PIN design was still a proposal. The later owner-approved and implemented security boundary is documented in [Availability & Admin](technical/availability-admin.md).
+- **Verification:** Exact-head push run #2635 and pull-request run #2636 passed; no production operation or deployment.
 - **Git attribution:** The Grand Prophet.
 
 
@@ -1180,7 +1188,7 @@ User-observed defects: desktop empty-canvas drag does not Pan; mobile Pan/Zoom/n
 - **GitHub Actions:** push run #2635 and pull-request run #2636 both completed successfully.
 - **Coverage:** domain unit tests, frontend/backend TypeScript checks and builds, Prisma validation/migration synchronization, PostgreSQL integration checks, readiness tests and dependency security audit all passed.
 - **Preview checks:** `netlify-frontend-ui` and `lexigraph-beta` succeeded; legacy `hjhjs` preview failed. This legacy preview is not the production frontend host.
-- **Release boundary:** PR remains open; no merge, Cloudflare production deployment, Render configuration change or production test is claimed.
+- **Release boundary:** PR #163 merged into main at `5ffe1d200c192fc129bd072ca632ed5bcf115c59`. No Cloudflare production deployment, Render configuration change or production test is claimed.
 
 
 ## 2026-12-29 — Owner approval for Admin PIN, Review Mode and integration (Phases F–H)
@@ -1197,7 +1205,18 @@ The owner authorized implementation of Phases G and H on existing PR #164. The o
 
 ## 2026-12-29 — Hotfix #169: force availability gear rotation
 
-- **Owner decision:** The availability gear must rotate regardless of the operating system/browser `prefers-reduced-motion` setting. READY remains static; ERROR rotates faster. The rule covers the live availability UI and all five Admin Review Mode states, with READY as the sole stopped state.
+- **Owner decision:** The availability gear must rotate regardless of the operating system/browser `prefers-reduced-motion` setting. READY remains static; ERROR rotates faster. The rule covers the live availability UI and all five Admin Review Mode states.
 - **Accessibility boundary:** Only the gear rotation is forced. Decorative ERROR smoke continues to respect reduced-motion preferences, and no other application animation policy changes.
-- **Implementation:** Pending on `hotfix/availability-gear-force-spin-pr169`.
-- **CI / merge / deployment:** Pending. No production deployment is authorized.
+- **Implementation:** Merged in PR #169 at `1cd15e8772e88c91174a5ea430caaa72a72d033f`.
+- **Verification:** Exact-head Lexigraph CI push run #2847 and PR run #2848 completed successfully on `82b54dcfd022615a8eae55fa8f262452b524c583`.
+- **Release boundary:** No production deployment or production test is claimed.
+
+
+## 2026-12-29 — UI Building Module Phase A documentation baseline
+
+- Recorded the owner-approved direction for an ADMIN-only Building Mode at Admin → Custom Configuration → Building Mode. Admin-created Pages are official Lexigraph Pages; the initial existing-Pages-only restriction is superseded by the owner's clarification allowing new Pages.
+- Added the Phase A documentation set under `docs/technical/UI Building Module/`, split by architecture/scope, Page Management, Component System, Component Library V1, Reusable Components, Properties/States, Responsive Layout, Building Workspace, Draft/Preview, Data Binding/Actions, Publishing/Rollback, and Security/Validation.
+- Added `docs/roadmap/08_ui-building-module.md` with Phases A–G and exit criteria.
+- Recorded the 19 selected V1 components, hybrid editor/properties/responsive/preview models, unlimited component nesting, central Reusable Components Library, shared-definition/instance-override behavior, archive/restore/delete lifecycle, explicit Sync to Children, Draft autosave/recovery, global Publish, immutable Published Versions and rollback.
+- Marked unresolved policies explicitly, including Unlisted direct URL access, Page-level access rules, System Page customization matrix, exact responsive breakpoints, API/Action allowlists, concurrent Draft editing and atomic Publish activation.
+- Documentation only. No frontend/backend implementation, API, schema, migration, production data operation, production configuration, merge or deployment is authorized by this record.
