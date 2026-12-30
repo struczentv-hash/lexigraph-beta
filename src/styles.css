@@ -1718,3 +1718,14 @@ body:has(.graph-focus-mode) { overflow: hidden !important; }
 .custom-configuration-sections .custom-configuration-bar{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;min-height:76px;padding:18px 22px;border:1px solid var(--color-border);border-radius:12px;background:color-mix(in srgb,var(--color-surface-strong) 58%,transparent);color:var(--color-text-primary);text-align:left;cursor:pointer}
 .custom-configuration-sections .custom-configuration-bar:hover{border-color:var(--color-accent);background:color-mix(in srgb,var(--color-surface-strong) 42%,transparent)}
 .custom-configuration-bar-copy{display:grid;gap:6px}.custom-configuration-bar-copy strong{font-size:15px}.custom-configuration-bar-copy small{color:var(--color-text-secondary);font-size:12px}.custom-configuration-bar-arrow{font-size:20px;color:var(--color-accent)}
+
+
+/* HF#A — keep the Building Mode landing page inside the application shell; only an opened Draft Editor takes over the viewport. */
+.building-editor-fullscreen{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;gap:0;width:100vw;height:100dvh;min-width:320px;min-height:0;overflow:hidden;padding:0;background:var(--building-global-background,transparent)}
+.building-editor-fullscreen>.building-mode-heading,.building-editor-fullscreen>.building-mode-subnav{display:none}
+.building-editor-fullscreen>.building-editor{flex:1;min-height:0;height:100%;grid-template-rows:56px minmax(0,1fr);border:0;border-radius:0;overflow:hidden}
+.building-editor-fullscreen .building-editor-body{min-height:0}
+.building-editor-exit{padding:7px 12px;border:1px solid var(--color-border);border-radius:7px;background:var(--color-surface-card);color:var(--color-text-primary);font-size:11px;font-weight:650;cursor:pointer}
+.building-editor-exit:hover{border-color:var(--color-accent);color:var(--color-accent)}
+.building-editor-exit:focus-visible{outline:3px solid var(--color-focus-ring,rgba(79,70,229,.25));outline-offset:2px}
+@media(max-width:760px){.building-editor-fullscreen>.building-editor{grid-template-rows:auto minmax(0,1fr)}}
