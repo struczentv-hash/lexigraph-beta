@@ -135,6 +135,18 @@ export function assertPublishedNavigationTarget(
   }
 }
 
+export function assertBuildingActionTargets(targetSlugs: string[], publishedSlugs: string[]): void {
+  const published = new Set(publishedSlugs);
+  for (const slug of targetSlugs) {
+    if (!published.has(slug)) throw new BadRequestException({
+      code: "BUILDING_ACTION_TARGET_UNAVAILABLE",
+      message: `Action A001 target "${slug}" does not resolve to a published Page.`,
+      actionId: "A001",
+      slug,
+    });
+  }
+}
+
 export function validateNavigationTriggerLabel(label: string): string {
   const clean = label.trim();
   if (!clean || clean.length > 60) throw new BadRequestException("Trigger label must contain 1–60 characters.");
@@ -424,8 +436,7 @@ export class BuildingService {
     visit((content as JsonObject).root);
     if (!slugs.size) return;
     const targets = await this.prisma.buildingPage.findMany({ where: { slug: { in: [...slugs] }, activeVersionNumber: { not: null } }, select: { slug: true } });
-    const published = new Set(targets.map(item => item.slug));
-    for (const slug of slugs) if (!published.has(slug)) throw new BadRequestException({ code: "BUILDING_ACTION_TARGET_UNAVAILABLE", message: `Action A001 target "${slug}" does not resolve to a published Page.`, actionId: "A001", slug });
+    assertBuildingActionTargets([...slugs], targets.map(item => item.slug));
   }
 
   async publish(adminId: string, pageId: string, expectedRevision: number) {
