@@ -563,7 +563,7 @@ The owner resolved the following C–D design questions during the 30 December 2
 - Autosave retries are bounded with backoff. Local recovery data must not be deleted until the server confirms equivalent content. On revision conflict, preserve both sides and let the Admin explicitly choose to reload the server Draft or recover local work as a separate edit copy.
 - Validation uses inline component-level feedback plus a consolidated error list. Selecting an error navigates to the affected Component/configuration.
 
-These decisions supersede conflicting earlier Building Module wording about shared live inheritance, Sync to Children, Archive/Restore, separate Visual/Logic State categories, unrestricted external binding, and unresolved autosave/offline/Preview questions. At the time this record was written, OPEN-037, OPEN-039 and OPEN-040–044 were still being finalized; their later 30 December 2026 resolutions are recorded below and in the linked technical specifications.
+These decisions supersede conflicting earlier Building Module wording about shared live inheritance, Sync to Children, Archive/Restore, separate Visual/Logic State categories, unrestricted external binding, and unresolved autosave/offline/Preview questions. At the time this record was written, OPEN-037, OPEN-039 and OPEN-040–044 were still being finalized; their later 30 December 2026 resolutions are recorded below and in the linked technical specifications. The statement about OPEN-037, OPEN-039 and OPEN-040–044 being in progress is historical and was superseded later on 30 December 2026: OPEN-037 and OPEN-039 are now design-resolved, OPEN-041 has an Owner decision, and OPEN-040/042–044 have engineering contracts.
 
 
 ## 2026-12-30 — Lexigraph 2.1 UI Building Module scope
