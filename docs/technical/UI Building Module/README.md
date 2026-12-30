@@ -7,7 +7,7 @@
 
 ## Purpose
 
-UI Building Module is an ADMIN-only visual authoring system for building and customizing official Lexigraph Pages. It is part of Lexigraph itself, not a separate microsite or an unrestricted page scripting environment.
+UI Building Module is an ADMIN-only visual authoring system. **Lexigraph 2.1 focuses on the foundation for building new official Lexigraph Pages.** Editing existing hard-coded Lexigraph UI is deferred to a future child version and is not part of 2.1. It is part of Lexigraph itself, not a separate microsite or an unrestricted page scripting environment.
 
 Entry point: **Admin → Custom Configuration → Building Mode**.
 
@@ -33,9 +33,9 @@ The Admin authors primarily on a Laptop. The editor adapts to Tablet and Mobile 
 ## Approved product baseline
 
 - Building Mode is ADMIN-only.
-- Admin may create new Pages and customize existing Pages. Admin-created Pages are official Lexigraph Pages.
+- Admin may create new official Lexigraph Pages. Existing UI customization is a future child-version scope, not a 2.1 capability.
 - Each Page can be exposed through Navigation, linked from another Page, or left Unlisted.
-- System Pages must be protected against accidental deletion or breakage while allowing explicitly supported customization.
+- Existing System Pages are outside the 2.1 editing surface and must not be mutated by the Page-building foundation. Any future customization rules require a separate child-version specification.
 - Component Library V1 contains the 19 components listed in document 04.
 - Components support unlimited nesting. Reusable Components use a shared Library across Lexigraph.
 - Reusable Definitions are saved parent templates. Instances are independent snapshots; Custom Variations remain linked to a parent. Parent deletion permanently deletes linked Variations but preserves existing Instances. No Sync to Children or Archive/Restore.
@@ -54,8 +54,8 @@ The Admin authors primarily on a Laptop. The editor adapts to Tablet and Mobile 
 3. **Phase C — Component System:** editing operations, nesting, reusable instances, states and action composition.
 4. **Phase D — Draft & Preview:** autosave, recovery, responsive preview and validation.
 5. **Phase E — Global Publishing:** global activation, authorization, failure handling and active-version protection.
-6. **Phase F — Version History & Rollback:** immutable published history and restoration.
-7. **Phase G — Integration & Acceptance:** Page integration, role/security checks, responsive behavior and end-to-end acceptance.
+6. **Phase F — Version History & Rollback:** immutable published history and restoration for Admin-authored Pages.
+7. **Phase G — Integration & Acceptance:** integrate the Page-building foundation, Navigation Triggers, role/security checks, responsive behavior and end-to-end acceptance. Existing hard-coded UI editing is excluded.
 
 ## Open design questions
 
@@ -63,7 +63,7 @@ All unresolved product and technical questions are tracked in [The Opened](../..
 
 ## Approval and implementation boundary
 
-Phase B is implemented and merged. The owner has authorized Phases C, D and E in sequence. This authorization does not resolve the open technical contracts or authorize unreviewed architecture. Documentation must precede implementation; resolve affected open decisions before coding. Exact-head CI is required. Merge, production schema migrations/data operations, configuration changes and deployment remain separately gated.
+Phase B is implemented and merged. The current product stage is **Lexigraph 2.1 — Page-building foundation**. Phases C–G complete and validate this foundation for Admin-authored Pages; they do not include editing existing hard-coded UI. That capability is deferred to a future child version, to be scoped only when requested by the owner. This authorization does not resolve the open technical contracts or authorize unreviewed architecture. Documentation must precede implementation; resolve affected open decisions before coding. Exact-head CI is required. Merge, production schema migrations/data operations, configuration changes and deployment remain separately gated.
 
 
 **C–D–E implementation note (30 December 2026):** PR #172 contains the first implementation slice and exact-head CI passed. Full phase acceptance is still in progress; see PR #172 for remaining gaps and release boundaries.
