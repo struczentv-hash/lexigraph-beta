@@ -471,9 +471,11 @@ export class BuildingService {
       const trigger = await this.prisma.buildingNavigationTrigger.findFirst({ where: { pageId: page.id }, select: { id: true } });
       if (!trigger) throw new NotFoundException("Published Page not found.");
     }
-    return this.prisma.buildingPublishedVersion.findUnique({
+    const version = await this.prisma.buildingPublishedVersion.findUnique({
       where: { pageId_versionNumber: { pageId: page.id, versionNumber: page.activeVersionNumber } },
       select: { content: true, versionNumber: true, contentHash: true, createdAt: true },
     });
+    if (!version) throw new NotFoundException("Published Page snapshot not found.");
+    return { ...version, page: { title: page.title, slug: page.slug } };
   }
 }
