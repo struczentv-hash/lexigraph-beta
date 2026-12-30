@@ -48,15 +48,22 @@ Unlisted currently means “not listed in Navigation.” It has not yet been dec
 
 Do not describe Unlisted as private, secret, authenticated-only or inaccessible until the owner decides the policy.
 
-## 4. Navigation and Page links
+## 4. Navigation Triggers and Page links
 
-- Navigation exposure is configured per Page.
-- Page Link exposure allows a Page to be referenced from another Page.
-- The editor should provide a supported Page-link target rather than requiring arbitrary URL construction.
-- A Page may be unlisted in Navigation while still being linked from another Page.
-- Navigation ordering, grouping, role visibility and collision handling require detailed specification before implementation.
+A Page and a Navigation Trigger are separate records with independent lifecycles.
 
-This direction does not automatically authorize a global redesign of the existing primary navigation.
+- Publishing a Page does not automatically add it to Navigation.
+- Admin creates a Navigation Trigger after its target Page has at least one active Published Version.
+- A Draft Page cannot be selected as a Trigger target. The backend must reject creation or retargeting to a Page without an active Published Version.
+- Admin chooses the Trigger label (for example, **Abc**), selects the published target Page (for example, **Page ABC**) and sets its position in the Main Navigation.
+- Trigger ordering is explicit and persisted. Reordering triggers must not change Page content, Page identity or Published Versions.
+- A Trigger opens its target Page inside the existing Lexigraph application and navigation shell, on the existing project domain. It does not create a separate website, domain or hosting surface.
+- Removing a Trigger removes only that navigation entry; it does not delete or unpublish the target Page.
+- A Trigger may be retargeted only to another already-published Page.
+- Page Link components remain a separate mechanism for links inside Page content. Their target validation must also require a published internal Page.
+- Navigation Trigger visibility is not the same as Page authorization. Existing direct-access policy remains governed by the unresolved access-policy section below.
+
+The approved V1 Trigger placement is the existing Main Navigation. Grouping, role-based visibility, nested trigger menus and additional trigger locations are not included until separately specified.
 
 ## 5. System Pages
 
@@ -72,7 +79,7 @@ The protected-page inventory and per-Page customization matrix are tracked in [T
 
 ## 6. Page lifecycle
 
-The product baseline includes Draft editing, Publish and Published Version history. Detailed Page lifecycle and reference rules are tracked in [The Opened](../../The_Opened.md).
+The product baseline includes Draft editing, Publish and Published Version history. Navigation Triggers are created only after Publish and reference the Page record, not a Draft snapshot. A later Publish or Rollback changes the active Page content without changing Trigger identity or order. Detailed Page lifecycle and reference rules are tracked in [The Opened](../../The_Opened.md).
 
 At minimum:
 - editing a Draft does not alter Published content;
@@ -84,7 +91,10 @@ At minimum:
 
 - ADMIN can create an official Page and edit supported existing Pages.
 - USER cannot enter Building Mode or invoke its APIs.
-- Navigation, Page Link and Unlisted are distinguishable and configured per Page.
+- Admin can create, rename, retarget and reorder Main Navigation Triggers; a Trigger can target only a Page with an active Published Version.
+- Publishing a Page does not automatically add a Trigger; deleting a Trigger does not delete its Page.
+- Trigger activation opens the target Page within the existing Lexigraph application shell and domain.
+- Page Link components remain distinct from Navigation Triggers.
 - Resolve Unlisted direct URL behavior as tracked in [The Opened](../../The_Opened.md) before release.
 - Protected System Pages cannot be accidentally deleted or structurally broken.
 - Links to Pages resolve safely and do not bypass access checks.
@@ -96,8 +106,8 @@ At minimum:
 The authoritative unresolved Page-management questions are tracked in [The Opened](../../The_Opened.md).
 
 
-## 9. Phase G Page Link implementation status — PR #173
+## 9. Phase G implementation status — PR #173
 
-The V1 Link component can select a published Page whose exposure is PAGE_LINK. The published renderer resolves that selected internal target through the existing /p/:slug route; the server-side resolver remains authoritative for whether the target can be served.
+The existing PR #173 Page Link slice is not the final Navigation model. It must be reconciled with the independent Navigation Trigger design above. In particular, a Page's exposure value must not automatically create a Navigation entry, and a Page Link component must not be used as a substitute for a Navigation Trigger.
 
-This does not implement global Navigation placement, ordering, grouping or role visibility. It also does not resolve Unlisted direct-access behavior or the System Page customization/protection matrix. Those remain owner-decision gates and must not be inferred from the Page Link implementation.
+Unlisted direct-access behavior and the System Page customization/protection matrix remain owner-decision gates. Navigation Trigger creation is ADMIN-only; public rendering continues to enforce the server-side Page access policy.
