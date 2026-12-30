@@ -1,3 +1,14 @@
+## 2026-12-30 — Lexigraph 2.1 UI Building Module scope clarification (PR #174 documentation update)
+
+- Owner clarified that the current 2.1 stage focuses only on the foundation for building new official Admin-authored Pages.
+- Existing hard-coded Lexigraph UI/System Page editing is explicitly excluded from 2.1.
+- The Phase B Edit mode destination is a placeholder, not a functional existing-UI editor.
+- Existing UI Editing, React Page migration, editable/locked System Page regions and Access/UI mutation are deferred to a future child version, only when requested by the owner.
+- Reconciled the Roadmap, Technical README, Architecture and Page Management specifications, The Ongoing and Owner Decisions to remove conflicting implications that existing UI editing is part of current scope.
+- The remaining Phase C–G roadmap describes the Page-building foundation and its acceptance, not existing UI customization.
+- Documentation-only update; no source code, schema, migration, production data operation, configuration or deployment change.
+- Git attribution: The Grand Prophet.
+
 ## 2026-12-30 — UI Building Module Phase F and Phase G Navigation Triggers (PR #173, merged)
 
 - Added immutable Published Version history and version-detail endpoints guarded by the existing ADMIN controller guard.
