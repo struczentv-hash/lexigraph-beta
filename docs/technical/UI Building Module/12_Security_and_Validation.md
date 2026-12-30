@@ -65,14 +65,20 @@ Preview is not permission to mutate production user data.
 - Preview must clearly identify itself as a simulation/preview.
 - A preview session must not grant Admin API privileges to non-Admin users.
 
-## 7. Reusable definition safety
+## 7. Reusable Definition and State Definition safety
 
-- Archived definitions cannot be selected for new instances.
-- Existing instances continue to function while their definition is archived.
-- Restore makes the definition available again.
-- Permanent deletion is permitted only after all instances/references are removed.
-- Shared definition updates must preserve instance-level overrides.
-- Sync to Children must be explicit and must not silently destroy local overrides.
+Reusable Definitions and Custom Variations follow the independent snapshot lifecycle in document 05:
+- Definitions have no Archive/Restore lifecycle.
+- Deleting a parent Definition permanently deletes its linked Custom Variations.
+- Existing Reusable Instances remain functional independent snapshots after parent/Variation deletion.
+- Parent edits affect future Instances only. There is no Sync to Children operation.
+
+Shared State Definitions follow the snapshot lifecycle in document 06:
+- Drafts and Reusable Instances retain the State Definition configuration snapshot they adopted.
+- Editing a shared source affects future uses only; it does not silently mutate existing Drafts, Instances or Published Versions.
+- Deleting a shared source prevents future use but does not invalidate existing snapshots.
+- Updating an existing Draft to a newer State Definition version requires an explicit Admin action.
+- Published Version snapshots remain immutable.
 
 ## 8. Operational boundaries
 
