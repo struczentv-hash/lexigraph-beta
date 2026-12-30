@@ -1424,3 +1424,12 @@ This remains a partial implementation increment. Full Property/State authoring U
 - Updated editor viewport sizing to use the full browser viewport, with responsive toolbar/body sizing.
 - Git attribution: The Grand Prophet.
 - CI and browser acceptance are pending; no merge, production deployment or production test is claimed.
+
+
+## 2026-12-30 — HF#A-1 root-cause correction
+
+- Owner reported that the primary Navigation Bar remained hidden after PR #181 was merged.
+- Inspection of `main` identified the missed cause: the HF-01 `.building-mode-page` CSS selector still applied fixed viewport positioning and `z-index: 1200` to the landing page, covering the application Navigation Bar.
+- Corrected the CSS so the landing page remains in normal workspace flow; the active Draft Editor retains its dedicated `.building-editor-fullscreen` fixed layer.
+- This is a corrective implementation proposal, not a verified fix. CI and browser acceptance remain pending.
+- Git attribution: The Grand Prophet.
