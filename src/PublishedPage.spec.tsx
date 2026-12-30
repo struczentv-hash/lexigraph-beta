@@ -32,7 +32,7 @@ describe("Published Building component transforms and Data Bindings", () => {
     const html = renderToStaticMarkup(
       <PublishedPage page={{ title: "Transforms", slug: "transforms" }} content={{ schemaVersion: 1, root: { id: "root", type: "Section", props: {}, children: nodes } }} />,
     );
-    expect((html.match(/transform:translate\(/g) ?? [])).toHaveLength(5);
+    expect((html.match(/transform:translate\(/g) ?? [])).toHaveLength(6);
     expect(html).toContain('style="transform:translate(1px, 2px) rotate(30deg);transform-origin:center"><span');
   });
 
