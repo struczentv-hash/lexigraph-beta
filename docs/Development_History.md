@@ -1371,3 +1371,13 @@ This remains a partial implementation increment. Full Property/State authoring U
 - Integrated State-value overrides into Live/Full editor Preview; PublishedPage already resolves built-in and custom State values from the same snapshot structure.
 - Verified exact-head Push CI and PR CI after the editor integration; both workflow suites passed.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-30 — UI Building Module large Phase D roadmap
+
+- Expanded Phase D into seven independently testable workstreams: D0 baseline audit and acceptance contract; D1 durable Draft Save Lifecycle; D2 Offline Editing and Local Recovery; D3 Structured Validation and Error Navigation; D4 Live Preview and Full Preview; D5 Concurrency, Transaction and Failure Resilience; D6 End-to-End Integration and Phase D Exit.
+- Distinguished the partial Draft/autosave/recovery foundation already merged in PR #176 from the remaining Phase D acceptance requirements.
+- Preserved the approved 800 ms debounce, six save states, revision-checked synchronization, local recovery preservation, explicit conflict choices, Live/Full Preview source rules and Preview isolation.
+- Explicitly excluded Phase E Publish/activation, existing hard-coded UI editing, multiple parallel Drafts, collaborative merge and arbitrary scripting/network access.
+- Documentation-only roadmap update. No source code, schema, migration, production data operation, configuration change, merge or deployment.
+- Git attribution: The Grand Prophet.
