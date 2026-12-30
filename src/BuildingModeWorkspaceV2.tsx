@@ -140,6 +140,7 @@ export default function BuildingModeWorkspace({apiRequest}:{apiRequest:ApiReques
  };
  useEffect(()=>{
   const onKeyDown=(event:KeyboardEvent)=>{
+   if(preview!=="edit")return;
    const target=event.target as HTMLElement|null;
    if(target&&(target.isContentEditable||["INPUT","TEXTAREA","SELECT","BUTTON"].includes(target.tagName)))return;
    const mod=event.ctrlKey||event.metaKey;
@@ -164,7 +165,7 @@ export default function BuildingModeWorkspace({apiRequest}:{apiRequest:ApiReques
    }
   };
   window.addEventListener("keydown",onKeyDown);return()=>window.removeEventListener("keydown",onKeyDown);
- },[selectedIds,selected,content,propertySchemas]);
+ },[selectedIds,selected,content,propertySchemas,preview]);
  const saveComponentDefaults=async(clear=false)=>{
   if(!selectedNode)return;
   try{const result=await apiRequest<{revision:number;defaults:Record<string,Record<string,unknown>>}>(`/building/property-defaults/${encodeURIComponent(selectedNode.type)}`,{method:"PUT",body:JSON.stringify({expectedRevision:configRevision,values:clear?{}:selectedNode.props})});setConfigRevision(result.revision);setPropertyDefaults(result.defaults??{});setError(clear?"Component defaults cleared.":"Component defaults saved.");}
