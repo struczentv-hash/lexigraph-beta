@@ -188,6 +188,26 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent.root.children.every(node => node.props.width === "320px"), "One Redo did not restore the entire batch Property transaction.");
 
+    const multiIds = savedContent.root.children.map(node => node.id);
+    assert(multiIds.length >= 2, "Two sibling Components are required for multi-selection drag acceptance.");
+    const firstCanvasNode = pageView.locator(`[data-building-node-id="${multiIds[0]}"]`);
+    const secondCanvasNode = pageView.locator(`[data-building-node-id="${multiIds[1]}"]`);
+    await layerButtons.nth(1).click();
+    await secondCanvasNode.click({ modifiers: ["Shift"] });
+    await pageView.getByText("2 Components", { exact: true }).waitFor();
+    const firstBeforeMove = await firstCanvasNode.boundingBox();
+    assert(firstBeforeMove, "The first selected Canvas Component must be measurable.");
+    await pageView.mouse.move(firstBeforeMove.x + firstBeforeMove.width / 2, firstBeforeMove.y + firstBeforeMove.height / 2);
+    await pageView.mouse.down();
+    await pageView.mouse.move(firstBeforeMove.x + firstBeforeMove.width / 2 + 18, firstBeforeMove.y + firstBeforeMove.height / 2 + 12, { steps: 3 });
+    await pageView.mouse.up();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const movedSelection = new Map(savedContent.root.children.map(node => [node.id, node]));
+    assert(Number(movedSelection.get(multiIds[0])?.props.offsetX) === Number(savedContent.root.children.find(node => node.id === multiIds[0])?.props.offsetX), "The dragged selected Component must remain in the Draft.");
+    assert(Number(movedSelection.get(multiIds[1])?.props.offsetX) === 18 && Number(movedSelection.get(multiIds[1])?.props.offsetY) === 12, "Canvas dragging one selected Component must move the full selected sibling set.");
+
+
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Button", exact: true }).click();
     await pageView.getByRole("button", { name: "interactions", exact: true }).click();
