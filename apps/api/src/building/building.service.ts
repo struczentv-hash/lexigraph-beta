@@ -150,56 +150,72 @@ export class BuildingService {
     const requestedName = name.trim();
     if (!requestedName || requestedName.length > 80) throw new BadRequestException("Reusable Component name must contain 1–80 characters.");
     validateBuildingContent(content);
-    return this.prisma.$transaction(async tx => {
-      if (parentDefinitionId) {
-        const parent = await tx.buildingReusableDefinition.findUnique({
-          where: { id: parentDefinitionId }, select: { id: true, parentDefinitionId: true },
-        });
-        if (!parent || parent.parentDefinitionId !== null) {
-          throw new BadRequestException("A Custom Variation must reference an existing parent Definition, not another Variation.");
+    try {
+      return await this.prisma.$transaction(async tx => {
+        if (parentDefinitionId) {
+          const parent = await tx.buildingReusableDefinition.findUnique({
+            where: { id: parentDefinitionId }, select: { id: true, parentDefinitionId: true },
+          });
+          if (!parent || parent.parentDefinitionId !== null) {
+            throw new BadRequestException("A Custom Variation must reference an existing parent Definition, not another Variation.");
+          }
         }
-      }
-      let clean = requestedName;
-      if (parentDefinitionId) {
-        const siblings = await tx.buildingReusableDefinition.findMany({
-          where: { parentDefinitionId }, select: { name: true },
+        let clean = requestedName;
+        if (parentDefinitionId) {
+          const siblings = await tx.buildingReusableDefinition.findMany({
+            where: { parentDefinitionId }, select: { name: true },
+          });
+          clean = nextVariationName(clean, siblings.map(item => item.name));
+        }
+        return tx.buildingReusableDefinition.create({
+          data: {
+            name: clean,
+            description: description?.trim() || null,
+            content: content as Prisma.InputJsonValue,
+            createdByAdminId: adminId,
+            parentDefinitionId,
+          },
         });
-        clean = nextVariationName(clean, siblings.map(item => item.name));
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    } catch (error) {
+      if (error instanceof ConflictException) throw error;
+      if (isSerializationConflict(error)) {
+        throw new ConflictException("Reusable Components changed concurrently. Retry the operation.");
       }
-      return tx.buildingReusableDefinition.create({
-        data: {
-          name: clean,
-          description: description?.trim() || null,
-          content: content as Prisma.InputJsonValue,
-          createdByAdminId: adminId,
-          parentDefinitionId,
-        },
-      });
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+      throw error;
+    }
   }
 
   async updateDefinition(id: string, name: string, description: string | null, content: unknown) {
     const clean = name.trim();
     if (!clean || clean.length > 80) throw new BadRequestException("Reusable Component name must contain 1–80 characters.");
     validateBuildingContent(content);
-    return this.prisma.$transaction(async tx => {
-      const existing = await tx.buildingReusableDefinition.findUnique({
-        where: { id }, select: { id: true, parentDefinitionId: true },
-      });
-      if (!existing) throw new NotFoundException("Reusable Component definition not found.");
-      let finalName = clean;
-      if (existing.parentDefinitionId) {
-        const siblings = await tx.buildingReusableDefinition.findMany({
-          where: { parentDefinitionId: existing.parentDefinitionId, id: { not: id } },
-          select: { name: true },
+    try {
+      return await this.prisma.$transaction(async tx => {
+        const existing = await tx.buildingReusableDefinition.findUnique({
+          where: { id }, select: { id: true, parentDefinitionId: true },
         });
-        finalName = nextVariationName(clean, siblings.map(item => item.name));
+        if (!existing) throw new NotFoundException("Reusable Component definition not found.");
+        let finalName = clean;
+        if (existing.parentDefinitionId) {
+          const siblings = await tx.buildingReusableDefinition.findMany({
+            where: { parentDefinitionId: existing.parentDefinitionId, id: { not: id } },
+            select: { name: true },
+          });
+          finalName = nextVariationName(clean, siblings.map(item => item.name));
+        }
+        return tx.buildingReusableDefinition.update({
+          where: { id },
+          data: { name: finalName, description: description?.trim() || null, content: content as Prisma.InputJsonValue },
+        });
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    } catch (error) {
+      if (error instanceof ConflictException) throw error;
+      if (isSerializationConflict(error)) {
+        throw new ConflictException("Reusable Components changed concurrently. Reload and retry the edit.");
       }
-      return tx.buildingReusableDefinition.update({
-        where: { id },
-        data: { name: finalName, description: description?.trim() || null, content: content as Prisma.InputJsonValue },
-      });
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+      throw error;
+    }
   }
 
   async deleteDefinition(id: string) {
