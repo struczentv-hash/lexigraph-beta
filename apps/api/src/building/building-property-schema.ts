@@ -153,6 +153,9 @@ export function validateBuildingProperties(componentId: string, componentType: s
     if (definition.dependsOn && !evaluateBuildingPropertyCondition(props, definition.dependsOn)) {
       throw new BadRequestException({ code: "BUILDING_PROPERTY_DEPENDENCY_CONFLICT", message: `Property "${key}" on Component ${componentId} conflicts with its declared dependency.`, componentId, property: key, dependsOn: definition.dependsOn.property });
     }
+    if (definition.dependsOn && !evaluateBuildingPropertyCondition(props, definition.dependsOn)) {
+      throw new BadRequestException({ code: "BUILDING_PROPERTY_DEPENDENCY_CONFLICT", message: `Property "${key}" conflicts with its declared dependency.`, componentId, property: key, dependsOn: definition.dependsOn.property });
+    }
     let valid = true;
     switch (definition.type) {
       case "String":
