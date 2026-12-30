@@ -73,6 +73,14 @@ export function collectBuildingPageLinkTargets(value: unknown): string[] {
   return [...slugs];
 }
 
+export function assertPublishedNavigationTarget(
+  page: { id: string; activeVersionNumber: number | null } | null,
+): asserts page is { id: string; activeVersionNumber: number } {
+  if (!page || page.activeVersionNumber === null) {
+    throw new BadRequestException("A Navigation Trigger can target only an already-published Page.");
+  }
+}
+
 export function validateNavigationTriggerLabel(label: string): string {
   const clean = label.trim();
   if (!clean || clean.length > 60) throw new BadRequestException("Trigger label must contain 1–60 characters.");
@@ -281,9 +289,7 @@ export class BuildingService {
     const clean = validateNavigationTriggerLabel(label);
     return this.prisma.$transaction(async tx => {
       const page = await tx.buildingPage.findUnique({ where: { id: pageId }, select: { id: true, activeVersionNumber: true } });
-      if (!page || page.activeVersionNumber === null) {
-        throw new BadRequestException("A Navigation Trigger can target only an already-published Page.");
-      }
+      assertPublishedNavigationTarget(page);
       const last = await tx.buildingNavigationTrigger.findFirst({ orderBy: { position: "desc" }, select: { position: true } });
       const position = (last?.position ?? -1) + 1;
       return tx.buildingNavigationTrigger.create({
