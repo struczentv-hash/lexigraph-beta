@@ -15,7 +15,7 @@ type JsonObject = Record<string, unknown>;
 function object(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function validateContent(value: unknown): asserts value is JsonObject {
+export function validateBuildingContent(value: unknown): asserts value is JsonObject {
   if (!object(value) || value.schemaVersion !== 1 || !object(value.root)) {
     throw new BadRequestException("Page content must use schemaVersion 1 and contain a root component.");
   }
@@ -101,7 +101,7 @@ export class BuildingService {
   }
 
   async saveDraft(adminId: string, pageId: string, content: unknown, expectedRevision: number) {
-    validateContent(content);
+    validateBuildingContent(content);
     if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
       throw new BadRequestException("expectedRevision must be a non-negative integer.");
     }
@@ -130,7 +130,7 @@ export class BuildingService {
       const page = await tx.buildingPage.findUnique({ where: { id: pageId }, include: { draft: true } });
       if (!page?.draft) throw new NotFoundException("Page or Draft not found.");
       if (page.draft.revision !== expectedRevision) throw new ConflictException("Draft changed. Reload before publishing.");
-      validateContent(page.draft.content);
+      validateBuildingContent(page.draft.content);
       const content = page.draft.content as Prisma.InputJsonValue;
       const serialized = JSON.stringify(content);
       const contentHash = createHash("sha256").update(serialized).digest("hex");
