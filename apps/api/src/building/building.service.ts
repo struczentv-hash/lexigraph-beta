@@ -50,6 +50,7 @@ export function validateBuildingContent(value: unknown): asserts value is JsonOb
     }
     if (node.stateConfig !== undefined) validateComponentStateConfig(node.id, node.type, node.stateConfig);
     if (node.action !== undefined) {
+      if (node.type !== "Button") throw new BadRequestException({ code: "BUILDING_ACTION_COMPONENT_UNSUPPORTED", message: `Component ${node.id} cannot host an Action; only Button is supported.`, componentId: node.id });
       if (!object(node.action) || Object.keys(node.action).some(key => !["id", "input"].includes(key))
         || typeof node.action.id !== "string") {
         throw new BadRequestException({ code: "BUILDING_ACTION_INVALID", message: `Component ${node.id} has an invalid Action reference.`, componentId: node.id });
