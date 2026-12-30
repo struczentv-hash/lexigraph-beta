@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
-import { assertPublishedNavigationTarget, isSerializationConflict, nextVariationName, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
+import { assertPublishedNavigationTarget, isSerializationConflict, isUniqueConstraintConflict, nextVariationName, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
 
 type TestNode = { id: string; type: string; props: Record<string, unknown>; children: TestNode[]; notes?: string };
 type TestContent = { schemaVersion: number; root: TestNode };
@@ -109,5 +109,16 @@ describe("Draft serializable conflict classification", () => {
     expect(isSerializationConflict({ code: "P2002" })).toBe(false);
     expect(isSerializationConflict(new Error("network error"))).toBe(false);
     expect(isSerializationConflict(null)).toBe(false);
+  });
+});
+
+describe("Initial Draft save conflict classification", () => {
+  it("recognizes unique constraint conflicts", () => {
+    expect(isUniqueConstraintConflict({ code: "P2002" })).toBe(true);
+  });
+
+  it("does not convert unrelated database failures into conflicts", () => {
+    expect(isUniqueConstraintConflict({ code: "P1001" })).toBe(false);
+    expect(isUniqueConstraintConflict(new Error("database unavailable"))).toBe(false);
   });
 });
