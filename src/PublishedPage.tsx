@@ -1,10 +1,21 @@
 import type { CSSProperties, ReactNode } from "react";
-type Node={id:string;type:string;props?:Record<string,unknown>;children?:Node[]};
+type ActionReference={id:string;input?:Record<string,unknown>};
+type DataBinding={property:string;bindingId:"D001"|"D002"};
+type Node={id:string;type:string;props?:Record<string,unknown>;children?:Node[];action?:ActionReference;bindings?:DataBinding[]};
 export type PublishedContent={schemaVersion:number;root:Node};
-function RenderNode({node}:{node:Node}){
- const p=node.props??{},children=(node.children??[]).map(child=><RenderNode key={child.id} node={child}/>);
- const text=String(p.text??p.label??"");
+export type PublishedPageContext={title:string;slug:string};
+function boundValue(node:Node,property:string,page:PublishedPageContext):unknown{
+ const binding=node.bindings?.find(item=>item.property===property);
+ if(!binding)return node.props?.[property];
+ if(binding.bindingId==="D001")return page.title;
+ if(binding.bindingId==="D002")return page.slug;
+ return undefined;
+}
+function RenderNode({node,page}:{node:Node;page:PublishedPageContext}){
+ const p=node.props??{},children=(node.children??[]).map(child=><RenderNode key={child.id} node={child} page={page}/>);
+ const text=String(boundValue(node,"text",page)??boundValue(node,"label",page)??"");
  const style:CSSProperties={background:typeof p.background==="string"?p.background:undefined,color:typeof p.color==="string"?p.color:undefined,padding:typeof p.padding==="string"?p.padding:undefined};
+ const navigate=()=>{if(node.action?.id!=="A001")return;const slug=node.action.input?.slug;if(typeof slug==="string"&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug))window.location.assign("/p/"+encodeURIComponent(slug));};
  let view:ReactNode;
  switch(node.type){
  case "Section":case "Container":case "Stack":view=<section style={{...style,display:"flex",flexDirection:"column",gap:12}}>{children}</section>;break;
@@ -19,7 +30,7 @@ function RenderNode({node}:{node:Node}){
  case "Divider":view=<hr/>;break;
  case "Badge":view=<span style={{display:"inline-block",padding:"4px 10px",borderRadius:99,background:"#e8eaff",color:"#3730a3",...style}}>{text}</span>;break;
  case "Link":view=typeof p.targetSlug==="string"&&/^[a-z0-9-]+$/i.test(p.targetSlug)?<a href={"/p/"+encodeURIComponent(p.targetSlug)} style={{color:"#4f46e5",textDecoration:"underline",...style}}>{text}</a>:<span style={{color:"#4f46e5",textDecoration:"underline",...style}}>{text}</span>;break;
- case "Button":view=<button type="button" disabled>{text}</button>;break;
+ case "Button":view=<button type="button" disabled={node.action?.id!=="A001"} onClick={navigate}>{text}</button>;break;
  case "Input":view=<input disabled placeholder={String(p.placeholder??"")}/>;break;
  case "Select":view=<select disabled><option>{String(p.placeholder??"Select")}</option></select>;break;
  case "Empty State":view=<p>{text||"Nothing here yet"}</p>;break;
@@ -28,6 +39,6 @@ function RenderNode({node}:{node:Node}){
  }
  return <>{view}</>;
 }
-export default function PublishedPage({content}:{content:PublishedContent}){
- return <main style={{minHeight:"100dvh",background:"#fff",color:"#172238",padding:"clamp(16px,4vw,48px)"}}><div style={{maxWidth:1440,margin:"0 auto"}}><RenderNode node={content.root}/></div></main>;
+export default function PublishedPage({content,page}:{content:PublishedContent;page:PublishedPageContext}){
+ return <main style={{minHeight:"100dvh",background:"#fff",color:"#172238",padding:"clamp(16px,4vw,48px)"}}><div style={{maxWidth:1440,margin:"0 auto"}}><RenderNode node={content.root} page={page}/></div></main>;
 }
