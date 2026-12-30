@@ -1,5 +1,5 @@
 import { BadRequestException } from "@nestjs/common";
-import { evaluateBuildingPropertyCondition, validateBuildingProperties, type BuildingPropertyCondition } from "./building-property-schema.js";
+import { evaluateBuildingPropertyCondition, getBuildingPropertySchema, validateBuildingProperties, type BuildingPropertyCondition } from "./building-property-schema.js";
 
 export type BuiltInComponentState = "Normal" | "Hover" | "Loading" | "Disabled" | "Error";
 export type CustomComponentStateDefinition = {
