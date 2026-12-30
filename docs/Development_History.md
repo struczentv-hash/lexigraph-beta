@@ -1267,3 +1267,12 @@ The owner authorized implementation of Phases G and H on existing PR #164. The o
 ## 2026-12-30 — C–D–E implementation slice
 
 PR #172 now contains additive Page/Draft/Published Version/Reusable Definition persistence, ADMIN APIs, 19-component document validation, basic component authoring, reusable snapshot insertion, autosave/local recovery, Live/Full Preview and transactional Publish. Exact-head GitHub Actions run #52675871436 passed both required jobs on dd9c8f15f0c271bafce8385f8b642fede4a0c896. Remaining acceptance gaps: reusable edit/Sync/override conflicts; multi-select/full drag-drop/resize; complete property/state contracts; typed Action Registry; public Navigation/Page Link integration and remaining access policies. No merge or production deployment.
+
+
+## 2026-12-30 — Building Mode Navigation Trigger specification
+
+- Corrected the Page model: Pages are internal Lexigraph application Pages, not separate websites or domains.
+- Recorded the owner's decision that Page and Navigation Trigger are independent records. A Page is drafted and published first; only then may Admin create a Trigger targeting it.
+- Admin controls the Trigger label and its position in the existing Main Navigation. Trigger activation opens the published Page within the existing application shell. Removing a Trigger does not delete or unpublish its Page.
+- Page Link components remain separate from Navigation Triggers. Grouping, role visibility, nested navigation and additional Trigger locations remain out of scope pending further owner decisions.
+- Documentation-first update on the existing PR #173 branch; implementation follows in the same PR. No merge or deployment is authorized.
