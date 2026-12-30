@@ -197,7 +197,16 @@ Add browser-level coverage for global/local background precedence and coverage; 
 
 | ID | Reported issue | Required behavior | Implementation status |
 |---|---|---|---|
-| HF#A-1 | Navigation Bar is hidden on the Building Mode landing page. | Keep the application Navigation Bar visible on `/admin/custom-configuration/building-mode`; hide it only while an existing/new Draft is open in the Draft Editor. | Implemented in PR branch; pending CI and owner verification. |
+| HF#A-1 | Navigation Bar is hidden on the Building Mode landing page. | Keep the application Navigation Bar visible on `/admin/custom-configuration/building-mode`; hide it only while an existing/new Draft is open in the Draft Editor. | PR #181 did not fix the reported behavior. Root cause identified on main: the HF-01 `.building-mode-page` rule still applies `position:fixed; inset:0; z-index:1200` unconditionally and overlays the application Navigation Bar. Corrective CSS change is proposed in PR branch; pending CI and owner verification. |
 | HF#A-2 | Draft Editor does not occupy the full viewport and has no dedicated Exit control. | An opened Draft Editor occupies the full viewport (100vw × 100dvh), independent of the application shell, and exposes an Exit control returning to the Building Mode landing page. | Implemented in PR branch; pending CI and owner verification. |
 
 The accidental note “Thêm nội dung văn bản” from the source document is excluded. The Building Mode landing page remains within the normal application shell; only the active Draft Editor receives the fullscreen overlay. Exit returns to the landing route without deleting the Draft. No merge or production rollout is included in this change.
+
+
+## 2026-12-30 — HF#A-1 corrective follow-up
+
+- Owner confirmed that the primary Navigation Bar remains hidden on the Building Mode landing page after PR #181 was merged.
+- Root cause found in the HF-01 CSS: `.building-mode-page` still receives unconditional fixed positioning and `z-index: 1200`, so it overlays the normal `.admin-shell` sidebar despite the removal of the route-wide fullscreen return in `App.tsx`.
+- Proposed correction: keep `.building-mode-page` in normal workspace flow; reserve fixed fullscreen positioning for `.building-editor-fullscreen` while an actual Draft Editor is open.
+- Implementation is in branch `fix/building-mode-landing-navigation-layer`; CI and browser acceptance are not yet verified.
+- Git attribution: The Grand Prophet.
