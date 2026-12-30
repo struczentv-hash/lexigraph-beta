@@ -369,3 +369,16 @@ Admin can save/clear per-Component defaults and newly inserted Components inheri
 
 PR #177 merged the A/B Property and Unified State implementation. PR #178 completes the remaining Canvas & Selection and Action Registry & Data Binding scope. Exit requires schema-aware batch Property editing, compatible multi-selection structural moves, atomic undo/redo, typed size/transform and keyboard controls, backend validation of typed Action/Data Binding references and published targets, safe Preview/Published runtime behavior, regression tests and Chromium acceptance. The registry remains allowlisted: no arbitrary JavaScript, SQL, URLs or unrestricted HTTP. No production deployment or data operation.
 
+## 13. Future Existing Page Edit Mode — clarified product direction (30 December 2026)
+
+The owner clarified the intended Edit Mode experience. This is a future child-version direction only; it does not expand Lexigraph 2.1 or authorize implementation.
+
+- An eligible existing Page exposes an Admin-only **Edit Page** button/control; ordinary visitors do not see it.
+- Activating the control opens the existing Draft belonging to that same Page in the shared Building Module editor. It does not create a new Page or directly mutate Published UI.
+- The original assistant/system-created Page UI must be preserved as structured editable assets/Components, not only as a flattened render. The Admin can then visually reposition, resize, restyle, add/remove Components, change layout and configure supported interactions.
+- Building Module remains the single shared visual editor. Edit Mode is an entry flow into the existing Page Draft.
+- Saving changes the Draft only. Existing Publish and immutable Published Version rules determine when visitors receive the changes.
+
+The owner's earlier phrase “hidden UI” refers to the Admin-only Edit Page control, not a hidden content Component that is toggled visible inside the Page.
+
+This direction does not authorize arbitrary hard-coded React/System Page conversion or mutation. Legacy UI adaptation, protected/locked System Page regions, eligibility/access policy and behavior when no existing Draft is available require separate design and owner review. The Phase B Edit mode placeholder remains non-functional until a future child-version implementation is explicitly authorized.
