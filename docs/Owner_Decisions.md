@@ -444,7 +444,7 @@ The owner explicitly overrides the previous reduced-motion rule for the availabi
 ### Product scope and Pages
 - Building Mode is ADMIN-only and is located at **Admin → Custom Configuration → Building Mode**.
 - Admin authors primarily on Laptop. The Building Workspace adapts responsively to Tablet/Mobile and supports viewport preview; Pages do not have separate device-specific designs.
-- Admin may create new Pages and customize existing Pages. Admin-created Pages are official parts of Lexigraph, not separate microsites. This explicitly supersedes the initial existing-Pages-only/no-new-Pages restriction.
+- Admin-created Pages are official parts of Lexigraph, not separate microsites. The long-term product direction may include both new Pages and customization of existing UI; however, Lexigraph 2.1 is limited to the foundation for building new Pages. Existing hard-coded UI/System Page editing is deferred to a future child version and is not authorized or in scope now.
 - Each Page's exposure mode is configured as Navigation, Page Link or Unlisted. Unlisted means not exposed in Navigation by default; direct URL access policy remains undecided.
 - System Pages must be protected against accidental deletion or breakage while retaining supported customization.
 
@@ -485,7 +485,7 @@ Under **Admin → Custom Configuration → Building Mode**, provide three subnav
 
 1. **Create new draft** — the area for building/authoring a new Draft.
 2. **Draft** — the area for managing Drafts.
-3. **Edit mode** — enables Admin to leave the Builder flow and edit existing Access settings and UI.
+3. **Edit mode** — an earlier placeholder destination for a future capability. It is not functional in 2.1; actual existing UI/Access editing is deferred to a future child version, only when requested by the owner.
 
 Preserve the distinction between creating a Draft, managing Drafts, and editing existing Access/UI. Do not infer additional permissions or save/publish behavior.
 
@@ -564,3 +564,17 @@ The owner resolved the following C–D design questions during the 30 December 2
 - Validation uses inline component-level feedback plus a consolidated error list. Selecting an error navigates to the affected Component/configuration.
 
 These decisions supersede conflicting earlier Building Module wording about shared live inheritance, Sync to Children, Archive/Restore, separate Visual/Logic State categories, unrestricted external binding, and unresolved autosave/offline/Preview questions. They do not resolve component-specific property schemas (OPEN-037), the detailed state persistence boundary (OPEN-039), or the remaining editor interaction questions (OPEN-040–044).
+
+
+## 2026-12-30 — Lexigraph 2.1 UI Building Module scope
+
+The owner clarified the current product stage:
+
+- **Lexigraph 2.1 focuses only on the foundation of the Page-building mechanism** for Admin-authored official Pages.
+- The 2.1 foundation includes the controlled Component System, Reusable Definitions and Custom Variations, Draft/Preview, approved Data Binding and typed Actions, Publishing, Version History/Rollback, Navigation integration and end-to-end acceptance.
+- **Editing existing hard-coded Lexigraph UI/System Pages is not part of 2.1.**
+- The existing Phase B **Edit mode** destination is only a placeholder and must not be treated as implemented functionality.
+- Existing UI editing, React Page migration, editable/locked System Page regions and Access/UI mutation will be introduced as a **future child version** of the roadmap only when the owner explicitly requests it.
+- Do not begin implementation or pre-emptively expand the 2.1 scope into Existing UI Editing.
+
+Authoritative roadmap: [UI Building Module Roadmap](roadmap/08_ui-building-module.md).
