@@ -34,6 +34,12 @@ describe("Building component document validation", () => {
     expect(() => validateBuildingContent(content)).toThrow(BadRequestException);
   });
 
+  it("rejects event-handler properties", () => {
+    const content = valid();
+    Object.assign(content.root.props, { onClick: "do something" });
+    expect(() => validateBuildingContent(content)).toThrow(BadRequestException);
+  });
+
   it("rejects oversized trees and excessive nesting", () => {
     const content = valid();
     content.root.children = Array.from({ length: 501 }, (_, index) => ({
