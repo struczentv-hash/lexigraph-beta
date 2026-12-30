@@ -191,3 +191,13 @@ Add browser-level coverage for global/local background precedence and coverage; 
 - PR #180 remains open and unmerged. No production deployment or production test is claimed. The production-rollout workflow failed before creating any jobs.
 - Phase D and later 2.1 work remain paused until this hotfix is reviewed and accepted.
 - Git attribution: The Grand Prophet.
+
+
+## Building Mode follow-up — HF#A (2026-12-30)
+
+| ID | Reported issue | Required behavior | Implementation status |
+|---|---|---|---|
+| HF#A-1 | Navigation Bar is hidden on the Building Mode landing page. | Keep the application Navigation Bar visible on `/admin/custom-configuration/building-mode`; hide it only while an existing/new Draft is open in the Draft Editor. | Implemented in PR branch; pending CI and owner verification. |
+| HF#A-2 | Draft Editor does not occupy the full viewport and has no dedicated Exit control. | An opened Draft Editor occupies the full viewport (100vw × 100dvh), independent of the application shell, and exposes an Exit control returning to the Building Mode landing page. | Implemented in PR branch; pending CI and owner verification. |
+
+The accidental note “Thêm nội dung văn bản” from the source document is excluded. The Building Mode landing page remains within the normal application shell; only the active Draft Editor receives the fullscreen overlay. Exit returns to the landing route without deleting the Draft. No merge or production rollout is included in this change.
