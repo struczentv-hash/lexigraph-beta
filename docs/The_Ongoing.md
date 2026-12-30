@@ -180,3 +180,14 @@ The owner directed that the five issues documented in the uploaded `Lỗi.pdf` b
 Add browser-level coverage for global/local background precedence and coverage; taskbar presentation; distinct routed destinations and browser navigation; full-viewport editor geometry with app navigation hidden; and pointer drag repositioning with saved Draft coordinates. Retain existing API, frontend, database, accessibility/keyboard and Chromium acceptance checks. A fix is not complete merely because unit CI passes.
 
 **Status at documentation time:** Reported issues are recorded as required fixes, not yet marked implemented or verified.
+
+
+## Building Mode PDF hotfix — implementation status (2026-12-30)
+
+- PR #180: https://github.com/struczentv-hash/lexigraph-beta/pull/180
+- HF-01–HF-05 implementation and Chromium regression coverage are present on the PR branch.
+- Exact-head commit at verification: `50fbd01f115edd426c69d3e1da9d77baeafcf67f`.
+- Push CI run #3395 and PR CI run #3396 passed all required frontend, backend, database and Chromium jobs.
+- PR #180 remains open and unmerged. No production deployment or production test is claimed. The production-rollout workflow failed before creating any jobs.
+- Phase D and later 2.1 work remain paused until this hotfix is reviewed and accepted.
+- Git attribution: The Grand Prophet.

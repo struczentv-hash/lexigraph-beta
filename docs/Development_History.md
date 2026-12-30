@@ -1403,3 +1403,13 @@ This remains a partial implementation increment. Full Property/State authoring U
 - Background uses the previously approved Hybrid rule (global default, Page/area override); Input/Select runtime expansion and Existing UI Editing remain out of scope.
 - This is a documentation baseline only. No implementation, merge, production configuration change or deployment is implied.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-30 — Building Mode PDF hotfix implementation
+
+- Implemented HF-01 through HF-05 on PR #180: global/application background with local panel override; taskbar-style destination rows; distinct internal routes with browser history; full-viewport authoring; direct Canvas pointer drag and persisted X/Y offsets.
+- Added Chromium regression checks for Custom Configuration and Building Mode background layers, full viewport, taskbar destinations, route/back navigation, Canvas drag persistence and returning to Custom Configuration.
+- Exact-head commit `50fbd01f115edd426c69d3e1da9d77baeafcf67f`: push CI and PR CI both passed frontend, backend, database and browser jobs.
+- PR #180 remains open/unmerged. No deployment or production test.
+- Input/Select runtime expansion and Existing UI Editing remain out of scope.
+- Git attribution: The Grand Prophet.

@@ -2,7 +2,7 @@
 
 **Date:** 30 December 2026  
 **Source:** Owner-uploaded `Lỗi.pdf` (5 pages)  
-**Status:** Approved hotfix scope; implementation and acceptance pending.
+**Status:** Implemented on PR #180; exact-head push and PR CI passed. PR remains open/unmerged; no production deployment or production test.
 
 ## HF-01 — Background Image coverage and precedence
 
