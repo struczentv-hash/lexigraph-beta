@@ -2,7 +2,8 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { createHash, randomUUID } from "node:crypto";
 import { Prisma } from "../generated/prisma/client.js";
 import { PrismaService } from "../prisma/prisma.service.js";
-import { getBuildingPropertySchema, validateBuildingProperties } from "./building-property-schema.js";
+import { getBuildingPropertyDefaults, getBuildingPropertySchema, validateBuildingProperties } from "./building-property-schema.js";
+import { snapshotBuildingStateDefinition, validateAdminPropertyDefaults, validateBuildingStateDefinition, validateStateDefinitionForComponent, type BuildingStateDefinition } from "./building-configuration.js";
 import { validateBuildingAction } from "./building-action-registry.js";
 import { validateComponentStateConfig } from "./building-state-runtime.js";
 
@@ -38,6 +39,15 @@ export function validateBuildingContent(value: unknown): asserts value is JsonOb
     if (!object(node.props ?? {})) throw new BadRequestException("Component props must be an object.");
     const props = (node.props ?? {}) as JsonObject;
     validateBuildingProperties(node.id, node.type, props);
+    if (node.responsiveProps !== undefined) {
+      if (!object(node.responsiveProps) || Object.keys(node.responsiveProps).some(key => !["tablet", "mobile"].includes(key))) {
+        throw new BadRequestException({ code: "BUILDING_RESPONSIVE_INVALID", message: `Component ${node.id} has invalid responsive overrides.`, componentId: node.id });
+      }
+      for (const [breakpoint, override] of Object.entries(node.responsiveProps)) {
+        if (!object(override)) throw new BadRequestException({ code: "BUILDING_RESPONSIVE_INVALID", message: `Component ${node.id} has invalid ${breakpoint} overrides.`, componentId: node.id, breakpoint });
+        validateBuildingProperties(node.id, node.type, override);
+      }
+    }
     if (node.stateConfig !== undefined) validateComponentStateConfig(node.id, node.type, node.stateConfig);
     if (node.action !== undefined) {
       if (!object(node.action) || Object.keys(node.action).some(key => !["id", "input"].includes(key))
@@ -144,6 +154,100 @@ export function validateNavigationTriggerOrder(ids: string[], existingIds: strin
 @Injectable()
 export class BuildingService {
   constructor(private readonly prisma: PrismaService) {}
+  
+  private async getBuildingConfiguration() {
+    return this.prisma.buildingConfiguration.upsert({ where: { id: "global" }, update: {}, create: { id: "global" } });
+  }
+
+  async getPropertyDefaults() {
+    const config = await this.getBuildingConfiguration();
+    return { revision: config.revision, defaults: config.propertyDefaults };
+  }
+
+  async updatePropertyDefaults(componentType: string, values: unknown, expectedRevision: number) {
+    validateAdminPropertyDefaults(componentType, values);
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1) throw new BadRequestException("expectedRevision must be a positive integer.");
+    return this.prisma.$transaction(async tx => {
+      const config = await tx.buildingConfiguration.upsert({ where: { id: "global" }, update: {}, create: { id: "global" } });
+      if (config.revision !== expectedRevision) throw new ConflictException("Building configuration changed. Reload before saving.");
+      const current = object(config.propertyDefaults) ? config.propertyDefaults : {};
+      const next = { ...current, [componentType]: values } as Prisma.InputJsonValue;
+      const changed = await tx.buildingConfiguration.updateMany({ where: { id: "global", revision: expectedRevision }, data: { propertyDefaults: next, revision: { increment: 1 } } });
+      if (changed.count !== 1) throw new ConflictException("Building configuration changed during save. Reload before saving.");
+      const saved = await tx.buildingConfiguration.findUniqueOrThrow({ where: { id: "global" } });
+      return { revision: saved.revision, defaults: saved.propertyDefaults };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  }
+
+  async resolveComponentDefaults(componentType: string, reusableValues: Record<string, unknown> = {}) {
+    const config = await this.getBuildingConfiguration();
+    const defaults = object(config.propertyDefaults) ? config.propertyDefaults : {};
+    const admin = object(defaults[componentType]) ? defaults[componentType] as Record<string, unknown> : {};
+    return getBuildingPropertyDefaults(componentType, admin, reusableValues);
+  }
+
+  async listStateDefinitions() {
+    const config = await this.getBuildingConfiguration();
+    return { revision: config.revision, definitions: Array.isArray(config.stateDefinitions) ? config.stateDefinitions : [] };
+  }
+
+  async saveStateDefinition(value: unknown, expectedVersion: number) {
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) throw new BadRequestException("expectedVersion must be a non-negative integer.");
+    const candidate = { ...(object(value) ? value : {}), version: expectedVersion + 1 };
+    validateBuildingStateDefinition(candidate);
+    return this.prisma.$transaction(async tx => {
+      const config = await tx.buildingConfiguration.upsert({ where: { id: "global" }, update: {}, create: { id: "global" } });
+      const definitions = Array.isArray(config.stateDefinitions) ? config.stateDefinitions as unknown[] : [];
+      const index = definitions.findIndex(item => object(item) && item.id === candidate.id);
+      if ((index < 0 && expectedVersion !== 0) || (index >= 0 && (!object(definitions[index]) || definitions[index].version !== expectedVersion))) throw new ConflictException("State Definition changed. Reload before saving.");
+      const next = [...definitions];
+      if (index < 0) next.push(candidate); else next[index] = candidate;
+      const changed = await tx.buildingConfiguration.updateMany({ where: { id: "global", revision: config.revision }, data: { stateDefinitions: next as Prisma.InputJsonValue, revision: { increment: 1 } } });
+      if (changed.count !== 1) throw new ConflictException("Building configuration changed during save. Reload before saving.");
+      const saved = await tx.buildingConfiguration.findUniqueOrThrow({ where: { id: "global" } });
+      return { revision: saved.revision, definitions: saved.stateDefinitions, savedDefinition: candidate };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  }
+
+  async deleteStateDefinition(id: string, expectedVersion: number) {
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 1) throw new BadRequestException("expectedVersion must be a positive integer.");
+    return this.prisma.$transaction(async tx => {
+      const config = await tx.buildingConfiguration.upsert({ where: { id: "global" }, update: {}, create: { id: "global" } });
+      const definitions = Array.isArray(config.stateDefinitions) ? config.stateDefinitions as unknown[] : [];
+      const found = definitions.find(item => object(item) && item.id === id);
+      if (!object(found)) throw new NotFoundException("State Definition not found.");
+      if (found.version !== expectedVersion) throw new ConflictException("State Definition changed. Reload before deleting.");
+      const next = definitions.filter(item => !object(item) || item.id !== id);
+      const changed = await tx.buildingConfiguration.updateMany({ where: { id: "global", revision: config.revision }, data: { stateDefinitions: next as Prisma.InputJsonValue, revision: { increment: 1 } } });
+      if (changed.count !== 1) throw new ConflictException("Building configuration changed during delete. Reload before retrying.");
+      return { success: true as const, revision: config.revision + 1 };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  }
+
+  async adoptStateDefinition(adminId: string, pageId: string, componentId: string, definitionId: string, expectedRevision: number) {
+    const config = await this.getBuildingConfiguration();
+    const definitions = Array.isArray(config.stateDefinitions) ? config.stateDefinitions : [];
+    const raw = definitions.find(item => object(item) && item.id === definitionId);
+    if (!object(raw)) throw new NotFoundException("State Definition not found.");
+    const definition = raw as unknown as BuildingStateDefinition;
+    const page = await this.get(pageId);
+    if (!page.draft || !object(page.draft.content) || !object(page.draft.content.root)) throw new NotFoundException("Page Draft not found.");
+    const content = JSON.parse(JSON.stringify(page.draft.content)) as JsonObject;
+    let target: JsonObject | undefined;
+    const visit = (node: unknown): void => {
+      if (!object(node)) return;
+      if (node.id === componentId) target = node;
+      for (const child of (Array.isArray(node.children) ? node.children : [])) visit(child);
+    };
+    visit(content.root);
+    if (!target || typeof target.type !== "string") throw new NotFoundException("Component not found in Draft.");
+    validateStateDefinitionForComponent(definition, target.type);
+    const stateConfig = object(target.stateConfig) ? target.stateConfig : {};
+    const custom = Array.isArray(stateConfig.custom) ? stateConfig.custom.filter(item => !object(item) || item.sourceDefinitionId !== definition.id) : [];
+    target.stateConfig = { ...stateConfig, custom: [...custom, snapshotBuildingStateDefinition(definition)] };
+    return this.saveDraft(adminId, pageId, content, expectedRevision);
+  }
+
 
   async list() {
     return this.prisma.buildingPage.findMany({

@@ -797,3 +797,13 @@ model BuildingNavigationTrigger {
   @@index([position, createdAt])
   @@index([pageId])
 }
+
+
+model BuildingConfiguration {
+  id               String   @id @default("global")
+  propertyDefaults Json     @default("{}") @db.JsonB
+  stateDefinitions Json     @default("[]") @db.JsonB
+  revision         Int      @default(1)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}

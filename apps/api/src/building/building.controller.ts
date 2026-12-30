@@ -3,6 +3,8 @@ import { AuthGuard, type AuthenticatedUser } from "../auth/auth.guard.js";
 import { Roles } from "../auth/roles.decorator.js";
 import { RolesGuard } from "../auth/roles.guard.js";
 import { BuildingService } from "./building.service.js";
+import { listBuildingPropertySchemas } from "./building-property-schema.js";
+import { listApprovedBuildingDataBindings, listBuildingActions } from "./building-action-registry.js";
 
 interface RequestWithUser { user: AuthenticatedUser; }
 function body(value: unknown): Record<string, unknown> {
@@ -19,6 +21,49 @@ function uuid(value: string): string {
 @Roles("ADMIN")
 export class BuildingController {
   constructor(private readonly building: BuildingService) {}
+
+  @Get("property-schemas")
+  listPropertySchemas() { return { schemaVersion: 1, components: listBuildingPropertySchemas() }; }
+
+  @Get("property-defaults")
+  getPropertyDefaults() { return this.building.getPropertyDefaults(); }
+
+  @Put("property-defaults/:componentType")
+  updatePropertyDefaults(@Param("componentType") componentType: string, @Body() raw: unknown) {
+    const data = body(raw);
+    if (typeof data.expectedRevision !== "number") throw new BadRequestException("expectedRevision is required.");
+    return this.building.updatePropertyDefaults(componentType, data.values, data.expectedRevision);
+  }
+
+  @Get("state-definitions")
+  listStateDefinitions() { return this.building.listStateDefinitions(); }
+
+  @Put("state-definitions/:id")
+  saveStateDefinition(@Param("id") id: string, @Body() raw: unknown) {
+    const data = body(raw);
+    if (typeof data.expectedVersion !== "number") throw new BadRequestException("expectedVersion is required.");
+    return this.building.saveStateDefinition({ ...body(data.definition), id }, data.expectedVersion);
+  }
+
+  @Delete("state-definitions/:id")
+  deleteStateDefinition(@Param("id") id: string, @Body() raw: unknown) {
+    const version = body(raw).expectedVersion;
+    if (typeof version !== "number") throw new BadRequestException("expectedVersion is required.");
+    return this.building.deleteStateDefinition(id, version);
+  }
+
+  @Post("pages/:id/components/:componentId/states/:definitionId/adopt")
+  adoptStateDefinition(@Req() req: RequestWithUser, @Param("id") id: string, @Param("componentId") componentId: string, @Param("definitionId") definitionId: string, @Body() raw: unknown) {
+    const revision = body(raw).expectedRevision;
+    if (typeof revision !== "number") throw new BadRequestException("expectedRevision is required.");
+    return this.building.adoptStateDefinition(req.user.id, uuid(id), componentId, definitionId, revision);
+  }
+
+  @Get("actions")
+  listActions() { return listBuildingActions("ADMIN"); }
+
+  @Get("data-bindings")
+  listDataBindings() { return listApprovedBuildingDataBindings(); }
 
   @Get("components")
   listDefinitions() { return this.building.listDefinitions(); }

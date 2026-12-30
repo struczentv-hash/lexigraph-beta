@@ -204,3 +204,37 @@ These are design/specification contracts, not a claim that the complete Property
 An initial code-level Property Schema registry now validates the V1 component properties on the backend, and helper functions implement the approved responsive cascade and typed condition operators. The initial Unified State resolver applies the fixed built-in precedence and resolves multiple simultaneously true custom conditions to Normal with diagnostics. Page content validation checks persisted built-in/custom State configuration.
 
 This is not full OPEN-037/039 implementation. Per-component schema completeness, Admin-configurable defaults, Reference ownership validation, dependency conflict UX, conditional Property editor UX, shared State Definition version lifecycle, State-specific property mapping in the renderer, and browser acceptance remain outstanding.
+
+
+## 9. Phase C completion acceptance — PR #177
+
+The initial schema and State helpers introduced in PR #176 are foundational only. Full acceptance requires:
+- complete and versioned schema definitions for all 19 V1 components, including required/default values, type-specific constraints and supported responsive fields;
+- explicit shared versus component-specific property classification, system/Admin/Definition defaults, and validation at input/save/publish boundaries;
+- owning-subsystem validation for Image, Action, Data Binding and Component References (no reference may be accepted merely because it is a string);
+- structured conditional visibility/editability and declared dependency evaluation, with conflicts surfaced rather than silently overwriting values;
+- responsive values stored as explicit breakpoint overrides and resolved consistently by editor and published renderer;
+- built-in/custom State definitions, compatibility, snapshot lifecycle, state-specific values and deterministic Page-scoped runtime application;
+- compatibility handling for existing schemaVersion 1 Draft/Published snapshots without mutating historical Published content.
+
+The implementation must not claim complete OPEN-037/039 acceptance until both backend contracts and user-facing editor/renderer behavior are covered by tests.
+
+
+## 10. Property Defaults and State Definition lifecycle — PR #177 focused increment
+
+- Admin Component Defaults are persisted by Component type in the singleton Building Configuration record.
+- Updates use optimistic revision checks and validate partial values against the same typed schema; system-managed/read-only fields cannot be set.
+- Effective defaults resolve as system defaults → Admin Component defaults → Reusable Definition/Instance values.
+- Shared and Component-specific Custom State Definitions are stored with stable IDs and per-definition versions.
+- Explicit adoption copies the definition's condition, values, source ID and source version into the Draft Component through a revision-checked save.
+- Editing or deleting a source does not rewrite or invalidate already-adopted Draft, Reusable or Published snapshots. A newer source version must be explicitly adopted.
+- Runtime State values are temporary overrides over base Component properties and do not mutate the base configuration.
+
+
+### Editor and renderer integration
+- The Properties Panel can save the selected Component's current typed properties as Admin defaults for that Component type or clear those defaults.
+- Newly inserted Components inherit Admin defaults; existing Component instances are not retroactively changed.
+- The Interactions tab can create, edit, list, adopt and delete Shared or Component-specific Custom State Definition sources.
+- Adoption writes a source-versioned snapshot into the current Draft using the Draft revision guard.
+- Live and Full Preview apply the resolved built-in or single matching Custom State values as temporary property overrides. Published rendering uses the same State-value contract.
+- Multiple matching Custom State conditions do not activate a Custom State; the renderer falls back to the built-in Normal configuration.

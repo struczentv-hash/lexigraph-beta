@@ -340,3 +340,27 @@ The implementation increment based on main `c3a3f88a565879533f2c8f2069f1dc64bb93
 ## 12. Phase C–D implementation status — PR #176
 
 The current PR #176 branch has added an initial typed Property Schema registry and server validation, responsive cascade/condition helpers, deterministic State resolution and State-config validation, Layers multi-select and drag/drop foundations, and a narrow safe Action/Data Binding registry. These are implementation increments only. They do not satisfy the complete OPEN-037/039 contracts or all editor/Phase D acceptance criteria. Continue implementation and tests until all technical contracts and end-to-end acceptance gates are met; do not mark C or D complete prematurely.
+
+
+## Phase C completion acceptance — PR #177
+
+PR #176 merged the first implementation increment only. Phase C remains open until the following approved contracts are implemented and verified together:
+
+1. **Property system:** complete schemas for all 19 V1 component types; shared/component-specific classification; system/Admin/reusable defaults; typed values and owning-subsystem reference validation; required/range/unit/step/enum constraints; declared conditional visibility/editability and dependencies; explicit conflict handling; read-only/system-managed fields; schema version compatibility without rewriting immutable Published snapshots.
+2. **Responsive system:** Desktop → Tablet → Mobile inheritance and breakpoint overrides are represented in Draft content, editable in the Properties Panel, and applied by Canvas and published rendering. Reset removes an override and restores inheritance.
+3. **Unified State:** exactly five built-in States and fixed precedence; compatible per-component State support; shared and component-specific Custom State Definitions; snapshot/version lifecycle; deterministic runtime resolution and diagnostics; state-specific visual/behavior configuration; transient Page-scoped active State; no runtime backend mutation or transition loop.
+4. **Hierarchy editor:** Layers and Canvas multi-select; safe ancestor/descendant effective selection; drag/drop, nesting, reorder, move, duplicate, copy/paste, resize/transform and layout-aware keyboard behavior; OPEN-044 hide/delete/offscreen selection lifecycle; OPEN-041 independent tab-local browsing state.
+5. **Undo/Redo:** each single or batch edit is one atomic transaction; undo/redo restores exact content and selection; failed validation cannot partially mutate a multi-selection operation.
+6. **Actions and Data Binding:** typed, versioned, stable-ID registries; validated inputs/outputs and roles; approved source/field allowlists with backend authorization and ownership scoping; safe Preview behavior; no arbitrary JavaScript, SQL, URL or HTTP.
+
+Phase C is complete only when API, editor and published renderer behavior agree, regression tests cover the contracts, and exact-head CI/browser acceptance passes. This is implementation scope, not permission to edit existing hard-coded UI or to deploy production.
+
+
+### Focused Property System and Unified State increment — PR #177
+
+The backend increment adds persisted, revision-checked Admin Component Defaults; versioned Shared and Component-specific Custom State Definition sources; explicit Draft adoption as immutable source-versioned snapshots; and deterministic transient State value application. This does not complete all Phase C acceptance. Editor authoring UX, owning-subsystem reference validation, full renderer/browser acceptance, Canvas/hierarchy and Action/Data Binding work remain outstanding.
+
+
+### Property and State editor integration — PR #177
+
+Admin can save/clear per-Component defaults and newly inserted Components inherit those defaults. The Interactions tab exposes versioned Shared and Component-specific State Definition creation/editing, explicit Draft adoption and source deletion. Live/Full Preview applies State overrides; published rendering resolves the same snapshot contract. Exact-head Push and PR CI passed for this integration.
