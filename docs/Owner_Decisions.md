@@ -537,3 +537,30 @@ The owner requested direct implementation without a pre-implementation documenta
 - Page Link components inside Page content remain separate from Navigation Triggers.
 - This decision does not resolve Unlisted direct-access policy, System Page protection, role visibility, grouping, nested navigation, or additional Trigger locations.
 - Authoritative specification: [UI Building Module — Page Management](technical/UI%20Building%20Module/02_Page_Management.md).
+
+
+## 2026-12-30 — UI Building Module C–D owner decisions (documentation hotfix)
+The owner resolved the following C–D design questions during the 30 December 2026 discussion. These are product/technical design decisions; this documentation PR does not implement them.
+
+### Phase C — Reusable Components
+- A Reusable Definition is created and saved as the parent template.
+- Every Instance created from a Definition is an independent snapshot of that Definition at creation time. Instances may be customized/overridden; overrides never write back to the parent.
+- Editing a Definition affects only Instances created in the future. Existing Instances do not change.
+- **Sync to Children is removed**; no synchronization operation exists.
+- A Custom Variation may be saved from a customized child Instance. A Variation remains linked to its parent Definition and is available as an alternative source when creating future Instances.
+- Variations can be renamed, edited and deleted independently. If a requested Variation name already exists under the same parent, the system automatically adds a numeric suffix, e.g. `abCd`, `abCd (2)`, `abCd (3)`.
+- Deleting a parent Definition is permanent and also deletes its linked Custom Variations. Existing Instances remain intact and functional because they are independent snapshots. There is no Archive or Restore lifecycle.
+- State uses one **Unified State System**, not separate Visual State and Logic State systems. A State may define visual properties, logical behavior, or both.
+- V1 supports built-in system States and Admin-created custom States with configurable names and activation conditions.
+- Actions use a typed, system-managed Action Registry. Arbitrary JavaScript is not an Admin authoring feature. The owner may describe a needed operation and assign/request a stable action identifier (for example `A019`); implementation and registration are engineering work.
+- Data Binding supports Lexigraph system-approved data and approved external sources registered/approved by the system. Arbitrary URL/API calls are not allowed.
+
+### Phase D — Draft & Preview
+- Offline editing is supported. Local edits are retained while offline; reconnect synchronization must perform revision/concurrency checks. A conflict must not silently overwrite either the server Draft or local work.
+- Live Preview reflects the current editor state, including unsaved changes. Full Preview uses the latest server-confirmed saved Draft.
+- Preview is isolated from Production data. Actions that could mutate real data are simulated, disabled, or otherwise safely isolated; Preview must not accidentally perform real mutations.
+- Autosave retains the current 800 ms debounce baseline and must expose clear save states, including Unsaved, Saving, Saved, Offline, Save Failed and Conflict.
+- Autosave retries are bounded with backoff. Local recovery data must not be deleted until the server confirms equivalent content. On revision conflict, preserve both sides and let the Admin explicitly choose to reload the server Draft or recover local work as a separate edit copy.
+- Validation uses inline component-level feedback plus a consolidated error list. Selecting an error navigates to the affected Component/configuration.
+
+These decisions supersede conflicting earlier Building Module wording about shared live inheritance, Sync to Children, Archive/Restore, separate Visual/Logic State categories, unrestricted external binding, and unresolved autosave/offline/Preview questions. They do not resolve component-specific property schemas (OPEN-037), the detailed state persistence boundary (OPEN-039), or the remaining editor interaction questions (OPEN-040–044).
