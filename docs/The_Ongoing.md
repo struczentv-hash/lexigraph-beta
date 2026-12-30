@@ -215,3 +215,6 @@ The accidental note “Thêm nội dung văn bản” from the source document i
 ### HF#A regression correction — PR #182
 
 The first PR #182 CI run exposed a stale Chromium assertion: the shared HF-04 test still required the Building Mode landing page itself to occupy the full viewport. That assertion conflicts with HF#A-1. The test now separates the states and checks: (1) landing page is in normal layout and the Navigation Bar is visible and hit-testable; (2) opening a Draft applies the dedicated fullscreen class and covers the Navigation Bar; (3) Exit restores the Navigation Bar; and (4) reopening the Draft preserves saved content. Exact-head CI must pass before HF#A can be called verified.
+
+
+Latest CI follow-up: PR #182 run #3439 passed all frontend/backend/database checks and availability browser checks, but the Building Mode Chromium test failed at the Draft-reopen persistence assertion because `.building-layer-tree` matched four nested elements (Playwright strict-mode violation). The assertion now targets the first/root layer tree explicitly. A new exact-head CI run is pending; do not mark HF#A complete until it passes.
