@@ -70,7 +70,7 @@ export default function App() {
   const [publishedContent, setPublishedContent] = useState<{ content: PublishedContent; page: PublishedPageContext } | null>(null);
   const [publishedRouteState, setPublishedRouteState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [navigationTriggers, setNavigationTriggers] = useState<NavigationTrigger[]>([]);
-  const [customPage, setCustomPage] = useState<{ pageId: string; title: string; slug: string; content: PublishedContent } | null>(null);
+  const [customPage, setCustomPage] = useState<{ pageId: string; title: string; slug: string; content: PublishedContent; editEligible: boolean } | null>(null);
   const [customPageLoading, setCustomPageLoading] = useState(false);
   const [customPageError, setCustomPageError] = useState("");
   const [tokens, setTokens] = useState<Tokens | null>(null);
@@ -174,14 +174,23 @@ export default function App() {
     setCustomPageLoading(true);
     try {
       const result = await apiRequest<{ content: PublishedContent }>(`/building/public/${encodeURIComponent(trigger.page.slug)}`);
-      setCustomPage({ pageId: trigger.pageId, title: trigger.page.title, slug: trigger.page.slug, content: result.content });
+      let editEligible = false;
+      if (account?.role === "ADMIN") {
+        try {
+          await apiRequest(`/building/pages/${encodeURIComponent(trigger.pageId)}/edit-mode`);
+          editEligible = true;
+        } catch {
+          editEligible = false;
+        }
+      }
+      setCustomPage({ pageId: trigger.pageId, title: trigger.page.title, slug: trigger.page.slug, content: result.content, editEligible });
       setNotice("");
     } catch (error) {
       setCustomPageError(getApiErrorMessage(error, "Unable to open this Page."));
     } finally {
       setCustomPageLoading(false);
     }
-  }, [apiRequest]);
+  }, [apiRequest, account?.role]);
 
   const openExistingPageForEdit = useCallback(async (pageId: string) => {
     setCustomPageLoading(true);
@@ -554,7 +563,7 @@ export default function App() {
         {customPage && <PublishedPage
           content={customPage.content}
           page={{ title: customPage.title, slug: customPage.slug }}
-          onEditPage={account.role === "ADMIN" ? () => { void openExistingPageForEdit(customPage.pageId); } : undefined}
+          onEditPage={account.role === "ADMIN" && customPage.editEligible ? () => { void openExistingPageForEdit(customPage.pageId); } : undefined}
         />}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
         {!customPage && !customPageLoading && !customPageError && <>
