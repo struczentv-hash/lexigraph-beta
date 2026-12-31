@@ -403,7 +403,7 @@ This direction does not authorize arbitrary hard-coded React/System Page convers
 
 ## 15. Advanced Component Editing — owner-requested Phase 2
 
-**Implementation status:** Draft PR #187 is open; exact-head CI and Chromium acceptance are being finalized. It is not merged.
+**Status:** Implemented and merged in PR #187 at `b6796865197d487ea891f3fe97c120cf9af343a1`. Exact-head Push CI #52884341928 and PR CI #52884346446 both passed on head `8a1dfa0db77c8ed7927f26d773cd634c29ebeb41`, including Chromium Building Mode acceptance.
 
 **Scope:** Extend the shared Draft Editor using the existing V1 component/property schema and Draft transaction model. No new component types, backend persistence contract, or Published Page mutation.
 
@@ -428,3 +428,58 @@ This direction does not authorize arbitrary hard-coded React/System Page convers
 - No Existing Page Edit Mode, arbitrary code execution, new component types, production deployment or production data operations.
 
 **Exit gate:** all Phase 2 acceptance and exact-head CI pass. Phase 3 reliability/responsive work remains separate.
+
+
+## 16. Editing Reliability & Responsive — owner-requested Phase 3
+
+**Status:** Implementation in progress on `feat/building-phase-3-editing-reliability-responsive`, based on the verified Phase 2 merge commit `b6796865197d487ea891f3fe97c120cf9af343a1`.
+
+**Goal:** Harden the existing Draft Editor interaction and persistence paths, then verify the same Page remains usable across Desktop, Tablet and Mobile viewports. This phase extends the existing editor; it does not create a second editor or a new Page model.
+
+### 16.1 Undo/Redo reliability
+
+- Keep the PowerPoint-style history model: `Ctrl/Cmd + Z` = Undo; `Ctrl/Cmd + Y` and `Ctrl/Cmd + Shift + Z` = Redo.
+- Ensure every supported user-visible design mutation is represented in history: add/delete, move/resize, inline text edit, property/style changes, layout changes, group/ungroup, duplicate/copy-paste and Layer ordering/reparenting.
+- Each single edit or intentional batch operation is one atomic history transaction. Undo/Redo restores exact Draft content and the corresponding valid selection state.
+- A rejected or failed operation must not create a partial history entry or partially mutate a multi-selection.
+- Shortcuts must not intercept typing, editable property controls, browser-native text editing, or other controls that own the keystroke.
+- Preserve existing history across ordinary property/selection interactions; selection-only changes must not create design-content history entries unless required to restore the selection associated with a design transaction.
+
+### 16.2 Responsive authoring and preview reliability
+
+- Preserve one Page definition across Desktop, Tablet and Mobile. Do not create device-specific Page copies.
+- Preserve the existing Hybrid responsive contract: automatic/inherited behavior by default and only already-supported explicit breakpoint overrides. Keep the Desktop → Tablet → Mobile cascade and component-specific responsive rules intact.
+- Switching or resizing the preview viewport must not silently mutate Component properties, breakpoint overrides, Draft revision or Published content.
+- Verify layout at representative Desktop, Tablet and Mobile viewport sizes, including intermediate resizing. Detect horizontal overflow, clipped or inaccessible controls, broken container sizing and unintended overlap.
+- Reuse the existing Canvas zoom implementation and contract from PR #183 (25%–200%, pointer-anchored zoom, Fit Page and 100% Reset). Camera/zoom state remains editor presentation state, not Draft content.
+- Do not invent new breakpoint names, values or overrideable properties in this phase. Existing unresolved breakpoint-policy questions remain open until separately resolved.
+
+### 16.3 Draft persistence and failure safety
+
+- Preserve the complete component tree and its IDs, parent/child order, properties, visibility, registered Actions/Data Bindings, State configuration and responsive values across save, reload and recovery.
+- Show accurate save states: Unsaved, Saving, Saved, Offline, Save Failed and Conflict. Never show Saved until the server confirms persistence.
+- Retain the approved 800 ms autosave debounce and existing bounded retry/backoff contract. This phase does not introduce a new autosave policy.
+- Keep revision-checked saves. A stale client must never overwrite a newer server Draft; revision mismatch remains an explicit Conflict.
+- On save failure or conflict, preserve the last confirmed server Draft and local recovery work. Do not delete local recovery content until the server confirms equivalent content has been saved.
+- Recovery must offer explicit, non-destructive choices consistent with the existing contract; never silently discard local work or overwrite the server Draft.
+- Save errors must be visible and actionable, and retry must not duplicate or corrupt a previously confirmed edit.
+
+### Phase 3 boundaries
+
+- Use the existing V1 Component inventory, property schema, Draft API and persistence/revision model.
+- No new Component types, schema/migration or backend persistence contract.
+- No direct Published Version mutation; only the existing Publish lifecycle can activate content.
+- No arbitrary JavaScript, SQL, HTTP or unrestricted external actions.
+- No Existing Page Edit Mode, hard-coded React/System Page conversion, or protected-region editing.
+- No production data operations, production configuration changes or deployment.
+
+### Phase 3 acceptance and exit gate
+
+1. Unit/integration tests prove atomic Undo/Redo for every supported mutation category, exact content restoration, valid selection restoration and no partial mutation on rejected operations.
+2. Keyboard acceptance verifies Ctrl/Cmd+Z, Ctrl/Cmd+Y and Ctrl/Cmd+Shift+Z without stealing input/control keystrokes.
+3. Chromium acceptance verifies Draft editing at Desktop, Tablet and Mobile sizes and during viewport resizing, with no horizontal overflow or inaccessible editor controls.
+4. Responsive acceptance verifies existing component rules and breakpoint inheritance remain unchanged when switching viewports; viewport changes alone do not mutate Draft content.
+5. Persistence acceptance verifies save/reload round-trips the complete component structure and metadata, and verifies Save Failed, Offline, Conflict, retry and recovery paths without data loss or stale overwrite.
+6. Exact-head Push CI and PR CI both pass on the same final commit, including Chromium Building Mode acceptance.
+
+**Exit gate:** Phase 3 is complete only after all six acceptance groups and both exact-head CI workflows pass. Phase 4 Draft Editor Acceptance remains separate; Existing Page Edit Mode remains outside the current 2.1 workstream.
