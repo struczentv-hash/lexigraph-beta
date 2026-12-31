@@ -117,7 +117,7 @@ The following automated checks are required. CI run numbers must be filled from 
 
 ## 7. Phase 5 (CLA) — Existing Page Compatibility
 
-**Status: repository assessment complete; owner policy sign-off pending before Phase 6.**
+**Status: repository assessment complete; Phase 6 implementation authorized and in progress in PR #197.**
 
 **Goal:** Establish which existing Pages can safely enter the shared visual editor before exposing an Edit Page action.
 
@@ -137,8 +137,10 @@ The following automated checks are required. CI run numbers must be filled from 
 - Reuse the exact Page/Draft identity. No automatic Draft creation, React/DOM/screenshot conversion, speculative adapter or Published Version mutation.
 - Production Page census is explicitly unavailable; no production database query is part of this assessment.
 
-**Exit gate:** Phase 5 repository assessment is complete and awaits owner approval. Phase 6 must not start before that approval. No Phase 6 implementation, schema/migration, production data operation or deployment is included.
+**Exit gate:** Phase 5 assessment was completed and merged in PR #196. The owner subsequently authorized Phase 6 implementation on 31 December 2026. Phase 6 carries forward the technical eligibility and preservation rules above; this does not introduce guessed `isSystem` semantics or authorize production operations.
 ## 8. Phase 6 (CLA) — Existing Page Edit Mode
+
+**Status: implementation in progress — PR #197.** Technical specification: [15 — Existing Page Edit Mode](../technical/UI%20Building%20Module/15_Existing_Page_Edit_Mode.md).
 
 **Goal:** Add a contextual Edit Page experience for eligible existing Pages while reusing the editor and Draft workflow that already exist.
 
@@ -148,7 +150,7 @@ The following automated checks are required. CI run numbers must be filled from 
 - A contextual Admin-only **Edit Page** entry from the existing Page/visitor-facing Page context, taking the Admin directly to that Page's exact existing Draft in the Shared Visual Editor.
 - Eligibility and identity resolution for the selected Page, so the contextual entry cannot open an unrelated Page or Draft.
 - The approved Edit Mode experience for the Page context, while retaining the existing Draft save, revision-conflict, preview and Publish lifecycle.
-- Backend enforcement of the owner-approved Page/System eligibility rules; do not infer or implement `isSystem` semantics before owner approval.
+- Backend enforcement of technical eligibility and exact Page/Draft identity. `isSystem` currently has no runtime behavior; do not infer new semantics or use it as a creator/origin filter.
 
 **Scope**
 - Show the Admin-only **Edit Page** entry only for Pages approved as eligible; ordinary visitors must not see it.
@@ -157,7 +159,7 @@ The following automated checks are required. CI run numbers must be filled from 
 - Preserve existing Image `src` values unchanged; media authorization/resolution changes are outside Phase 6.
 - Keep the current Published Version unchanged while editing; only the established Publish lifecycle can make changes visitor-facing.
 
-**Exit gate:** Correct Page/Draft identity, authorization, compatibility and protected-region behavior are proven by tests. Phase 6 must not begin before Phase 5's owner-approved compatibility gate.
+**Exit gate:** Correct Page/Draft identity, ADMIN authorization, compatibility, preservation, Draft lifecycle and Published Version isolation are proven by tests; exact-head Push and PR CI pass on the same final PR HEAD. Merge and deployment remain separate owner-controlled actions.
 
 ## 9. Phase 7 (CLA) — Integration & Controlled Release
 
@@ -182,7 +184,7 @@ The following automated checks are required. CI run numbers must be filled from 
 
 ## 11. Scope boundaries
 
-- Phase 1–4 are the current visual Draft Editor track. Phase 5 assessment is awaiting owner approval; Phase 6–7 remain future work.
+- Phase 1–4 are the current visual Draft Editor track. Phase 5 assessment is merged in PR #196. Phase 6 implementation is authorized and in progress in PR #197; Phase 7 remains gated.
 - Do not start Phase 5–7 implementation without the required Phase 4 acceptance and owner authorization.
 - Do not change existing Page compatibility, hard-coded/System UI conversion or protected-region behavior by assumption.
 - Do not create a separate editor for Existing Page Edit Mode.
@@ -194,10 +196,10 @@ The following automated checks are required. CI run numbers must be filled from 
 
 Roadmap 08's remaining unimplemented scope is indefinitely deferred under the owner's 31 December 2026 decision. Previously implemented Roadmap 08 work and its evidence remain intact. This does not defer or alter the separate CLA roadmap.
 
-**Roadmap 10 (CLA) is the current active focus.** Phase 4's acceptance gate is complete and PR #194 is merged. Phase 5 (CLA) — Existing Page Compatibility has been assessed; it is awaiting the owner's review and approval. Phase 6 remains blocked until explicit approval.
+**Roadmap 10 (CLA) is the current active focus.** Phase 4's acceptance gate is complete and PR #194 is merged. Phase 5 (CLA) — Existing Page Compatibility is complete and merged. The owner authorized Phase 6 implementation on 31 December 2026; Phase 6 is in progress in PR #197.
 
 - Phase 1–3 remain recorded as implemented and merged.
 - Phase 4 (CLA) acceptance passed and PR #194 is merged. The browser acceptance includes missing `Icon.name`, Page Link/A001 destination validation, State/responsive metadata round-trip, and full Draft-tree preservation after real reload; both required CI workflows passed on the same final PR HEAD.
-- Phase 5 assessment is complete and awaiting owner approval; Phase 6–7 have not started. Phase 6 remains blocked until the Phase 5 exit gate is explicitly approved.
+- Phase 5 assessment is complete and merged in PR #196. Phase 6 implementation has started in PR #197; Phase 7 has not started.
 - The disposition of Roadmap 08 does not imply approval to merge, deploy, run production operations, or implement any CLA phase.
 
