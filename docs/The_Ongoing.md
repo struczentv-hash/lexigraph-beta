@@ -17,7 +17,7 @@
 
 ## Phase 4 (CLA) — Draft Editor Acceptance
 
-**Status: acceptance follow-up in Draft PR #194.** PR #190 remains merged as the implementation baseline; PR #194 adds the missing validation, PostgreSQL and Chromium evidence work. Phase 4 is not complete until both Push CI and PR CI pass on the same final PR HEAD and every matrix row is backed by evidence. Do not claim production deployment or production testing.
+**Status: acceptance follow-up in PR #194, ready for review.** PR #190 remains merged as the implementation baseline; PR #194 adds the missing validation, PostgreSQL and Chromium evidence work. The exact-head Push CI and PR CI passed; their run numbers and criterion mapping are recorded in the PR #194 description. The PR remains unmerged pending owner approval. Do not claim production deployment or production testing.
 
 ## Delivery boundaries
 
@@ -39,6 +39,6 @@
 ## Owner priority update — 31 December 2026
 
 - **Roadmap 08:** preserve all already completed/implemented work and its evidence. Any not-yet-implemented remainder is indefinitely deferred with very low likelihood of resumption. For partial phases, only the remaining unimplemented scope is deferred; do not relabel partial work as complete.
-- **Roadmap 10 (CLA):** current focus. Phase 4 acceptance follow-up is active in Draft PR #194; Phase 5–7 remain not started and gated; no automatic implementation is authorized.
+- **Roadmap 10 (CLA):** current focus. Phase 4 acceptance follow-up is in PR #194, ready for review; Phase 5–7 remain not started and gated; no automatic implementation is authorized.
 - Roadmap 08 A–G and Roadmap 10 CLA Phases 1–7 are separate tracks. No merge, deployment or production operation is authorized by this priority update.
 
