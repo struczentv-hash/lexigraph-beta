@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
+import { isDeepStrictEqual } from "node:util";
 import { PrismaService } from "../dist/prisma/prisma.service.js";
 import { PasswordHasher } from "../dist/auth/password-hasher.service.js";
 
@@ -112,7 +113,7 @@ try {
   });
   assert(saved.revision === 2, "Draft save must advance the revision.");
   const reopened = await request(`/building/pages/${created.id}`, { token: admin.accessToken });
-  assert(JSON.stringify(reopened.draft.content) === JSON.stringify(content), "Save/reopen must preserve the complete Draft tree, Action, Data Binding, State and responsive values.");
+  assert(isDeepStrictEqual(reopened.draft.content, content), "Save/reopen must preserve the complete Draft tree, Action, Data Binding, State and responsive values.");
   console.log("✓ Building Draft create/save/reopen full metadata round-trip");
 
   await request(`/building/pages/${created.id}/draft`, {
@@ -120,7 +121,7 @@ try {
     body: { expectedRevision: 1, content }, expected: 409,
   });
   const afterConflict = await request(`/building/pages/${created.id}`, { token: admin.accessToken });
-  assert(afterConflict.draft.revision === 2 && JSON.stringify(afterConflict.draft.content) === JSON.stringify(content),
+  assert(afterConflict.draft.revision === 2 && isDeepStrictEqual(afterConflict.draft.content, content),
     "Stale revision conflict must preserve the latest server Draft.");
   console.log("✓ Building stale revision conflict preserves server Draft");
 
