@@ -1513,3 +1513,31 @@ Git attribution: The Grand Prophet.
 - The initial browser acceptance exposed missing group metadata in its API fixture; updated the fixture to mirror the V1 property schema. The latest CI run is pending.
 - PR #187 remains Draft and unmerged. No production deployment or production test was performed.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-31 — Phase 2 merge and Phase 3 start
+
+- Verified PR #187 was merged into `main` at `b6796865197d487ea891f3fe97c120cf9af343a1`.
+- Verified exact-head Push CI #52884341928 and PR CI #52884346446 both passed on `8a1dfa0db77c8ed7927f26d773cd634c29ebeb41`, including Chromium Building Mode acceptance.
+- Inspected the new `main`, current Building Module roadmap, Owner Decisions, The Ongoing, Draft/Preview and Responsive Layout specifications, and the merged Phase 2 implementation.
+- Created branch `feat/building-phase-3-editing-reliability-responsive` from the verified Phase 2 merge commit.
+- Recorded the owner-approved Phase 3 scope before implementation: reliable atomic Undo/Redo and keyboard shortcuts; Desktop/Tablet/Mobile responsive and overflow/viewport-change acceptance; and safe Draft persistence/error/conflict handling without stale overwrite or local data loss.
+- Preserved the existing 800 ms autosave and recovery contract; no new autosave policy, breakpoint policy, schema, migration or persistence contract is introduced.
+- Phase 3 excludes Existing Page Edit Mode, new Component types, arbitrary code execution, Published content mutation, production data operations and deployment.
+- Git attribution: The Grand Prophet.
+
+
+## 2026-12-31 — Phase 3 implementation and exact-head CI
+
+- Created Draft PR #188, `feat(building): Phase 3 Editing Reliability & Responsive`, from the verified Phase 2 merge commit.
+- Implemented content-plus-selection history snapshots, safe selection normalization on Undo/Redo, Ctrl/Cmd+Y, and shared Ctrl/Cmd+Shift+Z redo behavior.
+- Implemented responsive editor panel modes: both side panels on wide layouts, one docked panel at a time on compact layouts, and mutually exclusive overlays on narrow layouts.
+- Added Chromium acceptance for Desktop/Tablet/Mobile editor widths, panel visibility, viewport isolation and page-level horizontal overflow.
+- Hardened Draft save sequencing: serialize in-flight saves, submit immutable snapshots with expected revisions, retain newer local edits made during a save, preserve the last server-confirmed Draft on failure, and expose explicit Save Failed/Conflict states.
+- Added Chromium acceptance for concurrent local edits during a delayed save, three transient save failures plus explicit retry, and stale-revision conflict protection with explicit server reload choice.
+- The first exact-head browser run exposed an incorrect test expectation for redo after deletion; corrected the test to use Undo for reversal. The next run exposed that the acceptance script had left the Properties panel on Interactions; the script now selects Content before checking save recovery. These were test-harness corrections, not product behavior changes.
+- Exact-head Push CI #52895869334: **PASS** — frontend/backend/database checks and Chromium acceptance.
+- Exact-head PR CI #52895872898: **PASS** — frontend/backend/database checks and Chromium acceptance.
+- Final exact-head commit: `3c5924116b246676f58aef2fb2bbc808758e43e2`.
+- PR #188 remains Draft and unmerged pending owner authorization. No production deployment or production test was performed.
+- Git attribution: The Grand Prophet.
