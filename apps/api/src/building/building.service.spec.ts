@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
-import { assertBuildingActionTargets, assertPublishedNavigationTarget, isSerializationConflict, isUniqueConstraintConflict, nextVariationName, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
+import { assertBuildingActionTargets, assertExistingBuildingPageDraft, assertPublishedNavigationTarget, isSerializationConflict, isUniqueConstraintConflict, nextVariationName, validateBuildingContent, validateNavigationTriggerLabel, validateNavigationTriggerOrder } from "./building.service.js";
 
 type TestNode = { id: string; type: string; props: Record<string, unknown>; children: TestNode[]; notes?: string };
 type TestContent = { schemaVersion: number; root: TestNode };
@@ -91,6 +91,31 @@ describe("Typed Action target validation", () => {
   it("accepts only already-published Page slugs", () => {
     expect(() => assertBuildingActionTargets(["about-us"], ["about-us", "contact"])).not.toThrow();
     expect(() => assertBuildingActionTargets(["missing-page"], ["about-us"])).toThrow(/does not resolve to a published Page/);
+  });
+});
+
+describe("Existing Page Edit Mode Draft eligibility", () => {
+  it("accepts only the exact existing Draft linked to the requested Page", () => {
+    expect(() => assertExistingBuildingPageDraft({
+      id: "page-a",
+      draft: { id: "draft-a", pageId: "page-a" },
+    })).not.toThrow();
+  });
+
+  it("blocks a Page without a Draft and does not create one", () => {
+    expect(() => assertExistingBuildingPageDraft({ id: "page-a", draft: null }))
+      .toThrow(/existing Draft/);
+  });
+
+  it("rejects a Draft whose Page identity does not match the requested Page", () => {
+    expect(() => assertExistingBuildingPageDraft({
+      id: "page-a",
+      draft: { id: "draft-b", pageId: "page-b" },
+    })).toThrow(/identity/);
+  });
+
+  it("returns not-found for a missing Page", () => {
+    expect(() => assertExistingBuildingPageDraft(null)).toThrow(/Page not found/);
   });
 });
 
