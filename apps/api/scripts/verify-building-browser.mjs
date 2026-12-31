@@ -301,6 +301,10 @@ async function main() {
     assert(savedContent.root.children[0].id === layerDragTargetId && savedContent.root.children[1].id === layerDragSourceId,
       "Layers drag/drop must persist the new sibling order.");
 
+    await pageView.locator(`[data-building-layer-node-id="${layerDragSourceId}"]`).click();
+    await pageView.locator(`[data-building-layer-node-id="${layerDragTargetId}"]`).click({ modifiers: ["Control"] });
+    await pageView.getByText("2 Components", { exact: true }).waitFor();
+
     await pageView.getByRole("button", { name: "Copy selection" }).click();
     await pageView.getByRole("button", { name: "Paste (2)" }).click();
     await pageView.getByRole("button", { name: "Save now" }).click();
