@@ -2,7 +2,7 @@
 
 **Roadmap ID:** `BUILDING-ENHANCEMENT-CLA`  
 **Version label:** `CLA` = Clarification  
-**Status:** Phase 1–4 complete and merged; Phase 5 repository assessment complete, owner policy sign-off pending; Phase 6–7 not started.  
+**Status:** Phase 1–5 complete and merged; Phase 6 implementation and automated acceptance complete with exact-head CI passed in PR #197 (owner review/merge pending); Phase 7 not started.  
 **Date:** 31 December 2026  
 **Documented by:** The Grand Prophet
 
@@ -22,8 +22,8 @@ The first four phases form the independent goal of a complete visual editor for 
 | Phase 2 (CLA) | Advanced Component Editing | Implemented and merged | PR #187 |
 | Phase 3 (CLA) | Editing Reliability & Responsive | Implemented and merged | PR #188 |
 | Phase 4 (CLA) | Draft Editor Acceptance | Complete — full acceptance matrix passed; PR #194 merged at `68cc768bb42ef33f892864fed4eeb2c546513021` | PR #189 (acceptance plan), PR #190 (implementation), PR #194 (acceptance follow-up and regression evidence) |
-| Phase 5 (CLA) | Existing Page Compatibility | Assessed — awaiting owner approval | PR #196 |
-| Phase 6 (CLA) | Existing Page Edit Mode | Not started | Future |
+| Phase 5 (CLA) | Existing Page Compatibility | Complete and merged | PR #196 |
+| Phase 6 (CLA) | Existing Page Edit Mode | Implemented; exact-head CI passed; owner review pending | PR #197 |
 | Phase 7 (CLA) | Integration & Controlled Release | Not started | Future |
 
 **Status semantics:** “Implemented and merged” records Git integration, not production deployment. “Implementation merged” does not by itself certify every acceptance criterion or production readiness. No production deployment or production test is claimed by this roadmap.
