@@ -2,7 +2,7 @@
 
 **Roadmap ID:** `BUILDING-ENHANCEMENT-CLA`  
 **Version label:** `CLA` = Clarification  
-**Status:** Phase 1–5 complete and merged; Phase 6 implemented in PR #197 and awaiting owner review; Phase 7 not started.  
+**Status:** Phase 1–5 complete and merged; PR #197 is a merged Phase 6 baseline but does not satisfy the later global Hidden UI clarification; corrective implementation and acceptance remain required; Phase 7 not started.  
 **Date:** 31 December 2026  
 **Documented by:** The Grand Prophet
 
@@ -23,7 +23,7 @@ The first four phases form the independent goal of a complete visual editor for 
 | Phase 3 (CLA) | Editing Reliability & Responsive | Implemented and merged | PR #188 |
 | Phase 4 (CLA) | Draft Editor Acceptance | Complete — full acceptance matrix passed; PR #194 merged at `68cc768bb42ef33f892864fed4eeb2c546513021` | PR #189 (acceptance plan), PR #190 (implementation), PR #194 (acceptance follow-up and regression evidence) |
 | Phase 5 (CLA) | Existing Page Compatibility | Complete and merged | PR #196 |
-| Phase 6 (CLA) | Existing Page Edit Mode | Implemented; awaiting owner review | PR #197 |
+| Phase 6 (CLA) | Existing Page Edit Mode | PR #197 baseline merged; clarified global Hidden UI behavior pending correction | PR #197 / follow-up |
 | Phase 7 (CLA) | Integration & Controlled Release | Not started | Future |
 
 **Status semantics:** “Implemented and merged” records Git integration, not production deployment. “Implementation merged” does not by itself certify every acceptance criterion or production readiness. No production deployment or production test is claimed by this roadmap.
@@ -140,7 +140,7 @@ The following automated checks are required. CI run numbers must be filled from 
 **Exit gate:** Phase 5 assessment was completed and merged in PR #196. The owner subsequently authorized Phase 6 implementation on 31 December 2026. Phase 6 carries forward the technical eligibility and preservation rules above; this does not introduce guessed `isSystem` semantics or authorize production operations.
 ## 8. Phase 6 (CLA) — Existing Page Edit Mode
 
-**Status: implemented in PR #197; awaiting owner review.** Technical specification: [15 — Existing Page Edit Mode](../technical/UI%20Building%20Module/15_Existing_Page_Edit_Mode.md).
+**Status: PR #197 is merged as a Navigation-Trigger-only baseline; the clarified global Hidden UI journey remains unimplemented.** Technical specification: [15 — Existing Page Edit Mode](../technical/UI%20Building%20Module/15_Existing_Page_Edit_Mode.md).
 
 **Goal:** Add a contextual Edit Page experience for eligible existing Pages while reusing the editor and Draft workflow that already exist.
 
@@ -153,7 +153,7 @@ The following automated checks are required. CI run numbers must be filled from 
 - Backend enforcement of technical eligibility and exact Page/Draft identity. `isSystem` currently has no runtime behavior; do not infer new semantics or use it as a creator/origin filter.
 
 **Scope**
-- Show the Admin-only **Edit Page** entry only for Pages approved as eligible; ordinary visitors must not see it. The entry is currently supported only when the Page is opened through an in-app Navigation Trigger; direct `/p/:slug` visits intentionally do not show it.
+- Show the Admin-only **Edit Page** entry only for Pages approved as eligible; ordinary visitors must not see it. The current owner clarification requires a global Edit Mode toggle that reveals Page-specific hidden entry points across supported Pages; Navigation Triggers are not required.
 - When an Admin's Page is ineligible, show the actual backend diagnostic reason and provide a direct action to open **Drafts & Pages** so the Admin can inspect or repair the Draft. Do not silently hide the entry without explanation.
 - Resolve and edit the existing Draft belonging to the exact same Page ID; do not create a new Page or implicitly create a missing Draft.
 - Reuse the shared Canvas, Layers, Properties, Component system, Undo/Redo and Draft lifecycle.
@@ -166,7 +166,7 @@ The following automated checks are required. CI run numbers must be filled from 
 - Service tests cover exact Page/Draft identity, missing Draft and mismatched Draft rejection.
 - PostgreSQL HTTP acceptance covers ADMIN success, USER/unauthenticated denial, exact Page/Draft/revision resolution, missing-Draft non-creation and unresolved Page Link rejection without Draft mutation.
 - PublishedPage component tests cover control absence without the Admin callback and presence when supplied.
-- Chromium acceptance covers the authenticated Admin Navigation Trigger → Page → Edit Page → exact existing Draft editor → safe exit journey.
+- Chromium acceptance must cover global toggle ON → navigation across supported Pages → click each Page-specific hidden entry point → exact editable asset/Draft editor → safe exit → toggle OFF.
 - The pre-correction PR HEAD passed Push CI #3775 and PR CI #3776. The owner-requested corrections require exact-head CI reruns before merge.
 
 **Exit gate:** Correct Page/Draft identity, ADMIN authorization, compatibility, preservation, Draft lifecycle and Published Version isolation are proven by tests; exact-head Push and PR CI pass on the same final PR HEAD. Merge and deployment remain separate owner-controlled actions.
@@ -194,7 +194,7 @@ The following automated checks are required. CI run numbers must be filled from 
 
 ## 11. Scope boundaries
 
-- Phase 1–4 are the current visual Draft Editor track. Phase 5 assessment is merged in PR #196. Phase 6 is implemented in PR #197 and awaits owner review; merge remains pending and Phase 7 remains gated.
+- Phase 1–4 are the current visual Draft Editor track. Phase 5 assessment is merged in PR #196. PR #197 is merged as a prior Navigation-Trigger-only baseline; the clarified global Hidden UI behavior still requires corrective implementation and acceptance. Phase 7 remains gated.
 - Do not start Phase 5–7 implementation without the required Phase 4 acceptance and owner authorization.
 - Do not change existing Page compatibility, hard-coded/System UI conversion or protected-region behavior by assumption.
 - Do not create a separate editor for Existing Page Edit Mode.

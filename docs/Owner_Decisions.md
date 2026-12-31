@@ -697,7 +697,7 @@ The owner requested the following corrections to PR #197 before merge:
 - The contextual **Edit Page** control must remain in normal Page content flow, not use fixed positioning or overlap the application top bar. Verify desktop and mobile viewports.
 - If eligibility fails, Admins must see the backend diagnostic reason and a direct action to open **Drafts & Pages** to inspect or repair the existing Draft. Do not silently hide the control.
 - The contextual control is intentionally available only when the Page is opened through an in-app Navigation Trigger. Direct `/p/:slug` visits do not show it; document this supported-entry limitation.
-- Phase 6 status wording must consistently be **implemented; awaiting owner review** until the owner approves merge.
+- PR #197 was subsequently merged, but the owner’s later global Hidden UI clarification supersedes its Navigation-Trigger-only entry model. The clarified Phase 6 behavior remains pending corrective implementation and acceptance.
 
 These corrections are required before merge. They do not authorize merge, deployment or production testing.
 

@@ -39,7 +39,7 @@
 ## Owner priority update — 31 December 2026
 
 - **Roadmap 08:** preserve all already completed/implemented work and its evidence. Any not-yet-implemented remainder is indefinitely deferred with very low likelihood of resumption. For partial phases, only the remaining unimplemented scope is deferred; do not relabel partial work as complete.
-- **Roadmap 10 (CLA):** current focus. Phase 4 is complete and merged; Phase 5 is complete and merged in PR #196. Phase 6 is implemented in PR #197 and awaits owner review; Phase 7 remains gated.
+- **Roadmap 10 (CLA):** current focus. Phase 4 is complete and merged; Phase 5 is complete and merged in PR #196. PR #197 is merged as a Navigation-Trigger-only baseline; the clarified global Hidden UI experience requires corrective implementation and acceptance. Phase 7 remains gated.
 - Roadmap 08 A–G and Roadmap 10 CLA Phases 1–7 are separate tracks. No merge, deployment or production operation is authorized by this priority update.
 
 ## Owner clarification — Global Existing Page Edit Mode (31 December 2026)
