@@ -365,6 +365,7 @@ async function main() {
     // Live Preview must immediately reflect the current unsaved editor state.
     const previewButtonId = button.id;
     const savedButtonText = String(button.props.text ?? button.props.label ?? "Button");
+    await pageView.getByRole("button", { name: "content", exact: true }).click();
     const previewTextField = pageView.getByLabel("Text / Label");
     await previewTextField.fill("Unsaved Live Preview value");
     await pageView.getByRole("button", { name: "Full Preview", exact: true }).click();
