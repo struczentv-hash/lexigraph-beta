@@ -360,6 +360,31 @@ async function main() {
     const button = findNode(savedContent?.root, node => node.type === "Button");
     assert(button?.action?.id === "A001" && button.action.input.slug === targetSlug, "The validated Action reference was not saved.");
     assert(button?.bindings?.some(binding => binding.bindingId === "D001"), "The registered Data Binding was not saved.");
+
+    // Phase 4: Full Preview must use the last server-confirmed snapshot, while
+    // Live Preview must immediately reflect the current unsaved editor state.
+    const previewButtonId = button.id;
+    // Remove the already-verified Data Binding for this visual snapshot check:
+    // a live binding intentionally takes precedence over the editable fallback text.
+    await pageView.getByRole("button", { name: "interactions", exact: true }).click();
+    await pageView.getByLabel("Text Data Binding").selectOption("");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const savedButtonText = String(button.props.text ?? button.props.label ?? "Button");
+    await pageView.getByRole("button", { name: "content", exact: true }).click();
+    const previewTextField = pageView.getByLabel("Text / Label");
+    await previewTextField.fill("Unsaved Live Preview value");
+    await pageView.getByRole("button", { name: "Full Preview", exact: true }).click();
+    assert((await pageView.locator(".building-canvas-meta").innerText()).includes("FULL PREVIEW · SAVED DRAFT"), "Full Preview must identify itself as the saved Draft view.");
+    assert((await pageView.locator(`[data-building-node-id="${previewButtonId}"]`).innerText()).includes(savedButtonText), "Full Preview must not display unsaved editor changes.");
+    await pageView.getByRole("button", { name: "Live Preview", exact: true }).click();
+    assert((await pageView.locator(".building-canvas-meta").innerText()).includes("LIVE PREVIEW · CURRENT EDITS"), "Live Preview must identify itself as the current editor view.");
+    assert((await pageView.locator(`[data-building-node-id="${previewButtonId}"]`).innerText()).includes("Unsaved Live Preview value"), "Live Preview must reflect unsaved editor changes.");
+    await pageView.getByRole("button", { name: "Edit", exact: true }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(findNode(savedContent?.root, node => node.id === previewButtonId)?.props.text === "Unsaved Live Preview value", "Returning from Preview and saving must persist the current editor content.");
+
     await pageView.locator(".building-canvas-meta").click();
     await pageView.keyboard.press("ArrowRight");
     await pageView.keyboard.press("Shift+ArrowDown");
@@ -477,7 +502,7 @@ async function main() {
     await pageView.getByRole("button", { name: "Admin", exact: true }).click();
     await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
     await pageView.getByRole("heading", { name: "Custom Configuration" }).waitFor();
-    console.log("✓ Chromium Building Mode: Phase 3 responsive panel layouts, Desktop/Tablet/Mobile preview isolation, atomic Undo/Redo shortcuts and selection restore, concurrent-save safety, failed-save recovery, revision-conflict protection, plus Phase 1/2 editor acceptance.");
+    console.log("✓ Chromium Building Mode: Phase 4 Live/Full Preview snapshot isolation plus Phase 3 responsive panel layouts, Desktop/Tablet/Mobile preview isolation, atomic Undo/Redo, concurrent-save safety, failed-save recovery and revision-conflict protection; Phase 1/2 editor acceptance.");
   } finally {
     await browser.close();
   }
