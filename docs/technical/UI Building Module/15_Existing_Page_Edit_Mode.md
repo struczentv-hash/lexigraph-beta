@@ -1,6 +1,6 @@
 # 15 — Existing Page Edit Mode (CLA Phase 6)
 
-**Status:** Implementation complete; exact-head CI passed; PR #197 open for owner review  
+**Status:** Implemented in PR #197; awaiting owner review  
 **Roadmap:** Building Module Enhancement Roadmap (CLA), Phase 6  
 **Phase 5 baseline:** PR #196 merged; compatibility rules carried forward  
 **Baseline:** `main` at `a676cdfea23e2637d865647edbc638e752be22e4`  
