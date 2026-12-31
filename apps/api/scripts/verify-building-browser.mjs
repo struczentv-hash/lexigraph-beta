@@ -18,6 +18,9 @@ const blank = { schemaVersion: 1, root: { id: "root", type: "Section", props: { 
 let draft = { revision: 1, content: blank };
 let page = { id: pageId, title: "Browser Test Page", slug: "browser-test-page", exposure: "UNLISTED", activeVersionNumber: null, draft };
 let savedContent = null;
+let failNextSaves = 0;
+let conflictNextSave = false;
+let saveDelayMs = 0;
 const publishedTarget = { id: "00000000-0000-4000-8000-000000000112", title: "Published Target", slug: targetSlug, exposure: "PAGE_LINK", activeVersionNumber: 1, draft: null };
 const pages = [publishedTarget, page];
 const shared = { text: { type: "String", group: "Content" }, label: { type: "String", group: "Content" }, background: { type: "Color", group: "Appearance" }, color: { type: "Color", group: "Appearance" }, padding: { type: "String", group: "Layout" }, width: { type: "String", group: "Layout" }, height: { type: "String", group: "Layout" }, offsetX: { type: "Number", group: "Layout" }, offsetY: { type: "Number", group: "Layout" }, rotation: { type: "Number", group: "Layout" }, hidden: { type: "Boolean", group: "Advanced" } };
@@ -69,6 +72,17 @@ async function main() {
       if (path === `/api/building/pages/${pageId}/versions` && method === "GET") return json(route, 200, { versions: [], events: [] });
       if (path === `/api/building/pages/${pageId}/draft` && method === "PUT") {
         const body = request.postDataJSON();
+        if (saveDelayMs) await delay(saveDelayMs);
+        if (conflictNextSave) {
+          conflictNextSave = false;
+          draft = { revision: draft.revision + 1, content: draft.content };
+          page = { ...page, draft };
+          return json(route, 409, { message: "Draft revision conflict: reload before saving." });
+        }
+        if (failNextSaves > 0) {
+          failNextSaves -= 1;
+          return json(route, 503, { message: "Simulated Draft save failure." });
+        }
         const action = body?.content?.root?.children?.find(node => node.type === "Button")?.action;
         if (action?.id === "A001" && action.input?.slug !== targetSlug) return json(route, 400, { message: "Action A001 target does not resolve to a published Page." });
         savedContent = body.content;
@@ -124,6 +138,33 @@ async function main() {
     const editorBox = await pageView.locator(".building-editor-fullscreen").boundingBox();
     assert(editorBox && editorBox.x === 0 && editorBox.y === 0 && editorBox.width === 1440 && editorBox.height === 900, "An opened Draft Editor must occupy the full viewport.");
     assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".building-editor-fullscreen")), "The fullscreen Draft Editor must cover the application Navigation Bar.");
+    const initialDraftContent = JSON.stringify(draft.content);
+    const editorBody = pageView.locator(".building-editor-body");
+    await pageView.setViewportSize({ width: 900, height: 900 });
+    assert(await editorBody.getAttribute("data-active-panel") === "canvas", "Compact editor must begin with the Canvas visible and side panels closed.");
+    assert(!(await pageView.locator(".building-editor-sidebar").isVisible()) && !(await pageView.locator(".building-editor-properties").isVisible()), "Compact editor must not show both side panels at once.");
+    await pageView.getByRole("button", { name: "Layers / Components" }).click();
+    assert(await pageView.locator(".building-editor-sidebar").isVisible() && !(await pageView.locator(".building-editor-properties").isVisible()), "Compact editor must dock only the Layers/Components panel.");
+    await pageView.getByRole("button", { name: "Properties", exact: true }).click();
+    assert(await pageView.locator(".building-editor-properties").isVisible() && !(await pageView.locator(".building-editor-sidebar").isVisible()), "Compact editor must dock only the Properties panel.");
+    await pageView.setViewportSize({ width: 390, height: 844 });
+    await pageView.getByRole("button", { name: "Layers / Components" }).click();
+    assert(await pageView.locator(".building-editor-sidebar").isVisible(), "Mobile editor must open Layers/Components as an overlay.");
+    assert(await pageView.locator(".building-editor-sidebar").evaluate(element => getComputedStyle(element).position) === "absolute", "Mobile Layers/Components must overlay the Canvas instead of stacking below it.");
+    await pageView.getByRole("button", { name: "Properties", exact: true }).click();
+    assert(await pageView.locator(".building-editor-properties").isVisible() && !(await pageView.locator(".building-editor-sidebar").isVisible()), "Mobile editor must keep the Properties overlay mutually exclusive.");
+    await pageView.getByRole("button", { name: "Properties", exact: true }).click();
+    assert(await editorBody.getAttribute("data-active-panel") === "canvas", "Closing a mobile panel must return to the same Canvas.");
+    assert(await pageView.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "Mobile Building Mode must not introduce page-level horizontal overflow.");
+    await pageView.setViewportSize({ width: 1440, height: 900 });
+    assert(await pageView.locator(".building-editor-sidebar").isVisible() && await pageView.locator(".building-editor-properties").isVisible(), "Wide editor must show both side panels alongside the Canvas.");
+    assert(JSON.stringify(draft.content) === initialDraftContent, "Editor viewport changes must not mutate Draft content or revision.");
+    await pageView.getByRole("button", { name: "tablet", exact: true }).click();
+    assert((await pageView.locator(".building-canvas-meta").innerText()).includes("768px"), "Tablet Page preview must use the existing 768px frame.");
+    await pageView.getByRole("button", { name: "mobile", exact: true }).click();
+    assert((await pageView.locator(".building-canvas-meta").innerText()).includes("390px"), "Mobile Page preview must use the existing 390px frame.");
+    await pageView.getByRole("button", { name: "desktop", exact: true }).click();
+    assert(JSON.stringify(draft.content) === initialDraftContent, "Switching Page preview breakpoints must not mutate Draft content.");
     const zoomValue = pageView.getByRole("button", { name: "Reset zoom to 100 percent" });
     const canvasStage = pageView.locator(".building-canvas-stage");
     assert(await zoomValue.innerText() === "100%", "A newly opened Draft must start at 100% Canvas zoom.");
@@ -326,6 +367,23 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     const nudgedButton = findNode(savedContent?.root, node => node.type === "Button");
     assert(nudgedButton?.props.offsetX === 1 && nudgedButton.props.offsetY === 10, "Keyboard nudge did not apply the 1px / 10px steps.");
+    await pageView.locator(".building-canvas-meta").click();
+    await pageView.keyboard.press("Control+z");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.offsetY === 0, "Ctrl/Cmd+Z must undo the most recent design mutation.");
+    await pageView.keyboard.press("Control+y");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.offsetY === 10, "Ctrl/Cmd+Y must redo the most recently undone mutation.");
+    await pageView.keyboard.press("Control+Shift+z");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.offsetY === 0, "Ctrl/Cmd+Shift+Z must also redo/undo through the shared history shortcut contract.");
+    await pageView.keyboard.press("Control+Shift+z");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.offsetY === 10, "Second Ctrl/Cmd+Shift+Z must restore the latest redo state.");
 
     await pageView.getByRole("button", { name: "Layers", exact: true }).click();
     const layerRows = pageView.locator(".building-layer-tree > button");
@@ -352,6 +410,49 @@ async function main() {
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent?.root?.children?.some(node => node.type === "Button"), "Undo did not restore the Component deleted from Layers.");
+    assert(await buttonLayer.getAttribute("aria-pressed") === "true", "Undo must restore the pre-delete Component selection.");
+    await pageView.keyboard.press("Control+y");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(!savedContent?.root?.children?.some(node => node.type === "Button"), "Ctrl/Cmd+Y must redo the deletion.");
+    await pageView.keyboard.press("Control+Shift+z");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(await buttonLayer.getAttribute("aria-pressed") === "true", "Ctrl/Cmd+Shift+Z must restore the deleted Component and its selection.");
+
+    // A save that completes after a newer local edit must not mark that newer edit as saved.
+    const textField = pageView.getByLabel("Text / Label");
+    saveDelayMs = 1200;
+    await textField.fill("Intermediate save snapshot");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/Saving/).first().waitFor();
+    await textField.fill("Latest persisted value");
+    await pageView.getByText(/^Saved/).first().waitFor({ timeout: 12000 });
+    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.text === "Latest persisted value", "A save response must not clear dirty state or overwrite edits made while the request was in flight.");
+    saveDelayMs = 0;
+
+    // Three transient failures must leave the last confirmed server Draft intact and local work recoverable.
+    failNextSaves = 3;
+    await textField.fill("Recoverable after save failure");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/Save Failed/).first().waitFor({ timeout: 12000 });
+    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.text === "Latest persisted value", "A failed save must preserve the last server-confirmed Draft.");
+    const recoveryAfterFailure = await pageView.evaluate(key => localStorage.getItem(key), `lexigraph:building-draft:${pageId}`);
+    assert(recoveryAfterFailure?.includes("Recoverable after save failure"), "A failed save must preserve the latest local recovery copy.");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.text === "Recoverable after save failure", "Explicit retry must persist the retained local work.");
+
+    // A stale revision must be rejected without overwriting the newer server Draft.
+    conflictNextSave = true;
+    await textField.fill("Local work after revision conflict");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/Conflict/).first().waitFor();
+    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.text === "Recoverable after save failure", "A revision conflict must not overwrite the server Draft.");
+    assert(await pageView.getByText("Both the server Draft and local work are preserved. Choose explicitly; neither side will be overwritten automatically.").count() === 1, "Conflict must expose explicit non-destructive recovery choices.");
+    await pageView.getByRole("button", { name: "Reload server Draft" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(findNode(draft.content.root, node => node.type === "Button")?.props.text === "Recoverable after save failure", "Reload server Draft must restore the last confirmed server content.");
 
     await pageView.getByRole("button", { name: "Version History" }).click();
     await pageView.getByRole("heading", { name: /Version History/ }).click();
@@ -375,7 +476,7 @@ async function main() {
     await pageView.getByRole("button", { name: "Admin", exact: true }).click();
     await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
     await pageView.getByRole("heading", { name: "Custom Configuration" }).waitFor();
-    console.log("✓ Chromium Building Mode: HF#A landing Navigation Bar, conditional fullscreen Draft Editor, Exit/reopen persistence, background layers, taskbar routes/history, Canvas drag, batch properties, Undo/Redo, keyboard nudge and typed registries.");
+    console.log("✓ Chromium Building Mode: Phase 3 responsive panel layouts, Desktop/Tablet/Mobile preview isolation, atomic Undo/Redo shortcuts and selection restore, concurrent-save safety, failed-save recovery, revision-conflict protection, plus Phase 1/2 editor acceptance.");
   } finally {
     await browser.close();
   }
