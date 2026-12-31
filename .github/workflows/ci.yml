@@ -98,8 +98,6 @@ jobs:
       - name: Verify Phase 2.1 persistent Domain APIs against PostgreSQL
         run: node apps/api/scripts/verify-domain-api.mjs
 
-      - name: Verify Building Module Phase 4 API acceptance against PostgreSQL
-        run: node apps/api/scripts/verify-building-api.mjs
 
       - name: Verify Phase 2.2 Bond APIs against PostgreSQL
         run: node apps/api/scripts/verify-bond-apis.mjs
@@ -115,6 +113,9 @@ jobs:
 
       - name: Verify Phase 2.6.7 ChangeHistory and 2.6.8 integration ownership through HTTP E2E
         run: node apps/api/scripts/verify-account-isolation-e2e.mjs
+
+      - name: Verify Building Module Phase 4 API acceptance against PostgreSQL
+        run: node apps/api/scripts/verify-building-api.mjs
 
       - name: Verify Spatial Workspace Phase F integration against PostgreSQL and HTTP
         run: node apps/api/scripts/verify-spatial-layout.mjs
