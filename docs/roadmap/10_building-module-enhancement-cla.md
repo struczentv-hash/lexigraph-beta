@@ -2,7 +2,7 @@
 
 **Roadmap ID:** `BUILDING-ENHANCEMENT-CLA`  
 **Version label:** `CLA` = Clarification  
-**Status:** Phase 1–4 complete and merged; Phase 5–7 not started.  
+**Status:** Phase 1–4 complete and merged; Phase 5 repository assessment complete, owner policy sign-off pending; Phase 6–7 not started.  
 **Date:** 31 December 2026  
 **Documented by:** The Grand Prophet
 
@@ -22,7 +22,7 @@ The first four phases form the independent goal of a complete visual editor for 
 | Phase 2 (CLA) | Advanced Component Editing | Implemented and merged | PR #187 |
 | Phase 3 (CLA) | Editing Reliability & Responsive | Implemented and merged | PR #188 |
 | Phase 4 (CLA) | Draft Editor Acceptance | Complete — full acceptance matrix passed; PR #194 merged at `68cc768bb42ef33f892864fed4eeb2c546513021` | PR #189 (acceptance plan), PR #190 (implementation), PR #194 (acceptance follow-up and regression evidence) |
-| Phase 5 (CLA) | Existing Page Compatibility | Not started | Future |
+| Phase 5 (CLA) | Existing Page Compatibility | Assessed — awaiting owner approval | PR #196 |
 | Phase 6 (CLA) | Existing Page Edit Mode | Not started | Future |
 | Phase 7 (CLA) | Integration & Controlled Release | Not started | Future |
 
@@ -117,31 +117,45 @@ The following automated checks are required. CI run numbers must be filled from 
 
 ## 7. Phase 5 (CLA) — Existing Page Compatibility
 
+**Status: repository assessment complete; owner policy sign-off pending before Phase 6.**
+
 **Goal:** Establish which existing Pages can safely enter the shared visual editor before exposing an Edit Page action.
 
-**Scope**
-- Inventory existing Pages, Drafts, Published Versions and their UI/asset origins.
-- Classify structured Components, assistant/system-created structured assets, hard-coded React/System UI and mixed Page structures.
-- Define compatibility adapters or migration boundaries where justified.
-- Identify protected System Page regions and assets that must not be modified.
-- Define eligibility, ownership, existing-Draft resolution and no-existing-Draft policies.
-- Preserve existing data and Published output; do not flatten structured assets into screenshots or destructively convert incompatible UI.
-- Produce an explicit compatibility specification and eligibility policy for owner approval.
+**Completed assessment:** [14 — Existing Page Compatibility](../technical/UI%20Building%20Module/14_Existing_Page_Compatibility.md) records the repository-backed inventory and final compatibility assessment.
 
-**Exit gate:** Compatibility inventory, adapter strategy, protected-region policy and eligibility rules are documented and explicitly approved. No automatic conversion, unauthorized Draft creation or Published mutation.
+**Confirmed findings**
+- Structured BuildingPage/Draft/PublishedVersion is the only repository-evidenced existing Page lifecycle suitable for direct Shared Visual Editor reuse.
+- The `isSystem` field appears in the Prisma schema and migration only; no inspected Building service or frontend/UI code reads, writes or enforces it. It currently has no runtime behavior.
+- A Page may have no Draft; save supports creating one at expectedRevision zero, so Edit Page entry must explicitly avoid invoking that path implicitly.
+- ImageReference validation currently checks a string/length only. BuildingPage/Draft has no MediaAsset relation or Page-image resolver/authorization contract.
+- Reusable Definitions are independent structured snapshots and do not prove Page origin. Page schema has no Assistant/System provenance field.
+- Existing Lexigraph application destinations are React-rendered and have no BuildingPage Draft identity; no mixed React/structured representation was established.
 
+**Compatibility disposition**
+- Candidate: every existing structured BuildingPage that has a valid current Draft and meets the same technical compatibility, reference-resolution, identity and preservation criteria, regardless of whether it was created by an Admin, Assistant or System process. Creator/origin is not an eligibility condition.
+- Excluded: missing-Draft Pages, technically unsupported structures/references, hard-coded React/System UI that are not BuildingPages, and unclassified mixed structures. Image Components do not disqualify a Page; preserve their existing `src` unchanged. The `isSystem` field has no current runtime behavior and is not an origin-based exclusion.
+- Reuse the exact Page/Draft identity. No automatic Draft creation, React/DOM/screenshot conversion, speculative adapter or Published Version mutation.
+- Production Page census is explicitly unavailable; no production database query is part of this assessment.
+
+**Exit gate:** Phase 5 repository assessment is complete and awaits owner approval. Phase 6 must not start before that approval. No Phase 6 implementation, schema/migration, production data operation or deployment is included.
 ## 8. Phase 6 (CLA) — Existing Page Edit Mode
 
-**Goal:** Extend the shared Building Module editor to eligible existing Pages without creating a separate editor.
+**Goal:** Add a contextual Edit Page experience for eligible existing Pages while reusing the editor and Draft workflow that already exist.
+
+**Current capability:** Eligible structured Pages with a Draft can already be opened and edited through the existing **Drafts & Pages** administration flow. Phase 6 is not intended to recreate that capability or introduce a second editor.
+
+**What Phase 6 adds beyond Drafts & Pages**
+- A contextual Admin-only **Edit Page** entry from the existing Page/visitor-facing Page context, taking the Admin directly to that Page's exact existing Draft in the Shared Visual Editor.
+- Eligibility and identity resolution for the selected Page, so the contextual entry cannot open an unrelated Page or Draft.
+- The approved Edit Mode experience for the Page context, while retaining the existing Draft save, revision-conflict, preview and Publish lifecycle.
+- Backend enforcement of the owner-approved Page/System eligibility rules; do not infer or implement `isSystem` semantics before owner approval.
 
 **Scope**
-- Show an Admin-only **Edit Page** entry on eligible existing Pages; ordinary visitors must not see it.
-- Enforce authorization and Page ownership on the backend.
-- Resolve the Draft belonging to the exact same Page ID; never create a new Page or open another Page's Draft.
-- Handle the no-existing-Draft case according to the separately approved Phase 5 policy.
+- Show the Admin-only **Edit Page** entry only for Pages approved as eligible; ordinary visitors must not see it.
+- Resolve and edit the existing Draft belonging to the exact same Page ID; do not create a new Page or implicitly create a missing Draft.
 - Reuse the shared Canvas, Layers, Properties, Component system, Undo/Redo and Draft lifecycle.
-- Preserve structured original assets and protected regions.
-- Keep the current Published Version unchanged while editing; only the approved Publish lifecycle can make changes visitor-facing.
+- Preserve existing Image `src` values unchanged; media authorization/resolution changes are outside Phase 6.
+- Keep the current Published Version unchanged while editing; only the established Publish lifecycle can make changes visitor-facing.
 
 **Exit gate:** Correct Page/Draft identity, authorization, compatibility and protected-region behavior are proven by tests. Phase 6 must not begin before Phase 5's owner-approved compatibility gate.
 
@@ -152,7 +166,7 @@ The following automated checks are required. CI run numbers must be filled from 
 **Scope**
 - Verify Save Draft, recovery, Preview, Publish and Version History interactions.
 - Verify ADMIN authorization, ownership and cross-Page isolation.
-- Verify asset integrity, structured Component preservation and protected-region enforcement.
+- Verify structured Component preservation and approved protected-region enforcement; Image `src` values remain unchanged and media authorization is outside this phase.
 - Run regression and recovery tests across supported viewport sizes.
 - Verify Published/Production isolation before release.
 - Prepare a release report separating implementation, CI, merge, deployment and production testing.
@@ -168,7 +182,7 @@ The following automated checks are required. CI run numbers must be filled from 
 
 ## 11. Scope boundaries
 
-- Phase 1–4 are the current visual Draft Editor track. Phase 5–7 remain future work.
+- Phase 1–4 are the current visual Draft Editor track. Phase 5 assessment is awaiting owner approval; Phase 6–7 remain future work.
 - Do not start Phase 5–7 implementation without the required Phase 4 acceptance and owner authorization.
 - Do not change existing Page compatibility, hard-coded/System UI conversion or protected-region behavior by assumption.
 - Do not create a separate editor for Existing Page Edit Mode.
@@ -180,10 +194,10 @@ The following automated checks are required. CI run numbers must be filled from 
 
 Roadmap 08's remaining unimplemented scope is indefinitely deferred under the owner's 31 December 2026 decision. Previously implemented Roadmap 08 work and its evidence remain intact. This does not defer or alter the separate CLA roadmap.
 
-**Roadmap 10 (CLA) is the current active focus.** Phase 4's acceptance gate is now complete, with its full regression evidence and exact-head CI recorded in PR #194. The next planned phase is Phase 5 (CLA) — Existing Page Compatibility; it remains unstarted and requires a separate owner-approved scope before implementation.
+**Roadmap 10 (CLA) is the current active focus.** Phase 4's acceptance gate is complete and PR #194 is merged. Phase 5 (CLA) — Existing Page Compatibility has been assessed; it is awaiting the owner's review and approval. Phase 6 remains blocked until explicit approval.
 
 - Phase 1–3 remain recorded as implemented and merged.
 - Phase 4 (CLA) acceptance passed and PR #194 is merged. The browser acceptance includes missing `Icon.name`, Page Link/A001 destination validation, State/responsive metadata round-trip, and full Draft-tree preservation after real reload; both required CI workflows passed on the same final PR HEAD.
-- Phase 5–7 remain not started. Phase 5 preparation may proceed as a planning/review activity, but implementation requires an explicit owner-approved scope after the compatibility inventory and exit-gate proposal are reviewed.
+- Phase 5 assessment is complete and awaiting owner approval; Phase 6–7 have not started. Phase 6 remains blocked until the Phase 5 exit gate is explicitly approved.
 - The disposition of Roadmap 08 does not imply approval to merge, deploy, run production operations, or implement any CLA phase.
 

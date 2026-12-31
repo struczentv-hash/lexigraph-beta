@@ -1,3 +1,26 @@
+## 2026-12-31 — Roadmap 10 Phase 5 repository compatibility assessment completed (PR #196)
+
+- Continued the owner-requested Phase 5 work directly in PR #196; did not start Phase 6 or create a separate preliminary documentation PR.
+- Re-verified `main` at `5b38ed474e3737b6b49d112a75245316f9531ecd` and audited Prisma Page/Draft/PublishedVersion/ReusableDefinition/MediaAsset models, Building controller/service, property validation, Media controller/service, Building editor and PublishedPage renderer.
+- Confirmed the Page model has optional Draft and separate Published Version snapshots; the Building controller is ADMIN-only. `isSystem` exists in the Prisma schema/migration only and is not read, written or enforced by inspected service/UI code. No Assistant/System Page provenance relation was identified.
+- Confirmed ImageReference is currently validated as a string/length only; Page/Draft has no MediaAsset foreign key or Page-image ownership/visibility resolver. Since the current editor already supports Drafts containing Image Components, the revised Phase 5 proposal allows them and preserves `src` unchanged; media authorization is outside Phase 6.
+- Classified structured Building Pages with an existing valid Draft and supported Component tree as direct-reuse candidates. Missing-Draft Pages, unverified Assistant/System-origin content, hard-coded React/System UI and mixed structures remain excluded. No runtime System Page policy is inferred from `isSystem`.
+- Defined exact Page/Draft identity, no-implicit-Draft creation and Published Version isolation requirements for Phase 6. Image `src` must be preserved unchanged; media authorization is outside Phase 6. Any System Page policy remains subject to owner approval.
+- Recorded the production Page census as unavailable and explicitly excluded; no production database query or production operation was performed.
+- Repository assessment is complete and awaits owner approval. Phase 6 must not start before explicit approval. No source code, schema, migration, Page conversion, Draft creation, configuration change or deployment.
+- Git attribution: The Grand Prophet.
+
+## 2026-12-31 — PR #195 merged; Roadmap 10 Phase 5 compatibility inventory started
+
+- **PR #195:** documentation-only Phase 4 status synchronization merged into `main` at `5b38ed474e3737b6b49d112a75245316f9531ecd`; final PR HEAD `277cd301fd61ba880ba904d6d5a7a64234811400`.
+- Exact-head Push CI #3702 and PR CI #3703 passed. Production Rollout workflow #579 reported failure; no production deployment was requested or performed.
+- Started Roadmap 10 Phase 5 (CLA) after verifying the post-merge `main`, current roadmap, The Ongoing, Owner Decisions and Building Module technical documentation.
+- Inspected the Prisma Page/Draft/PublishedVersion models, Building API/controller/service, application route/navigation registry and PublishedPage renderer.
+- Added the repository-backed inventory and proposed compatibility/eligibility/protected-region/Draft-resolution policy in `docs/technical/UI Building Module/14_Existing_Page_Compatibility.md`.
+- Updated Roadmap 10 Phase 5 and The Ongoing to record the work as inventory/specification in progress. Phase 5 exit gate remains pending owner review and explicit approval; Phase 6–7 remain gated.
+- No source-code changes, schema/migrations, production database queries, Page conversion, Draft creation, configuration changes or deployment.
+- Git attribution: The Grand Prophet.
+
 ## 2026-12-31 — Building Module Enhancement Roadmap (CLA) recorded
 
 - Added the separately identified seven-phase clarification track: Phase 1 (CLA) through Phase 7 (CLA).
