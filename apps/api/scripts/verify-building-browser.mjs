@@ -289,6 +289,18 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent.root.children.length === 2 && multiIds.every(id => savedContent.root.children.some(node => node.id === id)), "Ungroup must lift the original children into the same parent.");
 
+    // Layers drag/drop must reorder the persisted Draft tree, not only the visible rows.
+    const layerDragSourceId = savedContent.root.children[0].id;
+    const layerDragTargetId = savedContent.root.children[1].id;
+    await pageView.locator(`[data-building-layer-node-id="${layerDragSourceId}"]`).click();
+    await pageView.locator(`[data-building-layer-node-id="${layerDragSourceId}"]`).dragTo(
+      pageView.locator(`[data-building-layer-node-id="${layerDragTargetId}"]`),
+    );
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children[0].id === layerDragTargetId && savedContent.root.children[1].id === layerDragSourceId,
+      "Layers drag/drop must persist the new sibling order.");
+
     await pageView.getByRole("button", { name: "Copy selection" }).click();
     await pageView.getByRole("button", { name: "Paste (2)" }).click();
     await pageView.getByRole("button", { name: "Save now" }).click();
@@ -480,6 +492,19 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(findNode(draft.content.root, node => node.type === "Button")?.props.text === "Recoverable after save failure", "Reload server Draft must restore the last confirmed server content.");
 
+    // Offline edits remain in local recovery and synchronize automatically after reconnect.
+    await pageView.getByRole("button", { name: "content", exact: true }).click();
+    const offlineTextField = pageView.getByLabel("Text / Label");
+    await pageView.context().setOffline(true);
+    await offlineTextField.fill("Recovered after reconnect");
+    await pageView.getByText("Offline", { exact: true }).waitFor();
+    const offlineRecovery = await pageView.evaluate(key => localStorage.getItem(key), `lexigraph:building-draft:${pageId}`);
+    assert(offlineRecovery?.includes("Recovered after reconnect"), "Offline edit must be written to local recovery.");
+    await pageView.context().setOffline(false);
+    await pageView.getByText(/^Saved/).first().waitFor({ timeout: 12000 });
+    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.text === "Recovered after reconnect",
+      "Returning online must automatically synchronize the retained local edit.");
+
     await pageView.getByRole("button", { name: "Version History" }).click();
     await pageView.getByRole("heading", { name: /Version History/ }).click();
     await pageView.keyboard.press("Delete");
@@ -496,13 +521,18 @@ async function main() {
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Browser Test Page"), "Reopening the Draft after Exit must restore the same Page.");
     const reopenedLayers = await pageView.locator(".building-layer-tree").first().innerText();
     assert(reopenedLayers.includes("Text") && reopenedLayers.includes("Button"), "Saved Draft Components must be restored from the server after Exit and reopening.");
+    assert(JSON.stringify(draft.content) === JSON.stringify(savedContent),
+      "Reopening after reload must preserve the entire Draft component tree and every saved metadata field.");
+    const reopenedButton = findNode(draft.content.root, node => node.type === "Button");
+    assert(reopenedButton?.action?.id === "A001" && reopenedButton.bindings?.some(binding => binding.bindingId === "D001"),
+      "Reopened Draft must retain registered Action and Data Binding metadata.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".sidebar")), "Exit from the reopened Draft must restore the Navigation Bar.");
     // Building Mode is a child route outside the Admin navigation group. Re-expand Admin before selecting its Custom Configuration child.
     await pageView.getByRole("button", { name: "Admin", exact: true }).click();
     await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
     await pageView.getByRole("heading", { name: "Custom Configuration" }).waitFor();
-    console.log("✓ Chromium Building Mode: Phase 4 Live/Full Preview snapshot isolation plus Phase 3 responsive panel layouts, Desktop/Tablet/Mobile preview isolation, atomic Undo/Redo, concurrent-save safety, failed-save recovery and revision-conflict protection; Phase 1/2 editor acceptance.");
+    console.log("✓ Chromium Building Mode: Phase 4 offline→online recovery, Layers drag/drop persistence, full Draft-tree reload equality and Live/Full Preview isolation; Phase 3 responsive viewports, Undo/Redo, concurrent-save safety, failed-save recovery and revision conflicts; Phase 1/2 editor acceptance.");
   } finally {
     await browser.close();
   }
