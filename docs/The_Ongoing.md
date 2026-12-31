@@ -1,6 +1,6 @@
 # The Ongoing
 
-**Updated at:** 30 December 2026  
+**Updated at:** 31 December 2026  
 **Documented by:** The Grand Prophet
 
 ## Current product stage
@@ -236,9 +236,13 @@ Latest CI run #3446 (head `3e1c947`): frontend/backend/database checks passed. C
 - PR #182 merged at e1218b51178e27e9f83f44b85937dbeebfd165d8; exact-head PR CI run #3451 passed. No production deployment or production test is claimed.
 - Git attribution: The Grand Prophet.
 
-## Building Module — Phase 1 Draft Component Editing Foundation (in progress)
+## Building Module — Phase 1 and Phase 2 completion; Phase 3 active
 
-- Current baseline inspected: `main` at `44bd3c0eb0b7063dcce3700967f9e98a15b33309`; no open PRs were present at inspection.
-- Phase 1 implementation scope: Canvas selection with modifier-key multi-select, multi-selection Canvas drag, resize handles, and direct Text/Heading editing. Existing Layers drag/drop, Canvas drag and Properties editing are preserved.
-- Phase 1 is implemented and merged in PR #186 at c67c978890432d9de177a49ac949a2f8a6a28072. Exact-head Push CI #52861493302 and PR CI #52861495947 passed, including Chromium Building Mode acceptance. No production deployment or production test is claimed.
-- Phase 2 implementation is on Draft PR #187 (feat/building-phase-2-advanced-component-editing); exact-head CI is being finalized. Scope and acceptance gates are documented in roadmap section 15. Phase 3–7 and Existing Page Edit Mode remain out of scope.
+- Phase 1 Draft Component Editing Foundation merged in PR #186 at `c67c978890432d9de177a49ac949a2f8a6a28072`; exact-head Push CI #52861493302 and PR CI #52861495947 passed.
+- Phase 2 Advanced Component Editing merged in PR #187 at `b6796865197d487ea891f3fe97c120cf9af343a1`. Exact-head Push CI #52884341928 and PR CI #52884346446 both passed on implementation head `8a1dfa0db77c8ed7927f26d773cd634c29ebeb41`, including Chromium Building Mode acceptance.
+- Phase 3 — Editing Reliability & Responsive is now the active implementation PR on branch `feat/building-phase-3-editing-reliability-responsive`.
+- Phase 3 scope: reliable atomic Undo/Redo and keyboard shortcuts for all supported editor mutations; responsive Desktop/Tablet/Mobile preview and viewport-change/overflow acceptance; and Draft persistence/error/conflict handling that preserves the component tree and never overwrites newer server revisions.
+- Preserve the approved 800 ms autosave baseline and existing Draft recovery contract; do not invent a new autosave policy. Reuse the merged Canvas zoom behavior from PR #183.
+- Phase 3 must not add Component types, change the persistence contract/schema, mutate Published content, introduce arbitrary code execution, or implement Existing Page Edit Mode.
+- Exact-head Push CI and PR CI, including Chromium acceptance, are required. No merge, production data operation or deployment is included in this work.
+- Git attribution: The Grand Prophet.
