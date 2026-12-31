@@ -572,6 +572,10 @@ async function main() {
     await pageView.locator(".building-validation-summary button").click();
     const iconNameControl = pageView.locator('[data-building-property="name"]');
     await iconNameControl.waitFor();
+    await pageView.waitForFunction(() => {
+      const control = document.querySelector('[data-building-property="name"]');
+      return control !== null && control === document.activeElement;
+    });
     assert(await iconNameControl.evaluate(element => element === document.activeElement),
       "Selecting a validation item must focus the exact invalid Component control.");
     await pageView.getByLabel("Icon name").fill("check-circle");
