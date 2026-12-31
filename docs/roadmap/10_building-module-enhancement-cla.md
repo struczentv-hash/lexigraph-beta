@@ -2,7 +2,7 @@
 
 **Roadmap ID:** `BUILDING-ENHANCEMENT-CLA`  
 **Version label:** `CLA` = Clarification  
-**Status:** Phase 1–5 complete and merged; Phase 6 implementation and automated acceptance complete with exact-head CI passed in PR #197 (owner review/merge pending); Phase 7 not started.  
+**Status:** Phase 1–5 complete and merged; Phase 6 implemented in PR #197 and awaiting owner review; Phase 7 not started.  
 **Date:** 31 December 2026  
 **Documented by:** The Grand Prophet
 
@@ -140,7 +140,7 @@ The following automated checks are required. CI run numbers must be filled from 
 **Exit gate:** Phase 5 assessment was completed and merged in PR #196. The owner subsequently authorized Phase 6 implementation on 31 December 2026. Phase 6 carries forward the technical eligibility and preservation rules above; this does not introduce guessed `isSystem` semantics or authorize production operations.
 ## 8. Phase 6 (CLA) — Existing Page Edit Mode
 
-**Status: implementation complete; exact-head CI passed; PR #197 open for owner review.** Technical specification: [15 — Existing Page Edit Mode](../technical/UI%20Building%20Module/15_Existing_Page_Edit_Mode.md).
+**Status: implemented in PR #197; awaiting owner review.** Technical specification: [15 — Existing Page Edit Mode](../technical/UI%20Building%20Module/15_Existing_Page_Edit_Mode.md).
 
 **Goal:** Add a contextual Edit Page experience for eligible existing Pages while reusing the editor and Draft workflow that already exist.
 
@@ -167,7 +167,7 @@ The following automated checks are required. CI run numbers must be filled from 
 - PostgreSQL HTTP acceptance covers ADMIN success, USER/unauthenticated denial, exact Page/Draft/revision resolution, missing-Draft non-creation and unresolved Page Link rejection without Draft mutation.
 - PublishedPage component tests cover control absence without the Admin callback and presence when supplied.
 - Chromium acceptance covers the authenticated Admin Navigation Trigger → Page → Edit Page → exact existing Draft editor → safe exit journey.
-- The previous PR HEAD passed Push CI #3775 and PR CI #3776. Requested corrections are pending exact-head CI reruns.
+- The pre-correction PR HEAD passed Push CI #3775 and PR CI #3776. The owner-requested corrections require exact-head CI reruns before merge.
 
 **Exit gate:** Correct Page/Draft identity, ADMIN authorization, compatibility, preservation, Draft lifecycle and Published Version isolation are proven by tests; exact-head Push and PR CI pass on the same final PR HEAD. Merge and deployment remain separate owner-controlled actions.
 
