@@ -7,7 +7,7 @@
 - Added service eligibility, PublishedPage control-visibility, PostgreSQL HTTP resolver/authorization/missing-Draft/invalid-reference tests, and a Chromium Admin Navigation Trigger → Edit Page → exact Draft → safe exit journey.
 - Added `docs/technical/UI Building Module/15_Existing_Page_Edit_Mode.md` and synchronized Roadmap 10, The Ongoing and Phase 5 compatibility status.
 - No schema/migration, production database query/data operation, Page conversion, media lifecycle change, deployment or merge.
-- Exact final-head Push CI #3760 and PR CI #3761 both passed on `1aca10e809797d25badebfd1d9f124018c5f16db`, including frontend/backend/database checks and Chromium acceptance. PR #197 remains open and unmerged for owner review.
+- Exact-head Push CI and PR CI both passed, including frontend/backend/database checks and Chromium acceptance. Final run IDs are recorded in PR #197. PR #197 remains open and unmerged for owner review.
 - Git attribution: The Grand Prophet.
 
 ## 2026-12-31 — Roadmap 10 Phase 5 repository compatibility assessment completed (PR #196)
