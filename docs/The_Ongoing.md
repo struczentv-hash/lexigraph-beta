@@ -5,7 +5,7 @@
 
 ## Current product stage
 
-**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5–7 have not started. Existing hard-coded Lexigraph/System Page editing remains outside 2.1; the Phase B Edit mode destination is a placeholder.
+**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5 (Existing Page Compatibility) is in progress as a repository-backed inventory and documentation specification; Phase 6–7 have not started. Existing hard-coded Lexigraph/System Page editing remains outside 2.1; the Phase B Edit mode destination is a placeholder.
 
 ## Verified baseline
 
@@ -39,6 +39,6 @@
 ## Owner priority update — 31 December 2026
 
 - **Roadmap 08:** preserve all already completed/implemented work and its evidence. Any not-yet-implemented remainder is indefinitely deferred with very low likelihood of resumption. For partial phases, only the remaining unimplemented scope is deferred; do not relabel partial work as complete.
-- **Roadmap 10 (CLA):** current focus. Phase 4 is complete and merged. Phase 5 (Existing Page Compatibility) is the next planned phase but remains unstarted; prepare/review its compatibility inventory and eligibility policy before any implementation. Phase 6–7 remain gated.
+- **Roadmap 10 (CLA):** current focus. Phase 4 is complete and merged. Phase 5 repository inventory and draft compatibility specification are prepared in [Existing Page Compatibility](technical/UI%20Building%20Module/14_Existing_Page_Compatibility.md); owner review and the Phase 5 exit gate remain pending. Phase 6–7 remain gated.
 - Roadmap 08 A–G and Roadmap 10 CLA Phases 1–7 are separate tracks. No merge, deployment or production operation is authorized by this priority update.
 
