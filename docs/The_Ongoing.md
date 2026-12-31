@@ -5,7 +5,7 @@
 
 ## Current product stage
 
-**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5 (Existing Page Compatibility) is complete and merged in PR #196. PR #197 is merged as a Navigation-Trigger-only contextual Edit Page baseline. The owner's 31 December global Hidden UI clarification supersedes that entry model: Phase 6 requires one Admin-only global Show hidden UI toggle and Page-specific hidden entry points across supported Pages. PR #197 does not satisfy this clarified journey; corrective implementation and acceptance remain required. Existing hard-coded React application UI is not automatically editable; the exact Page-to-editable-asset mapping must be established before implementation.
+**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5 (Existing Page Compatibility) is complete and merged in PR #196. PR #197 is merged as a Navigation-Trigger-only baseline and does not satisfy the clarified global Hidden UI journey. On 31 December the owner approved the Application Page Adapter direction for PR #199: supported application Pages must have stable registrations, exact editable asset/Draft bindings and a normal renderer that consumes the same structured editable representation. The global Admin-only Show hidden UI toggle reveals Page-specific entry points across supported Pages. Adapter implementation and acceptance are in progress; no Page is supported merely because its route or button exists.
 
 ## Verified baseline
 
@@ -52,3 +52,13 @@ The current product model is a global Edit Mode toggle, not a Navigation Trigger
 - PR #197 is merged but implements the superseded Navigation-Trigger-only entry path. Do not report the clarified Phase 6 experience as implemented until corrective implementation and acceptance pass.
 - Hard-coded React/System Pages are not automatically made editable by adding an entry point. The exact Page-to-editable-asset mapping must be resolved first.
 - See Owner Decisions and Roadmap 10 for the authoritative contract.
+
+
+## Owner-approved Application Page Adapter — PR #199 (31 December 2026)
+
+- The owner approved the adapter direction after confirming that existing Vocabulary and Graph destinations are hard-coded React workspaces rather than BuildingPage Draft-backed Pages.
+- Stable application Page keys, exact asset/Draft bindings and shared renderer/editor representation are required.
+- Existing domain behavior must remain intact; unsupported runtime regions cannot be flattened or falsely advertised as editable.
+- The global Admin-only toggle controls Page-specific hidden entry points across supported Pages. Navigation Triggers are independent.
+- Exact Page/Draft identity, no implicit Draft creation, backend ADMIN authorization, Draft/Published isolation and existing editor lifecycle remain mandatory.
+- PR #199 implementation and acceptance are in progress. No merge, production data operation, configuration change or deployment is authorized.
