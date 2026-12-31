@@ -196,4 +196,4 @@ The owner subsequently authorized Phase 6 implementation. This authorization doe
 
 ## 10. Phase 6 boundary
 
-Phase 6 implementation is complete in PR #197 and exact-head CI passed; owner review/merge remains pending. It must reuse the Shared Visual Editor and exact existing Draft lifecycle. Required implementation acceptance includes the owner-approved System Page policy (if any), Page/Draft identity checks, schema compatibility diagnostics, ADMIN-only access, conflict/recovery behavior and Published Version immutability. Image `src` values must remain unchanged; media authorization/resolution is outside Phase 6.
+Phase 6 is implemented in PR #197 and awaits owner review; merge remains pending. It must reuse the Shared Visual Editor and exact existing Draft lifecycle. Required implementation acceptance includes the owner-approved System Page policy (if any), Page/Draft identity checks, schema compatibility diagnostics, ADMIN-only access, conflict/recovery behavior and Published Version immutability. Image `src` values must remain unchanged; media authorization/resolution is outside Phase 6.
