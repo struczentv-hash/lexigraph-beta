@@ -1552,3 +1552,24 @@ Git attribution: The Grand Prophet.
 - The proposal introduces no new product behavior and preserves the existing Component inventory, schema, migration and persistence contract. Existing Page Edit Mode, production data operations and deployment remain excluded.
 - Phase 4 acceptance scope is pending owner review. Documentation-first plan only; implementation and exact-head CI are not yet claimed.
 - Git attribution: The Grand Prophet.
+
+## 2026-12-31 — Building Module Phase 4 Draft Editor Acceptance (PR #189 merged; PR #190 in progress)
+
+- Owner-approved Phase 4 acceptance scope was documented first in PR #189 and merged at `7f1274153effabb38ae9c390377ddca2845914bd`.
+- The acceptance matrix covers ADMIN authorization/ownership; Draft lifecycle and full structure/metadata round-trip; existing editor operations and hierarchy; Undo/Redo; Desktop/Tablet/Mobile responsive behavior; save/offline/failure/conflict/recovery; Live/Full Preview isolation; structured validation; and regression/security acceptance.
+- Implementation PR #190: https://github.com/struczentv-hash/lexigraph-beta/pull/190. Branch: `feat/building-phase-4-draft-editor-acceptance`.
+- At the last verified checkpoint, PR #190 was open and Draft at head `65234f7a3f990b0dbd0eca96dffd0da594a5abd4`.
+- Implemented in the current increment: controller guard/role metadata tests for ADMIN allowed, USER forbidden and unauthenticated denied; browser acceptance for Live Preview reflecting unsaved editor changes and Full Preview showing the latest server-confirmed saved Draft.
+- The browser test verifies Data Binding persistence first, then removes the binding before checking fallback text because registered Data Binding intentionally overrides editable fallback text.
+- Exact-head Push CI #3577 and PR CI #3578 both passed on the same head, including Chromium Building Mode acceptance and frontend/backend/database checks.
+- Earlier browser-test failures were corrected: the Content tab is selected before editing Text/Label, and the Full Preview assertion respects registered Data Binding precedence. The passing exact-head runs above supersede those earlier failed attempts.
+- **Phase 4 remains incomplete.** The full eight-group acceptance matrix has not yet been demonstrated. Continue on PR #190; do not open a parallel implementation PR.
+- No merge of PR #190, production data operation, production configuration change or deployment is claimed or authorized.
+- Git attribution: The Grand Prophet.
+
+## 2026-12-31 — Ongoing document consolidation
+
+- Reduced `docs/The_Ongoing.md` to a concise current-state tracker with a hard limit of 100 lines.
+- Historical implementation details and completed milestones are retained in `docs/Development_History.md`; owner decisions remain in `docs/Owner_Decisions.md`.
+- The Ongoing now distinguishes merged/verified baseline from the incomplete Phase 4 work on PR #190.
+- Git attribution: The Grand Prophet.
