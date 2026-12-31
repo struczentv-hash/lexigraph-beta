@@ -364,6 +364,12 @@ async function main() {
     // Phase 4: Full Preview must use the last server-confirmed snapshot, while
     // Live Preview must immediately reflect the current unsaved editor state.
     const previewButtonId = button.id;
+    // Remove the already-verified Data Binding for this visual snapshot check:
+    // a live binding intentionally takes precedence over the editable fallback text.
+    await pageView.getByRole("button", { name: "interactions", exact: true }).click();
+    await pageView.getByLabel("Text Data Binding").selectOption("");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
     const savedButtonText = String(button.props.text ?? button.props.label ?? "Button");
     await pageView.getByRole("button", { name: "content", exact: true }).click();
     const previewTextField = pageView.getByLabel("Text / Label");
