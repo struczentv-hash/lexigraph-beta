@@ -157,6 +157,7 @@ async function main() {
     await pageView.getByRole("button", { name: "Open Drafts & Pages to fix", exact: true }).click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
     await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
+    await pageView.setViewportSize({ width: 1440, height: 900 });
     console.log("✓ Admin contextual Edit Page opens exact Draft; desktop/mobile in-flow control and eligibility diagnostics route to Drafts & Pages");
 
     await pageView.getByRole("button", { name: "Admin" }).click();
