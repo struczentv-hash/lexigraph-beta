@@ -35,3 +35,10 @@
 - [Owner Decisions](Owner_Decisions.md)
 - [Unresolved questions](The_Opened.md)
 - [Development History](Development_History.md)
+
+## Owner priority update — 31 December 2026
+
+- **Roadmap 08:** preserve all already completed/implemented work and its evidence. Any not-yet-implemented remainder is indefinitely deferred with very low likelihood of resumption. For partial phases, only the remaining unimplemented scope is deferred; do not relabel partial work as complete.
+- **Roadmap 10 (CLA):** current focus. Next step is an evidence-based Phase 4 acceptance audit. Phase 5–7 remain not started and gated; no automatic implementation is authorized.
+- Roadmap 08 A–G and Roadmap 10 CLA Phases 1–7 are separate tracks. No merge, deployment or production operation is authorized by this priority update.
+
