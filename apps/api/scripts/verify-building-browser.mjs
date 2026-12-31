@@ -13,10 +13,13 @@ const findNode = (node, predicate) => predicate(node) ? node : (node.children ??
 const headers = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS", "access-control-allow-headers": "Content-Type,Authorization", "cache-control": "no-store" };
 const json = (route, status, value) => route.fulfill({ status, contentType: "application/json", headers, body: JSON.stringify(value) });
 const pageId = "00000000-0000-4000-8000-000000000111";
+const contextualPageId = "00000000-0000-4000-8000-000000000121";
 const targetSlug = "published-target";
 const blank = { schemaVersion: 1, root: { id: "root", type: "Section", props: { background: "#FFFFFF", padding: "24px" }, children: [] } };
 let draft = { id: "00000000-0000-4000-8000-000000000211", pageId, revision: 1, content: blank };
-let page = { id: pageId, title: "Browser Test Page", slug: "browser-test-page", exposure: "NAVIGATION", activeVersionNumber: 1, draft };
+let page = { id: pageId, title: "Browser Test Page", slug: "browser-test-page", exposure: "UNLISTED", activeVersionNumber: null, draft };
+const contextualDraft = { id: "00000000-0000-4000-8000-000000000221", pageId: contextualPageId, revision: 1, content: blank };
+const contextualPage = { id: contextualPageId, title: "Contextual Edit Page", slug: "contextual-edit-page", exposure: "NAVIGATION", activeVersionNumber: 1, draft: contextualDraft };
 let savedContent = null;
 let lastPutContent = null;
 let failNextSaves = 0;
@@ -68,13 +71,15 @@ async function main() {
       if (path.startsWith("/api/media/assets/") && path.endsWith("/read-url")) return json(route, 200, { url: `https://mock-media.test/${path.split("/")[4]}` });
       if (path === "/api/admin-diagnostic/public-settings") return json(route, 200, { icon: null });
       if (path === "/api/building/public/navigation-triggers") return json(route, 200, [{
-        id: "00000000-0000-4000-8000-000000000212", label: "Browser Test Page", pageId, position: 0,
-        page: { title: "Browser Test Page", slug: "browser-test-page", activeVersionNumber: 1 },
+        id: "00000000-0000-4000-8000-000000000212", label: "Contextual Edit Page", pageId: contextualPageId, position: 0,
+        page: { title: "Contextual Edit Page", slug: "contextual-edit-page", activeVersionNumber: 1 },
       }]);
-      if (path === "/api/building/public/browser-test-page") return json(route, 200, { content: blank, page: { title: "Browser Test Page", slug: "browser-test-page" } });
-      if (path === `/api/building/pages/${pageId}/edit-mode` && method === "GET") return json(route, 200, {
-        pageId, draftId: draft.id, revision: draft.revision, title: page.title, slug: page.slug,
+      if (path === "/api/building/public/contextual-edit-page") return json(route, 200, { content: blank, page: { title: "Contextual Edit Page", slug: "contextual-edit-page" } });
+      if (path === `/api/building/pages/${contextualPageId}/edit-mode` && method === "GET") return json(route, 200, {
+        pageId: contextualPageId, draftId: contextualDraft.id, revision: contextualDraft.revision,
+        title: contextualPage.title, slug: contextualPage.slug,
       });
+      if (path === `/api/building/pages/${contextualPageId}` && method === "GET") return json(route, 200, contextualPage);
       if (path === "/api/building/pages" && method === "GET") return json(route, 200, pages.map(item => ({ ...item, draft: item.draft ? { revision: item.draft.revision, updatedAt: new Date().toISOString() } : null })));
       if (path === "/api/building/pages" && method === "POST") return json(route, 201, page);
       if (path === `/api/building/pages/${pageId}` && method === "GET") return json(route, 200, page);
@@ -114,15 +119,15 @@ async function main() {
     await pageView.getByLabel("Password").fill("test-password");
     await pageView.getByRole("button", { name: /Sign in/ }).click();
     await pageView.getByRole("button", { name: "Admin" }).waitFor();
-    await pageView.getByRole("button", { name: "Browser Test Page", exact: true }).waitFor();
+    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Browser Test Page", exact: true }).click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/edit\?pageId=/);
     await pageView.locator(".building-editor").waitFor();
-    assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Browser Test Page"),
+    assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Contextual Edit Page"),
       "Contextual Edit Page must open the exact Page Draft in the shared editor.");
-    assert(pageView.url().includes(pageId), "Contextual Edit Page route must retain the exact Page UUID.");
+    assert(pageView.url().includes(contextualPageId), "Contextual Edit Page route must retain the exact Page UUID.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
     console.log("✓ Admin contextual Edit Page opens the exact existing Draft and exits safely");
