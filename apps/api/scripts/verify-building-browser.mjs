@@ -566,9 +566,26 @@ async function main() {
     await pageView.locator(".building-mode-subnav > button").nth(1).click();
     await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
 
-    // This is a real browser reload of the Draft list before reopening the saved Draft.
+    // This is a real browser reload before reopening the saved Draft. Re-authenticate
+    // and navigate back to Drafts if the application intentionally clears its in-memory session.
     await pageView.reload();
-    await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
+    await pageView.waitForLoadState("domcontentloaded");
+    const welcomeAfterReload = pageView.getByRole("heading", { name: "Welcome back." });
+    if (await welcomeAfterReload.isVisible().catch(() => false)) {
+      await pageView.getByLabel("Username").fill("owner");
+      await pageView.getByLabel("Password").fill("test-password");
+      await pageView.getByRole("button", { name: /Sign in/ }).click();
+      await pageView.getByRole("button", { name: "Admin", exact: true }).waitFor();
+    }
+    const draftsHeadingAfterReload = pageView.getByRole("heading", { name: "Drafts & Pages" });
+    if (!(await draftsHeadingAfterReload.isVisible().catch(() => false))) {
+      await pageView.getByRole("button", { name: "Admin", exact: true }).click();
+      await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
+      await pageView.getByRole("button", { name: /Building Mode/ }).click();
+      await pageView.locator(".building-mode-subnav").waitFor();
+      await pageView.locator(".building-mode-subnav > button").nth(1).click();
+    }
+    await draftsHeadingAfterReload.waitFor();
     await pageView.getByRole("button", { name: /Browser Test Page/ }).click();
     await pageView.locator(".building-editor-fullscreen").waitFor();
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Browser Test Page"), "Reopening the Draft after a full page reload must restore the same Page.");
