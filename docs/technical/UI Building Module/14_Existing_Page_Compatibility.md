@@ -71,7 +71,7 @@ Consequently:
 - no Assistant-created Building Page population can be confirmed from the repository model;
 - no System-created Page population can be confirmed from the repository model;
 - reusable Definitions must not be mistaken for Page provenance;
-- the intended preservation of assistant/system-created structured assets remains a future eligibility requirement, not a proven current capability.
+- creator/origin metadata is not an eligibility input; Assistant-, System- and Admin-created BuildingPages are assessed by the same technical criteria.
 
 ### 2.5 Existing Lexigraph application UI
 
@@ -95,7 +95,7 @@ Phase 6 adds the contextual **Edit Page** path from the Page itself (including i
 | Structured BuildingPage with no Draft | Optional Draft relation; Published Version may exist independently | Not eligible at entry | Do not create a Draft implicitly; no-existing-Draft Page remains blocked until a separate explicit workflow is approved |
 | Structured BuildingPage with unsupported content | Versioned JSON but only registered schema is supported | Incompatible until repaired through an approved migration/adapter | Preserve original content; no lossy conversion or silent dropping of nodes |
 | BuildingPage with `isSystem` value | Field exists only in Prisma schema and migration; no inspected service or UI code reads, writes or enforces it | Runtime behavior not implemented | Do not infer protection or eligibility from this flag; any System Page policy requires owner approval and explicit implementation |
-| Assistant/System-origin structured assets | No authoritative Page provenance relationship identified | Unverified / excluded | No eligibility claim until provenance and Page/Draft identity are evidenced |
+| BuildingPage regardless of creator/origin | Schema has no provenance field; creator origin is not a technical compatibility property | Same technical eligibility rules apply | Do not exclude a BuildingPage because it was created by an Assistant, System process or Admin; assess its actual Page/Draft structure and supported references |
 | Reusable Definitions/Variations | Separate global structured snapshots | Not an existing Page | Reuse only through current supported snapshot semantics; never infer Page origin from a Definition |
 | Hard-coded React/System UI | Rendered through application components/routes, not BuildingPage Draft | Not directly compatible | Fully protected; no React-to-JSON, DOM-to-JSON or screenshot conversion in this scope |
 | Mixed React and structured Page regions | No supported mixed representation found | Incompatible / unverified | Exclude until a region-level adapter and protected-boundary contract are separately approved |
@@ -109,7 +109,7 @@ Phase 6 adds the contextual **Edit Page** path from the Page itself (including i
 4. **No speculative adapter.** An adapter is justified only when a concrete source representation and reversible/non-destructive mapping are evidenced. No adapter is selected in Phase 5.
 5. **No implicit Draft creation.** Opening Edit Page never creates a Draft. A Page without a Draft is ineligible. A future explicit Draft-creation flow must be separately specified and approved.
 6. **No Published mutation.** Editing affects Draft only. Published snapshots remain separate; only the established Publish lifecycle may activate a new version.
-7. **Fail closed for unsupported structure.** Unknown origin, unsupported Component/schema, unresolved non-media reference, stale Draft or unclassified region blocks entry rather than triggering a silent conversion. Image Components are allowed; their `src` values are preserved unchanged.
+7. **Fail closed only for technical incompatibility.** Unsupported Component/schema, unresolved non-media reference, stale Draft or unclassified region blocks entry rather than triggering a silent conversion. Creator/origin is not a rejection criterion. Image Components are allowed; their `src` values are preserved unchanged.
 
 ## 5. Protected-region policy
 
@@ -122,7 +122,7 @@ Phase 6 adds the contextual **Edit Page** path from the Page itself (including i
 - The underlying media objects and their lifecycle are not edited by Existing Page Edit Mode; existing Image `src` values are retained.
 - Every Published Version snapshot and publication/rollback audit record.
 
-No System Page editability or protection rule can currently be inferred from `isSystem`, because the field has no service/UI runtime behavior. The owner must approve the intended policy before Phase 6 implements any such distinction.
+No System Page editability or protection rule can currently be inferred from `isSystem`, because the field has no service/UI runtime behavior. It must not be used to exclude a Page based on creator/origin. Any separate future behavior for the flag requires owner approval and explicit implementation.
 
 ### 5.2 Potentially editable
 
@@ -153,7 +153,7 @@ A Page is eligible for the initial future Edit Page entry only if **all** condit
 9. ADMIN authorization and exact Page/Draft identity are verified server-side.
 10. Save/recovery/revision conflict behavior remains intact, and Published Versions remain isolated.
 
-**Ineligible by default:** no Draft; unknown provenance; unsupported schema/component; unresolved non-media Page reference; unclassified mixed structure; or inability to preserve the original Page/Draft identity. `isSystem` is not currently read or enforced by service/UI code, so its meaning must not be assumed before owner approval. Image references alone do not make a Page ineligible.
+**Ineligible by default:** no Draft; unsupported schema/component; unresolved non-media Page reference; unclassified mixed structure; or inability to preserve the original Page/Draft identity. Creator/origin (including Assistant/System/Admin) is irrelevant. `isSystem` has no current service/UI runtime behavior and must not be used as an eligibility filter. Image references alone do not make a Page ineligible.
 
 A partially compatible Page is not eligible as a whole. Phase 5 does not approve partial editing.
 
@@ -174,7 +174,7 @@ A separate future Admin action to create a Draft from a Published Version is not
 ## 8. Inventory limitations and explicit exclusions
 
 - **Production census:** no production database was queried. Actual row counts and current production Page/Draft/Published Version combinations remain unavailable. This is explicitly excluded from Phase 5 repository assessment; no production access or data operation is authorized by this PR.
-- **Assistant/System provenance:** current schema does not identify Page origin. No claim is made about data that may exist outside this repository model. Such content is excluded from eligibility until authoritative provenance is added or supplied.
+- **Creator/origin:** current schema does not identify Page origin. This does not prevent technical assessment: every BuildingPage is evaluated by the same Page/Draft identity, schema, Component, reference and preservation criteria, regardless of creator. No provenance field or origin-based exclusion is required.
 - **Asset references:** Page Draft Image references are strings and not normalized MediaAsset relations. The current editor already supports editing Drafts containing Images. Phase 6 should preserve existing `src` values unchanged; media authorization/resolution is outside its scope and does not block eligibility.
 - **Mixed React/structured Pages:** no supported representation found; excluded from this phase.
 - **System Page regions:** `isSystem` currently exists only in schema/migration and is not read, written or enforced by service/UI code. No runtime protection semantics exist. A System Page policy requires owner approval before implementation; do not infer one from the database field.
