@@ -1,6 +1,6 @@
 # 15 — Existing Page Edit Mode (CLA Phase 6)
 
-**Status:** Implementation in progress — PR #197  
+**Status:** Implementation complete; exact-head CI passed; PR #197 open for owner review  
 **Roadmap:** Building Module Enhancement Roadmap (CLA), Phase 6  
 **Phase 5 baseline:** PR #196 merged; compatibility rules carried forward  
 **Baseline:** `main` at `a676cdfea23e2637d865647edbc638e752be22e4`  
@@ -93,6 +93,6 @@ No new media authorization/resolution, no new Component types, no schema/migrati
 
 ## 10. Phase status
 
-Phase 6 implementation is being delivered in PR #197. The API and Chromium acceptance suites are extended to exercise the new resolver and contextual route. Until the latest exact-head Push and PR CI pass, the phase must not be described as complete. PR creation does not authorize merge, deployment or production testing.
+Phase 6 implementation is being delivered in PR #197. The API and Chromium acceptance suites are extended to exercise the new resolver and contextual route. Exact final-head Push CI #3760 and PR CI #3761 both passed on `1aca10e809797d25badebfd1d9f124018c5f16db`. Phase 6 implementation and automated acceptance are complete in the PR; owner review/merge and any deployment remain separate. PR creation does not authorize merge, deployment or production testing.
 
 **Git attribution:** The Grand Prophet.
