@@ -421,6 +421,7 @@ async function main() {
     assert(await buttonLayer.getAttribute("aria-pressed") === "true", "Undo must restore the deleted Component and its selection.");
 
     // A save that completes after a newer local edit must not mark that newer edit as saved.
+    await pageView.getByRole("button", { name: "content", exact: true }).click();
     const textField = pageView.getByLabel("Text / Label");
     saveDelayMs = 1200;
     await textField.fill("Intermediate save snapshot");
