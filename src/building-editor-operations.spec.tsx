@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { duplicateNodes, moveNodes, selectionRoots, unwrapNode, wrapNodes, type Node } from "./BuildingModeWorkspaceV2.js";
+import { duplicateNodes, moveNodes, normalizeSelection, selectionRoots, unwrapNode, wrapNodes, type Node } from "./BuildingModeWorkspaceV2.js";
 
 const node = (id: string, type: Node["type"] = "Text", children: Node[] = []): Node => ({
   id, type, props: {}, children,
@@ -107,5 +107,20 @@ describe("Building Canvas Phase 2 component management", () => {
   it("rejects duplicate operations on the Page root", () => {
     const original = tree();
     expect(duplicateNodes(original, ["root"])).toEqual({ root: original, ids: [] });
+  });
+});
+
+
+describe("Building editor history selection normalization", () => {
+  it("restores a valid Page-level selection when a history snapshot has no surviving selected nodes", () => {
+    expect(normalizeSelection(tree(), ["missing-node"])).toEqual(["root"]);
+  });
+
+  it("restores only existing top-level selection roots in document order", () => {
+    expect(normalizeSelection(tree(), ["b", "a", "missing-node"])).toEqual(["a", "b"]);
+  });
+
+  it("suppresses descendants when restoring a snapshot containing an ancestor and its child", () => {
+    expect(normalizeSelection(tree(), ["row", "a"])).toEqual(["row"]);
   });
 });
