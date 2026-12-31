@@ -1608,10 +1608,12 @@ Git attribution: The Grand Prophet.
 
 - Opened PR #194 from `fix/building-phase-4-acceptance-evidence` against the supplied `main` snapshot `bbc89109cf5758f5d70481da49c904f706bf7717`.
 - Added a consolidated client-side validation summary. Each listed issue identifies its Component and Property; selecting it opens the relevant Properties tab and focuses the corresponding control. Critical validation issues disable Publish.
-- Added PostgreSQL-backed HTTP acceptance for ADMIN/USER authorization, Draft create/save/reopen with Action, Data Binding, State and responsive metadata, stale revision conflict, and Published Version immutability.
-- Extended Chromium acceptance for Layers drag/drop persistence, offline → online recovery, complete Draft-tree equality after reopening, validation navigation and Publish blocking.
+- Added client validation for Page Link destinations and Action A001 targets that do not resolve to already-published Pages, with separate focusable controls for each destination.
+- Added PostgreSQL-backed HTTP acceptance for ADMIN/USER authorization, Draft create/save/reopen, stale revision conflict and Published Version immutability.
+- Corrected the Chromium persistence test: the PUT mock no longer inserts State/responsive values; those are seeded into the server Draft before the editor reloads. The test clones the pre-reload content, calls a real `page.reload()`, reopens the Draft, edits one property, and compares the complete subsequent PUT body against the snapshot with only that property changed.
+- Extended Chromium acceptance for Layers drag/drop persistence, offline → online recovery, exact validation-control navigation and Publish blocking.
 - Removed the foreign-owner acceptance criterion from Roadmap 08 and Roadmap 10. ADMIN/USER authorization remains required.
-- Added the Phase 4 criterion-to-test evidence matrix in Roadmap 10; exact-head Push CI and PR CI run numbers are recorded in the PR #194 description.
-- The initial CI attempt found a TypeScript JSX binding syntax error; it was corrected in a follow-up commit. Earlier run IDs are not final evidence.
-- **Phase 4 acceptance evidence is present on the PR branch.** PR #194 is ready for review but not merged; no production operation, deployment or production test is claimed.
+- Updated the Phase 4 criterion-to-test matrix in Roadmap 10. Exact-head Push and PR CI run numbers are recorded in the PR #194 description because recording run IDs inside the tested commit would itself change the HEAD.
+- Earlier CI attempts exposed two test-harness navigation issues; both were corrected. Their run IDs are not final evidence.
+- **Phase 4 remains unmarked complete** until the real-reload/full-PUT comparison and seeded State/responsive round-trip pass on the same final PR HEAD and both exact-head CI workflows pass. PR #194 is not merged; no production operation, deployment or production test is claimed.
 - Git attribution: The Grand Prophet.
