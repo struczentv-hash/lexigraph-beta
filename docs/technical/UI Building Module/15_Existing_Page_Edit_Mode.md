@@ -39,7 +39,7 @@ Phase 6 must not duplicate or weaken these capabilities.
 6. The existing editor loads the Page and its Draft through the established Page endpoint.
 7. Save/recovery/conflict/Preview/Publish continue through existing contracts.
 
-The public, unauthenticated `/p/:slug` renderer and hard-coded React routes do not receive an Edit Page control. Ordinary visitors cannot see or invoke the control. The backend guard remains authoritative.
+**Supported entry limitation:** the contextual Edit Page control is available only when an Admin opens the Page through an in-app Navigation Trigger. A direct visit to `/p/:slug` does not show the control, even for an authenticated Admin; this is an intentional Phase 6 limitation, not an eligibility decision. The public, unauthenticated `/p/:slug` renderer and hard-coded React routes do not receive an Edit Page control. Ordinary visitors cannot see or invoke the control. The backend guard remains authoritative.
 
 ## 5. Backend eligibility and identity
 
@@ -82,7 +82,9 @@ Required coverage:
 - Missing Page returns not-found; missing Draft is blocked; mismatched Page/Draft identity is rejected. API acceptance verifies USER and unauthenticated denial.
 - Existing Building controller ADMIN authorization applies to the new resolver; USER and unauthenticated requests remain denied.
 - Unsupported schema/Component and invalid Page Link/Action targets block entry without writes; PostgreSQL HTTP acceptance verifies unresolved Page Links are rejected without changing the stored Draft.
-- PublishedPage renders no Edit Page control unless an Admin callback is supplied; Chromium acceptance exercises Admin Navigation Trigger → Page → Edit Page → exact Draft editor → safe exit.
+- PublishedPage renders no Edit Page control unless an Admin callback is supplied; the control is in normal document flow (not fixed-position/overlay) and is checked at desktop and mobile viewports.
+- If eligibility resolution fails for an Admin, the Page still renders with a visible diagnostic reason and an **Open Drafts & Pages to fix** action. Chromium acceptance verifies the diagnostic and recovery route for an invalid Page Link.
+- Contextual Edit Page is supported only from an in-app Navigation Trigger; direct `/p/:slug` visits intentionally do not expose the control.
 - Contextual entry passes the exact Page ID and opens the same existing Draft in the Shared Visual Editor.
 - Existing Draft save/recovery/conflict/Publish regression suite remains green.
 - Exact-head Push CI and PR CI must pass on the same final PR HEAD.
@@ -93,6 +95,6 @@ No new media authorization/resolution, no new Component types, no schema/migrati
 
 ## 10. Phase status
 
-Phase 6 implementation is being delivered in PR #197. The API and Chromium acceptance suites are extended to exercise the new resolver and contextual route. The latest exact-head Push CI and PR CI both passed; see PR #197 checks for the final run IDs. Phase 6 implementation and automated acceptance are complete in the PR; owner review/merge and any deployment remain separate. PR creation does not authorize merge, deployment or production testing.
+Phase 6 is implemented in PR #197 and awaits owner review. The Admin-only contextual entry is currently available only from an in-app Navigation Trigger, not from direct `/p/:slug` visits. Ineligible Pages display the backend diagnostic to Admins and provide a direct route to Drafts & Pages. The Edit Page control stays in normal document flow and is verified at desktop and mobile viewports. The latest exact-head Push CI and PR CI passed before these requested corrections; CI must be rerun on the updated final PR HEAD. Merge, deployment and production testing remain separate owner-controlled actions. PR creation does not authorize merge, deployment or production testing.
 
 **Git attribution:** The Grand Prophet.
