@@ -504,10 +504,20 @@ async function main() {
     await pageView.getByText(/^Offline/).waitFor();
     const offlineRecovery = await pageView.evaluate(key => localStorage.getItem(key), `lexigraph:building-draft:${pageId}`);
     assert(offlineRecovery?.includes("Recovered after reconnect"), "Offline edit must be written to local recovery.");
+    const offlineRevision = draft.revision;
     await pageView.context().setOffline(false);
-    await pageView.getByText(/^Saved/).first().waitFor({ timeout: 12000 });
-    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.text === "Recovered after reconnect",
+    // Trigger the online listener explicitly after Chromium reports the restored network.
+    await pageView.evaluate(() => window.dispatchEvent(new Event("online")));
+    await pageView.waitForFunction((previousRevision) => {
+      const status = document.querySelector(".building-editor-toolbar strong small")?.textContent ?? "";
+      const revision = Number(status.match(/r(\\d+)/)?.[1] ?? 0);
+      return status.startsWith("Saved") && revision > previousRevision;
+    }, offlineRevision, { timeout: 12000 });
+    assert(draft.revision > offlineRevision &&
+      findNode(savedContent?.root, node => node.type === "Button")?.props.text === "Recovered after reconnect",
       "Returning online must automatically synchronize the retained local edit.");
+    const remainingRecovery = await pageView.evaluate(key => localStorage.getItem(key), `lexigraph:building-draft:${pageId}`);
+    assert(remainingRecovery === null, "Successful online recovery must clear the local recovery snapshot.");
 
     await pageView.getByRole("button", { name: "Version History" }).click();
     await pageView.getByRole("heading", { name: /Version History/ }).click();
