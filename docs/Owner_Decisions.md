@@ -717,3 +717,19 @@ This is the current authoritative owner direction for Roadmap 10 (CLA) Phase 6. 
 - **Current implementation status:** PR #197 is merged, but its Navigation-Trigger-only contextual control does not satisfy this clarified global-toggle journey. Treat PR #197 as a merged technical baseline, not proof that the clarified Phase 6 behavior is implemented. Corrective implementation and acceptance are required.
 
 This clarification authorizes product-direction and documentation correction in PR #198. It does not authorize deployment or production operations, and does not remove existing ADMIN, Page/Draft identity, compatibility, preservation, validation or Publish safeguards.
+
+
+## 2026-12-31 — Application Page Adapter approved for CLA Phase 6 (PR #199)
+
+The owner approved the Application Page Adapter direction after the repository audit established that existing application routes such as Vocabulary and Graph are hard-coded React workspaces and are not currently backed by BuildingPage Draft assets.
+
+- Register supported application Pages by stable, code-owned keys, independent of labels and navigation ordering.
+- Bind each supported Page to one exact structured editable asset and existing Draft. No implicit Draft creation, ambiguous route lookup or wrong-Page fallback.
+- The normal renderer and Shared Visual Editor must use the same structured representation for editable regions; an unrelated React page must not be shown as though it were the edited document.
+- Preserve existing domain workflows and explicitly protect runtime regions that cannot safely be represented as supported Components. Never flatten or serialize arbitrary React/DOM/screenshot output as editable JSON.
+- Use the existing Shared Visual Editor and Draft/Preview/Publish lifecycle. Save updates Draft only; Published Versions remain unchanged until the existing Publish operation.
+- One Admin-only global **Show hidden UI** toggle controls Page-specific hidden entry points across all supported Pages. Navigation Triggers are not required.
+- USER accounts must not see or invoke the toggle or entry points; backend ADMIN authorization remains mandatory.
+- A Page is supported only after adapter registration, exact asset/Draft binding, renderer integration, compatibility validation and end-to-end acceptance. Vocabulary and Graph are target destinations, not automatically eligible merely because their routes exist.
+- PR #199 is authorized to document and implement this direction. Exact-head CI and desktop/mobile cross-Page acceptance are required. Merge, production data operations, production configuration changes and deployment remain separately approval-gated.
+- Git attribution: The Grand Prophet.
