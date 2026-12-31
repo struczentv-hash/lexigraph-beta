@@ -487,7 +487,7 @@ This direction does not authorize arbitrary hard-coded React/System Page convers
 
 ## 17. Phase 4 — Draft Editor Acceptance
 
-**Status:** Owner-requested next phase following the successful merge of Phase 3. This phase is an acceptance and integration pass over the existing Draft Editor; it is not a new feature or product-policy phase.
+**Status:** Owner requested Phase 4 after the successful Phase 3 merge. The following is a proposed acceptance-only scope derived from already-approved contracts; owner review is required before implementation. It is not a new feature or product-policy phase.
 
 ### 17.1 Scope
 
