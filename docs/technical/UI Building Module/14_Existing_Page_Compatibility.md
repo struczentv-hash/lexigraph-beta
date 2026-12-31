@@ -1,6 +1,6 @@
 # 14 — Existing Page Compatibility (CLA Phase 5)
 
-**Status:** Assessment complete and merged in PR #196. Phase 6 implementation was subsequently authorized by the owner and is complete in PR #197 with exact-head CI passed; owner review/merge remains pending.  
+**Status:** Assessment complete and merged in PR #196. Phase 6 was subsequently authorized and implemented in PR #197; owner review remains pending.  
 **Roadmap:** Building Module Enhancement Roadmap (CLA), Phase 5.  
 **Baseline:** `main` at `5b38ed474e3737b6b49d112a75245316f9531ecd` (31 December 2026).  
 **Documented by:** The Grand Prophet.
