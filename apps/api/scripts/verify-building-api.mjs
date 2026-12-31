@@ -147,7 +147,12 @@ try {
   "Saving Draft must not mutate the existing Published Version snapshot.");
   console.log("✓ Draft save leaves Published Version snapshot unchanged");
 } finally {
-  if (createdPageIds.length) await prisma.buildingPage.deleteMany({ where: { id: { in: createdPageIds } } }).catch(() => {});
+  if (createdPageIds.length) {
+    await prisma.buildingPublicationEvent.deleteMany({ where: { pageId: { in: createdPageIds } } }).catch(() => {});
+    await prisma.buildingPublishedVersion.deleteMany({ where: { pageId: { in: createdPageIds } } }).catch(() => {});
+    await prisma.buildingPageDraft.deleteMany({ where: { pageId: { in: createdPageIds } } }).catch(() => {});
+    await prisma.buildingPage.deleteMany({ where: { id: { in: createdPageIds } } }).catch(() => {});
+  }
   if (userId) await prisma.user.deleteMany({ where: { id: userId } }).catch(() => {});
   await prisma.$disconnect().catch(() => {});
   child.kill("SIGTERM");
