@@ -415,10 +415,10 @@ async function main() {
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(!savedContent?.root?.children?.some(node => node.type === "Button"), "Ctrl/Cmd+Y must redo the deletion.");
-    await pageView.keyboard.press("Control+Shift+z");
+    await pageView.keyboard.press("Control+z");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
-    assert(await buttonLayer.getAttribute("aria-pressed") === "true", "Ctrl/Cmd+Shift+Z must restore the deleted Component and its selection.");
+    assert(await buttonLayer.getAttribute("aria-pressed") === "true", "Undo must restore the deleted Component and its selection.");
 
     // A save that completes after a newer local edit must not mark that newer edit as saved.
     const textField = pageView.getByLabel("Text / Label");
