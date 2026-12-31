@@ -139,3 +139,15 @@ This section records the intended future experience only. Existing UI Editing re
 - This direction does not automatically make arbitrary hard-coded React UI or every System Page editable.
 - Eligibility and migration/adaptation of legacy hard-coded Pages, protected/locked System Page regions, detailed access policy, and behavior when no existing Draft is available remain for a separately reviewed future child-version design.
 - The current Phase B Edit mode placeholder remains non-functional until that future work is explicitly authorized.
+
+## 10A. Existing Page Edit Mode — global Hidden UI model (31 December 2026)
+
+The earlier contextual Navigation Trigger-only entry model is superseded:
+- Each supported Page keeps its normal UI and has Page-specific edit entry points hidden by default.
+- One Admin-only global toggle in the Edit Mode menu reveals/hides those entry points across all supported Pages.
+- With the toggle ON, an Admin can navigate to Từ vựng, Graph or another supported Page and click that Page's revealed entry point.
+- The entry point resolves the exact editable asset/Draft belonging to that Page and opens it in the shared Building Module editor.
+- Navigation Triggers and Page Links remain separate navigation features and are not prerequisites.
+- Ordinary users cannot see the toggle or hidden entry points. Backend ADMIN authorization remains mandatory.
+- A Page is not editable merely because a hidden button can be rendered on it. Its structured editable representation and Page-to-asset mapping must be verified; hard-coded React/System routes are not silently converted.
+- Save affects Draft only; existing Preview/Publish/Published Version lifecycle remains authoritative.

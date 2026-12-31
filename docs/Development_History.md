@@ -1,3 +1,14 @@
+## 2026-12-31 — Global Hidden UI reorientation after PR #197 (PR #198)
+
+- Owner corrected the Existing Page Edit Mode product interpretation: each supported Page has its normal UI plus Page-specific hidden edit entry points, hidden by default.
+- The Edit Mode menu contains one Admin-only global toggle. ON reveals hidden entry points across all supported Pages; OFF hides them all.
+- Clicking a revealed Page-specific entry point opens the exact Page's existing editable asset/Draft in the Shared Visual Editor. Navigation Triggers are independent and are not required.
+- Audited and identified contradictory Navigation-Trigger-only statements in Owner Decisions, Roadmap 10, The Ongoing, technical README, Architecture and Scope, Page Management, Existing Page Compatibility, Existing Page Edit Mode, and the Roadmap 08 historical clarification.
+- PR #197 remains merged as the prior implementation baseline, but its Navigation-Trigger-only journey does not satisfy the newly clarified global-toggle product behavior. Do not mark the clarified experience implemented until corrective implementation and acceptance pass.
+- Preserved existing security, exact Page/Draft identity, no implicit Draft creation, compatibility, Image src, Draft/Published isolation and Publish lifecycle constraints.
+- Explicitly recorded that the global toggle does not automatically convert hard-coded React/System Pages; exact Page-to-editable-asset mapping and supported Page inventory must be resolved before implementation.
+- Documentation-only reorientation. No source code, schema, migration, production data operation, deployment or merge.
+- Git attribution: The Grand Prophet.
 ## 2026-12-31 — Owner-requested PR #197 review corrections
 
 - Moved the Edit Page control out of fixed positioning and into the Page content flow to avoid overlapping the app's Workspace/user top bar; added desktop and mobile viewport acceptance.
