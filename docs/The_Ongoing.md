@@ -5,19 +5,19 @@
 
 ## Current product stage
 
-**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–3 are implemented and merged; Phase 4 acceptance passed with PR #194 awaiting final documentation CI and merge; Phase 5–7 have not started. Existing hard-coded Lexigraph/System Page editing remains outside 2.1; the Phase B Edit mode destination is a placeholder.
+**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5–7 have not started. Existing hard-coded Lexigraph/System Page editing remains outside 2.1; the Phase B Edit mode destination is a placeholder.
 
 ## Verified baseline
 
 - Building Mode HF-01–HF-05 and HF#A-1/HF#A-2 are implemented and merged; see Development History for PRs and exact CI records.
 - Canvas zoom (PR #183) is merged.
 - Phase 1 (CLA) Draft Component Editing Foundation (PR #186), Phase 2 (CLA) Advanced Component Editing (PR #187), and Phase 3 (CLA) Editing Reliability & Responsive (PR #188) are merged.
-- Phase 4 (CLA) Draft Editor Acceptance has passed its acceptance gate: PR #189 records the plan, PR #190 the implementation baseline, and PR #194 the final acceptance corrections/evidence. Both required CI workflows passed on the test commit; PR #194 awaits final documentation-head CI and merge.
+- Phase 4 (CLA) Draft Editor Acceptance is complete and merged: PR #189 records the plan, PR #190 the implementation baseline, and PR #194 the final acceptance corrections/evidence. Push CI #3697 and PR CI #3698 both passed on final PR HEAD `f071f8f8d25e29aca9cbbbb21484db9a21cc67fd`; all jobs succeeded.
 - No production deployment or production test is claimed for this CLA roadmap.
 
 ## Phase 4 (CLA) — Draft Editor Acceptance
 
-**Status: acceptance complete; PR #194 merge pending final documentation CI.** Acceptance evidence covers required `Icon.name` validation and exact-control focus, invalid Page Link/A001 destinations and Publish blocking, State/responsive metadata round-trip, and full Draft-tree preservation after a real `page.reload()` and one-property edit. Exact-head Push CI and PR CI both passed on the same final HEAD; run numbers are recorded in the PR #194 description. No production deployment or production testing is claimed.
+**Status: complete and merged.** Acceptance evidence covers required `Icon.name` validation and exact-control focus, invalid Page Link/A001 destinations and Publish blocking, State/responsive metadata round-trip, and full Draft-tree preservation after a real `page.reload()` and one-property edit. Exact-head Push CI #3697 and PR CI #3698 both passed on final PR HEAD `f071f8f8d25e29aca9cbbbb21484db9a21cc67fd`; all jobs succeeded. PR #194 was squash-merged at `68cc768bb42ef33f892864fed4eeb2c546513021`. No production deployment or production testing is claimed.
 
 ## Delivery boundaries
 
