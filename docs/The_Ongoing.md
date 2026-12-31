@@ -5,7 +5,7 @@
 
 ## Current product stage
 
-**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–3 are implemented and merged; Phase 4 implementation PR #190 is merged, while its complete acceptance outcome must be assessed from final evidence rather than inferred from merge. Phase 5–7 have not started. Existing hard-coded Lexigraph/System Page editing remains outside 2.1; the Phase B Edit mode destination is a placeholder.
+**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–3 are implemented and merged; Phase 4 implementation PR #190 is merged; an acceptance follow-up is in Draft PR #194, and Phase 4 remains incomplete pending exact-head evidence. Phase 5–7 have not started. Existing hard-coded Lexigraph/System Page editing remains outside 2.1; the Phase B Edit mode destination is a placeholder.
 
 ## Verified baseline
 
@@ -17,7 +17,7 @@
 
 ## Phase 4 (CLA) — Draft Editor Acceptance
 
-**Status: implementation PR #190 is merged.** The acceptance plan is recorded in merged PR #189. The full exit gate and the distinction between merge status and acceptance status are defined in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Do not claim production deployment or production testing.
+**Status: acceptance follow-up in Draft PR #194.** PR #190 remains merged as the implementation baseline; PR #194 adds the missing validation, PostgreSQL and Chromium evidence work. Phase 4 is not complete until both Push CI and PR CI pass on the same final PR HEAD and every matrix row is backed by evidence. Do not claim production deployment or production testing.
 
 ## Delivery boundaries
 
@@ -39,6 +39,6 @@
 ## Owner priority update — 31 December 2026
 
 - **Roadmap 08:** preserve all already completed/implemented work and its evidence. Any not-yet-implemented remainder is indefinitely deferred with very low likelihood of resumption. For partial phases, only the remaining unimplemented scope is deferred; do not relabel partial work as complete.
-- **Roadmap 10 (CLA):** current focus. Next step is an evidence-based Phase 4 acceptance audit. Phase 5–7 remain not started and gated; no automatic implementation is authorized.
+- **Roadmap 10 (CLA):** current focus. Phase 4 acceptance follow-up is active in Draft PR #194; Phase 5–7 remain not started and gated; no automatic implementation is authorized.
 - Roadmap 08 A–G and Roadmap 10 CLA Phases 1–7 are separate tracks. No merge, deployment or production operation is authorized by this priority update.
 
