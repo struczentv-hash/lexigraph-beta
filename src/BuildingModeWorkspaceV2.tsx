@@ -144,6 +144,7 @@ export default function BuildingModeWorkspace({apiRequest}:{apiRequest:ApiReques
   }
   if(!navigator.onLine){saveBlocked.current=true;setStatus("Offline");return;}
   saveBlocked.current=false;
+  // Phase 3: keep the submitted Draft snapshot immutable while newer local edits continue.
   const submitted=ref.current,submittedRevision=rev.current;
   const operation=(async()=>{
    setStatus("Saving");setError("");
