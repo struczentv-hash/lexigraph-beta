@@ -118,11 +118,11 @@ Phase 6 adds the contextual **Edit Page** path from the Page itself (including i
 - The existing React application shell, navigation and hard-coded product destinations.
 - Authentication, sign-in, session/security, account and Admin authorization flows.
 - Existing domain operations and user data surfaces.
-- Every `BuildingPage` with `isSystem=true` for the initial Existing Page Edit Mode scope.
+- No `isSystem`-based protection is currently implemented. Any future System Page restriction depends on owner approval and explicit runtime implementation.
 - The underlying media objects and their lifecycle are not edited by Existing Page Edit Mode; existing Image `src` values are retained.
 - Every Published Version snapshot and publication/rollback audit record.
 
-No partial editable System Page region is approved by this Phase 5 assessment. A future per-region policy would require a separate explicit decision and backend enforcement.
+No System Page editability or protection rule can currently be inferred from `isSystem`, because the field has no service/UI runtime behavior. The owner must approve the intended policy before Phase 6 implements any such distinction.
 
 ### 5.2 Potentially editable
 
