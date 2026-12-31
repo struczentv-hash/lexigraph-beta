@@ -1,18 +1,19 @@
 # 15 — Existing Page Edit Mode (CLA Phase 6)
 
-**Status:** PR #197 is merged as a Navigation-Trigger-only baseline. The owner clarified the intended global Hidden UI model on 31 December 2026; corrective implementation and acceptance remain required.
+**Status:** Application Page Adapter direction approved by the owner on 31 December 2026; implementation and acceptance are in progress under PR #199.
 **Roadmap:** Building Module Enhancement Roadmap (CLA), Phase 6
 **Phase 5 baseline:** PR #196 merged; compatibility rules remain binding
+**Previous baseline:** PR #197 merged; its Navigation-Trigger-only entry mechanism is superseded
 **Documented by:** The Grand Prophet
 
 ## 1. Purpose
 
-Provide one Admin-only global Edit Mode toggle that reveals Page-specific hidden edit entry points across supported application Pages. Clicking an entry point opens that Page's exact existing editable asset/Draft in the existing Shared Visual Editor.
+Provide one Admin-only global Edit Mode toggle that reveals Page-specific hidden edit entry points across supported application Pages. Clicking an entry point opens the exact editable Page asset/Draft in the existing Shared Visual Editor.
 
 ## 2. Normal Page mode
 
 - Each supported Page keeps its ordinary UI and normal behavior.
-- Page-specific edit entry points exist in each supported Page integration but are hidden by default.
+- Page-specific edit UI entry points are integrated into supported Page adapters and hidden by default.
 - With global Edit Mode OFF, ordinary Page presentation is unchanged and hidden entry points are not rendered or exposed.
 - Hidden entry points are authoring controls, not visitor-facing Page content.
 
@@ -28,27 +29,41 @@ Provide one Admin-only global Edit Mode toggle that reveals Page-specific hidden
 
 ## 4. Page-specific edit entry points
 
-- Each supported Page provides a hidden UI entry point bound to that Page's stable identity and exact editable asset/Draft identity.
-- The entry point must not infer its target from a label, display order or ambiguous route.
+- Each supported Page has a stable application Page key and a registered adapter.
+- The adapter binds its hidden entry point to the exact editable asset and its existing Draft; route labels, display order and ambiguous slugs are not identity.
 - When the global toggle is ON, the entry point appears in the relevant Page context.
 - Clicking it runs the protected resolution/eligibility flow and opens the exact asset/Draft in the Shared Visual Editor.
 - Navigation Triggers remain independent Page navigation records. Creating, configuring or using a Navigation Trigger is not required for Edit Mode.
 
-## 5. Page-to-editable-asset compatibility gate
+## 5. Approved Application Page Adapter direction
 
-The owner's examples include application destinations such as Từ vựng and Graph. The current BuildingPage/Draft editor cannot be assumed to represent every hard-coded React route. Before an entry point is implemented for a Page, the repository must establish:
+The owner approved the Application Page Adapter direction on 31 December 2026. Its purpose is to make existing application Pages editable without pretending that their current React trees are already BuildingPage JSON.
 
-1. The Page's stable identity and supported route/context.
-2. The exact structured editable asset and its existing Draft, if the Page is represented by BuildingPage data.
-3. The binding between the Page-specific hidden entry point and that exact asset/Draft.
-4. How the Page's normal published/rendered UI is produced from that same editable representation.
-5. The supported Component/schema/reference boundaries and any protected application shell or domain behavior.
+The adapter contract is:
 
-A hidden entry point alone does not make a hard-coded React Page editable. Do not convert React/DOM/screenshot output to Component JSON, flatten behavior, or create an implicit Draft. If no supported structured editable asset exists, that Page remains out of scope until a separate owner-approved representation/adapter design exists.
+1. **Stable registration:** each supported application Page is registered by a stable, code-owned key (for example, the existing Vocabulary and Graph destinations). Registration must not depend on display labels or current navigation ordering.
+2. **Explicit asset binding:** each registration resolves to one exact structured editable Page asset and its existing Draft. The mapping must be deterministic and validated; no implicit Draft creation or fallback to another Page is allowed.
+3. **Shared source of editable presentation:** the normal Page renderer and Shared Visual Editor must operate on the same structured editable representation for the editable regions. The application must not display one unrelated React layout while editing a disconnected BuildingPage document.
+4. **Preserve domain behavior:** existing application data workflows, stateful domain controls, authorization and navigation remain functional. Any protected runtime region that is not represented by supported editable Components must be explicitly identified and kept outside editable regions; it must never be silently flattened, serialized as arbitrary code, or falsely presented as editable.
+5. **Fail closed:** if a Page lacks a valid adapter, asset binding, existing Draft, supported schema or valid references, do not show a misleading edit entry point or open another asset. Provide an actionable Admin diagnostic.
+6. **Reuse the editor:** supported editable regions use the existing Shared Visual Editor, Draft persistence, Undo/Redo, Preview, Publish, revision conflict and recovery behavior. Do not create a parallel editor.
+
+### 5.1 Implementation inventory
+
+Before enabling each Page, record its stable key, route, adapter, editable asset/Draft identity, editable region boundaries, protected runtime regions, renderer integration and acceptance tests. Vocabulary and Graph are target application destinations from the owner's examples, but each must pass the same technical compatibility gate before being marked supported. Other destinations must not be advertised as editable until their adapters and assets are implemented and verified.
+
+### 5.2 Data and lifecycle
+
+- Reuse the established BuildingPage / BuildingPageDraft / Published Version lifecycle wherever the adapter can safely bind to it.
+- Any new schema or persistence mechanism must be justified by the adapter implementation and covered by migration, ownership, authorization, rollback and compatibility tests.
+- Application Page keys must not be treated as user-owned Page UUIDs.
+- Draft edits remain isolated from Published Versions until the existing Publish operation.
+- Existing Image Component `src` values remain unchanged unless a separately approved media change is made.
+- No production data migration, production configuration change or deployment is authorized by this implementation approval.
 
 ## 6. Existing editor and lifecycle reuse
 
-For a Page whose exact editable asset is a supported BuildingPage with an existing Draft:
+For a Page whose adapter resolves to a supported BuildingPage with an existing Draft:
 
 - Reuse Canvas, Layers, Properties, Component library, Undo/Redo and responsive editing.
 - Resolve the exact Page UUID and its existing Draft relation; reject missing or mismatched identities.
@@ -65,13 +80,12 @@ For a Page whose exact editable asset is a supported BuildingPage with an existi
 1. Admin signs in.
 2. Admin opens the Edit Mode menu.
 3. Admin turns **Show hidden UI** ON.
-4. Admin opens the Page to edit (for example Từ vựng or Graph).
-5. The Page's hidden edit entry point is visible.
-6. Admin clicks that entry point.
-7. The application resolves the exact editable asset/Draft, verifies authorization and compatibility, and opens the existing Shared Visual Editor.
+4. Admin opens a supported application Page (for example Từ vựng or Graph).
+5. That Page's hidden edit entry point is visible.
+6. Admin clicks the entry point.
+7. The adapter resolves the exact editable asset/Draft, verifies authorization and compatibility, and opens the existing Shared Visual Editor.
 8. Admin edits and saves the Draft; the published Page remains unchanged until the existing Publish action.
-
-Turning the global toggle OFF hides all entry points again.
+9. Turning the global toggle OFF hides all entry points again.
 
 ## 8. Required acceptance
 
@@ -80,7 +94,9 @@ Turning the global toggle OFF hides all entry points again.
 - Global state behaves consistently while navigating between supported Pages; it is not silently reset per Page.
 - Non-ADMIN accounts cannot see or use the toggle or hidden entry points; backend authorization remains authoritative.
 - No Navigation Trigger is required to access an entry point.
-- Each entry point resolves the exact Page and editable asset/Draft; wrong identity, missing Draft or incompatible content fails closed without mutation.
+- Each adapter resolves the exact Page and editable asset/Draft; wrong identity, missing Draft or incompatible content fails closed without mutation.
+- The normal renderer and editor use the same editable representation for each editable region.
+- Protected runtime/domain regions remain functional and are never misrepresented as editable.
 - An actionable Admin diagnostic explains incompatibility and provides a safe route to the relevant management workflow.
 - Existing editor save/recovery/conflict/Preview/Publish behavior and Published Version isolation remain intact.
 - Desktop and mobile browser acceptance verifies the global toggle and Page-specific controls, including no overlap with the application shell.
@@ -89,12 +105,12 @@ Turning the global toggle OFF hides all entry points again.
 
 ## 9. Out of scope and safeguards
 
-No arbitrary code execution, React/DOM/screenshot conversion, implicit Draft creation, new media authorization, Published Version mutation outside Publish/Rollback, production data operation, migration or deployment. Any new editable representation for hard-coded React/System Pages requires a separate technical design and owner approval.
+No arbitrary code execution, React/DOM/screenshot conversion, implicit Draft creation, new media authorization, Published Version mutation outside Publish/Rollback, production data operation or deployment. No application Page is considered supported merely because a button was added. Adapter registration, renderer integration, exact asset binding and end-to-end acceptance are all required.
 
 ## 10. Relationship to PR #197
 
-PR #197 is merged and provides an ADMIN-guarded exact Page/Draft resolver plus a contextual Edit Page control that is only exposed through an in-app Navigation Trigger. That implementation is a technical baseline, but its entry mechanism does not satisfy the owner's later global Hidden UI clarification.
+PR #197 is merged and provides an ADMIN-guarded exact Page/Draft resolver plus a contextual Edit Page control that is only exposed through an in-app Navigation Trigger. That implementation is a technical baseline, but its entry mechanism does not satisfy the owner's global Hidden UI clarification.
 
-Do not describe the clarified Phase 6 experience as implemented until the global toggle, cross-Page visibility, Page-specific exact-target entry points and full acceptance above are implemented and verified. PR #198 records the corrected product contract; corrective implementation must follow the documentation-first workflow.
+PR #199 implements the approved Application Page Adapter direction and the global Hidden UI journey. Do not describe Phase 6 as complete until the global toggle, supported Page adapters, cross-Page visibility, exact-target routing, renderer/editor consistency, security and full acceptance above are implemented and verified.
 
 **Git attribution:** The Grand Prophet.
