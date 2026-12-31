@@ -497,6 +497,8 @@ async function main() {
     assert(findNode(draft.content.root, node => node.type === "Button")?.props.text === "Recoverable after save failure", "Reload server Draft must restore the last confirmed server content.");
 
     // Offline edits remain in local recovery and synchronize automatically after reconnect.
+    const offlineButtonId = findNode(savedContent.root, node => node.type === "Button").id;
+    await pageView.locator(`[data-building-layer-node-id="${offlineButtonId}"]`).click();
     await pageView.getByRole("button", { name: "content", exact: true }).click();
     const offlineTextField = pageView.getByLabel("Text / Label");
     await pageView.context().setOffline(true);
