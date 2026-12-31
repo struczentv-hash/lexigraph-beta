@@ -70,7 +70,7 @@ export default function App() {
   const [publishedContent, setPublishedContent] = useState<{ content: PublishedContent; page: PublishedPageContext } | null>(null);
   const [publishedRouteState, setPublishedRouteState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [navigationTriggers, setNavigationTriggers] = useState<NavigationTrigger[]>([]);
-  const [customPage, setCustomPage] = useState<{ pageId: string; title: string; slug: string; content: PublishedContent; editEligible: boolean } | null>(null);
+  const [customPage, setCustomPage] = useState<{ pageId: string; title: string; slug: string; content: PublishedContent; editEligible: boolean; editDiagnostic: string } | null>(null);
   const [customPageLoading, setCustomPageLoading] = useState(false);
   const [customPageError, setCustomPageError] = useState("");
   const [tokens, setTokens] = useState<Tokens | null>(null);
@@ -175,15 +175,16 @@ export default function App() {
     try {
       const result = await apiRequest<{ content: PublishedContent }>(`/building/public/${encodeURIComponent(trigger.page.slug)}`);
       let editEligible = false;
+      let editDiagnostic = "";
       if (account?.role === "ADMIN") {
         try {
           await apiRequest(`/building/pages/${encodeURIComponent(trigger.pageId)}/edit-mode`);
           editEligible = true;
-        } catch {
-          editEligible = false;
+        } catch (error) {
+          editDiagnostic = getApiErrorMessage(error, "Eligibility could not be verified. Open Drafts & Pages to inspect this Page.");
         }
       }
-      setCustomPage({ pageId: trigger.pageId, title: trigger.page.title, slug: trigger.page.slug, content: result.content, editEligible });
+      setCustomPage({ pageId: trigger.pageId, title: trigger.page.title, slug: trigger.page.slug, content: result.content, editEligible, editDiagnostic });
       setNotice("");
     } catch (error) {
       setCustomPageError(getApiErrorMessage(error, "Unable to open this Page."));
@@ -191,6 +192,15 @@ export default function App() {
       setCustomPageLoading(false);
     }
   }, [apiRequest, account?.role]);
+
+  const openDraftsAndPages = useCallback(() => {
+    const target = "/admin/custom-configuration/building-mode/drafts";
+    window.history.pushState({ buildingMode: true, destination: "drafts" }, "", target);
+    setCustomPage(null);
+    setCustomPageError("");
+    setPage("building-mode");
+    setNotice("");
+  }, []);
 
   const openExistingPageForEdit = useCallback(async (pageId: string) => {
     setCustomPageLoading(true);
@@ -564,6 +574,8 @@ export default function App() {
           content={customPage.content}
           page={{ title: customPage.title, slug: customPage.slug }}
           onEditPage={account.role === "ADMIN" && customPage.editEligible ? () => { void openExistingPageForEdit(customPage.pageId); } : undefined}
+          editDiagnostic={account.role === "ADMIN" ? customPage.editDiagnostic : undefined}
+          onOpenDrafts={account.role === "ADMIN" && customPage.editDiagnostic ? openDraftsAndPages : undefined}
         />}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
         {!customPage && !customPageLoading && !customPageError && <>
