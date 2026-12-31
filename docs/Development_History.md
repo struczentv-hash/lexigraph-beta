@@ -1,3 +1,13 @@
+## 2026-12-31 — Building Module Enhancement Roadmap (CLA) recorded
+
+- Added the separately identified seven-phase clarification track: Phase 1 (CLA) through Phase 7 (CLA).
+- Explicitly distinguished the numeric CLA phases from the lettered A–G phases in the existing UI Building Module macro roadmap.
+- Recorded Phase 1–3 implementation/merge evidence from PRs #186–#188 and Phase 4 documentation/implementation evidence from PRs #189–#190. Phase 5–7 remain not started.
+- Clarified that PR #190 being merged does not by itself establish that every Phase 4 acceptance criterion or production test is complete.
+- Updated The Ongoing to correct the previously stale PR #190 Draft status and link the CLA roadmap.
+- Documentation-only. No source code, schema, migration, production data, credentials, service configuration or deployment changes.
+- Git attribution: The Grand Prophet.
+
 ## 2026-12-31 — Building Module Phase 1 Draft Component Editing Foundation
 
 - Started the owner-requested Phase 1 implementation from main `44bd3c0eb0b7063dcce3700967f9e98a15b33309` after checking the roadmap, owner decisions, ongoing status, latest implementation and prior Canvas/selection PRs.
