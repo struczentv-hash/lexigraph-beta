@@ -81,3 +81,22 @@ Live Preview continues to use the current editor content; Full Preview uses the 
 The owner clarified that a future Admin-only **Edit Page** control on an existing Page should open that Page's existing Draft in the shared Building Module editor. It is an entry flow into the current Draft model, not a new Draft editor or a direct Published-Page mutation path.
 
 The existing Draft must preserve the Page's original structured, editable asset/Component composition so individual elements can be repositioned, resized, restyled, added or removed. Saving remains a Draft operation; only the established Publish process may activate the changes for visitors. This clarification does not change the current autosave, conflict recovery, Preview, Publish or Version History contracts. The feature remains outside 2.1 and is not authorized for implementation. See [Page Management](02_Page_Management.md#10-future-existing-page-edit-mode--owner-clarification-30-december-2026).
+
+## 10. Phase 4 Draft Editor Acceptance matrix
+
+Phase 4 verifies the approved contracts in an integrated Admin Draft Editor workflow. It must not introduce new behavior or alter the Draft/Preview contract.
+
+| Area | Acceptance evidence |
+|---|---|
+| Authorization | ADMIN-only access and server-enforced ownership; USER and foreign-owner requests are denied. |
+| Draft round-trip | Create/open/edit/save/reload preserves the complete Component tree, IDs, order, properties, visibility, registered Actions/Data Bindings, State configuration and responsive values. |
+| Editor integration | Existing Canvas, Layers, Properties, hierarchy, duplicate/copy/paste/group/ungroup, hidden-state and Undo/Redo operations remain synchronized and atomic. |
+| Responsive | One Page definition works at Desktop/Tablet/Mobile; viewport changes do not mutate Draft content; no inaccessible controls or horizontal overflow. |
+| Save lifecycle | Unsaved, Saving, Saved, Offline, Save Failed and Conflict states are accurate; 800 ms debounce and bounded retry remain; stale revisions cannot overwrite server content. |
+| Recovery | Server-confirmed Draft and local recovery work are both preserved; reload-server and recover-as-separate-copy choices are explicit and non-destructive. |
+| Preview | Live Preview uses current editor state; Full Preview uses latest server-confirmed Draft; Preview cannot mutate Published content or Production data. |
+| Validation | Inline and consolidated errors identify the affected Component and navigate to its relevant editor control; serious errors block Publish per existing policy. |
+
+All API/database tests use isolated test records. Browser acceptance must exercise realistic Admin and denied USER/foreign-owner paths. Network tests must deterministically cover offline, delayed saves, transient failure and revision conflict. Before/after assertions must prove Draft/Published isolation.
+
+Phase 4 is acceptance-only: no new Component types, schema/migrations, persistence semantics, autosave policy, breakpoints, Action/Data Binding permissions, Existing Page Edit Mode, Production data operations or deployment are included. Exact-head Push CI and PR CI must both pass before Phase 4 is reported complete.
