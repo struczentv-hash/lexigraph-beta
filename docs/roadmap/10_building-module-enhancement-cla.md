@@ -132,8 +132,8 @@ The following automated checks are required. CI run numbers must be filled from 
 - Existing Lexigraph application destinations are React-rendered and have no BuildingPage Draft identity; no mixed React/structured representation was established.
 
 **Compatibility disposition**
-- Candidate: an existing structured BuildingPage with a valid current Draft and a Component tree supported by the Shared Visual Editor. `isSystem` is not currently used at runtime; any future System Page distinction must be implemented only after the owner approves its policy.
-- Excluded: missing-Draft Pages, unverified Assistant/System-origin content, hard-coded React/System UI and unclassified mixed structures. Image Components do not disqualify a Page; preserve their existing `src` unchanged.
+- Candidate: every existing structured BuildingPage that has a valid current Draft and meets the same technical compatibility, reference-resolution, identity and preservation criteria, regardless of whether it was created by an Admin, Assistant or System process. Creator/origin is not an eligibility condition.
+- Excluded: missing-Draft Pages, technically unsupported structures/references, hard-coded React/System UI that are not BuildingPages, and unclassified mixed structures. Image Components do not disqualify a Page; preserve their existing `src` unchanged. The `isSystem` field has no current runtime behavior and is not an origin-based exclusion.
 - Reuse the exact Page/Draft identity. No automatic Draft creation, React/DOM/screenshot conversion, speculative adapter or Published Version mutation.
 - Production Page census is explicitly unavailable; no production database query is part of this assessment.
 
