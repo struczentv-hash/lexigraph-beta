@@ -2,7 +2,7 @@
 
 **Roadmap ID:** `BUILDING-ENHANCEMENT-CLA`  
 **Version label:** `CLA` = Clarification  
-**Status:** Phase 1–4 complete and merged; Phase 5–7 not started.  
+**Status:** Phase 1–4 complete and merged; Phase 5 inventory/specification in progress; Phase 6–7 not started.  
 **Date:** 31 December 2026  
 **Documented by:** The Grand Prophet
 
@@ -117,18 +117,27 @@ The following automated checks are required. CI run numbers must be filled from 
 
 ## 7. Phase 5 (CLA) — Existing Page Compatibility
 
+**Status: repository inventory and draft compatibility specification prepared; owner review and exit-gate approval pending.**
+
 **Goal:** Establish which existing Pages can safely enter the shared visual editor before exposing an Edit Page action.
 
-**Scope**
-- Inventory existing Pages, Drafts, Published Versions and their UI/asset origins.
-- Classify structured Components, assistant/system-created structured assets, hard-coded React/System UI and mixed Page structures.
-- Define compatibility adapters or migration boundaries where justified.
-- Identify protected System Page regions and assets that must not be modified.
-- Define eligibility, ownership, existing-Draft resolution and no-existing-Draft policies.
-- Preserve existing data and Published output; do not flatten structured assets into screenshots or destructively convert incompatible UI.
-- Produce an explicit compatibility specification and eligibility policy for owner approval.
+**Repository baseline:** `main` at `5b38ed474e3737b6b49d112a75245316f9531ecd` (31 December 2026). The repository evidences structured BuildingPage/Draft/PublishedVersion records and separate React-rendered application destinations. It does not establish a production Page census or Assistant/System provenance inventory. See [14 — Existing Page Compatibility](../technical/UI%20Building%20Module/14_Existing_Page_Compatibility.md) for the evidence and proposed policy.
 
-**Exit gate:** Compatibility inventory, adapter strategy, protected-region policy and eligibility rules are documented and explicitly approved. No automatic conversion, unauthorized Draft creation or Published mutation.
+**Workstreams**
+- Inventory existing Pages, Drafts, Published Versions and UI/asset origins.
+- Classify structured Building Pages, Assistant/System-created structured assets, hard-coded React/System UI and mixed structures.
+- Define non-destructive compatibility strategies; no adapter is selected by assumption.
+- Identify protected System UI regions and assets and require backend-enforceable boundaries.
+- Define eligibility, exact Page/Draft identity and no-existing-Draft behavior.
+- Record production-data and asset-provenance gaps without querying production or fabricating inventory.
+
+**Current findings**
+- Structured BuildingPage is the only repository-evidenced Page representation with an existing Draft/Published lifecycle.
+- Existing SPA destinations are React-rendered and do not have BuildingPage Draft identity in the inspected route model.
+- Assistant/System Page provenance and mixed React/structured Page representation are not established by current schema evidence.
+- `BuildingPage.isSystem` exists, but the inspected service paths do not establish a complete protected-region enforcement policy.
+
+**Exit gate:** Repository inventory and classification reviewed; production census/provenance/asset gaps resolved or explicitly excluded; compatibility strategy, protected-region policy, eligibility rules and no-existing-Draft policy explicitly approved by the owner. No automatic conversion, unauthorized Draft creation or Published mutation.
 
 ## 8. Phase 6 (CLA) — Existing Page Edit Mode
 
@@ -180,10 +189,10 @@ The following automated checks are required. CI run numbers must be filled from 
 
 Roadmap 08's remaining unimplemented scope is indefinitely deferred under the owner's 31 December 2026 decision. Previously implemented Roadmap 08 work and its evidence remain intact. This does not defer or alter the separate CLA roadmap.
 
-**Roadmap 10 (CLA) is the current active focus.** Phase 4's acceptance gate is now complete, with its full regression evidence and exact-head CI recorded in PR #194. The next planned phase is Phase 5 (CLA) — Existing Page Compatibility; it remains unstarted and requires a separate owner-approved scope before implementation.
+**Roadmap 10 (CLA) is the current active focus.** Phase 4's acceptance gate is complete and PR #194 is merged. Phase 5 (CLA) — Existing Page Compatibility is in progress as a repository-backed inventory and draft specification. The compatibility policy and exit gate remain subject to owner review and explicit approval; no implementation or production data operation is authorized by the inventory.
 
 - Phase 1–3 remain recorded as implemented and merged.
 - Phase 4 (CLA) acceptance passed and PR #194 is merged. The browser acceptance includes missing `Icon.name`, Page Link/A001 destination validation, State/responsive metadata round-trip, and full Draft-tree preservation after real reload; both required CI workflows passed on the same final PR HEAD.
-- Phase 5–7 remain not started. Phase 5 preparation may proceed as a planning/review activity, but implementation requires an explicit owner-approved scope after the compatibility inventory and exit-gate proposal are reviewed.
+- Phase 5 inventory/specification is in progress; Phase 6–7 have not started. Phase 6 remains blocked until the Phase 5 exit gate is explicitly approved.
 - The disposition of Roadmap 08 does not imply approval to merge, deploy, run production operations, or implement any CLA phase.
 
