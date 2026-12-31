@@ -153,3 +153,15 @@ The first four phases form the independent goal of a complete visual editor for 
 - Do not mutate Published content outside the approved Publish lifecycle.
 - No production data operation, production configuration change or deployment without separate explicit owner approval.
 - This CLA roadmap is distinct from the lettered A–G macro phases in roadmap 08.
+
+## 12. Owner priority clarification — Roadmap 10 is current focus (31 December 2026)
+
+Roadmap 08's remaining unimplemented scope is indefinitely deferred under the owner's 31 December 2026 decision. Previously implemented Roadmap 08 work and its evidence remain intact. This does not defer or alter the separate CLA roadmap.
+
+**Roadmap 10 (CLA) is the current active focus.** The next activity is an evidence-based audit of the Phase 4 (CLA) exit gate against its acceptance matrix and final implementation/CI evidence. PR #190 being merged is not, by itself, proof that the full acceptance gate passed.
+
+- Phase 1–3 remain recorded as implemented and merged.
+- Phase 4 remains recorded as implementation merged, with complete acceptance outcome requiring explicit evidence-based assessment.
+- Phase 5–7 remain not started and gated. They must not begin automatically; Phase 4 acceptance must first be demonstrated and the owner must explicitly authorize the next implementation scope.
+- The disposition of Roadmap 08 does not imply approval to merge, deploy, run production operations, or implement any CLA phase.
+
