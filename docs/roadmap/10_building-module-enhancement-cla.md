@@ -140,7 +140,7 @@ The following automated checks are required. CI run numbers must be filled from 
 **Exit gate:** Phase 5 assessment was completed and merged in PR #196. The owner subsequently authorized Phase 6 implementation on 31 December 2026. Phase 6 carries forward the technical eligibility and preservation rules above; this does not introduce guessed `isSystem` semantics or authorize production operations.
 ## 8. Phase 6 (CLA) — Existing Page Edit Mode
 
-**Status: implementation in progress — PR #197.** Technical specification: [15 — Existing Page Edit Mode](../technical/UI%20Building%20Module/15_Existing_Page_Edit_Mode.md).
+**Status: implementation complete; exact-head CI passed; PR #197 open for owner review.** Technical specification: [15 — Existing Page Edit Mode](../technical/UI%20Building%20Module/15_Existing_Page_Edit_Mode.md).
 
 **Goal:** Add a contextual Edit Page experience for eligible existing Pages while reusing the editor and Draft workflow that already exist.
 
@@ -164,7 +164,7 @@ The following automated checks are required. CI run numbers must be filled from 
 - PostgreSQL HTTP acceptance covers ADMIN success, USER/unauthenticated denial, exact Page/Draft/revision resolution, missing-Draft non-creation and unresolved Page Link rejection without Draft mutation.
 - PublishedPage component tests cover control absence without the Admin callback and presence when supplied.
 - Chromium acceptance covers the authenticated Admin Navigation Trigger → Page → Edit Page → exact existing Draft editor → safe exit journey.
-- Both Push CI and PR CI must pass on the same final PR HEAD. Run IDs are recorded only after final-head verification.
+- Exact final-head Push CI #3760 and PR CI #3761 both passed on `1aca10e809797d25badebfd1d9f124018c5f16db`.
 
 **Exit gate:** Correct Page/Draft identity, ADMIN authorization, compatibility, preservation, Draft lifecycle and Published Version isolation are proven by tests; exact-head Push and PR CI pass on the same final PR HEAD. Merge and deployment remain separate owner-controlled actions.
 
@@ -191,7 +191,7 @@ The following automated checks are required. CI run numbers must be filled from 
 
 ## 11. Scope boundaries
 
-- Phase 1–4 are the current visual Draft Editor track. Phase 5 assessment is merged in PR #196. Phase 6 implementation is authorized and in progress in PR #197; Phase 7 remains gated.
+- Phase 1–4 are the current visual Draft Editor track. Phase 5 assessment is merged in PR #196. Phase 6 implementation is complete with exact-head CI passed in PR #197; owner review/merge remains pending and Phase 7 remains gated.
 - Do not start Phase 5–7 implementation without the required Phase 4 acceptance and owner authorization.
 - Do not change existing Page compatibility, hard-coded/System UI conversion or protected-region behavior by assumption.
 - Do not create a separate editor for Existing Page Edit Mode.
@@ -203,10 +203,10 @@ The following automated checks are required. CI run numbers must be filled from 
 
 Roadmap 08's remaining unimplemented scope is indefinitely deferred under the owner's 31 December 2026 decision. Previously implemented Roadmap 08 work and its evidence remain intact. This does not defer or alter the separate CLA roadmap.
 
-**Roadmap 10 (CLA) is the current active focus.** Phase 4's acceptance gate is complete and PR #194 is merged. Phase 5 (CLA) — Existing Page Compatibility is complete and merged. The owner authorized Phase 6 implementation on 31 December 2026; Phase 6 is in progress in PR #197.
+**Roadmap 10 (CLA) is the current active focus.** Phase 4's acceptance gate is complete and PR #194 is merged. Phase 5 (CLA) — Existing Page Compatibility is complete and merged. The owner authorized Phase 6 implementation on 31 December 2026; Phase 6 implementation is complete with exact-head CI passed in PR #197; owner review/merge remains pending.
 
 - Phase 1–3 remain recorded as implemented and merged.
 - Phase 4 (CLA) acceptance passed and PR #194 is merged. The browser acceptance includes missing `Icon.name`, Page Link/A001 destination validation, State/responsive metadata round-trip, and full Draft-tree preservation after real reload; both required CI workflows passed on the same final PR HEAD.
-- Phase 5 assessment is complete and merged in PR #196. Phase 6 implementation has started in PR #197; Phase 7 has not started.
+- Phase 5 assessment is complete and merged in PR #196. Phase 6 implementation and automated acceptance are complete in PR #197; Phase 7 has not started.
 - The disposition of Roadmap 08 does not imply approval to merge, deploy, run production operations, or implement any CLA phase.
 
