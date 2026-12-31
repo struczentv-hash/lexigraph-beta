@@ -376,14 +376,14 @@ async function main() {
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(findNode(savedContent?.root, node => node.type === "Button")?.props.offsetY === 10, "Ctrl/Cmd+Y must redo the most recently undone mutation.");
+    await pageView.keyboard.press("Control+z");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.offsetY === 0, "A second Undo must move to the prior history snapshot.");
     await pageView.keyboard.press("Control+Shift+z");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
-    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.offsetY === 0, "Ctrl/Cmd+Shift+Z must also redo/undo through the shared history shortcut contract.");
-    await pageView.keyboard.press("Control+Shift+z");
-    await pageView.getByRole("button", { name: "Save now" }).click();
-    await pageView.getByText(/^Saved/).first().waitFor();
-    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.offsetY === 10, "Second Ctrl/Cmd+Shift+Z must restore the latest redo state.");
+    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.offsetY === 10, "Ctrl/Cmd+Shift+Z must redo the most recently undone mutation.");
 
     await pageView.getByRole("button", { name: "Layers", exact: true }).click();
     const layerRows = pageView.locator(".building-layer-tree > button");
