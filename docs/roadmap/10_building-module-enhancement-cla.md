@@ -213,3 +213,37 @@ Roadmap 08's remaining unimplemented scope is indefinitely deferred under the ow
 - Phase 5 assessment is complete and merged in PR #196. Phase 6 is implemented in PR #197 and awaits owner review; Phase 7 has not started.
 - The disposition of Roadmap 08 does not imply approval to merge, deploy, run production operations, or implement any CLA phase.
 
+## 8A. Phase 6 (CLA) — Owner clarification and corrective direction (31 December 2026)
+
+**Status:** PR #197 is merged as an earlier Navigation-Trigger-only baseline. The owner subsequently clarified the intended global Hidden UI model. PR #197 does not satisfy this journey; corrective implementation and acceptance are required before Phase 6 is complete against the current product direction.
+
+### Global Hidden UI contract
+- Every supported Page retains its ordinary UI and normal behavior.
+- Each supported Page has Page-specific edit entry points that are hidden by default.
+- The Edit Mode menu contains one Admin-only global **Show hidden UI** toggle.
+- OFF hides all Page-specific edit entry points across the application.
+- ON reveals hidden entry points across all supported Pages, including when the Admin navigates between destinations.
+- Clicking a revealed entry point opens the exact existing editable asset/Draft for that Page in the Shared Visual Editor.
+- Navigation Triggers remain independent navigation features and are not required for Edit Mode.
+- Ordinary USER accounts cannot enable the toggle, see hidden entry points or invoke edit actions; backend ADMIN authorization remains authoritative.
+
+### Exact Page-to-asset compatibility gate
+- Do not assume hard-coded React routes such as Từ vựng or Graph are already represented by BuildingPage Drafts.
+- Before enabling an entry point for a Page, establish its stable Page identity, exact structured editable asset/Draft, binding between the entry point and that asset, and how the normal Page renderer uses that same editable representation.
+- A hidden button alone does not make a hard-coded Page editable. Do not create lossy React/DOM/screenshot conversion or silently flatten behavior.
+- For supported BuildingPage assets, preserve exact Page/Draft identity, no implicit Draft creation, supported schema/reference checks, revision recovery and Published Version isolation.
+- Preserve Image src unchanged; media authorization remains outside the established Phase 5 boundary unless separately approved.
+
+### Acceptance required
+- Toggle OFF hides all entry points across supported Pages without changing normal UI.
+- Toggle ON reveals entry points across all supported Pages, not only the current Page; cross-Page navigation preserves global state.
+- Non-ADMIN users cannot see or invoke the toggle or entry points; backend guards remain mandatory.
+- No Navigation Trigger setup is required.
+- Each entry point opens the exact Page asset/Draft; wrong identity, missing Draft or unsupported content fails closed without mutation.
+- Save updates Draft only; existing recovery, conflict, Preview, Publish and Published Version isolation remain intact.
+- Desktop/mobile browser acceptance verifies toggle and entry-point behavior without UI overlap.
+- Exact-head Push CI and PR CI pass on the same final commit, including cross-Page browser acceptance.
+
+**Phase 6 exit gate:** the global toggle, cross-Page hidden-entry visibility, exact Page-to-asset routing, editor reuse, security and preservation acceptance must all pass. The PR #197 Navigation Trigger journey alone is insufficient.
+
+See technical specification 15 and the latest owner decision.

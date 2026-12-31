@@ -72,3 +72,7 @@ Phase B is implemented and merged. The current product stage is **Lexigraph 2.1 
 ## Current C–D decision status — 30 December 2026
 
 The owner-approved details are authoritative in documents [05 — Reusable Components](05_Reusable_Components.md), [06 — Properties and States](06_Properties_and_States.md), [09 — Draft and Preview](09_Draft_and_Preview.md), and [10 — Data Binding and Actions](10_Data_Binding_and_Actions.md). The complete C–D behavior is not thereby marked implemented. OPEN-037 and OPEN-039 are design-resolved; OPEN-040–044 have documented engineering contracts. Implementation and acceptance remain outstanding where not yet verified.
+
+## Existing Page Edit Mode — current direction
+
+The current owner-approved direction is a global Admin-only Edit Mode toggle that reveals Page-specific hidden edit entry points across supported Pages. Each entry point opens that Page's exact existing editable asset/Draft in this shared editor. Navigation Triggers are not required. A Page must have a verified structured editable-asset mapping; arbitrary hard-coded/System UI is not silently converted. PR #197's Navigation-Trigger-only entry is a merged baseline but does not satisfy this clarified journey. See Roadmap 10 Phase 6 and technical specification 15.

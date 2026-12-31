@@ -541,3 +541,8 @@ This decision preserves the historical implementation record and does not undo, 
 - Roadmap 10 — Building Module Enhancement Roadmap (CLA) is the current focus and remains a distinct roadmap. Its numbered CLA phases are not equivalent to Roadmap 08's lettered A–G phases.
 - This is a documentation/product-scope decision only. It authorizes no code change, migration, production operation, merge or deployment.
 
+## Historical note — Existing Page Edit Mode interpretation superseded (31 December 2026)
+
+The earlier section 13 interpretation of hidden UI as a single Admin-only Edit Page control is superseded by the owner's later global-toggle clarification, now governed by Roadmap 10 (CLA) Phase 6. The current model is one Admin-only global Show hidden UI toggle revealing Page-specific hidden edit entry points across supported Pages; clicking an entry point opens that Page's exact existing editable asset/Draft. Navigation Triggers are not required. Hard-coded React/System Pages are not automatically editable without a verified structured asset mapping.
+
+This correction does not reopen Roadmap 08 A–G, whose unimplemented remainder remains indefinitely deferred. See Roadmap 10 Phase 6.

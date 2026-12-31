@@ -5,7 +5,7 @@
 
 ## Current product stage
 
-**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5 (Existing Page Compatibility) is complete and merged in PR #196. Phase 6 (Existing Page Edit Mode) is implemented in PR #197 and awaits owner review. The latest requested UX corrections are being verified by exact-head CI; merge remains pending. Existing hard-coded React application UI remains outside this structured BuildingPage editor; the Phase B Edit mode placeholder is being replaced by the contextual Existing Page entry.
+**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5 (Existing Page Compatibility) is complete and merged in PR #196. PR #197 is merged as a Navigation-Trigger-only contextual Edit Page baseline. The owner's 31 December global Hidden UI clarification supersedes that entry model: Phase 6 requires one Admin-only global Show hidden UI toggle and Page-specific hidden entry points across supported Pages. PR #197 does not satisfy this clarified journey; corrective implementation and acceptance remain required. Existing hard-coded React application UI is not automatically editable; the exact Page-to-editable-asset mapping must be established before implementation.
 
 ## Verified baseline
 
@@ -42,3 +42,13 @@
 - **Roadmap 10 (CLA):** current focus. Phase 4 is complete and merged; Phase 5 is complete and merged in PR #196. Phase 6 is implemented in PR #197 and awaits owner review; Phase 7 remains gated.
 - Roadmap 08 A–G and Roadmap 10 CLA Phases 1–7 are separate tracks. No merge, deployment or production operation is authorized by this priority update.
 
+## Owner clarification — Global Existing Page Edit Mode (31 December 2026)
+
+The current product model is a global Edit Mode toggle, not a Navigation Trigger-specific Edit Page button:
+- Normal Page UI remains unchanged; each supported Page has Page-specific hidden edit entry points, hidden by default.
+- One Admin-only toggle in the Edit Mode menu reveals the hidden entry points across all supported Pages.
+- Clicking a revealed entry point opens the exact Page's existing editable asset/Draft in the Shared Visual Editor.
+- Navigation Triggers remain independent navigation features and are not required for editing.
+- PR #197 is merged but implements the superseded Navigation-Trigger-only entry path. Do not report the clarified Phase 6 experience as implemented until corrective implementation and acceptance pass.
+- Hard-coded React/System Pages are not automatically made editable by adding an entry point. The exact Page-to-editable-asset mapping must be resolved first.
+- See Owner Decisions and Roadmap 10 for the authoritative contract.

@@ -98,3 +98,24 @@ No new media authorization/resolution, no new Component types, no schema/migrati
 Phase 6 is implemented in PR #197 and awaits owner review. The Admin-only contextual entry is currently available only from an in-app Navigation Trigger, not from direct `/p/:slug` visits. Ineligible Pages display the backend diagnostic to Admins and provide a direct route to Drafts & Pages. The Edit Page control stays in normal document flow and is verified at desktop and mobile viewports. The latest exact-head Push CI and PR CI passed before these requested corrections; CI must be rerun on the updated final PR HEAD. Merge, deployment and production testing remain separate owner-controlled actions. PR creation does not authorize merge, deployment or production testing.
 
 **Git attribution:** The Grand Prophet.
+
+## 11. Owner clarification — global Hidden UI contract (31 December 2026)
+
+**This section supersedes the Navigation-Trigger-only user journey and supported-entry limitation above.**
+
+1. Normal UI on each supported Page remains visible and unchanged.
+2. Page-specific edit entry points exist in each supported Page integration but are hidden by default.
+3. The Edit Mode menu contains one Admin-only global **Show hidden UI** toggle.
+4. OFF hides all entry points across the application. ON reveals them across all supported Pages, including while navigating between destinations.
+5. Clicking a revealed entry point opens the exact existing editable asset/Draft for that Page in the Shared Visual Editor.
+6. Navigation Triggers remain independent and are not required to expose or activate Edit Mode.
+7. Only ADMIN may use the toggle or entry points; backend authorization remains mandatory.
+8. Save changes Draft only; existing revision, recovery, Preview, Publish and Published Version isolation rules remain binding.
+
+### Page-to-editable-asset gate
+
+The owner's examples include application destinations such as Từ vựng and Graph. Do not assume every hard-coded React route already has a BuildingPage Draft. Before implementing an entry point for a Page, verify the stable Page identity, exact structured editable asset/Draft, entry-point binding and normal renderer relationship. A hidden button alone does not make a Page editable. No lossy React/DOM/screenshot conversion or implicit Draft creation is allowed.
+
+### PR #197 status
+
+PR #197 is merged and provides a Navigation-Trigger-only contextual Edit Page baseline. That entry mechanism does not satisfy this later clarification. The clarified global-toggle experience must not be reported as implemented until corrective implementation and cross-Page acceptance pass. PR #198 records the corrected product contract; implementation remains a separate, documentation-first follow-up.

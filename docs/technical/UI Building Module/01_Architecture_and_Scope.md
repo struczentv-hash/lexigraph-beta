@@ -122,3 +122,14 @@ The owner clarified a future Edit Mode entry flow, without expanding the current
 - Save remains a Draft operation. Existing Publish semantics are unchanged; Published UI changes only after successful Publish.
 
 This direction applies to Pages with an editable structured asset representation. It does not authorize arbitrary hard-coded React/System Page conversion or mutation. Legacy Page migration/adaptation, System Page protection/locked regions, authorization details and the no-existing-Draft case require separate technical design and owner review. Until a future child version is authorized, the Phase B Edit mode placeholder remains non-functional.
+
+## 10A. Existing Page Edit Mode — current global Hidden UI clarification (31 December 2026)
+
+The earlier interpretation of hidden UI as one Admin-only contextual Edit Page button is superseded. The current direction is:
+- Normal UI on every supported Page remains unchanged.
+- Each supported Page has Page-specific edit entry points hidden by default.
+- One Admin-only global toggle in the Edit Mode menu reveals/hides entry points across all supported Pages.
+- Clicking a revealed entry point opens that Page's exact existing editable asset/Draft in the shared Building Module editor.
+- Navigation Triggers are independent and are not required.
+- A hidden entry point does not make a hard-coded React/System Page editable. The Page-to-editable-asset mapping and supported Page inventory must be verified first.
+- PR #197 is merged as a Navigation-Trigger-only baseline, but does not satisfy the clarified global-toggle journey; corrective implementation and acceptance are required.

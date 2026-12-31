@@ -700,3 +700,20 @@ The owner requested the following corrections to PR #197 before merge:
 - Phase 6 status wording must consistently be **implemented; awaiting owner review** until the owner approves merge.
 
 These corrections are required before merge. They do not authorize merge, deployment or production testing.
+
+## 2026-12-31 — Existing Page Edit Mode global Hidden UI clarification (supersedes earlier interpretation)
+
+This is the current authoritative owner direction for Roadmap 10 (CLA) Phase 6. It supersedes the 30 December interpretation that hidden UI meant one contextual Edit Page button shown only after Navigation Trigger navigation, and the 31 December PR #197 Navigation-Trigger-only entry limitation.
+
+- **Normal mode:** every supported application Page (for example Từ vựng, Graph and other destinations) renders its ordinary UI. Page-specific edit UI entry points also exist in that Page integration but are hidden by default.
+- **Global Edit Mode control:** the Edit Mode menu contains one Admin-only global toggle (for example, Show hidden UI). It controls visibility of hidden entry points across all supported Pages, not only the current Page.
+- **Toggle OFF:** all Page-specific hidden edit entry points remain hidden; ordinary Page presentation and behavior are unchanged.
+- **Toggle ON:** hidden edit entry points on all supported Pages become visible as the Admin navigates between Pages. This is one global state, not independent per-Page switches.
+- **Edit action:** the Admin clicks the revealed entry point on the Page to edit. It identifies that exact Page and opens its existing editable Draft/asset in the Shared Visual Editor. It does not depend on creating or configuring a Navigation Trigger.
+- **Ordinary users:** cannot enable the toggle, see hidden edit entry points or invoke Existing Page Edit Mode. Backend ADMIN authorization remains mandatory.
+- **Editor lifecycle:** reuse the Shared Visual Editor and exact existing Draft/asset lifecycle. Saving changes the Draft only; the existing Publish lifecycle controls visitor-facing changes. No implicit Draft creation, wrong-Page fallback or direct Published Version mutation.
+- **Navigation Triggers:** remain an independent page-navigation feature, not an Edit Mode prerequisite or authorization mechanism.
+- **Compatibility boundary:** this clarification does not authorize converting arbitrary hard-coded React/System UI into BuildingPage JSON. The Page-to-editable-asset mapping, supported Page inventory and safe binding of each hidden entry point to its exact editable asset must be documented and verified before implementation. A hidden button alone does not make a hard-coded Page editable.
+- **Current implementation status:** PR #197 is merged, but its Navigation-Trigger-only contextual control does not satisfy this clarified global-toggle journey. Treat PR #197 as a merged technical baseline, not proof that the clarified Phase 6 behavior is implemented. Corrective implementation and acceptance are required.
+
+This clarification authorizes product-direction and documentation correction in PR #198. It does not authorize deployment or production operations, and does not remove existing ADMIN, Page/Draft identity, compatibility, preservation, validation or Publish safeguards.

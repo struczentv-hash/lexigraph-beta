@@ -197,3 +197,16 @@ The owner subsequently authorized Phase 6 implementation. This authorization doe
 ## 10. Phase 6 boundary
 
 Phase 6 is implemented in PR #197 and awaits owner review; merge remains pending. It reuses the Shared Visual Editor and exact existing Draft lifecycle. When eligibility fails, the Admin must see the actual backend diagnostic reason (for example, an unresolved Page Link) and a direct **Open Drafts & Pages to fix** action. The Edit Page control must stay in normal Page content flow and be verified at desktop and mobile viewports. The contextual entry is supported only through an in-app Navigation Trigger; direct `/p/:slug` visits intentionally do not show it. Image `src` values must remain unchanged; media authorization/resolution is outside Phase 6.
+
+## 10. Phase 6 boundary — current owner clarification (31 December 2026)
+
+PR #197 merged a Navigation-Trigger-only contextual Edit Page entry. The owner subsequently clarified that this is not the intended product journey. The current Phase 6 direction is a global Edit Mode toggle that reveals Page-specific hidden edit entry points across all supported Pages.
+
+- Normal Page UI remains unchanged; hidden edit entry points are hidden by default.
+- One Admin-only global toggle controls visibility across all supported Pages.
+- When ON, hidden entry points become visible on every supported Page as the Admin navigates. When OFF, they are hidden everywhere.
+- Clicking a revealed entry point opens the exact existing editable asset/Draft for that Page in the Shared Visual Editor.
+- Navigation Triggers are independent and are not a prerequisite.
+- Preserve all Phase 5 compatibility rules: exact Page/Draft identity, no implicit Draft creation, supported schema/Component/reference checks, creator-independent eligibility, Image src unchanged, no guessed isSystem semantics, and Draft/Published isolation.
+- This clarification does not imply that hard-coded React/System routes already have structured BuildingPage Drafts. The Page-to-editable-asset mapping and supported Page inventory must be verified before any Page is exposed as editable.
+- PR #197 is merged but does not implement the clarified global-toggle behavior. Corrective implementation and acceptance are required; Phase 6 is not complete against the current product direction.
