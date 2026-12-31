@@ -117,7 +117,7 @@ The following automated checks are required. CI run numbers must be filled from 
 
 ## 7. Phase 5 (CLA) — Existing Page Compatibility
 
-**Status: Phase 5 complete and merged in PR #196; Phase 6 is implemented in PR #197 and awaits owner review.**
+**Status: Phase 5 complete and merged in PR #196; PR #197 is a merged Phase 6 baseline, but the clarified global Hidden UI journey remains unimplemented.**
 
 **Goal:** Establish which existing Pages can safely enter the shared visual editor before exposing an Edit Page action.
 
@@ -140,36 +140,47 @@ The following automated checks are required. CI run numbers must be filled from 
 **Exit gate:** Phase 5 assessment was completed and merged in PR #196. The owner subsequently authorized Phase 6 implementation on 31 December 2026. Phase 6 carries forward the technical eligibility and preservation rules above; this does not introduce guessed `isSystem` semantics or authorize production operations.
 ## 8. Phase 6 (CLA) — Existing Page Edit Mode
 
-**Status: PR #197 is merged as a Navigation-Trigger-only baseline; the clarified global Hidden UI journey remains unimplemented.** Technical specification: [15 — Existing Page Edit Mode](../technical/UI%20Building%20Module/15_Existing_Page_Edit_Mode.md).
+**Status:** PR #197 is merged as a Navigation-Trigger-only baseline. The owner clarified the intended global Hidden UI model on 31 December 2026; PR #197 does not satisfy this journey. Corrective implementation and acceptance remain required.
 
-**Goal:** Add a contextual Edit Page experience for eligible existing Pages while reusing the editor and Draft workflow that already exist.
+**Goal:** Provide one global Admin-only Edit Mode toggle that reveals Page-specific hidden edit entry points across supported Pages. Clicking an entry point opens the exact existing editable asset/Draft for that Page in the Shared Visual Editor.
 
-**Current capability:** Eligible structured Pages with a Draft can already be opened and edited through the existing **Drafts & Pages** administration flow. Phase 6 is not intended to recreate that capability or introduce a second editor.
+### 8.1 Normal UI and hidden entry points
+- Every supported Page retains its ordinary UI and normal behavior.
+- Each supported Page has Page-specific edit entry points that are hidden by default.
+- The Edit Mode menu contains one Admin-only global **Show hidden UI** toggle.
+- OFF hides all Page-specific edit entry points across the application. ON reveals them across all supported Pages, including while navigating between destinations.
+- The toggle changes only edit-entry visibility; it does not mutate Page content, user data, publication state or authorization.
 
-**What Phase 6 adds beyond Drafts & Pages**
-- A contextual Admin-only **Edit Page** entry from the existing Page/visitor-facing Page context, taking the Admin directly to that Page's exact existing Draft in the Shared Visual Editor.
-- Eligibility and identity resolution for the selected Page, so the contextual entry cannot open an unrelated Page or Draft.
-- The approved Edit Mode experience for the Page context, while retaining the existing Draft save, revision-conflict, preview and Publish lifecycle.
-- Backend enforcement of technical eligibility and exact Page/Draft identity. `isSystem` currently has no runtime behavior; do not infer new semantics or use it as a creator/origin filter.
+### 8.2 Existing Page edit journey
+1. Admin opens the Edit Mode menu and enables **Show hidden UI**.
+2. Admin navigates to the Page to edit, such as Từ vựng or Graph.
+3. The Page-specific hidden edit entry point is visible.
+4. Admin clicks it; the application resolves that exact Page and its existing editable asset/Draft.
+5. The existing Shared Visual Editor opens the resolved asset/Draft.
+6. Save/recovery/conflict/Preview/Publish continue through the existing lifecycle. Save updates Draft only; Published Versions remain unchanged until the existing Publish operation.
 
-**Scope**
-- Show the Admin-only **Edit Page** entry only for Pages approved as eligible; ordinary visitors must not see it. The current owner clarification requires a global Edit Mode toggle that reveals Page-specific hidden entry points across supported Pages; Navigation Triggers are not required.
-- When an Admin's Page is ineligible, show the actual backend diagnostic reason and provide a direct action to open **Drafts & Pages** so the Admin can inspect or repair the Draft. Do not silently hide the entry without explanation.
-- Resolve and edit the existing Draft belonging to the exact same Page ID; do not create a new Page or implicitly create a missing Draft.
-- Reuse the shared Canvas, Layers, Properties, Component system, Undo/Redo and Draft lifecycle.
-- Preserve existing Image `src` values unchanged; media authorization/resolution changes are outside Phase 6.
-- Keep the current Published Version unchanged while editing; only the established Publish lifecycle can make changes visitor-facing.
+Navigation Triggers remain independent navigation features. They are not required to reveal or activate Edit Mode.
 
-**Acceptance evidence in PR #197**
-- Edit Page control remains in normal document flow, not a fixed overlay; desktop and mobile viewport checks verify it stays visible and within the viewport.
-- Ineligible Admin Page displays its resolver diagnostic (including invalid Page Link reason) and an action that opens Drafts & Pages.
-- Service tests cover exact Page/Draft identity, missing Draft and mismatched Draft rejection.
-- PostgreSQL HTTP acceptance covers ADMIN success, USER/unauthenticated denial, exact Page/Draft/revision resolution, missing-Draft non-creation and unresolved Page Link rejection without Draft mutation.
-- PublishedPage component tests cover control absence without the Admin callback and presence when supplied.
-- Chromium acceptance must cover global toggle ON → navigation across supported Pages → click each Page-specific hidden entry point → exact editable asset/Draft editor → safe exit → toggle OFF.
-- The pre-correction PR HEAD passed Push CI #3775 and PR CI #3776. The owner-requested corrections require exact-head CI reruns before merge.
+### 8.3 Compatibility and security gates
+- Do not assume every hard-coded React route is already represented by a BuildingPage Draft.
+- Before exposing a Page entry point, establish its stable Page identity, exact structured editable asset/Draft, binding between entry point and asset, and how the normal Page renderer uses that representation.
+- A hidden button alone does not make a hard-coded Page editable. Do not create lossy React/DOM/screenshot conversion or silently flatten behavior.
+- For supported BuildingPage assets, preserve exact Page/Draft identity, no implicit Draft creation, supported schema/Component/reference checks, revision conflict/recovery and Published Version isolation.
+- Preserve Image `src` unchanged; media authorization/resolution remains outside the established Phase 5 boundary unless separately approved.
+- Ordinary USER accounts cannot see/use the toggle or entry points. Backend ADMIN authorization remains mandatory.
+- No new editor, arbitrary code execution, unapproved schema/migration, production data operation or deployment.
 
-**Exit gate:** Correct Page/Draft identity, ADMIN authorization, compatibility, preservation, Draft lifecycle and Published Version isolation are proven by tests; exact-head Push and PR CI pass on the same final PR HEAD. Merge and deployment remain separate owner-controlled actions.
+### 8.4 Required acceptance
+- Toggle OFF hides entry points across all supported Pages without changing normal UI.
+- Toggle ON reveals entry points across all supported Pages; cross-Page navigation preserves global visibility state.
+- Non-ADMIN users cannot see or invoke the toggle or entry points; backend guards remain authoritative.
+- No Navigation Trigger setup is required.
+- Each entry point opens the exact Page asset/Draft; wrong identity, missing Draft or unsupported content fails closed without mutation and shows an actionable Admin diagnostic.
+- Save updates Draft only; existing recovery, conflict, Preview, Publish and Published Version isolation remain intact.
+- Desktop/mobile browser acceptance verifies toggle and entry-point behavior without UI overlap.
+- Exact-head Push CI and PR CI pass on the same final commit, including cross-Page browser acceptance.
+
+**Phase 6 exit gate:** global toggle, cross-Page hidden-entry visibility, exact Page-to-asset routing, editor reuse, security and preservation acceptance must all pass. The PR #197 Navigation Trigger journey alone is insufficient.
 
 ## 9. Phase 7 (CLA) — Integration & Controlled Release
 
@@ -206,11 +217,11 @@ The following automated checks are required. CI run numbers must be filled from 
 
 Roadmap 08's remaining unimplemented scope is indefinitely deferred under the owner's 31 December 2026 decision. Previously implemented Roadmap 08 work and its evidence remain intact. This does not defer or alter the separate CLA roadmap.
 
-**Roadmap 10 (CLA) is the current active focus.** Phase 4's acceptance gate is complete and PR #194 is merged. Phase 5 (CLA) — Existing Page Compatibility is complete and merged. The owner authorized Phase 6 implementation on 31 December 2026; Phase 6 is implemented in PR #197 and awaits owner review.
+**Roadmap 10 (CLA) is the current active focus.** Phase 4's acceptance gate is complete and PR #194 is merged. Phase 5 (CLA) — Existing Page Compatibility is complete and merged. The owner authorized Phase 6 implementation on 31 December 2026; PR #197 merged a Navigation-Trigger-only baseline, then the owner clarified a global Hidden UI toggle and Page-specific hidden entry points. Corrective implementation and acceptance remain required.
 
 - Phase 1–3 remain recorded as implemented and merged.
 - Phase 4 (CLA) acceptance passed and PR #194 is merged. The browser acceptance includes missing `Icon.name`, Page Link/A001 destination validation, State/responsive metadata round-trip, and full Draft-tree preservation after real reload; both required CI workflows passed on the same final PR HEAD.
-- Phase 5 assessment is complete and merged in PR #196. Phase 6 is implemented in PR #197 and awaits owner review; Phase 7 has not started.
+- Phase 5 assessment is complete and merged in PR #196. PR #197 is a merged baseline but does not satisfy the clarified global Hidden UI journey; corrective implementation and acceptance remain required. Phase 7 has not started.
 - The disposition of Roadmap 08 does not imply approval to merge, deploy, run production operations, or implement any CLA phase.
 
 ## 8A. Phase 6 (CLA) — Owner clarification and corrective direction (31 December 2026)

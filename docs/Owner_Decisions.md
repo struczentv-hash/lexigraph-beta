@@ -694,7 +694,7 @@ The owner explicitly requested creation of PR #197 and commencement of Phase 6 (
 
 The owner requested the following corrections to PR #197 before merge:
 
-- The contextual **Edit Page** control must remain in normal Page content flow, not use fixed positioning or overlap the application top bar. Verify desktop and mobile viewports.
+- The earlier contextual control's layout correction is historical for PR #197; the current clarified global toggle and Page-specific hidden entry points must be designed within the normal Page/application layout and verified on desktop and mobile.
 - If eligibility fails, Admins must see the backend diagnostic reason and a direct action to open **Drafts & Pages** to inspect or repair the existing Draft. Do not silently hide the control.
 - The contextual control is intentionally available only when the Page is opened through an in-app Navigation Trigger. Direct `/p/:slug` visits do not show it; document this supported-entry limitation.
 - PR #197 was subsequently merged, but the owner’s later global Hidden UI clarification supersedes its Navigation-Trigger-only entry model. The clarified Phase 6 behavior remains pending corrective implementation and acceptance.
