@@ -9,6 +9,7 @@ let log = "";
 preview.stdout.on("data", chunk => { log += chunk.toString(); });
 preview.stderr.on("data", chunk => { log += chunk.toString(); });
 const assert = (value, message) => { if (!value) throw new Error(message); };
+const findNode = (node, predicate) => predicate(node) ? node : (node.children ?? []).map(child => findNode(child, predicate)).find(Boolean) ?? null;
 const headers = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS", "access-control-allow-headers": "Content-Type,Authorization", "cache-control": "no-store" };
 const json = (route, status, value) => route.fulfill({ status, contentType: "application/json", headers, body: JSON.stringify(value) });
 const pageId = "00000000-0000-4000-8000-000000000111";
@@ -311,7 +312,7 @@ async function main() {
     await bindingSelect.selectOption("D001");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
-    const button = savedContent?.root?.children?.find(node => node.type === "Button");
+    const button = findNode(savedContent?.root, node => node.type === "Button");
     assert(button?.action?.id === "A001" && button.action.input.slug === targetSlug, "The validated Action reference was not saved.");
     assert(button?.bindings?.some(binding => binding.bindingId === "D001"), "The registered Data Binding was not saved.");
     await pageView.locator(".building-canvas-meta").click();
@@ -319,7 +320,7 @@ async function main() {
     await pageView.keyboard.press("Shift+ArrowDown");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
-    const nudgedButton = savedContent?.root?.children?.find(node => node.type === "Button");
+    const nudgedButton = findNode(savedContent?.root, node => node.type === "Button");
     assert(nudgedButton?.props.offsetX === 1 && nudgedButton.props.offsetY === 10, "Keyboard nudge did not apply the 1px / 10px steps.");
 
     await pageView.getByRole("button", { name: "Layers", exact: true }).click();
