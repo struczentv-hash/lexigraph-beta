@@ -1,0 +1,155 @@
+# Lexigraph — Building Module Enhancement Roadmap (CLA)
+
+**Roadmap ID:** `BUILDING-ENHANCEMENT-CLA`  
+**Version label:** `CLA` = Clarification  
+**Status:** Phase 1–4 recorded as completed/merged; Phase 5–7 not started.  
+**Date:** 31 December 2026  
+**Documented by:** The Grand Prophet
+
+## 1. Purpose and version identity
+
+This document records the owner's clarified, seven-phase roadmap for completing the visual Draft Component Editor and then extending it to eligible existing Pages.
+
+The `CLA` label is an identity/version discriminator. It distinguishes this seven-phase clarification track from other Lexigraph phase systems, especially the lettered A–G phases in [UI Building Module Roadmap](08_ui-building-module.md). The two systems are separate and must not be mapped phase-for-phase.
+
+The first four phases form the independent goal of a complete visual editor for Draft Components. Existing Page compatibility and editing are deliberately deferred until that foundation has passed acceptance.
+
+## 2. Phase register
+
+| ID | Phase | Recorded status | Main Git evidence |
+|---|---|---|---|
+| Phase 1 (CLA) | Draft Component Editing Foundation | Implemented and merged | PR #186 |
+| Phase 2 (CLA) | Advanced Component Editing | Implemented and merged | PR #187 |
+| Phase 3 (CLA) | Editing Reliability & Responsive | Implemented and merged | PR #188 |
+| Phase 4 (CLA) | Draft Editor Acceptance | Implementation merged; acceptance status must be read from the final PR evidence, not inferred from merge alone | PR #189 (acceptance plan), PR #190 (implementation) |
+| Phase 5 (CLA) | Existing Page Compatibility | Not started | Future |
+| Phase 6 (CLA) | Existing Page Edit Mode | Not started | Future |
+| Phase 7 (CLA) | Integration & Controlled Release | Not started | Future |
+
+**Status semantics:** “Implemented and merged” records Git integration, not production deployment. “Implementation merged” does not by itself certify every acceptance criterion or production readiness. No production deployment or production test is claimed by this roadmap.
+
+## 3. Phase 1 (CLA) — Draft Component Editing Foundation
+
+**Goal:** Make direct Canvas interaction the primary way to edit Draft Components.
+
+**Scope**
+- Select a Component directly on Canvas.
+- Support multi-selection and clear visual selection feedback.
+- Drag and move selected Components on Canvas.
+- Resize Components through direct Canvas handles.
+- Edit Text and Heading content inline on Canvas.
+- Keep Canvas, Layers and Properties selection/content synchronized.
+
+**Recorded result:** PR #186 is merged. Its recorded scope includes modifier-key selection, synchronized multi-selection, dragging, resize handles and direct Text/Heading editing.
+
+## 4. Phase 2 (CLA) — Advanced Component Editing
+
+**Goal:** Complete the main visual editing operations and hierarchy management.
+
+**Scope**
+- Edit supported Component properties through Properties.
+- Manipulate supported layouts, including freeform/container, row, column, grid and stack behavior where supported by the existing Component model.
+- Support alignment, spacing, gap and snapping behaviors within approved schemas.
+- Add, duplicate, delete, reorder, copy and paste Components.
+- Group and ungroup compatible Components while preserving hierarchy and child identity.
+- Keep Layers hierarchy and Canvas representation synchronized.
+
+**Recorded result:** PR #187 is merged. Its recorded scope includes schema-driven properties, supported layout behavior, group/ungroup, duplicate/delete, Draft-scoped copy/paste and Layers visibility controls.
+
+## 5. Phase 3 (CLA) — Editing Reliability & Responsive
+
+**Goal:** Make editing predictable, recoverable and usable across viewport sizes.
+
+**Scope**
+- Provide atomic PowerPoint-style Undo/Redo for supported editing mutations.
+- Support Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z and corresponding Command shortcuts on macOS.
+- Restore valid selection together with the corresponding Draft state.
+- Support Desktop, Tablet and Mobile preview/editing viewports without creating separate Page designs.
+- Preserve Draft data during autosave, reload, network failure and revision conflict.
+- Keep the last confirmed server Draft and local recovery work safe; reject stale overwrites.
+- Provide Canvas zoom from 25% to 200%, pointer-anchored zoom, Fit Page, reset to 100%, and zoom in/out, reusing the existing Canvas zoom foundation from PR #183.
+
+**Recorded result:** PR #188 is merged. Its PR record describes Undo/Redo, responsive workspace behavior, viewport acceptance and save/recovery protections. Canvas zoom foundation PR #183 is also merged.
+
+## 6. Phase 4 (CLA) — Draft Editor Acceptance
+
+**Goal:** Verify the complete Draft Editor journey before beginning Existing Page work.
+
+**Acceptance journey**
+1. Create/open a Draft and add Components.
+2. Select, multi-select, drag, resize and edit content directly on Canvas.
+3. Edit Properties and supported layout settings.
+4. Reorder and manage hierarchy through Layers.
+5. Exercise Undo/Redo and verify exact restoration.
+6. Verify Desktop, Tablet and Mobile behavior.
+7. Save, reload and reopen the Draft without losing structure or metadata.
+8. Verify offline, failed-save, conflict and non-destructive recovery behavior.
+9. Verify Live Preview and Full Preview remain distinct and isolated from Published/Production data.
+10. Verify ADMIN authorization and USER/foreign-owner denial at the backend.
+11. Verify structured validation feedback and navigation to the affected Component.
+12. Run deterministic API/database and Chromium end-to-end acceptance.
+
+**Exit gate:** Phase 4 is complete only when the acceptance matrix is demonstrated with regression evidence and the required exact-head CI checks pass. A PR merge alone must not be used as a substitute for the acceptance record.
+
+**Git record:** PR #189 records the Phase 4 acceptance plan and is merged. PR #190 records the implementation and is merged. The exact final acceptance outcome must remain tied to the final PR checks and evidence; this roadmap does not invent a production test or deployment.
+
+## 7. Phase 5 (CLA) — Existing Page Compatibility
+
+**Goal:** Establish which existing Pages can safely enter the shared visual editor before exposing an Edit Page action.
+
+**Scope**
+- Inventory existing Pages, Drafts, Published Versions and their UI/asset origins.
+- Classify structured Components, assistant/system-created structured assets, hard-coded React/System UI and mixed Page structures.
+- Define compatibility adapters or migration boundaries where justified.
+- Identify protected System Page regions and assets that must not be modified.
+- Define eligibility, ownership, existing-Draft resolution and no-existing-Draft policies.
+- Preserve existing data and Published output; do not flatten structured assets into screenshots or destructively convert incompatible UI.
+- Produce an explicit compatibility specification and eligibility policy for owner approval.
+
+**Exit gate:** Compatibility inventory, adapter strategy, protected-region policy and eligibility rules are documented and explicitly approved. No automatic conversion, unauthorized Draft creation or Published mutation.
+
+## 8. Phase 6 (CLA) — Existing Page Edit Mode
+
+**Goal:** Extend the shared Building Module editor to eligible existing Pages without creating a separate editor.
+
+**Scope**
+- Show an Admin-only **Edit Page** entry on eligible existing Pages; ordinary visitors must not see it.
+- Enforce authorization and Page ownership on the backend.
+- Resolve the Draft belonging to the exact same Page ID; never create a new Page or open another Page's Draft.
+- Handle the no-existing-Draft case according to the separately approved Phase 5 policy.
+- Reuse the shared Canvas, Layers, Properties, Component system, Undo/Redo and Draft lifecycle.
+- Preserve structured original assets and protected regions.
+- Keep the current Published Version unchanged while editing; only the approved Publish lifecycle can make changes visitor-facing.
+
+**Exit gate:** Correct Page/Draft identity, authorization, compatibility and protected-region behavior are proven by tests. Phase 6 must not begin before Phase 5's owner-approved compatibility gate.
+
+## 9. Phase 7 (CLA) — Integration & Controlled Release
+
+**Goal:** Complete cross-system regression and release the Existing Page Edit Mode only through an owner-approved controlled process.
+
+**Scope**
+- Verify Save Draft, recovery, Preview, Publish and Version History interactions.
+- Verify ADMIN authorization, ownership and cross-Page isolation.
+- Verify asset integrity, structured Component preservation and protected-region enforcement.
+- Run regression and recovery tests across supported viewport sizes.
+- Verify Published/Production isolation before release.
+- Prepare a release report separating implementation, CI, merge, deployment and production testing.
+- Perform production deployment and production verification only after explicit owner approval.
+
+**Exit gate:** Required acceptance evidence is complete, exact-head CI passes, release risks are documented, and the owner separately approves deployment.
+
+## 10. Priority
+
+- **P0:** Canvas select/drag & drop, resize, direct text editing, Canvas–Layers–Properties synchronization.
+- **P1:** Layout manipulation, Component management, Undo/Redo, responsive behavior, Draft persistence and recovery.
+- **P2:** Existing Page compatibility, Edit Page entry and Existing Page lifecycle.
+
+## 11. Scope boundaries
+
+- Phase 1–4 are the current visual Draft Editor track. Phase 5–7 remain future work.
+- Do not start Phase 5–7 implementation without the required Phase 4 acceptance and owner authorization.
+- Do not change existing Page compatibility, hard-coded/System UI conversion or protected-region behavior by assumption.
+- Do not create a separate editor for Existing Page Edit Mode.
+- Do not mutate Published content outside the approved Publish lifecycle.
+- No production data operation, production configuration change or deployment without separate explicit owner approval.
+- This CLA roadmap is distinct from the lettered A–G macro phases in roadmap 08.
