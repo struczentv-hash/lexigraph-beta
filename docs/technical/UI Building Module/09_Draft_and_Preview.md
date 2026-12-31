@@ -84,7 +84,7 @@ The existing Draft must preserve the Page's original structured, editable asset/
 
 ## 10. Phase 4 Draft Editor Acceptance matrix
 
-Phase 4 verifies the approved contracts in an integrated Admin Draft Editor workflow. It must not introduce new behavior or alter the Draft/Preview contract.
+Proposed Phase 4 acceptance verifies the approved contracts in an integrated Admin Draft Editor workflow. This matrix is pending owner review and must not introduce new behavior or alter the Draft/Preview contract.
 
 | Area | Acceptance evidence |
 |---|---|
