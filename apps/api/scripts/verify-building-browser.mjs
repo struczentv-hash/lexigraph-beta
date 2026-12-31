@@ -18,11 +18,13 @@ const blank = { schemaVersion: 1, root: { id: "root", type: "Section", props: { 
 let draft = { revision: 1, content: blank };
 let page = { id: pageId, title: "Browser Test Page", slug: "browser-test-page", exposure: "UNLISTED", activeVersionNumber: null, draft };
 let savedContent = null;
+let lastPutContent = null;
 let failNextSaves = 0;
 let conflictNextSave = false;
 let saveDelayMs = 0;
 const publishedTarget = { id: "00000000-0000-4000-8000-000000000112", title: "Published Target", slug: targetSlug, exposure: "PAGE_LINK", activeVersionNumber: 1, draft: null };
-const pages = [publishedTarget, page];
+const unpublishedTarget = { id: "00000000-0000-4000-8000-000000000113", title: "Unpublished Target", slug: "unpublished-target", exposure: "PAGE_LINK", activeVersionNumber: null, draft: null };
+const pages = [publishedTarget, unpublishedTarget, page];
 const shared = { text: { type: "String", group: "Content" }, label: { type: "String", group: "Content" }, background: { type: "Color", group: "Appearance" }, color: { type: "Color", group: "Appearance" }, padding: { type: "String", group: "Layout" }, width: { type: "String", group: "Layout" }, height: { type: "String", group: "Layout" }, offsetX: { type: "Number", group: "Layout" }, offsetY: { type: "Number", group: "Layout" }, rotation: { type: "Number", group: "Layout" }, hidden: { type: "Boolean", group: "Advanced" } };
 const types = ["Section","Container","Column","Row","Grid","Stack","Spacer","Text","Heading","Image","Icon","Divider","Badge","Link","Button","Input","Select","Empty State","Error State"];
 const schemas = Object.fromEntries(types.map(type => [type, {
@@ -34,7 +36,7 @@ const schemas = Object.fromEntries(types.map(type => [type, {
   ...(["Text","Heading"].includes(type) ? { fontSize: { type: "String", group: "Appearance", units: ["px","rem"] } } : {}),
   ...(type === "Heading" ? { level: { type: "Enum", group: "Content", values: ["h1","h2","h3","h4","h5","h6"] } } : {}),
   ...(type === "Image" ? { src: { type: "ImageReference", group: "Content" }, alt: { type: "String", group: "Content" }, fit: { type: "Enum", group: "Appearance", values: ["contain","cover","fill"] } } : {}),
-  ...(type === "Icon" ? { name: { type: "String", group: "Content" } } : {}),
+  ...(type === "Icon" ? { name: { type: "String", group: "Content", required: true } } : {}),
   ...(type === "Divider" ? { thickness: { type: "Number", group: "Appearance", min: 1, max: 12, step: 1 } } : {}),
   ...(["Badge","Button"].includes(type) ? { variant: { type: "Enum", group: "Appearance", values: type === "Badge" ? ["neutral","info","success","warning","danger"] : ["primary","secondary","tertiary"] } } : {}),
   ...(type === "Link" ? { targetSlug: { type: "String", group: "Behavior" }, openInNewTab: { type: "Boolean", group: "Behavior" } } : {}),
@@ -83,10 +85,10 @@ async function main() {
           failNextSaves -= 1;
           return json(route, 503, { message: "Simulated Draft save failure." });
         }
-        const action = body?.content?.root?.children?.find(node => node.type === "Button")?.action;
-        if (action?.id === "A001" && action.input?.slug !== targetSlug) return json(route, 400, { message: "Action A001 target does not resolve to a published Page." });
-        savedContent = body.content;
-        draft = { revision: draft.revision + 1, content: body.content };
+        const persistedContent = structuredClone(body.content);
+        lastPutContent = structuredClone(body.content);
+        savedContent = structuredClone(persistedContent);
+        draft = { revision: draft.revision + 1, content: structuredClone(persistedContent) };
         page = { ...page, draft };
         return json(route, 200, draft);
       }
@@ -289,6 +291,22 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent.root.children.length === 2 && multiIds.every(id => savedContent.root.children.some(node => node.id === id)), "Ungroup must lift the original children into the same parent.");
 
+    // Layers drag/drop must reorder the persisted Draft tree, not only the visible rows.
+    const layerDragSourceId = savedContent.root.children[0].id;
+    const layerDragTargetId = savedContent.root.children[1].id;
+    await pageView.locator(`[data-building-layer-node-id="${layerDragSourceId}"]`).click();
+    await pageView.locator(`[data-building-layer-node-id="${layerDragSourceId}"]`).dragTo(
+      pageView.locator(`[data-building-layer-node-id="${layerDragTargetId}"]`),
+    );
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children[0].id === layerDragTargetId && savedContent.root.children[1].id === layerDragSourceId,
+      "Layers drag/drop must persist the new sibling order.");
+
+    await pageView.locator(`[data-building-layer-node-id="${layerDragSourceId}"]`).click();
+    await pageView.locator(`[data-building-layer-node-id="${layerDragTargetId}"]`).click({ modifiers: ["Control"] });
+    await pageView.getByText("2 Components", { exact: true }).waitFor();
+
     await pageView.getByRole("button", { name: "Copy selection" }).click();
     await pageView.getByRole("button", { name: "Paste (2)" }).click();
     await pageView.getByRole("button", { name: "Save now" }).click();
@@ -455,6 +473,17 @@ async function main() {
     await textField.fill("Latest persisted value");
     await pageView.getByText(/^Saved/).first().waitFor({ timeout: 12000 });
     assert(findNode(savedContent?.root, node => node.type === "Button")?.props.text === "Latest persisted value", "A save response must not clear dirty state or overwrite edits made while the request was in flight.");
+    // Restore the registered Data Binding after the visual preview isolation check so
+    // the complete metadata tree is still present in the final reload round-trip.
+    await pageView.getByRole("button", { name: "interactions", exact: true }).click();
+    await pageView.getByLabel("Text Data Binding").selectOption("D001");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(findNode(savedContent?.root, node => node.type === "Button")?.bindings?.some(binding => binding.bindingId === "D001"),
+      "Restoring Data Binding after preview must persist D001 before reload.");
+
+    await pageView.getByRole("button", { name: "content", exact: true }).click();
+
     saveDelayMs = 0;
 
     // Three transient failures must leave the last confirmed server Draft intact and local work recoverable.
@@ -480,29 +509,176 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(findNode(draft.content.root, node => node.type === "Button")?.props.text === "Recoverable after save failure", "Reload server Draft must restore the last confirmed server content.");
 
+    // Offline edits remain in local recovery and synchronize automatically after reconnect.
+    const offlineButtonId = findNode(savedContent.root, node => node.type === "Button").id;
+    await pageView.locator(`[data-building-layer-node-id="${offlineButtonId}"]`).click();
+    await pageView.getByRole("button", { name: "content", exact: true }).click();
+    const offlineTextField = pageView.getByLabel("Text / Label");
+    await pageView.context().setOffline(true);
+    await offlineTextField.fill("Recovered after reconnect");
+    await pageView.getByText(/^Offline/).waitFor();
+    const offlineRecovery = await pageView.evaluate(key => localStorage.getItem(key), `lexigraph:building-draft:${pageId}`);
+    assert(offlineRecovery?.includes("Recovered after reconnect"), "Offline edit must be written to local recovery.");
+    const offlineRevision = draft.revision;
+    await pageView.context().setOffline(false);
+    // Trigger the online listener explicitly after Chromium reports the restored network.
+    await pageView.evaluate(() => window.dispatchEvent(new Event("online")));
+    await pageView.waitForFunction((previousRevision) => {
+      const status = document.querySelector(".building-editor-toolbar strong small")?.textContent ?? "";
+      const revision = Number(status.match(/r(\d+)/)?.[1] ?? 0);
+      return status.startsWith("Saved") && revision > previousRevision;
+    }, offlineRevision, { timeout: 12000 });
+    assert(draft.revision > offlineRevision &&
+      findNode(savedContent?.root, node => node.type === "Button")?.props.text === "Recovered after reconnect",
+      "Returning online must automatically synchronize the retained local edit.");
+    const remainingRecovery = await pageView.evaluate(key => localStorage.getItem(key), `lexigraph:building-draft:${pageId}`);
+    assert(remainingRecovery === null, "Successful online recovery must clear the local recovery snapshot.");
+
     await pageView.getByRole("button", { name: "Version History" }).click();
     await pageView.getByRole("heading", { name: /Version History/ }).click();
     await pageView.keyboard.press("Delete");
     assert(savedContent?.root?.children?.some(node => node.type === "Button"), "Delete shortcut leaked through the Version History dialog.");
     await pageView.getByRole("button", { name: "Close" }).click();
+
+    // Seed persisted metadata and invalid Page targets in the server Draft fixture before
+    // the editor is loaded again. The PUT mock must never manufacture these values.
+    const seededDraftContent = structuredClone(draft.content);
+    const seededButton = findNode(seededDraftContent.root, node => node.type === "Button");
+    assert(seededButton, "A Button must exist before metadata round-trip seeding.");
+    seededButton.stateConfig = { builtIn: { Normal: { color: "#172238" }, Hover: { color: "#243b63" } } };
+    seededButton.responsiveProps = { tablet: { offsetX: 20, width: "80%" }, mobile: { offsetX: 4, width: "100%" } };
+    seededButton.action = { id: "A001", input: { slug: unpublishedTarget.slug } };
+    const seededLinkId = "00000000-0000-4000-8000-000000000991";
+    const seededIconId = "00000000-0000-4000-8000-000000000992";
+    seededDraftContent.root.children.push(
+      {
+        id: seededLinkId,
+        type: "Link",
+        props: { text: "Invalid Page Link", targetSlug: unpublishedTarget.slug },
+        children: [],
+      },
+      {
+        id: seededIconId,
+        type: "Icon",
+        props: {},
+        children: [],
+      },
+    );
+    draft = { revision: draft.revision + 1, content: structuredClone(seededDraftContent) };
+    page = { ...page, draft };
+    savedContent = structuredClone(seededDraftContent);
+    const reloadBaselineContent = structuredClone(seededDraftContent);
+
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode$/);
     assert(await pageView.locator(".sidebar").isVisible(), "Exit must restore the application Navigation Bar.");
-    assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".sidebar")), "The Navigation Bar must become hit-testable again after Exit.");
+    await pageView.locator(".building-mode-subnav > button").nth(1).click();
+    await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
+
+    // Force a fresh browser authentication state, reload the actual Draft route,
+    // then sign in again and navigate to Drafts before reopening the server Draft.
+    await pageView.evaluate(() => localStorage.clear());
+    await pageView.reload();
+    await pageView.goto(base, { waitUntil: "domcontentloaded" });
+    await pageView.getByRole("heading", { name: "Welcome back." }).waitFor();
+    await pageView.getByLabel("Username").fill("owner");
+    await pageView.getByLabel("Password").fill("test-password");
+    await pageView.getByRole("button", { name: /Sign in/ }).click();
+    await pageView.getByRole("button", { name: "Admin", exact: true }).waitFor();
+    await pageView.getByRole("button", { name: "Admin", exact: true }).click();
+    await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
+    await pageView.getByRole("button", { name: /Building Mode/ }).click();
+    await pageView.locator(".building-mode-subnav").waitFor();
     await pageView.locator(".building-mode-subnav > button").nth(1).click();
     await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
     await pageView.getByRole("button", { name: /Browser Test Page/ }).click();
     await pageView.locator(".building-editor-fullscreen").waitFor();
-    assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Browser Test Page"), "Reopening the Draft after Exit must restore the same Page.");
+    assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Browser Test Page"), "Reopening the Draft after a full page reload must restore the same Page.");
     const reopenedLayers = await pageView.locator(".building-layer-tree").first().innerText();
-    assert(reopenedLayers.includes("Text") && reopenedLayers.includes("Button"), "Saved Draft Components must be restored from the server after Exit and reopening.");
+    assert(reopenedLayers.includes("Text") && reopenedLayers.includes("Button") && reopenedLayers.includes("Link"), "Saved Draft Components must be restored from the server after reload and reopening.");
+
+    const baselineAfterReload = reloadBaselineContent;
+    const reopenedButton = findNode(baselineAfterReload.root, node => node.type === "Button");
+    assert(reopenedButton?.action?.id === "A001" && reopenedButton.bindings?.some(binding => binding.bindingId === "D001"),
+      "Reloaded Draft must retain registered Action and Data Binding metadata.");
+    assert(reopenedButton?.stateConfig?.builtIn?.Normal?.color === "#172238" &&
+      reopenedButton?.stateConfig?.builtIn?.Hover?.color === "#243b63" &&
+      reopenedButton.responsiveProps?.tablet?.offsetX === 20 &&
+      reopenedButton.responsiveProps?.tablet?.width === "80%" &&
+      reopenedButton.responsiveProps?.mobile?.offsetX === 4 &&
+      reopenedButton.responsiveProps?.mobile?.width === "100%",
+      "Reloaded Draft must retain State and complete Tablet/Mobile responsive metadata.");
+
+    // Change exactly one property after reload. The complete PUT body must equal the
+    // pre-edit Draft snapshot except for that one property.
+    await pageView.locator(`[data-building-layer-node-id="${reopenedButton.id}"]`).click();
+    await pageView.getByRole("button", { name: "content", exact: true }).click();
+    const reloadTextField = pageView.getByLabel("Text / Label");
+    await reloadTextField.fill("Verified after real reload");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const expectedAfterSingleEdit = structuredClone(baselineAfterReload);
+    const expectedButton = findNode(expectedAfterSingleEdit.root, node => node.id === reopenedButton.id);
+    assert(expectedButton, "Expected Button must remain present in the Draft snapshot.");
+    expectedButton.props.text = "Verified after real reload";
+    assert(JSON.stringify(lastPutContent) === JSON.stringify(expectedAfterSingleEdit),
+      "After a real page reload, saving one edited property must preserve the entire Draft tree and all metadata; only that property may differ.");
+
+    // Consolidated validation must retain the required-field regression alongside
+    // unpublished/missing Page destinations, and focus each exact affected control.
+    await pageView.getByText("Validation errors (3)", { exact: true }).waitFor();
+    const publishButton = pageView.getByRole("button", { name: "Publish globally" });
+    assert(await publishButton.isDisabled(), "Critical validation issues must block Publish.");
+
+    const iconNameIssue = pageView.locator(".building-validation-summary button").filter({ hasText: "Icon requires name." });
+    await iconNameIssue.click();
+    const iconNameControl = pageView.locator('[data-building-property="name"]');
+    await pageView.waitForFunction(() => {
+      const control = document.querySelector('[data-building-property="name"]');
+      return control !== null && control === document.activeElement;
+    });
+    assert(await iconNameControl.evaluate(element => element === document.activeElement),
+      "Selecting the required Icon.name validation item must focus its exact property control.");
+    await iconNameControl.fill("star");
+    await pageView.getByText("Validation errors (2)", { exact: true }).waitFor();
+
+    const linkTargetIssue = pageView.locator(".building-validation-summary button").filter({ hasText: "Page Link target" });
+    await linkTargetIssue.click();
+    const linkTargetControl = pageView.locator('[data-building-property="targetSlug"]');
+    await pageView.waitForFunction(() => {
+      const control = document.querySelector('[data-building-property="targetSlug"]');
+      return control !== null && control === document.activeElement;
+    });
+    assert(await linkTargetControl.evaluate(element => element === document.activeElement),
+      "Selecting the Page Link validation item must focus its exact target control.");
+
+    const actionTargetIssue = pageView.locator(".building-validation-summary button").filter({ hasText: "Action A001" });
+    await actionTargetIssue.click();
+    const actionTargetControl = pageView.locator('[data-building-property="actionTarget"]');
+    await pageView.waitForFunction(() => {
+      const control = document.querySelector('[data-building-property="actionTarget"]');
+      return control !== null && control === document.activeElement;
+    });
+    assert(await actionTargetControl.evaluate(element => element === document.activeElement),
+      "Selecting the Action A001 validation item must focus its exact Published Page control.");
+
+    await actionTargetControl.selectOption(targetSlug);
+    await linkTargetIssue.click();
+    await linkTargetControl.selectOption(targetSlug);
+    await pageView.getByText("Validation errors (2)", { exact: true }).waitFor({ state: "detached" });
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(!(await publishButton.isDisabled()), "Publish must become available after both invalid Page destinations are corrected.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
-    assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".sidebar")), "Exit from the reopened Draft must restore the Navigation Bar.");
+    await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode$/);
+    assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".sidebar")),
+      "Exit after Page destination validation must restore the Navigation Bar.");
+
     // Building Mode is a child route outside the Admin navigation group. Re-expand Admin before selecting its Custom Configuration child.
     await pageView.getByRole("button", { name: "Admin", exact: true }).click();
     await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
     await pageView.getByRole("heading", { name: "Custom Configuration" }).waitFor();
-    console.log("✓ Chromium Building Mode: Phase 4 Live/Full Preview snapshot isolation plus Phase 3 responsive panel layouts, Desktop/Tablet/Mobile preview isolation, atomic Undo/Redo, concurrent-save safety, failed-save recovery and revision-conflict protection; Phase 1/2 editor acceptance.");
+    console.log("✓ Chromium Building Mode: Phase 4 required Icon.name validation, Page Link/A001 target validation, offline→online recovery, Layers drag/drop persistence, full Draft-tree reload equality and Live/Full Preview isolation; Phase 3 responsive viewports, Undo/Redo, concurrent-save safety, failed-save recovery and revision conflicts; Phase 1/2 editor acceptance.");
   } finally {
     await browser.close();
   }

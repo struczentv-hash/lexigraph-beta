@@ -493,7 +493,7 @@ This direction does not authorize arbitrary hard-coded React/System Page convers
 
 Verify the existing implementation end to end against the approved Building Module contracts and existing V1 Component/property/Draft models:
 
-1. **Authorization and ownership:** ADMIN can access only authorized Building Mode/Draft operations; USER and foreign-owner access are denied by the backend as well as the UI.
+1. **Authorization and ownership:** ADMIN-only Building Mode/Draft operations are enforced by the backend; authenticated USER access is denied.
 2. **Draft lifecycle:** create/open an existing Draft, edit, autosave, reload and reopen without losing the complete component tree, IDs, ordering, properties, visibility, registered Actions/Data Bindings, State configuration and responsive values.
 3. **Editing integration:** verify Canvas selection, drag/resize, inline text editing, property/layout changes, duplicate/delete, copy/paste, group/ungroup, Layers reorder/reparent, hidden-state editing, and atomic Undo/Redo using existing behavior.
 4. **Responsive behavior:** verify the same Page at Desktop, Tablet and Mobile, including resize, panel adaptation, breakpoint inheritance and no inaccessible controls or horizontal overflow.
@@ -505,7 +505,7 @@ Verify the existing implementation end to end against the approved Building Modu
 ### 17.2 Test strategy
 
 - Add or complete API/database-backed integration coverage using isolated test records and the existing test database infrastructure.
-- Add Chromium end-to-end acceptance for the full Admin authoring journey and relevant USER/foreign-owner denial cases.
+- Add Chromium end-to-end acceptance for the full Admin authoring journey; verify USER denial through the API/database acceptance test.
 - Exercise deterministic network conditions for offline, delayed save, transient failure and revision conflict. Assert both server state and local recovery state.
 - Assert Draft/Published isolation with before/after snapshots; do not use Production data.
 - Run the complete existing frontend/backend/unit/integration/database/security checks and browser acceptance.

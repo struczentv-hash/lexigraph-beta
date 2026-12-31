@@ -1602,3 +1602,29 @@ Git attribution: The Grand Prophet.
 - This is a documentation-only record. No implementation, merge, deployment or production operation is authorized by this entry.
 - Git attribution: The Grand Prophet.
 
+
+
+## 2026-12-31 — Phase 4 acceptance follow-up PR #194
+
+- Opened PR #194 from `fix/building-phase-4-acceptance-evidence` against the supplied `main` snapshot `bbc89109cf5758f5d70481da49c904f706bf7717`.
+- Added a consolidated client-side validation summary. Each listed issue identifies its Component and Property; selecting it opens the relevant Properties tab and focuses the corresponding control. Critical validation issues disable Publish.
+- Added client validation for Page Link destinations and Action A001 targets that do not resolve to already-published Pages, with separate focusable controls for each destination.
+- Added PostgreSQL-backed HTTP acceptance for ADMIN/USER authorization, Draft create/save/reopen, stale revision conflict and Published Version immutability.
+- Corrected the Chromium persistence test: the PUT mock no longer inserts State/responsive values; those are seeded into the server Draft before the editor reloads. The test clones the pre-reload content, calls a real `page.reload()`, reopens the Draft, edits one property, and compares the complete subsequent PUT body against the snapshot with only that property changed.
+- Extended Chromium acceptance for Layers drag/drop persistence, offline → online recovery, exact validation-control navigation and Publish blocking.
+- Removed the foreign-owner acceptance criterion from Roadmap 08 and Roadmap 10. ADMIN/USER authorization remains required.
+- Updated the Phase 4 criterion-to-test matrix in Roadmap 10. Exact-head Push and PR CI run numbers are recorded in the PR #194 description because recording run IDs inside the tested commit would itself change the HEAD.
+- Earlier CI attempts exposed two test-harness navigation issues; both were corrected. Their run IDs are not final evidence.
+- **Phase 4 remains unmarked complete** until the real-reload/full-PUT comparison and seeded State/responsive round-trip pass on the same final PR HEAD and both exact-head CI workflows pass. PR #194 is not merged; no production operation, deployment or production test is claimed.
+- Git attribution: The Grand Prophet.
+
+
+## 2026-12-31 — Phase 4 (CLA) acceptance completed; final documentation CI pending
+
+- Restored the required-field browser regression for a Draft Icon missing props.name; the test verifies the consolidated validation item, exact Icon.name control focus and correction.
+- Retained the separate Page Link and Action A001 invalid-destination tests, exact target-control navigation and Publish blocking.
+- Preserved the real page.reload() Draft-tree equality test and the server-seeded State/responsive metadata round-trip.
+- Push CI #3682 and PR CI #3683 both passed on the same pre-documentation test commit; both workflow jobs passed, including Chromium Building Mode acceptance.
+- Updated Roadmap 10 and The Ongoing to record the passed Phase 4 acceptance gate. PR #194 remains open while final documentation-head CI is checked; merge is not yet claimed.
+- No production deployment or production test is claimed.
+- Git attribution: The Grand Prophet.

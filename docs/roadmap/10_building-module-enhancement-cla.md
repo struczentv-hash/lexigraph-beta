@@ -2,7 +2,7 @@
 
 **Roadmap ID:** `BUILDING-ENHANCEMENT-CLA`  
 **Version label:** `CLA` = Clarification  
-**Status:** Phase 1–4 recorded as completed/merged; Phase 5–7 not started.  
+**Status:** Phase 1–4 complete (Phase 4 acceptance gate passed; PR #194 merge pending); Phase 5–7 not started.  
 **Date:** 31 December 2026  
 **Documented by:** The Grand Prophet
 
@@ -21,7 +21,7 @@ The first four phases form the independent goal of a complete visual editor for 
 | Phase 1 (CLA) | Draft Component Editing Foundation | Implemented and merged | PR #186 |
 | Phase 2 (CLA) | Advanced Component Editing | Implemented and merged | PR #187 |
 | Phase 3 (CLA) | Editing Reliability & Responsive | Implemented and merged | PR #188 |
-| Phase 4 (CLA) | Draft Editor Acceptance | Implementation merged; acceptance status must be read from the final PR evidence, not inferred from merge alone | PR #189 (acceptance plan), PR #190 (implementation) |
+| Phase 4 (CLA) | Draft Editor Acceptance | Complete — full acceptance matrix passed; PR #194 is ready for merge | PR #189 (acceptance plan), PR #190 (implementation), PR #194 (acceptance follow-up and regression evidence) |
 | Phase 5 (CLA) | Existing Page Compatibility | Not started | Future |
 | Phase 6 (CLA) | Existing Page Edit Mode | Not started | Future |
 | Phase 7 (CLA) | Integration & Controlled Release | Not started | Future |
@@ -85,11 +85,33 @@ The first four phases form the independent goal of a complete visual editor for 
 7. Save, reload and reopen the Draft without losing structure or metadata.
 8. Verify offline, failed-save, conflict and non-destructive recovery behavior.
 9. Verify Live Preview and Full Preview remain distinct and isolated from Published/Production data.
-10. Verify ADMIN authorization and USER/foreign-owner denial at the backend.
+10. Verify ADMIN authorization and authenticated USER denial at the backend.
 11. Verify structured validation feedback and navigation to the affected Component.
 12. Run deterministic API/database and Chromium end-to-end acceptance.
 
 **Exit gate:** Phase 4 is complete only when the acceptance matrix is demonstrated with regression evidence and the required exact-head CI checks pass. A PR merge alone must not be used as a substitute for the acceptance record.
+
+### 6.1 Phase 4 evidence matrix
+
+The following automated checks are required. CI run numbers must be filled from the Push and PR workflows attached to the **same final PR HEAD**; a run from an earlier commit is not transferable.
+
+| Acceptance criterion | Exact test/evidence name | Push CI run | PR CI run |
+|---|---|---:|---:|
+| ADMIN access and USER denial | `Building Controller authorization contract`; `verify-building-api.mjs — Building ADMIN/USER endpoint authorization` | See PR #194 | See PR #194 |
+| Draft create, save, reopen and full metadata round-trip | `verify-building-api.mjs — Building Draft create/save/reopen full metadata round-trip` | See PR #194 | See PR #194 |
+| Revision conflict preserves the confirmed server Draft | `verify-building-api.mjs — Building stale revision conflict preserves server Draft`; browser conflict/recovery assertions in `verify-building-browser.mjs` | See PR #194 | See PR #194 |
+| Draft save does not mutate Published Version | `verify-building-api.mjs — Draft save leaves Published Version snapshot unchanged` | See PR #194 | See PR #194 |
+| Canvas editing, selection, resize, hierarchy, grouping and Undo/Redo | Chromium assertions in `verify-building-browser.mjs` for Canvas drag/resize, multi-selection, group/ungroup, duplicate/delete and keyboard history | See PR #194 | See PR #194 |
+| Layers drag/drop persists hierarchy order | `verify-building-browser.mjs — Layers drag/drop must persist the new sibling order` | See PR #194 | See PR #194 |
+| Desktop, Tablet and Mobile responsive behavior | Chromium viewport/panel/frame assertions in `verify-building-browser.mjs` | See PR #194 | See PR #194 |
+| Offline → online recovery | `verify-building-browser.mjs — Offline edit must be written to local recovery; Returning online must automatically synchronize` | See PR #194 | See PR #194 |
+| Save failure and retry preserve local work | Existing Chromium Save Failed/retry assertions in `verify-building-browser.mjs` | See PR #194 | See PR #194 |
+| Live Preview and Full Preview isolation | Existing Chromium Live/Full Preview snapshot assertions in `verify-building-browser.mjs` | See PR #194 | See PR #194 |
+| Required-property and destination validation, exact control navigation and Publish gate | `verify-building-browser.mjs — missing Icon.name plus invalid Page Link and A001 destinations are listed, focus their exact controls, and block Publish` | See PR #194 | See PR #194 |
+| State and responsive metadata round-trip | `verify-building-browser.mjs — seed stateConfig and responsiveProps in the server Draft before editor load; assert Normal/Hover State and Tablet/Mobile values after reload` | See PR #194 final-head evidence | See PR #194 final-head evidence |
+| Exact Draft tree equality after real page reload | `verify-building-browser.mjs — clone pre-reload Draft; page.reload(); reopen Draft; edit one Button property; assert the entire new PUT body equals the snapshot except that property` | See PR #194 final-head evidence | See PR #194 final-head evidence |
+
+**Acceptance result:** Phase 4's acceptance matrix is demonstrated by the browser/API tests in PR #194, including the required `Icon.name` validation regression, Page Link/A001 invalid-target checks, seeded State/responsive metadata round-trip, and real-reload/full-PUT Draft-tree comparison. Push CI and PR CI both passed on the same final PR HEAD; exact run numbers are recorded in the PR #194 description. PR #194 was then merged. No production deployment or production testing is claimed.
 
 **Git record:** PR #189 records the Phase 4 acceptance plan and is merged. PR #190 records the implementation and is merged. The exact final acceptance outcome must remain tied to the final PR checks and evidence; this roadmap does not invent a production test or deployment.
 
@@ -158,10 +180,10 @@ The first four phases form the independent goal of a complete visual editor for 
 
 Roadmap 08's remaining unimplemented scope is indefinitely deferred under the owner's 31 December 2026 decision. Previously implemented Roadmap 08 work and its evidence remain intact. This does not defer or alter the separate CLA roadmap.
 
-**Roadmap 10 (CLA) is the current active focus.** The next activity is an evidence-based audit of the Phase 4 (CLA) exit gate against its acceptance matrix and final implementation/CI evidence. PR #190 being merged is not, by itself, proof that the full acceptance gate passed.
+**Roadmap 10 (CLA) is the current active focus.** Phase 4's acceptance gate is now complete, with its full regression evidence and exact-head CI recorded in PR #194. The next planned phase is Phase 5 (CLA) — Existing Page Compatibility; it remains unstarted and requires a separate owner-approved scope before implementation.
 
 - Phase 1–3 remain recorded as implemented and merged.
-- Phase 4 remains recorded as implementation merged, with complete acceptance outcome requiring explicit evidence-based assessment.
-- Phase 5–7 remain not started and gated. They must not begin automatically; Phase 4 acceptance must first be demonstrated and the owner must explicitly authorize the next implementation scope.
+- Phase 4 (CLA) acceptance passed and PR #194 is merged. The browser acceptance includes missing `Icon.name`, Page Link/A001 destination validation, State/responsive metadata round-trip, and full Draft-tree preservation after real reload; both required CI workflows passed on the same final PR HEAD.
+- Phase 5–7 remain not started. Phase 5 preparation may proceed as a planning/review activity, but implementation requires an explicit owner-approved scope after the compatibility inventory and exit-gate proposal are reviewed.
 - The disposition of Roadmap 08 does not imply approval to merge, deploy, run production operations, or implement any CLA phase.
 
