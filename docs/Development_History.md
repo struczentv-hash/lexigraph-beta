@@ -1592,3 +1592,13 @@ Git attribution: The Grand Prophet.
 - Reduced `docs/The_Ongoing.md` to a concise current-state tracker with a hard limit of 100 lines.
 - Historical implementation details and completed milestones are retained in `docs/Development_History.md`; owner decisions remain in `docs/Owner_Decisions.md`.
 - The Ongoing now distinguishes merged/verified baseline from the incomplete Phase 4 work on PR #190.
+
+## 2026-12-31 — Owner decision: Roadmap 08 deferred; Roadmap 10 current focus
+
+- Recorded the owner's decision to preserve every already implemented/completed portion of Roadmap 08 without changing its historical status or evidence.
+- All not-yet-implemented Roadmap 08 scope is indefinitely deferred, with very low likelihood of resumption. For partially implemented phases, only the unimplemented remainder is deferred; partial work is not relabeled complete.
+- Roadmap 10 (Building Module Enhancement Roadmap — CLA) is the current focus and remains distinct from Roadmap 08's lettered A–G phases.
+- The next CLA activity is an evidence-based Phase 4 acceptance audit. Phase 5–7 remain not started and gated pending Phase 4 acceptance evidence and explicit owner authorization.
+- This is a documentation-only record. No implementation, merge, deployment or production operation is authorized by this entry.
+- Git attribution: The Grand Prophet.
+
