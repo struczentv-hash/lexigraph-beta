@@ -501,7 +501,7 @@ async function main() {
     const offlineTextField = pageView.getByLabel("Text / Label");
     await pageView.context().setOffline(true);
     await offlineTextField.fill("Recovered after reconnect");
-    await pageView.getByText("Offline", { exact: true }).waitFor();
+    await pageView.getByText(/^Offline/).waitFor();
     const offlineRecovery = await pageView.evaluate(key => localStorage.getItem(key), `lexigraph:building-draft:${pageId}`);
     assert(offlineRecovery?.includes("Recovered after reconnect"), "Offline edit must be written to local recovery.");
     await pageView.context().setOffline(false);
