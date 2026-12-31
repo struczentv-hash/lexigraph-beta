@@ -5,7 +5,7 @@
 
 ## Current product stage
 
-**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5–7 have not started. Existing hard-coded Lexigraph/System Page editing remains outside 2.1; the Phase B Edit mode destination is a placeholder.
+**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–3 are implemented and merged; Phase 4 acceptance passed with PR #194 awaiting final documentation CI and merge; Phase 5–7 have not started. Existing hard-coded Lexigraph/System Page editing remains outside 2.1; the Phase B Edit mode destination is a placeholder.
 
 ## Verified baseline
 
@@ -17,7 +17,7 @@
 
 ## Phase 4 (CLA) — Draft Editor Acceptance
 
-**Status: complete — PR #194 merged.** Acceptance evidence covers required `Icon.name` validation and exact-control focus, invalid Page Link/A001 destinations and Publish blocking, State/responsive metadata round-trip, and full Draft-tree preservation after a real `page.reload()` and one-property edit. Exact-head Push CI and PR CI both passed on the same final HEAD; run numbers are recorded in the PR #194 description. No production deployment or production testing is claimed.
+**Status: acceptance complete; PR #194 merge pending final documentation CI.** Acceptance evidence covers required `Icon.name` validation and exact-control focus, invalid Page Link/A001 destinations and Publish blocking, State/responsive metadata round-trip, and full Draft-tree preservation after a real `page.reload()` and one-property edit. Exact-head Push CI and PR CI both passed on the same final HEAD; run numbers are recorded in the PR #194 description. No production deployment or production testing is claimed.
 
 ## Delivery boundaries
 
