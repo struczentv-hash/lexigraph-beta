@@ -1683,3 +1683,13 @@ Git attribution: The Grand Prophet.
 - Updated Roadmap 10 and The Ongoing to record the passed Phase 4 acceptance gate. PR #194 remains open while final documentation-head CI is checked; merge is not yet claimed.
 - No production deployment or production test is claimed.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-31 — PR #199 Application Page Adapter direction approved
+
+- Owner approved Application Page Adapter after the current repository audit found Vocabulary and Graph to be hard-coded React workspaces without existing BuildingPage Draft bindings.
+- Updated the Existing Page Edit Mode technical specification, Owner Decisions, The Ongoing and Roadmap 10 before implementation.
+- The approved contract requires stable application Page keys, exact editable asset/Draft bindings, normal renderer/editor consistency, protected domain runtime boundaries, global Admin-only hidden UI, and existing Draft/Publish lifecycle preservation.
+- PR #199 implementation is in progress. Documentation commit: `03a9f72e7b3e590a5b0edba8aeb230e1406c1088` (subsequent documentation commits are on the same feature branch).
+- No source-code implementation, tests, CI, merge, production operation or deployment is claimed by this documentation step.
+- Git attribution: The Grand Prophet.
