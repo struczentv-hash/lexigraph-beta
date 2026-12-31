@@ -1619,12 +1619,12 @@ Git attribution: The Grand Prophet.
 - Git attribution: The Grand Prophet.
 
 
-## 2026-12-31 — Phase 4 (CLA) acceptance completed; PR #194 merged
+## 2026-12-31 — Phase 4 (CLA) acceptance completed; final documentation CI pending
 
 - Restored the required-field browser regression for a Draft Icon missing props.name; the test verifies the consolidated validation item, exact Icon.name control focus and correction.
 - Retained the separate Page Link and Action A001 invalid-destination tests, exact target-control navigation and Publish blocking.
 - Preserved the real page.reload() Draft-tree equality test and the server-seeded State/responsive metadata round-trip.
 - Push CI #3682 and PR CI #3683 both passed on the same pre-documentation test commit; both workflow jobs passed, including Chromium Building Mode acceptance.
-- Updated Roadmap 10 and The Ongoing to record Phase 4 acceptance completion. Documentation-only follow-up is being checked by exact-head CI before merge.
+- Updated Roadmap 10 and The Ongoing to record the passed Phase 4 acceptance gate. PR #194 remains open while final documentation-head CI is checked; merge is not yet claimed.
 - No production deployment or production test is claimed.
 - Git attribution: The Grand Prophet.
