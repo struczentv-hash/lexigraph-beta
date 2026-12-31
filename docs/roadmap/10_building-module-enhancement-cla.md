@@ -2,7 +2,7 @@
 
 **Roadmap ID:** `BUILDING-ENHANCEMENT-CLA`  
 **Version label:** `CLA` = Clarification  
-**Status:** Phase 1–4 implemented, accepted and merged; Phase 5–7 not started.  
+**Status:** Phase 1–3 implemented and merged; Phase 4 acceptance passed with merge pending final documentation CI; Phase 5–7 not started.  
 **Date:** 31 December 2026  
 **Documented by:** The Grand Prophet
 
@@ -21,7 +21,7 @@ The first four phases form the independent goal of a complete visual editor for 
 | Phase 1 (CLA) | Draft Component Editing Foundation | Implemented and merged | PR #186 |
 | Phase 2 (CLA) | Advanced Component Editing | Implemented and merged | PR #187 |
 | Phase 3 (CLA) | Editing Reliability & Responsive | Implemented and merged | PR #188 |
-| Phase 4 (CLA) | Draft Editor Acceptance | Acceptance passed; PR #194 merged after exact-head Push and PR CI passed | PR #189 (acceptance plan), PR #190 (implementation), PR #194 (acceptance follow-up and regression evidence) |
+| Phase 4 (CLA) | Draft Editor Acceptance | Acceptance passed; PR #194 merge pending final documentation CI | PR #189 (acceptance plan), PR #190 (implementation), PR #194 (acceptance follow-up and regression evidence) |
 | Phase 5 (CLA) | Existing Page Compatibility | Not started | Future |
 | Phase 6 (CLA) | Existing Page Edit Mode | Not started | Future |
 | Phase 7 (CLA) | Integration & Controlled Release | Not started | Future |
