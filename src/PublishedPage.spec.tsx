@@ -103,3 +103,46 @@ describe("Published Building Phase 2 layout and visibility", () => {
     expect(html).toContain("font-size:20px");
   });
 });
+
+
+describe("Existing Page Edit Mode entry visibility", () => {
+  const content = { schemaVersion: 1, root: { id: "root", type: "Text", props: { text: "Page content" }, children: [] } };
+
+  it("does not render an Edit Page control for ordinary published visitors", () => {
+    const html = renderToStaticMarkup(
+      <PublishedPage page={{ title: "Public Page", slug: "public-page" }} content={content} />,
+    );
+    expect(html).not.toContain("Edit Page");
+  });
+
+  it("renders the contextual control only when the authenticated Admin callback is supplied", () => {
+    const html = renderToStaticMarkup(
+      <PublishedPage page={{ title: "Admin Page", slug: "admin-page" }} content={content} onEditPage={() => undefined} />,
+    );
+    expect(html).toContain("Edit Page");
+  });
+
+  it("keeps the Admin edit control in normal document flow instead of overlaying the app header", () => {
+    const html = renderToStaticMarkup(
+      <PublishedPage page={{ title: "Admin Page", slug: "admin-page" }} content={content} onEditPage={() => undefined} />,
+    );
+    expect(html).toContain("display:flex");
+    expect(html).toContain("justify-content:flex-end");
+    expect(html).not.toContain("position:fixed");
+    expect(html.indexOf("Edit Page")).toBeLessThan(html.indexOf("Page content"));
+  });
+
+  it("shows the eligibility diagnostic and Drafts & Pages recovery action for Admin", () => {
+    const html = renderToStaticMarkup(
+      <PublishedPage
+        page={{ title: "Invalid Link Page", slug: "invalid-link-page" }}
+        content={content}
+        editDiagnostic="Page Link target must reference an already-published Page Link destination."
+        onOpenDrafts={() => undefined}
+      />,
+    );
+    expect(html).toContain("Edit Page is unavailable for this Page.");
+    expect(html).toContain("Page Link target must reference an already-published Page Link destination.");
+    expect(html).toContain("Open Drafts &amp; Pages to fix");
+  });
+});

@@ -145,6 +145,11 @@ export class BuildingController {
     return this.building.updateSettings(uuid(id), data.title, data.exposure as "NAVIGATION" | "PAGE_LINK" | "UNLISTED");
   }
 
+  @Get("pages/:id/edit-mode")
+  resolveExistingPageForEdit(@Param("id") id: string) {
+    return this.building.resolveExistingPageForEdit(uuid(id));
+  }
+
   @Get("pages/:id")
   get(@Param("id") id: string) { return this.building.get(uuid(id)); }
 

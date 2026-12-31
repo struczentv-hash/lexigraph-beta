@@ -677,3 +677,26 @@ The owner decided:
 
 This is a product-priority and documentation decision. It does not authorize implementation, production operations, merge or deployment.
 
+
+
+## 2026-12-31 — Roadmap 10 Phase 6 implementation authorized
+
+The owner explicitly requested creation of PR #197 and commencement of Phase 6 (CLA) Existing Page Edit Mode implementation after Phase 5 was merged.
+
+- Implement the contextual Admin-only Edit Page entry and reuse the existing Shared Visual Editor and exact current Draft.
+- Carry forward Phase 5 compatibility rules: creator/origin-independent technical eligibility, existing Draft required, no implicit Draft creation, Image Components allowed with `src` unchanged, unsupported structures/references blocked, and Published Version isolation.
+- Do not infer or invent runtime semantics for `isSystem`; the field currently has no Building service/UI runtime behavior.
+- No hard-coded React/System application UI conversion, schema/migration, production data operation or deployment is authorized by this request.
+- PR #197 is authorized for implementation and review. Merge, deployment and production testing remain separately approval-gated.
+- Git attribution: The Grand Prophet.
+
+## 2026-12-31 — Phase 6 contextual Edit Page review corrections
+
+The owner requested the following corrections to PR #197 before merge:
+
+- The contextual **Edit Page** control must remain in normal Page content flow, not use fixed positioning or overlap the application top bar. Verify desktop and mobile viewports.
+- If eligibility fails, Admins must see the backend diagnostic reason and a direct action to open **Drafts & Pages** to inspect or repair the existing Draft. Do not silently hide the control.
+- The contextual control is intentionally available only when the Page is opened through an in-app Navigation Trigger. Direct `/p/:slug` visits do not show it; document this supported-entry limitation.
+- Phase 6 status wording must consistently be **implemented; awaiting owner review** until the owner approves merge.
+
+These corrections are required before merge. They do not authorize merge, deployment or production testing.

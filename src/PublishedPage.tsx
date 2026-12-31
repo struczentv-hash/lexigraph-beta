@@ -97,8 +97,37 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
   }
   return <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{ transform: `translate(${Number(p.offsetX) || 0}px, ${Number(p.offsetY) || 0}px) rotate(${Number(p.rotation) || 0}deg)`, transformOrigin: "center" }}>{view}</div>;
 }
-export default function PublishedPage({ content, page }: { content: PublishedContent; page: PublishedPageContext }) {
+export default function PublishedPage({ content, page, onEditPage, editDiagnostic, onOpenDrafts }: {
+  content: PublishedContent;
+  page: PublishedPageContext;
+  onEditPage?: () => void;
+  editDiagnostic?: string;
+  onOpenDrafts?: () => void;
+}) {
+  const showAdminEditStatus = Boolean(onEditPage || editDiagnostic);
   return <main style={{ minHeight: "100dvh", background: "#fff", color: "#172238", padding: "clamp(16px,4vw,48px)" }}>
-    <div style={{ maxWidth: 1440, margin: "0 auto" }}><RenderNode node={content.root} page={page} /></div>
+    <div style={{ maxWidth: 1440, margin: "0 auto" }}>
+      {showAdminEditStatus && <div style={{
+        display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end",
+        gap: 12, margin: "0 0 20px", width: "100%",
+      }}>
+        {editDiagnostic && <section role="status" aria-label="Edit Page availability" style={{
+          flex: "1 1 280px", minWidth: 0, padding: "12px 14px", border: "1px solid #f1c98a",
+          borderRadius: 10, background: "#fffaf0", color: "#713f12",
+        }}>
+          <strong>Edit Page is unavailable for this Page.</strong>
+          <p style={{ margin: "6px 0 0", overflowWrap: "anywhere" }}>{editDiagnostic}</p>
+        </section>}
+        {editDiagnostic && onOpenDrafts && <button type="button" onClick={onOpenDrafts} style={{
+          border: "1px solid #c7d2fe", borderRadius: 10, background: "#fff", color: "#3730a3",
+          padding: "10px 14px", fontWeight: 650, cursor: "pointer",
+        }}>Open Drafts &amp; Pages to fix</button>}
+        {onEditPage && <button type="button" onClick={onEditPage} style={{
+          border: "1px solid #c7d2fe", borderRadius: 10, background: "#fff", color: "#3730a3",
+          padding: "10px 14px", fontWeight: 650, boxShadow: "0 4px 16px rgba(15,23,42,.12)", cursor: "pointer",
+        }}>Edit Page</button>}
+      </div>}
+      <RenderNode node={content.root} page={page} />
+    </div>
   </main>;
 }

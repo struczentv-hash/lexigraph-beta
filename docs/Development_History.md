@@ -1,3 +1,24 @@
+## 2026-12-31 — Owner-requested PR #197 review corrections
+
+- Moved the Edit Page control out of fixed positioning and into the Page content flow to avoid overlapping the app's Workspace/user top bar; added desktop and mobile viewport acceptance.
+- Replaced silent eligibility failure handling with an Admin-visible diagnostic carrying the backend reason and an **Open Drafts & Pages to fix** action.
+- Recorded the supported entry limitation: the contextual control is available only after opening a Page via an in-app Navigation Trigger; direct `/p/:slug` visits do not expose it.
+- Updated Phase 5/6 technical specifications, Roadmap 10 and current-status documentation to consistently say Phase 6 is implemented and awaiting owner review.
+- Corrected implementation and tests are in PR #197; exact-head CI rerun is required before merge review.
+- Git attribution: The Grand Prophet.
+
+## 2026-12-31 — Roadmap 10 Phase 6 Existing Page Edit Mode implemented; owner review pending (PR #197)
+
+- Re-verified latest `main` at `a676cdfea23e2637d865647edbc638e752be22e4`, Phase 5 compatibility specification, Roadmap 10, The Ongoing, Owner Decisions and the Building controller/service, PublishedPage renderer and Shared Visual Editor.
+- Implemented a protected ADMIN-only existing-Page edit resolver. It resolves the exact Page and its unique existing Draft, rejects missing Drafts and identity mismatches, validates the existing Component schema, Action references and published Page Link targets, and returns routing metadata only. It performs no writes.
+- Added the contextual **Edit Page** control to the authenticated Admin view of a published Page opened through an in-app Navigation Trigger. Direct `/p/:slug` visits intentionally do not expose this control. Ordinary visitor views do not receive the callback/control.
+- Added exact-Page-ID routing into the existing Shared Visual Editor. The editor rechecks eligibility before opening the existing Draft; no Draft is auto-created. Contextual editor exit returns to Drafts & Pages.
+- Added service eligibility, PublishedPage control-visibility, PostgreSQL HTTP resolver/authorization/missing-Draft/invalid-reference tests, and a Chromium Admin Navigation Trigger → Edit Page → exact Draft → safe exit journey.
+- Added `docs/technical/UI Building Module/15_Existing_Page_Edit_Mode.md` and synchronized Roadmap 10, The Ongoing and Phase 5 compatibility status.
+- No schema/migration, production database query/data operation, Page conversion, media lifecycle change, deployment or merge.
+- Initial implementation exact-head Push CI and PR CI passed before owner-requested corrections. Those corrections move the Edit Page control into normal document flow, add visible Admin diagnostics and a Drafts & Pages recovery action for ineligible Pages, add desktop/mobile Chromium coverage, and synchronize documentation. Exact-head CI must be rerun for the corrected HEAD. PR #197 remains open and unmerged for owner review.
+- Git attribution: The Grand Prophet.
+
 ## 2026-12-31 — Roadmap 10 Phase 5 repository compatibility assessment completed (PR #196)
 
 - Continued the owner-requested Phase 5 work directly in PR #196; did not start Phase 6 or create a separate preliminary documentation PR.

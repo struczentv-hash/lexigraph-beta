@@ -1,6 +1,6 @@
 # 14 — Existing Page Compatibility (CLA Phase 5)
 
-**Status:** Assessed; awaiting owner approval. Phase 6 must not begin until explicit approval.  
+**Status:** Assessment complete and merged in PR #196. Phase 6 was subsequently authorized and implemented in PR #197; owner review remains pending.  
 **Roadmap:** Building Module Enhancement Roadmap (CLA), Phase 5.  
 **Baseline:** `main` at `5b38ed474e3737b6b49d112a75245316f9531ecd` (31 December 2026).  
 **Documented by:** The Grand Prophet.
@@ -85,7 +85,7 @@ No supported mixed React-subtree/Building Component representation was establish
 
 A structured Page that already has a compatible Draft can already be opened and edited through the existing **Drafts & Pages** administration flow. The Shared Visual Editor, Draft persistence, revision handling and established Publish lifecycle are therefore existing capabilities; Phase 6 must not rebuild them.
 
-Phase 6 adds the contextual **Edit Page** path from the Page itself (including its visitor-facing/published Page context) for an authorized Admin. It resolves that Page's exact existing Draft and opens it in the same Shared Visual Editor. It adds Page-context entry and eligibility/identity routing, not a second editor or a new Draft editing system. The existing Drafts & Pages route remains available as the current management workflow.
+Phase 6 adds a contextual **Edit Page** path for an authorized Admin when the Page is opened through an in-app Navigation Trigger. Direct `/p/:slug` visits do not expose this contextual control. It resolves that Page's exact existing Draft and opens it in the same Shared Visual Editor. It adds Navigation-Trigger-context entry and eligibility/identity routing, not a second editor or a new Draft editing system. The existing Drafts & Pages route remains available as the current management workflow.
 
 ## 3. Compatibility classification
 
@@ -185,15 +185,15 @@ These exclusions satisfy the Phase 5 inventory requirement without inventing pro
 
 **Repository assessment outcome: complete.** The inventory, classifications, conservative compatibility strategy, protected-region policy, eligibility rules, exact Page/Draft resolution and explicit evidence exclusions are defined in this document.
 
-**Owner sign-off remains required** before Phase 6 starts, especially:
+**Phase 5 policy baseline carried into Phase 6 by the owner's 31 December 2026 implementation request:**
 - the intended System Page policy, because `isSystem` has no current service/UI runtime behavior;
 - no-existing-Draft Pages remaining ineligible with no implicit creation;
 - Image Components being allowed with `src` preserved unchanged and media authorization excluded from Phase 6;
 - hard-coded React and mixed structures remaining protected/excluded;
 - Creator/origin-independent eligibility: every technically compatible BuildingPage is eligible regardless of whether it was created by an Admin, Assistant or System process.
 
-The owner instruction to complete Phase 5 authorizes this assessment work; it does not authorize Phase 6 implementation, schema changes, migrations, production database queries, Page conversion, Draft creation, production configuration changes or deployment.
+The owner subsequently authorized Phase 6 implementation. This authorization does not approve guessed `isSystem` semantics, implicit Draft creation, Page conversion, production database queries, production configuration changes or deployment.
 
 ## 10. Phase 6 boundary
 
-Phase 6 may begin only after the owner signs off the Phase 5 policy. It must reuse the Shared Visual Editor and exact existing Draft lifecycle. Required implementation acceptance includes the owner-approved System Page policy (if any), Page/Draft identity checks, schema compatibility diagnostics, ADMIN-only access, conflict/recovery behavior and Published Version immutability. Image `src` values must remain unchanged; media authorization/resolution is outside Phase 6.
+Phase 6 is implemented in PR #197 and awaits owner review; merge remains pending. It reuses the Shared Visual Editor and exact existing Draft lifecycle. When eligibility fails, the Admin must see the actual backend diagnostic reason (for example, an unresolved Page Link) and a direct **Open Drafts & Pages to fix** action. The Edit Page control must stay in normal Page content flow and be verified at desktop and mobile viewports. The contextual entry is supported only through an in-app Navigation Trigger; direct `/p/:slug` visits intentionally do not show it. Image `src` values must remain unchanged; media authorization/resolution is outside Phase 6.
