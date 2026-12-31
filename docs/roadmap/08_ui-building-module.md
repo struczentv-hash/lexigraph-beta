@@ -483,3 +483,48 @@ This direction does not authorize arbitrary hard-coded React/System Page convers
 6. Exact-head Push CI and PR CI both pass on the same final commit, including Chromium Building Mode acceptance.
 
 **Exit gate:** Phase 3 is complete only after all six acceptance groups and both exact-head CI workflows pass. Phase 4 Draft Editor Acceptance remains separate; Existing Page Edit Mode remains outside the current 2.1 workstream.
+
+
+## 17. Phase 4 — Draft Editor Acceptance
+
+**Status:** Owner-requested next phase following the successful merge of Phase 3. This phase is an acceptance and integration pass over the existing Draft Editor; it is not a new feature or product-policy phase.
+
+### 17.1 Scope
+
+Verify the existing implementation end to end against the approved Building Module contracts and existing V1 Component/property/Draft models:
+
+1. **Authorization and ownership:** ADMIN can access only authorized Building Mode/Draft operations; USER and foreign-owner access are denied by the backend as well as the UI.
+2. **Draft lifecycle:** create/open an existing Draft, edit, autosave, reload and reopen without losing the complete component tree, IDs, ordering, properties, visibility, registered Actions/Data Bindings, State configuration and responsive values.
+3. **Editing integration:** verify Canvas selection, drag/resize, inline text editing, property/layout changes, duplicate/delete, copy/paste, group/ungroup, Layers reorder/reparent, hidden-state editing, and atomic Undo/Redo using existing behavior.
+4. **Responsive behavior:** verify the same Page at Desktop, Tablet and Mobile, including resize, panel adaptation, breakpoint inheritance and no inaccessible controls or horizontal overflow.
+5. **Persistence and recovery:** verify Unsaved/Saving/Saved/Offline/Save Failed/Conflict states, 800 ms debounce, bounded retry, revision checks, concurrent edits, server reload and non-destructive local recovery. Never accept stale overwrite or silent local-data loss.
+6. **Preview:** verify Live Preview uses current editor state including unsaved edits; Full Preview uses the latest server-confirmed Draft; both remain visibly Preview and do not mutate Published content or Production data.
+7. **Validation:** verify inline errors and consolidated validation list identify the affected Component/configuration and navigate to the relevant editor control; serious errors block Publish according to existing validation policy.
+8. **Regression and isolation:** verify failed save/Preview/validation paths preserve the last confirmed Draft and active Published Version; registered Actions/Data Bindings remain allowlisted and safely simulated/blocked in Preview.
+
+### 17.2 Test strategy
+
+- Add or complete API/database-backed integration coverage using isolated test records and the existing test database infrastructure.
+- Add Chromium end-to-end acceptance for the full Admin authoring journey and relevant USER/foreign-owner denial cases.
+- Exercise deterministic network conditions for offline, delayed save, transient failure and revision conflict. Assert both server state and local recovery state.
+- Assert Draft/Published isolation with before/after snapshots; do not use Production data.
+- Run the complete existing frontend/backend/unit/integration/database/security checks and browser acceptance.
+
+### 17.3 Boundaries
+
+- No new user-facing features, Component types, schema/migrations, Draft persistence semantics, autosave policy, breakpoints or Action/Data Binding permissions.
+- No arbitrary JavaScript, SQL, URL or unrestricted HTTP execution.
+- No Existing Page Edit Mode, hard-coded React/System Page conversion or protected-region editing.
+- No production data operation, production configuration change or deployment.
+- Documentation/acceptance criteria do not authorize merge or deployment; those remain separately gated.
+
+### 17.4 Exit criteria
+
+- Every acceptance group above passes with deterministic regression coverage.
+- API authorization and ownership are enforced server-side.
+- Draft structure and metadata round-trip without loss; stale writes are rejected; local recovery and last confirmed server Draft are both preserved on conflict.
+- Live/Full Preview and all Preview actions remain isolated from Published content and Production data.
+- Chromium end-to-end acceptance passes at Desktop, Tablet and Mobile viewports.
+- Push CI and PR CI both pass on the exact same final PR HEAD.
+
+**Completion is not inferred from CI alone:** report implementation, CI, merge and production status separately. No production deployment is included in Phase 4.
