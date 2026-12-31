@@ -240,9 +240,10 @@ Latest CI run #3446 (head `3e1c947`): frontend/backend/database checks passed. C
 
 - Phase 1 Draft Component Editing Foundation merged in PR #186 at `c67c978890432d9de177a49ac949a2f8a6a28072`; exact-head Push CI #52861493302 and PR CI #52861495947 passed.
 - Phase 2 Advanced Component Editing merged in PR #187 at `b6796865197d487ea891f3fe97c120cf9af343a1`. Exact-head Push CI #52884341928 and PR CI #52884346446 both passed on implementation head `8a1dfa0db77c8ed7927f26d773cd634c29ebeb41`, including Chromium Building Mode acceptance.
-- Phase 3 — Editing Reliability & Responsive is now the active implementation PR on branch `feat/building-phase-3-editing-reliability-responsive`.
-- Phase 3 scope: reliable atomic Undo/Redo and keyboard shortcuts for all supported editor mutations; responsive Desktop/Tablet/Mobile preview and viewport-change/overflow acceptance; and Draft persistence/error/conflict handling that preserves the component tree and never overwrites newer server revisions.
-- Preserve the approved 800 ms autosave baseline and existing Draft recovery contract; do not invent a new autosave policy. Reuse the merged Canvas zoom behavior from PR #183.
-- Phase 3 must not add Component types, change the persistence contract/schema, mutate Published content, introduce arbitrary code execution, or implement Existing Page Edit Mode.
-- Exact-head Push CI and PR CI, including Chromium acceptance, are required. No merge, production data operation or deployment is included in this work.
+- Phase 3 — Editing Reliability & Responsive is implemented in Draft PR #188 on branch `feat/building-phase-3-editing-reliability-responsive`; PR remains unmerged.
+- Exact-head Push CI #52895869334 and PR CI #52895872898 both **PASS** on `3c5924116b246676f58aef2fb2bbc808758e43e2`, including Chromium Building Mode acceptance.
+- Implementation includes atomic Undo/Redo selection snapshots and Ctrl/Cmd+Y; responsive compact/narrow editor panels; Desktop/Tablet/Mobile viewport isolation; serialized Draft saves; in-flight edit protection; Save Failed recovery; and stale-revision conflict protection.
+- Preserved the approved 800 ms autosave baseline and existing Draft recovery contract; no new autosave policy. Reused merged Canvas zoom behavior from PR #183.
+- Phase 3 did not add Component types, change persistence schema/contract, mutate Published content, introduce arbitrary code execution, or implement Existing Page Edit Mode.
+- PR remains Draft pending owner merge authorization. No production data operation or deployment was performed.
 - Git attribution: The Grand Prophet.
