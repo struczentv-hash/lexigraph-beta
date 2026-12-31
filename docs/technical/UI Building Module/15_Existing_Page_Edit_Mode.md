@@ -78,11 +78,11 @@ All Page/Draft reads and writes remain behind ADMIN authorization. The existing 
 ## 8. Tests and acceptance
 
 Required coverage:
-- Resolver accepts the exact existing Page/Draft relation.
-- Missing Page returns not-found; missing Draft is blocked; mismatched Page/Draft identity is rejected.
+- Resolver accepts the exact existing Page/Draft relation and returns the Page UUID, Draft UUID and current revision.
+- Missing Page returns not-found; missing Draft is blocked; mismatched Page/Draft identity is rejected. API acceptance verifies USER and unauthenticated denial.
 - Existing Building controller ADMIN authorization applies to the new resolver; USER and unauthenticated requests remain denied.
-- Unsupported schema/Component and invalid Page Link/Action targets block entry without writes.
-- PublishedPage renders no Edit Page control unless an Admin callback is supplied.
+- Unsupported schema/Component and invalid Page Link/Action targets block entry without writes; PostgreSQL HTTP acceptance verifies unresolved Page Links are rejected without changing the stored Draft.
+- PublishedPage renders no Edit Page control unless an Admin callback is supplied; Chromium acceptance exercises Admin Navigation Trigger → Page → Edit Page → exact Draft editor → safe exit.
 - Contextual entry passes the exact Page ID and opens the same existing Draft in the Shared Visual Editor.
 - Existing Draft save/recovery/conflict/Publish regression suite remains green.
 - Exact-head Push CI and PR CI must pass on the same final PR HEAD.
@@ -93,6 +93,6 @@ No new media authorization/resolution, no new Component types, no schema/migrati
 
 ## 10. Phase status
 
-Phase 6 implementation is being delivered in PR #197. Until exact-head CI and acceptance evidence are verified, the phase must not be described as complete. PR creation does not authorize merge, deployment or production testing.
+Phase 6 implementation is being delivered in PR #197. The API and Chromium acceptance suites are extended to exercise the new resolver and contextual route. Until the latest exact-head Push and PR CI pass, the phase must not be described as complete. PR creation does not authorize merge, deployment or production testing.
 
 **Git attribution:** The Grand Prophet.
