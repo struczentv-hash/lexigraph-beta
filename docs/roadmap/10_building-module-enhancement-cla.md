@@ -85,7 +85,7 @@ The first four phases form the independent goal of a complete visual editor for 
 7. Save, reload and reopen the Draft without losing structure or metadata.
 8. Verify offline, failed-save, conflict and non-destructive recovery behavior.
 9. Verify Live Preview and Full Preview remain distinct and isolated from Published/Production data.
-10. Verify ADMIN authorization and USER/foreign-owner denial at the backend.
+10. Verify ADMIN authorization and authenticated USER denial at the backend.
 11. Verify structured validation feedback and navigation to the affected Component.
 12. Run deterministic API/database and Chromium end-to-end acceptance.
 
