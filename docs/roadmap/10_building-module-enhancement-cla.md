@@ -159,6 +159,13 @@ The following automated checks are required. CI run numbers must be filled from 
 - Preserve existing Image `src` values unchanged; media authorization/resolution changes are outside Phase 6.
 - Keep the current Published Version unchanged while editing; only the established Publish lifecycle can make changes visitor-facing.
 
+**Acceptance evidence in PR #197**
+- Service tests cover exact Page/Draft identity, missing Draft and mismatched Draft rejection.
+- PostgreSQL HTTP acceptance covers ADMIN success, USER/unauthenticated denial, exact Page/Draft/revision resolution, missing-Draft non-creation and unresolved Page Link rejection without Draft mutation.
+- PublishedPage component tests cover control absence without the Admin callback and presence when supplied.
+- Chromium acceptance covers the authenticated Admin Navigation Trigger → Page → Edit Page → exact existing Draft editor → safe exit journey.
+- Both Push CI and PR CI must pass on the same final PR HEAD. Run IDs are recorded only after final-head verification.
+
 **Exit gate:** Correct Page/Draft identity, ADMIN authorization, compatibility, preservation, Draft lifecycle and Published Version isolation are proven by tests; exact-head Push and PR CI pass on the same final PR HEAD. Merge and deployment remain separate owner-controlled actions.
 
 ## 9. Phase 7 (CLA) — Integration & Controlled Release
