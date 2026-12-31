@@ -5,7 +5,7 @@
 
 ## Current product stage
 
-**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5 (Existing Page Compatibility) is complete and merged in PR #196. Phase 6 (Existing Page Edit Mode) implementation and automated acceptance are complete in PR #197; the latest exact-head Push CI and PR CI passed (final run IDs are recorded in PR #197). Owner review/merge remains pending. Existing hard-coded React application UI remains outside this structured BuildingPage editor; the Phase B Edit mode placeholder is being replaced by the contextual Existing Page entry.
+**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5 (Existing Page Compatibility) is complete and merged in PR #196. Phase 6 (Existing Page Edit Mode) is implemented in PR #197 and awaits owner review. The latest requested UX corrections are being verified by exact-head CI; merge remains pending. Existing hard-coded React application UI remains outside this structured BuildingPage editor; the Phase B Edit mode placeholder is being replaced by the contextual Existing Page entry.
 
 ## Verified baseline
 
@@ -39,6 +39,6 @@
 ## Owner priority update — 31 December 2026
 
 - **Roadmap 08:** preserve all already completed/implemented work and its evidence. Any not-yet-implemented remainder is indefinitely deferred with very low likelihood of resumption. For partial phases, only the remaining unimplemented scope is deferred; do not relabel partial work as complete.
-- **Roadmap 10 (CLA):** current focus. Phase 4 is complete and merged; Phase 5 is complete and merged in PR #196. Phase 6 implementation is in progress in PR #197; Phase 7 remains gated.
+- **Roadmap 10 (CLA):** current focus. Phase 4 is complete and merged; Phase 5 is complete and merged in PR #196. Phase 6 is implemented in PR #197 and awaits owner review; Phase 7 remains gated.
 - Roadmap 08 A–G and Roadmap 10 CLA Phases 1–7 are separate tracks. No merge, deployment or production operation is authorized by this priority update.
 
