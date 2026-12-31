@@ -526,6 +526,23 @@ async function main() {
     const reopenedButton = findNode(draft.content.root, node => node.type === "Button");
     assert(reopenedButton?.action?.id === "A001" && reopenedButton.bindings?.some(binding => binding.bindingId === "D001"),
       "Reopened Draft must retain registered Action and Data Binding metadata.");
+
+    // Consolidated validation must identify the exact Component/control and block Publish.
+    await pageView.getByRole("button", { name: "Components", exact: true }).click();
+    await pageView.getByRole("button", { name: "Icon", exact: true }).click();
+    await pageView.getByText("Validation errors (1)", { exact: true }).waitFor();
+    const publishButton = pageView.getByRole("button", { name: "Publish globally" });
+    assert(await publishButton.isDisabled(), "Critical validation errors must block Publish.");
+    await pageView.locator(".building-validation-summary button").click();
+    const iconNameControl = pageView.locator('[data-building-property="name"]');
+    await iconNameControl.waitFor();
+    assert(await iconNameControl.evaluate(element => element === document.activeElement),
+      "Selecting a validation item must focus the exact invalid Component control.");
+    await pageView.getByLabel("Icon name").fill("check-circle");
+    await pageView.getByText("Validation errors (1)", { exact: true }).waitFor({ state: "detached" });
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(!(await publishButton.isDisabled()), "Publish must become available after the critical validation issue is resolved.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".sidebar")), "Exit from the reopened Draft must restore the Navigation Bar.");
     // Building Mode is a child route outside the Admin navigation group. Re-expand Admin before selecting its Custom Configuration child.
