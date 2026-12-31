@@ -549,12 +549,21 @@ async function main() {
     seededButton.responsiveProps = { tablet: { offsetX: 20, width: "80%" }, mobile: { offsetX: 4, width: "100%" } };
     seededButton.action = { id: "A001", input: { slug: unpublishedTarget.slug } };
     const seededLinkId = "00000000-0000-4000-8000-000000000991";
-    seededDraftContent.root.children.push({
-      id: seededLinkId,
-      type: "Link",
-      props: { text: "Invalid Page Link", targetSlug: unpublishedTarget.slug },
-      children: [],
-    });
+    const seededIconId = "00000000-0000-4000-8000-000000000992";
+    seededDraftContent.root.children.push(
+      {
+        id: seededLinkId,
+        type: "Link",
+        props: { text: "Invalid Page Link", targetSlug: unpublishedTarget.slug },
+        children: [],
+      },
+      {
+        id: seededIconId,
+        type: "Icon",
+        props: {},
+        children: [],
+      },
+    );
     draft = { revision: draft.revision + 1, content: structuredClone(seededDraftContent) };
     page = { ...page, draft };
     savedContent = structuredClone(seededDraftContent);
@@ -615,11 +624,24 @@ async function main() {
     assert(JSON.stringify(lastPutContent) === JSON.stringify(expectedAfterSingleEdit),
       "After a real page reload, saving one edited property must preserve the entire Draft tree and all metadata; only that property may differ.");
 
-    // Consolidated validation must catch unpublished/missing Page destinations and focus
-    // the exact destination control for both Link and registered Action A001.
-    await pageView.getByText("Validation errors (2)", { exact: true }).waitFor();
+    // Consolidated validation must retain the required-field regression alongside
+    // unpublished/missing Page destinations, and focus each exact affected control.
+    await pageView.getByText("Validation errors (3)", { exact: true }).waitFor();
     const publishButton = pageView.getByRole("button", { name: "Publish globally" });
-    assert(await publishButton.isDisabled(), "Critical invalid Page destinations must block Publish.");
+    assert(await publishButton.isDisabled(), "Critical validation issues must block Publish.");
+
+    const iconNameIssue = pageView.locator(".building-validation-summary button").filter({ hasText: "Icon requires name." });
+    await iconNameIssue.click();
+    const iconNameControl = pageView.locator('[data-building-property="name"]');
+    await pageView.waitForFunction(() => {
+      const control = document.querySelector('[data-building-property="name"]');
+      return control !== null && control === document.activeElement;
+    });
+    assert(await iconNameControl.evaluate(element => element === document.activeElement),
+      "Selecting the required Icon.name validation item must focus its exact property control.");
+    await iconNameControl.fill("star");
+    await pageView.getByText("Validation errors (2)", { exact: true }).waitFor();
+
     const linkTargetIssue = pageView.locator(".building-validation-summary button").filter({ hasText: "Page Link target" });
     await linkTargetIssue.click();
     const linkTargetControl = pageView.locator('[data-building-property="targetSlug"]');
@@ -656,7 +678,7 @@ async function main() {
     await pageView.getByRole("button", { name: "Admin", exact: true }).click();
     await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
     await pageView.getByRole("heading", { name: "Custom Configuration" }).waitFor();
-    console.log("✓ Chromium Building Mode: Phase 4 offline→online recovery, Layers drag/drop persistence, full Draft-tree reload equality and Live/Full Preview isolation; Phase 3 responsive viewports, Undo/Redo, concurrent-save safety, failed-save recovery and revision conflicts; Phase 1/2 editor acceptance.");
+    console.log("✓ Chromium Building Mode: Phase 4 required Icon.name validation, Page Link/A001 target validation, offline→online recovery, Layers drag/drop persistence, full Draft-tree reload equality and Live/Full Preview isolation; Phase 3 responsive viewports, Undo/Redo, concurrent-save safety, failed-save recovery and revision conflicts; Phase 1/2 editor acceptance.");
   } finally {
     await browser.close();
   }
