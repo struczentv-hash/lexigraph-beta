@@ -1602,3 +1602,16 @@ Git attribution: The Grand Prophet.
 - This is a documentation-only record. No implementation, merge, deployment or production operation is authorized by this entry.
 - Git attribution: The Grand Prophet.
 
+
+
+## 2026-12-31 — Phase 4 acceptance follow-up PR #194
+
+- Opened Draft PR #194 from `fix/building-phase-4-acceptance-evidence` against the supplied `main` snapshot `bbc89109cf5758f5d70481da49c904f706bf7717`.
+- Added a consolidated client-side validation summary. Each listed issue identifies its Component and Property; selecting it opens the relevant Properties tab and focuses the corresponding control. Critical validation issues disable Publish.
+- Added PostgreSQL-backed HTTP acceptance for ADMIN/USER authorization, Draft create/save/reopen with Action, Data Binding, State and responsive metadata, stale revision conflict, and Published Version immutability.
+- Extended Chromium acceptance for Layers drag/drop persistence, offline → online recovery, complete Draft-tree equality after reopening, validation navigation and Publish blocking.
+- Removed the foreign-owner acceptance criterion from Roadmap 08 and Roadmap 10. ADMIN/USER authorization remains required.
+- Added the Phase 4 criterion-to-test evidence matrix in Roadmap 10. Exact-head CI run IDs remain pending until both Push CI and PR CI pass on the same final HEAD.
+- The initial CI attempt found a TypeScript JSX binding syntax error; it was corrected in a follow-up commit. Earlier run IDs are not final evidence.
+- **Phase 4 remains incomplete.** PR #194 is Draft; no merge, production operation, deployment or production test is claimed.
+- Git attribution: The Grand Prophet.
