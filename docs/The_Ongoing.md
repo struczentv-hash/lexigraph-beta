@@ -12,7 +12,7 @@
 - Building Mode HF-01–HF-05 and HF#A-1/HF#A-2 are implemented and merged; see Development History for PRs and exact CI records.
 - Canvas zoom (PR #183) is merged.
 - Phase 1 (CLA) Draft Component Editing Foundation (PR #186), Phase 2 (CLA) Advanced Component Editing (PR #187), and Phase 3 (CLA) Editing Reliability & Responsive (PR #188) are merged.
-- Phase 4 (CLA) Draft Editor Acceptance is complete: PR #189 records the plan, PR #190 the implementation baseline, and PR #194 the final acceptance corrections/evidence. Both exact-head Push and PR CI passed before merge.
+- Phase 4 (CLA) Draft Editor Acceptance has passed its acceptance gate: PR #189 records the plan, PR #190 the implementation baseline, and PR #194 the final acceptance corrections/evidence. Both required CI workflows passed on the test commit; PR #194 awaits final documentation-head CI and merge.
 - No production deployment or production test is claimed for this CLA roadmap.
 
 ## Phase 4 (CLA) — Draft Editor Acceptance
