@@ -190,7 +190,7 @@ These exclusions satisfy the Phase 5 inventory requirement without inventing pro
 - no-existing-Draft Pages remaining ineligible with no implicit creation;
 - Image Components being allowed with `src` preserved unchanged and media authorization excluded from Phase 6;
 - hard-coded React and mixed structures remaining protected/excluded;
-- Assistant/System provenance remaining excluded until evidenced.
+- Creator/origin-independent eligibility: every technically compatible BuildingPage is eligible regardless of whether it was created by an Admin, Assistant or System process.
 
 The owner instruction to complete Phase 5 authorizes this assessment work; it does not authorize Phase 6 implementation, schema changes, migrations, production database queries, Page conversion, Draft creation, production configuration changes or deployment.
 
