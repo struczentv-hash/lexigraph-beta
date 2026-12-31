@@ -480,6 +480,8 @@ async function main() {
     assert(findNode(savedContent?.root, node => node.type === "Button")?.bindings?.some(binding => binding.bindingId === "D001"),
       "Restoring Data Binding after preview must persist D001 before reload.");
 
+    await pageView.getByRole("button", { name: "content", exact: true }).click();
+
     saveDelayMs = 0;
 
     // Three transient failures must leave the last confirmed server Draft intact and local work recoverable.
