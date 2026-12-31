@@ -85,7 +85,7 @@ No supported mixed React-subtree/Building Component representation was establish
 
 A structured Page that already has a compatible Draft can already be opened and edited through the existing **Drafts & Pages** administration flow. The Shared Visual Editor, Draft persistence, revision handling and established Publish lifecycle are therefore existing capabilities; Phase 6 must not rebuild them.
 
-Phase 6 adds the contextual **Edit Page** path from the Page itself (including its visitor-facing/published Page context) for an authorized Admin. It resolves that Page's exact existing Draft and opens it in the same Shared Visual Editor. It adds Page-context entry and eligibility/identity routing, not a second editor or a new Draft editing system. The existing Drafts & Pages route remains available as the current management workflow.
+Phase 6 adds a contextual **Edit Page** path for an authorized Admin when the Page is opened through an in-app Navigation Trigger. Direct `/p/:slug` visits do not expose this contextual control. It resolves that Page's exact existing Draft and opens it in the same Shared Visual Editor. It adds Navigation-Trigger-context entry and eligibility/identity routing, not a second editor or a new Draft editing system. The existing Drafts & Pages route remains available as the current management workflow.
 
 ## 3. Compatibility classification
 
@@ -196,4 +196,4 @@ The owner subsequently authorized Phase 6 implementation. This authorization doe
 
 ## 10. Phase 6 boundary
 
-Phase 6 is implemented in PR #197 and awaits owner review; merge remains pending. It must reuse the Shared Visual Editor and exact existing Draft lifecycle. Required implementation acceptance includes the owner-approved System Page policy (if any), Page/Draft identity checks, schema compatibility diagnostics, ADMIN-only access, conflict/recovery behavior and Published Version immutability. Image `src` values must remain unchanged; media authorization/resolution is outside Phase 6.
+Phase 6 is implemented in PR #197 and awaits owner review; merge remains pending. It reuses the Shared Visual Editor and exact existing Draft lifecycle. When eligibility fails, the Admin must see the actual backend diagnostic reason (for example, an unresolved Page Link) and a direct **Open Drafts & Pages to fix** action. The Edit Page control must stay in normal Page content flow and be verified at desktop and mobile viewports. The contextual entry is supported only through an in-app Navigation Trigger; direct `/p/:slug` visits intentionally do not show it. Image `src` values must remain unchanged; media authorization/resolution is outside Phase 6.
