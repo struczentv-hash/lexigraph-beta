@@ -5,7 +5,7 @@
 
 ## Current product stage
 
-**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–3 are implemented and merged; Phase 4 implementation PR #190 is merged; an acceptance follow-up is in Draft PR #194, and Phase 4 remains incomplete pending exact-head evidence. Phase 5–7 have not started. Existing hard-coded Lexigraph/System Page editing remains outside 2.1; the Phase B Edit mode destination is a placeholder.
+**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–3 are implemented and merged; Phase 4 implementation PR #190 is merged; acceptance corrections and evidence are in PR #194. Phase 4 is not marked complete until the real-reload/full-PUT comparison and seeded State/responsive round-trip pass on the final PR HEAD. Phase 5–7 have not started. Existing hard-coded Lexigraph/System Page editing remains outside 2.1; the Phase B Edit mode destination is a placeholder.
 
 ## Verified baseline
 
@@ -17,7 +17,7 @@
 
 ## Phase 4 (CLA) — Draft Editor Acceptance
 
-**Status: acceptance follow-up in PR #194, ready for review.** PR #190 remains merged as the implementation baseline; PR #194 adds the missing validation, PostgreSQL and Chromium evidence work. The exact-head Push CI and PR CI passed; their run numbers and criterion mapping are recorded in the PR #194 description. The PR remains unmerged pending owner approval. Do not claim production deployment or production testing.
+**Status: acceptance corrections under review in PR #194.** PR #190 remains merged as the implementation baseline. PR #194 now tests invalid Page Link/A001 destinations, seeds State/responsive metadata before editor load, performs a real `page.reload()`, and compares the complete subsequent PUT body against an independent pre-reload snapshot with only one edited property changed. Phase 4 is not marked complete until both new persistence checks and exact-head Push/PR CI pass. Final-head CI run numbers are recorded in the PR #194 description. No merge, production deployment or production testing is claimed.
 
 ## Delivery boundaries
 
@@ -39,6 +39,6 @@
 ## Owner priority update — 31 December 2026
 
 - **Roadmap 08:** preserve all already completed/implemented work and its evidence. Any not-yet-implemented remainder is indefinitely deferred with very low likelihood of resumption. For partial phases, only the remaining unimplemented scope is deferred; do not relabel partial work as complete.
-- **Roadmap 10 (CLA):** current focus. Phase 4 acceptance follow-up is in PR #194, ready for review; Phase 5–7 remain not started and gated; no automatic implementation is authorized.
+- **Roadmap 10 (CLA):** current focus. Phase 4 acceptance corrections are in PR #194; the new browser persistence and validation tests must pass before Phase 4 can be marked complete; Phase 5–7 remain not started and gated; no automatic implementation is authorized.
 - Roadmap 08 A–G and Roadmap 10 CLA Phases 1–7 are separate tracks. No merge, deployment or production operation is authorized by this priority update.
 
