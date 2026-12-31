@@ -558,9 +558,10 @@ async function main() {
     draft = { revision: draft.revision + 1, content: structuredClone(seededDraftContent) };
     page = { ...page, draft };
     savedContent = structuredClone(seededDraftContent);
+    const reloadBaselineContent = structuredClone(seededDraftContent);
 
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
-    await pageView.waitForURL(/\\/admin\\/custom-configuration\\/building-mode$/);
+    await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode$/);
     assert(await pageView.locator(".sidebar").isVisible(), "Exit must restore the application Navigation Bar.");
     await pageView.locator(".building-mode-subnav > button").nth(1).click();
     await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
@@ -574,7 +575,7 @@ async function main() {
     const reopenedLayers = await pageView.locator(".building-layer-tree").first().innerText();
     assert(reopenedLayers.includes("Text") && reopenedLayers.includes("Button") && reopenedLayers.includes("Link"), "Saved Draft Components must be restored from the server after reload and reopening.");
 
-    const baselineAfterReload = structuredClone(draft.content);
+    const baselineAfterReload = reloadBaselineContent;
     const reopenedButton = findNode(baselineAfterReload.root, node => node.type === "Button");
     assert(reopenedButton?.action?.id === "A001" && reopenedButton.bindings?.some(binding => binding.bindingId === "D001"),
       "Reloaded Draft must retain registered Action and Data Binding metadata.");
@@ -627,6 +628,7 @@ async function main() {
       "Selecting the Action A001 validation item must focus its exact Published Page control.");
 
     await actionTargetControl.selectOption(targetSlug);
+    await linkTargetIssue.click();
     await linkTargetControl.selectOption(targetSlug);
     await pageView.getByText("Validation errors (2)", { exact: true }).waitFor({ state: "detached" });
     await pageView.getByRole("button", { name: "Save now" }).click();
