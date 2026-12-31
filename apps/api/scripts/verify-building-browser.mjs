@@ -20,6 +20,7 @@ let draft = { id: "00000000-0000-4000-8000-000000000211", pageId, revision: 1, c
 let page = { id: pageId, title: "Browser Test Page", slug: "browser-test-page", exposure: "UNLISTED", activeVersionNumber: null, draft };
 const contextualDraft = { id: "00000000-0000-4000-8000-000000000221", pageId: contextualPageId, revision: 1, content: blank };
 const contextualPage = { id: contextualPageId, title: "Contextual Edit Page", slug: "contextual-edit-page", exposure: "NAVIGATION", activeVersionNumber: 1, draft: contextualDraft };
+let rejectContextualEditMode = false;
 let savedContent = null;
 let lastPutContent = null;
 let failNextSaves = 0;
@@ -75,10 +76,13 @@ async function main() {
         page: { title: "Contextual Edit Page", slug: "contextual-edit-page", activeVersionNumber: 1 },
       }]);
       if (path === "/api/building/public/contextual-edit-page") return json(route, 200, { content: blank, page: { title: "Contextual Edit Page", slug: "contextual-edit-page" } });
-      if (path === `/api/building/pages/${contextualPageId}/edit-mode` && method === "GET") return json(route, 200, {
-        pageId: contextualPageId, draftId: contextualDraft.id, revision: contextualDraft.revision,
-        title: contextualPage.title, slug: contextualPage.slug,
-      });
+      if (path === `/api/building/pages/${contextualPageId}/edit-mode` && method === "GET") {
+        if (rejectContextualEditMode) return json(route, 400, { message: "Page Link target must reference an already-published Page Link destination." });
+        return json(route, 200, {
+          pageId: contextualPageId, draftId: contextualDraft.id, revision: contextualDraft.revision,
+          title: contextualPage.title, slug: contextualPage.slug,
+        });
+      }
       if (path === `/api/building/pages/${contextualPageId}` && method === "GET") return json(route, 200, contextualPage);
       if (path === "/api/building/pages" && method === "GET") return json(route, 200, pages.map(item => ({ ...item, draft: item.draft ? { revision: item.draft.revision, updatedAt: new Date().toISOString() } : null })));
       if (path === "/api/building/pages" && method === "POST") return json(route, 201, page);
@@ -122,7 +126,22 @@ async function main() {
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
-    await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
+    const editButton = pageView.getByRole("button", { name: "Edit Page", exact: true });
+    const desktopControl = await editButton.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return { position: getComputedStyle(element).position, right: rect.right, width: rect.width, viewport: window.innerWidth };
+    });
+    assert(desktopControl.position !== "fixed" && desktopControl.width > 0 && desktopControl.right <= desktopControl.viewport,
+      "Desktop Edit Page control must remain in document flow and within the viewport.");
+    await pageView.setViewportSize({ width: 390, height: 844 });
+    const mobileControl = await editButton.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return { position: getComputedStyle(element).position, right: rect.right, width: rect.width, viewport: window.innerWidth };
+    });
+    assert(mobileControl.position !== "fixed" && mobileControl.width > 0 && mobileControl.right <= mobileControl.viewport,
+      "Mobile Edit Page control must remain in document flow and within the viewport.");
+    await pageView.setViewportSize({ width: 1280, height: 900 });
+    await editButton.click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/edit\?pageId=/);
     await pageView.locator(".building-editor").waitFor();
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Contextual Edit Page"),
@@ -130,7 +149,15 @@ async function main() {
     assert(pageView.url().includes(contextualPageId), "Contextual Edit Page route must retain the exact Page UUID.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
-    console.log("✓ Admin contextual Edit Page opens the exact existing Draft and exits safely");
+
+    rejectContextualEditMode = true;
+    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
+    await pageView.getByText("Edit Page is unavailable for this Page.", { exact: true }).waitFor();
+    await pageView.getByText("Page Link target must reference an already-published Page Link destination.", { exact: true }).waitFor();
+    await pageView.getByRole("button", { name: "Open Drafts & Pages to fix", exact: true }).click();
+    await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
+    await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
+    console.log("✓ Admin contextual Edit Page opens exact Draft; desktop/mobile in-flow control and eligibility diagnostics route to Drafts & Pages");
 
     await pageView.getByRole("button", { name: "Admin" }).click();
     await pageView.getByRole("button", { name: "Custom Configuration" }).click();
