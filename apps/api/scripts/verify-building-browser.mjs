@@ -647,6 +647,10 @@ async function main() {
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(!(await publishButton.isDisabled()), "Publish must become available after both invalid Page destinations are corrected.");
+    await pageView.getByRole("button", { name: "Exit", exact: true }).click();
+    await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode$/);
+    assert(await pageView.evaluate(() => !!document.elementFromPoint(10, 100)?.closest(".sidebar")),
+      "Exit after Page destination validation must restore the Navigation Bar.");
 
     // Building Mode is a child route outside the Admin navigation group. Re-expand Admin before selecting its Custom Configuration child.
     await pageView.getByRole("button", { name: "Admin", exact: true }).click();
