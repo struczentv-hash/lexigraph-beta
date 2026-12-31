@@ -79,6 +79,10 @@ try {
     body: { title: `Phase 4 target ${randomUUID().slice(0, 8)}` }, expected: 201,
   });
   createdPageIds.push(targetPage.id);
+  await request(`/building/pages/${targetPage.id}`, {
+    method: "PATCH", token: admin.accessToken,
+    body: { title: targetPage.title, exposure: "PAGE_LINK" }, expected: 200,
+  });
   await request(`/building/pages/${targetPage.id}/publish`, {
     method: "POST", token: admin.accessToken, body: { expectedRevision: targetPage.draft.revision }, expected: 201,
   });
@@ -101,6 +105,9 @@ try {
         stateConfig: { builtIn: { Normal: { color: "#172238" } } },
         responsiveProps: { tablet: { offsetX: 20 }, mobile: { offsetX: 4 } },
         children: [],
+      }, {
+        id: "phase4-page-link", type: "Link", props: { text: "Published target", targetSlug: targetPage.slug },
+        children: [],
       }],
     },
   };
@@ -115,6 +122,45 @@ try {
   const reopened = await request(`/building/pages/${created.id}`, { token: admin.accessToken });
   assert(isDeepStrictEqual(reopened.draft.content, content), "Save/reopen must preserve the complete Draft tree, Action, Data Binding, State and responsive values.");
   console.log("✓ Building Draft create/save/reopen full metadata round-trip");
+
+  const editResolution = await request(`/building/pages/${created.id}/edit-mode`, { token: admin.accessToken });
+  assert(editResolution.pageId === created.id && editResolution.draftId === reopened.draft.id && editResolution.revision === 2,
+    "Edit Mode resolver must return the exact Page and its existing Draft identity/revision.");
+  await request(`/building/pages/${created.id}/edit-mode`, { token: regularUser.accessToken, expected: 403 });
+  await request(`/building/pages/${created.id}/edit-mode`, { expected: 401 });
+  console.log("✓ Existing Page Edit Mode requires ADMIN and resolves the exact Draft");
+
+  const noDraftPage = await request("/building/pages", {
+    method: "POST", token: admin.accessToken,
+    body: { title: `Phase 6 no Draft ${randomUUID().slice(0, 8)}` }, expected: 201,
+  });
+  createdPageIds.push(noDraftPage.id);
+  await prisma.buildingPageDraft.delete({ where: { pageId: noDraftPage.id } });
+  await request(`/building/pages/${noDraftPage.id}/edit-mode`, { token: admin.accessToken, expected: 400 });
+  const noDraftAfter = await prisma.buildingPage.findUnique({ where: { id: noDraftPage.id }, include: { draft: true } });
+  assert(noDraftAfter?.draft === null, "Edit Mode eligibility must not implicitly create a missing Draft.");
+  console.log("✓ Existing Page Edit Mode blocks missing Drafts without creating data");
+
+  const invalidReferencePage = await request("/building/pages", {
+    method: "POST", token: admin.accessToken,
+    body: { title: `Phase 6 invalid reference ${randomUUID().slice(0, 8)}` }, expected: 201,
+  });
+  createdPageIds.push(invalidReferencePage.id);
+  const invalidReferenceContent = {
+    schemaVersion: 1,
+    root: { id: "root", type: "Section", props: {}, children: [
+      { id: "bad-link", type: "Link", props: { text: "Unavailable", targetSlug: "not-a-published-page" }, children: [] },
+    ] },
+  };
+  await request(`/building/pages/${invalidReferencePage.id}/draft`, {
+    method: "PUT", token: admin.accessToken,
+    body: { expectedRevision: invalidReferencePage.draft.revision, content: invalidReferenceContent }, expected: 200,
+  });
+  await request(`/building/pages/${invalidReferencePage.id}/edit-mode`, { token: admin.accessToken, expected: 400 });
+  const invalidReferenceAfter = await request(`/building/pages/${invalidReferencePage.id}`, { token: admin.accessToken });
+  assert(isDeepStrictEqual(invalidReferenceAfter.draft.content, invalidReferenceContent),
+    "Blocked Edit Mode resolution must not rewrite an unsupported Page reference.");
+  console.log("✓ Existing Page Edit Mode blocks unresolved Page Links without mutating the Draft");
 
   await request(`/building/pages/${created.id}/draft`, {
     method: "PUT", token: admin.accessToken,
