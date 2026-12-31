@@ -510,7 +510,7 @@ async function main() {
     await pageView.evaluate(() => window.dispatchEvent(new Event("online")));
     await pageView.waitForFunction((previousRevision) => {
       const status = document.querySelector(".building-editor-toolbar strong small")?.textContent ?? "";
-      const revision = Number(status.match(/r(\\d+)/)?.[1] ?? 0);
+      const revision = Number(status.match(/r(\d+)/)?.[1] ?? 0);
       return status.startsWith("Saved") && revision > previousRevision;
     }, offlineRevision, { timeout: 12000 });
     assert(draft.revision > offlineRevision &&
