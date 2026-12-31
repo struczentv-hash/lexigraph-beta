@@ -1,3 +1,14 @@
+## 2026-12-31 — PR #195 merged; Roadmap 10 Phase 5 compatibility inventory started
+
+- **PR #195:** documentation-only Phase 4 status synchronization merged into `main` at `5b38ed474e3737b6b49d112a75245316f9531ecd`; final PR HEAD `277cd301fd61ba880ba904d6d5a7a64234811400`.
+- Exact-head Push CI #3702 and PR CI #3703 passed. Production Rollout workflow #579 reported failure; no production deployment was requested or performed.
+- Started Roadmap 10 Phase 5 (CLA) after verifying the post-merge `main`, current roadmap, The Ongoing, Owner Decisions and Building Module technical documentation.
+- Inspected the Prisma Page/Draft/PublishedVersion models, Building API/controller/service, application route/navigation registry and PublishedPage renderer.
+- Added the repository-backed inventory and proposed compatibility/eligibility/protected-region/Draft-resolution policy in `docs/technical/UI Building Module/14_Existing_Page_Compatibility.md`.
+- Updated Roadmap 10 Phase 5 and The Ongoing to record the work as inventory/specification in progress. Phase 5 exit gate remains pending owner review and explicit approval; Phase 6–7 remain gated.
+- No source-code changes, schema/migrations, production database queries, Page conversion, Draft creation, configuration changes or deployment.
+- Git attribution: The Grand Prophet.
+
 ## 2026-12-31 — Building Module Enhancement Roadmap (CLA) recorded
 
 - Added the separately identified seven-phase clarification track: Phase 1 (CLA) through Phase 7 (CLA).
