@@ -1617,3 +1617,14 @@ Git attribution: The Grand Prophet.
 - Earlier CI attempts exposed two test-harness navigation issues; both were corrected. Their run IDs are not final evidence.
 - **Phase 4 remains unmarked complete** until the real-reload/full-PUT comparison and seeded State/responsive round-trip pass on the same final PR HEAD and both exact-head CI workflows pass. PR #194 is not merged; no production operation, deployment or production test is claimed.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-31 — Phase 4 (CLA) acceptance completed; PR #194 merged
+
+- Restored the required-field browser regression for a Draft Icon missing props.name; the test verifies the consolidated validation item, exact Icon.name control focus and correction.
+- Retained the separate Page Link and Action A001 invalid-destination tests, exact target-control navigation and Publish blocking.
+- Preserved the real page.reload() Draft-tree equality test and the server-seeded State/responsive metadata round-trip.
+- Push CI #3682 and PR CI #3683 both passed on the same pre-documentation test commit; both workflow jobs passed, including Chromium Building Mode acceptance.
+- Updated Roadmap 10 and The Ongoing to record Phase 4 acceptance completion. Documentation-only follow-up is being checked by exact-head CI before merge.
+- No production deployment or production test is claimed.
+- Git attribution: The Grand Prophet.
