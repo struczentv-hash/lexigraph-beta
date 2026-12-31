@@ -297,6 +297,10 @@ async function main() {
     assert(configuredRow?.props.gap === "18px" && configuredRow.props.align === "start", "Schema-driven Layout properties must persist and drive Row spacing/alignment.");
     assert(configuredRow?.props.background === "#F1F5F9", "Schema-driven Appearance properties must persist for the Canvas renderer.");
 
+    // Select the Page root before inserting Button so keyboard arrows test freeform
+    // pixel nudging rather than the intentional sibling-reorder behavior inside a Row.
+    await pageView.getByRole("button", { name: "Layers", exact: true }).click();
+    await pageView.locator('[data-building-layer-node-id="root"]').click();
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Button", exact: true }).click();
     await pageView.getByRole("button", { name: "interactions", exact: true }).click();
@@ -325,18 +329,21 @@ async function main() {
 
     await pageView.getByRole("button", { name: "Layers", exact: true }).click();
     const layerRows = pageView.locator(".building-layer-tree > button");
-    await layerRows.nth(3).click();
+    const buttonNodeId = findNode(savedContent?.root, node => node.type === "Button")?.id;
+    assert(buttonNodeId, "Saved Button must remain available in the Layers tree.");
+    const buttonLayer = pageView.locator(`[data-building-layer-node-id="${buttonNodeId}"]`);
+    await buttonLayer.click();
     await pageView.keyboard.press("ArrowRight");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     const layerNudged = savedContent?.root?.children?.find(node => node.type === "Button");
     assert(layerNudged?.props.offsetX === 2, "Arrow shortcut did not run while a Layers row button had focus.");
-    await layerRows.nth(3).click();
+    await buttonLayer.click();
     await pageView.keyboard.press("Control+z");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent?.root?.children?.find(node => node.type === "Button")?.props.offsetX === 1, "Undo shortcut did not run while a Layers row button had focus.");
-    await layerRows.nth(3).click();
+    await buttonLayer.click();
     await pageView.keyboard.press("Delete");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
