@@ -93,6 +93,6 @@ No new media authorization/resolution, no new Component types, no schema/migrati
 
 ## 10. Phase status
 
-Phase 6 implementation is being delivered in PR #197. The API and Chromium acceptance suites are extended to exercise the new resolver and contextual route. Exact final-head Push CI #3760 and PR CI #3761 both passed on `1aca10e809797d25badebfd1d9f124018c5f16db`. Phase 6 implementation and automated acceptance are complete in the PR; owner review/merge and any deployment remain separate. PR creation does not authorize merge, deployment or production testing.
+Phase 6 implementation is being delivered in PR #197. The API and Chromium acceptance suites are extended to exercise the new resolver and contextual route. The latest exact-head Push CI and PR CI both passed; see PR #197 checks for the final run IDs. Phase 6 implementation and automated acceptance are complete in the PR; owner review/merge and any deployment remain separate. PR creation does not authorize merge, deployment or production testing.
 
 **Git attribution:** The Grand Prophet.
