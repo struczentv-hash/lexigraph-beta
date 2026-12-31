@@ -5,7 +5,7 @@
 
 ## Current product stage
 
-**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5 (Existing Page Compatibility) repository assessment is complete in PR #196; owner policy sign-off is the exit gate before Phase 6. Phase 6–7 have not started. Existing hard-coded Lexigraph/System Page editing remains outside 2.1; the Phase B Edit mode destination is a placeholder.
+**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5 (Existing Page Compatibility) is complete and merged in PR #196. Phase 6 (Existing Page Edit Mode) implementation is in progress in PR #197. Existing hard-coded React application UI remains outside this structured BuildingPage editor; the Phase B Edit mode placeholder is being replaced by the contextual Existing Page entry.
 
 ## Verified baseline
 
@@ -23,7 +23,7 @@
 
 - One PR at a time; documentation before implementation.
 - Preserve existing component inventory, schema, Draft persistence semantics, autosave policy, breakpoint policy and Action/Data Binding permissions.
-- No Existing Page Edit Mode, hard-coded/System Page conversion, arbitrary code execution, production data operation, production configuration change or deployment.
+- No hard-coded React/System application UI conversion, arbitrary code execution, production data operation, production configuration change or deployment.
 - PR #190 is merged. Do not deploy or perform production operations without separate explicit owner approval.
 - Preserve user data and backend authorization. Use isolated test data.
 - No paid/card-required services, paid fallback or automatic billing; Gemini remains disabled unless separately approved.
@@ -39,6 +39,6 @@
 ## Owner priority update — 31 December 2026
 
 - **Roadmap 08:** preserve all already completed/implemented work and its evidence. Any not-yet-implemented remainder is indefinitely deferred with very low likelihood of resumption. For partial phases, only the remaining unimplemented scope is deferred; do not relabel partial work as complete.
-- **Roadmap 10 (CLA):** current focus. Phase 4 is complete and merged. Phase 5 repository assessment is complete in [Existing Page Compatibility](technical/UI%20Building%20Module/14_Existing_Page_Compatibility.md). Owner policy sign-off remains required before Phase 6; Phase 6–7 remain gated.
+- **Roadmap 10 (CLA):** current focus. Phase 4 is complete and merged; Phase 5 is complete and merged in PR #196. Phase 6 implementation is in progress in PR #197; Phase 7 remains gated.
 - Roadmap 08 A–G and Roadmap 10 CLA Phases 1–7 are separate tracks. No merge, deployment or production operation is authorized by this priority update.
 
