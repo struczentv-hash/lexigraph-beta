@@ -120,7 +120,7 @@ async function main() {
     await pageView.getByRole("button", { name: /Sign in/ }).click();
     await pageView.getByRole("button", { name: "Admin" }).waitFor();
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).waitFor();
-    await pageView.getByRole("button", { name: "Browser Test Page", exact: true }).click();
+    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/edit\?pageId=/);
