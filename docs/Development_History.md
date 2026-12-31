@@ -4,10 +4,10 @@
 - Implemented a protected ADMIN-only existing-Page edit resolver. It resolves the exact Page and its unique existing Draft, rejects missing Drafts and identity mismatches, validates the existing Component schema, Action references and published Page Link targets, and returns routing metadata only. It performs no writes.
 - Added the contextual **Edit Page** control to the authenticated Admin view of a published Page opened through an in-app Navigation Trigger. Ordinary visitor views do not receive the callback/control.
 - Added exact-Page-ID routing into the existing Shared Visual Editor. The editor rechecks eligibility before opening the existing Draft; no Draft is auto-created. Contextual editor exit returns to Drafts & Pages.
-- Added service eligibility and PublishedPage control-visibility regression tests.
+- Added service eligibility, PublishedPage control-visibility, PostgreSQL HTTP resolver/authorization/missing-Draft/invalid-reference tests, and a Chromium Admin Navigation Trigger → Edit Page → exact Draft → safe exit journey.
 - Added `docs/technical/UI Building Module/15_Existing_Page_Edit_Mode.md` and synchronized Roadmap 10, The Ongoing and Phase 5 compatibility status.
 - No schema/migration, production database query/data operation, Page conversion, media lifecycle change, deployment or merge.
-- CI and full Phase 6 acceptance are pending exact final PR HEAD verification. PR #197 is not merged.
+- CI is being rerun against the updated exact PR HEAD after adding the API and Chromium journey coverage. PR #197 is not merged.
 - Git attribution: The Grand Prophet.
 
 ## 2026-12-31 — Roadmap 10 Phase 5 repository compatibility assessment completed (PR #196)
