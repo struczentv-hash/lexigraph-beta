@@ -143,7 +143,7 @@ try {
   const draftOnly = { ...publishable, root: { ...publishable.root, children: [{ ...publishable.root.children[0], props: { text: "Draft-only update" } }] } };
   await request(`/building/pages/${created.id}/draft`, {
     method: "PUT", token: admin.accessToken,
-    body: { expectedRevision: publishSave.revision + 1, content: draftOnly }, expected: 200,
+    body: { expectedRevision: publishSave.revision, content: draftOnly }, expected: 200,
   });
   const publishedAfter = await prisma.buildingPublishedVersion.findUnique({
     where: { pageId_versionNumber: { pageId: created.id, versionNumber: published.activeVersionNumber } },
