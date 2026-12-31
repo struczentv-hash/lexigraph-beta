@@ -2,12 +2,12 @@
 
 - Continued the owner-requested Phase 5 work directly in PR #196; did not start Phase 6 or create a separate preliminary documentation PR.
 - Re-verified `main` at `5b38ed474e3737b6b49d112a75245316f9531ecd` and audited Prisma Page/Draft/PublishedVersion/ReusableDefinition/MediaAsset models, Building controller/service, property validation, Media controller/service, Building editor and PublishedPage renderer.
-- Confirmed the Page model has optional Draft, separate Published Version snapshots, ADMIN-only controller guard, `isSystem` field but no complete service-level `isSystem` guard, and no Assistant/System provenance relation.
-- Confirmed ImageReference is currently validated as a string/length only; Page/Draft has no MediaAsset foreign key or Page-image ownership/visibility resolver. MediaAsset lifecycle is separate.
-- Classified structured non-System Building Pages with an existing valid Draft as the only direct-reuse candidate. Classified System Pages, missing-Draft Pages, unresolved media references, unverified Assistant/System-origin content, hard-coded React/System UI and mixed structures as excluded/ineligible.
-- Defined exact Page/Draft identity, no-implicit-Draft creation, backend System Page enforcement, media authorization and Published Version isolation requirements for Phase 6.
+- Confirmed the Page model has optional Draft and separate Published Version snapshots; the Building controller is ADMIN-only. `isSystem` exists in the Prisma schema/migration only and is not read, written or enforced by inspected service/UI code. No Assistant/System Page provenance relation was identified.
+- Confirmed ImageReference is currently validated as a string/length only; Page/Draft has no MediaAsset foreign key or Page-image ownership/visibility resolver. Since the current editor already supports Drafts containing Image Components, the revised Phase 5 proposal allows them and preserves `src` unchanged; media authorization is outside Phase 6.
+- Classified structured Building Pages with an existing valid Draft and supported Component tree as direct-reuse candidates. Missing-Draft Pages, unverified Assistant/System-origin content, hard-coded React/System UI and mixed structures remain excluded. No runtime System Page policy is inferred from `isSystem`.
+- Defined exact Page/Draft identity, no-implicit-Draft creation and Published Version isolation requirements for Phase 6. Image `src` must be preserved unchanged; media authorization is outside Phase 6. Any System Page policy remains subject to owner approval.
 - Recorded the production Page census as unavailable and explicitly excluded; no production database query or production operation was performed.
-- Repository assessment is complete. Owner sign-off on the conservative eligibility/protection/media/no-existing-Draft policy remains the Phase 5 exit gate before Phase 6. No source code, schema, migration, Page conversion, Draft creation, configuration change or deployment.
+- Repository assessment is complete and awaits owner approval. Phase 6 must not start before explicit approval. No source code, schema, migration, Page conversion, Draft creation, configuration change or deployment.
 - Git attribution: The Grand Prophet.
 
 ## 2026-12-31 — PR #195 merged; Roadmap 10 Phase 5 compatibility inventory started
