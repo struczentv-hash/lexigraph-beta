@@ -1,170 +1,194 @@
 # 14 — Existing Page Compatibility (CLA Phase 5)
 
-**Status:** Repository inventory and compatibility proposal prepared; owner review and exit-gate approval pending.  
+**Status:** Repository and implementation compatibility assessment complete; owner policy sign-off remains the Phase 5 exit gate.  
 **Roadmap:** Building Module Enhancement Roadmap (CLA), Phase 5.  
 **Baseline:** `main` at `5b38ed474e3737b6b49d112a75245316f9531ecd` (31 December 2026).  
 **Documented by:** The Grand Prophet.
 
-## 1. Purpose and decision boundary
+## 1. Purpose and scope
 
-This document records the repository-backed inventory and proposes a compatibility/eligibility policy for a future Admin-only Existing Page Edit Mode. It does not implement an Edit Page control, convert React UI, create Drafts, change Page data, or authorize Phase 6.
+Phase 5 determines which existing Pages can safely enter a future Admin-only Existing Page Edit Mode using the shared Building Module editor. This phase is an inventory, compatibility assessment and policy-definition phase. It does not add the Edit Page control or implement editing behavior.
 
-The key distinction is between:
-- a Page already represented by the Building Module's structured Page/Draft model; and
-- an existing Lexigraph application screen rendered by the React application.
+The assessment distinguishes:
+- structured Building Pages with Page/Draft/Published Version identity;
+- reusable structured Component Definitions;
+- System and user media assets;
+- existing Lexigraph React-rendered application UI;
+- mixed or unclassified structures.
 
-A visible screen is not automatically a BuildingPage, and a published route is not proof that an editable Draft exists.
+The conservative policy is to reuse existing structured Draft data where compatibility is proven. Do not flatten rendered UI, infer source structure from screenshots/DOM, silently create Drafts, mutate Published snapshots or convert unsupported data.
 
-## 2. Evidence baseline
+## 2. Evidence and implementation inventory
 
-The repository currently establishes the following facts:
+Baseline source was inspected at `5b38ed474e3737b6b49d112a75245316f9531ecd`, including Prisma schema, Building controller/service, property schema, media controller/service, Building editor, PublishedPage renderer and current technical specifications.
 
-1. Prisma defines `BuildingPage`, `BuildingPageDraft`, `BuildingPublishedVersion`, `BuildingPublicationEvent` and `BuildingNavigationTrigger`.
-2. `BuildingPage` has a stable UUID, title, unique slug, `isSystem` flag (default false), exposure, active version pointer and `createdByAdminId`.
-3. A Page has at most one current Draft through the unique `BuildingPageDraft.pageId` relation. Published versions are separate records with immutable version snapshots and a unique Page/version number.
-4. The Building Module's create flow creates a new `BuildingPage` and its initial structured Draft in one transaction. The default content is a schema-versioned root Section.
-5. The ADMIN-only `/building/pages` API lists Building Pages. The controller is guarded by `AuthGuard`, `RolesGuard` and `@Roles("ADMIN")`. The public controller separately serves published Page routes.
-6. The frontend renders published Building Pages at `/p/:slug` through `PublishedPage`, which interprets the supported structured node tree. Main Navigation Triggers point to published Building Pages.
-7. The normal Lexigraph application destinations are selected and rendered by the React application/navigation registry. They are not represented as BuildingPage records by the current route model.
-8. The BuildingPage schema has no explicit origin/provenance field distinguishing Admin-authored, Assistant-created or System-created content. The Page Draft JSON stores structured content; the Page model itself does not provide a normalized asset inventory relation.
+### 2.1 Building Page persistence
 
-This is a repository/code inventory, not a production database census. No production database was queried. The number, current content and real-world status of production Page records therefore remain unverified.
+The Prisma schema defines:
+- `BuildingPage`: stable UUID, title, unique slug, `isSystem`, exposure, active Published Version pointer and `createdByAdminId`;
+- `BuildingPageDraft`: unique `pageId`, JSON content, revision and `updatedByAdminId`;
+- `BuildingPublishedVersion`: separate versioned JSON snapshot, content hash, publisher and timestamp;
+- `BuildingPublicationEvent`: publication/rollback audit history;
+- `BuildingNavigationTrigger`: reference to a Page;
+- `BuildingReusableDefinition`: reusable structured Component snapshot with optional parent Variation and `createdByAdminId`.
 
-## 3. Existing Page inventory and classification
+A Page can have zero or one current Draft. Published Versions are separate records. The schema does not establish that every published Page has a Draft.
 
-| Category | Repository evidence | Compatibility classification | Phase 5 disposition |
+The Building Page create service creates a new Page and its initial Draft in one transaction. The current save endpoint accepts `expectedRevision = 0` to create a missing Draft, but this is a general persistence capability; it is not a safe implicit Edit Page entry policy.
+
+### 2.2 Authorization and Page operations
+
+The `/building` controller is guarded by `AuthGuard`, `RolesGuard` and `@Roles("ADMIN")`. This establishes an ADMIN-only API boundary for the Building Module.
+
+The inspected Page service:
+- lists Building Pages and optional Draft revision metadata;
+- gets a Page with its optional Draft and recent Published Versions;
+- saves Draft content using revision checks;
+- publishes from the Draft into a separate Published Version;
+- updates title/exposure.
+
+The inspected service paths do not apply a specific `isSystem` guard to Page settings, get, save-Draft or Publish operations. The frontend Page type also does not carry `isSystem`. Therefore `isSystem` is not currently evidence of complete System Page protection. Phase 6 must enforce the approved System Page policy on the backend, not rely on a hidden/disabled UI control.
+
+Page records are global Building Module records created by ADMIN; `createdByAdminId` is creator/audit metadata. The current model is not a per-USER Page ownership model. The future editor must preserve the exact Page UUID and its exact Draft identity. ADMIN authorization remains mandatory on every editor and write API.
+
+### 2.3 Component and asset compatibility
+
+The Building editor and `PublishedPage` renderer operate on the supported schema-versioned Component tree. The backend validates schema version, registered Component types, IDs, properties, nesting, Actions, Data Bindings and responsive/state configuration.
+
+The `Image` Component declares `src` as `ImageReference`. Current property validation checks only that this value is a string within the configured length. The Page/Draft schema has no foreign-key relation to `MediaAsset`, and the inspected Building reference validation does not resolve Image references against MediaAsset ownership, status, visibility or lifecycle.
+
+The separate `MediaAsset` model stores owner, source, category, status, visibility and object key. Media APIs manage user and System assets, but there is no Page/Draft-to-MediaAsset relation in the inspected schema. Therefore an Image string in a Draft cannot currently be treated as a verified asset identity or as proof of permission to edit/use that asset.
+
+**Compatibility consequence:** a Page containing Image references is not fully certified for Existing Page Edit Mode until a safe, non-destructive asset-resolution/authorization contract is defined and enforced. Do not rewrite the Image `src` or replace assets during Phase 5.
+
+### 2.4 Reusable Definitions and Assistant/System provenance
+
+Reusable Definitions are separate structured snapshots. They record `createdByAdminId`, content and optional parent Variation, but they are not Page records and do not establish the origin of a Page's current Component tree.
+
+The inspected Building Page schema has no provenance field identifying Admin-, Assistant- or System-created Page content. The inspected relations do not connect AI jobs/proposals or reusable definitions to a BuildingPage/Draft as a creation-source record.
+
+Consequently:
+- no Assistant-created Building Page population can be confirmed from the repository model;
+- no System-created Page population can be confirmed from the repository model;
+- reusable Definitions must not be mistaken for Page provenance;
+- the intended preservation of assistant/system-created structured assets remains a future eligibility requirement, not a proven current capability.
+
+### 2.5 Existing Lexigraph application UI
+
+The main application renders established destinations through React components and application navigation/state. Examples include Vocabulary, Graph, Add, Account, Appearance, Admin, Media, Workspaces, History, User Management and Custom Configuration.
+
+These routes do not have BuildingPage UUIDs or BuildingPage Draft records in the inspected route/rendering model. They are not directly editable by the Building Component editor. The public `/p/:slug` route is a separate renderer for structured Building Published Pages.
+
+No supported mixed React-subtree/Building Component representation was established in the inspected Page/Draft model.
+
+## 3. Compatibility classification
+
+| Category | Evidence | Classification | Decision |
 |---|---|---|---|
-| Structured Building Pages | BuildingPage + optional BuildingPageDraft + PublishedVersion; structured JSON rendered by PublishedPage | Native structured representation | Candidate for direct reuse only when the exact Page has a valid existing Draft and passes schema/asset validation |
-| Assistant/System-created structured assets | No distinct Page-origin model or provenance field was found in the inspected Page schema; Reusable Definitions are separate reusable snapshots, not evidence of Page origin | Not established | Ineligible until origin, ownership, structure and lifecycle are evidenced |
-| Hard-coded React / System UI | Existing application destinations are rendered by App.tsx and dedicated React components, with navigation defined in src/navigation.ts | Not directly compatible with the current Component/Draft model | Read-only/protected by default; no automatic React-to-JSON conversion |
-| Mixed Page structures | No supported mixed React-subtree/Building Component representation was established in the inspected Page/Draft model | Not established | Treat as incompatible until every region is inventoried and an explicit non-destructive adapter contract is approved |
+| Structured BuildingPage, `isSystem=false`, existing valid Draft | Native Page/Draft/Version model and supported Component tree | Conditionally compatible | Only candidate for direct shared-editor reuse; all schema, reference and asset checks must pass |
+| Structured BuildingPage with no Draft | Optional Draft relation; Published Version may exist independently | Not eligible at entry | Do not create a Draft implicitly; no-existing-Draft Page remains blocked until a separate explicit workflow is approved |
+| Structured BuildingPage with unsupported content | Versioned JSON but only registered schema is supported | Incompatible until repaired through an approved migration/adapter | Preserve original content; no lossy conversion or silent dropping of nodes |
+| `isSystem=true` BuildingPage | System flag exists; current service paths do not fully enforce it | Protected / ineligible | Exclude from initial Existing Page Edit Mode; require separate explicit System Page policy before any editable region is considered |
+| Assistant/System-origin structured assets | No authoritative Page provenance relationship identified | Unverified / excluded | No eligibility claim until provenance and Page/Draft identity are evidenced |
+| Reusable Definitions/Variations | Separate global structured snapshots | Not an existing Page | Reuse only through current supported snapshot semantics; never infer Page origin from a Definition |
+| Hard-coded React/System UI | Rendered through application components/routes, not BuildingPage Draft | Not directly compatible | Fully protected; no React-to-JSON, DOM-to-JSON or screenshot conversion in this scope |
+| Mixed React and structured Page regions | No supported mixed representation found | Incompatible / unverified | Exclude until a region-level adapter and protected-boundary contract are separately approved |
+| Draft Image references | String-typed ImageReference; no Page/Draft-to-MediaAsset relation or resolver validation | Not fully certified | Block eligibility where references cannot be independently resolved and authorized; do not rewrite them |
 
-### 3.1 Structured Building Pages
+## 4. Final compatibility strategy
 
-The structured Page model is the only currently evidenced candidate for direct Shared Visual Editor reuse. It already has Page identity, a Draft JSON document, revision tracking and separate Published Version snapshots.
+1. **Direct reuse is the default.** Reuse the same existing BuildingPage and its current Draft in the Shared Visual Editor. Preserve Page UUID, Draft UUID, revision, Component IDs, hierarchy/order, properties, state/responsive metadata, Actions, Data Bindings and all references.
+2. **No parallel editor.** Existing Page Edit Mode is only an entry path into the Shared Visual Editor.
+3. **No automatic conversion.** Hard-coded React/System UI, rendered output and unverified mixed structures are not converted to Component JSON.
+4. **No speculative adapter.** An adapter is justified only when a concrete source representation and reversible/non-destructive mapping are evidenced. No adapter is selected in Phase 5.
+5. **No implicit Draft creation.** Opening Edit Page never creates a Draft. A Page without a Draft is ineligible. A future explicit Draft-creation flow must be separately specified and approved.
+6. **No Published mutation.** Editing affects Draft only. Published snapshots remain separate; only the established Publish lifecycle may activate a new version.
+7. **Fail closed.** Unknown origin, unsupported Component/schema, unresolved reference, unverified asset, stale Draft or unclassified region blocks entry rather than triggering a silent conversion.
 
-However:
-- a Page may have no Draft because the relation is optional;
-- a published version does not imply a current Draft exists;
-- the existing save API supports Draft creation when expectedRevision is zero, but this is a persistence capability, not approval to auto-create Drafts during an Edit Page entry flow;
-- current Page content must pass the existing component/property/reference validation before editing or saving;
-- the same Page ID must remain the identity anchor through the entire flow.
+## 5. Protected-region policy
 
-### 3.2 Assistant/System-created structured assets
+### 5.1 Fully protected
 
-The current Page model does not prove whether a Page or a component tree originated from an Assistant, System process or Admin. The repository contains reusable definitions and structured component snapshots, but those records must not be conflated with a Page or treated as proof of Page provenance.
+- The existing React application shell, navigation and hard-coded product destinations.
+- Authentication, sign-in, session/security, account and Admin authorization flows.
+- Existing domain operations and user data surfaces.
+- Every `BuildingPage` with `isSystem=true` for the initial Existing Page Edit Mode scope.
+- System-managed media assets and their lifecycle until an approved Page asset-reference contract exists.
+- Every Published Version snapshot and publication/rollback audit record.
 
-Required before eligibility:
-- traceable origin/provenance;
-- an authoritative Page ID and current Draft relationship;
-- a complete editable Component tree rather than a render-only output;
-- a defined asset-reference and lifecycle contract;
-- evidence that no hidden executable or unsupported content is being imported.
+No partial editable System Page region is approved by this Phase 5 assessment. A future per-region policy would require a separate explicit decision and backend enforcement.
 
-### 3.3 Hard-coded React/System UI
+### 5.2 Potentially editable
 
-The current SPA navigation registry identifies the established destinations: Vocabulary, Graph, Add, Account, Appearance and Admin, with child destinations for TSV Import, Vocabulary Packs, Media, History, User Management and Custom Configuration. These destinations are rendered by React components inside the application shell, not by the Building Module's structured Page renderer.
+Only structured Component content in an existing, valid Draft belonging to an eligible non-System BuildingPage, after every Component, reference and asset dependency has passed validation.
 
-They have no corresponding BuildingPage Draft identity in the inspected route implementation. Treating them as directly editable would require an adapter or a separately designed structured representation. A screenshot, DOM capture or flattened render is not an editable source and must not be used as a destructive conversion shortcut.
+### 5.3 Enforcement requirements for Phase 6
 
-### 3.4 Mixed structures
+- Enforce ADMIN authorization on every read/write endpoint.
+- Resolve the Page by exact UUID and the Draft by that Page's unique `pageId`; reject mismatched or stale identities.
+- Enforce the approved `isSystem` policy in the backend for settings, Draft save and Publish, not only in the frontend.
+- Validate every Component and dependency against trusted schemas and registries.
+- Introduce a defined asset resolver/authorization contract before permitting media references that cannot currently be verified.
+- Preserve revision conflict/recovery behavior and Published Version isolation.
+- Do not treat creator metadata as a substitute for ADMIN authorization or Page/Draft identity checks.
 
-No current supported data contract was found for embedding arbitrary React route subtrees inside a BuildingPage Draft. If future inventory finds a screen combining structured Building content with hard-coded React regions, classify the whole Page as partially compatible only for analysis. It is not eligible for editing until the protected and editable boundaries are explicit, enforceable and testable.
+## 6. Eligibility policy
 
-## 4. Compatibility strategy proposal
+A Page is eligible for the initial future Edit Page entry only if **all** conditions hold:
 
-| Existing representation | Proposed strategy | Data safety requirement |
-|---|---|---|
-| Structured BuildingPage with existing valid Draft | Reuse the exact existing Draft in the shared editor; no parallel editor | Preserve Page ID, Draft ID, revision, full tree, asset references and Published snapshots |
-| Structured BuildingPage without Draft | Block Edit Page and report that no editable Draft is available | Do not create a Draft implicitly; any future creation path requires an explicit Admin action and separately approved policy |
-| Structured Page with unsupported schema/component/reference | Mark incompatible and provide a diagnostic reason | Do not flatten, discard unknown nodes or silently rewrite schema |
-| Assistant/System structured asset with verified provenance and Page/Draft identity | Consider a versioned, non-destructive adapter only after the provenance and snapshot contract is approved | Preserve source identity and original data; adapter output must be reversible or retain the original |
-| Hard-coded React/System UI | No direct conversion in Phase 5; keep current implementation intact | No code-generation, DOM-to-JSON or screenshot-to-Component conversion |
-| Mixed structured and hard-coded UI | Require a region-level compatibility map and explicit adapter design | Protected regions must remain outside editable mutation paths |
+1. It is an existing `BuildingPage` with a stable Page UUID.
+2. `isSystem=false`.
+3. The exact Page has an existing current Draft; opening the editor does not create one.
+4. Draft schema version and every Component type/property/child relationship are supported by the Shared Visual Editor.
+5. State and responsive metadata are supported and preserved by the editor.
+6. Actions and Data Bindings resolve through approved registries and retain their existing permission contracts.
+7. Every external/internal Page reference resolves under the current published-target rules.
+8. Every Image/media reference can be resolved and authorized through an approved asset policy. Until that contract exists, unresolved Image references block eligibility.
+9. There are no unknown, mixed, protected or render-only regions in the editable Page structure.
+10. ADMIN authorization and exact Page/Draft identity are verified server-side.
+11. Save/recovery/revision conflict behavior remains intact, and Published Versions remain isolated.
 
-No adapter is selected or approved by this document. The preferred default is reuse of existing structured content, not migration.
+**Ineligible by default:** `isSystem=true`; no Draft; unknown provenance; unsupported schema/component; unresolved Page or media reference; unclassified mixed structure; or inability to preserve the original Page/Draft identity.
 
-## 5. Protected-region policy proposal
+A partially compatible Page is not eligible as a whole. Phase 5 does not approve partial editing.
 
-### Fully protected by default
-- Authentication, bootstrap, sign-in and session/security flows.
-- Admin-only authorization and account-management controls.
-- Existing core application navigation and shell.
-- Existing Vocabulary, Graph, Account, Appearance and other first-party React destinations until separately represented by an approved structured model.
-- System-managed data, backend authorization boundaries and domain operations.
-- Existing Published Version snapshots and publication/audit history.
+## 7. Draft resolution policy
 
-### Potentially editable
-- Only structured Component subtrees already represented in the exact Page's valid Draft and accepted by the Shared Visual Editor's current schemas.
-- Only after the whole Page's eligibility and any protected-region boundary are explicit.
-
-### Enforcement requirements
-- A visual lock or hidden control is not a security boundary.
-- The backend must enforce ADMIN authorization and the exact Page/Draft identity.
-- Protected regions must be rejected by server-side validation, not merely hidden or disabled in the UI.
-- Asset references must be validated against an explicit allowlist/ownership/visibility policy before they can be edited or published.
-- Published snapshots must remain immutable; Save affects Draft only, and only the existing Publish lifecycle can activate a new version.
-
-### Existing implementation gap to carry forward
-
-The schema contains `BuildingPage.isSystem`, but the inspected Page service's list/get/update/save paths do not establish a complete protected-region policy around that flag. Phase 5 must not assume the flag alone protects a Page. Before Phase 6, the owner-approved policy must be translated into explicit backend enforcement and regression tests. This document does not implement that enforcement.
-
-## 6. Eligibility policy proposal
-
-A Page may be considered eligible for a future Edit Page entry only when **all** of the following are true:
-
-1. It is an existing, authoritative Page record with a stable Page ID.
-2. Its origin and management class are known.
-3. Its editable content is represented by supported structured Components, not only a rendered React/DOM output.
-4. The exact same Page has an existing Draft; no implicit Draft creation is performed by opening Edit Page.
-5. The Draft schema version, Component types, properties, State/Responsive configuration and references are supported by the current editor.
-6. Every asset reference is resolvable and permitted under an approved asset policy.
-7. The Page contains no unclassified or unprotected mixed region.
-8. System/protected status is explicitly resolved and all protected boundaries are enforceable on the backend.
-9. ADMIN authorization is checked by the backend for editor entry and every read/write operation.
-10. Save retains revision conflict, local recovery and Draft/Published isolation contracts.
-
-**Ineligible:** unknown origin; missing Draft; unsupported component/schema; unresolved asset; unclassified mixed content; protected System Page without explicit editable-region approval; or any Page whose exact identity cannot be preserved.
-
-A partially compatible Page is not eligible as a whole by default. Phase 5 does not authorize partial editing of a Page until region-level isolation is specified and tested.
-
-## 7. Draft resolution policy proposal
-
-| Condition | Proposed behavior |
+| Existing state | Required future behavior |
 |---|---|
-| Exact Page has one valid current Draft | Open that Draft in the shared editor, preserving its identity and revision |
-| Exact Page has no Draft | Block Edit Page; explain that no existing Draft is available. Do not auto-create |
-| Draft exists but is stale/incompatible with current schemas | Block editing and preserve the stored Draft; show a compatibility diagnostic |
-| Revision changes after editor load | Use existing Conflict/recovery behavior; never overwrite a newer revision |
-| Draft belongs to another Page ID | Reject; do not redirect or guess another Draft |
-| Published Version exists but Draft does not | Keep Published content unchanged; publication does not imply an editable Draft |
+| Exact Page has one valid current Draft | Open that Draft in the shared editor, preserving its UUID and revision |
+| Page has no Draft, whether or not it has a Published Version | Block Edit Page; do not auto-create a Draft |
+| Draft schema/component/reference is unsupported | Block entry and show a diagnostic; preserve stored Draft unchanged |
+| Draft revision changed after editor load | Use existing Conflict/recovery behavior; never overwrite a newer revision |
+| Draft belongs to another Page UUID | Reject; never redirect or guess another Draft |
+| Page is System-protected | Block entry before loading editable content |
+| Page has unverified media references | Block entry until references can be resolved and authorized |
 
-The owner must explicitly approve the no-existing-Draft policy before Phase 6.
+A separate future Admin action to create a Draft from a Published Version is not approved here. It must have its own explicit semantics and acceptance tests if later requested.
 
-## 8. Open decisions and evidence still required
+## 8. Inventory limitations and explicit exclusions
 
-The following are not established by the current repository snapshot and must not be guessed:
+- **Production census:** no production database was queried. Actual row counts and current production Page/Draft/Published Version combinations remain unavailable. This is explicitly excluded from Phase 5 repository assessment; no production access or data operation is authorized by this PR.
+- **Assistant/System provenance:** current schema does not identify Page origin. No claim is made about data that may exist outside this repository model. Such content is excluded from eligibility until authoritative provenance is added or supplied.
+- **Asset references:** Page Draft Image references are strings and not normalized MediaAsset relations. No current ownership/visibility resolver for Page Image references was established. Such references are excluded from automatic eligibility until a contract is implemented.
+- **Mixed React/structured Pages:** no supported representation found; excluded from this phase.
+- **System Page regions:** no region-level editability is approved; all `isSystem=true` Pages are excluded from initial eligibility.
 
-- Production inventory: which BuildingPage rows exist, whether any have `isSystem=true`, and how many have Drafts or active Published Versions. Production DB access is intentionally not used in this phase.
-- Provenance: whether any Assistant/System-generated structured Page assets exist outside the current BuildingPage model.
-- Asset policy: how image/media references in Draft JSON map to MediaAsset records, including owner, visibility, deletion and replacement behavior.
-- Meaning and intended enforcement of `BuildingPage.isSystem`.
-- Whether any protected System Page region should ever become editable and, if so, its exact boundaries.
-- Whether a future adapter is justified for any existing React UI; no adapter should be assumed.
-- The exact operator experience for an incompatible Page and no-existing-Draft Page.
+These exclusions satisfy the Phase 5 inventory requirement without inventing production data or performing an unapproved production query.
 
-## 9. Phase 5 exit gate
+## 9. Phase 5 outcome and exit gate
 
-Phase 5 may be reported complete only after:
-- the repository inventory and classification are reviewed;
-- the actual production Page census is either safely supplied/approved as a read-only evidence source or explicitly recorded as unavailable;
-- provenance and asset-reference gaps are resolved or formally classified as exclusions;
-- the compatibility strategy and protected-region policy are explicitly approved;
-- eligibility and no-existing-Draft behavior are explicitly approved;
-- the consolidated specification is owner-approved.
+**Repository assessment outcome: complete.** The inventory, classifications, conservative compatibility strategy, protected-region policy, eligibility rules, exact Page/Draft resolution and explicit evidence exclusions are defined in this document.
 
-No production database query, migration, Page conversion, Draft creation, Edit Page UI, backend behavior change or deployment is included in this Phase 5 documentation deliverable.
+**Owner sign-off remains required** for the product policy before Phase 6 starts, especially:
+- exclusion of all `isSystem=true` Pages from initial editing;
+- no-existing-Draft Pages remaining ineligible with no implicit creation;
+- unresolved Image/media references blocking eligibility;
+- hard-coded React and mixed structures remaining protected/excluded;
+- Assistant/System provenance remaining excluded until evidenced.
+
+The owner instruction to complete Phase 5 authorizes this assessment work; it does not authorize Phase 6 implementation, schema changes, migrations, production database queries, Page conversion, Draft creation, production configuration changes or deployment.
 
 ## 10. Phase 6 boundary
 
-Phase 6 must reuse the shared editor and exact existing Draft lifecycle. It must not start until the Phase 5 exit gate is approved. Implementation will then require backend authorization/ownership checks, exact Page/Draft identity tests, protected-region enforcement, asset integrity tests, conflict/recovery tests and Published Version immutability tests.
+Phase 6 may begin only after the owner signs off the Phase 5 policy. It must reuse the Shared Visual Editor and exact existing Draft lifecycle. Required implementation acceptance includes backend System Page enforcement, Page/Draft identity checks, media-reference authorization, schema compatibility diagnostics, ADMIN-only access, conflict/recovery behavior and Published Version immutability.
