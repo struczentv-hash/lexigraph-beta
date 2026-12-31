@@ -135,6 +135,22 @@ export function assertPublishedNavigationTarget(
   }
 }
 
+export function assertExistingBuildingPageDraft(
+  page: { id: string; draft: { id: string; pageId: string } | null } | null,
+): asserts page is { id: string; draft: { id: string; pageId: string } } {
+  if (!page) throw new NotFoundException("Page not found.");
+  if (!page.draft) throw new BadRequestException({
+    code: "BUILDING_EDIT_DRAFT_REQUIRED",
+    message: "This Page does not have an existing Draft and cannot be opened in Edit Page mode.",
+  });
+  if (page.draft.pageId !== page.id) {
+    throw new ConflictException({
+      code: "BUILDING_EDIT_DRAFT_IDENTITY_MISMATCH",
+      message: "The Page Draft identity does not match the requested Page.",
+    });
+  }
+}
+
 export function assertBuildingActionTargets(targetSlugs: string[], publishedSlugs: string[]): void {
   const published = new Set(publishedSlugs);
   for (const slug of targetSlugs) {
@@ -384,6 +400,23 @@ export class BuildingService {
     });
     if (!page) throw new NotFoundException("Page not found.");
     return page;
+  }
+
+  async resolveExistingPageForEdit(id: string) {
+    const page = await this.prisma.buildingPage.findUnique({
+      where: { id },
+      include: { draft: true },
+    });
+    assertExistingBuildingPageDraft(page);
+    validateBuildingContent(page.draft.content);
+    await this.validateBuildingReferences(page.draft.content);
+    return {
+      pageId: page.id,
+      draftId: page.draft.id,
+      revision: page.draft.revision,
+      title: page.title,
+      slug: page.slug,
+    };
   }
 
   async saveDraft(adminId: string, pageId: string, content: unknown, expectedRevision: number) {
