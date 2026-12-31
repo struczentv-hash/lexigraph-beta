@@ -471,6 +471,15 @@ async function main() {
     await textField.fill("Latest persisted value");
     await pageView.getByText(/^Saved/).first().waitFor({ timeout: 12000 });
     assert(findNode(savedContent?.root, node => node.type === "Button")?.props.text === "Latest persisted value", "A save response must not clear dirty state or overwrite edits made while the request was in flight.");
+    // Restore the registered Data Binding after the visual preview isolation check so
+    // the complete metadata tree is still present in the final reload round-trip.
+    await pageView.getByRole("button", { name: "interactions", exact: true }).click();
+    await pageView.getByLabel("Text Data Binding").selectOption("D001");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(findNode(savedContent?.root, node => node.type === "Button")?.bindings?.some(binding => binding.bindingId === "D001"),
+      "Restoring Data Binding after preview must persist D001 before reload.");
+
     saveDelayMs = 0;
 
     // Three transient failures must leave the last confirmed server Draft intact and local work recoverable.
