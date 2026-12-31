@@ -1,6 +1,6 @@
 # 14 — Existing Page Compatibility (CLA Phase 5)
 
-**Status:** Assessment complete and merged in PR #196. Phase 6 implementation was subsequently authorized by the owner and is in progress in PR #197.  
+**Status:** Assessment complete and merged in PR #196. Phase 6 implementation was subsequently authorized by the owner and is complete in PR #197 with exact-head CI passed; owner review/merge remains pending.  
 **Roadmap:** Building Module Enhancement Roadmap (CLA), Phase 5.  
 **Baseline:** `main` at `5b38ed474e3737b6b49d112a75245316f9531ecd` (31 December 2026).  
 **Documented by:** The Grand Prophet.
@@ -196,4 +196,4 @@ The owner subsequently authorized Phase 6 implementation. This authorization doe
 
 ## 10. Phase 6 boundary
 
-Phase 6 implementation is authorized and underway in PR #197. It must reuse the Shared Visual Editor and exact existing Draft lifecycle. Required implementation acceptance includes the owner-approved System Page policy (if any), Page/Draft identity checks, schema compatibility diagnostics, ADMIN-only access, conflict/recovery behavior and Published Version immutability. Image `src` values must remain unchanged; media authorization/resolution is outside Phase 6.
+Phase 6 implementation is complete in PR #197 and exact-head CI passed; owner review/merge remains pending. It must reuse the Shared Visual Editor and exact existing Draft lifecycle. Required implementation acceptance includes the owner-approved System Page policy (if any), Page/Draft identity checks, schema compatibility diagnostics, ADMIN-only access, conflict/recovery behavior and Published Version immutability. Image `src` values must remain unchanged; media authorization/resolution is outside Phase 6.
