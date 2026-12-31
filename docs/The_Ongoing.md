@@ -240,10 +240,18 @@ Latest CI run #3446 (head `3e1c947`): frontend/backend/database checks passed. C
 
 - Phase 1 Draft Component Editing Foundation merged in PR #186 at `c67c978890432d9de177a49ac949a2f8a6a28072`; exact-head Push CI #52861493302 and PR CI #52861495947 passed.
 - Phase 2 Advanced Component Editing merged in PR #187 at `b6796865197d487ea891f3fe97c120cf9af343a1`. Exact-head Push CI #52884341928 and PR CI #52884346446 both passed on implementation head `8a1dfa0db77c8ed7927f26d773cd634c29ebeb41`, including Chromium Building Mode acceptance.
-- Phase 3 — Editing Reliability & Responsive is implemented in Draft PR #188 on branch `feat/building-phase-3-editing-reliability-responsive`; PR remains unmerged.
-- Exact-head Push CI #52895869334 and PR CI #52895872898 both **PASS** on `3c5924116b246676f58aef2fb2bbc808758e43e2`, including Chromium Building Mode acceptance.
+- Phase 3 — Editing Reliability & Responsive was implemented in PR #188 and merged into `main` at `bf27dc69da85bd7204156192042f15c8042ec82c`.
+- Exact-head Push CI #52896192968 and PR CI #52896197755 both **PASS** on `b4951f92511943dadedde6945290a019b98cab28`, including Chromium Building Mode acceptance.
 - Implementation includes atomic Undo/Redo selection snapshots and Ctrl/Cmd+Y; responsive compact/narrow editor panels; Desktop/Tablet/Mobile viewport isolation; serialized Draft saves; in-flight edit protection; Save Failed recovery; and stale-revision conflict protection.
 - Preserved the approved 800 ms autosave baseline and existing Draft recovery contract; no new autosave policy. Reused merged Canvas zoom behavior from PR #183.
 - Phase 3 did not add Component types, change persistence schema/contract, mutate Published content, introduce arbitrary code execution, or implement Existing Page Edit Mode.
-- PR remains Draft pending owner merge authorization. No production data operation or deployment was performed.
+- PR #188 is merged. No production data operation, production deployment or production test was performed.
 - Git attribution: The Grand Prophet.
+
+## Building Module — Phase 4 Draft Editor Acceptance
+
+**Status:** Owner requested Phase 4 after the Phase 3 merge. The detailed Phase 4 acceptance plan is documented in the roadmap and Draft/Preview technical specification; implementation has not started.
+
+**Proposed execution boundary:** acceptance and integration verification of the existing Draft Editor against already-approved contracts. Do not introduce new user-facing behavior, product policy, Component types, schema/migrations or persistence semantics under this phase. Cover ADMIN authorization and ownership, Draft create/open/edit/save/reload, existing component and hierarchy operations, Undo/Redo, responsive Desktop/Tablet/Mobile behavior, save/offline/failure/conflict/recovery states, Live/Full Preview separation, Preview mutation isolation and structured validation navigation. Use isolated test data only.
+
+**Exit gate:** API/database-backed integration tests and Chromium end-to-end acceptance pass, existing regression suites pass, and Push CI + PR CI both pass on the exact same final PR head. No production data operation or deployment.
