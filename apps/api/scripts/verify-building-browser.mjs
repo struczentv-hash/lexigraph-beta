@@ -9,6 +9,7 @@ let log = "";
 preview.stdout.on("data", chunk => { log += chunk.toString(); });
 preview.stderr.on("data", chunk => { log += chunk.toString(); });
 const assert = (value, message) => { if (!value) throw new Error(message); };
+const findNode = (node, predicate) => predicate(node) ? node : (node.children ?? []).map(child => findNode(child, predicate)).find(Boolean) ?? null;
 const headers = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS", "access-control-allow-headers": "Content-Type,Authorization", "cache-control": "no-store" };
 const json = (route, status, value) => route.fulfill({ status, contentType: "application/json", headers, body: JSON.stringify(value) });
 const pageId = "00000000-0000-4000-8000-000000000111";
@@ -19,9 +20,26 @@ let page = { id: pageId, title: "Browser Test Page", slug: "browser-test-page", 
 let savedContent = null;
 const publishedTarget = { id: "00000000-0000-4000-8000-000000000112", title: "Published Target", slug: targetSlug, exposure: "PAGE_LINK", activeVersionNumber: 1, draft: null };
 const pages = [publishedTarget, page];
-const shared = { text: { type: "String" }, label: { type: "String" }, background: { type: "Color" }, color: { type: "Color" }, padding: { type: "String" }, width: { type: "String" }, height: { type: "String" }, offsetX: { type: "Number" }, offsetY: { type: "Number" }, rotation: { type: "Number" } };
+const shared = { text: { type: "String", group: "Content" }, label: { type: "String", group: "Content" }, background: { type: "Color", group: "Appearance" }, color: { type: "Color", group: "Appearance" }, padding: { type: "String", group: "Layout" }, width: { type: "String", group: "Layout" }, height: { type: "String", group: "Layout" }, offsetX: { type: "Number", group: "Layout" }, offsetY: { type: "Number", group: "Layout" }, rotation: { type: "Number", group: "Layout" }, hidden: { type: "Boolean", group: "Advanced" } };
 const types = ["Section","Container","Column","Row","Grid","Stack","Spacer","Text","Heading","Image","Icon","Divider","Badge","Link","Button","Input","Select","Empty State","Error State"];
-const schemas = Object.fromEntries(types.map(type => [type, { ...shared, ...(type === "Spacer" ? { height: { type: "String" } } : {}) }]));
+const schemas = Object.fromEntries(types.map(type => [type, {
+  ...shared,
+  ...(type === "Spacer" ? { height: { type: "String", group: "Layout" } } : {}),
+  ...(["Column","Row","Grid","Stack"].includes(type) ? { gap: { type: "String", group: "Layout" } } : {}),
+  ...(type === "Row" ? { align: { type: "Enum", group: "Layout", values: ["start","center","end","stretch"] } } : {}),
+  ...(type === "Grid" ? { columns: { type: "Number", group: "Layout", min: 1, max: 12, step: 1 } } : {}),
+  ...(["Text","Heading"].includes(type) ? { fontSize: { type: "String", group: "Appearance", units: ["px","rem"] } } : {}),
+  ...(type === "Heading" ? { level: { type: "Enum", group: "Content", values: ["h1","h2","h3","h4","h5","h6"] } } : {}),
+  ...(type === "Image" ? { src: { type: "ImageReference", group: "Content" }, alt: { type: "String", group: "Content" }, fit: { type: "Enum", group: "Appearance", values: ["contain","cover","fill"] } } : {}),
+  ...(type === "Icon" ? { name: { type: "String", group: "Content" } } : {}),
+  ...(type === "Divider" ? { thickness: { type: "Number", group: "Appearance", min: 1, max: 12, step: 1 } } : {}),
+  ...(["Badge","Button"].includes(type) ? { variant: { type: "Enum", group: "Appearance", values: type === "Badge" ? ["neutral","info","success","warning","danger"] : ["primary","secondary","tertiary"] } } : {}),
+  ...(type === "Link" ? { targetSlug: { type: "String", group: "Behavior" }, openInNewTab: { type: "Boolean", group: "Behavior" } } : {}),
+  ...(["Button","Input","Select"].includes(type) ? { disabled: { type: "Boolean", group: "Behavior" } } : {}),
+  ...(type === "Input" || type === "Select" ? { placeholder: { type: "String", group: "Content" }, required: { type: "Boolean", group: "Behavior" } } : {}),
+  ...(type === "Select" ? { options: { type: "Array", group: "Content" } } : {}),
+  ...(["Empty State","Error State"].includes(type) ? { description: { type: "String", group: "Content" } } : {}),
+}]));
 
 async function main() {
   for (let i = 0; i < 60; i += 1) {
@@ -173,7 +191,7 @@ async function main() {
     await pageView.getByText("2 Components", { exact: true }).waitFor();
     const selectedCanvasNodes = await pageView.locator(".building-page-frame div").evaluateAll(elements => elements.filter(element => getComputedStyle(element).outlineWidth === "2px").length);
     assert(selectedCanvasNodes >= 2, "Canvas did not visually indicate every selected Component.");
-    await pageView.getByRole("button", { name: "style", exact: true }).click();
+    await pageView.getByRole("button", { name: "layout", exact: true }).click();
     await pageView.getByLabel("Width").fill("320px");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
@@ -208,9 +226,81 @@ async function main() {
     for (const id of multiIds) {
       const before = beforeOffsets.get(id), after = movedSelection.get(id);
       assert(before && Number(after?.props.offsetX) === before.x + 18 && Number(after?.props.offsetY) === before.y + 12, "Canvas dragging one selected Component must move every selected sibling by the same delta.");
+
     }
 
+    await pageView.getByRole("button", { name: "advanced", exact: true }).click();
+    await pageView.getByRole("button", { name: "Group in Container" }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const grouped = savedContent.root.children.find(node => node.type === "Container");
+    assert(grouped?.children.length === 2 && grouped.children.every(node => multiIds.includes(node.id)), "Grouping must wrap the selected siblings in one Container without replacing child IDs.");
+    await pageView.getByRole("button", { name: "Undo" }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.length === 2, "Undo must restore the pre-group hierarchy in one transaction.");
+    await pageView.getByRole("button", { name: "Redo" }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.some(node => node.type === "Container"), "Redo must restore the grouped Container.");
+    await pageView.getByRole("button", { name: "Ungroup Container" }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.length === 2 && multiIds.every(id => savedContent.root.children.some(node => node.id === id)), "Ungroup must lift the original children into the same parent.");
 
+    await pageView.getByRole("button", { name: "Copy selection" }).click();
+    await pageView.getByRole("button", { name: "Paste (2)" }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.length === 4, "Paste must add a copy of each selected hierarchy root.");
+    const allIdsAfterPaste = savedContent.root.children.map(node => node.id);
+    assert(new Set(allIdsAfterPaste).size === 4 && multiIds.every(id => allIdsAfterPaste.includes(id)), "Paste must generate unique IDs while preserving source Components.");
+
+    await pageView.getByRole("button", { name: "Duplicate selection" }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.length === 6 && new Set(savedContent.root.children.map(node => node.id)).size === 6, "Multi-selection duplicate must clone every selected sibling with unique IDs.");
+    await pageView.getByRole("button", { name: "Delete selection" }).last().click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.length === 4, "Multi-selection delete must remove all selected roots in one transaction.");
+
+    await pageView.getByRole("button", { name: "Layers", exact: true }).click();
+    const phase2Layers = pageView.locator(".building-layer-tree > button");
+    await phase2Layers.nth(1).click();
+    const hiddenNodeId = await phase2Layers.nth(1).getAttribute("data-building-layer-node-id");
+    await pageView.getByRole("button", { name: "advanced", exact: true }).click();
+    await pageView.getByLabel("Hidden").check();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const hiddenNode = savedContent.root.children.find(node => node.props.hidden === true);
+    assert(hiddenNode && hiddenNode.id === hiddenNodeId, "Hidden must persist as a property while retaining the Component in the Draft.");
+    await pageView.getByRole("button", { name: "Live Preview", exact: true }).click();
+    assert(await pageView.locator(`[data-building-node-id="${hiddenNodeId}"]`).count() === 0, "Hidden Components must be omitted from Live Preview.");
+    await pageView.getByRole("button", { name: "Edit", exact: true }).click();
+    await pageView.getByRole("button", { name: "advanced", exact: true }).click();
+    await pageView.getByLabel("Hidden").uncheck();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(savedContent.root.children.some(node => node.id === hiddenNodeId && node.props.hidden === false), "Restoring visibility must preserve the same Component identity.");
+
+    await pageView.getByRole("button", { name: "Components", exact: true }).click();
+    await pageView.getByRole("button", { name: "Row", exact: true }).click();
+    await pageView.getByRole("button", { name: "layout", exact: true }).click();
+    await pageView.getByLabel("Gap").fill("18px");
+    await pageView.getByLabel("Align").selectOption("start");
+    await pageView.getByRole("button", { name: "style", exact: true }).click();
+    await pageView.getByLabel("Background").fill("#F1F5F9");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const configuredRow = savedContent.root.children.find(node => node.type === "Row");
+    assert(configuredRow?.props.gap === "18px" && configuredRow.props.align === "start", "Schema-driven Layout properties must persist and drive Row spacing/alignment.");
+    assert(configuredRow?.props.background === "#F1F5F9", "Schema-driven Appearance properties must persist for the Canvas renderer.");
+
+    // Select the Page root before inserting Button so keyboard arrows test freeform
+    // pixel nudging rather than the intentional sibling-reorder behavior inside a Row.
+    await pageView.getByRole("button", { name: "Layers", exact: true }).click();
+    await pageView.locator('[data-building-layer-node-id="root"]').click();
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Button", exact: true }).click();
     await pageView.getByRole("button", { name: "interactions", exact: true }).click();
@@ -226,7 +316,7 @@ async function main() {
     await bindingSelect.selectOption("D001");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
-    const button = savedContent?.root?.children?.find(node => node.type === "Button");
+    const button = findNode(savedContent?.root, node => node.type === "Button");
     assert(button?.action?.id === "A001" && button.action.input.slug === targetSlug, "The validated Action reference was not saved.");
     assert(button?.bindings?.some(binding => binding.bindingId === "D001"), "The registered Data Binding was not saved.");
     await pageView.locator(".building-canvas-meta").click();
@@ -234,23 +324,26 @@ async function main() {
     await pageView.keyboard.press("Shift+ArrowDown");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
-    const nudgedButton = savedContent?.root?.children?.find(node => node.type === "Button");
+    const nudgedButton = findNode(savedContent?.root, node => node.type === "Button");
     assert(nudgedButton?.props.offsetX === 1 && nudgedButton.props.offsetY === 10, "Keyboard nudge did not apply the 1px / 10px steps.");
 
     await pageView.getByRole("button", { name: "Layers", exact: true }).click();
     const layerRows = pageView.locator(".building-layer-tree > button");
-    await layerRows.nth(3).click();
+    const buttonNodeId = findNode(savedContent?.root, node => node.type === "Button")?.id;
+    assert(buttonNodeId, "Saved Button must remain available in the Layers tree.");
+    const buttonLayer = pageView.locator(`[data-building-layer-node-id="${buttonNodeId}"]`);
+    await buttonLayer.click();
     await pageView.keyboard.press("ArrowRight");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     const layerNudged = savedContent?.root?.children?.find(node => node.type === "Button");
     assert(layerNudged?.props.offsetX === 2, "Arrow shortcut did not run while a Layers row button had focus.");
-    await layerRows.nth(3).click();
+    await buttonLayer.click();
     await pageView.keyboard.press("Control+z");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent?.root?.children?.find(node => node.type === "Button")?.props.offsetX === 1, "Undo shortcut did not run while a Layers row button had focus.");
-    await layerRows.nth(3).click();
+    await buttonLayer.click();
     await pageView.keyboard.press("Delete");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();

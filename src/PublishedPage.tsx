@@ -44,6 +44,7 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
     ? customMatches[0]?.values
     : node.stateConfig?.builtIn?.[activeState as "Normal" | "Hover" | "Loading" | "Disabled" | "Error"];
   const p = { ...base, ...stateValues };
+  if (p.hidden === true) return null;
   const effectiveNode = { ...node, props: p };
   const children = (node.children ?? []).map(child => <RenderNode key={child.id} node={child} page={page} />);
   const text = String(boundValue(effectiveNode, "text", page) ?? boundValue(effectiveNode, "label", page) ?? "");
@@ -53,6 +54,7 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
     padding: typeof p.padding === "string" ? p.padding : undefined,
     width: typeof p.width === "string" ? p.width : undefined,
     height: typeof p.height === "string" ? p.height : undefined,
+    fontSize: typeof p.fontSize === "string" ? p.fontSize : undefined,
   };
   const navigate = () => {
     if (node.action?.id !== "A001") return;
@@ -64,13 +66,13 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
   let view: ReactNode;
   switch (node.type) {
     case "Section": case "Container": case "Stack":
-      view = <section style={{ ...style, display: "flex", flexDirection: "column", gap: 12 }}>{children}</section>; break;
+      view = <section style={{ ...style, display: "flex", flexDirection: "column", gap: typeof p.gap === "string" ? p.gap : 12 }}>{children}</section>; break;
     case "Column":
-      view = <div style={{ ...style, display: "flex", flexDirection: "column", gap: 12 }}>{children}</div>; break;
+      view = <div style={{ ...style, display: "flex", flexDirection: "column", gap: typeof p.gap === "string" ? p.gap : 12 }}>{children}</div>; break;
     case "Row":
-      view = <div style={{ ...style, display: "flex", gap: 12, flexWrap: "wrap" }}>{children}</div>; break;
+      view = <div style={{ ...style, display: "flex", gap: typeof p.gap === "string" ? p.gap : 12, alignItems: p.align === "start" ? "flex-start" : p.align === "end" ? "flex-end" : p.align === "stretch" ? "stretch" : "center", flexWrap: "wrap" }}>{children}</div>; break;
     case "Grid":
-      view = <div style={{ ...style, display: "grid", gridTemplateColumns: `repeat(${Math.max(1, Math.min(6, Number(p.columns) || 2))},minmax(0,1fr))`, gap: 12 }}>{children}</div>; break;
+      view = <div style={{ ...style, display: "grid", gridTemplateColumns: `repeat(${Math.max(1, Math.min(6, Number(p.columns) || 2))},minmax(0,1fr))`, gap: typeof p.gap === "string" ? p.gap : 12 }}>{children}</div>; break;
     case "Spacer": view = <div style={{ ...style, height: String(p.height ?? "24px") }} />; break;
     case "Heading": view = <h2 style={style}>{text}</h2>; break;
     case "Text": view = <p style={style}>{text}</p>; break;
