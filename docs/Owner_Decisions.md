@@ -663,3 +663,17 @@ No new Component types, schema/migration or persistence contract; no Published c
 Atomic Undo/Redo and keyboard shortcut coverage for all supported design mutations; exact Draft structure round-trip; save failure/offline/conflict/recovery tests proving no data loss or stale overwrite; Chromium Desktop/Tablet/Mobile viewport and resize acceptance with no horizontal overflow or inaccessible controls; and exact-head Push CI plus PR CI passing on the same final commit.
 
 Authoritative implementation scope: [UI Building Module Roadmap, Phase 3](roadmap/08_ui-building-module.md#16-editing-reliability--responsive--owner-requested-phase-3).
+
+## 2026-12-31 — Roadmap 08 disposition and Roadmap 10 priority
+
+The owner decided:
+
+1. **Roadmap 08 — UI Building Module (lettered A–G):** preserve all phases and sub-scopes already performed, including their recorded implementation status and evidence. Do not undo or rewrite completed work.
+2. Every Roadmap 08 phase/sub-scope not yet implemented is **Indefinitely Deferred**, with very low likelihood of later resumption and no active delivery date. For partially implemented phases, preserve the implemented portion and defer only the remaining unimplemented scope. Do not mark partial phases complete.
+3. **Roadmap 10 — Building Module Enhancement (CLA):** becomes the current focus. It is a separate roadmap; CLA Phases 1–7 must not be mapped one-to-one to Roadmap 08 A–G.
+4. The next step on Roadmap 10 is to audit Phase 4 acceptance evidence against its documented exit gate. A merged PR alone is not sufficient evidence of full acceptance.
+5. CLA Phases 5–7 remain not started and gated. They require demonstrated Phase 4 acceptance and separate explicit owner authorization before implementation.
+6. Reopening any indefinitely deferred Roadmap 08 scope requires a new explicit owner request.
+
+This is a product-priority and documentation decision. It does not authorize implementation, production operations, merge or deployment.
+
