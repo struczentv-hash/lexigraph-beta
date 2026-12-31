@@ -1794,3 +1794,7 @@ body:has(.graph-focus-mode) { overflow: hidden !important; }
   .building-editor-properties-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .building-component-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Phase 4 validation summary occupies its own row inside the fixed fullscreen editor. */
+.building-editor-fullscreen>.building-editor:has(.building-validation-summary){grid-template-rows:56px auto minmax(0,1fr)}
+@media(max-width:760px){.building-editor-fullscreen>.building-editor:has(.building-validation-summary){grid-template-rows:auto auto minmax(0,1fr)}}
