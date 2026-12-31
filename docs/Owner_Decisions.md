@@ -642,3 +642,24 @@ The owner clarified the intended future Edit Mode experience. This records produ
 - No implementation, migration, production operation, configuration change, merge or deployment is authorized by this product clarification alone.
 
 Authoritative technical references: [Architecture and Scope](technical/UI%20Building%20Module/01_Architecture_and_Scope.md), [Page Management](technical/UI%20Building%20Module/02_Page_Management.md), and [Draft and Preview](technical/UI%20Building%20Module/09_Draft_and_Preview.md).
+
+
+## 2026-12-30 — UI Building Module Phase 3: Editing Reliability & Responsive
+
+The owner approved Phase 3 to follow Phase 2 Advanced Component Editing and precede the separate Draft Editor Acceptance phase. The scope is reliability and responsive verification of the existing shared Draft Editor.
+
+- **Undo/Redo:** PowerPoint-style history for move, resize, text, styling/property changes, add/delete, layout, group/ungroup and Layer ordering. `Ctrl/Cmd + Z` undoes; `Ctrl/Cmd + Y` and `Ctrl/Cmd + Shift + Z` redo. A logical single or batch edit must be atomic.
+- **Responsive:** verify the same Page at Desktop, Tablet and Mobile, including viewport changes and overflow/accessibility checks. Preserve existing component-specific responsive behavior and the approved Hybrid inheritance model. Do not invent breakpoint policy.
+- **Draft reliability:** preserve complete Component structure and identity through persistence/reload; expose accurate saved/unsaved and error/conflict states; never overwrite a newer server revision or discard local recovery work.
+- **Autosave boundary:** preserve the already-approved 800 ms debounce and bounded retry/recovery contract; Phase 3 does not create a new autosave policy.
+- **Canvas navigation:** reuse PR #183's existing 25%–200% zoom, pointer anchoring, Fit Page and 100% Reset. Zoom remains presentation state and is not saved as Page content.
+
+### Boundaries
+
+No new Component types, schema/migration or persistence contract; no Published content mutation outside the existing Publish lifecycle; no arbitrary code execution; no Existing Page Edit Mode or hard-coded System Page conversion; no production data operation or deployment.
+
+### Acceptance
+
+Atomic Undo/Redo and keyboard shortcut coverage for all supported design mutations; exact Draft structure round-trip; save failure/offline/conflict/recovery tests proving no data loss or stale overwrite; Chromium Desktop/Tablet/Mobile viewport and resize acceptance with no horizontal overflow or inaccessible controls; and exact-head Push CI plus PR CI passing on the same final commit.
+
+Authoritative implementation scope: [UI Building Module Roadmap, Phase 3](roadmap/08_ui-building-module.md#16-editing-reliability--responsive--owner-requested-phase-3).
