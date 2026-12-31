@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { PrismaService } from "../dist/prisma/prisma.service.js";
+import { PasswordHasher } from "../dist/auth/password-hasher.service.js";
 
 const port = 3189;
 const baseUrl = `http://127.0.0.1:${port}/api`;
@@ -17,6 +18,8 @@ child.stderr.on("data", chunk => { serverLog += chunk.toString(); });
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const createdPageIds = [];
 let userId = null;
+let adminId = null;
+let originalAdminHash = null;
 
 async function request(path, { method = "GET", token, body, expected = 200 } = {}) {
   const response = await fetch(`${baseUrl}${path}`, {
@@ -46,12 +49,16 @@ try {
   await prisma.$connect();
   await waitForServer();
 
+  // Earlier PostgreSQL HTTP acceptance scripts provision the sole ADMIN. Reuse it
+  // and restore its original hash at cleanup; never attempt to create a second ADMIN.
+  const adminRecord = await prisma.user.findFirst({ where: { role: "ADMIN" }, select: { id: true, username: true, passwordHash: true } });
+  assert(adminRecord, "The isolated CI database must contain its single ADMIN before Building acceptance.");
+  adminId = adminRecord.id;
+  originalAdminHash = adminRecord.passwordHash;
   const adminPassword = "phase4-admin-password";
-  const adminSetup = await request("/auth/bootstrap-admin", {
-    method: "POST", body: { username: `phase4-admin-${randomUUID()}`, password: adminPassword }, expected: 201,
-  });
-  assert(adminSetup.role === "ADMIN", "Bootstrap must provision the sole ADMIN.");
-  const admin = await login(adminSetup.username, adminPassword);
+  const passwordHasher = new PasswordHasher();
+  await prisma.user.update({ where: { id: adminId }, data: { passwordHash: await passwordHasher.hash(adminPassword) } });
+  const admin = await login(adminRecord.username, adminPassword);
 
   const userPassword = "phase4-user-password";
   const user = await request("/users", {
@@ -154,6 +161,7 @@ try {
     await prisma.buildingPage.deleteMany({ where: { id: { in: createdPageIds } } }).catch(() => {});
   }
   if (userId) await prisma.user.deleteMany({ where: { id: userId } }).catch(() => {});
+  if (adminId && originalAdminHash) await prisma.user.update({ where: { id: adminId }, data: { passwordHash: originalAdminHash } }).catch(() => {});
   await prisma.$disconnect().catch(() => {});
   child.kill("SIGTERM");
   await delay(300);
