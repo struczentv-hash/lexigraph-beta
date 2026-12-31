@@ -39,6 +39,6 @@
 ## Owner priority update — 31 December 2026
 
 - **Roadmap 08:** preserve all already completed/implemented work and its evidence. Any not-yet-implemented remainder is indefinitely deferred with very low likelihood of resumption. For partial phases, only the remaining unimplemented scope is deferred; do not relabel partial work as complete.
-- **Roadmap 10 (CLA):** current focus. Phase 4 is complete and merged. Phase 5 repository assessment is complete in [Existing Page Compatibility](technical/UI%20Building%20Module/14_Existing_Page_Compatibility.md). Owner policy sign-off remains required before Phase 6; Phase 6–7 remain gated. Phase 6–7 remain gated.
+- **Roadmap 10 (CLA):** current focus. Phase 4 is complete and merged. Phase 5 repository assessment is complete in [Existing Page Compatibility](technical/UI%20Building%20Module/14_Existing_Page_Compatibility.md). Owner policy sign-off remains required before Phase 6; Phase 6–7 remain gated.
 - Roadmap 08 A–G and Roadmap 10 CLA Phases 1–7 are separate tracks. No merge, deployment or production operation is authorized by this priority update.
 
