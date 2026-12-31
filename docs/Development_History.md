@@ -1552,3 +1552,13 @@ Git attribution: The Grand Prophet.
 - The proposal introduces no new product behavior and preserves the existing Component inventory, schema, migration and persistence contract. Existing Page Edit Mode, production data operations and deployment remain excluded.
 - Phase 4 acceptance scope is pending owner review. Documentation-first plan only; implementation and exact-head CI are not yet claimed.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-31 — Phase 4 Draft Editor Acceptance approved; implementation started
+
+- Owner approved the Phase 4 acceptance scope and explicitly instructed that the documentation PR be merged before creating the implementation PR.
+- PR #189 merged into `main` at `7f1274153effabb38ae9c390377ddca2845914bd` after its Push CI #52897967556 and PR CI #52897978944 passed.
+- Created implementation branch `feat/building-phase-4-draft-editor-acceptance` from the merged documentation commit.
+- Implementation is in progress. No test, CI, merge or deployment result is claimed in this entry.
+- Preserve the Phase 4 boundaries: existing V1 Components and persistence contract only; no Existing Page Edit Mode, schema/migrations, production data operations or deployment.
+- Git attribution: The Grand Prophet.
