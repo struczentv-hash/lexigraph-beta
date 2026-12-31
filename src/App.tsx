@@ -70,7 +70,7 @@ export default function App() {
   const [publishedContent, setPublishedContent] = useState<{ content: PublishedContent; page: PublishedPageContext } | null>(null);
   const [publishedRouteState, setPublishedRouteState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [navigationTriggers, setNavigationTriggers] = useState<NavigationTrigger[]>([]);
-  const [customPage, setCustomPage] = useState<{ title: string; slug: string; content: PublishedContent } | null>(null);
+  const [customPage, setCustomPage] = useState<{ pageId: string; title: string; slug: string; content: PublishedContent } | null>(null);
   const [customPageLoading, setCustomPageLoading] = useState(false);
   const [customPageError, setCustomPageError] = useState("");
   const [tokens, setTokens] = useState<Tokens | null>(null);
@@ -174,10 +174,29 @@ export default function App() {
     setCustomPageLoading(true);
     try {
       const result = await apiRequest<{ content: PublishedContent }>(`/building/public/${encodeURIComponent(trigger.page.slug)}`);
-      setCustomPage({ title: trigger.page.title, slug: trigger.page.slug, content: result.content });
+      setCustomPage({ pageId: trigger.pageId, title: trigger.page.title, slug: trigger.page.slug, content: result.content });
       setNotice("");
     } catch (error) {
       setCustomPageError(getApiErrorMessage(error, "Unable to open this Page."));
+    } finally {
+      setCustomPageLoading(false);
+    }
+  }, [apiRequest]);
+
+  const openExistingPageForEdit = useCallback(async (pageId: string) => {
+    setCustomPageLoading(true);
+    setCustomPageError("");
+    try {
+      const resolved = await apiRequest<{ pageId: string; draftId: string; revision: number }>(
+        `/building/pages/${encodeURIComponent(pageId)}/edit-mode`,
+      );
+      const target = `/admin/custom-configuration/building-mode/edit?pageId=${encodeURIComponent(resolved.pageId)}`;
+      window.history.pushState({ buildingMode: true, destination: "edit", pageId: resolved.pageId }, "", target);
+      setCustomPage(null);
+      setPage("building-mode");
+      setNotice("");
+    } catch (error) {
+      setCustomPageError(getApiErrorMessage(error, "This Page cannot be opened in Edit Page mode."));
     } finally {
       setCustomPageLoading(false);
     }
@@ -532,7 +551,11 @@ export default function App() {
         {notice && <p className="notice-banner" role="status">{notice}</p>}
         {customPageLoading && <section className="content-card"><p role="status">Opening Page…</p></section>}
         {customPageError && <section className="content-card"><p className="form-error" role="alert">{customPageError}</p></section>}
-        {customPage && <PublishedPage content={customPage.content} page={{ title: customPage.title, slug: customPage.slug }} />}
+        {customPage && <PublishedPage
+          content={customPage.content}
+          page={{ title: customPage.title, slug: customPage.slug }}
+          onEditPage={account.role === "ADMIN" ? () => { void openExistingPageForEdit(customPage.pageId); } : undefined}
+        />}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
         {!customPage && !customPageLoading && !customPageError && <>
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
