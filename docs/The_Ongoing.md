@@ -5,7 +5,7 @@
 
 ## Current product stage
 
-**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5 (Existing Page Compatibility) is complete and merged in PR #196. Phase 6 (Existing Page Edit Mode) implementation and automated acceptance are complete in PR #197; exact-head Push CI #3760 and PR CI #3761 passed on `1aca10e809797d25badebfd1d9f124018c5f16db`. Owner review/merge remains pending. Existing hard-coded React application UI remains outside this structured BuildingPage editor; the Phase B Edit mode placeholder is being replaced by the contextual Existing Page entry.
+**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5 (Existing Page Compatibility) is complete and merged in PR #196. Phase 6 (Existing Page Edit Mode) implementation and automated acceptance are complete in PR #197; the latest exact-head Push CI and PR CI passed (final run IDs are recorded in PR #197). Owner review/merge remains pending. Existing hard-coded React application UI remains outside this structured BuildingPage editor; the Phase B Edit mode placeholder is being replaced by the contextual Existing Page entry.
 
 ## Verified baseline
 
