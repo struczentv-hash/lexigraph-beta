@@ -66,6 +66,15 @@ try {
   await request("/building/pages", { method: "POST", token: regularUser.accessToken, body: { title: "Unauthorized Draft" }, expected: 403 });
   console.log("✓ Building ADMIN/USER endpoint authorization");
 
+  const targetPage = await request("/building/pages", {
+    method: "POST", token: admin.accessToken,
+    body: { title: `Phase 4 target ${randomUUID().slice(0, 8)}` }, expected: 201,
+  });
+  createdPageIds.push(targetPage.id);
+  await request(`/building/pages/${targetPage.id}/publish`, {
+    method: "POST", token: admin.accessToken, body: { expectedRevision: targetPage.draft.revision }, expected: 201,
+  });
+
   const created = await request("/building/pages", {
     method: "POST", token: admin.accessToken,
     body: { title: `Phase 4 acceptance ${randomUUID().slice(0, 8)}` }, expected: 201,
@@ -79,7 +88,7 @@ try {
       id: "root", type: "Section", props: { background: "#FFFFFF" },
       children: [{
         id: "phase4-button", type: "Button", props: { text: "Published snapshot", offsetX: 12 },
-        action: { id: "A001", input: { slug: "phase4-target" } },
+        action: { id: "A001", input: { slug: targetPage.slug } },
         bindings: [{ property: "text", bindingId: "D001" }],
         stateConfig: { builtIn: { Normal: { color: "#172238" } } },
         responsiveProps: { tablet: { offsetX: 20 }, mobile: { offsetX: 4 } },
@@ -88,8 +97,8 @@ try {
     },
   };
 
-  // The Action target is validated at publish time; save/reopen is deliberately tested
-  // independently from publication with the complete supported metadata shape.
+  // The Action target is a real published test Page, so the complete metadata snapshot
+  // passes the same reference validation used by the production Draft save path.
   const saved = await request(`/building/pages/${created.id}/draft`, {
     method: "PUT", token: admin.accessToken,
     body: { expectedRevision: created.draft.revision, content }, expected: 200,
