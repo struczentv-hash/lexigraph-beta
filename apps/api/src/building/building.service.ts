@@ -410,6 +410,23 @@ export class BuildingService {
     assertExistingBuildingPageDraft(page);
     validateBuildingContent(page.draft.content);
     await this.validateBuildingReferences(page.draft.content);
+    const pageLinkTargets = collectBuildingPageLinkTargets(page.draft.content);
+    if (pageLinkTargets.length) {
+      const targets = await this.prisma.buildingPage.findMany({
+        where: { slug: { in: pageLinkTargets } },
+        select: { slug: true, exposure: true, activeVersionNumber: true },
+      });
+      const bySlug = new Map(targets.map(target => [target.slug, target]));
+      for (const slug of pageLinkTargets) {
+        const target = bySlug.get(slug);
+        if (!target || target.exposure !== "PAGE_LINK" || target.activeVersionNumber === null) {
+          throw new BadRequestException({
+            code: "BUILDING_EDIT_PAGE_LINK_UNAVAILABLE",
+            message: `Page Link target "${slug}" is missing, unpublished, or not exposed as a Page Link.`,
+          });
+        }
+      }
+    }
     return {
       pageId: page.id,
       draftId: page.draft.id,
