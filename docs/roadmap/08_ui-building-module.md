@@ -1,6 +1,6 @@
 # UI Building Module Roadmap
 
-Status: ACTIVE
+Status: Historical baseline — unimplemented scope indefinitely deferred
 **Date:** 29 December 2026  
 **Documented by:** The Grand Prophet
 
@@ -528,3 +528,16 @@ Verify the existing implementation end to end against the approved Building Modu
 - Push CI and PR CI both pass on the exact same final PR HEAD.
 
 **Completion is not inferred from CI alone:** report implementation, CI, merge and production status separately. No production deployment is included in Phase 4.
+
+## 18. Owner decision — Roadmap 08 scope disposition (31 December 2026)
+
+This decision preserves the historical implementation record and does not undo, rewrite or downgrade work already performed.
+
+- All completed or implemented portions remain unchanged, with their existing PR references, CI evidence and status distinctions preserved.
+- For every phase or sub-scope in Roadmap 08 that has not yet been implemented, the remaining scope is **Indefinitely Deferred**. The likelihood of resuming that deferred scope is very low; there is no active delivery date or implementation commitment.
+- For partially implemented phases, retain the implemented portion and its evidence exactly as recorded. Only the not-yet-implemented remainder is indefinitely deferred. A partial phase must not be relabeled fully complete.
+- This disposition applies to Roadmap 08's lettered Phases A–G and their remaining unimplemented scope. It does not cancel, replace or retroactively redefine completed work.
+- Reopening any deferred Roadmap 08 scope requires a new explicit owner request. Do not infer authorization from work on another roadmap.
+- Roadmap 10 — Building Module Enhancement Roadmap (CLA) is the current focus and remains a distinct roadmap. Its numbered CLA phases are not equivalent to Roadmap 08's lettered A–G phases.
+- This is a documentation/product-scope decision only. It authorizes no code change, migration, production operation, merge or deployment.
+
