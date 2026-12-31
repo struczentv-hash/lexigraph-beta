@@ -250,7 +250,7 @@ Latest CI run #3446 (head `3e1c947`): frontend/backend/database checks passed. C
 
 ## Building Module — Phase 4 Draft Editor Acceptance
 
-**Status:** Owner requested Phase 4 after the Phase 3 merge. A proposed acceptance plan is documented in the roadmap and Draft/Preview technical specification; its scope awaits owner review and implementation has not started.
+**Status:** Owner approved the Phase 4 acceptance scope on 31 December 2026. Implementation is underway in Draft PR #190; no implementation or CI completion is claimed yet.
 
 **Proposed execution boundary:** acceptance and integration verification of the existing Draft Editor against already-approved contracts. Do not introduce new user-facing behavior, product policy, Component types, schema/migrations or persistence semantics under this phase. Cover ADMIN authorization and ownership, Draft create/open/edit/save/reload, existing component and hierarchy operations, Undo/Redo, responsive Desktop/Tablet/Mobile behavior, save/offline/failure/conflict/recovery states, Live/Full Preview separation, Preview mutation isolation and structured validation navigation. Use isolated test data only.
 
