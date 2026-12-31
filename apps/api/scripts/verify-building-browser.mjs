@@ -15,8 +15,8 @@ const json = (route, status, value) => route.fulfill({ status, contentType: "app
 const pageId = "00000000-0000-4000-8000-000000000111";
 const targetSlug = "published-target";
 const blank = { schemaVersion: 1, root: { id: "root", type: "Section", props: { background: "#FFFFFF", padding: "24px" }, children: [] } };
-let draft = { revision: 1, content: blank };
-let page = { id: pageId, title: "Browser Test Page", slug: "browser-test-page", exposure: "UNLISTED", activeVersionNumber: null, draft };
+let draft = { id: "00000000-0000-4000-8000-000000000211", pageId, revision: 1, content: blank };
+let page = { id: pageId, title: "Browser Test Page", slug: "browser-test-page", exposure: "NAVIGATION", activeVersionNumber: 1, draft };
 let savedContent = null;
 let lastPutContent = null;
 let failNextSaves = 0;
@@ -67,7 +67,14 @@ async function main() {
       if (path === "/api/media/me") return json(route, 200, { avatar: null, avatarInitial: "O", preferences: [] });
       if (path.startsWith("/api/media/assets/") && path.endsWith("/read-url")) return json(route, 200, { url: `https://mock-media.test/${path.split("/")[4]}` });
       if (path === "/api/admin-diagnostic/public-settings") return json(route, 200, { icon: null });
-      if (path === "/api/building/public/navigation-triggers") return json(route, 200, []);
+      if (path === "/api/building/public/navigation-triggers") return json(route, 200, [{
+        id: "00000000-0000-4000-8000-000000000212", label: "Browser Test Page", pageId, position: 0,
+        page: { title: "Browser Test Page", slug: "browser-test-page", activeVersionNumber: 1 },
+      }]);
+      if (path === "/api/building/public/browser-test-page") return json(route, 200, { content: blank, page: { title: "Browser Test Page", slug: "browser-test-page" } });
+      if (path === `/api/building/pages/${pageId}/edit-mode` && method === "GET") return json(route, 200, {
+        pageId, draftId: draft.id, revision: draft.revision, title: page.title, slug: page.slug,
+      });
       if (path === "/api/building/pages" && method === "GET") return json(route, 200, pages.map(item => ({ ...item, draft: item.draft ? { revision: item.draft.revision, updatedAt: new Date().toISOString() } : null })));
       if (path === "/api/building/pages" && method === "POST") return json(route, 201, page);
       if (path === `/api/building/pages/${pageId}` && method === "GET") return json(route, 200, page);
@@ -107,6 +114,19 @@ async function main() {
     await pageView.getByLabel("Password").fill("test-password");
     await pageView.getByRole("button", { name: /Sign in/ }).click();
     await pageView.getByRole("button", { name: "Admin" }).waitFor();
+    await pageView.getByRole("button", { name: "Browser Test Page", exact: true }).waitFor();
+    await pageView.getByRole("button", { name: "Browser Test Page", exact: true }).click();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
+    await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/edit\?pageId=/);
+    await pageView.locator(".building-editor").waitFor();
+    assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Browser Test Page"),
+      "Contextual Edit Page must open the exact Page Draft in the shared editor.");
+    assert(pageView.url().includes(pageId), "Contextual Edit Page route must retain the exact Page UUID.");
+    await pageView.getByRole("button", { name: "Exit", exact: true }).click();
+    await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
+    console.log("✓ Admin contextual Edit Page opens the exact existing Draft and exits safely");
+
     await pageView.getByRole("button", { name: "Admin" }).click();
     await pageView.getByRole("button", { name: "Custom Configuration" }).click();
     await pageView.locator(".workspace-main").evaluate(element => { element.style.setProperty("--media-workspace-image", 'url("https://background.test/global.png")'); element.style.setProperty("--media-workspace-fit", "cover"); });
