@@ -143,7 +143,7 @@ export default function BuildingModeWorkspace({apiRequest}:{apiRequest:ApiReques
  const selectedNode=useMemo(()=>locate(content.root,selected),[content,selected]);
  const selectedNodes=useMemo(()=>selectionRoots(content.root,selectedIds).map(nodeId=>locate(content.root,nodeId)).filter((node):node is Node=>!!node),[content,selectedIds]);
  const validationIssues=useMemo(()=>collectDraftValidationIssues(content,propertySchemas),[content,propertySchemas]);
- const jumpToValidationIssue=(issue:ValidationIssue)=>{setPreview("edit");setSelected(issue.componentId);setSelectedIds([issue.componentId]);setTab(issue.group);setActivePanel("properties");window.requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-building-property="'+issue.property+'"]')?.focus());};
+ const jumpToValidationIssue=(issue:ValidationIssue)=>{setPreview("edit");setSelected(issue.componentId);setSelectedIds([issue.componentId]);setTab(issue.group);setActivePanel("properties");window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{const control=document.querySelector<HTMLElement>('.building-editor-properties [data-building-property="'+issue.property+'"]');control?.scrollIntoView({block:"center"});control?.focus({preventScroll:true});}));};
  const commonProperties=useMemo(()=>{
   if(!selectedNodes.length)return [];
   const first=propertySchemas[selectedNodes[0].type]??{};
