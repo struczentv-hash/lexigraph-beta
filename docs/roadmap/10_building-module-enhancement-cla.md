@@ -2,7 +2,7 @@
 
 **Roadmap ID:** `BUILDING-ENHANCEMENT-CLA`  
 **Version label:** `CLA` = Clarification  
-**Status:** Phase 1–4 complete and merged; Phase 5 inventory/specification in progress; Phase 6–7 not started.  
+**Status:** Phase 1–4 complete and merged; Phase 5 repository assessment complete, owner policy sign-off pending; Phase 6–7 not started.  
 **Date:** 31 December 2026  
 **Documented by:** The Grand Prophet
 
@@ -117,28 +117,27 @@ The following automated checks are required. CI run numbers must be filled from 
 
 ## 7. Phase 5 (CLA) — Existing Page Compatibility
 
-**Status: repository inventory and draft compatibility specification prepared; owner review and exit-gate approval pending.**
+**Status: repository assessment complete; owner policy sign-off pending before Phase 6.**
 
 **Goal:** Establish which existing Pages can safely enter the shared visual editor before exposing an Edit Page action.
 
-**Repository baseline:** `main` at `5b38ed474e3737b6b49d112a75245316f9531ecd` (31 December 2026). The repository evidences structured BuildingPage/Draft/PublishedVersion records and separate React-rendered application destinations. It does not establish a production Page census or Assistant/System provenance inventory. See [14 — Existing Page Compatibility](../technical/UI%20Building%20Module/14_Existing_Page_Compatibility.md) for the evidence and proposed policy.
+**Completed assessment:** [14 — Existing Page Compatibility](../technical/UI%20Building%20Module/14_Existing_Page_Compatibility.md) records the repository-backed inventory and final compatibility assessment.
 
-**Workstreams**
-- Inventory existing Pages, Drafts, Published Versions and UI/asset origins.
-- Classify structured Building Pages, Assistant/System-created structured assets, hard-coded React/System UI and mixed structures.
-- Define non-destructive compatibility strategies; no adapter is selected by assumption.
-- Identify protected System UI regions and assets and require backend-enforceable boundaries.
-- Define eligibility, exact Page/Draft identity and no-existing-Draft behavior.
-- Record production-data and asset-provenance gaps without querying production or fabricating inventory.
+**Confirmed findings**
+- Structured BuildingPage/Draft/PublishedVersion is the only repository-evidenced existing Page lifecycle suitable for direct Shared Visual Editor reuse.
+- The current Building Page controller is ADMIN-only, but the inspected service paths do not enforce a complete `isSystem` protection policy.
+- A Page may have no Draft; save supports creating one at expectedRevision zero, so Edit Page entry must explicitly avoid invoking that path implicitly.
+- ImageReference validation currently checks a string/length only. BuildingPage/Draft has no MediaAsset relation or Page-image resolver/authorization contract.
+- Reusable Definitions are independent structured snapshots and do not prove Page origin. Page schema has no Assistant/System provenance field.
+- Existing Lexigraph application destinations are React-rendered and have no BuildingPage Draft identity; no mixed React/structured representation was established.
 
-**Current findings**
-- Structured BuildingPage is the only repository-evidenced Page representation with an existing Draft/Published lifecycle.
-- Existing SPA destinations are React-rendered and do not have BuildingPage Draft identity in the inspected route model.
-- Assistant/System Page provenance and mixed React/structured Page representation are not established by current schema evidence.
-- `BuildingPage.isSystem` exists, but the inspected service paths do not establish a complete protected-region enforcement policy.
+**Compatibility disposition**
+- Candidate: `isSystem=false` BuildingPage with an existing valid Draft and fully supported/authorized Component and reference tree.
+- Excluded: `isSystem=true` Pages, missing-Draft Pages, unverified Assistant/System-origin content, unresolved media references, hard-coded React/System UI and unclassified mixed structures.
+- Reuse the exact Page/Draft identity. No automatic Draft creation, React/DOM/screenshot conversion, speculative adapter or Published Version mutation.
+- Production Page census is explicitly unavailable; no production database query is part of this assessment.
 
-**Exit gate:** Repository inventory and classification reviewed; production census/provenance/asset gaps resolved or explicitly excluded; compatibility strategy, protected-region policy, eligibility rules and no-existing-Draft policy explicitly approved by the owner. No automatic conversion, unauthorized Draft creation or Published mutation.
-
+**Exit gate:** Repository assessment is complete. Owner sign-off is still required for the conservative eligibility/protected-region/media/no-existing-Draft policy before Phase 6. No Phase 6 implementation, schema/migration, production data operation or deployment is included.
 ## 8. Phase 6 (CLA) — Existing Page Edit Mode
 
 **Goal:** Extend the shared Building Module editor to eligible existing Pages without creating a separate editor.
