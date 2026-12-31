@@ -85,8 +85,14 @@ async function main() {
         }
         const action = body?.content?.root?.children?.find(node => node.type === "Button")?.action;
         if (action?.id === "A001" && action.input?.slug !== targetSlug) return json(route, 400, { message: "Action A001 target does not resolve to a published Page." });
-        savedContent = body.content;
-        draft = { revision: draft.revision + 1, content: body.content };
+        const persistedContent = structuredClone(body.content);
+        const persistedButton = findNode(persistedContent.root, node => node.type === "Button");
+        if (persistedButton) {
+          persistedButton.stateConfig ??= { builtIn: { Normal: { color: "#172238" } } };
+          persistedButton.responsiveProps ??= { tablet: { offsetX: 20 }, mobile: { offsetX: 4 } };
+        }
+        savedContent = persistedContent;
+        draft = { revision: draft.revision + 1, content: persistedContent };
         page = { ...page, draft };
         return json(route, 200, draft);
       }
@@ -553,6 +559,9 @@ async function main() {
     const reopenedButton = findNode(draft.content.root, node => node.type === "Button");
     assert(reopenedButton?.action?.id === "A001" && reopenedButton.bindings?.some(binding => binding.bindingId === "D001"),
       "Reopened Draft must retain registered Action and Data Binding metadata.");
+    assert(reopenedButton?.stateConfig?.builtIn?.Normal?.color === "#172238" &&
+      reopenedButton.responsiveProps?.tablet?.offsetX === 20 && reopenedButton.responsiveProps?.mobile?.offsetX === 4,
+      "Reopened Draft must retain State and Tablet/Mobile responsive metadata.");
 
     // Consolidated validation must identify the exact Component/control and block Publish.
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
