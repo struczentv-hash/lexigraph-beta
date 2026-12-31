@@ -98,6 +98,9 @@ jobs:
       - name: Verify Phase 2.1 persistent Domain APIs against PostgreSQL
         run: node apps/api/scripts/verify-domain-api.mjs
 
+      - name: Verify Building Module Phase 4 API acceptance against PostgreSQL
+        run: node apps/api/scripts/verify-building-api.mjs
+
       - name: Verify Phase 2.2 Bond APIs against PostgreSQL
         run: node apps/api/scripts/verify-bond-apis.mjs
 
