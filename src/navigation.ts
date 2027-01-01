@@ -28,7 +28,6 @@ export const PRIMARY_NAVIGATION: readonly PrimaryNavigationItem[] = [
   { id: "admin", label: "Admin", icon: "⌑", landingPage: "overview", pages: ["overview", "users", "custom-configuration", "custom-configuration-preview-pin", "custom-configuration-edit-mode"], children: [
     { page: "users", label: "Quản lý người dùng" },
     { page: "custom-configuration", label: "Custom Configuration" },
-    { page: "custom-configuration-edit-mode", label: "Edit Mode" },
   ], adminOnly: true },
 ] as const;
 export function getPrimaryNavigation(role: NavigationRole): readonly PrimaryNavigationItem[] {
