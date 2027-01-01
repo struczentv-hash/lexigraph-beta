@@ -207,6 +207,37 @@ async function main() {
     await pageView.getByRole("button", { name: "Open Drafts & Pages to fix", exact: true }).click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
     await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
+    const adapterPanel = pageView.locator(".application-page-bindings");
+    await adapterPanel.getByRole("heading", { name: "Application Page Adapters" }).waitFor();
+    await adapterPanel.getByLabel("Published Page").nth(0).selectOption(applicationVocabularyPageId);
+    await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(0).click();
+    await adapterPanel.getByText(/Currently bound to Application Vocabulary Page/).waitFor();
+    await pageView.getByRole("button", { name: "Từ vựng", exact: true }).click();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
+    await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/edit\\?pageId=" + applicationVocabularyPageId));
+    assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Application Vocabulary Page"),
+      "Vocabulary must open its exact bound Page Draft without a Navigation Trigger.");
+    await pageView.getByRole("button", { name: "Exit", exact: true }).click();
+    await pageView.waitForURL(/\\/admin\\/custom-configuration\\/building-mode\\/drafts$/);
+    await adapterPanel.getByLabel("Published Page").nth(1).selectOption(applicationGraphPageId);
+    await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(1).click();
+    await adapterPanel.getByText(/Currently bound to Application Graph Page/).waitFor();
+    await pageView.getByRole("button", { name: "Map từ vựng", exact: true }).click();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
+    await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/edit\\?pageId=" + applicationGraphPageId));
+    assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Application Graph Page"),
+      "Graph must open its exact bound Page Draft without a Navigation Trigger.");
+    await pageView.getByRole("button", { name: "Exit", exact: true }).click();
+    await pageView.waitForURL(/\\/admin\\/custom-configuration\\/building-mode\\/drafts$/);
+    await pageView.getByRole("button", { name: "Map từ vựng", exact: true }).click();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    await hiddenUiLabel.click();
+    assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI OFF must hide the Graph adapter entry point.");
+    assert(await pageView.getByRole("button", { name: "Edit Page", exact: true }).count() === 0, "Graph edit entry point must be hidden while the global toggle is OFF.");
+    await hiddenUiLabel.click();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     await pageView.setViewportSize({ width: 1440, height: 900 });
     console.log("✓ Admin contextual Edit Page opens exact Draft; desktop/mobile in-flow control and eligibility diagnostics route to Drafts & Pages");
 
