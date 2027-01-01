@@ -105,6 +105,29 @@ describe("Published Building Phase 2 layout and visibility", () => {
 });
 
 
+describe("Published Vocabulary functional block layout sizing", () => {
+  it("applies saved functional block widths to the flex item wrapper instead of shrinking to intrinsic content", () => {
+    const html = renderToStaticMarkup(
+      <PublishedPage
+        page={{ title: "Vocabulary", slug: "vocabulary" }}
+        content={{ schemaVersion: 1, root: { id: "root", type: "Row", props: { width: "100%", gap: "24px" }, children: [
+          { id: "word-list", type: "VocabularyWordList", props: { width: "320px" }, children: [] },
+          { id: "details", type: "Column", props: { width: "70%" }, children: [
+            { id: "selected", type: "VocabularySelectedWord", props: { width: "100%" }, children: [] },
+          ] },
+        ] } }}
+        renderApplicationRegion={key => <section data-runtime-block={key}>Runtime block</section>}
+      />,
+    );
+    expect(html).toContain('class="published-row"');
+    expect(html).toContain('data-published-node-type="VocabularyWordList"');
+    expect(html).toContain('style="width:27%;min-width:0;box-sizing:border-box"');
+    expect(html).toContain('data-published-node-type="Column"');
+    expect(html).toContain('style="width:70%;min-width:0;box-sizing:border-box"');
+    expect(html).toContain("Runtime block");
+  });
+});
+
 describe("Protected ApplicationRegion rendering", () => {
   it("mounts only the explicitly supplied protected runtime region inside the shared Page tree", () => {
     const html = renderToStaticMarkup(

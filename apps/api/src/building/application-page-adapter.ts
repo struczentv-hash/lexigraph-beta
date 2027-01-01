@@ -29,7 +29,7 @@ function vocabularyBlocks(prefix: string, unique = false): Record<string, unknow
     {
       id: safePrefix + "-layout-row" + suffix(), type: "Row", props: { width: "100%", gap: "24px", align: "start" },
       children: [
-        { id: ids[1], type: "VocabularyWordList", props: { width: "320px", hidden: false }, children: [] },
+        { id: ids[1], type: "VocabularyWordList", props: { width: "27%", hidden: false }, children: [] },
         {
           id: safePrefix + "-detail-column" + suffix(), type: "Column", props: { width: "70%", gap: "16px" }, responsiveProps: { mobile: { width: "100%" } },
           children: [

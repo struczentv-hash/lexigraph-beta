@@ -424,6 +424,15 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 @media(max-width:680px){.admin-shell{display:block}.sidebar{position:static;width:100%;height:auto;padding:13px 14px;border-right:0;border-bottom:1px solid var(--line)}.sidebar-brand{padding:0 5px 13px}.sidebar-caption{display:none}.side-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar-bottom{grid-template-columns:1fr 1fr;align-items:center;margin-top:10px}.profile-chip{grid-column:1/-1;padding:8px 5px}.nav-item{padding:9px 8px;font-size:10px}.workspace-topbar{height:54px;padding:0 15px;font-size:10px}.topbar-user{font-size:0}.topbar-user strong{font-size:10px}.page-content{padding:26px 14px 42px}.page-heading h1{font-size:29px}.stat-grid{grid-template-columns:1fr}.quick-card,.reset-form{align-items:stretch;flex-direction:column}.quick-card .primary-button{width:100%;justify-content:center}.login-card{padding:27px 22px}.detail-grid{grid-template-columns:1fr}}
 
 
+/* Published functional Page layout sizing */
+.published-row > [data-published-node-type] { min-width: 0; box-sizing: border-box; }
+@media (max-width: 900px) {
+  .published-row > [data-published-node-type="VocabularyWordList"],
+  .published-row > [data-published-node-type="Column"] {
+    width: 100% !important;
+  }
+}
+
 /* Persistent vocabulary workspace */
 .vocab-workspace{display:grid;gap:18px}
 .vocab-editor{margin-bottom:2px}
@@ -1217,7 +1226,7 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 .vocab-detail { min-width: 0; }
 .vocab-profile-shell { display: grid; gap: clamp(16px, 2vw, 24px); min-width: 0; min-height: 70vh; padding: clamp(18px, 2.5vw, 34px); border: 1px solid var(--color-border); border-radius: 20px; background: var(--color-surface-strong); box-shadow: 0 10px 34px rgba(25,39,68,.05); }
 .vocab-profile-heading { padding-bottom: 8px; border-bottom: 1px solid var(--color-border); }
-.vocab-profile-heading h2 { margin: 4px 0 0; color: var(--color-text-heading); font-family: Manrope,sans-serif; font-size: clamp(30px, 4vw, 46px); line-height: 1.08; letter-spacing: -.05em; overflow-wrap: anywhere; }
+.vocab-profile-heading h2 { margin: 4px 0 0; color: var(--color-text-heading); font-family: Manrope,sans-serif; font-size: clamp(30px, 4vw, 46px); line-height: 1.08; letter-spacing: -.05em; overflow-wrap: break-word; }
 .vocab-profile-shell > .vocab-section-heading { margin: 0; }
 .vocab-profile-shell > .vocab-section-heading h2 { font-size: clamp(21px, 2.2vw, 27px); }
 .vocab-profile-shell > .vocab-editor { margin: 0; }

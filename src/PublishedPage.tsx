@@ -53,7 +53,7 @@ function RenderNode({ node, page, renderApplicationRegion, embedded }: { node: N
     background: typeof p.background === "string" ? p.background : undefined,
     color: typeof p.color === "string" ? p.color : undefined,
     padding: typeof p.padding === "string" ? p.padding : undefined,
-    width: typeof p.width === "string" ? p.width : undefined,
+    width: typeof p.width === "string" && !["Section", "Container", "Stack", "Column", "Row", "Grid", "VocabularyPageTitle", "VocabularyWordList", "VocabularyAddEditForm", "VocabularySelectedWord", "VocabularySenseList"].includes(node.type) ? p.width : undefined,
     height: typeof p.height === "string" ? p.height : undefined,
     fontSize: typeof p.fontSize === "string" ? p.fontSize : undefined,
   };
@@ -71,7 +71,7 @@ function RenderNode({ node, page, renderApplicationRegion, embedded }: { node: N
     case "Column":
       view = <div style={{ ...style, display: "flex", flexDirection: "column", gap: typeof p.gap === "string" ? p.gap : 12 }}>{children}</div>; break;
     case "Row":
-      view = <div style={{ ...style, display: "flex", gap: typeof p.gap === "string" ? p.gap : 12, alignItems: p.align === "start" ? "flex-start" : p.align === "end" ? "flex-end" : p.align === "stretch" ? "stretch" : "center", flexWrap: "wrap" }}>{children}</div>; break;
+      view = <div className="published-row" style={{ ...style, display: "flex", gap: typeof p.gap === "string" ? p.gap : 12, alignItems: p.align === "start" ? "flex-start" : p.align === "end" ? "flex-end" : p.align === "stretch" ? "stretch" : "center", flexWrap: "wrap" }}>{children}</div>; break;
     case "Grid":
       view = <div style={{ ...style, display: "grid", gridTemplateColumns: `repeat(${Math.max(1, Math.min(6, Number(p.columns) || 2))},minmax(0,1fr))`, gap: typeof p.gap === "string" ? p.gap : 12 }}>{children}</div>; break;
     case "Spacer": view = <div style={{ ...style, height: String(p.height ?? "24px") }} />; break;
@@ -101,7 +101,16 @@ function RenderNode({ node, page, renderApplicationRegion, embedded }: { node: N
   }
   const offsetX = Number(p.offsetX) || 0, offsetY = Number(p.offsetY) || 0, rotation = Number(p.rotation) || 0;
   const hasTransform = !containsApplicationRegion(node) && (offsetX !== 0 || offsetY !== 0 || rotation !== 0);
-  return <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={hasTransform ? { transform: `translate(${offsetX}px, ${offsetY}px) rotate(${rotation}deg)`, transformOrigin: "center" } : undefined}>{view}</div>;
+  const ownsLayoutWidth = ["Section", "Container", "Stack", "Column", "Row", "Grid", "VocabularyPageTitle", "VocabularyWordList", "VocabularyAddEditForm", "VocabularySelectedWord", "VocabularySenseList"].includes(node.type);
+  return <div
+    data-published-node-type={node.type}
+    onMouseEnter={() => setHovered(true)}
+    onMouseLeave={() => setHovered(false)}
+    style={{
+      ...(ownsLayoutWidth && typeof p.width === "string" ? { width: node.type === "VocabularyWordList" && p.width === "320px" ? "27%" : p.width, minWidth: 0, boxSizing: "border-box" as const } : {}),
+      ...(hasTransform ? { transform: `translate(${offsetX}px, ${offsetY}px) rotate(${rotation}deg)`, transformOrigin: "center" } : {}),
+    }}
+  >{view}</div>;
 }
 export default function PublishedPage({ content, page, onEditPage, editDiagnostic, onOpenDrafts, showEditEntryPoint, renderApplicationRegion, embedded }: {
   content: PublishedContent;

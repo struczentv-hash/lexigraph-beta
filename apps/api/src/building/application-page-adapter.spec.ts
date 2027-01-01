@@ -31,11 +31,16 @@ describe("Application Page adapter contract", () => {
 describe("Vocabulary Functional Asset structure", () => {
   it("provisions exactly five named blocks in a responsive two-column layout", () => {
     const content = createVocabularyPageContent();
-    const root = content.root as { children: Array<{ type: string; children?: Array<{ type: string }> }> };
+    const root = content.root as { children: Array<{ type: string; props?: Record<string, unknown>; children?: Array<{ type: string; props?: Record<string, unknown> }> }> };
     const types: string[] = [];
     const visit = (node: { type: string; children?: Array<{ type: string; children?: any[] }> }) => { types.push(node.type); (node.children ?? []).forEach(child => visit(child)); };
     visit(root as any);
     for (const type of VOCABULARY_FUNCTIONAL_BLOCKS) expect(types.filter(value => value === type)).toHaveLength(1);
+    const row = (root.children ?? []).find(node => node.type === "Row");
+    const list = row?.children?.find(node => node.type === "VocabularyWordList");
+    const detail = row?.children?.find(node => node.type === "Column");
+    expect(list?.props).toMatchObject({ width: "27%" });
+    expect(detail?.props).toMatchObject({ width: "70%" });
     validateApplicationPageRegion(content, "VOCABULARY");
   });
 

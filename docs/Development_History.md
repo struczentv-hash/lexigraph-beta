@@ -1,3 +1,14 @@
+## 2027-01-01 — Vocabulary Published layout width hotfix started (PR #205)
+
+- Owner reported that the unedited default Vocabulary Page renders with severely compressed Word List, WordProfile and Sense content.
+- Repository inspection identified that PublishedPage applies saved width values to inner native elements but not to the outer flex-item wrapper used by functional blocks; layout containers also need their saved width on the flex item to prevent intrinsic-content shrinkage.
+- Updated the default Word List width from a fixed 320px to 27%, retained the 70% detail column, and updated PublishedPage to apply layout widths to the wrappers for layout containers and Vocabulary functional blocks.
+- Added a render-time compatibility mapping for the original PR #204 default `VocabularyWordList` width (`320px`) to 27%, so already-provisioned snapshots receive the corrected proportion without mutating persisted data; the renderer regression test covers this case.
+- Added narrow-viewport stacking for the Vocabulary Word List and detail Column, and regression tests for published wrapper widths and default layout proportions.
+- Scope is limited to Published Vocabulary rendering/default layout. No existing Draft or Published Version data is rewritten; existing saved layouts remain unchanged and receive correct rendering of their saved width values.
+- PR #205 is open for CI verification. No merge, deployment, production data mutation or production testing.
+- Git attribution: The Grand Prophet.
+
 ## 2026-12-31 — Global Hidden UI reorientation after PR #197 (PR #198)
 
 - Owner corrected the Existing Page Edit Mode product interpretation: each supported Page has its normal UI plus Page-specific hidden edit entry points, hidden by default.
