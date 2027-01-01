@@ -210,7 +210,7 @@ async function main() {
     const vocabularyColumn = findNode(applicationVocabularyDraft.content.root, node => node.type === "Column");
     assert(vocabularyColumn?.children?.[0]?.type === "VocabularySelectedWord", "A functional block must be movable and the new order must persist in the Draft.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
-    await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode$/);
+    await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
 
     await pageView.getByRole("button", { name: "Map từ vựng", exact: true }).click();
     const graphEdit = pageView.locator(".page-edit-entry-point button");
