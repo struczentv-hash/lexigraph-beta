@@ -651,7 +651,7 @@ export class BuildingService {
           page = await tx.buildingPage.create({
             data: {
               title: "Vocabulary",
-              slug: "lexigraph-vocabulary",
+              slug: "lexigraph-vocabulary-" + randomUUID().slice(0, 8),
               isSystem: true,
               exposure: "UNLISTED",
               createdByAdminId: admin.id,
