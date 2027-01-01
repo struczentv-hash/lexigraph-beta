@@ -28,7 +28,7 @@ function vocabularyBlocks(prefix: string): Record<string, unknown>[] {
       children: [
         { id: ids[1], type: "VocabularyWordList", props: { width: "320px", hidden: false }, children: [] },
         {
-          id: prefix + "-detail-column", type: "Column", props: { width: "calc(100% - 344px)", gap: "16px" },
+          id: prefix + "-detail-column", type: "Column", props: { width: "70%", gap: "16px" }, responsiveProps: { mobile: { width: "100%" } },
           children: [
             { id: ids[2], type: "VocabularyAddEditForm", props: { width: "100%", hidden: false }, children: [] },
             { id: ids[3], type: "VocabularySelectedWord", props: { width: "100%", hidden: false }, children: [] },
