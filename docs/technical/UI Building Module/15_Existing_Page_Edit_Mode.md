@@ -234,3 +234,111 @@ PR #200 merged the documentation correction. The owner has now approved one inte
 
 **Status:** Approved scope; initial frontend implementation and regression coverage are in PR #201. Exact-head CI and Chromium acceptance remain pending. No merge or deployment is claimed.
 **Git attribution:** The Grand Prophet.
+
+
+## 13. Owner-approved functional Page blocks — PR #201 pivot (1 January 2027)
+
+This section supersedes the earlier single-ApplicationRegion design for the Vocabulary and Graph application destinations. The previous region may remain as a legacy compatibility marker during conversion, but it is not the editable unit and must not remain the single monolithic runtime slot. The editor must expose multiple named functional blocks.
+
+### 13.1 Vocabulary block inventory — first delivery
+
+Vocabulary is the first implementation target and must be completed for owner review before Graph work begins.
+
+| Stable block identity | Editor/Layers display name | Functional responsibility |
+| --- | --- | --- |
+| vocabulary-page-title | Page title | Existing page heading/title UI |
+| vocabulary-word-list | Word List | Search/list presentation and existing selection interaction |
+| vocabulary-word-form | Add/Edit Word form | Existing add/edit form UI and actions |
+| vocabulary-selected-word | Selected Word information | Details for the currently selected WordProfile |
+| vocabulary-senses | Sense list | Senses for the currently selected WordProfile |
+
+The stable identity must not depend on display text, current ordering, or viewport. Each block must map to the corresponding existing React/domain region without cloning or reimplementing its state.
+
+### 13.2 Graph block inventory — gated until Vocabulary review
+
+| Stable block identity | Editor/Layers display name | Functional responsibility |
+| --- | --- | --- |
+| graph-page-controls | Page title and actions | Graph title and page-level action controls |
+| graph-canvas | Graph canvas | Canvas and its toolbar as one functional block |
+| graph-bond-management | Bond Management | Existing Bond Management UI |
+| graph-clusters | Clusters | Existing Cluster UI and actions |
+
+Do not implement or expose these Graph blocks until the Vocabulary block implementation has been presented for owner review. This ordering is an explicit delivery gate, not permission to omit Graph from the eventual architecture.
+
+### 13.3 Canvas and Layers behavior
+
+Every functional block:
+
+- Appears as an independently named item on the editor Canvas and in Layers.
+- Is selectable as a layout object. Selection must not activate the block's internal domain controls.
+- Shows a faithful preview of its actual application UI, using the existing application renderer and live shared state. Do not replace the preview with a generic placeholder or screenshot.
+- Supports layout-only move, ordering, resize/dimensions, visual style and visibility editing.
+- Has independent Desktop and Mobile layout values. Editing one viewport must not unintentionally overwrite the other.
+- Cannot be deleted or duplicated through Canvas, Layers, keyboard shortcuts, context menus or APIs.
+- Remains present in Layers while hidden and can be made visible again from Layers.
+- Coexists with ordinary Building Components such as Text and Image, which the Admin may add around or between functional blocks.
+
+The protected behavior is the block's domain interaction while in editor mode, not the block's layout. Normal published rendering must continue to expose its ordinary controls and functionality.
+
+### 13.4 Shared state and domain behavior
+
+- Functional blocks are layout boundaries over existing application UI, not independent applications or duplicated state containers.
+- Existing state ownership and event flow remain authoritative. Selecting a Word in Word List updates Selected Word information and Sense list without a separate synchronization mechanism or duplicated data.
+- Existing add/edit, selection, graph drag/node interactions and all other current workflows remain operational in the normal Page.
+- Graph full-screen mode, overlays, dialogs and modal portals must retain their existing viewport and stacking behavior after Graph is split into blocks.
+- Editor selection/drag/resize gestures must not leak into application interactions, and application interactions must not accidentally move or resize a block.
+
+### 13.5 Draft persistence must not touch transient user data
+
+- Layout save, autosave, token refresh, resolver refresh, editor re-entry and Publish must not reset or overwrite in-progress application form input or other transient domain state.
+- Keep layout persistence separate from domain/form state. The editor persists only the structured Page layout and supported ordinary Building Components; it must not serialize transient Word form values, search text, selected Word state, graph drag state or other live domain data into the Page document.
+- Token refresh must renew authorization without remounting or resetting the live domain workspace. If a refresh genuinely requires a remount, preserve state through an explicit, tested state-lifecycle mechanism.
+- Add regression tests for unsaved Add/Edit Word input across token refresh and layout save, and for shared selected-Word state across the Word List, Selected Word and Sense blocks.
+
+### 13.6 Immediate Edit and automatic Page/Draft/Published provisioning
+
+- Clicking the Vocabulary Edit button opens the Vocabulary Page editor immediately. No manual Adapter binding, ApplicationRegion setup, Navigation Trigger or Draft creation step is shown to the Admin.
+- Automatically provision the exact application Page, its Draft and a default active Published version when absent. This is explicitly owner-authorized for Vocabulary and Graph only.
+- Provisioning must be idempotent under concurrent requests and retries, enforce ADMIN authorization, use stable code-owned Page identities, and never create duplicates.
+- Default Page content/layout must match the current application UI at Desktop and Mobile and support both Light and Dark themes.
+- Provisioning must not overwrite an existing owner-authored Page, Draft, Published version or custom surrounding content. Existing records must be reconciled by stable identity and an explicit compatibility path, not by display label or route order.
+
+### 13.7 Legacy single-ApplicationRegion conversion
+
+For an existing Page already bound through the previous one-block ApplicationRegion model:
+
+1. Resolve and lock the exact Page and its Draft/Published version identities.
+2. Preserve the entire surrounding structured Building Component tree, including ordering, IDs, content, references and user-authored components.
+3. Replace only the legacy application region with the new functional block set at the corresponding location.
+4. Preserve the former region's surrounding layout intent as closely as the new multi-block structure permits; do not silently discard unsupported data.
+5. Retain revision/history and ensure rollback/recovery remains possible.
+6. Make conversion transactional and idempotent. On any validation failure, leave the original Page, Draft and Published version unchanged and report a diagnostic.
+7. Never overwrite an existing custom Page or its surrounding content with generated defaults.
+
+Conversion must be covered by fixtures for empty/default Pages, legacy bound Pages with surrounding Text/Image content, already-converted Pages, malformed legacy regions, and retry/concurrency cases.
+
+### 13.8 Vocabulary-first implementation and acceptance gate
+
+Do not begin Graph implementation until the owner has reviewed the Vocabulary result.
+
+Vocabulary acceptance must demonstrate on a clean test database:
+- Enabling Edit Mode as ADMIN and clicking Vocabulary Edit opens the editor immediately.
+- All five named functional blocks appear on Canvas and Layers with faithful current-UI previews.
+- Each block can be selected, moved, reordered, resized, styled and hidden/shown; hidden blocks remain restorable in Layers.
+- Blocks cannot be deleted or duplicated.
+- Desktop and Mobile layouts can be configured independently; Light and Dark themes remain correct.
+- Ordinary Text/Image components can be added around the functional blocks.
+- Selecting a Word updates the Selected Word and Sense blocks through shared state; adding/editing words still works in the real Page.
+- Token refresh and layout save do not lose unsaved form input.
+- Existing surrounding content survives legacy conversion.
+- Draft save and Publish update the real Vocabulary Page layout while preserving domain functionality and Published Version isolation.
+- Exact Page identity, ADMIN authorization, revision checks, rollback and failure atomicity pass.
+- Exact-head Push CI and PR CI pass, including Chromium Desktop/Mobile coverage.
+
+Only after owner review/acceptance of Vocabulary may Graph work begin. Graph must then pass equivalent block-level checks plus node dragging, full-screen takeover and dialog/modal regression.
+
+### 13.9 Production boundary
+
+This approval authorizes implementation and isolated development/test/CI provisioning or migrations as required. It does not authorize production migration, production data mutation, merge, deployment or production testing. Production operations remain blocked pending separate explicit approval.
+
+**Git attribution:** The Grand Prophet.
