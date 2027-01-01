@@ -1775,3 +1775,16 @@ Git attribution: The Grand Prophet.
 - Started follow-up branch fix/vocabulary-page-auto-provision-and-blocks from verified main. Corrective work is documentation-first and Vocabulary-only; Graph remains blocked pending owner review of Vocabulary.
 - No source implementation or tests are claimed by this audit entry. No production operation, merge or deployment was performed.
 - Git attribution: The Grand Prophet.
+
+
+## 2027-01-01 — Owner selects Hybrid Building Module architecture (Option C)
+
+- Owner explicitly selected Option C — Hybrid.
+- Recorded the distinction between shared code-owned Functional Asset Registry definitions and independently persisted Page component instances.
+- Drafts must own independent clones of the Page tree and mutable instance configuration; Draft and Published cannot share mutable nodes or layout/style/responsive/visibility objects.
+- Normal Published rendering and editor Canvas preview use the same registered implementation/renderer contract with different interaction policies.
+- Existing domain state and transient form/search/selection state remain outside serialized Page layout.
+- Added explicit Registry compatibility/versioning, Draft snapshot lifecycle, idempotent Vocabulary/Graph provisioning and transactional legacy ApplicationRegion conversion requirements.
+- Vocabulary remains first; Graph is gated on Vocabulary owner review.
+- Documentation-only architecture update. No source implementation, schema migration, tests, CI, merge, deployment or production test is claimed by this entry.
+- Git attribution: The Grand Prophet.
