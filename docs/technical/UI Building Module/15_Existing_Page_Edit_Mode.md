@@ -232,5 +232,5 @@ PR #200 merged the documentation correction. The owner has now approved one inte
 - Verify existing Draft editing, revision conflict/recovery, Preview, Publish/Rollback and Published isolation.
 - Run exact-head Push CI and PR CI, Chromium desktop/mobile, API authorization tests and migration/schema checks if schema changes are independently justified.
 
-**Status:** Approved scope; audit/documentation baseline recorded. Source implementation, CI, merge and deployment are not yet claimed.
+**Status:** Approved scope; initial frontend implementation and regression coverage are in PR #201. Exact-head CI and Chromium acceptance remain pending. No merge or deployment is claimed.
 **Git attribution:** The Grand Prophet.
