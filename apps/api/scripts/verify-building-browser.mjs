@@ -251,9 +251,11 @@ async function main() {
     await adapterPanel.getByLabel("Published Page").nth(1).selectOption(applicationGraphPageId);
     await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(1).click();
     await adapterPanel.getByText(/Currently bound to Application Graph Page/).waitFor();
-    await pageView.getByRole("button", { name: "Map từ vựng", exact: true }).click();
-    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    await pageView.goto(`${base}/graph`);
     await pageView.getByText("Graph workspace is loading.", { exact: true }).waitFor();
+    await pageView.locator(".edit-mode-menu summary").click();
+    await hiddenUiLabel.click();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
     await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/edit\\?pageId=" + applicationGraphPageId));
     await pageView.getByText("Protected application region · GRAPH", { exact: true }).waitFor();
