@@ -183,7 +183,7 @@ async function main() {
     assert(!(await hiddenUiToggle.isChecked()), "Global Edit Mode must default to OFF after sign-in.");
     await hiddenUiToggle.check();
     await pageView.getByRole("button", { name: "Từ vựng", exact: true }).click();
-    assert(await hiddenUiToggle.isChecked(), "Global Edit Mode state must survive navigation between application Pages.");
+    assert(await pageView.getByRole("button", { name: "Edit", exact: true }).count() === 1, "Global Edit Mode state must survive navigation and reveal the current Page button.");
     const vocabularyEdit = pageView.getByRole("button", { name: "Edit", exact: true });
     await vocabularyEdit.waitFor();
     await vocabularyEdit.click();
