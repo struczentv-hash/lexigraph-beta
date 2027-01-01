@@ -7,6 +7,7 @@ import AppearanceSettings from "./AppearanceSettings";
 import MediaWorkspace from "./MediaWorkspace";
 import WorkspaceManager from "./WorkspaceManager";
 import VocabularyWorkspace from "./VocabularyWorkspace";
+import { VocabularyFunctionalBlock, VocabularyFunctionalProvider } from "./VocabularyFunctionalRuntime";
 import { getPrimaryNavigation, isPrimaryNavigationActive, type NavigationPage } from "./navigation";
 import TsvImportWorkspace from "./TsvImportWorkspace";
 import VocabularyPackWorkspace from "./VocabularyPackWorkspace";
@@ -632,7 +633,7 @@ export default function App() {
         />}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && applicationPageState === "loading" && !applicationPage && <section className="content-card"><p role="status">Loading Vocabulary Page…</p></section>}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && applicationPageState === "error" && <section className="content-card"><p className="form-error" role="alert">{applicationPageError}</p></section>}
-        {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && applicationPage?.key === "VOCABULARY" && applicationPage.accountId === account.id && <PublishedPage content={applicationPage.content} page={applicationPage.page} embedded showEditEntryPoint={showHiddenUi} onEditPage={showHiddenUi && account.role === "ADMIN" ? () => { void openApplicationPageForEdit("VOCABULARY", applicationPage.pageId); } : undefined} renderApplicationRegion={key => key === "VOCABULARY" ? activeWorkspaceId ? <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} /> : <p role="status">Vocabulary workspace is loading.</p> : null} />}
+        {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && applicationPage?.key === "VOCABULARY" && applicationPage.accountId === account.id && activeWorkspaceId && <VocabularyFunctionalProvider apiRequest={apiRequest} workspaceId={activeWorkspaceId}><PublishedPage content={applicationPage.content} page={applicationPage.page} embedded showEditEntryPoint={showHiddenUi} onEditPage={showHiddenUi && account.role === "ADMIN" ? () => { void openApplicationPageForEdit("VOCABULARY", applicationPage.pageId); } : undefined} renderApplicationRegion={key => <VocabularyFunctionalBlock block={key as "VocabularyPageTitle" | "VocabularyWordList" | "VocabularyAddEditForm" | "VocabularySelectedWord" | "VocabularySenseList"} />} /></VocabularyFunctionalProvider>}
         
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && applicationPageState === "unbound" && <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
         {!customPage && !customPageLoading && !customPageError && <>
