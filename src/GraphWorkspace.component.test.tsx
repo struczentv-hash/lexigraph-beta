@@ -488,7 +488,7 @@ describe("GraphWorkspace lifecycle regressions", () => {
   it("keeps Graph fullscreen and settings controls operational in the bound workspace", async () => {
     const { apiRequest } = createApi();
     let tree = await renderLoaded(apiRequest);
-    const focusToggle = findElement(tree, element => element.type === "button" && element.props.className === "graph-focus-toggle");
+    const focusToggle = findElement(tree, element => element.type === "button" && String(element.props.className).includes("graph-focus-toggle"));
     expect(focusToggle).toBeTruthy();
     focusToggle.props.onClick();
     tree = flushRender({ apiRequest, workspaceId: "workspace-a" });
@@ -498,7 +498,7 @@ describe("GraphWorkspace lifecycle regressions", () => {
     expect(textContent(exitFocus)).toContain("Exit Focus Mode");
     exitFocus.props.onClick();
     tree = flushRender({ apiRequest, workspaceId: "workspace-a" });
-    const settingsToggle = findElement(tree, element => element.type === "button" && element.props.className === "graph-settings-toggle");
+    const settingsToggle = findElement(tree, element => element.type === "button" && String(element.props.className).includes("graph-settings-toggle"));
     settingsToggle.props.onClick();
     tree = flushRender({ apiRequest, workspaceId: "workspace-a" });
     expect(findElement(tree, element => element.type === "section" && element.props.role === "dialog" && element.props.className === "graph-settings-overlay")).toBeTruthy();
