@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { AuthGuard } from "../auth/auth.guard.js";
 import { RolesGuard } from "../auth/roles.guard.js";
 import { REQUIRED_ROLES_KEY } from "../auth/roles.decorator.js";
-import { BuildingController } from "./building.controller.js";
+import { BuildingApplicationController, BuildingController } from "./building.controller.js";
 
 function contextFor(user?: { id: string; username: string; role: "ADMIN" | "USER"; sessionId: string }): ExecutionContext {
   const handler = () => undefined;
@@ -46,6 +46,10 @@ describe("Building Controller authorization contract", () => {
     }))).toThrow(ForbiddenException);
   });
 
+  it("requires authentication but does not restrict bound application Page reads to ADMIN", () => {
+    expect(Reflect.getMetadata(GUARDS_METADATA, BuildingApplicationController)).toEqual([AuthGuard]);
+    expect(reflector.getAllAndOverride(REQUIRED_ROLES_KEY, [BuildingApplicationController])).toBeUndefined();
+  });
   it("rejects a request without an authenticated user", () => {
     expect(() => guard.canActivate(contextFor())).toThrow(UnauthorizedException);
   });
