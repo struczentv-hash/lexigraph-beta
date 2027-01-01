@@ -164,6 +164,7 @@ async function main() {
     await pageView.getByRole("button", { name: "Admin" }).waitFor();
     const hiddenUiToggle = pageView.locator(".edit-mode-menu input[type=checkbox]");
     const hiddenUiLabel = pageView.locator(".edit-mode-menu label");
+    await pageView.locator(".edit-mode-menu summary").click();
     await hiddenUiLabel.waitFor();
     assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI must default to OFF after sign-in.");
     await hiddenUiLabel.click();
