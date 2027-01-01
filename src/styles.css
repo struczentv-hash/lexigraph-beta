@@ -860,6 +860,7 @@ h1 { margin: 0; font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spac
 .workspace-main > * { position: relative; z-index: 1; }
 .workspace-main > .workspace-topbar { z-index: 40; }
 .page-content { position: relative; isolation: isolate; }
+.page-content:has(.building-editor-fullscreen) { z-index: 1300; }
 .page-content::before {
   z-index: 0;
   background-image: var(--media-panel-image, none);
