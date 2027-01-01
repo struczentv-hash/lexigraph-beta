@@ -1705,3 +1705,15 @@ Git attribution: The Grand Prophet.
 - Phase 6 is not complete. Cross-Page desktop/mobile Chromium acceptance and exact-final-head Push/PR CI remain pending. No production data operation, schema migration, configuration change, deployment or merge.
 - Git attribution: The Grand Prophet.
 
+## 2027-01-01 — PR #199 Application Page Adapter and protected runtime integration
+
+- Added nullable unique `BuildingPage.applicationPageKey` and migration `20270101000000_application_page_adapter_bindings` for code-owned `VOCABULARY`/`GRAPH` bindings.
+- Added the `ApplicationRegion` Component and validation requiring exactly one matching, visible, childless protected runtime region in the bound Page's Draft and active Published Version.
+- Added Admin-only binding inventory/update and exact edit-mode resolver routes, plus an authenticated Published application Page read route.
+- Added Admin binding management to Drafts & Pages. Binding never creates a Page or Draft and does not delete prior Page content when moving a binding.
+- Integrated Vocabulary and Graph application destinations with bound Published Page trees. Their existing React workspaces mount inside the protected region; the editor renders a placeholder for that region and edits the same surrounding structured tree.
+- Added Draft-save, Publish and rollback region-integrity checks and expected-Page-ID validation before editor navigation.
+- Extended Chromium acceptance to exercise Admin toggle visibility, binding setup, Vocabulary/Graph access without Navigation Triggers, exact Page/Draft routing and protected region rendering. Exact-head CI and browser results remain pending.
+- No production migration, production data operation, configuration change, deployment or merge.
+- Git attribution: The Grand Prophet.
+
