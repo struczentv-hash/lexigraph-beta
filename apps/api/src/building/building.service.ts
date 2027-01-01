@@ -676,7 +676,8 @@ export class BuildingService {
           if (migrated.changed) {
             validateBuildingContent(migrated.content);
             validateApplicationPageRegion(migrated.content, "VOCABULARY");
-            const versionNumber = (page.activeVersionNumber ?? 0) + 1;
+            const previousVersionNumber = page.activeVersionNumber;
+            const versionNumber = (previousVersionNumber ?? 0) + 1;
             const serialized = JSON.stringify(migrated.content);
             await tx.buildingPublishedVersion.create({
               data: {
@@ -691,6 +692,9 @@ export class BuildingService {
               where: { id: page.id },
               data: { activeVersionNumber: versionNumber },
               include: { draft: true },
+            });
+            await tx.buildingPublicationEvent.create({
+              data: { pageId: page.id, action: "PUBLISHED", activatedVersionNumber: versionNumber, previousVersionNumber, actorAdminId: admin.id },
             });
             activeContent = migrated.content;
           }
@@ -737,6 +741,9 @@ export class BuildingService {
             where: { id: page.id },
             data: { activeVersionNumber: version.versionNumber },
             include: { draft: true },
+          });
+          await tx.buildingPublicationEvent.create({
+            data: { pageId: page.id, action: "PUBLISHED", activatedVersionNumber: version.versionNumber, previousVersionNumber: null, actorAdminId: admin.id },
           });
         }
         return { pageId: page.id, title: page.title, slug: page.slug, activeVersionNumber: page.activeVersionNumber };
