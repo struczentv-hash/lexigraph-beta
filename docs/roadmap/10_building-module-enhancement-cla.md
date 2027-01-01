@@ -2,7 +2,7 @@
 
 **Roadmap ID:** `BUILDING-ENHANCEMENT-CLA`  
 **Version label:** `CLA` = Clarification  
-**Status:** Phase 1–5 complete and merged; PR #197 is a merged Phase 6 baseline but does not satisfy the later global Hidden UI clarification; corrective implementation and acceptance remain required; Phase 7 not started.  
+**Status:** Phase 1–5 complete and merged; PR #199 is a merged Phase 6 implementation baseline, but its manual Application Page binding/configuration UX does not satisfy the owner's 1 January 2027 Edit Mode clarification. Documentation correction is recorded; corrective implementation and acceptance remain required. Phase 7 not started.  
 **Date:** 31 December 2026  
 **Documented by:** The Grand Prophet
 
@@ -306,3 +306,47 @@ PR #199 now introduces the first end-to-end implementation for the two approved 
 
 The implementation is still awaiting exact-head CI and Chromium acceptance. No production deployment or production test is claimed.
 
+
+## 8C. Owner correction — Edit Mode UX contract after PR #199 (1 January 2027)
+
+This section supersedes earlier Phase 6 descriptions wherever they make manual Application Page Adapter setup, ApplicationRegion authoring, or Navigation Trigger setup a prerequisite for Admins to edit a Page.
+
+### Authoritative user journey
+
+- Every Page has its own **Edit** button, hidden by default.
+- The one global Admin-only Edit Mode switch lives at **/custom configuration/Edit mode**.
+- OFF hides every Page Edit button. ON reveals the Edit buttons across all Pages.
+- Admin navigates to the target Page and clicks its Edit button. The exact Page opens immediately in the existing Shared Visual Editor.
+- No manual Graph Adapter, Vocabulary Adapter, ApplicationRegion, binding-panel, or Navigation Trigger setup is required from the Admin.
+- Navigation Triggers remain independent navigation features.
+- Adapter and protected runtime mechanisms may remain internal only when provisioned/resolved automatically and invisible as a manual prerequisite. They must not condition whether the Admin can reveal or click the Page Edit button.
+
+### Existing implementation mismatch — PR #199
+
+PR #199 is merged, but its implementation does not yet satisfy this clarified contract:
+
+- The global Show hidden UI checkbox is rendered in the authenticated app top bar, not at the required Custom Configuration Edit Mode location.
+- Vocabulary and Graph editing depend on manual bindings through BuildingPage.applicationPageKey.
+- The bound Page must contain exactly one matching ApplicationRegion in both Draft and Published content.
+- When Graph is unbound, the app displays **Graph adapter is not configured** and offers **Configure Application Page Adapter**. This is an Admin-facing setup gate explicitly rejected by the owner.
+- The current binding-based implementation therefore does not provide an Edit button on every Page independently of manual Adapter setup.
+
+### Corrective implementation direction
+
+- Implement the requested per-Page Edit buttons and the global switch at the exact Custom Configuration location.
+- Make ON/OFF visibility global across all Pages, not conditional on an Admin-created binding.
+- Make each button resolve and open the exact Page being viewed immediately.
+- Remove manual Adapter/Navigation Trigger configuration from the user journey. Do not require the owner to create or bind ApplicationRegion content to unlock Edit Mode.
+- Retain necessary internal compatibility/security mechanisms automatically, without exposing their configuration as a prerequisite.
+- Preserve ADMIN authorization, exact target identity, Shared Visual Editor reuse, Draft-only save, Preview, Publish/Rollback, revision checks and Published Version isolation.
+- Add regression/browser acceptance for every Page Edit button hidden by default, global reveal across navigation, immediate exact-target editor opening, USER denial, Draft/Published isolation, and absence of Adapter/Trigger setup gates.
+
+### Status and authorization
+
+- **PR #199: Merged** on 1 January 2027. Its merge is not proof that the clarified Edit Mode contract is satisfied.
+- **Documentation correction:** this hotfix records the authoritative owner contract and the verified mismatch.
+- **Corrective source implementation:** not included in this documentation hotfix; requires its own implementation scope/authorization and verification.
+- Do not claim CI Passed, Deployed, or Production Tested without corresponding evidence.
+- Phase 6 remains incomplete against the clarified owner contract. Phase 7 remains not started.
+
+**Git attribution:** The Grand Prophet.

@@ -1,6 +1,6 @@
 # 15 — Existing Page Edit Mode (CLA Phase 6)
 
-**Status:** Application Page Adapter direction approved by the owner on 31 December 2026; implementation and acceptance are in progress under PR #199.
+**Status:** PR #199 merged on 1 January 2027 as an implementation baseline. Its manual Application Page binding UX does not satisfy the owner's 1 January 2027 clarification; corrective implementation and acceptance remain required.
 **Roadmap:** Building Module Enhancement Roadmap (CLA), Phase 6
 **Phase 5 baseline:** PR #196 merged; compatibility rules remain binding
 **Previous baseline:** PR #197 merged; its Navigation-Trigger-only entry mechanism is superseded
@@ -144,3 +144,49 @@ Bound Page Draft saves, Publish and rollback validate that the protected region 
 
 When unbound, Vocabulary/Graph keep their existing React workspace. With global Hidden UI ON, Admin sees a configuration path to Drafts & Pages; once bound, the Page-specific Edit Page entry point is shown on the destination without any Navigation Trigger. Ordinary USER accounts never receive the Edit Mode menu or edit callbacks.
 
+
+## 11. Authoritative owner correction — no manual Adapter or Trigger setup (1 January 2027)
+
+This section is authoritative and supersedes earlier requirements in this document wherever they make manual Application Page Adapter configuration, ApplicationRegion authoring, or Navigation Trigger setup a prerequisite for Edit Mode.
+
+### 11.1 Required product behavior
+
+- Every Page has its own **Edit** button.
+- Every Edit button is hidden by default.
+- The global Edit Mode control is located at **/custom configuration/Edit mode**.
+- The control is one Admin-only ON/OFF switch:
+  - OFF: all Page Edit buttons are hidden.
+  - ON: all Page Edit buttons across Pages are visible.
+- The Admin navigates to the Page they want to edit and clicks that Page's Edit button.
+- Clicking Edit immediately opens the editor for that exact Page. The Admin must not first configure an Adapter, bind a Page, create an ApplicationRegion, or configure a Navigation Trigger.
+
+### 11.2 Technical interpretation
+
+- A Page-specific Edit button is a first-class part of each Page's authoring affordance, not an entry point that appears only after a manually configured adapter binding.
+- Navigation Triggers are independent navigation features and must never be a prerequisite for Edit Mode.
+- Graph Adapter, Vocabulary Adapter, ApplicationRegion, and other runtime compatibility mechanisms are not concepts the Admin must understand or configure to edit a Page.
+- Internal adapters may be retained or redesigned where technically necessary, but provisioning and resolution must be automatic from the Admin's perspective. An internal adapter must not create a manual setup gate or hide the Page's Edit button.
+- The editor must resolve the exact Page currently being viewed. It must not silently open another Page or Draft.
+- If a Page has a genuine technical incompatibility, show a clear system diagnostic and keep the Admin out of the wrong editor target; do not direct the Admin to configure Adapter infrastructure as the normal workflow.
+
+### 11.3 Verified PR #199 mismatch
+
+The merged PR #199 implementation currently:
+- places the global Show hidden UI checkbox in the authenticated application top bar instead of /custom configuration/Edit mode;
+- gates Vocabulary and Graph edit entry points on manual applicationPageKey bindings;
+- requires one matching protected ApplicationRegion in both the Draft and active Published Version;
+- exposes **Graph adapter is not configured** / **Configure Application Page Adapter** when Graph has no binding.
+
+These behaviors conflict with Sections 11.1–11.2. PR #199 is merged, but Phase 6 is not complete against the current owner contract.
+
+### 11.4 Preserved safeguards and acceptance
+
+The correction changes the Admin experience, not the security or data-integrity requirements:
+- ADMIN-only visibility and backend authorization remain mandatory.
+- Each Edit button must open the exact Page's existing editable target.
+- Reuse the Shared Visual Editor and existing Draft/Preview/Publish/Rollback lifecycle.
+- Save Draft must not mutate the Published Version; Publish remains the explicit publication operation.
+- Preserve revision/conflict handling, ownership checks, protected runtime behavior and existing Page data.
+- Acceptance must prove: all Page Edit buttons hidden by default; one global switch at the specified route reveals them across Page navigation; clicking each button immediately opens its exact Page; USER cannot access editing; Draft edits do not affect Published content before Publish; and no manual Adapter or Navigation Trigger setup is required.
+
+**Git attribution:** The Grand Prophet.
