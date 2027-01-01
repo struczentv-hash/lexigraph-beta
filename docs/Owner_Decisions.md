@@ -856,3 +856,20 @@ The owner selects and approves **Option C — Hybrid** as the canonical architec
 This decision supersedes any earlier description that implies Draft and Published share mutable component instances/configuration. It approves the architecture and documentation update only; it does not itself authorize production migration, merge, deployment or production testing.
 
 **Git attribution:** The Grand Prophet.
+
+
+### Explicit supersession — Draft creation and Registry complexity (1 January 2027)
+
+This clarification is authoritative and replaces the earlier contradictory restrictions listed below. The following older statements are historical and no longer operative:
+
+- **Owner Decisions § Phase 5/Phase 6 compatibility rules (entries around 1 January 2027, including the earlier PR #201/PR #199 corrective contract):** “existing Draft required” and “no implicit Draft creation” are superseded for the approved Page Edit workflow.
+- **Owner Decisions § 8C, Corrective implementation direction:** the requirement to reuse an existing Draft without creating one is superseded where no Draft exists.
+- **Owner Decisions § 8D, Integrated workstreams / compatibility diagnostics:** any wording that forbids creating a missing Draft is superseded by this clarification.
+
+**Single current rule:** On Edit, reopen the exact Page's existing Draft if one exists. If it does not exist and the Page has an active Published Version, create the Draft by cloning that Published snapshot. For the owner-approved Vocabulary/Graph identities, idempotently provision the Page, Draft and default Published Version when absent. Never overwrite an existing Draft or Published Version; preserve exact Page identity, revision safety and Published isolation.
+
+**Registry rule:** Maintain one current Functional Asset implementation/renderer contract. Do not retain multiple historical renderer implementations in parallel. When the persisted structure changes incompatibly, write an explicit, tested migration before using the new structure; do not silently reinterpret stored instances. Do not introduce a database migration when no persisted structure changes.
+
+**Canvas layout rule:** Use a freeform, spatial Canvas inspired by Canva. Admins can drag components to arbitrary new positions and insert them between/around existing components. Show live alignment guides for edges, centers and alignment with other components while dragging; support snapping/alignment without forcing a rigid sequential list layout. Keep Desktop and Mobile layout configurations independent.
+
+This clarification supersedes only the earlier Draft-creation prohibitions and multi-renderer compatibility requirements identified above. All other security, exact identity, content preservation, Draft/Published isolation, revision, Preview, Publish and Rollback safeguards remain in force.
