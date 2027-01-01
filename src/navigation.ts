@@ -25,9 +25,9 @@ export const PRIMARY_NAVIGATION: readonly PrimaryNavigationItem[] = [
     { page: "history", label: "Lịch sử thay đổi" },
   ] },
   { id: "appearance", label: "Giao diện", icon: "◐", landingPage: "appearance", pages: ["appearance"], children: [] },
-  { id: "admin", label: "Admin", icon: "⌑", landingPage: "overview", pages: ["overview", "users", "custom-configuration", "custom-configuration-preview-pin"], children: [
+  { id: "admin", label: "Admin", icon: "⌑", landingPage: "overview", pages: ["overview", "users", "custom-configuration", "custom-configuration-preview-pin", "custom-configuration-edit-mode"], children: [
     { page: "users", label: "Quản lý người dùng" },
-    { page: "custom-configuration", label: "Custom Configuration" },
+    { page: "custom-configuration", label: "Custom Configuration" },\n    { page: "custom-configuration-edit-mode", label: "Edit Mode" },
   ], adminOnly: true },
 ] as const;
 export function getPrimaryNavigation(role: NavigationRole): readonly PrimaryNavigationItem[] {
