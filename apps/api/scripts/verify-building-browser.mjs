@@ -126,10 +126,11 @@ async function main() {
     await pageView.getByLabel("Password").fill("test-password");
     await pageView.getByRole("button", { name: /Sign in/ }).click();
     await pageView.getByRole("button", { name: "Admin" }).waitFor();
-    const hiddenUiToggle = pageView.getByLabel("Show hidden UI");
-    await hiddenUiToggle.waitFor();
+    const hiddenUiToggle = pageView.locator(".edit-mode-menu input[type=checkbox]");
+    const hiddenUiLabel = pageView.locator(".edit-mode-menu label");
+    await hiddenUiLabel.waitFor();
     assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI must default to OFF after sign-in.");
-    await hiddenUiToggle.check();
+    await hiddenUiLabel.click();
     await pageView.getByRole("button", { name: "Từ vựng", exact: true }).click();
     assert(await hiddenUiToggle.isChecked(), "Global Hidden UI state must survive navigation between application Pages.");
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).waitFor();
@@ -160,11 +161,13 @@ async function main() {
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
     await pageView.getByRole("heading", { name: "Application Page Adapters", exact: true }).waitFor();
     await pageView.getByText("Not bound — the original React workspace remains active.", { exact: true }).first().waitFor();
-    await hiddenUiToggle.uncheck();
+    await hiddenUiLabel.click();
+    assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI must switch OFF when its visible label is clicked.");
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
     assert(await pageView.getByRole("button", { name: "Edit Page", exact: true }).count() === 0,
       "Turning global Hidden UI OFF must hide the Page-specific edit entry point.");
-    await hiddenUiToggle.check();
+    await hiddenUiLabel.click();
+    assert(await hiddenUiToggle.isChecked(), "Global Hidden UI must switch ON when its visible label is clicked.");
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
 
