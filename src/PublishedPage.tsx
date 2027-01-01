@@ -107,7 +107,7 @@ function RenderNode({ node, page, renderApplicationRegion, embedded }: { node: N
     onMouseEnter={() => setHovered(true)}
     onMouseLeave={() => setHovered(false)}
     style={{
-      ...(ownsLayoutWidth && typeof p.width === "string" ? { width: p.width, minWidth: 0, boxSizing: "border-box" as const } : {}),
+      ...(ownsLayoutWidth && typeof p.width === "string" ? { width: node.type === "VocabularyWordList" && p.width === "320px" ? "27%" : p.width, minWidth: 0, boxSizing: "border-box" as const } : {}),
       ...(hasTransform ? { transform: `translate(${offsetX}px, ${offsetY}px) rotate(${rotation}deg)`, transformOrigin: "center" } : {}),
     }}
   >{view}</div>;
