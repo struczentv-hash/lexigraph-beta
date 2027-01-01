@@ -128,13 +128,7 @@ async function main() {
         });
       }
       if (path === `/api/building/pages/${contextualPageId}` && method === "GET") return json(route, 200, contextualPage);
-      if (path === `/api/building/pages/${applicationVocabularyPageId}/draft` && method === "PUT") {
-        const body = request.postDataJSON();
-        if (body.expectedRevision !== applicationVocabularyDraft.revision) return json(route, 409, { message: "Vocabulary Draft revision conflict." });
-        applicationVocabularyDraft.content = structuredClone(body.content);
-        applicationVocabularyDraft.revision += 1;
-        return json(route, 200, applicationVocabularyDraft);
-      }
+
       if (path === `/api/building/pages/${applicationVocabularyPageId}` && method === "GET") return json(route, 200, applicationVocabularyPage);
       if (path === `/api/building/pages/${applicationVocabularyPageId}/draft` && method === "PUT") {
         const body = request.postDataJSON();
@@ -207,8 +201,8 @@ async function main() {
     const protectedWordList = pageView.locator('[data-building-layer-node-id="vocabulary-list"]');
     await protectedWordList.click();
     await pageView.getByRole("button", { name: "advanced", exact: true }).click();
-    assert(await pageView.getByRole("button", { name: "Duplicate selection" }).isDisabled(), "Functional Vocabulary blocks must not be duplicable.");
-    assert(await pageView.getByRole("button", { name: "Delete selection" }).isDisabled(), "Functional Vocabulary blocks must not be deletable.");
+    assert(await pageView.getByRole("button", { name: "Duplicate selection", exact: true }).isDisabled(), "Functional Vocabulary blocks must not be duplicable.");
+    assert(await pageView.getByRole("button", { name: "Delete selection", exact: true }).isDisabled(), "Functional Vocabulary blocks must not be deletable.");
     await pageView.locator('[data-building-layer-node-id="vocabulary-selected"]').click();
     await pageView.getByRole("button", { name: "Move up", exact: true }).click();
     await pageView.getByRole("button", { name: "Save now" }).click();
@@ -516,11 +510,11 @@ async function main() {
     const allIdsAfterPaste = savedContent.root.children.map(node => node.id);
     assert(new Set(allIdsAfterPaste).size === 4 && multiIds.every(id => allIdsAfterPaste.includes(id)), "Paste must generate unique IDs while preserving source Components.");
 
-    await pageView.getByRole("button", { name: "Duplicate selection" }).click();
+    await pageView.getByRole("button", { name: "Duplicate selection", exact: true }).click();
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent.root.children.length === 6 && new Set(savedContent.root.children.map(node => node.id)).size === 6, "Multi-selection duplicate must clone every selected sibling with unique IDs.");
-    await pageView.getByRole("button", { name: "Delete selection" }).last().click();
+    await pageView.getByRole("button", { name: "Delete selection", exact: true }).last().click();
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent.root.children.length === 4, "Multi-selection delete must remove all selected roots in one transaction.");
