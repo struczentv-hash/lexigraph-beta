@@ -178,7 +178,7 @@ async function main() {
     await pageView.getByRole("button", { name: "Admin" }).waitFor();
     await pageView.getByRole("button", { name: "Admin", exact: true }).click();
     await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
-    await pageView.getByRole("button", { name: "Edit Mode", exact: true }).click();
+    await pageView.getByRole("button", { name: /Edit Mode/ }).click();
     const hiddenUiToggle = pageView.getByRole("checkbox", { name: "Enable global Edit Mode" });
     assert(!(await hiddenUiToggle.isChecked()), "Global Edit Mode must default to OFF after sign-in.");
     await hiddenUiToggle.check();
@@ -256,14 +256,14 @@ async function main() {
 
     await pageView.getByRole("button", { name: "Admin", exact: true }).click();
     await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
-    await pageView.getByRole("button", { name: "Edit Mode", exact: true }).click();
+    await pageView.getByRole("button", { name: /Edit Mode/ }).click();
     await hiddenUiToggle.uncheck();
     await pageView.getByRole("button", { name: "Map từ vựng", exact: true }).click();
     assert(await pageView.getByRole("button", { name: "Edit", exact: true }).count() === 0,
       "Turning global Edit Mode OFF must hide every Page Edit button.");
     await pageView.getByRole("button", { name: "Admin", exact: true }).click();
     await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
-    await pageView.getByRole("button", { name: "Edit Mode", exact: true }).click();
+    await pageView.getByRole("button", { name: /Edit Mode/ }).click();
     await hiddenUiToggle.check();
     await pageView.getByRole("button", { name: "Map từ vựng", exact: true }).click();
     await pageView.getByRole("button", { name: "Edit", exact: true }).waitFor();
