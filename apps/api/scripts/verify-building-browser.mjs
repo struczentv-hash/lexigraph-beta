@@ -248,6 +248,9 @@ async function main() {
 
     rejectContextualEditMode = true;
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
+    await pageView.getByText("Contextual Edit Page", { exact: true }).waitFor();
+    console.log("DEBUG second Page state:", (await pageView.locator("body").innerText()).slice(0, 3500));
+    console.log("DEBUG second Page Edit button count:", await pageView.getByRole("button", { name: "Edit", exact: true }).count());
     await pageView.getByRole("button", { name: "Edit", exact: true }).waitFor();
     await pageView.getByText("Edit is unavailable for this Page.", { exact: true }).waitFor();
     await pageView.getByText("Page Link target must reference an already-published Page Link destination.", { exact: true }).waitFor();
