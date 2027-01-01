@@ -380,3 +380,82 @@ Implement Vocabulary first, without starting Graph:
 - Vocabulary Edit acceptance: failed in owner manual test with the diagnostic described above.
 - Follow-up implementation branch: fix/vocabulary-page-auto-provision-and-blocks.
 - No source implementation, CI pass, merge, production migration, deployment or production test is claimed by this documentation update.
+
+
+## 14. Approved Page asset architecture — Hybrid (Option C, 1 January 2027)
+
+**Architecture status:** Owner-approved. This section is authoritative for the Page/Draft/Published representation and supersedes any earlier ambiguous use of “shared assets” that could imply shared mutable component configuration.
+
+### 14.1 Separation of code assets and Page instances
+
+The architecture has two distinct layers:
+
+1. **Functional Asset Registry (shared, code-owned):** stable functional asset type keys, implementation/renderer bindings, component schema, supported layout capabilities, validation, editor interaction policy and compatibility metadata. Examples include the functional asset type vocabulary-word-list and the renderer/adapter that presents its real application UI.
+2. **Page component instances (version-owned, persisted):** each Page version stores its own component tree and instance configuration. A component instance references a registered asset type/version but owns its own instance ID, placement, order, layout, dimensions, style, responsive overrides, visibility and supported configuration.
+
+The Registry is shared implementation metadata. It is **not** a shared mutable component instance, shared layout object, shared props object or shared Page tree.
+
+### 14.2 Draft cloning and Published isolation
+
+When an Edit request resolves the exact Page:
+
+- If a Draft already exists, open that exact Draft without replacing it or cloning a new one.
+- If no Draft exists and the Page has an active Published Version, create a Draft snapshot by deep-cloning the Published component tree and all mutable component-instance configuration. Keep stable references to registered functional asset types and their compatible implementation versions.
+- For explicitly approved Vocabulary/Graph application identities, provision the Page, Draft and default Published version idempotently when absent. Do not generalize this exception to arbitrary Pages.
+- Draft and Published must have independent tree nodes and independent mutable configuration, including nested child arrays and responsive/style objects. Copy-on-write is acceptable only if it guarantees equivalent isolation and no mutation can leak across versions.
+
+A Draft save changes only the Draft snapshot. Preview reads the Draft snapshot. Publish creates/activates an immutable Published snapshot from the validated Draft and atomically activates it. Rollback activates a prior immutable Published snapshot. No renderer may use Draft-owned mutable configuration when rendering the active Published version.
+
+### 14.3 Suggested logical document shape
+
+The following is a conceptual contract, not an approved database schema or a demand to use these exact field names:
+
+- Page document: stable Page identity, schema/document version and an ordered root component tree.
+- Component instance: stable instance identity, registered assetType and compatible assetVersion, parent/child structure, instance configuration and responsive/visibility/layout values.
+- Functional instance configuration: only serializable layout/presentation options supported by its registry definition. Domain records, credentials, live form values and transient interaction state are excluded.
+- Registry definition: stable type identity, renderer implementation, schema, capabilities, validation and compatibility policy. It is not embedded as mutable implementation code in each Page document.
+
+Existing Building Component serialization and persistence contracts remain authoritative unless a separately reviewed schema change is required. Do not introduce an unnecessary database migration merely to rename or restate this conceptual model.
+
+### 14.4 One renderer, two execution modes
+
+Normal Published rendering and editor Canvas preview resolve the same component tree through the same registered implementation and renderer contract:
+
+- **Published mode:** real domain interactions are enabled and existing application behavior is preserved.
+- **Editor mode:** the same real UI is rendered using the Draft's instance configuration and live shared application state, while domain-mutating controls are non-interactive. Canvas selection, drag, resize and property editing operate on the outer layout instance only.
+- Editor event handling must distinguish layout gestures from application gestures. No click, keyboard or pointer event used to select/move/resize a block may accidentally trigger domain actions.
+- Shared application state remains owned by the existing application workspace. For example, selecting a Word in Word List updates Selected Word and Sense list through the existing state flow. These blocks must not create duplicated or synchronized copies of that state.
+
+### 14.5 State and persistence boundaries
+
+Page document persistence includes component structure and supported visual/layout configuration. It excludes transient domain state such as unsaved Add/Edit Word input, search text, selected Word, active graph drag state, modal contents and other in-progress application data.
+
+Token refresh, autosave, editor re-entry and Publish must not remount/reset the domain workspace in a way that loses transient data. Prefer stable workspace ownership outside the editable Page document; where lifecycle constraints require remounting, implement an explicit tested state-preservation mechanism. Do not solve state loss by serializing domain data into Page layout JSON.
+
+### 14.6 Registry compatibility and versioning
+
+- Registry type keys are stable and independent of labels, route order or display names.
+- Registry definitions declare compatible Page-document/asset versions and validate instance configuration before rendering, editing or publishing.
+- Published snapshots must remain renderable after application releases. Retain compatible renderers or provide an explicit, tested version migration strategy; never silently reinterpret old instance data.
+- A missing/incompatible registry entry must fail closed with a useful diagnostic. It must not fall back to a different asset type, flatten the React/DOM output, or create an empty Draft.
+- Registry implementation changes are not Page content edits. Only instance configuration changes belong in the Draft revision/history.
+
+### 14.7 Provisioning and legacy conversion
+
+Automatic Vocabulary/Graph provisioning must be idempotent under concurrent Edit requests and retries, use stable code-owned Page identities, and preserve any existing owner-authored content. Draft creation must clone the correct active Published snapshot, never the currently rendered DOM.
+
+For a legacy ApplicationRegion Page, convert only the legacy region to the approved functional block set. Preserve all surrounding nodes, IDs, ordering, references, layout intent and history. Perform conversion transactionally with validation before commit; any failure must leave the source Page, Draft and Published version unchanged. An already-converted Page must be a no-op on retry.
+
+### 14.8 Architecture acceptance tests
+
+At minimum, verify:
+
+- Mutating a Draft's nested layout/style/responsive/visibility values cannot change Published content, including after reload and concurrent requests.
+- Draft creation deep-clones the full tree and all mutable instance configuration while preserving valid Registry references.
+- Save/reopen/Preview/Publish/Rollback preserve their respective snapshot boundaries and revision checks.
+- Normal renderer and editor preview resolve the same registered functional implementation; editor mode blocks domain mutations but permits layout editing.
+- Registry missing/version-incompatible cases fail closed with diagnostics.
+- Shared domain state remains coherent across Vocabulary blocks, and transient form data survives token refresh and layout persistence.
+- Provisioning and legacy conversion are idempotent, transactional and failure-atomic.
+
+The owner-approved functional block inventory and Vocabulary-first acceptance gates in Sections 13.2–13.8 remain in force.
