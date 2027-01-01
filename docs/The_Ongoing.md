@@ -179,3 +179,16 @@ PR #201 is one integrated implementation PR with audit, UI, resolver, lifecycle 
 - Corrective scope is the already-approved Vocabulary-first contract: idempotent automatic provisioning, five named functional blocks, shared live domain state, protected editor interactions, Draft/Publish lifecycle, and preservation of any existing owner-authored content. Graph remains gated until Vocabulary review.
 - No production migration, production data mutation, merge, deployment or production test is authorized by this follow-up.
 - Git attribution: The Grand Prophet.
+
+
+## 2027-01-01 — Owner-approved Hybrid architecture (Option C)
+
+**Architecture decision: Approved. Documentation update: in progress on docs/building-hybrid-architecture. Implementation: not started by this documentation change.**
+
+The owner selected Option C — Hybrid. Drafts clone and independently own the complete Page component tree and mutable component-instance configuration. Functional asset type/implementation references use a shared code-owned Functional Asset Registry. Registry definitions are shared implementation metadata, never shared mutable Page layout or component-instance state.
+
+The same registered implementation and renderer contract serve Published rendering and editor Canvas preview. Editor mode disables domain mutations while allowing layout editing. Existing domain/application state remains outside Page layout persistence. Draft/Published snapshots are isolated; Draft creation clones the active Published snapshot, and existing Drafts reopen unchanged. Registry compatibility/versioning, idempotent approved Vocabulary/Graph provisioning and transactional legacy conversion are part of the architecture contract.
+
+Vocabulary remains the first implementation and owner-review gate. Graph must not begin until Vocabulary is accepted. This documentation work does not claim source implementation, tests, CI, merge, deployment or production testing, and does not authorize production operations.
+
+See Owner Decisions and technical specification 15, Section 14, for the normative contract.
