@@ -168,3 +168,14 @@ PR #200 is now **Merged** at `1da4405507842b14a7c19f7827aeaf4fabdc9a69`. The PR 
 PR #201 is one integrated implementation PR with audit, UI, resolver, lifecycle and acceptance workstreams. Exact-head Push CI, PR CI, Chromium desktop/mobile and security/lifecycle regression are mandatory. No merge, production migration, configuration change or deployment is authorized by this implementation approval.
 
 **Git attribution:** The Grand Prophet.
+
+
+## 2027-01-01 — Post-merge verification: Vocabulary Edit remains unavailable
+
+- Owner confirmed that the merged global Edit Mode visibility toggle behaves correctly: OFF hides the controls and ON reveals them for ADMIN.
+- The owner then tested Vocabulary → Edit and received the safe diagnostic that Vocabulary has no compatible structured Page asset and existing Draft; no content was changed and no Draft was created.
+- Audited main at merge commit 2f1355f2ccceb8e4be502bd9b24b9589fd47cbeb. The source confirms the cause: GET /building/application-pages/VOCABULARY returns 404 when no applicationPageKey=VOCABULARY binding exists; the Admin Edit action reports the unbound state rather than provisioning the owner-authorized Page/Draft/Published Version.
+- The merged implementation still depends on the legacy single-ApplicationRegion binding and does not implement the approved five-block Vocabulary representation. Passing PR #201 CI proves generic Building Mode acceptance, not Vocabulary auto-provisioning or functional-block acceptance.
+- Corrective scope is the already-approved Vocabulary-first contract: idempotent automatic provisioning, five named functional blocks, shared live domain state, protected editor interactions, Draft/Publish lifecycle, and preservation of any existing owner-authored content. Graph remains gated until Vocabulary review.
+- No production migration, production data mutation, merge, deployment or production test is authorized by this follow-up.
+- Git attribution: The Grand Prophet.
