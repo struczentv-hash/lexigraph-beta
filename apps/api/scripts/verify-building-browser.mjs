@@ -202,6 +202,24 @@ async function main() {
     await addEdit.click();
     await pageView.getByText(/add does not currently have a compatible structured Page asset/).waitFor();
 
+    await pageView.getByRole("button", { name: "Tài khoản", exact: true }).click();
+    const accountEdit = pageView.locator(".page-edit-entry-point button");
+    await accountEdit.waitFor();
+    await accountEdit.click();
+    await pageView.getByText(/account does not currently have a compatible structured Page asset/).waitFor();
+
+    await pageView.getByRole("button", { name: "Giao diện", exact: true }).click();
+    const appearanceEdit = pageView.locator(".page-edit-entry-point button");
+    await appearanceEdit.waitFor();
+    await appearanceEdit.click();
+    await pageView.getByText(/appearance does not currently have a compatible structured Page asset/).waitFor();
+
+    await pageView.getByRole("button", { name: "Admin", exact: true }).click();
+    const adminEdit = pageView.locator(".page-edit-entry-point button");
+    await adminEdit.waitFor();
+    await adminEdit.click();
+    await pageView.getByText(/overview does not currently have a compatible structured Page asset/).waitFor();
+
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
     const editButton = pageView.getByRole("button", { name: "Edit", exact: true });
     await editButton.waitFor();
