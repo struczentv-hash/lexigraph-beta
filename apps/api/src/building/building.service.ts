@@ -6,11 +6,12 @@ import { getBuildingPropertyDefaults, getBuildingPropertySchema, validateBuildin
 import { snapshotBuildingStateDefinition, validateAdminPropertyDefaults, validateBuildingStateDefinition, validateStateDefinitionForComponent, type BuildingStateDefinition } from "./building-configuration.js";
 import { validateBuildingAction, validateBuildingDataBinding } from "./building-action-registry.js";
 import { validateComponentStateConfig } from "./building-state-runtime.js";
+import { APPLICATION_PAGE_KEYS, parseApplicationPageKey, validateApplicationPageRegion, type ApplicationPageKey } from "./application-page-adapter.js";
 
 const COMPONENTS = new Set([
   "Section", "Container", "Column", "Row", "Grid", "Stack", "Spacer",
   "Text", "Heading", "Image", "Icon", "Divider", "Badge", "Link",
-  "Button", "Input", "Select", "Empty State", "Error State",
+  "Button", "Input", "Select", "Empty State", "Error State", "ApplicationRegion",
 ]);
 const MAX_NODES = 500;
 const MAX_DEPTH = 30;
