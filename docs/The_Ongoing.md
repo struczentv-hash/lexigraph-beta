@@ -111,6 +111,34 @@ PR #199 is **Merged**. PR #200 has since merged the authoritative documentation 
 
 ## PR #201 — Universal Page Edit Mode correction (1 January 2027)
 
+**Status:** Owner-approved integrated correction; the owner has superseded the initial single-region design with multiple functional blocks. Vocabulary is the first delivery and Graph is gated on owner review of Vocabulary.
+
+### New approved direction
+
+- Vocabulary is composed of Page title, Word List, Add/Edit Word form, Selected Word information and Sense list blocks.
+- Graph is composed of Page title/actions, Graph canvas including toolbar, Bond Management and Clusters blocks. Graph implementation must not begin before Vocabulary is presented for owner review.
+- Each functional block is named and selectable on Canvas and Layers, previewed using its real UI, and supports layout-only position/order/size/style/visibility changes with independent Desktop/Mobile layout. Blocks cannot be deleted or duplicated; hidden blocks remain restorable in Layers.
+- Ordinary Text/Image Components may be placed around blocks. Existing domain state and interactions remain shared and intact.
+- Layout persistence, token refresh and Publish must not discard transient in-progress form data. Graph full-screen and dialogs must be preserved when Graph work eventually starts.
+- Clicking Edit opens the exact editor immediately. The owner explicitly authorizes automatic Page, Draft and default Published version provisioning for Vocabulary and Graph; this does not authorize production migration or deployment.
+- Default layouts must match the current application UI on Desktop/Mobile and Light/Dark themes. Legacy single-ApplicationRegion Pages must preserve all surrounding content and history while replacing only the legacy block through a safe, transactional, idempotent conversion.
+
+### Current delivery order and safeguards
+
+1. Update Owner Decisions and technical specification 15 before source implementation.
+2. Implement Vocabulary blocks only; verify clean-database provisioning, shared state, responsive layouts, editor constraints, data-entry preservation and Publish.
+3. Present the Vocabulary implementation for owner review and stop. Do not start Graph until separately accepted.
+4. Preserve ADMIN-only visibility and backend authorization, exact Page identity, revision safety, Draft/Preview/Publish/Rollback and Published Version isolation.
+5. No merge, production migration, deployment or production testing. Any development/CI migration must be isolated from production.
+
+The earlier single ApplicationRegion implementation is now a legacy compatibility baseline, not the target editing model.
+
+**Git attribution:** The Grand Prophet.
+
+### Prior initial corrective implementation record (historical)
+
+The earlier PR #201 increment moved the global switch into Custom Configuration and added universal Page Edit entry points, but it was built around the now-superseded single-region approach. Preserve this history; do not treat that implementation as satisfying the new multi-block requirement.
+
 **Status:** Owner-approved scope; initial frontend implementation and regression coverage are in the PR branch; exact-head CI and Chromium acceptance are pending.
 
 PR #200 is now **Merged** at `1da4405507842b14a7c19f7827aeaf4fabdc9a69`. The PR #200 merge does not change source behavior. PR #201 is the single integrated corrective implementation for CLA Phase 6.
