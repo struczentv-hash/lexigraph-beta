@@ -132,7 +132,7 @@ export default function PublishedPage({ content, page, onEditPage, editDiagnosti
         {onEditPage && <button type="button" onClick={onEditPage} style={{
           border: "1px solid #c7d2fe", borderRadius: 10, background: "#fff", color: "#3730a3",
           padding: "10px 14px", fontWeight: 650, boxShadow: "0 4px 16px rgba(15,23,42,.12)", cursor: "pointer",
-        }}>Edit Page</button>}
+        }}>Edit</button>}
       </div>}
       <RenderNode node={content.root} page={page} renderApplicationRegion={renderApplicationRegion} embedded={embedded} />
     </div>
