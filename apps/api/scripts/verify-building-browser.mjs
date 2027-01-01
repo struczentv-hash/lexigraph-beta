@@ -273,6 +273,9 @@ async function main() {
     assert(await pageView.getByRole("button", { name: "Edit Page", exact: true }).count() === 0, "Graph edit entry point must be hidden while the global toggle is OFF.");
     await hiddenUiLabel.click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    await pageView.setViewportSize({ width: 390, height: 844 });
+    const mobileEditEntry = await pageView.getByRole("button", { name: "Edit Page", exact: true }).boundingBox();
+    assert(mobileEditEntry && mobileEditEntry.x >= 0 && mobileEditEntry.x + mobileEditEntry.width <= 390, "The global Hidden UI entry point must remain visible and in-flow on mobile.");
     await pageView.setViewportSize({ width: 1440, height: 900 });
     console.log("✓ Admin contextual Edit Page opens exact Draft; desktop/mobile in-flow control and eligibility diagnostics route to Drafts & Pages");
 
