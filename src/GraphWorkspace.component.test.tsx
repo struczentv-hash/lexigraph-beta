@@ -484,4 +484,25 @@ describe("GraphWorkspace lifecycle regressions", () => {
     expect(cameraGroup.props.transform).toContain("translate(-100 -100) scale(2)");
   });
 
+
+  it("keeps Graph fullscreen and settings controls operational in the bound workspace", async () => {
+    const { apiRequest } = createApi();
+    let tree = await renderLoaded(apiRequest);
+    const focusToggle = findElement(tree, element => element.type === "button" && element.props.className === "graph-focus-toggle");
+    expect(focusToggle).toBeTruthy();
+    focusToggle.props.onClick();
+    tree = flushRender({ apiRequest, workspaceId: "workspace-a" });
+    const focusedGraph = findElement(tree, element => element.type === "div" && String(element.props.className).includes("graph-focus-mode"));
+    expect(focusedGraph).toBeTruthy();
+    const exitFocus = findElement(tree, element => element.type === "button" && element.props.className === "graph-focus-toggle");
+    expect(textContent(exitFocus)).toContain("Exit Focus Mode");
+    exitFocus.props.onClick();
+    tree = flushRender({ apiRequest, workspaceId: "workspace-a" });
+    const settingsToggle = findElement(tree, element => element.type === "button" && element.props.className === "graph-settings-toggle");
+    settingsToggle.props.onClick();
+    tree = flushRender({ apiRequest, workspaceId: "workspace-a" });
+    expect(findElement(tree, element => element.type === "section" && element.props.role === "dialog" && element.props.className === "graph-settings-overlay")).toBeTruthy();
+    expect(findElement(tree, element => element.type === "button" && textContent(element).includes("Quit settings"))).toBeTruthy();
+  });
+
 });
