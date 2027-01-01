@@ -349,6 +349,7 @@ async function main() {
     assert(await zoomValue.innerText() === "100%", "The 100% control must reset Canvas zoom.");
 
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
+    assert(await pageView.getByRole("button", { name: "ApplicationRegion", exact: true }).count() === 0, "Protected ApplicationRegion must not be exposed as a manually configurable Component.");
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
