@@ -723,6 +723,7 @@ model BuildingPage {
   versions                BuildingPublishedVersion[]
   publicationEvents       BuildingPublicationEvent[]
   navigationTriggers      BuildingNavigationTrigger[]
+  applicationPageKey      String?  @unique @db.VarChar(40)
   @@index([isSystem, exposure])
 }
 
