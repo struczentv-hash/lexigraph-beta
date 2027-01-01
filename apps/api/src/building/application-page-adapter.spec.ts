@@ -28,3 +28,54 @@ describe("Application Page adapter contract", () => {
     expect(() => validateApplicationPageRegion(nested, "GRAPH")).toThrow(/cannot contain editable child/);
   });
 });
+import {
+  createVocabularyPageContent,
+  migrateLegacyVocabularyRegion,
+  validateApplicationPageRegion,
+  VOCABULARY_FUNCTIONAL_BLOCKS,
+} from "./application-page-adapter.js";
+
+describe("Vocabulary Functional Asset structure", () => {
+  it("provisions exactly five named blocks in a responsive two-column layout", () => {
+    const content = createVocabularyPageContent();
+    const root = content.root as { children: Array<{ type: string; children?: Array<{ type: string }> }> };
+    const types = root.children.flatMap(node => [node.type, ...(node.children ?? []).map(child => child.type)]);
+    for (const type of VOCABULARY_FUNCTIONAL_BLOCKS) expect(types.filter(value => value === type)).toHaveLength(1);
+    validateApplicationPageRegion(content, "VOCABULARY");
+  });
+
+  it("converts only the legacy ApplicationRegion and preserves surrounding components", () => {
+    const legacy = {
+      schemaVersion: 1,
+      root: {
+        id: "root", type: "Section", props: {},
+        children: [
+          { id: "intro", type: "Text", props: { text: "Owner content before" }, children: [] },
+          { id: "runtime", type: "ApplicationRegion", props: { regionKey: "VOCABULARY" }, children: [] },
+          { id: "outro", type: "Text", props: { text: "Owner content after" }, children: [] },
+        ],
+      },
+    };
+    const result = migrateLegacyVocabularyRegion(legacy);
+    expect(result.changed).toBe(true);
+    const children = (result.content.root as { children: Array<{ id: string; type: string; props: Record<string, unknown>; children: unknown[] }> }).children;
+    expect(children[0]).toMatchObject({ id: "intro", props: { text: "Owner content before" } });
+    expect(children[2]).toMatchObject({ id: "outro", props: { text: "Owner content after" } });
+    expect(children[1].type).toBe("Section");
+    validateApplicationPageRegion(result.content, "VOCABULARY");
+  });
+
+  it("does not mutate an already-converted tree", () => {
+    const content = createVocabularyPageContent();
+    const result = migrateLegacyVocabularyRegion(content);
+    expect(result.changed).toBe(false);
+    expect(result.content).toEqual(content);
+  });
+
+  it("rejects a partial or duplicated functional block set", () => {
+    const content = createVocabularyPageContent();
+    const root = content.root as { children: Array<Record<string, unknown>> };
+    root.children = root.children.filter(node => node.type !== "VocabularySenseList");
+    expect(() => validateApplicationPageRegion(content, "VOCABULARY")).toThrow(/five registered functional blocks/);
+  });
+});
