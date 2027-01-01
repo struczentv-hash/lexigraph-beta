@@ -1,6 +1,6 @@
 # UI Building Module
 
-**Status:** Phase B and initial C–G slices merged; C–D owner contracts clarified on 30 December 2026; full phase acceptance remains incomplete  
+**Status:** Phase B and initial C–G slices merged; Hybrid Existing Page editing implementation is in progress in PR #204 (Vocabulary first); full phase acceptance remains incomplete  
 **Product direction:** Owner-approved during discussion on 29 December 2026  
 **Implementation:** Phase B merged and CI passed; Phases C–E authorized, with technical-contract gates before affected implementation  
 **Documented by:** The Grand Prophet
@@ -33,9 +33,9 @@ The Admin authors primarily on a Laptop. The editor adapts to Tablet and Mobile 
 ## Approved product baseline
 
 - Building Mode is ADMIN-only.
-- Admin may create new official Lexigraph Pages. Existing UI customization is a future child-version scope, not a 2.1 capability. The clarified future flow is documented in [Page Management](02_Page_Management.md#10-future-existing-page-edit-mode--owner-clarification-30-december-2026).
+- Admin may create new official Pages and edit approved Existing Pages through exact Page identity, Hybrid Draft snapshots and registered Functional Assets. Vocabulary is first; Graph awaits Vocabulary acceptance.
 - Each Page can be exposed through Navigation, linked from another Page, or left Unlisted.
-- Existing System Pages are outside the 2.1 editing surface and must not be mutated by the Page-building foundation. Any future customization rules require a separate child-version specification.
+- Existing System/application Pages may be edited only through the owner-approved stable Functional Asset mapping; arbitrary unstructured System UI remains out of scope.
 - Component Library V1 contains the 19 components listed in document 04.
 - Components support unlimited nesting. Reusable Components use a shared Library across Lexigraph.
 - Reusable Definitions are saved parent templates. Instances are independent snapshots; Custom Variations remain linked to a parent. Parent deletion permanently deletes linked Variations but preserves existing Instances. No Sync to Children or Archive/Restore.
@@ -55,7 +55,7 @@ The Admin authors primarily on a Laptop. The editor adapts to Tablet and Mobile 
 4. **Phase D — Draft & Preview:** autosave, recovery, responsive preview and validation.
 5. **Phase E — Global Publishing:** global activation, authorization, failure handling and active-version protection.
 6. **Phase F — Version History & Rollback:** immutable published history and restoration for Admin-authored Pages.
-7. **Phase G — Integration & Acceptance:** integrate the Page-building foundation, Navigation Triggers, role/security checks, responsive behavior and end-to-end acceptance. Existing hard-coded UI editing is excluded.
+7. **Phase G — Integration & Acceptance:** integrate the Page-building foundation, Navigation Triggers, role/security checks, responsive behavior and end-to-end acceptance. Existing Page editing is included only for approved structured Functional Assets; arbitrary hard-coded React/DOM output remains excluded.
 
 ## Open design questions
 
@@ -63,7 +63,7 @@ All unresolved product and technical questions are tracked in [The Opened](../..
 
 ## Approval and implementation boundary
 
-Phase B is implemented and merged. The current product stage is **Lexigraph 2.1 — Page-building foundation**. Phases C–G complete and validate this foundation for Admin-authored Pages; they do not include editing existing hard-coded UI. The intended future Edit Mode entry has been clarified: an Admin-only Edit Page control opens the same Page's existing Draft in this shared editor, with its original structured assets preserved for direct visual editing. This remains deferred to a future child version; legacy hard-coded/System UI conversion and mutation are not automatically included. This authorization does not resolve the open technical contracts or authorize unreviewed architecture. Documentation must precede implementation; resolve affected open decisions before coding. Exact-head CI is required. Merge, production schema migrations/data operations, configuration changes and deployment remain separately gated.
+Phase B is implemented and merged. The current product stage is **Lexigraph 2.1 — Page-building foundation**. Phases C–G complete and validate this foundation for Admin-authored Pages; they do not include editing existing hard-coded UI. The intended future Edit Mode entry has been clarified: an Admin-only Edit Page control opens the same Page's existing Draft in this shared editor, with its original structured assets preserved for direct visual editing. Vocabulary implementation is underway in PR #204; Graph remains gated pending Vocabulary acceptance. Legacy ApplicationRegion conversion is limited to the approved Vocabulary slot and must preserve surrounding content/history. This authorization does not resolve the open technical contracts or authorize unreviewed architecture. Documentation must precede implementation; resolve affected open decisions before coding. Exact-head CI is required. Merge, production schema migrations/data operations, configuration changes and deployment remain separately gated.
 
 
 **C–D–E implementation note (30 December 2026):** PR #172 contains the first implementation slice and exact-head CI passed. Full phase acceptance is still in progress; see PR #172 for remaining gaps and release boundaries.

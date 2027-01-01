@@ -6,12 +6,13 @@ import { getBuildingPropertyDefaults, getBuildingPropertySchema, validateBuildin
 import { snapshotBuildingStateDefinition, validateAdminPropertyDefaults, validateBuildingStateDefinition, validateStateDefinitionForComponent, type BuildingStateDefinition } from "./building-configuration.js";
 import { validateBuildingAction, validateBuildingDataBinding } from "./building-action-registry.js";
 import { validateComponentStateConfig } from "./building-state-runtime.js";
-import { APPLICATION_PAGE_KEYS, parseApplicationPageKey, validateApplicationPageRegion } from "./application-page-adapter.js";
+import { APPLICATION_PAGE_KEYS, createVocabularyPageContent, migrateLegacyVocabularyRegion, parseApplicationPageKey, validateApplicationPageRegion } from "./application-page-adapter.js";
 
 const COMPONENTS = new Set([
   "Section", "Container", "Column", "Row", "Grid", "Stack", "Spacer",
   "Text", "Heading", "Image", "Icon", "Divider", "Badge", "Link",
   "Button", "Input", "Select", "Empty State", "Error State", "ApplicationRegion",
+  "VocabularyPageTitle", "VocabularyWordList", "VocabularyAddEditForm", "VocabularySelectedWord", "VocabularySenseList",
 ]);
 const MAX_NODES = 500;
 const MAX_DEPTH = 30;
@@ -631,8 +632,141 @@ export class BuildingService {
     }
   }
 
+  /**
+   * Idempotently provisions the owner-approved Vocabulary Page and its Draft/Published baseline.
+   * Existing Page identity and surrounding content are preserved. Legacy protected regions are
+   * converted transactionally into five functional asset instances; prior Published snapshots
+   * remain immutable and a new version is activated for the converted tree.
+   */
+  async ensureVocabularyApplicationPage() {
+    const admin = await this.prisma.user.findFirst({ where: { role: "ADMIN" }, select: { id: true } });
+    if (!admin) throw new NotFoundException("The ADMIN account must exist before Vocabulary Page provisioning.");
+    try {
+      return await this.prisma.$transaction(async tx => {
+        let page = await tx.buildingPage.findUnique({
+          where: { applicationPageKey: "VOCABULARY" },
+          include: { draft: true },
+        });
+        if (!page) {
+          page = await tx.buildingPage.create({
+            data: {
+              title: "Vocabulary",
+              slug: "lexigraph-vocabulary-" + randomUUID().slice(0, 8),
+              isSystem: true,
+              exposure: "UNLISTED",
+              createdByAdminId: admin.id,
+              applicationPageKey: "VOCABULARY",
+            },
+            include: { draft: true },
+          });
+        }
+
+        let activeContent: unknown = null;
+        if (page.activeVersionNumber !== null) {
+          const active = await tx.buildingPublishedVersion.findUnique({
+            where: { pageId_versionNumber: { pageId: page.id, versionNumber: page.activeVersionNumber } },
+            select: { content: true },
+          });
+          if (!active) throw new NotFoundException("The active Vocabulary Published Version is missing.");
+          activeContent = active.content;
+        }
+
+        if (activeContent !== null) {
+          const migrated = migrateLegacyVocabularyRegion(activeContent);
+          if (migrated.changed) {
+            validateBuildingContent(migrated.content);
+            validateApplicationPageRegion(migrated.content, "VOCABULARY");
+            const previousVersionNumber = page.activeVersionNumber;
+            const versionNumber = (previousVersionNumber ?? 0) + 1;
+            const serialized = JSON.stringify(migrated.content);
+            await tx.buildingPublishedVersion.create({
+              data: {
+                pageId: page.id,
+                versionNumber,
+                content: migrated.content as Prisma.InputJsonValue,
+                contentHash: createHash("sha256").update(serialized).digest("hex"),
+                publishedByAdminId: admin.id,
+              },
+            });
+            page = await tx.buildingPage.update({
+              where: { id: page.id },
+              data: { activeVersionNumber: versionNumber },
+              include: { draft: true },
+            });
+            await tx.buildingPublicationEvent.create({
+              data: { pageId: page.id, action: "PUBLISHED", activatedVersionNumber: versionNumber, previousVersionNumber, actorAdminId: admin.id },
+            });
+            activeContent = migrated.content;
+          }
+        }
+
+        let draftContent: unknown = page.draft?.content ?? activeContent ?? createVocabularyPageContent();
+        const migratedDraft = migrateLegacyVocabularyRegion(draftContent);
+        if (migratedDraft.changed) draftContent = migratedDraft.content;
+        validateBuildingContent(draftContent);
+        validateApplicationPageRegion(draftContent, "VOCABULARY");
+
+        if (!page.draft) {
+          await tx.buildingPageDraft.create({
+            data: {
+              pageId: page.id,
+              content: draftContent as Prisma.InputJsonValue,
+              revision: 1,
+              updatedByAdminId: admin.id,
+            },
+          });
+        } else if (migratedDraft.changed) {
+          await tx.buildingPageDraft.update({
+            where: { pageId: page.id },
+            data: {
+              content: draftContent as Prisma.InputJsonValue,
+              revision: { increment: 1 },
+              updatedByAdminId: admin.id,
+            },
+          });
+        }
+
+        if (page.activeVersionNumber === null) {
+          const serialized = JSON.stringify(draftContent);
+          const version = await tx.buildingPublishedVersion.create({
+            data: {
+              pageId: page.id,
+              versionNumber: 1,
+              content: draftContent as Prisma.InputJsonValue,
+              contentHash: createHash("sha256").update(serialized).digest("hex"),
+              publishedByAdminId: admin.id,
+            },
+          });
+          page = await tx.buildingPage.update({
+            where: { id: page.id },
+            data: { activeVersionNumber: version.versionNumber },
+            include: { draft: true },
+          });
+          await tx.buildingPublicationEvent.create({
+            data: { pageId: page.id, action: "PUBLISHED", activatedVersionNumber: version.versionNumber, previousVersionNumber: null, actorAdminId: admin.id },
+          });
+        }
+        return { pageId: page.id, title: page.title, slug: page.slug, activeVersionNumber: page.activeVersionNumber };
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    } catch (error) {
+      if (isSerializationConflict(error) || isUniqueConstraintConflict(error)) {
+        // Another request may have provisioned the same fixed application Page. Verify its result.
+        const existing = await this.prisma.buildingPage.findUnique({
+          where: { applicationPageKey: "VOCABULARY" },
+          select: { id: true, title: true, slug: true, activeVersionNumber: true, draft: { select: { id: true } } },
+        });
+        if (existing?.activeVersionNumber !== null && existing?.draft) {
+          return { pageId: existing.id, title: existing.title, slug: existing.slug, activeVersionNumber: existing.activeVersionNumber };
+        }
+        throw new ConflictException("Vocabulary Page provisioning conflicted. Retry the request.");
+      }
+      throw error;
+    }
+  }
+
   async getApplicationPage(keyValue: string) {
     const key = parseApplicationPageKey(keyValue);
+    if (key === "VOCABULARY") await this.ensureVocabularyApplicationPage();
     const page = await this.prisma.buildingPage.findUnique({ where: { applicationPageKey: key } });
     if (!page || page.activeVersionNumber === null) throw new NotFoundException("Application Page is not configured or has no Published Version.");
     const version = await this.prisma.buildingPublishedVersion.findUnique({
@@ -647,6 +781,7 @@ export class BuildingService {
 
   async resolveApplicationPageForEdit(keyValue: string) {
     const key = parseApplicationPageKey(keyValue);
+    if (key === "VOCABULARY") await this.ensureVocabularyApplicationPage();
     const page = await this.prisma.buildingPage.findUnique({ where: { applicationPageKey: key }, include: { draft: true } });
     const draftContent = page?.draft?.content;
     assertExistingBuildingPageDraft(page);

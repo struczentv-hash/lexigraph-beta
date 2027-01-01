@@ -72,6 +72,11 @@ const componentProperties: Record<string, Record<string, BuildingPropertySchema>
   "Empty State": { ...shared, text: prop("String", "Content", { maxLength: 4000, defaultValue: "Nothing here yet" }), description: prop("String", "Content", { maxLength: 2000 }) },
   "Error State": { ...shared, text: prop("String", "Content", { maxLength: 4000, defaultValue: "Something went wrong" }), description: prop("String", "Content", { maxLength: 2000 }) },
   ApplicationRegion: { ...shared, regionKey: prop("Enum", "Advanced", { values: ["VOCABULARY", "GRAPH"], required: true }) },
+  VocabularyPageTitle: { ...shared },
+  VocabularyWordList: { ...shared },
+  VocabularyAddEditForm: { ...shared },
+  VocabularySelectedWord: { ...shared },
+  VocabularySenseList: { ...shared },
 };
 
 export function listBuildingPropertySchemas(): Record<string, Record<string, BuildingPropertySchema>> {

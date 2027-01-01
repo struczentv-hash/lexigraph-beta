@@ -22,13 +22,14 @@ const contextualDraft = { id: "00000000-0000-4000-8000-000000000221", pageId: co
 const contextualPage = { id: contextualPageId, title: "Contextual Edit Page", slug: "contextual-edit-page", exposure: "NAVIGATION", activeVersionNumber: 1, draft: contextualDraft };
 const applicationVocabularyPageId = "00000000-0000-4000-8000-000000000131";
 const applicationGraphPageId = "00000000-0000-4000-8000-000000000132";
-const applicationVocabularyContent = { schemaVersion: 1, root: { id: "root", type: "Section", props: { padding: "24px" }, children: [{ id: "vocabulary-shell-title", type: "Text", props: { text: "Vocabulary Shell" }, children: [] }, { id: "vocabulary-runtime", type: "ApplicationRegion", props: { regionKey: "VOCABULARY" }, children: [] }] } };
+const applicationVocabularyContent = { schemaVersion: 1, root: { id: "root", type: "Section", props: { padding: "24px", width: "100%" }, children: [{ id: "vocabulary-title", type: "VocabularyPageTitle", props: { width: "100%" }, children: [] }, { id: "vocabulary-row", type: "Row", props: { width: "100%", gap: "24px", align: "start" }, children: [{ id: "vocabulary-list", type: "VocabularyWordList", props: { width: "27%" }, responsiveProps: { mobile: { width: "100%" } }, children: [] }, { id: "vocabulary-detail", type: "Column", props: { width: "70%", gap: "16px" }, responsiveProps: { mobile: { width: "100%" } }, children: [{ id: "vocabulary-form", type: "VocabularyAddEditForm", props: { width: "100%" }, children: [] }, { id: "vocabulary-selected", type: "VocabularySelectedWord", props: { width: "100%" }, children: [] }, { id: "vocabulary-senses", type: "VocabularySenseList", props: { width: "100%" }, children: [] }] }] }] } };
 const applicationGraphContent = { schemaVersion: 1, root: { id: "root", type: "Section", props: { padding: "24px" }, children: [{ id: "graph-runtime", type: "ApplicationRegion", props: { regionKey: "GRAPH" }, children: [] }] } };
 const applicationVocabularyDraft = { id: "00000000-0000-4000-8000-000000000231", pageId: applicationVocabularyPageId, revision: 1, content: structuredClone(applicationVocabularyContent) };
 const applicationGraphDraft = { id: "00000000-0000-4000-8000-000000000232", pageId: applicationGraphPageId, revision: 1, content: applicationGraphContent };
 const applicationVocabularyPage = { id: applicationVocabularyPageId, title: "Application Vocabulary Page", slug: "application-vocabulary-page", exposure: "UNLISTED", activeVersionNumber: 1, applicationPageKey: null, draft: applicationVocabularyDraft };
 const applicationGraphPage = { id: applicationGraphPageId, title: "Application Graph Page", slug: "application-graph-page", exposure: "UNLISTED", activeVersionNumber: 1, applicationPageKey: null, draft: applicationGraphDraft };
-let applicationBindings = [{ key: "VOCABULARY", page: null }, { key: "GRAPH", page: null }];
+applicationVocabularyPage.applicationPageKey = "VOCABULARY";
+let applicationBindings = [{ key: "VOCABULARY", page: applicationVocabularyPage }, { key: "GRAPH", page: null }];
 let rejectContextualEditMode = false;
 let mockRole = "ADMIN";
 let forceGraphEditModeRefresh = false;
@@ -47,7 +48,7 @@ const publishedTarget = { id: "00000000-0000-4000-8000-000000000112", title: "Pu
 const unpublishedTarget = { id: "00000000-0000-4000-8000-000000000113", title: "Unpublished Target", slug: "unpublished-target", exposure: "PAGE_LINK", activeVersionNumber: null, draft: null };
 const pages = [publishedTarget, unpublishedTarget, page, contextualPage, applicationVocabularyPage, applicationGraphPage];
 const shared = { text: { type: "String", group: "Content" }, label: { type: "String", group: "Content" }, background: { type: "Color", group: "Appearance" }, color: { type: "Color", group: "Appearance" }, padding: { type: "String", group: "Layout" }, width: { type: "String", group: "Layout" }, height: { type: "String", group: "Layout" }, offsetX: { type: "Number", group: "Layout" }, offsetY: { type: "Number", group: "Layout" }, rotation: { type: "Number", group: "Layout" }, hidden: { type: "Boolean", group: "Advanced" } };
-const types = ["Section","Container","Column","Row","Grid","Stack","Spacer","Text","Heading","Image","Icon","Divider","Badge","Link","Button","Input","Select","Empty State","Error State","ApplicationRegion"];
+const types = ["Section","Container","Column","Row","Grid","Stack","Spacer","Text","Heading","Image","Icon","Divider","Badge","Link","Button","Input","Select","Empty State","Error State","ApplicationRegion","VocabularyPageTitle","VocabularyWordList","VocabularyAddEditForm","VocabularySelectedWord","VocabularySenseList"];
 const schemas = Object.fromEntries(types.map(type => [type, {
   ...shared,
   ...(type === "Spacer" ? { height: { type: "String", group: "Layout" } } : {}),
@@ -86,7 +87,8 @@ async function main() {
       if (path === "/api/auth/refresh" && method === "POST") return json(route, 200, { accessToken: "building-test-access-rotated", refreshToken: "building-test-refresh-rotated", tokenType: "Bearer", expiresIn: 900 });
       if (path === "/api/auth/me") return json(route, 200, { id: "00000000-0000-4000-8000-000000000010", username: "owner", role: mockRole, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
       if (path === "/api/users/me/appearance") return json(route, 200, { mode: "light", accentColor: "#4f46e5" });
-      if (path === "/api/workspaces") return json(route, 200, []);
+      if (path === "/api/workspaces") return json(route, 200, [{ id: "00000000-0000-4000-8000-000000000141", name: "Default Workspace", isDefault: true }]);
+      if (path === "/api/workspaces/00000000-0000-4000-8000-000000000141/word-profiles") return json(route, 200, [{ id: "00000000-0000-4000-8000-000000000151", headword: "resilient", lexicalType: "WORD", pronunciation: "/rɪˈzɪliənt/", cefrBand: "B2", senses: [{ id: "00000000-0000-4000-8000-000000000161", partOfSpeech: "ADJECTIVE", vietnameseMeaning: "kiên cường", definition: "Able to recover quickly.", examples: [] }] }]);
       if (path === "/api/media/me") return json(route, 200, { avatar: null, avatarInitial: "O", preferences: [] });
       if (path.startsWith("/api/media/assets/") && path.endsWith("/read-url")) return json(route, 200, { url: `https://mock-media.test/${path.split("/")[4]}` });
       if (path === "/api/admin-diagnostic/public-settings") return json(route, 200, { icon: null });
@@ -126,6 +128,7 @@ async function main() {
         });
       }
       if (path === `/api/building/pages/${contextualPageId}` && method === "GET") return json(route, 200, contextualPage);
+
       if (path === `/api/building/pages/${applicationVocabularyPageId}` && method === "GET") return json(route, 200, applicationVocabularyPage);
       if (path === `/api/building/pages/${applicationVocabularyPageId}/draft` && method === "PUT") {
         const body = request.postDataJSON();
@@ -183,12 +186,31 @@ async function main() {
     assert(!(await hiddenUiToggle.isChecked()), "Global Edit Mode must default to OFF after sign-in.");
     await hiddenUiToggle.check();
     await pageView.getByRole("button", { name: "Từ vựng", exact: true }).click();
+    await pageView.getByRole("heading", { name: "Vocabulary workspace", exact: true }).waitFor();
+    await pageView.getByRole("heading", { name: "resilient", exact: true }).waitFor();
+    await pageView.getByText("kiên cường", { exact: true }).waitFor();
     assert(await pageView.locator(".page-edit-entry-point button").count() === 1, "Global Edit Mode state must survive navigation and reveal the current Page button.");
     const vocabularyEdit = pageView.locator(".page-edit-entry-point button");
     await vocabularyEdit.waitFor();
     await vocabularyEdit.click();
-    await pageView.getByText("Edit is unavailable for this Page.", { exact: true }).waitFor();
-    await pageView.getByText(/Vocabulary does not currently have a compatible structured Page asset/).waitFor();
+    await pageView.locator(".building-editor-fullscreen").waitFor();
+    const vocabularyLayers = await pageView.locator(".building-layer-tree").first().innerText();
+    for (const block of ["VocabularyPageTitle", "VocabularyWordList", "VocabularyAddEditForm", "VocabularySelectedWord", "VocabularySenseList"]) {
+      assert(vocabularyLayers.includes(block), "Vocabulary Editor Layers must expose the functional block " + block + ".");
+    }
+    const protectedWordList = pageView.locator('[data-building-layer-node-id="vocabulary-list"]');
+    await protectedWordList.click();
+    await pageView.getByRole("button", { name: "advanced", exact: true }).click();
+    assert(await pageView.getByRole("button", { name: "Duplicate selection", exact: true }).isDisabled(), "Functional Vocabulary blocks must not be duplicable.");
+    assert(await pageView.getByRole("button", { name: "Delete selection", exact: true }).isDisabled(), "Functional Vocabulary blocks must not be deletable.");
+    await pageView.locator('[data-building-layer-node-id="vocabulary-selected"]').click();
+    await pageView.getByRole("button", { name: "Move up", exact: true }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const vocabularyColumn = findNode(applicationVocabularyDraft.content.root, node => node.type === "Column");
+    assert(vocabularyColumn?.children?.[0]?.type === "VocabularySelectedWord", "A functional block must be movable and the new order must persist in the Draft.");
+    await pageView.getByRole("button", { name: "Exit", exact: true }).click();
+    await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
 
     await pageView.getByRole("button", { name: "Map từ vựng", exact: true }).click();
     const graphEdit = pageView.locator(".page-edit-entry-point button");
@@ -488,11 +510,11 @@ async function main() {
     const allIdsAfterPaste = savedContent.root.children.map(node => node.id);
     assert(new Set(allIdsAfterPaste).size === 4 && multiIds.every(id => allIdsAfterPaste.includes(id)), "Paste must generate unique IDs while preserving source Components.");
 
-    await pageView.getByRole("button", { name: "Duplicate selection" }).click();
+    await pageView.getByRole("button", { name: "Duplicate selection", exact: true }).click();
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent.root.children.length === 6 && new Set(savedContent.root.children.map(node => node.id)).size === 6, "Multi-selection duplicate must clone every selected sibling with unique IDs.");
-    await pageView.getByRole("button", { name: "Delete selection" }).last().click();
+    await pageView.getByRole("button", { name: "Delete selection", exact: true }).last().click();
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent.root.children.length === 4, "Multi-selection delete must remove all selected roots in one transaction.");

@@ -185,3 +185,29 @@ describe("Initial Draft save conflict classification", () => {
     expect(isUniqueConstraintConflict(new Error("database unavailable"))).toBe(false);
   });
 });
+
+
+describe("Vocabulary Functional Asset component validation", () => {
+  it("accepts all five registered functional block types with normal layout properties", () => {
+    const content = valid();
+    content.root.children = [
+      "VocabularyPageTitle",
+      "VocabularyWordList",
+      "VocabularyAddEditForm",
+      "VocabularySelectedWord",
+      "VocabularySenseList",
+    ].map((type, index) => ({
+      id: "vocabulary-" + index,
+      type,
+      props: { width: "100%", hidden: false },
+      children: [],
+    }));
+    expect(() => validateBuildingContent(content)).not.toThrow();
+  });
+
+  it("rejects an unknown functional block type", () => {
+    const content = valid();
+    content.root.children = [{ id: "vocabulary-unknown", type: "VocabularyArbitrary", props: {}, children: [] }];
+    expect(() => validateBuildingContent(content)).toThrow(/Unsupported V1 component type/);
+  });
+});

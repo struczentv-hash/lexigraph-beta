@@ -88,9 +88,10 @@ describe("Structured Property Conditions", () => {
 
 
 describe("Complete Property Schema metadata", () => {
-  it("publishes versioned schemas for all 20 V1 component types", () => {
+  it("publishes versioned schemas for all 25 V1 component types", () => {
     const schemas = listBuildingPropertySchemas();
-    expect(Object.keys(schemas)).toHaveLength(20);
+    expect(Object.keys(schemas)).toHaveLength(25);
+    for (const type of ["VocabularyPageTitle", "VocabularyWordList", "VocabularyAddEditForm", "VocabularySelectedWord", "VocabularySenseList"]) expect(schemas[type]).toBeDefined();
     expect(schemas.ApplicationRegion.regionKey.values).toEqual(["VOCABULARY", "GRAPH"]);
     for (const schema of Object.values(schemas)) for (const definition of Object.values(schema)) expect(definition.schemaVersion).toBe(1);
   });

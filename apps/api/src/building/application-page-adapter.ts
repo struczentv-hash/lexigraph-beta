@@ -1,7 +1,16 @@
 import { BadRequestException } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
 
 export const APPLICATION_PAGE_KEYS = ["VOCABULARY", "GRAPH"] as const;
 export type ApplicationPageKey = (typeof APPLICATION_PAGE_KEYS)[number];
+
+export const VOCABULARY_FUNCTIONAL_BLOCKS = [
+  "VocabularyPageTitle",
+  "VocabularyWordList",
+  "VocabularyAddEditForm",
+  "VocabularySelectedWord",
+  "VocabularySenseList",
+] as const;
 
 export function parseApplicationPageKey(value: string): ApplicationPageKey {
   if ((APPLICATION_PAGE_KEYS as readonly string[]).includes(value)) return value as ApplicationPageKey;
@@ -11,7 +20,66 @@ export function parseApplicationPageKey(value: string): ApplicationPageKey {
   });
 }
 
-/** Requires exactly one protected runtime region matching the application Page key. */
+function vocabularyBlocks(prefix: string, unique = false): Record<string, unknown>[] {
+  const safePrefix = prefix.slice(0, 48);
+  const suffix = () => unique ? "-" + randomUUID().slice(0, 8) : "";
+  const ids = VOCABULARY_FUNCTIONAL_BLOCKS.map((_, index) => safePrefix + "-block-" + (index + 1) + suffix());
+  return [
+    { id: ids[0], type: "VocabularyPageTitle", props: { width: "100%", hidden: false }, children: [] },
+    {
+      id: safePrefix + "-layout-row" + suffix(), type: "Row", props: { width: "100%", gap: "24px", align: "start" },
+      children: [
+        { id: ids[1], type: "VocabularyWordList", props: { width: "320px", hidden: false }, children: [] },
+        {
+          id: safePrefix + "-detail-column" + suffix(), type: "Column", props: { width: "70%", gap: "16px" }, responsiveProps: { mobile: { width: "100%" } },
+          children: [
+            { id: ids[2], type: "VocabularyAddEditForm", props: { width: "100%", hidden: false }, children: [] },
+            { id: ids[3], type: "VocabularySelectedWord", props: { width: "100%", hidden: false }, children: [] },
+            { id: ids[4], type: "VocabularySenseList", props: { width: "100%", hidden: false }, children: [] },
+          ],
+        },
+      ],
+    },
+  ];
+}
+export function createVocabularyPageContent(): Record<string, unknown> {
+  return {
+    schemaVersion: 1,
+    root: {
+      id: "vocabulary-page-root",
+      type: "Section",
+      props: { width: "100%", padding: "0px" },
+      children: vocabularyBlocks("vocabulary"),
+    },
+  };
+}
+
+/** Converts only the protected legacy runtime slot; all surrounding tree nodes are retained. */
+export function migrateLegacyVocabularyRegion(content: unknown): { content: Record<string, unknown>; changed: boolean } {
+  if (typeof content !== "object" || content === null || Array.isArray(content)) {
+    throw new BadRequestException("Application Page content must be a structured Building Component tree.");
+  }
+  const source = content as Record<string, unknown>;
+  const root = source.root;
+  let changed = false;
+
+  const visit = (raw: unknown): Record<string, unknown> => {
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return raw as Record<string, unknown>;
+    const node = raw as Record<string, unknown>;
+    if (node.type === "ApplicationRegion" && (node.props as Record<string, unknown> | undefined)?.regionKey === "VOCABULARY") {
+      changed = true;
+      const prefix = String(node.id ?? "vocabulary-legacy-region");
+      const blocks = vocabularyBlocks(prefix, true);
+      return { id: prefix, type: "Section", props: { width: "100%", padding: "0px" }, children: blocks };
+    }
+    const children = Array.isArray(node.children) ? node.children.map(visit) : node.children;
+    return children === node.children ? node : { ...node, children };
+  };
+  const nextRoot = visit(root);
+  return { content: { ...source, root: nextRoot }, changed };
+}
+
+/** Accepts the one legacy slot during migration or the complete five-block Vocabulary asset tree. */
 export function validateApplicationPageRegion(content: unknown, key: ApplicationPageKey): void {
   if (typeof content !== "object" || content === null || Array.isArray(content)) {
     throw new BadRequestException("Application Page content must be a structured Building Component tree.");
@@ -20,21 +88,27 @@ export function validateApplicationPageRegion(content: unknown, key: Application
   if (typeof root !== "object" || root === null || Array.isArray(root)) {
     throw new BadRequestException("Application Page content must contain a root Component.");
   }
-  const regions: unknown[] = [];
-  const visit = (node: unknown): void => {
-    if (typeof node !== "object" || node === null || Array.isArray(node)) return;
-    const item = node as Record<string, unknown>;
-    if (item.type === "ApplicationRegion") regions.push(item);
-    if (Array.isArray(item.children)) item.children.forEach(visit);
+  const regions: Record<string, unknown>[] = [];
+  const assets: string[] = [];
+  const visit = (raw: unknown): void => {
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return;
+    const node = raw as Record<string, unknown>;
+    if (node.type === "ApplicationRegion") regions.push(node);
+    if (typeof node.type === "string" && (VOCABULARY_FUNCTIONAL_BLOCKS as readonly string[]).includes(node.type)) assets.push(node.type);
+    if (Array.isArray(node.children)) node.children.forEach(visit);
   };
   visit(root);
-  if (regions.length !== 1) {
+  if (key === "VOCABULARY" && assets.length === VOCABULARY_FUNCTIONAL_BLOCKS.length &&
+      VOCABULARY_FUNCTIONAL_BLOCKS.every(type => assets.filter(item => item === type).length === 1) && regions.length === 0) return;
+  if (regions.length !== 1 || assets.length !== 0) {
     throw new BadRequestException({
-      code: "APPLICATION_PAGE_REGION_COUNT_INVALID",
-      message: "An Application Page must contain exactly one protected ApplicationRegion Component.",
+      code: "APPLICATION_PAGE_ASSETS_INVALID",
+      message: key === "VOCABULARY"
+        ? "Vocabulary Page must contain each of its five registered functional blocks exactly once."
+        : "An Application Page must contain exactly one protected ApplicationRegion Component.",
     });
   }
-  const region = regions[0] as Record<string, unknown>;
+  const region = regions[0];
   const props = region.props;
   if (Array.isArray(region.children) && region.children.length > 0) {
     throw new BadRequestException("A protected ApplicationRegion cannot contain editable child Components.");
