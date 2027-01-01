@@ -502,7 +502,7 @@ async function main() {
     await phase2Layers.nth(1).click();
     const hiddenNodeId = await phase2Layers.nth(1).getAttribute("data-building-layer-node-id");
     await pageView.getByRole("button", { name: "advanced", exact: true }).click();
-    await pageView.getByLabel("Hidden").check();
+    await pageView.getByRole("checkbox", { name: "Hidden", exact: true }).check();
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     const hiddenNode = savedContent.root.children.find(node => node.props.hidden === true);
