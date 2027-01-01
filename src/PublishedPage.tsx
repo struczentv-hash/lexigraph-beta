@@ -98,7 +98,7 @@ function RenderNode({ node, page, renderApplicationRegion }: { node: Node; page:
   }
   return <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{ transform: `translate(${Number(p.offsetX) || 0}px, ${Number(p.offsetY) || 0}px) rotate(${Number(p.rotation) || 0}deg)`, transformOrigin: "center" }}>{view}</div>;
 }
-export default function PublishedPage({ content, page, onEditPage, editDiagnostic, onOpenDrafts, showEditEntryPoint, renderApplicationRegion }: {
+export default function PublishedPage({ content, page, onEditPage, editDiagnostic, onOpenDrafts, showEditEntryPoint, renderApplicationRegion, embedded }: {
   content: PublishedContent;
   page: PublishedPageContext;
   onEditPage?: () => void;
@@ -106,10 +106,11 @@ export default function PublishedPage({ content, page, onEditPage, editDiagnosti
   onOpenDrafts?: () => void;
   showEditEntryPoint?: boolean;
   renderApplicationRegion?: (key: string) => ReactNode;
+  embedded?: boolean;
 }) {
   const showAdminEditStatus = (showEditEntryPoint ?? true) && Boolean(onEditPage || editDiagnostic);
-  return <main style={{ minHeight: "100dvh", background: "#fff", color: "#172238", padding: "clamp(16px,4vw,48px)" }}>
-    <div style={{ maxWidth: 1440, margin: "0 auto" }}>
+  return <main style={{ minHeight: embedded ? "auto" : "100dvh", background: embedded ? "transparent" : "#fff", color: "#172238", padding: embedded ? 0 : "clamp(16px,4vw,48px)" }}>
+    <div style={{ maxWidth: embedded ? "none" : 1440, margin: "0 auto" }}>
       {showAdminEditStatus && <div style={{
         display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end",
         gap: 12, margin: "0 0 20px", width: "100%",
