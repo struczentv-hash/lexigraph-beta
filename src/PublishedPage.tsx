@@ -30,7 +30,7 @@ function conditionMatches(properties: Record<string, unknown>, condition: StateC
     case "truthy": return Boolean(actual);
   }
 }
-function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) {
+function RenderNode({ node, page, renderApplicationRegion }: { node: Node; page: PublishedPageContext; renderApplicationRegion?: (key: string) => ReactNode }) {
   const [hovered, setHovered] = useState(false);
   const base = node.props ?? {};
   let activeState: "Normal" | "Hover" | "Loading" | "Disabled" | "Error" | "Custom" = "Normal";
@@ -46,7 +46,7 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
   const p = { ...base, ...stateValues };
   if (p.hidden === true) return null;
   const effectiveNode = { ...node, props: p };
-  const children = (node.children ?? []).map(child => <RenderNode key={child.id} node={child} page={page} />);
+  const children = (node.children ?? []).map(child => <RenderNode key={child.id} node={child} page={page} renderApplicationRegion={renderApplicationRegion} />);
   const text = String(boundValue(effectiveNode, "text", page) ?? boundValue(effectiveNode, "label", page) ?? "");
   const style: CSSProperties = {
     background: typeof p.background === "string" ? p.background : undefined,
@@ -93,6 +93,7 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
     case "Select": view = <select disabled style={style}><option>{String(p.placeholder ?? "Select")}</option></select>; break;
     case "Empty State": view = <p style={style}>{text || "Nothing here yet"}</p>; break;
     case "Error State": view = <p role="status" style={style}>{text || "Something went wrong"}</p>; break;
+    case "ApplicationRegion": view = renderApplicationRegion?.(String(p.regionKey ?? "")) ?? <div role="status" style={{ ...style, minHeight: 120, padding: 18 }}>Protected application region unavailable.</div>; break;
     default: view = null;
   }
   return <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{ transform: `translate(${Number(p.offsetX) || 0}px, ${Number(p.offsetY) || 0}px) rotate(${Number(p.rotation) || 0}deg)`, transformOrigin: "center" }}>{view}</div>;
@@ -104,6 +105,7 @@ export default function PublishedPage({ content, page, onEditPage, editDiagnosti
   editDiagnostic?: string;
   onOpenDrafts?: () => void;
   showEditEntryPoint?: boolean;
+  renderApplicationRegion?: (key: string) => ReactNode;
 }) {
   const showAdminEditStatus = (showEditEntryPoint ?? true) && Boolean(onEditPage || editDiagnostic);
   return <main style={{ minHeight: "100dvh", background: "#fff", color: "#172238", padding: "clamp(16px,4vw,48px)" }}>
@@ -128,7 +130,7 @@ export default function PublishedPage({ content, page, onEditPage, editDiagnosti
           padding: "10px 14px", fontWeight: 650, boxShadow: "0 4px 16px rgba(15,23,42,.12)", cursor: "pointer",
         }}>Edit Page</button>}
       </div>}
-      <RenderNode node={content.root} page={page} />
+      <RenderNode node={content.root} page={page} renderApplicationRegion={renderApplicationRegion} />
     </div>
   </main>;
 }
