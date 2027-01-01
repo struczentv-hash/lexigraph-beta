@@ -342,3 +342,41 @@ Only after owner review/acceptance of Vocabulary may Graph work begin. Graph mus
 This approval authorizes implementation and isolated development/test/CI provisioning or migrations as required. It does not authorize production migration, production data mutation, merge, deployment or production testing. Production operations remain blocked pending separate explicit approval.
 
 **Git attribution:** The Grand Prophet.
+
+
+## 14. Post-merge Vocabulary verification gap — 1 January 2027
+
+### 14.1 Observed behavior
+
+After PR #201 was merged, the owner confirmed the global ON/OFF visibility mechanism works. Clicking Edit on Vocabulary then showed that Vocabulary has no compatible structured Page asset and existing Draft; no content was changed and no Draft was created.
+
+This is the current fail-closed behavior for an unbound application destination. It is safe with respect to data, but it does not satisfy the owner-approved Vocabulary-first Edit Mode contract.
+
+### 14.2 Source-level cause
+
+At verified merge commit 2f1355f2ccceb8e4be502bd9b24b9589fd47cbeb:
+- The frontend reads GET /building/application-pages/VOCABULARY; a 404 is converted into the unbound state.
+- The fallback Edit handler reports that no compatible structured Page asset/Draft exists.
+- The backend application edit resolver looks up an existing BuildingPage by applicationPageKey, requires an existing Draft and validates exactly one matching protected ApplicationRegion.
+- No automatic provisioning path exists for the owner-authorized Vocabulary Page/Draft/default Published Version.
+- The merged implementation therefore still uses the legacy single-region adapter and does not implement the five-block Vocabulary design.
+
+### 14.3 Required correction
+
+Implement Vocabulary first, without starting Graph:
+1. Add stable code-owned Vocabulary Page identity and transactional, concurrency-safe, idempotent provisioning of the Page, Draft and default active Published Version when none exists.
+2. Reconcile existing records by stable identity. Never overwrite owner-authored content or surrounding Components. Convert a legacy single-region Page only through a transactional, idempotent compatibility path that preserves surrounding content, IDs, references and revision/history.
+3. Represent the five approved functional blocks as first-class structured Building Components with stable IDs: vocabulary-page-title, vocabulary-word-list, vocabulary-word-form, vocabulary-selected-word, and vocabulary-senses.
+4. Render faithful real UI in the normal Page and editor Canvas from the same structured block tree. Preserve one shared VocabularyWorkspace state owner; block layout operations must not serialize transient form/search/selection state.
+5. Preserve existing ADMIN guards, exact Page identity, Draft revision checks, Preview, Publish/Rollback and Published isolation.
+6. Add clean-database, concurrent provisioning, legacy conversion, existing custom content preservation, desktop/mobile, light/dark, block layout/visibility, shared state, transient form-state and authorization acceptance.
+7. Stop after Vocabulary passes and present it for owner review. Graph remains gated.
+
+### 14.4 Current status
+
+- Global Edit Mode visibility toggle: owner-confirmed working after PR #201 merge.
+- Vocabulary automatic Page/Draft/Published provisioning: not implemented at the merge commit.
+- Five Vocabulary functional blocks: not implemented at the merge commit.
+- Vocabulary Edit acceptance: failed in owner manual test with the diagnostic described above.
+- Follow-up implementation branch: fix/vocabulary-page-auto-provision-and-blocks.
+- No source implementation, CI pass, merge, production migration, deployment or production test is claimed by this documentation update.
