@@ -31,7 +31,7 @@ const publishedTarget = { id: "00000000-0000-4000-8000-000000000112", title: "Pu
 const unpublishedTarget = { id: "00000000-0000-4000-8000-000000000113", title: "Unpublished Target", slug: "unpublished-target", exposure: "PAGE_LINK", activeVersionNumber: null, draft: null };
 const pages = [publishedTarget, unpublishedTarget, page];
 const shared = { text: { type: "String", group: "Content" }, label: { type: "String", group: "Content" }, background: { type: "Color", group: "Appearance" }, color: { type: "Color", group: "Appearance" }, padding: { type: "String", group: "Layout" }, width: { type: "String", group: "Layout" }, height: { type: "String", group: "Layout" }, offsetX: { type: "Number", group: "Layout" }, offsetY: { type: "Number", group: "Layout" }, rotation: { type: "Number", group: "Layout" }, hidden: { type: "Boolean", group: "Advanced" } };
-const types = ["Section","Container","Column","Row","Grid","Stack","Spacer","Text","Heading","Image","Icon","Divider","Badge","Link","Button","Input","Select","Empty State","Error State"];
+const types = ["Section","Container","Column","Row","Grid","Stack","Spacer","Text","Heading","Image","Icon","Divider","Badge","Link","Button","Input","Select","Empty State","Error State","ApplicationRegion"];
 const schemas = Object.fromEntries(types.map(type => [type, {
   ...shared,
   ...(type === "Spacer" ? { height: { type: "String", group: "Layout" } } : {}),
@@ -48,6 +48,7 @@ const schemas = Object.fromEntries(types.map(type => [type, {
   ...(["Button","Input","Select"].includes(type) ? { disabled: { type: "Boolean", group: "Behavior" } } : {}),
   ...(type === "Input" || type === "Select" ? { placeholder: { type: "String", group: "Content" }, required: { type: "Boolean", group: "Behavior" } } : {}),
   ...(type === "Select" ? { options: { type: "Array", group: "Content" } } : {}),
+  ...(type === "ApplicationRegion" ? { regionKey: { type: "Enum", group: "Advanced", values: ["VOCABULARY", "GRAPH"], required: true } } : {}),
   ...(["Empty State","Error State"].includes(type) ? { description: { type: "String", group: "Content" } } : {}),
 }]));
 
@@ -72,6 +73,7 @@ async function main() {
       if (path === "/api/media/me") return json(route, 200, { avatar: null, avatarInitial: "O", preferences: [] });
       if (path.startsWith("/api/media/assets/") && path.endsWith("/read-url")) return json(route, 200, { url: `https://mock-media.test/${path.split("/")[4]}` });
       if (path === "/api/admin-diagnostic/public-settings") return json(route, 200, { icon: null });
+      if (path === "/api/building/application-pages" && method === "GET") return json(route, 200, [{ key: "VOCABULARY", page: null }, { key: "GRAPH", page: null }]);
       if (path === "/api/building/public/navigation-triggers") return json(route, 200, [{
         id: "00000000-0000-4000-8000-000000000212", label: "Contextual Edit Page", pageId: contextualPageId, position: 0,
         page: { title: "Contextual Edit Page", slug: "contextual-edit-page", activeVersionNumber: 1 },
@@ -156,6 +158,8 @@ async function main() {
     assert(pageView.url().includes(contextualPageId), "Contextual Edit Page route must retain the exact Page UUID.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
+    await pageView.getByRole("heading", { name: "Application Page Adapters", exact: true }).waitFor();
+    await pageView.getByText("Not bound — the original React workspace remains active.", { exact: true }).first().waitFor();
     await hiddenUiToggle.uncheck();
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
     assert(await pageView.getByRole("button", { name: "Edit Page", exact: true }).count() === 0,
