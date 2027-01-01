@@ -1,6 +1,6 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
-import { parseApplicationPageKey, validateApplicationPageRegion } from "./application-page-adapter.js";
+import { createVocabularyPageContent, migrateLegacyVocabularyRegion, parseApplicationPageKey, validateApplicationPageRegion, VOCABULARY_FUNCTIONAL_BLOCKS } from "./application-page-adapter.js";
 
 const content = (regionKey: string) => ({
   schemaVersion: 1,
@@ -28,13 +28,6 @@ describe("Application Page adapter contract", () => {
     expect(() => validateApplicationPageRegion(nested, "GRAPH")).toThrow(/cannot contain editable child/);
   });
 });
-import {
-  createVocabularyPageContent,
-  migrateLegacyVocabularyRegion,
-  validateApplicationPageRegion,
-  VOCABULARY_FUNCTIONAL_BLOCKS,
-} from "./application-page-adapter.js";
-
 describe("Vocabulary Functional Asset structure", () => {
   it("provisions exactly five named blocks in a responsive two-column layout", () => {
     const content = createVocabularyPageContent();
