@@ -432,21 +432,26 @@ Page document persistence includes component structure and supported visual/layo
 
 Token refresh, autosave, editor re-entry and Publish must not remount/reset the domain workspace in a way that loses transient data. Prefer stable workspace ownership outside the editable Page document; where lifecycle constraints require remounting, implement an explicit tested state-preservation mechanism. Do not solve state loss by serializing domain data into Page layout JSON.
 
-### 14.6 Registry compatibility and versioning
+### 14.6 Functional Asset Registry — single current implementation
 
 - Registry type keys are stable and independent of labels, route order or display names.
-- Registry definitions declare compatible Page-document/asset versions and validate instance configuration before rendering, editing or publishing.
-- Published snapshots must remain renderable after application releases. Retain compatible renderers or provide an explicit, tested version migration strategy; never silently reinterpret old instance data.
-- A missing/incompatible registry entry must fail closed with a useful diagnostic. It must not fall back to a different asset type, flatten the React/DOM output, or create an empty Draft.
+- The Registry exposes one current implementation/renderer contract per functional asset type. Do not retain multiple historical renderer implementations in parallel.
+- Validate stored instance configuration against the current contract before rendering, editing or publishing. If a persisted structure changes incompatibly, provide an explicit, tested migration before adopting the new structure; never silently reinterpret stored data.
+- Do not introduce a database migration for implementation-only or conceptual changes that do not alter persisted structure.
+- A missing or invalid asset type/configuration fails closed with a useful diagnostic. It must not fall back to another asset type, flatten React/DOM output or create an empty Draft.
 - Registry implementation changes are not Page content edits. Only instance configuration changes belong in the Draft revision/history.
 
-### 14.7 Provisioning and legacy conversion
+### 14.7 Spatial Canvas placement
+
+The Canvas uses freeform spatial placement inspired by Canva, not a rigid sequential list. Admins can drag a component to a new position or insertion point between/around existing components. While dragging, show live guides for edges, centers and alignment with nearby components, with useful snapping. Guides must not unexpectedly reposition unrelated components. Desktop and Mobile layouts remain independently configurable. Functional blocks retain their no-delete/no-duplicate restriction.
+
+### 14.8 Provisioning and legacy conversion
 
 Automatic Vocabulary/Graph provisioning must be idempotent under concurrent Edit requests and retries, use stable code-owned Page identities, and preserve any existing owner-authored content. Draft creation must clone the correct active Published snapshot, never the currently rendered DOM.
 
 For a legacy ApplicationRegion Page, convert only the legacy region to the approved functional block set. Preserve all surrounding nodes, IDs, ordering, references, layout intent and history. Perform conversion transactionally with validation before commit; any failure must leave the source Page, Draft and Published version unchanged. An already-converted Page must be a no-op on retry.
 
-### 14.8 Architecture acceptance tests
+### 14.9 Architecture acceptance tests
 
 At minimum, verify:
 
