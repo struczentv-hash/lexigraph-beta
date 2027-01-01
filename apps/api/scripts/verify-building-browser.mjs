@@ -183,21 +183,21 @@ async function main() {
     assert(!(await hiddenUiToggle.isChecked()), "Global Edit Mode must default to OFF after sign-in.");
     await hiddenUiToggle.check();
     await pageView.getByRole("button", { name: "Từ vựng", exact: true }).click();
-    assert(await pageView.getByRole("button", { name: "Edit", exact: true }).count() === 1, "Global Edit Mode state must survive navigation and reveal the current Page button.");
-    const vocabularyEdit = pageView.getByRole("button", { name: "Edit", exact: true });
+    assert(await pageView.locator(".page-edit-entry-point button").count() === 1, "Global Edit Mode state must survive navigation and reveal the current Page button.");
+    const vocabularyEdit = pageView.locator(".page-edit-entry-point button");
     await vocabularyEdit.waitFor();
     await vocabularyEdit.click();
     await pageView.getByText("Edit is unavailable for this Page.", { exact: true }).waitFor();
     await pageView.getByText(/Vocabulary does not currently have a compatible structured Page asset/).waitFor();
 
     await pageView.getByRole("button", { name: "Map từ vựng", exact: true }).click();
-    const graphEdit = pageView.getByRole("button", { name: "Edit", exact: true });
+    const graphEdit = pageView.locator(".page-edit-entry-point button");
     await graphEdit.waitFor();
     await graphEdit.click();
     await pageView.getByText(/Graph does not currently have a compatible structured Page asset/).waitFor();
 
     await pageView.getByRole("button", { name: "Thêm từ", exact: true }).click();
-    const addEdit = pageView.getByRole("button", { name: "Edit", exact: true });
+    const addEdit = pageView.locator(".page-edit-entry-point button");
     await addEdit.waitFor();
     await addEdit.click();
     await pageView.getByText(/add does not currently have a compatible structured Page asset/).waitFor();
