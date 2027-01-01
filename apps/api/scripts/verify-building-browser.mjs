@@ -270,6 +270,31 @@ async function main() {
     await adapterPanel.getByText(/Currently bound to Application Graph Page/).waitFor();
     await pageView.evaluate(() => { window.history.pushState({}, "", "/graph"); window.dispatchEvent(new PopStateEvent("popstate")); });
     await pageView.getByText("Graph workspace is loading.", { exact: true }).waitFor();
+    const graphThemeCheck = await pageView.evaluate(() => {
+      document.documentElement.dataset.theme = "dark";
+      const root = Array.from(document.querySelectorAll(".workspace-main main")).at(-1);
+      if (!root) return null;
+      const section = root.querySelector("section");
+      const expectedColor = getComputedStyle(document.documentElement).getPropertyValue("--color-text-primary").trim();
+      return {
+        color: getComputedStyle(root).color,
+        expectedColor,
+        sectionBackground: section ? getComputedStyle(section).backgroundColor : null,
+        transformedAncestor: (() => {
+          let current = root.parentElement;
+          while (current && !current.classList.contains("workspace-main")) {
+            if (getComputedStyle(current).transform !== "none") return true;
+            current = current.parentElement;
+          }
+          return false;
+        })(),
+      };
+    });
+    assert(graphThemeCheck && graphThemeCheck.expectedColor && graphThemeCheck.color === graphThemeCheck.expectedColor,
+      "The bound Graph Page must use the active dark-theme text color.");
+    assert(graphThemeCheck.sectionBackground === "rgba(0, 0, 0, 0)", "The bound Graph Page default Section must not force a white surface in dark mode.");
+    assert(!graphThemeCheck.transformedAncestor, "The bound Graph ApplicationRegion must not be trapped in a transformed ancestor.");
+    await pageView.evaluate(() => { document.documentElement.dataset.theme = "light"; });
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     forceGraphEditModeRefresh = true;
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
