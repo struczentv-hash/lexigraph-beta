@@ -39,7 +39,9 @@ describe("Vocabulary Functional Asset structure", () => {
   it("provisions exactly five named blocks in a responsive two-column layout", () => {
     const content = createVocabularyPageContent();
     const root = content.root as { children: Array<{ type: string; children?: Array<{ type: string }> }> };
-    const types = root.children.flatMap(node => [node.type, ...(node.children ?? []).map(child => child.type)]);
+    const types: string[] = [];
+    const visit = (node: { type: string; children?: Array<{ type: string; children?: any[] }> }) => { types.push(node.type); (node.children ?? []).forEach(child => visit(child)); };
+    visit(root as any);
     for (const type of VOCABULARY_FUNCTIONAL_BLOCKS) expect(types.filter(value => value === type)).toHaveLength(1);
     validateApplicationPageRegion(content, "VOCABULARY");
   });
