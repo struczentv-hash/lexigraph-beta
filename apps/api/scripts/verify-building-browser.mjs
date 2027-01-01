@@ -22,9 +22,9 @@ const contextualDraft = { id: "00000000-0000-4000-8000-000000000221", pageId: co
 const contextualPage = { id: contextualPageId, title: "Contextual Edit Page", slug: "contextual-edit-page", exposure: "NAVIGATION", activeVersionNumber: 1, draft: contextualDraft };
 const applicationVocabularyPageId = "00000000-0000-4000-8000-000000000131";
 const applicationGraphPageId = "00000000-0000-4000-8000-000000000132";
-const applicationVocabularyContent = { schemaVersion: 1, root: { id: "root", type: "Section", props: { padding: "24px" }, children: [{ id: "vocabulary-runtime", type: "ApplicationRegion", props: { regionKey: "VOCABULARY" }, children: [] }] } };
+const applicationVocabularyContent = { schemaVersion: 1, root: { id: "root", type: "Section", props: { padding: "24px" }, children: [{ id: "vocabulary-shell-title", type: "Text", props: { text: "Vocabulary Shell" }, children: [] }, { id: "vocabulary-runtime", type: "ApplicationRegion", props: { regionKey: "VOCABULARY" }, children: [] }] } };
 const applicationGraphContent = { schemaVersion: 1, root: { id: "root", type: "Section", props: { padding: "24px" }, children: [{ id: "graph-runtime", type: "ApplicationRegion", props: { regionKey: "GRAPH" }, children: [] }] } };
-const applicationVocabularyDraft = { id: "00000000-0000-4000-8000-000000000231", pageId: applicationVocabularyPageId, revision: 1, content: applicationVocabularyContent };
+const applicationVocabularyDraft = { id: "00000000-0000-4000-8000-000000000231", pageId: applicationVocabularyPageId, revision: 1, content: structuredClone(applicationVocabularyContent) };
 const applicationGraphDraft = { id: "00000000-0000-4000-8000-000000000232", pageId: applicationGraphPageId, revision: 1, content: applicationGraphContent };
 const applicationVocabularyPage = { id: applicationVocabularyPageId, title: "Application Vocabulary Page", slug: "application-vocabulary-page", exposure: "UNLISTED", activeVersionNumber: 1, applicationPageKey: null, draft: applicationVocabularyDraft };
 const applicationGraphPage = { id: applicationGraphPageId, title: "Application Graph Page", slug: "application-graph-page", exposure: "UNLISTED", activeVersionNumber: 1, applicationPageKey: null, draft: applicationGraphDraft };
@@ -113,6 +113,13 @@ async function main() {
       }
       if (path === `/api/building/pages/${contextualPageId}` && method === "GET") return json(route, 200, contextualPage);
       if (path === `/api/building/pages/${applicationVocabularyPageId}` && method === "GET") return json(route, 200, applicationVocabularyPage);
+      if (path === `/api/building/pages/${applicationVocabularyPageId}/draft` && method === "PUT") {
+        const body = request.postDataJSON();
+        if (body.expectedRevision !== applicationVocabularyDraft.revision) return json(route, 409, { message: "Application Page Draft revision conflict." });
+        applicationVocabularyDraft.content = structuredClone(body.content);
+        applicationVocabularyDraft.revision += 1;
+        return json(route, 200, applicationVocabularyDraft);
+      }
       if (path === `/api/building/pages/${applicationGraphPageId}` && method === "GET") return json(route, 200, applicationGraphPage);
       if (path === `/api/building/pages/${applicationVocabularyPageId}/versions` && method === "GET") return json(route, 200, { versions: [], events: [] });
       if (path === `/api/building/pages/${applicationGraphPageId}/versions` && method === "GET") return json(route, 200, { versions: [], events: [] });
@@ -220,10 +227,22 @@ async function main() {
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
     await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/edit\\?pageId=" + applicationVocabularyPageId));
     await pageView.getByText("Protected application region · VOCABULARY", { exact: true }).waitFor();
+    await pageView.locator('[data-building-layer-node-id="vocabulary-shell-title"]').click();
+    await pageView.locator('[data-building-property="text"]').fill("Vocabulary Draft Only");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(applicationVocabularyDraft.content.root.children[0].props.text === "Vocabulary Draft Only", "Application Page edits must save to the existing Draft.");
+    assert(applicationVocabularyContent.root.children[0].props.text === "Vocabulary Shell", "Saving an application Page Draft must not mutate its active Published Version.");
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Application Vocabulary Page"),
       "Vocabulary must open its exact bound Page Draft without a Navigation Trigger.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/drafts$"));
+    await pageView.getByRole("button", { name: "Từ vựng", exact: true }).click();
+    await pageView.getByText("Vocabulary Shell", { exact: true }).waitFor();
+    assert(!(await pageView.getByText("Vocabulary Draft Only", { exact: true }).count()), "The normal Vocabulary renderer must continue using the unchanged Published Version until Publish.");
+    await pageView.getByRole("button", { name: "Admin" }).click();
+    await pageView.getByRole("button", { name: /Building Mode/ }).click();
+    await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
     await adapterPanel.getByLabel("Published Page").nth(1).selectOption(applicationGraphPageId);
     await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(1).click();
     await adapterPanel.getByText(/Currently bound to Application Graph Page/).waitFor();
