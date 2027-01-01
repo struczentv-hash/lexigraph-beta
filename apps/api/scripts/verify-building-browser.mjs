@@ -221,8 +221,8 @@ async function main() {
     await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
     const adapterPanel = pageView.locator(".application-page-bindings");
     await adapterPanel.getByRole("heading", { name: "Application Page Adapters" }).waitFor();
-    await adapterPanel.locator(`option[value="${applicationVocabularyPageId}"]`).waitFor();
-    await adapterPanel.locator(`option[value="${applicationGraphPageId}"]`).waitFor();
+    await adapterPanel.getByLabel("Published Page").nth(0).locator(`option[value="${applicationVocabularyPageId}"]`).waitFor();
+    await adapterPanel.getByLabel("Published Page").nth(0).locator(`option[value="${applicationGraphPageId}"]`).waitFor();
     await adapterPanel.getByLabel("Published Page").nth(0).selectOption(applicationVocabularyPageId);
     await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(0).click();
     await adapterPanel.getByText(/Currently bound to Application Vocabulary Page/).waitFor();
