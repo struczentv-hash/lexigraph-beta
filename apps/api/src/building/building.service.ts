@@ -608,19 +608,27 @@ export class BuildingService {
     if (!version) throw new NotFoundException("The active Published Version for this Application Page was not found.");
     validateBuildingContent(version.content);
     validateApplicationPageRegion(version.content, key);
-    return this.prisma.$transaction(async tx => {
-      const current = await tx.buildingPage.findUnique({ where: { id: pageId }, select: { applicationPageKey: true } });
-      if (!current) throw new NotFoundException("Page not found.");
-      if (current.applicationPageKey && current.applicationPageKey !== key) {
-        throw new ConflictException("This Page is already bound to another application destination.");
+    await this.validateBuildingReferences(version.content);
+    try {
+      return await this.prisma.$transaction(async tx => {
+        const current = await tx.buildingPage.findUnique({ where: { id: pageId }, select: { applicationPageKey: true } });
+        if (!current) throw new NotFoundException("Page not found.");
+        if (current.applicationPageKey && current.applicationPageKey !== key) {
+          throw new ConflictException("This Page is already bound to another application destination.");
+        }
+        await tx.buildingPage.updateMany({ where: { applicationPageKey: key, id: { not: pageId } }, data: { applicationPageKey: null } });
+        const updated = await tx.buildingPage.update({
+          where: { id: pageId }, data: { applicationPageKey: key },
+          select: { id: true, title: true, slug: true, activeVersionNumber: true, applicationPageKey: true, draft: { select: { id: true, revision: true } } },
+        });
+        return { key, page: updated };
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    } catch (error) {
+      if (isSerializationConflict(error) || isUniqueConstraintConflict(error)) {
+        throw new ConflictException("Application Page bindings changed concurrently. Reload the binding panel and retry.");
       }
-      await tx.buildingPage.updateMany({ where: { applicationPageKey: key, id: { not: pageId } }, data: { applicationPageKey: null } });
-      const updated = await tx.buildingPage.update({
-        where: { id: pageId }, data: { applicationPageKey: key },
-        select: { id: true, title: true, slug: true, activeVersionNumber: true, applicationPageKey: true, draft: { select: { id: true, revision: true } } },
-      });
-      return { key, page: updated };
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+      throw error;
+    }
   }
 
   async getApplicationPage(keyValue: string) {
