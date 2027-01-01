@@ -69,8 +69,10 @@ describe("Vocabulary Functional Asset structure", () => {
 
   it("rejects a partial or duplicated functional block set", () => {
     const content = createVocabularyPageContent();
-    const root = content.root as { children: Array<Record<string, unknown>> };
-    root.children = root.children.filter(node => node.type !== "VocabularySenseList");
+    const root = content.root as { children: Array<{ type: string; children?: Array<Record<string, unknown>> }> };
+    const row = root.children.find(node => node.type === "Row");
+    const column = row?.children?.find(node => node.type === "Column");
+    if (column?.children) column.children = column.children.filter(node => node.type !== "VocabularySenseList");
     expect(() => validateApplicationPageRegion(content, "VOCABULARY")).toThrow(/five registered functional blocks/);
   });
 });
