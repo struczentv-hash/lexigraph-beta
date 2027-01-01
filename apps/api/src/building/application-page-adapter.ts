@@ -1,4 +1,5 @@
 import { BadRequestException } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
 
 export const APPLICATION_PAGE_KEYS = ["VOCABULARY", "GRAPH"] as const;
 export type ApplicationPageKey = (typeof APPLICATION_PAGE_KEYS)[number];
@@ -19,8 +20,8 @@ export function parseApplicationPageKey(value: string): ApplicationPageKey {
   });
 }
 
-function vocabularyBlocks(prefix: string): Record<string, unknown>[] {
-  const ids = VOCABULARY_FUNCTIONAL_BLOCKS.map((_, index) => prefix + "-block-" + (index + 1));
+function vocabularyBlocks(prefix: string, unique = false): Record<string, unknown>[] {
+  const ids = VOCABULARY_FUNCTIONAL_BLOCKS.map((_, index) => prefix + "-block-" + (index + 1) + (unique ? "-" + randomUUID().slice(0, 8) : ""));
   return [
     { id: ids[0], type: "VocabularyPageTitle", props: { width: "100%", hidden: false }, children: [] },
     {
@@ -65,17 +66,14 @@ export function migrateLegacyVocabularyRegion(content: unknown): { content: Reco
     const node = raw as Record<string, unknown>;
     if (node.type === "ApplicationRegion" && (node.props as Record<string, unknown> | undefined)?.regionKey === "VOCABULARY") {
       changed = true;
-      const prefix = String(node.id ?? "vocabulary-legacy-region") + "-converted";
-      const blocks = vocabularyBlocks(prefix);
+      const prefix = String(node.id ?? "vocabulary-legacy-region");
+      const blocks = vocabularyBlocks(prefix, true);
       return { id: prefix, type: "Section", props: { width: "100%", padding: "0px" }, children: blocks };
     }
     const children = Array.isArray(node.children) ? node.children.map(visit) : node.children;
     return children === node.children ? node : { ...node, children };
   };
-  let nextRoot = visit(root);
-  if (changed && (nextRoot as Record<string, unknown>).type === "Section" && (nextRoot as Record<string, unknown>).id === "vocabulary-legacy-region-converted") {
-    nextRoot = { ...(nextRoot as Record<string, unknown>), id: "vocabulary-page-root" };
-  }
+  const nextRoot = visit(root);
   return { content: { ...source, root: nextRoot }, changed };
 }
 
