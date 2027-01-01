@@ -505,4 +505,22 @@ describe("GraphWorkspace lifecycle regressions", () => {
     expect(findElement(tree, element => element.type === "button" && textContent(element).includes("Quit settings"))).toBeTruthy();
   });
 
+
+  it("preserves Graph focus and settings state when the authenticated API callback rotates", async () => {
+    const first = createApi();
+    let tree = await renderLoaded(first.apiRequest);
+    const focusToggle = findElement(tree, element => element.type === "button" && element.props.className === "graph-focus-toggle");
+    focusToggle.props.onClick();
+    tree = flushRender({ apiRequest: first.apiRequest, workspaceId: "workspace-a" });
+    expect(findElement(tree, element => element.type === "div" && String(element.props.className).includes("graph-focus-mode"))).toBeTruthy();
+
+    const second = createApi();
+    tree = flushRender({ apiRequest: second.apiRequest, workspaceId: "workspace-a" });
+    expect(findElement(tree, element => element.type === "div" && String(element.props.className).includes("graph-focus-mode"))).toBeTruthy();
+    const settingsToggle = findElement(tree, element => element.type === "button" && element.props.className === "graph-settings-toggle");
+    settingsToggle.props.onClick();
+    tree = flushRender({ apiRequest: second.apiRequest, workspaceId: "workspace-a" });
+    expect(findElement(tree, element => element.type === "section" && element.props.role === "dialog" && element.props.className === "graph-settings-overlay")).toBeTruthy();
+  });
+
 });
