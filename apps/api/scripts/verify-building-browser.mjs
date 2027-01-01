@@ -123,6 +123,10 @@ async function main() {
     await pageView.getByLabel("Password").fill("test-password");
     await pageView.getByRole("button", { name: /Sign in/ }).click();
     await pageView.getByRole("button", { name: "Admin" }).waitFor();
+    const hiddenUiToggle = pageView.getByLabel("Show hidden UI");
+    await hiddenUiToggle.waitFor();
+    assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI must default to OFF after sign-in.");
+    await hiddenUiToggle.check();
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
@@ -149,6 +153,13 @@ async function main() {
     assert(pageView.url().includes(contextualPageId), "Contextual Edit Page route must retain the exact Page UUID.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
+    await hiddenUiToggle.uncheck();
+    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
+    assert(await pageView.getByRole("button", { name: "Edit Page", exact: true }).count() === 0,
+      "Turning global Hidden UI OFF must hide the Page-specific edit entry point.");
+    await hiddenUiToggle.check();
+    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
 
     rejectContextualEditMode = true;
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
