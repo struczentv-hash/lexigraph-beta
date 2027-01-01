@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
-type PageOption = { id: string; title: string; slug: string; activeVersionNumber: number | null; draft?: { id: string; revision: number } | null };
+type PageOption = { id: string; title: string; slug: string; activeVersionNumber: number | null; draft?: unknown };
 type ApplicationPageKey = "VOCABULARY" | "GRAPH";
 type Binding = { key: ApplicationPageKey; page: (PageOption & { applicationPageKey: string | null }) | null };
 
