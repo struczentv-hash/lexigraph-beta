@@ -595,13 +595,15 @@ export class BuildingService {
       return { key, page: null };
     }
     const page = await this.prisma.buildingPage.findUnique({ where: { id: pageId }, include: { draft: true } });
+    const draftContent = page?.draft?.content;
+    const activeVersionNumber = page?.activeVersionNumber;
     assertExistingBuildingPageDraft(page);
-    if (page.activeVersionNumber === null) throw new BadRequestException("An Application Page must have an active Published Version before it can be bound.");
-    validateBuildingContent(page.draft.content);
-    validateApplicationPageRegion(page.draft.content, key);
-    await this.validateBuildingReferences(page.draft.content);
+    if (activeVersionNumber === null || activeVersionNumber === undefined) throw new BadRequestException("An Application Page must have an active Published Version before it can be bound.");
+    validateBuildingContent(draftContent);
+    validateApplicationPageRegion(draftContent, key);
+    await this.validateBuildingReferences(draftContent);
     const version = await this.prisma.buildingPublishedVersion.findUnique({
-      where: { pageId_versionNumber: { pageId, versionNumber: page.activeVersionNumber } },
+      where: { pageId_versionNumber: { pageId, versionNumber: activeVersionNumber } },
     });
     if (!version) throw new NotFoundException("The active Published Version for this Application Page was not found.");
     validateBuildingContent(version.content);
@@ -638,8 +640,9 @@ export class BuildingService {
   async resolveApplicationPageForEdit(keyValue: string) {
     const key = parseApplicationPageKey(keyValue);
     const page = await this.prisma.buildingPage.findUnique({ where: { applicationPageKey: key }, include: { draft: true } });
+    const draftContent = page?.draft?.content;
     assertExistingBuildingPageDraft(page);
-    validateApplicationPageRegion(page.draft.content, key);
+    validateApplicationPageRegion(draftContent, key);
     return { key, ...(await this.resolveExistingPageForEdit(page.id)) };
   }
   async listNavigationTriggers() {
