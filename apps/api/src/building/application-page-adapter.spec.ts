@@ -20,5 +20,11 @@ describe("Application Page adapter contract", () => {
     expect(() => validateApplicationPageRegion(content("VOCABULARY"), "VOCABULARY")).not.toThrow();
     expect(() => validateApplicationPageRegion(content("GRAPH"), "VOCABULARY")).toThrow(BadRequestException);
     expect(() => validateApplicationPageRegion({ schemaVersion: 1, root: { id: "root", type: "Section", props: {}, children: [] } }, "GRAPH")).toThrow(BadRequestException);
+    const hidden = content("GRAPH");
+    hidden.root.children[0].props.hidden = true;
+    expect(() => validateApplicationPageRegion(hidden, "GRAPH")).toThrow(/cannot be hidden/);
+    const nested = content("GRAPH");
+    nested.root.children[0].children.push({ id: "child", type: "Text", props: {}, children: [] });
+    expect(() => validateApplicationPageRegion(nested, "GRAPH")).toThrow(/cannot contain editable child/);
   });
 });
