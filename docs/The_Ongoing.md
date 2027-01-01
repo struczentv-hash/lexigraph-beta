@@ -73,3 +73,16 @@ PR #199 now contains an initial source implementation increment:
 
 **This is not Phase 6 completion.** The current adapter applies only to already-published Building Pages rendered by `PublishedPage`; it does not yet adapt the hard-coded Vocabulary or Graph React workspaces. The existing route into custom Published Pages still uses the current Navigation Trigger flow, so the no-Trigger access requirement is not yet satisfied. Renderer/editor consistency is established only for the existing Building Component tree, not for Vocabulary/Graph. API/schema mapping, a direct non-Trigger Admin route, cross-Page browser acceptance, and exact-head CI are still pending. No production operation or deployment was performed.
 
+## PR #199 — Application Page Adapter implementation update (1 January 2027)
+
+The implementation now extends beyond the initial Published Building Page adapter:
+- `BuildingPage.applicationPageKey` provides a unique, code-owned binding slot for `VOCABULARY` and `GRAPH`; a Prisma migration adds the nullable unique field.
+- Added the `ApplicationRegion` Building Component. A bound Page must contain exactly one matching region in both its current Draft and active Published Version. The region cannot be hidden or contain child Components.
+- Added ADMIN-only binding list/update and exact edit-mode resolver endpoints, plus an authenticated read endpoint for the normal application renderer.
+- Added an Admin binding panel in Drafts & Pages. It only binds an existing Published Page with an existing matching Draft; no Page or Draft is created implicitly.
+- Vocabulary and Graph now load their bound Published Page tree when configured. The shared `PublishedPage` renderer mounts the existing React workspace inside the protected ApplicationRegion; the Building editor shows the same region as a protected placeholder while editable surrounding Components remain in the same tree.
+- The global Admin toggle reveals Edit Page entry points on bound Vocabulary/Graph destinations without Navigation Triggers. If unbound, the original React workspace remains active and the Admin can open adapter configuration while Hidden UI is ON.
+- Draft saves, Publish and rollback validate the bound region; Published content remains separate from Draft content. The exact bound Page UUID is checked again before opening the editor.
+
+Phase 6 remains in progress until the current exact-head Push/PR CI, Chromium acceptance, migration checks and full lifecycle/security acceptance pass. No production migration, configuration change, deployment or merge has been performed.
+
