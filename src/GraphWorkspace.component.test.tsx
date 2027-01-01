@@ -494,8 +494,8 @@ describe("GraphWorkspace lifecycle regressions", () => {
     tree = flushRender({ apiRequest, workspaceId: "workspace-a" });
     const focusedGraph = findElement(tree, element => element.type === "div" && String(element.props.className).includes("graph-focus-mode"));
     expect(focusedGraph).toBeTruthy();
-    const exitFocus = findElement(tree, element => element.type === "button" && element.props.className === "graph-focus-toggle");
-    expect(textContent(exitFocus)).toContain("Exit Focus Mode");
+    const exitFocus = findElement(tree, element => element.type === "button" && String(element.props.className).includes("graph-focus-toggle"));
+    expect(exitFocus.props["aria-pressed"]).toBe(true);
     exitFocus.props.onClick();
     tree = flushRender({ apiRequest, workspaceId: "workspace-a" });
     const settingsToggle = findElement(tree, element => element.type === "button" && String(element.props.className).includes("graph-settings-toggle"));
@@ -509,7 +509,7 @@ describe("GraphWorkspace lifecycle regressions", () => {
   it("preserves Graph focus and settings state when the authenticated API callback rotates", async () => {
     const first = createApi();
     let tree = await renderLoaded(first.apiRequest);
-    const focusToggle = findElement(tree, element => element.type === "button" && element.props.className === "graph-focus-toggle");
+    const focusToggle = findElement(tree, element => element.type === "button" && String(element.props.className).includes("graph-focus-toggle"));
     focusToggle.props.onClick();
     tree = flushRender({ apiRequest: first.apiRequest, workspaceId: "workspace-a" });
     expect(findElement(tree, element => element.type === "div" && String(element.props.className).includes("graph-focus-mode"))).toBeTruthy();
@@ -517,7 +517,7 @@ describe("GraphWorkspace lifecycle regressions", () => {
     const second = createApi();
     tree = flushRender({ apiRequest: second.apiRequest, workspaceId: "workspace-a" });
     expect(findElement(tree, element => element.type === "div" && String(element.props.className).includes("graph-focus-mode"))).toBeTruthy();
-    const settingsToggle = findElement(tree, element => element.type === "button" && element.props.className === "graph-settings-toggle");
+    const settingsToggle = findElement(tree, element => element.type === "button" && String(element.props.className).includes("graph-settings-toggle"));
     settingsToggle.props.onClick();
     tree = flushRender({ apiRequest: second.apiRequest, workspaceId: "workspace-a" });
     expect(findElement(tree, element => element.type === "section" && element.props.role === "dialog" && element.props.className === "graph-settings-overlay")).toBeTruthy();
