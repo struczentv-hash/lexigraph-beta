@@ -733,3 +733,22 @@ The owner approved the Application Page Adapter direction after the repository a
 - A Page is supported only after adapter registration, exact asset/Draft binding, renderer integration, compatibility validation and end-to-end acceptance. Vocabulary and Graph are target destinations, not automatically eligible merely because their routes exist.
 - PR #199 is authorized to document and implement this direction. Exact-head CI and desktop/mobile cross-Page acceptance are required. Merge, production data operations, production configuration changes and deployment remain separately approval-gated.
 - Git attribution: The Grand Prophet.
+
+## 2027-01-01 — Edit Mode must be a simple per-Page Edit button experience
+
+The owner explicitly clarified and superseded earlier adapter-oriented Edit Mode UX assumptions:
+
+1. Every Page has one Page-specific **Edit** button, hidden by default.
+2. The global Edit Mode switch is located at **/custom configuration/Edit mode**.
+3. When OFF, all Page Edit buttons are hidden. When ON, all Page Edit buttons across Pages are visible.
+4. Clicking a Page's Edit button immediately opens editing for that exact Page.
+5. Admins must not configure Graph Adapter, Vocabulary Adapter, ApplicationRegion, application-page bindings, or Navigation Triggers to use Edit Mode.
+6. Navigation Triggers are independent navigation functionality, not an Edit Mode prerequisite.
+7. Internal adapter/runtime boundaries may be retained only as automatic, invisible implementation details. They must not become a manual Admin setup step or make the Page Edit button conditional on manual binding.
+8. Preserve Admin-only access, exact Page identity, Shared Visual Editor reuse, Draft-only save, Preview, Publish/Rollback, revision safety and Published Version isolation.
+
+**Implementation mismatch recorded:** PR #199 is merged, but the current implementation puts the global toggle in the application top bar and requires manual Vocabulary/Graph Application Page binding to a Published Page with matching ApplicationRegion content. An unbound Graph currently presents **Graph adapter is not configured** and **Configure Application Page Adapter**. This does not satisfy the owner-approved experience.
+
+This decision supersedes any earlier Owner Decision or technical description to the extent that it requires manual Adapter/Navigation Trigger configuration as part of the Admin Edit Mode journey. It does not by itself authorize source changes, merge, production migration or deployment.
+
+**Git attribution:** The Grand Prophet.
