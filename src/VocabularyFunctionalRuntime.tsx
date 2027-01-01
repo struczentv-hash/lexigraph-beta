@@ -9,6 +9,7 @@ type Runtime = {
   filtered: Profile[];
   selected: Profile | null;
   loading: boolean;
+  saving: boolean;
   error: string;
   search: string;
   setSearch: (value: string) => void;
@@ -117,7 +118,7 @@ export function VocabularyFunctionalProvider({ apiRequest, workspaceId, children
     finally { setSaving(false); }
   };
   const value: Runtime = {
-    profiles, filtered, selected: selectedSummary, loading, error, search, setSearch, select,
+    profiles, filtered, selected: selectedSummary, loading, saving, error, search, setSearch, select,
     formOpen, editing, headword, setHeadword, lexicalType, setLexicalType, pronunciation, setPronunciation,
     cefrBand, setCefrBand, startCreate, startEdit, cancelForm, saveWord,
     senseMeaning, setSenseMeaning, sensePos, setSensePos, saveSense,
@@ -151,7 +152,7 @@ export function VocabularyFunctionalBlock({ block, readOnly = false }: { block: 
         <label className="field"><span>Lexical type</span><select value={r.lexicalType} onChange={event => r.setLexicalType(event.target.value as LexicalType)}><option value="WORD">Word</option><option value="PHRASE">Phrase</option><option value="IDIOM">Idiom</option></select></label>
         <label className="field"><span>CEFR band</span><select value={r.cefrBand} onChange={event => r.setCefrBand(event.target.value as CEFRBand | "")}><option value="">Not assigned</option>{bands.map(band => <option key={band}>{band}</option>)}</select></label>
         <label className="field vocab-wide"><span>AmE pronunciation (IPA)</span><input value={r.pronunciation} onChange={event => r.setPronunciation(event.target.value)} maxLength={256}/></label>
-        <div className="vocab-wide vocab-actions"><button className="primary-button" disabled={saving}>{saving ? "Saving…" : r.editing ? "Save changes" : "Create entry"}</button></div>
+        <div className="vocab-wide vocab-actions"><button className="primary-button" disabled={saving}>{r.saving ? "Saving…" : r.editing ? "Save changes" : "Create entry"}</button></div>
       </form></> : <><h2>{r.editing ? "Edit WordProfile" : "Add/Edit Word"}</h2><p className="helper-text">Use the Page title block to start a new entry or the selected-word block to edit it.</p></>}
   </section>;
   if (block === "VocabularySelectedWord") return <section className="content-card vocab-profile-shell" data-vocabulary-functional-block={block}>
@@ -161,7 +162,7 @@ export function VocabularyFunctionalBlock({ block, readOnly = false }: { block: 
     <div className="vocab-section-heading"><div><p className="eyebrow">MEANING LAYER</p><h2>Senses <span className="count-badge">{r.selected?.senses?.length ?? 0}</span></h2></div></div>
     {!r.selected ? <p className="helper-text">Select a WordProfile to view its senses.</p> : <>
       {r.selected.senses?.length ? <div className="sense-node-list">{r.selected.senses.map((sense, index) => <article className="workspace-sense" key={sense.id}><div className="sense-accordion-trigger"><span className="sense-accordion-index">{String(index + 1).padStart(2, "0")}</span><span className="sense-accordion-copy"><span className="sense-accordion-meaning">{sense.vietnameseMeaning}</span>{sense.definition && <span className="sense-accordion-definition">{sense.definition}</span>}</span><span className="pos-tag">{sense.partOfSpeech}</span></div></article>)}</div> : <p className="helper-text">No senses yet.</p>}
-      {!domainDisabled && <form className="vocab-form-grid" onSubmit={event => void r.saveSense(event)}><label className="field"><span>Part of speech</span><select value={r.sensePos} onChange={event => r.setSensePos(event.target.value as PartOfSpeech)}>{parts.map(pos => <option key={pos}>{pos}</option>)}</select></label><label className="field"><span>Vietnamese meaning</span><input value={r.senseMeaning} onChange={event => r.setSenseMeaning(event.target.value)} required maxLength={10000}/></label><div className="vocab-wide vocab-actions"><button className="primary-button" disabled={saving || !r.senseMeaning.trim()}>Add sense</button></div></form>}
+      {!domainDisabled && <form className="vocab-form-grid" onSubmit={event => void r.saveSense(event)}><label className="field"><span>Part of speech</span><select value={r.sensePos} onChange={event => r.setSensePos(event.target.value as PartOfSpeech)}>{parts.map(pos => <option key={pos}>{pos}</option>)}</select></label><label className="field"><span>Vietnamese meaning</span><input value={r.senseMeaning} onChange={event => r.setSenseMeaning(event.target.value)} required maxLength={10000}/></label><div className="vocab-wide vocab-actions"><button className="primary-button" disabled={r.saving || !r.senseMeaning.trim()}>Add sense</button></div></form>}
     </>}
   </section>;
 }
