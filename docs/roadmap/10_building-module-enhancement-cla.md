@@ -392,7 +392,7 @@ PR #200 is merged. The owner approved one integrated PR #201 to correct the rema
 1. **Settings location and global state:** move the sole ON/OFF control to Custom Configuration → Edit Mode; preserve one app-wide state across navigation.
 2. **Universal Page entry points:** show one Edit button in every Page context only to authenticated ADMIN accounts while ON; hide all when OFF. USER must never see the control or buttons.
 3. **Exact-target resolver:** custom Published Pages use immutable Page UUIDs. Internal application adapters must resolve automatically and invisibly; no manual binding/region/trigger setup may gate the button.
-4. **Compatibility diagnostics:** if a Page has no safe structured editable asset or existing Draft, clicking Edit explains the technical limitation. Never create a Draft implicitly, mutate Published content, or open a different Page.
+4. **Compatibility diagnostics:** if a Page has no safe structured editable asset or active Published snapshot to clone, clicking Edit explains the technical limitation. When an active Published snapshot exists but no Draft does, create the exact Page's Draft by cloning that snapshot. Never mutate Published content or open a different Page.
 5. **Renderer/editor and lifecycle:** retain structured editable representation, protected runtime boundaries, Shared Visual Editor, ADMIN backend authorization, revision checks, Draft-only save, Preview, Publish/Rollback and Published Version isolation.
 6. **Acceptance:** API/security tests, cross-Page navigation tests, missing-Draft/no-mutation tests, exact-target tests, Chromium desktop/mobile, exact-head Push CI and PR CI.
 
@@ -426,7 +426,7 @@ The owner selected Option C — Hybrid as the canonical architecture for Existin
 ### Updated delivery sequence
 
 1. **Vocabulary architecture/implementation (next PR after PR #203):** implement the already-approved Hybrid Registry contract and structured instance representation in source; automatically provision Vocabulary assets; implement five functional blocks on the shared renderer; preserve shared domain state and transient form input. No additional standalone documentation PR is planned.
-3. **Vocabulary acceptance and owner review:** verify Draft/Published isolation, renderer parity, responsive/theme fidelity, block editing constraints, legacy conversion, security and lifecycle. Stop for owner review.
+2. **Vocabulary acceptance and owner review:** verify Draft/Published isolation, renderer parity, responsive/theme fidelity, block editing constraints, legacy conversion, security and lifecycle. Stop for owner review.
 4. **Graph implementation:** begin only after explicit owner acceptance of Vocabulary; implement the four approved Graph blocks using the same architecture.
 
 This architecture approval does not mark implementation complete and does not authorize production migration, merge or deployment. Exact-head Push CI and PR CI plus the specified isolated acceptance tests remain required. No source implementation or CI result is claimed by this documentation decision.
