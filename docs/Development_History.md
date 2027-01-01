@@ -1739,7 +1739,23 @@ Git attribution: The Grand Prophet.
 - Git attribution: The Grand Prophet.
 
 
-## 2027-01-01 — PR #201 initial universal Edit Mode implementation increment
+## 2027-01-01 — PR #201 initial universal Edit Mode implementation increment (historical baseline)
+
+- Added the Custom Configuration → Edit Mode destination and moved the global ON/OFF switch out of the application top bar.
+- Added Page Edit entry points for in-app Page contexts, restricted to authenticated ADMIN accounts while the global switch is ON.
+- Preserved exact UUID resolution for existing custom Published Pages and already-bound application Pages.
+- This increment initially treated Vocabulary/Graph as one protected ApplicationRegion. The owner later superseded that model with independently editable functional blocks; the original work remains historical baseline and requires correction.
+- Exact-head CI and Chromium acceptance were still pending at this point. No merge, deployment or production testing was claimed.
+- Git attribution: The Grand Prophet.
+
+## 2027-01-01 — PR #201 pivot to functional Page blocks
+
+- Owner approved replacing the single ApplicationRegion editing model with named functional blocks for Vocabulary and Graph.
+- Documented the five Vocabulary blocks and four Graph blocks; Vocabulary must be implemented and presented first, with Graph gated on owner review.
+- Specified real-UI Canvas previews, named Layers items, layout-only editing, independent Desktop/Mobile layout, no delete/duplicate, hidden-block restoration and support for ordinary Text/Image components around functional blocks.
+- Recorded shared domain state and preservation of current interactions; layout save/token refresh must not discard unsaved form data.
+- Owner authorized automatic Page/Draft/default Published version provisioning for the two application destinations and safe preservation-first conversion of legacy single-region Pages.
+- No production migration, merge or deployment authorized. Git attribution: The Grand Prophet.
 
 - Added the Custom Configuration → Edit Mode destination and moved the global ON/OFF switch out of the application top bar.
 - Added Page Edit entry points for all in-app Page contexts, restricted to authenticated ADMIN accounts while the global switch is ON.
