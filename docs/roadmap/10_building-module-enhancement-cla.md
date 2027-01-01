@@ -353,7 +353,7 @@ PR #199 is merged, but its implementation does not yet satisfy this clarified co
 
 ## 8D. PR #201 — Universal Page Edit Mode correction (1 January 2027)
 
-**Status:** Owner-approved; repository audit and documentation baseline started. Source implementation and acceptance remain pending.
+**Status:** Owner-approved; initial frontend implementation and regression coverage are in the PR branch. Exact-head CI and Chromium acceptance remain pending.
 
 PR #200 is merged. The owner approved one integrated PR #201 to correct the remaining mismatch in PR #199.
 
