@@ -829,3 +829,30 @@ The already-approved corrective requirements remain authoritative:
 
 No new product or architecture decision is introduced by this clarification.
 **Git attribution:** The Grand Prophet.
+
+
+## 2027-01-01 — Building Module architecture decision: Option C (Hybrid)
+
+The owner selects and approves **Option C — Hybrid** as the canonical architecture for Existing Page editing and functional Page blocks.
+
+### Authoritative decision
+
+- A Draft owns an independent clone of the Page component tree and every component instance's mutable configuration. This includes instance identity, parent/child placement, ordering, layout, dimensions, style, responsive overrides, visibility and other persisted instance-level properties.
+- Functional component type and implementation are resolved through a shared, code-owned **Functional Asset Registry**. The registry defines stable asset type identity, implementation/renderer contract, supported capabilities, schema and validation rules. It is shared code/metadata, not shared mutable Page content.
+- Published and Draft versions must never share mutable Page trees or component-instance configuration. Editing a Draft must not mutate the active Published Version, and Published rendering must not read mutable Draft configuration.
+- The same registered functional asset implementation and Page renderer contract are used in normal Published rendering and in the editor Canvas preview. Editor mode changes interaction policy and adds editing affordances; it must not substitute a screenshot, generic placeholder or a separately reimplemented visual.
+- Existing application/domain state remains outside the serialized Page layout. Functional blocks are layout boundaries over existing domain components and shared state, not cloned applications or independent state stores. Page persistence stores layout and supported presentational configuration only; it must not store transient form/search/selection/graph interaction state.
+- Ordinary Building Components remain normal independently persisted component instances and may be composed around functional blocks.
+- Asset type/version compatibility must be explicit. A registry implementation update must not silently reinterpret or mutate an existing Draft/Published instance; use validation and an explicit compatibility/migration path where required.
+
+### Lifecycle and safety
+
+- On Edit, resolve the exact Page identity and ADMIN authorization. Reopen its existing Draft if present; otherwise create the Draft by cloning the active Published Page tree and all mutable instance configuration. For owner-approved Vocabulary/Graph destinations, idempotently provision the exact Page, Draft and default Published version when absent.
+- Save updates only the Draft snapshot with revision checks. Preview renders the Draft snapshot. Publish creates/activates an immutable Published snapshot. Rollback selects a prior immutable Published version; it does not mutate the Draft or rewrite historical versions.
+- Concurrent provisioning and Draft creation must be idempotent and protected by database uniqueness/transactions or equivalent atomic guarantees.
+- Legacy single-ApplicationRegion conversion must be transactional, idempotent and failure-atomic, preserving exact Page identity, surrounding component tree, user-authored content and revision/history. Replace only the legacy application block with the new functional block set.
+- Vocabulary remains the first implementation and owner-review gate. Graph implementation must not begin until Vocabulary is presented and accepted.
+
+This decision supersedes any earlier description that implies Draft and Published share mutable component instances/configuration. It approves the architecture and documentation update only; it does not itself authorize production migration, merge, deployment or production testing.
+
+**Git attribution:** The Grand Prophet.
