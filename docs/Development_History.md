@@ -1800,3 +1800,16 @@ Git attribution: The Grand Prophet.
 - Owner requires the next PR after this documentation correction to implement Vocabulary source code; no further standalone documentation PR.
 - This is a documentation correction only. It does not implement Vocabulary, run source acceptance tests, merge PR #203, migrate production data or deploy.
 - Git attribution: The Grand Prophet.
+
+
+## 2027-01-01 — Vocabulary functional implementation started (PR #204)
+
+- Verified PR #203 merged into `main` at `435fd7e92ca277f6d0eef501ff0412be20d60223` before starting source work.
+- Started the Vocabulary-only implementation branch from that main baseline. Graph is not included.
+- Added the five registered Vocabulary Functional Asset types and a default responsive two-column component tree.
+- Added idempotent Vocabulary Page/Draft/Published provisioning, with transactional legacy ApplicationRegion conversion that preserves surrounding component nodes and creates a new immutable Published Version when conversion is needed.
+- Added a shared Vocabulary runtime with connected Word List selection, Add/Edit WordProfile, selected-word information and Sense list blocks. Normal Published Page rendering and Shared Visual Editor preview use the same registered block runtime; editor preview is domain-read-only.
+- Protected functional block subtrees from delete/duplicate operations while retaining layout selection and movement.
+- Added adapter structure/migration tests. CI and full isolated database/browser acceptance are pending; no CI pass is claimed yet.
+- No production migration, production data operation, merge or deployment.
+- Git attribution: The Grand Prophet.
