@@ -130,6 +130,7 @@ let documentMock: any;
 
 beforeEach(() => {
   hooks.reset();
+  vi.stubGlobal("HTMLElement", class HTMLElement {});
   timers = new Map();
   nextTimer = 0;
   windowMock = {
