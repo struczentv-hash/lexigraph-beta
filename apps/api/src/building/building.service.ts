@@ -442,8 +442,12 @@ export class BuildingService {
     if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
       throw new BadRequestException("expectedRevision must be a non-negative integer.");
     }
-    const page = await this.prisma.buildingPage.findUnique({ where: { id: pageId }, select: { id: true } });
+    const page = await this.prisma.buildingPage.findUnique({ where: { id: pageId }, select: { id: true, applicationPageKey: true } });
     if (!page) throw new NotFoundException("Page not found.");
+    if (page.applicationPageKey) {
+      validateApplicationPageRegion(content, parseApplicationPageKey(page.applicationPageKey));
+      if (expectedRevision === 0) throw new ConflictException("A bound Application Page must keep its existing Draft; implicit Draft creation is not allowed.");
+    }
     await this.validateBuildingReferences(content);
     const json = content as Prisma.InputJsonValue;
     if (expectedRevision === 0) {
@@ -496,6 +500,7 @@ export class BuildingService {
       if (!page?.draft) throw new NotFoundException("Page or Draft not found.");
       if (page.draft.revision !== expectedRevision) throw new ConflictException("Draft changed. Reload before publishing.");
       validateBuildingContent(page.draft.content);
+      if (page.applicationPageKey) validateApplicationPageRegion(page.draft.content, parseApplicationPageKey(page.applicationPageKey));
       await this.validateBuildingReferences(page.draft.content);
       const targetSlugs = collectBuildingPageLinkTargets(page.draft.content);
       if (targetSlugs.length) {
@@ -562,6 +567,7 @@ export class BuildingService {
         where: { pageId_versionNumber: { pageId, versionNumber } },
       });
       if (!target) throw new NotFoundException("Published Version not found for this Page.");
+      if (page.applicationPageKey) validateApplicationPageRegion(target.content, parseApplicationPageKey(page.applicationPageKey));
       if (page.activeVersionNumber === versionNumber) {
         throw new ConflictException("This version is already active.");
       }
@@ -574,6 +580,68 @@ export class BuildingService {
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
   }
 
+  async listApplicationPageBindings() {
+    const pages = await this.prisma.buildingPage.findMany({
+      where: { applicationPageKey: { in: [...APPLICATION_PAGE_KEYS] } },
+      select: { id: true, title: true, slug: true, activeVersionNumber: true, applicationPageKey: true, draft: { select: { id: true, revision: true } } },
+    });
+    return APPLICATION_PAGE_KEYS.map(key => ({ key, page: pages.find(page => page.applicationPageKey === key) ?? null }));
+  }
+
+  async bindApplicationPage(keyValue: string, pageId: string | null) {
+    const key = parseApplicationPageKey(keyValue);
+    if (pageId === null) {
+      await this.prisma.buildingPage.updateMany({ where: { applicationPageKey: key }, data: { applicationPageKey: null } });
+      return { key, page: null };
+    }
+    const page = await this.prisma.buildingPage.findUnique({ where: { id: pageId }, include: { draft: true } });
+    assertExistingBuildingPageDraft(page);
+    if (page.activeVersionNumber === null) throw new BadRequestException("An Application Page must have an active Published Version before it can be bound.");
+    validateBuildingContent(page.draft.content);
+    validateApplicationPageRegion(page.draft.content, key);
+    await this.validateBuildingReferences(page.draft.content);
+    const version = await this.prisma.buildingPublishedVersion.findUnique({
+      where: { pageId_versionNumber: { pageId, versionNumber: page.activeVersionNumber } },
+    });
+    if (!version) throw new NotFoundException("The active Published Version for this Application Page was not found.");
+    validateBuildingContent(version.content);
+    validateApplicationPageRegion(version.content, key);
+    return this.prisma.$transaction(async tx => {
+      const current = await tx.buildingPage.findUnique({ where: { id: pageId }, select: { applicationPageKey: true } });
+      if (!current) throw new NotFoundException("Page not found.");
+      if (current.applicationPageKey && current.applicationPageKey !== key) {
+        throw new ConflictException("This Page is already bound to another application destination.");
+      }
+      await tx.buildingPage.updateMany({ where: { applicationPageKey: key, id: { not: pageId } }, data: { applicationPageKey: null } });
+      const updated = await tx.buildingPage.update({
+        where: { id: pageId }, data: { applicationPageKey: key },
+        select: { id: true, title: true, slug: true, activeVersionNumber: true, applicationPageKey: true, draft: { select: { id: true, revision: true } } },
+      });
+      return { key, page: updated };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  }
+
+  async getApplicationPage(keyValue: string) {
+    const key = parseApplicationPageKey(keyValue);
+    const page = await this.prisma.buildingPage.findUnique({ where: { applicationPageKey: key } });
+    if (!page || page.activeVersionNumber === null) throw new NotFoundException("Application Page is not configured or has no Published Version.");
+    const version = await this.prisma.buildingPublishedVersion.findUnique({
+      where: { pageId_versionNumber: { pageId: page.id, versionNumber: page.activeVersionNumber } },
+      select: { content: true, versionNumber: true, contentHash: true },
+    });
+    if (!version) throw new NotFoundException("Application Page Published Version not found.");
+    validateBuildingContent(version.content);
+    validateApplicationPageRegion(version.content, key);
+    return { key, pageId: page.id, page: { title: page.title, slug: page.slug }, content: version.content, versionNumber: version.versionNumber };
+  }
+
+  async resolveApplicationPageForEdit(keyValue: string) {
+    const key = parseApplicationPageKey(keyValue);
+    const page = await this.prisma.buildingPage.findUnique({ where: { applicationPageKey: key }, include: { draft: true } });
+    assertExistingBuildingPageDraft(page);
+    validateApplicationPageRegion(page.draft.content, key);
+    return { key, ...(await this.resolveExistingPageForEdit(page.id)) };
+  }
   async listNavigationTriggers() {
     return this.prisma.buildingNavigationTrigger.findMany({
       where: { page: { activeVersionNumber: { not: null } } },
