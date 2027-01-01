@@ -752,3 +752,17 @@ The owner explicitly clarified and superseded earlier adapter-oriented Edit Mode
 This decision supersedes any earlier Owner Decision or technical description to the extent that it requires manual Adapter/Navigation Trigger configuration as part of the Admin Edit Mode journey. It does not by itself authorize source changes, merge, production migration or deployment.
 
 **Git attribution:** The Grand Prophet.
+
+## 2027-01-01 — PR #201 Universal Page Edit Mode corrective implementation approved
+
+The owner approved proceeding with one integrated PR #201 to correct the merged PR #199 implementation against the authoritative Edit Mode contract:
+
+- One global Admin-only ON/OFF switch at Custom Configuration → Edit Mode.
+- Every Page context has its own Edit button, hidden by default. When ON, only authenticated ADMIN accounts see the buttons; USER accounts never see them.
+- Clicking a Page's button resolves and opens that exact Page in the existing Shared Visual Editor.
+- No manual Graph/Vocabulary Adapter, ApplicationRegion, application-page binding or Navigation Trigger configuration is required.
+- A genuine technical incompatibility or missing existing Draft produces a clear diagnostic. Do not silently create a Draft or open another Page.
+- Preserve backend ADMIN authorization, exact identity, structured editable representation, protected runtime behavior, Draft-only saves, Preview, Publish/Rollback, revision safety and Published Version isolation.
+- Implement as one integrated PR #201; keep the workstreams together where they are interdependent. No merge, production migration, production configuration change or deployment is authorized by this approval.
+
+Authoritative technical contract: [Existing Page Edit Mode](technical/UI%20Building%20Module/15_Existing_Page_Edit_Mode.md). Implementation status must be verified independently; approval is not implementation or CI evidence.
