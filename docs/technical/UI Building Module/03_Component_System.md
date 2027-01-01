@@ -111,3 +111,16 @@ A complete Page Draft must also pass Page-level validation before Publish.
 ## 9. Remaining engineering specifications
 
 The State scope and persistence boundary are specified in document 06. Implementation must still define and test the serializable schema/runtime contracts, allowed parent/child composition, Undo/Redo transaction boundaries and practical rendering/resource limits. These are engineering acceptance criteria, not additional Owner questions.
+
+
+## 2027-01-01 — Functional asset types and version-owned instances (Hybrid)
+
+For Existing Page functional blocks, distinguish the shared code-owned asset definition from each persisted Page component instance:
+
+- The Functional Asset Registry owns stable type identity, renderer/implementation contract, schema, capabilities, validation and compatibility metadata.
+- Each Draft/Published Page snapshot owns its own component instance tree and mutable instance configuration, including layout, order, style, responsive overrides and visibility.
+- Draft and Published instances must not share mutable objects or nested tree nodes. A Draft is cloned from the active Published snapshot when first created; an existing Draft is reopened as-is.
+- A component instance references a compatible registered asset type/version; it does not contain a cloned React implementation or serialized DOM output.
+- Functional application state remains external to Page instance configuration. Functional blocks expose existing UI/state boundaries rather than creating duplicate domain stores.
+
+This Hybrid rule supplements the existing Component identity, nesting and serialization contracts. It does not authorize arbitrary code components or alter the ordinary Building Component library. See technical specification 15, Section 14.
