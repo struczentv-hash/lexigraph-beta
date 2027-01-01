@@ -105,6 +105,21 @@ describe("Published Building Phase 2 layout and visibility", () => {
 });
 
 
+describe("Protected ApplicationRegion rendering", () => {
+  it("mounts only the explicitly supplied protected runtime region inside the shared Page tree", () => {
+    const html = renderToStaticMarkup(
+      <PublishedPage
+        page={{ title: "Vocabulary shell", slug: "vocabulary-shell" }}
+        content={{ schemaVersion: 1, root: { id: "root", type: "Section", props: {}, children: [
+          { id: "region", type: "ApplicationRegion", props: { regionKey: "VOCABULARY" }, children: [] },
+        ] } }}
+        renderApplicationRegion={key => key === "VOCABULARY" ? <section>Protected Vocabulary Runtime</section> : null}
+      />,
+    );
+    expect(html).toContain("Protected Vocabulary Runtime");
+    expect(html).not.toContain("Protected application region unavailable.");
+  });
+});
 describe("Existing Page Edit Mode entry visibility", () => {
   const content = { schemaVersion: 1, root: { id: "root", type: "Text", props: { text: "Page content" }, children: [] } };
 
