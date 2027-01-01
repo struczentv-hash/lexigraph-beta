@@ -1,5 +1,8 @@
 # 15 — Existing Page Edit Mode (CLA Phase 6)
 
+This is a living technical specification. **Section 14 is the current authoritative Hybrid contract** and supersedes earlier PR #199/PR #201-era descriptions in Sections 1–13 wherever they require an existing Draft, prohibit cloning a missing Draft, or require parallel historical renderer implementations. Earlier sections remain as implementation history/context only for those superseded points; all other security and preservation requirements remain binding.
+
+
 **Status:** PR #199 merged on 1 January 2027 as an implementation baseline. Its manual Application Page binding UX does not satisfy the owner's 1 January 2027 clarification; corrective implementation and acceptance remain required.
 **Roadmap:** Building Module Enhancement Roadmap (CLA), Phase 6
 **Phase 5 baseline:** PR #196 merged; compatibility rules remain binding
