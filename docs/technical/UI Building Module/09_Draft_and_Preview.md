@@ -106,7 +106,7 @@ Phase 4 is acceptance-only: no new Component types, schema/migrations, persisten
 For Pages using the approved Hybrid functional asset architecture:
 
 1. Reopen an existing Draft without replacing its tree or instance configuration.
-2. If no Draft exists, create one by deep-cloning the active Published component tree and every mutable instance configuration object. Shared references are limited to immutable/code-owned Functional Asset Registry definitions and compatible renderer implementations.
+2. If no Draft exists, create one by deep-cloning the active Published component tree and every mutable instance configuration object. Shared references are limited to immutable/code-owned Functional Asset Registry definitions and the one current renderer implementation.
 3. Persist layout and supported presentation configuration only. Do not serialize transient application/domain state or unsaved form data into the Page document.
 4. Preview reads the Draft snapshot; Publish creates and activates an immutable Published snapshot; Rollback activates a prior immutable Published snapshot. Draft and Published mutations remain isolated.
 5. Enforce revision checks and atomic persistence. A failed save/publish must not partially mutate the active Published version.
