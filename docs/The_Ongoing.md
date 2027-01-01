@@ -111,7 +111,7 @@ PR #199 is **Merged**. PR #200 has since merged the authoritative documentation 
 
 ## PR #201 — Universal Page Edit Mode correction (1 January 2027)
 
-**Status:** Owner-approved scope; repository audit completed; implementation not yet verified.
+**Status:** Owner-approved scope; initial frontend implementation and regression coverage are in the PR branch; exact-head CI and Chromium acceptance are pending.
 
 PR #200 is now **Merged** at `1da4405507842b14a7c19f7827aeaf4fabdc9a69`. The PR #200 merge does not change source behavior. PR #201 is the single integrated corrective implementation for CLA Phase 6.
 
