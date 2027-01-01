@@ -1744,7 +1744,7 @@ Git attribution: The Grand Prophet.
 - Added the Custom Configuration → Edit Mode destination and moved the global ON/OFF switch out of the application top bar.
 - Added Page Edit entry points for all in-app Page contexts, restricted to authenticated ADMIN accounts while the global switch is ON.
 - Preserved exact UUID resolution for existing custom Published Pages and already-bound application Pages. Pages without a safe structured asset/Draft show a diagnostic instead of silently creating a Draft or opening another Page.
-- Removed the Admin-facing Application Page binding panel and unbound Vocabulary/Graph manual setup prompts from the normal journey; existing schema and backend compatibility endpoints remain intact.
+- Removed the Admin-facing Application Page binding panel and unbound Vocabulary/Graph manual setup prompts from the normal journey; existing schema and backend compatibility endpoints remain intact. Hid ApplicationRegion from manual component/layer/property editing while preserving its protected runtime slot.
 - Added Custom Configuration and navigation unit coverage; revised the Chromium Building Mode acceptance journey for the new Edit Mode location, global visibility, exact Page targeting, unsupported Page diagnostics, OFF behavior, desktop/mobile layout and USER denial.
 - Exact-head Push CI and Chromium acceptance are pending. This increment is not yet verified, merged, deployed or production tested.
 - Git attribution: The Grand Prophet.
