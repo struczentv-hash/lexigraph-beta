@@ -172,7 +172,7 @@ export default function App() {
       retryHeaders.set("Authorization", `Bearer ${next.accessToken}`);
       response = await fetch(apiUrl(path), { ...init, headers: retryHeaders });
     }
-    if (!response.ok) throw new Error(await errorMessage(response));
+    if (!response.ok) { const requestError = new Error(await errorMessage(response)); Object.assign(requestError, { status: response.status }); throw requestError; }
     return response.status === 204 ? undefined as T : response.json() as Promise<T>;
   }, [tokens]);
 
