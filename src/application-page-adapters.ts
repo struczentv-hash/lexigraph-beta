@@ -26,3 +26,22 @@ export function createPublishedBuildingPageAdapter(pageId: string): PublishedBui
     },
   };
 }
+export type ApplicationPageKey = "VOCABULARY" | "GRAPH";
+
+export type ApplicationPageAdapter = {
+  key: ApplicationPageKey;
+  contentEndpoint: string;
+  editModeEndpoint: string;
+  editorPath: (resolvedPageId: string) => string;
+};
+
+/** Code-owned stable adapter for one of the application destinations. */
+export function createApplicationPageAdapter(key: ApplicationPageKey): ApplicationPageAdapter {
+  if (key !== "VOCABULARY" && key !== "GRAPH") throw new Error("Unsupported application Page key.");
+  return {
+    key,
+    contentEndpoint: "/building/application-pages/" + key,
+    editModeEndpoint: "/building/application-pages/" + key + "/edit-mode",
+    editorPath: resolvedPageId => createPublishedBuildingPageAdapter(resolvedPageId).editorPath(resolvedPageId),
+  };
+}
