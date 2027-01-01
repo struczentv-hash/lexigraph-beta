@@ -34,11 +34,18 @@ export function validateApplicationPageRegion(content: unknown, key: Application
       message: "An Application Page must contain exactly one protected ApplicationRegion Component.",
     });
   }
-  const props = (regions[0] as Record<string, unknown>).props;
+  const region = regions[0] as Record<string, unknown>;
+  const props = region.props;
+  if (Array.isArray(region.children) && region.children.length > 0) {
+    throw new BadRequestException("A protected ApplicationRegion cannot contain editable child Components.");
+  }
   if (typeof props !== "object" || props === null || Array.isArray(props) || (props as Record<string, unknown>).regionKey !== key) {
     throw new BadRequestException({
       code: "APPLICATION_PAGE_REGION_KEY_MISMATCH",
       message: "The protected ApplicationRegion key must match the bound application Page key.",
     });
+  }
+  if ((props as Record<string, unknown>).hidden === true) {
+    throw new BadRequestException("A protected ApplicationRegion cannot be hidden in the Published Page.");
   }
 }
