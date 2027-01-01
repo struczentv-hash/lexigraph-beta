@@ -11,6 +11,8 @@ describe("Application destination adapters", () => {
     expect(vocabulary.editModeEndpoint).toBe("/building/application-pages/VOCABULARY/edit-mode");
     expect(graph.contentEndpoint).toBe("/building/application-pages/GRAPH");
     expect(graph.editModeEndpoint).toBe("/building/application-pages/GRAPH/edit-mode");
+    const boundVocabulary = createApplicationPageAdapter("VOCABULARY", "a3f3c8d1-62c1-4b0d-9e9f-2d2b3f8a7c11");
+    expect(() => boundVocabulary.editorPath("b4f3c8d1-62c1-4b0d-9e9f-2d2b3f8a7c11")).toThrow(/identity changed/);
   });
 });
 describe("Published Building Page adapter", () => {
