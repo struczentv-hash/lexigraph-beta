@@ -133,3 +133,14 @@ The earlier interpretation of hidden UI as one Admin-only contextual Edit Page b
 - Navigation Triggers are independent and are not required.
 - A hidden entry point does not make a hard-coded React/System Page editable. The Page-to-editable-asset mapping and supported Page inventory must be verified first.
 - PR #197 is merged as a Navigation-Trigger-only baseline, but does not satisfy the clarified global-toggle journey; corrective implementation and acceptance are required.
+
+
+## 2027-01-01 architecture decision — Hybrid Page assets (Option C)
+
+The owner approved a Hybrid architecture for Existing Page editing. Each Draft owns an independent clone of the Page component tree and mutable component-instance configuration; functional asset type and implementation references resolve through a shared code-owned Functional Asset Registry. The Registry is shared implementation metadata, not shared mutable Page content.
+
+Published and Draft trees/configuration must be isolated. Both normal Published rendering and editor Canvas preview use the same registered implementation and renderer contract, with Published mode enabling normal domain interactions and Editor mode disabling domain mutations while allowing outer layout editing. Existing application/domain state remains external to the persisted Page document. Only serializable layout/presentation configuration is saved.
+
+Draft creation clones the active Published snapshot; existing Drafts reopen unchanged. Draft saves, Preview, immutable Publish snapshots and Rollback retain their existing revision and authorization safeguards. Registry compatibility/versioning must prevent silent reinterpretation of historical Page instances. Vocabulary is implemented first; Graph remains gated until Vocabulary owner review. See technical specification 15, Section 14, for the normative contract.
+
+This is an approved architecture direction, not evidence of implementation or CI completion. It does not authorize production migration, merge or deployment.
