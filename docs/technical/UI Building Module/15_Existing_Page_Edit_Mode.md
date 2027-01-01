@@ -190,3 +190,47 @@ The correction changes the Admin experience, not the security or data-integrity 
 - Acceptance must prove: all Page Edit buttons hidden by default; one global switch at the specified route reveals them across Page navigation; clicking each button immediately opens its exact Page; USER cannot access editing; Draft edits do not affect Published content before Publish; and no manual Adapter or Navigation Trigger setup is required.
 
 **Git attribution:** The Grand Prophet.
+
+## 12. PR #201 corrective implementation baseline — 1 January 2027
+
+PR #200 merged the documentation correction. The owner has now approved one integrated corrective implementation PR #201. This section records the repository audit and implementation constraints.
+
+### 12.1 Audited current implementation
+
+- The global `showHiddenUi` state is currently held by `src/App.tsx`, but the switch is rendered in the authenticated app top bar.
+- `AdminCustomConfiguration` currently has Building Mode and Preview Button/PIN sections, but no dedicated Edit Mode settings destination.
+- `PublishedPage` renders its Edit Page control only when supplied an eligible edit callback or diagnostic.
+- Vocabulary and Graph read a Published Page only when a manually configured `applicationPageKey` binding exists. The Draft and Published content must contain a matching protected `ApplicationRegion`. When unbound, the Admin receives a manual adapter-configuration prompt.
+- The Building API's main controller is protected by AuthGuard, RolesGuard and ADMIN role. Existing Page edit resolution checks Page/Draft identity and refuses a missing Draft.
+- Other in-app destinations are hard-coded React workspaces and do not currently have a common structured BuildingPage/Draft identity.
+
+### 12.2 Corrective UI contract
+
+- The global switch belongs in the Custom Configuration → Edit Mode settings page, not the app top bar.
+- OFF hides all Page Edit buttons. ON reveals the button in every Page context only for authenticated ADMIN accounts.
+- USER accounts must not receive the Edit Mode control, Page Edit controls, edit callbacks or authoring resolver access.
+- Each Page's button is bound to the exact current Page identity. No route-label or navigation-order identity is permitted.
+- A Page button must not be conditional on a manually configured adapter, binding, ApplicationRegion or Navigation Trigger.
+- If no safe existing editable asset/Draft can be resolved, clicking Edit displays a diagnostic explaining the incompatibility/missing Draft. It must not silently provision a Draft, mutate content or route to another Page.
+
+### 12.3 Resolution and compatibility constraints
+
+- Existing custom Published Pages resolve through their immutable BuildingPage UUID and the existing ADMIN-guarded resolver.
+- Vocabulary and Graph internal compatibility resolution must be automatic and invisible to the Admin. Existing manual `applicationPageKey` setup cannot remain a user-facing prerequisite.
+- Hard-coded application destinations must not be flattened from React, DOM or screenshots into arbitrary Building Components. If an exact structured editable representation does not exist, report the limitation safely.
+- Existing ApplicationRegion data, if retained for internal compatibility, must remain protected and must not be exposed as an Admin configuration task.
+- Existing Page/Draft ownership, schema/reference validation, revision checks, Shared Visual Editor, Draft-only save, Preview, Publish/Rollback and Published Version isolation remain mandatory.
+- Navigation Triggers continue to be independent navigation records.
+
+### 12.4 PR #201 acceptance gate
+
+- Verify OFF/ON behavior across all Page contexts and navigation transitions.
+- Verify only ADMIN sees the switch and every Page Edit button; USER cannot discover or invoke authoring endpoints.
+- Verify every Page button targets its own Page identity; stale or missing mappings fail closed.
+- Verify no manual Adapter, ApplicationRegion or Navigation Trigger setup is requested.
+- Verify missing Draft/unsupported structured Page produces a clear diagnostic and no data mutation.
+- Verify existing Draft editing, revision conflict/recovery, Preview, Publish/Rollback and Published isolation.
+- Run exact-head Push CI and PR CI, Chromium desktop/mobile, API authorization tests and migration/schema checks if schema changes are independently justified.
+
+**Status:** Approved scope; audit/documentation baseline recorded. Source implementation, CI, merge and deployment are not yet claimed.
+**Git attribution:** The Grand Prophet.
