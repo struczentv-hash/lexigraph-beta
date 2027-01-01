@@ -103,8 +103,9 @@ export default function PublishedPage({ content, page, onEditPage, editDiagnosti
   onEditPage?: () => void;
   editDiagnostic?: string;
   onOpenDrafts?: () => void;
+  showEditEntryPoint?: boolean;
 }) {
-  const showAdminEditStatus = Boolean(onEditPage || editDiagnostic);
+  const showAdminEditStatus = (showEditEntryPoint ?? true) && Boolean(onEditPage || editDiagnostic);
   return <main style={{ minHeight: "100dvh", background: "#fff", color: "#172238", padding: "clamp(16px,4vw,48px)" }}>
     <div style={{ maxWidth: 1440, margin: "0 auto" }}>
       {showAdminEditStatus && <div style={{
