@@ -1,5 +1,8 @@
 # Lexigraph — Building Module Enhancement Roadmap (CLA)
 
+**Current owner clarification:** Section 9 is authoritative for Draft creation and Registry complexity. It supersedes earlier wording in Sections 8A–8D that requires an existing Draft or prohibits implicit Draft creation. Reopen an existing Draft; otherwise clone the active Published snapshot. Section 9 also replaces any earlier implication that historical renderer implementations must be retained in parallel.
+
+
 **Roadmap ID:** `BUILDING-ENHANCEMENT-CLA`  
 **Version label:** `CLA` = Clarification  
 **Status:** Phase 1–5 complete and merged; PR #199 is a merged Phase 6 implementation baseline, but its manual Application Page binding/configuration UX does not satisfy the owner's 1 January 2027 Edit Mode clarification. Documentation correction is recorded; corrective implementation and acceptance remain required. Phase 7 not started.  
