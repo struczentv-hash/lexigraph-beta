@@ -287,3 +287,10 @@ The owner approved the Application Page Adapter direction on 31 December 2026.
 - Exact-head Push CI and PR CI both pass on the same final commit.
 
 PR #199 is authorized for implementation and review. This does not authorize merge, production data operations, production configuration changes or deployment. Phase 6 remains incomplete until all exit gates pass.
+
+### 8.1 PR #199 implementation increment — 1 January 2027
+
+The current PR #199 source increment adds an Admin-only global Edit Mode menu and gates the existing Published Building Page edit entry point behind its **Show hidden UI** toggle. A code-owned adapter binds a Published Building Page to its immutable UUID, existing ADMIN edit resolver and exact editor route; mismatched identities fail closed. Unit tests cover adapter identity and hidden-entry visibility.
+
+This increment is partial and does not pass the Phase 6 exit gate. It currently covers existing Published Building Pages only. Vocabulary and Graph remain hard-coded React workspaces without a proven editable BuildingPage/Draft representation. Existing custom Page navigation still uses Navigation Triggers, so direct Admin access independent of Triggers remains outstanding. Cross-Page desktop/mobile Chromium acceptance, broader adapter/renderer integration, and exact-final-head Push/PR CI remain required. No production deployment or production test is claimed.
+
