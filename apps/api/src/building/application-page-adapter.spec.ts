@@ -36,6 +36,11 @@ describe("Vocabulary Functional Asset structure", () => {
     const visit = (node: { type: string; children?: Array<{ type: string; children?: any[] }> }) => { types.push(node.type); (node.children ?? []).forEach(child => visit(child)); };
     visit(root as any);
     for (const type of VOCABULARY_FUNCTIONAL_BLOCKS) expect(types.filter(value => value === type)).toHaveLength(1);
+    const row = (root.children ?? []).find(node => node.type === "Row");
+    const list = row?.children?.find(node => node.type === "VocabularyWordList");
+    const detail = row?.children?.find(node => node.type === "Column");
+    expect(list?.props).toMatchObject({ width: "27%" });
+    expect(detail?.props).toMatchObject({ width: "70%" });
     validateApplicationPageRegion(content, "VOCABULARY");
   });
 
