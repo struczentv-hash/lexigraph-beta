@@ -218,7 +218,7 @@ PR #200 merged the documentation correction. The owner has now approved one inte
 - Existing custom Published Pages resolve through their immutable BuildingPage UUID and the existing ADMIN-guarded resolver.
 - Vocabulary and Graph internal compatibility resolution must be automatic and invisible to the Admin. Existing manual `applicationPageKey` setup cannot remain a user-facing prerequisite.
 - Hard-coded application destinations must not be flattened from React, DOM or screenshots into arbitrary Building Components. If an exact structured editable representation does not exist, report the limitation safely.
-- Existing ApplicationRegion data, if retained for internal compatibility, must remain protected and must not be exposed as an Admin configuration task.
+- Existing ApplicationRegion data, if retained for internal compatibility, must remain protected and must not be exposed as an Admin configuration task. The region is excluded from the Component palette and Layers tree, cannot be selected or edited, and is rendered as a non-interactive reserved area in the Draft canvas.
 - Existing Page/Draft ownership, schema/reference validation, revision checks, Shared Visual Editor, Draft-only save, Preview, Publish/Rollback and Published Version isolation remain mandatory.
 - Navigation Triggers continue to be independent navigation records.
 
