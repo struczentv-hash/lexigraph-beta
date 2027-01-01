@@ -36,12 +36,15 @@ export type ApplicationPageAdapter = {
 };
 
 /** Code-owned stable adapter for one of the application destinations. */
-export function createApplicationPageAdapter(key: ApplicationPageKey): ApplicationPageAdapter {
+export function createApplicationPageAdapter(key: ApplicationPageKey, expectedPageId?: string): ApplicationPageAdapter {
   if (key !== "VOCABULARY" && key !== "GRAPH") throw new Error("Unsupported application Page key.");
   return {
     key,
     contentEndpoint: "/building/application-pages/" + key,
     editModeEndpoint: "/building/application-pages/" + key + "/edit-mode",
-    editorPath: resolvedPageId => createPublishedBuildingPageAdapter(resolvedPageId).editorPath(resolvedPageId),
+    editorPath: resolvedPageId => {
+      if (expectedPageId && resolvedPageId !== expectedPageId) throw new Error("The resolved application Page identity changed; reload before editing.");
+      return createPublishedBuildingPageAdapter(resolvedPageId).editorPath(resolvedPageId);
+    },
   };
 }
