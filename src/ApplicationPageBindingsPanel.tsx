@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 type ApiRequest = <T,>(path: string, init?: RequestInit) => Promise<T>;
-type PageOption = { id: string; title: string; slug: string; activeVersionNumber: number | null };
+type PageOption = { id: string; title: string; slug: string; activeVersionNumber: number | null; draft?: { id: string; revision: number } | null };
 type ApplicationPageKey = "VOCABULARY" | "GRAPH";
 type Binding = { key: ApplicationPageKey; page: (PageOption & { applicationPageKey: string | null }) | null };
 
@@ -53,7 +53,7 @@ export default function ApplicationPageBindingsPanel({ apiRequest, pages }: { ap
       return <article key={item.key} style={{ display: "grid", gap: 8, padding: "12px 0", borderTop: "1px solid var(--color-border)" }}>
         <div><strong>{item.label}</strong><p className="building-muted">{item.description}</p></div>
         <p className="building-muted">{binding?.page ? "Currently bound to " + binding.page.title + " · /" + binding.page.slug : "Not bound — the original React workspace remains active."}</p>
-        <label className="field"><span>Published Page</span><select value={selected[item.key]} onChange={event => setSelected(current => ({ ...current, [item.key]: event.target.value }))}><option value="">Select an existing Published Page</option>{pages.filter(page => page.activeVersionNumber !== null).map(page => <option key={page.id} value={page.id}>{page.title} · /{page.slug}</option>)}</select></label>
+        <label className="field"><span>Published Page</span><select value={selected[item.key]} onChange={event => setSelected(current => ({ ...current, [item.key]: event.target.value }))}><option value="">Select an existing Published Page</option>{pages.filter(page => page.activeVersionNumber !== null && Boolean(page.draft)).map(page => <option key={page.id} value={page.id}>{page.title} · /{page.slug}</option>)}</select></label>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button type="button" className="primary-button" disabled={busyKey !== "" || !selected[item.key]} onClick={() => void save(item.key, selected[item.key])}>{busyKey === item.key ? "Saving…" : "Bind Page"}</button>
           <button type="button" disabled={busyKey !== "" || !binding?.page} onClick={() => { setSelected(current => ({ ...current, [item.key]: "" })); void save(item.key, null); }}>Unbind</button>
