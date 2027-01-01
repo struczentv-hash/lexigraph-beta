@@ -105,6 +105,38 @@ This is the current authoritative product requirement and supersedes any earlier
 
 The merged PR #199 implementation currently places **Edit Mode → Show hidden UI** in the authenticated application top bar rather than at the requested Custom Configuration route. Its Vocabulary and Graph entry points depend on BuildingPage applicationPageKey bindings and matching ApplicationRegion nodes in both Draft and Published content. When a destination is unbound, the frontend exposes a **Configure Application Page Adapter** action. This directly conflicts with the no-manual-configuration contract above.
 
-PR #199 is **Merged**. This does not establish CI Passed, Deployed, or Production Tested. The corrective work is recorded here as a product direction; source implementation remains pending separate owner authorization.
+PR #199 is **Merged**. PR #200 has since merged the authoritative documentation correction. PR #201 is the owner-approved corrective implementation; source behavior remains pending implementation and verification.
+
+**Git attribution:** The Grand Prophet.
+
+## PR #201 — Universal Page Edit Mode correction (1 January 2027)
+
+**Status:** Owner-approved scope; repository audit completed; implementation not yet verified.
+
+PR #200 is now **Merged** at `1da4405507842b14a7c19f7827aeaf4fabdc9a69`. The PR #200 merge does not change source behavior. PR #201 is the single integrated corrective implementation for CLA Phase 6.
+
+### Repository audit baseline
+
+- `main` includes PR #200 and PR #199.
+- `src/App.tsx` currently owns a global in-memory `showHiddenUi` state, but renders its switch in the top bar.
+- `src/AdminCustomConfiguration.tsx` has no Edit Mode settings destination.
+- `src/PublishedPage.tsx` renders Edit Page only when a caller supplies an eligible callback or diagnostic.
+- Vocabulary and Graph currently depend on nullable `BuildingPage.applicationPageKey` bindings and `ApplicationRegion` nodes. Unbound destinations still render the React workspaces and display a manual configuration prompt to Admins.
+- The Building API controller is ADMIN-guarded for edit resolution; `resolveExistingPageForEdit` enforces existing Draft identity. The application resolver additionally requires a manual key binding and matching region.
+- Other application destinations (Add, TSV Import, Packs, Account, Media, History, Appearance, Admin destinations and Workspaces) do not currently expose a common structured BuildingPage/Draft identity.
+
+### PR #201 implementation requirements
+
+- Move the one global switch to the Custom Configuration → Edit Mode destination; remove the top-bar switch.
+- Render a Page-specific Edit button on every application Page context when the global switch is ON, only for authenticated ADMIN accounts. OFF hides all buttons. USER accounts never receive the controls or edit callbacks.
+- Preserve exact Page identity. Custom Published Pages resolve by their immutable Page UUID. Vocabulary/Graph may use internal automatic resolution, but must not require Admin-created bindings or ApplicationRegion setup.
+- For a Page with no safe existing structured editable asset/Draft, keep the Page button available and show a clear technical diagnostic after click. Never silently create a Draft, fall back to another Page, or direct the Admin to configure adapter infrastructure.
+- Keep Navigation Triggers independent. Preserve the Shared Visual Editor, ADMIN backend guards, revision checks, Draft-only save, Preview, Publish/Rollback and Published Version isolation.
+- Do not flatten React/DOM/screenshots into Building Components. Protected runtime regions remain protected and are not falsely advertised as editable.
+- Remove or retire Admin-facing manual Application Page binding UX from the normal Edit Mode journey. Preserve data and schema compatibility unless an independently justified migration is approved.
+
+### Delivery
+
+PR #201 is one integrated implementation PR with audit, UI, resolver, lifecycle and acceptance workstreams. Exact-head Push CI, PR CI, Chromium desktop/mobile and security/lifecycle regression are mandatory. No merge, production migration, configuration change or deployment is authorized by this implementation approval.
 
 **Git attribution:** The Grand Prophet.
