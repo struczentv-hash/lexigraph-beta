@@ -231,7 +231,7 @@ async function main() {
     rejectContextualEditMode = true;
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
     await pageView.getByRole("button", { name: "Edit", exact: true }).waitFor();
-    await pageView.getByText("Edit Page is unavailable for this Page.", { exact: true }).waitFor();
+    await pageView.getByText("Edit is unavailable for this Page.", { exact: true }).waitFor();
     await pageView.getByText("Page Link target must reference an already-published Page Link destination.", { exact: true }).waitFor();
     assert(await pageView.getByRole("button", { name: "Open Drafts & Pages to fix", exact: true }).count() === 0,
       "Edit Mode diagnostics must not direct Admins to configure Adapter infrastructure.");
