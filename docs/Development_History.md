@@ -1693,3 +1693,15 @@ Git attribution: The Grand Prophet.
 - PR #199 implementation is in progress. Documentation commit: `03a9f72e7b3e590a5b0edba8aeb230e1406c1088` (subsequent documentation commits are on the same feature branch).
 - No source-code implementation, tests, CI, merge, production operation or deployment is claimed by this documentation step.
 - Git attribution: The Grand Prophet.
+
+## 2027-01-01 — PR #199 initial Global Hidden UI and Published Page adapter increment
+
+- Re-verified `main` at `2dd30e6d24e993b289adb2721ad383aa2a8a8ea8`, the PR #199 branch and its approved adapter contract before source changes.
+- Added the Admin-only global Edit Mode menu and Show hidden UI toggle to the authenticated application shell. Toggle state is global across in-app navigation and resets on sign-in/sign-out.
+- Gated the existing Published Building Page edit control, diagnostic and recovery action behind the global toggle.
+- Added a code-owned Published Building Page adapter keyed by immutable Page UUID. It routes through the existing protected exact-Page resolver and rejects resolver identity mismatch before constructing the editor route.
+- Added unit tests for adapter key/route identity, invalid UUID rejection, mismatched Page identity and hidden entry-point behavior.
+- Coverage is deliberately limited to existing Published Building Pages, whose renderer and Shared Visual Editor already consume the same structured Component schema. Vocabulary and Graph remain unsupported hard-coded React workspaces; no conversion or false edit affordance was added. Existing custom Page navigation still depends on the current Navigation Trigger flow, so the no-Trigger requirement remains open.
+- Phase 6 is not complete. Cross-Page desktop/mobile Chromium acceptance and exact-final-head Push/PR CI remain pending. No production data operation, schema migration, configuration change, deployment or merge.
+- Git attribution: The Grand Prophet.
+
