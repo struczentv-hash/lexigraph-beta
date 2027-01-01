@@ -94,6 +94,8 @@ function RenderNode({ node, page, renderApplicationRegion, embedded }: { node: N
     case "Select": view = <select disabled style={style}><option>{String(p.placeholder ?? "Select")}</option></select>; break;
     case "Empty State": view = <p style={style}>{text || "Nothing here yet"}</p>; break;
     case "Error State": view = <p role="status" style={style}>{text || "Something went wrong"}</p>; break;
+    case "VocabularyPageTitle": case "VocabularyWordList": case "VocabularyAddEditForm": case "VocabularySelectedWord": case "VocabularySenseList":
+      view = renderApplicationRegion?.(node.type) ?? <div role="status" style={{ ...style, minHeight: 80, padding: 18 }}>Vocabulary functional block unavailable: {node.type}</div>; break;
     case "ApplicationRegion": view = renderApplicationRegion?.(String(p.regionKey ?? "")) ?? <div role="status" style={{ ...style, minHeight: 120, padding: 18 }}>Protected application region unavailable.</div>; break;
     default: view = null;
   }
