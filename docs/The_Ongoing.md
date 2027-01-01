@@ -12,7 +12,7 @@ Lexigraph 2.1 â€” UI Building Module, Roadmap 10 (Building Module Enhancement â€
 - CLA Phases 1â€“5 are implemented and merged; see [Development History](Development_History.md) for PR and CI evidence.
 - PR #199 and PR #201 are merged, but the Vocabulary functional-block Edit workflow remains incomplete. The owner-confirmed failure and implementation gap are recorded in Development History.
 - PR #202 is a documentation-only merge; it did not implement Vocabulary provisioning or functional blocks.
-- PR #203 merged at `435fd7e`; it records the Hybrid architecture and owner corrections. PR #204 is the Vocabulary source implementation branch.
+- PR #203 merged at `435fd7e`; it records the Hybrid architecture and owner corrections. PR #204 is merged at `4257c5899b23f5f52dba534812021fe853c2ce87`; its CI passed, but its initial Published Vocabulary layout has a width-propagation defect. PR #205 is the active Vocabulary rendering hotfix.
 
 ## Approved architecture
 
@@ -37,7 +37,7 @@ Lexigraph 2.1 â€” UI Building Module, Roadmap 10 (Building Module Enhancement â€
 
 ## Delivery and safety
 
-- PR #204 is the Vocabulary source implementation; no standalone documentation PR is planned. Graph remains gated until Vocabulary owner review.
+- PR #204 delivered the Vocabulary source implementation. PR #205 corrects functional-block width propagation in Published rendering and the default two-column proportions. Graph remains gated until Vocabulary owner review.
 - Verify current main, relevant docs and recent PRs before implementation. Vocabulary acceptance and owner review are required before Graph work.
 - Exact-head Push CI and PR CI plus isolated API/database/browser acceptance are required.
 - No production migration, production data mutation, credential/configuration change, deployment or production testing without explicit owner approval.
