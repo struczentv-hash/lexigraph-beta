@@ -73,7 +73,7 @@ export default function App() {
   const [publishedContent, setPublishedContent] = useState<{ content: PublishedContent; page: PublishedPageContext } | null>(null);
   const [publishedRouteState, setPublishedRouteState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [navigationTriggers, setNavigationTriggers] = useState<NavigationTrigger[]>([]);
-  const [customPage, setCustomPage] = useState<{ pageId: string; title: string; slug: string; content: PublishedContent; editEligible: boolean; editDiagnostic: string } | null>(null);
+  const [customPage, setCustomPage] = useState<{ pageId: string; title: string; slug: string; content: PublishedContent } | null>(null);
   const [applicationPage, setApplicationPage] = useState<{ key: ApplicationPageKey; pageId: string; accountId: string; content: PublishedContent; page: PublishedPageContext } | null>(null);
   const [applicationPageState, setApplicationPageState] = useState<"idle" | "loading" | "ready" | "unbound" | "error">("idle");
   const [applicationPageError, setApplicationPageError] = useState("");
@@ -209,36 +209,18 @@ export default function App() {
   const openNavigationTrigger = useCallback(async (trigger: NavigationTrigger) => {
     setCustomPage(null);
     setCustomPageError("");
+    setPageEditDiagnostic("");
     setCustomPageLoading(true);
     try {
       const result = await apiRequest<{ content: PublishedContent }>(`/building/public/${encodeURIComponent(trigger.page.slug)}`);
-      let editEligible = false;
-      let editDiagnostic = "";
-      if (account?.role === "ADMIN") {
-        try {
-          await apiRequest(`/building/pages/${encodeURIComponent(trigger.pageId)}/edit-mode`);
-          editEligible = true;
-        } catch (error) {
-          editDiagnostic = getApiErrorMessage(error, "Eligibility could not be verified. Open Drafts & Pages to inspect this Page.");
-        }
-      }
-      setCustomPage({ pageId: trigger.pageId, title: trigger.page.title, slug: trigger.page.slug, content: result.content, editEligible, editDiagnostic });
+      setCustomPage({ pageId: trigger.pageId, title: trigger.page.title, slug: trigger.page.slug, content: result.content });
       setNotice("");
     } catch (error) {
       setCustomPageError(getApiErrorMessage(error, "Unable to open this Page."));
     } finally {
       setCustomPageLoading(false);
     }
-  }, [apiRequest, account?.role]);
-
-  const openDraftsAndPages = useCallback(() => {
-    const target = "/admin/custom-configuration/building-mode/drafts";
-    window.history.pushState({ buildingMode: true, destination: "drafts" }, "", target);
-    setCustomPage(null);
-    setCustomPageError("");
-    setPage("building-mode");
-    setNotice("");
-  }, []);
+  }, [apiRequest]);
 
   const openExistingPageForEdit = useCallback(async (pageId: string) => {
     setCustomPageLoading(true);
