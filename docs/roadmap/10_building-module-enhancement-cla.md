@@ -5,7 +5,7 @@
 
 **Roadmap ID:** `BUILDING-ENHANCEMENT-CLA`  
 **Version label:** `CLA` = Clarification  
-**Status:** Phase 1–5 complete and merged; PR #199 is a merged Phase 6 implementation baseline, but its manual Application Page binding/configuration UX does not satisfy the owner's 1 January 2027 Edit Mode clarification. Documentation correction is recorded; corrective implementation and acceptance remain required. Phase 7 not started.  
+**Status:** Phases 1–5 complete and merged; PR #199/#201 are prior Phase 6 baselines that do not satisfy the owner-approved Hybrid Vocabulary contract. PR #203 merged the architecture correction. PR #204 implements Vocabulary; acceptance and owner review remain pending. Graph and Phase 7 remain gated.  
 **Date:** 31 December 2026  
 **Documented by:** The Grand Prophet
 
@@ -428,9 +428,9 @@ The owner selected Option C — Hybrid as the canonical architecture for Existin
 
 ### Updated delivery sequence
 
-1. **Vocabulary architecture/implementation (next PR after PR #203):** implement the already-approved Hybrid Registry contract and structured instance representation in source; automatically provision Vocabulary assets; implement five functional blocks on the shared renderer; preserve shared domain state and transient form input. No additional standalone documentation PR is planned.
+1. **Vocabulary implementation (PR #204):** implement the already-approved Hybrid Registry contract and structured instance representation in source; automatically provision Vocabulary assets; implement five functional blocks on the shared renderer; preserve shared domain state and transient form input. No additional standalone documentation PR is planned.
 2. **Vocabulary acceptance and owner review:** verify Draft/Published isolation, renderer parity, responsive/theme fidelity, block editing constraints, legacy conversion, security and lifecycle. Stop for owner review.
-4. **Graph implementation:** begin only after explicit owner acceptance of Vocabulary; implement the four approved Graph blocks using the same architecture.
+3. **Graph implementation:** begin only after explicit owner acceptance of Vocabulary; implement the four approved Graph blocks using the same architecture.
 
 This architecture approval does not mark implementation complete and does not authorize production migration, merge or deployment. Exact-head Push CI and PR CI plus the specified isolated acceptance tests remain required. No source implementation or CI result is claimed by this documentation decision.
 
