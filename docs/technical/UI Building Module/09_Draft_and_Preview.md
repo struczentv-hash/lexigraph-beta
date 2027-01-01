@@ -100,3 +100,15 @@ Owner-approved Phase 4 acceptance verifies the existing contracts in an integrat
 All API/database tests use isolated test records. Browser acceptance must exercise realistic Admin and denied USER/foreign-owner paths. Network tests must deterministically cover offline, delayed saves, transient failure and revision conflict. Before/after assertions must prove Draft/Published isolation.
 
 Phase 4 is acceptance-only: no new Component types, schema/migrations, persistence semantics, autosave policy, breakpoints, Action/Data Binding permissions, Existing Page Edit Mode, Production data operations or deployment are included. Exact-head Push CI and PR CI must both pass before Phase 4 is reported complete.
+
+## 2027-01-01 — Hybrid snapshot isolation for Existing Page assets
+
+For Pages using the approved Hybrid functional asset architecture:
+
+1. Reopen an existing Draft without replacing its tree or instance configuration.
+2. If no Draft exists, create one by deep-cloning the active Published component tree and every mutable instance configuration object. Shared references are limited to immutable/code-owned Functional Asset Registry definitions and the one current renderer implementation.
+3. Persist layout and supported presentation configuration only. Do not serialize transient application/domain state or unsaved form data into the Page document.
+4. Preview reads the Draft snapshot; Publish creates and activates an immutable Published snapshot; Rollback activates a prior immutable Published snapshot. Draft and Published mutations remain isolated.
+5. Enforce revision checks and atomic persistence. A failed save/publish must not partially mutate the active Published version.
+
+The same registered renderer is used for Published output and editor preview; editor mode disables domain-mutating interactions while retaining faithful visual output and layout editing. See technical specification 15, Section 14, for the full Hybrid contract.

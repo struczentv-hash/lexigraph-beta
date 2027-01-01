@@ -76,3 +76,10 @@ The owner-approved details are authoritative in documents [05 — Reusable Compo
 ## Existing Page Edit Mode — current direction
 
 The current owner-approved direction is a global Admin-only Edit Mode toggle that reveals Page-specific hidden edit entry points across supported Pages. Each entry point opens that Page's exact existing editable asset/Draft in this shared editor. Navigation Triggers are not required. A Page must have a verified structured editable-asset mapping; arbitrary hard-coded/System UI is not silently converted. PR #197's Navigation-Trigger-only entry is a merged baseline but does not satisfy this clarified journey. See Roadmap 10 Phase 6 and technical specification 15.
+
+
+## Existing Page editing architecture — owner-approved Hybrid (1 January 2027)
+
+Existing Page editing uses Option C — Hybrid. Draft and Published versions own independent Page component trees and mutable component-instance configuration. Functional asset type definitions and renderer implementations are resolved from a shared code-owned Functional Asset Registry; registry definitions are not mutable Page content. The normal renderer and editor Canvas preview share the same registered implementation, with different interaction policies. Application/domain state remains external to persisted layout data.
+
+This direction supersedes the former assumption that hard-coded application UI is categorically outside future Existing Page editing, while retaining the rule that arbitrary React/DOM/screenshot output must never be flattened into Building Components. Vocabulary is the first implementation and owner-review gate; Graph remains blocked until Vocabulary is accepted. Full lifecycle, compatibility, provisioning and conversion requirements are specified in technical specification 15.

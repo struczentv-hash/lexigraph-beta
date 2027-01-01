@@ -829,3 +829,47 @@ The already-approved corrective requirements remain authoritative:
 
 No new product or architecture decision is introduced by this clarification.
 **Git attribution:** The Grand Prophet.
+
+
+## 2027-01-01 — Building Module architecture decision: Option C (Hybrid)
+
+The owner selects and approves **Option C — Hybrid** as the canonical architecture for Existing Page editing and functional Page blocks.
+
+### Authoritative decision
+
+- A Draft owns an independent clone of the Page component tree and every component instance's mutable configuration. This includes instance identity, parent/child placement, ordering, layout, dimensions, style, responsive overrides, visibility and other persisted instance-level properties.
+- Functional component type and implementation are resolved through a shared, code-owned **Functional Asset Registry**. The registry defines stable asset type identity, implementation/renderer contract, supported capabilities, schema and validation rules. It is shared code/metadata, not shared mutable Page content.
+- Published and Draft versions must never share mutable Page trees or component-instance configuration. Editing a Draft must not mutate the active Published Version, and Published rendering must not read mutable Draft configuration.
+- The same registered functional asset implementation and Page renderer contract are used in normal Published rendering and in the editor Canvas preview. Editor mode changes interaction policy and adds editing affordances; it must not substitute a screenshot, generic placeholder or a separately reimplemented visual.
+- Existing application/domain state remains outside the serialized Page layout. Functional blocks are layout boundaries over existing domain components and shared state, not cloned applications or independent state stores. Page persistence stores layout and supported presentational configuration only; it must not store transient form/search/selection/graph interaction state.
+- Ordinary Building Components remain normal independently persisted component instances and may be composed around functional blocks.
+- Asset type/version compatibility must be explicit. A registry implementation update must not silently reinterpret or mutate an existing Draft/Published instance; use validation and an explicit compatibility/migration path where required.
+
+### Lifecycle and safety
+
+- On Edit, resolve the exact Page identity and ADMIN authorization. Reopen its existing Draft if present; otherwise create the Draft by cloning the active Published Page tree and all mutable instance configuration. For owner-approved Vocabulary/Graph destinations, idempotently provision the exact Page, Draft and default Published version when absent.
+- Save updates only the Draft snapshot with revision checks. Preview renders the Draft snapshot. Publish creates/activates an immutable Published snapshot. Rollback selects a prior immutable Published version; it does not mutate the Draft or rewrite historical versions.
+- Concurrent provisioning and Draft creation must be idempotent and protected by database uniqueness/transactions or equivalent atomic guarantees.
+- Legacy single-ApplicationRegion conversion must be transactional, idempotent and failure-atomic, preserving exact Page identity, surrounding component tree, user-authored content and revision/history. Replace only the legacy application block with the new functional block set.
+- Vocabulary remains the first implementation and owner-review gate. Graph implementation must not begin until Vocabulary is presented and accepted.
+
+This decision supersedes any earlier description that implies Draft and Published share mutable component instances/configuration. It approves the architecture and documentation update only; it does not itself authorize production migration, merge, deployment or production testing.
+
+**Git attribution:** The Grand Prophet.
+
+
+### Explicit supersession — Draft creation and Registry complexity (1 January 2027)
+
+This clarification is authoritative and replaces the earlier contradictory restrictions listed below. The following older statements are historical and no longer operative:
+
+- **Owner Decisions § Phase 5/Phase 6 compatibility rules (entries around 1 January 2027, including the earlier PR #201/PR #199 corrective contract):** “existing Draft required” and “no implicit Draft creation” are superseded for the approved Page Edit workflow.
+- **Owner Decisions § 8C, Corrective implementation direction:** the requirement to reuse an existing Draft without creating one is superseded where no Draft exists.
+- **Owner Decisions § 8D, Integrated workstreams / compatibility diagnostics:** any wording that forbids creating a missing Draft is superseded by this clarification.
+
+**Single current rule:** On Edit, reopen the exact Page's existing Draft if one exists. If it does not exist and the Page has an active Published Version, create the Draft by cloning that Published snapshot. For the owner-approved Vocabulary/Graph identities, idempotently provision the Page, Draft and default Published Version when absent. Never overwrite an existing Draft or Published Version; preserve exact Page identity, revision safety and Published isolation.
+
+**Registry rule:** Maintain one current Functional Asset implementation/renderer contract. Do not retain multiple historical renderer implementations in parallel. When the persisted structure changes incompatibly, write an explicit, tested migration before using the new structure; do not silently reinterpret stored instances. Do not introduce a database migration when no persisted structure changes.
+
+**Canvas layout rule:** Use a freeform, spatial Canvas inspired by Canva. Admins can drag components to arbitrary new positions and insert them between/around existing components. Show live alignment guides for edges, centers and alignment with other components while dragging; support snapping/alignment without forcing a rigid sequential list layout. Keep Desktop and Mobile layout configurations independent.
+
+This clarification supersedes only the earlier Draft-creation prohibitions and multi-renderer compatibility requirements identified above. All other security, exact identity, content preservation, Draft/Published isolation, revision, Preview, Publish and Rollback safeguards remain in force.

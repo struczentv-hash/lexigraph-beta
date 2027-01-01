@@ -1,5 +1,8 @@
 # Lexigraph — Building Module Enhancement Roadmap (CLA)
 
+**Current owner clarification:** Section 9 is authoritative for Draft creation and Registry complexity. It supersedes earlier wording in Sections 8A–8D that requires an existing Draft or prohibits implicit Draft creation. Reopen an existing Draft; otherwise clone the active Published snapshot. Section 9 also replaces any earlier implication that historical renderer implementations must be retained in parallel.
+
+
 **Roadmap ID:** `BUILDING-ENHANCEMENT-CLA`  
 **Version label:** `CLA` = Clarification  
 **Status:** Phase 1–5 complete and merged; PR #199 is a merged Phase 6 implementation baseline, but its manual Application Page binding/configuration UX does not satisfy the owner's 1 January 2027 Edit Mode clarification. Documentation correction is recorded; corrective implementation and acceptance remain required. Phase 7 not started.  
@@ -392,7 +395,7 @@ PR #200 is merged. The owner approved one integrated PR #201 to correct the rema
 1. **Settings location and global state:** move the sole ON/OFF control to Custom Configuration → Edit Mode; preserve one app-wide state across navigation.
 2. **Universal Page entry points:** show one Edit button in every Page context only to authenticated ADMIN accounts while ON; hide all when OFF. USER must never see the control or buttons.
 3. **Exact-target resolver:** custom Published Pages use immutable Page UUIDs. Internal application adapters must resolve automatically and invisibly; no manual binding/region/trigger setup may gate the button.
-4. **Compatibility diagnostics:** if a Page has no safe structured editable asset or existing Draft, clicking Edit explains the technical limitation. Never create a Draft implicitly, mutate Published content, or open a different Page.
+4. **Compatibility diagnostics:** if a Page has no safe structured editable asset or active Published snapshot to clone, clicking Edit explains the technical limitation. When an active Published snapshot exists but no Draft does, create the exact Page's Draft by cloning that snapshot. Never mutate Published content or open a different Page.
 5. **Renderer/editor and lifecycle:** retain structured editable representation, protected runtime boundaries, Shared Visual Editor, ADMIN backend authorization, revision checks, Draft-only save, Preview, Publish/Rollback and Published Version isolation.
 6. **Acceptance:** API/security tests, cross-Page navigation tests, missing-Draft/no-mutation tests, exact-target tests, Chromium desktop/mobile, exact-head Push CI and PR CI.
 
@@ -403,5 +406,32 @@ No React/DOM/screenshot serialization, no new parallel editor, no manual Adapter
 ### Delivery and exit
 
 Keep the interdependent work in one PR #201. Do not split the resolver, entry point and renderer/lifecycle into separately mergeable slices that could leave an incomplete Edit Mode. PR #201 is not complete until all acceptance gates pass. Merge and deployment remain owner-controlled.
+
+**Git attribution:** The Grand Prophet.
+
+
+## 9. Owner-approved architecture decision — Hybrid (Option C), 1 January 2027
+
+The owner selected Option C — Hybrid as the canonical architecture for Existing Page editing and the Vocabulary/Graph functional blocks.
+
+### Architecture contract
+
+- Draft owns an independent clone of the Page component tree and all mutable component-instance configuration.
+- Functional asset type/implementation references resolve through a shared, code-owned Functional Asset Registry containing stable type identity, renderer contract, schema, capabilities, validation and compatibility metadata.
+- Shared Registry definitions are not shared mutable Page instances/configuration. Draft and Published must never share mutable tree nodes, nested arrays or layout/style/responsive/visibility objects.
+- The same registered implementation and renderer contract serve normal Published rendering and editor Canvas preview. Editor mode disables domain-mutating controls while preserving faithful UI and layout editing.
+- Existing application/domain state remains external to Page layout persistence. Transient form/search/selection/graph state must not be serialized into the Page document.
+- Existing Drafts reopen unchanged. A missing Draft is cloned from the active Published snapshot. Vocabulary/Graph Page, Draft and default Published provisioning remains the specifically owner-approved idempotent exception for those stable application identities.
+- Save, Preview, Publish, Rollback, authorization and revision guarantees remain unchanged. Published versions are immutable snapshots.
+- Use one current Functional Asset implementation/renderer contract. Do not retain parallel historical renderers. If persisted structure changes incompatibly, provide an explicit tested migration; no migration is needed for implementation-only changes.
+- Legacy ApplicationRegion conversion must preserve surrounding content/history and be transactional, idempotent and failure-atomic.
+
+### Updated delivery sequence
+
+1. **Vocabulary architecture/implementation (next PR after PR #203):** implement the already-approved Hybrid Registry contract and structured instance representation in source; automatically provision Vocabulary assets; implement five functional blocks on the shared renderer; preserve shared domain state and transient form input. No additional standalone documentation PR is planned.
+2. **Vocabulary acceptance and owner review:** verify Draft/Published isolation, renderer parity, responsive/theme fidelity, block editing constraints, legacy conversion, security and lifecycle. Stop for owner review.
+4. **Graph implementation:** begin only after explicit owner acceptance of Vocabulary; implement the four approved Graph blocks using the same architecture.
+
+This architecture approval does not mark implementation complete and does not authorize production migration, merge or deployment. Exact-head Push CI and PR CI plus the specified isolated acceptance tests remain required. No source implementation or CI result is claimed by this documentation decision.
 
 **Git attribution:** The Grand Prophet.
