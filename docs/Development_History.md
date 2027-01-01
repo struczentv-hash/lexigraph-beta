@@ -1737,3 +1737,14 @@ Git attribution: The Grand Prophet.
 - Started PR #201 as one integrated corrective implementation. The owner-approved contract requires a global switch at Custom Configuration → Edit Mode, Admin-only Page Edit buttons across all Page contexts, exact-target resolution, no manual Adapter/Navigation Trigger setup, and clear diagnostics when no safe existing editable asset/Draft exists.
 - No source code, schema, migration, production data, configuration or deployment changes have yet been made in this initial audit/documentation increment. Implementation and exact-head verification remain pending.
 - Git attribution: The Grand Prophet.
+
+
+## 2027-01-01 — PR #201 initial universal Edit Mode implementation increment
+
+- Added the Custom Configuration → Edit Mode destination and moved the global ON/OFF switch out of the application top bar.
+- Added Page Edit entry points for all in-app Page contexts, restricted to authenticated ADMIN accounts while the global switch is ON.
+- Preserved exact UUID resolution for existing custom Published Pages and already-bound application Pages. Pages without a safe structured asset/Draft show a diagnostic instead of silently creating a Draft or opening another Page.
+- Removed the Admin-facing Application Page binding panel and unbound Vocabulary/Graph manual setup prompts from the normal journey; existing schema and backend compatibility endpoints remain intact.
+- Added Custom Configuration and navigation unit coverage; revised the Chromium Building Mode acceptance journey for the new Edit Mode location, global visibility, exact Page targeting, unsupported Page diagnostics, OFF behavior, desktop/mobile layout and USER denial.
+- Exact-head Push CI and Chromium acceptance are pending. This increment is not yet verified, merged, deployed or production tested.
+- Git attribution: The Grand Prophet.
