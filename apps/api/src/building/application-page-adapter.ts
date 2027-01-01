@@ -19,6 +19,26 @@ export function parseApplicationPageKey(value: string): ApplicationPageKey {
   });
 }
 
+function vocabularyBlocks(prefix: string): Record<string, unknown>[] {
+  const ids = VOCABULARY_FUNCTIONAL_BLOCKS.map((_, index) => prefix + "-block-" + (index + 1));
+  return [
+    { id: ids[0], type: "VocabularyPageTitle", props: { width: "100%", hidden: false }, children: [] },
+    {
+      id: prefix + "-layout-row", type: "Row", props: { width: "100%", gap: "24px", align: "start" },
+      children: [
+        { id: ids[1], type: "VocabularyWordList", props: { width: "320px", hidden: false }, children: [] },
+        {
+          id: prefix + "-detail-column", type: "Column", props: { width: "calc(100% - 344px)", gap: "16px" },
+          children: [
+            { id: ids[2], type: "VocabularyAddEditForm", props: { width: "100%", hidden: false }, children: [] },
+            { id: ids[3], type: "VocabularySelectedWord", props: { width: "100%", hidden: false }, children: [] },
+            { id: ids[4], type: "VocabularySenseList", props: { width: "100%", hidden: false }, children: [] },
+          ],
+        },
+      ],
+    },
+  ];
+}
 export function createVocabularyPageContent(): Record<string, unknown> {
   return {
     schemaVersion: 1,
@@ -26,12 +46,7 @@ export function createVocabularyPageContent(): Record<string, unknown> {
       id: "vocabulary-page-root",
       type: "Section",
       props: { width: "100%", padding: "0px" },
-      children: VOCABULARY_FUNCTIONAL_BLOCKS.map((type, index) => ({
-        id: "vocabulary-block-" + (index + 1),
-        type,
-        props: { width: "100%", offsetX: 0, offsetY: 0, hidden: false },
-        children: [],
-      })),
+      children: vocabularyBlocks("vocabulary"),
     },
   };
 }
@@ -44,18 +59,15 @@ export function migrateLegacyVocabularyRegion(content: unknown): { content: Reco
   const source = content as Record<string, unknown>;
   const root = source.root;
   let changed = false;
-  const makeBlocks = () => VOCABULARY_FUNCTIONAL_BLOCKS.map((type, index) => ({
-    id: String(node.id ?? "vocabulary-legacy-region") + "-vocabulary-" + (index + 1),
-    type,
-    props: { width: "100%", offsetX: 0, offsetY: 0, hidden: false },
-    children: [],
-  }));
+
   const visit = (raw: unknown): Record<string, unknown> => {
     if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return raw as Record<string, unknown>;
     const node = raw as Record<string, unknown>;
     if (node.type === "ApplicationRegion" && (node.props as Record<string, unknown> | undefined)?.regionKey === "VOCABULARY") {
       changed = true;
-      return { id: String(node.id ?? "vocabulary-legacy-region") + "-converted", type: "Section", props: { width: "100%", padding: "0px" }, children: makeBlocks() };
+      const prefix = String(node.id ?? "vocabulary-legacy-region") + "-converted";
+      const blocks = vocabularyBlocks(prefix);
+      return { id: prefix, type: "Section", props: { width: "100%", padding: "0px" }, children: blocks };
     }
     const children = Array.isArray(node.children) ? node.children.map(visit) : node.children;
     return children === node.children ? node : { ...node, children };
