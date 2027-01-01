@@ -111,7 +111,7 @@ describe("Published Vocabulary functional block layout sizing", () => {
       <PublishedPage
         page={{ title: "Vocabulary", slug: "vocabulary" }}
         content={{ schemaVersion: 1, root: { id: "root", type: "Row", props: { width: "100%", gap: "24px" }, children: [
-          { id: "word-list", type: "VocabularyWordList", props: { width: "27%" }, children: [] },
+          { id: "word-list", type: "VocabularyWordList", props: { width: "320px" }, children: [] },
           { id: "details", type: "Column", props: { width: "70%" }, children: [
             { id: "selected", type: "VocabularySelectedWord", props: { width: "100%" }, children: [] },
           ] },
