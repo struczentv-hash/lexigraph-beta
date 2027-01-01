@@ -198,9 +198,7 @@ async function main() {
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
     await pageView.getByRole("heading", { name: "Application Page Adapters", exact: true }).waitFor();
     await pageView.getByText("Not bound — the original React workspace remains active.", { exact: true }).first().waitFor();
-    await pageView.goto(`${base}/vocabulary`);
-    await pageView.locator(".edit-mode-menu summary").click();
-    await hiddenUiLabel.click();
+    await pageView.evaluate(() => { window.history.pushState({}, "", "/vocabulary"); window.dispatchEvent(new PopStateEvent("popstate")); });
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
@@ -228,9 +226,7 @@ async function main() {
     await adapterPanel.getByLabel("Published Page").nth(0).selectOption(applicationVocabularyPageId);
     await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(0).click();
     await adapterPanel.getByText(/Currently bound to Application Vocabulary Page/).waitFor();
-    await pageView.goto(`${base}/vocabulary`);
-    await pageView.locator(".edit-mode-menu summary").click();
-    await hiddenUiLabel.click();
+    await pageView.evaluate(() => { window.history.pushState({}, "", "/vocabulary"); window.dispatchEvent(new PopStateEvent("popstate")); });
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     await pageView.getByText("Vocabulary workspace is loading.", { exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
@@ -246,11 +242,9 @@ async function main() {
       "Vocabulary must open its exact bound Page Draft without a Navigation Trigger.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/drafts$"));
-    await pageView.goto(`${base}/vocabulary`);
+    await pageView.evaluate(() => { window.history.pushState({}, "", "/vocabulary"); window.dispatchEvent(new PopStateEvent("popstate")); });
     await pageView.getByText("Vocabulary Shell", { exact: true }).waitFor();
     assert(!(await pageView.getByText("Vocabulary Draft Only", { exact: true }).count()), "The normal Vocabulary renderer must continue using the unchanged Published Version until Publish.");
-    await pageView.locator(".edit-mode-menu summary").click();
-    await hiddenUiLabel.click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Admin" }).click();
     await pageView.getByRole("button", { name: "Custom Configuration" }).click();
@@ -259,10 +253,8 @@ async function main() {
     await adapterPanel.getByLabel("Published Page").nth(1).selectOption(applicationGraphPageId);
     await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(1).click();
     await adapterPanel.getByText(/Currently bound to Application Graph Page/).waitFor();
-    await pageView.goto(`${base}/graph`);
+    await pageView.evaluate(() => { window.history.pushState({}, "", "/graph"); window.dispatchEvent(new PopStateEvent("popstate")); });
     await pageView.getByText("Graph workspace is loading.", { exact: true }).waitFor();
-    await pageView.locator(".edit-mode-menu summary").click();
-    await hiddenUiLabel.click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
     await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/edit\\?pageId=" + applicationGraphPageId));
@@ -271,10 +263,8 @@ async function main() {
       "Graph must open its exact bound Page Draft without a Navigation Trigger.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/drafts$"));
-    await pageView.goto(`${base}/graph`);
+    await pageView.evaluate(() => { window.history.pushState({}, "", "/graph"); window.dispatchEvent(new PopStateEvent("popstate")); });
     await pageView.getByText("Graph workspace is loading.", { exact: true }).waitFor();
-    await pageView.locator(".edit-mode-menu summary").click();
-    await hiddenUiLabel.click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     await hiddenUiLabel.click();
     assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI OFF must hide the Graph adapter entry point.");
