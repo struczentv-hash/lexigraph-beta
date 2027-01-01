@@ -236,8 +236,8 @@ async function main() {
     const adapterPanel = pageView.locator(".application-page-bindings");
     await adapterPanel.getByRole("heading", { name: "Application Page Adapters" }).waitFor();
     const vocabularyBindingSelect = adapterPanel.getByLabel("Published Page").nth(0);
-    await vocabularyBindingSelect.locator(`option[value="${applicationVocabularyPageId}"]`).waitFor();
-    await vocabularyBindingSelect.locator(`option[value="${applicationGraphPageId}"]`).waitFor();
+    await vocabularyBindingSelect.locator(`option[value="${applicationVocabularyPageId}"]`).waitFor({ state: "attached" });
+    await vocabularyBindingSelect.locator(`option[value="${applicationGraphPageId}"]`).waitFor({ state: "attached" });
     const bindingOptionValues = await vocabularyBindingSelect.locator("option").evaluateAll(options => options.map(option => option.value));
     assert(bindingOptionValues.includes(applicationVocabularyPageId) && bindingOptionValues.includes(applicationGraphPageId), "Existing Vocabulary and Graph Pages with Drafts must be selectable.");
     await adapterPanel.getByLabel("Published Page").nth(0).selectOption(applicationVocabularyPageId);
