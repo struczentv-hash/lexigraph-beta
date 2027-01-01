@@ -251,7 +251,7 @@ async function main() {
     await pageView.getByRole("button", { name: "Admin" }).click();
     await pageView.getByRole("button", { name: "Custom Configuration" }).click();
     await pageView.getByRole("button", { name: /Building Mode/ }).click();
-    await pageView.getByRole("button", { name: "Open Drafts & Pages" }).click();
+    await pageView.getByRole("button", { name: /Manage existing Drafts/ }).click();
     await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
     await adapterPanel.getByLabel("Published Page").nth(1).selectOption(applicationGraphPageId);
     await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(1).click();
