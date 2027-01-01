@@ -124,3 +124,8 @@ For Existing Page functional blocks, distinguish the shared code-owned asset def
 - Functional application state remains external to Page instance configuration. Functional blocks expose existing UI/state boundaries rather than creating duplicate domain stores.
 
 This Hybrid rule supplements the existing Component identity, nesting and serialization contracts. It does not authorize arbitrary code components or alter the ordinary Building Component library. See technical specification 15, Section 14.
+
+
+## 10. Spatial Canvas placement
+
+The Existing Page editor Canvas uses freeform spatial placement inspired by Canva rather than a rigid sequential stack. Admins can drag a component to a new location and insert it between or around existing components. While dragging, display live alignment guides for edges, centers and alignment with nearby components; provide snapping to useful alignment positions. The guides are visual assistance and must not unexpectedly move unrelated components. Desktop and Mobile placements are independently configurable. Functional block restrictions (no delete/duplicate) remain unchanged.
