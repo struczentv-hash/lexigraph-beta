@@ -199,7 +199,7 @@ export default function App() {
       .then(result => { if (active) { setApplicationPage({ ...result, accountId: account.id }); setApplicationPageState("ready"); setApplicationPageError(""); } })
       .catch(error => {
         if (!active) return;
-        const status = typeof error?.status === "number" ? error.status : null;
+        const status = error && typeof error === "object" && "status" in error ? Number(error.status) : null;
         if (status === 404) { setApplicationPage(null); setApplicationPageState("unbound"); setApplicationPageError(""); }
         else { setApplicationPageState("error"); setApplicationPageError(getApiErrorMessage(error, "Unable to load the bound Application Page.")); }
       });
