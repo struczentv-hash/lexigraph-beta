@@ -74,7 +74,7 @@ export default function App() {
   const [navigationTriggers, setNavigationTriggers] = useState<NavigationTrigger[]>([]);
   const [customPage, setCustomPage] = useState<{ pageId: string; title: string; slug: string; content: PublishedContent; editEligible: boolean; editDiagnostic: string } | null>(null);
   const [applicationPage, setApplicationPage] = useState<{ key: ApplicationPageKey; pageId: string; accountId: string; content: PublishedContent; page: PublishedPageContext } | null>(null);
-  const [applicationPageState, setApplicationPageState] = useState<"idle" | "loading" | "ready" | "unbound">("idle");
+  const [applicationPageState, setApplicationPageState] = useState<"idle" | "loading" | "ready" | "unbound" | "error">("idle");
   const [applicationPageError, setApplicationPageError] = useState("");
   const [customPageLoading, setCustomPageLoading] = useState(false);
   const [customPageError, setCustomPageError] = useState("");
