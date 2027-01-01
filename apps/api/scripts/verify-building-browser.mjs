@@ -238,9 +238,12 @@ async function main() {
       "Vocabulary must open its exact bound Page Draft without a Navigation Trigger.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/drafts$"));
-    await pageView.getByRole("button", { name: "Từ vựng", exact: true }).click();
+    await pageView.goto(`${base}/vocabulary`);
     await pageView.getByText("Vocabulary Shell", { exact: true }).waitFor();
     assert(!(await pageView.getByText("Vocabulary Draft Only", { exact: true }).count()), "The normal Vocabulary renderer must continue using the unchanged Published Version until Publish.");
+    await pageView.locator(".edit-mode-menu summary").click();
+    await hiddenUiLabel.click();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Admin" }).click();
     await pageView.getByRole("button", { name: "Custom Configuration" }).click();
     await pageView.getByRole("button", { name: /Building Mode/ }).click();
@@ -258,7 +261,10 @@ async function main() {
       "Graph must open its exact bound Page Draft without a Navigation Trigger.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/drafts$"));
-    await pageView.getByRole("button", { name: "Map từ vựng", exact: true }).click();
+    await pageView.goto(`${base}/graph`);
+    await pageView.getByText("Graph workspace is loading.", { exact: true }).waitFor();
+    await pageView.locator(".edit-mode-menu summary").click();
+    await hiddenUiLabel.click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     await hiddenUiLabel.click();
     assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI OFF must hide the Graph adapter entry point.");
