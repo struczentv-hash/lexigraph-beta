@@ -540,7 +540,9 @@ async function main() {
     assert(await actionSelect.locator('option[value="A001"]').count() === 1, "Action selector did not load A001 from the backend registry.");
     await actionSelect.selectOption("A001");
     const publishedPageSelect = pageView.getByLabel("Published Page");
-    assert(await publishedPageSelect.locator("option").count() === 2, "A001 must offer only the placeholder and already-published Pages.");
+    const publishedPageOptions = await publishedPageSelect.locator("option").evaluateAll(options => options.map(option => option.value).sort());
+    const expectedPublishedPageOptions = ["", targetSlug, contextualPage.slug, applicationVocabularyPage.slug, applicationGraphPage.slug].sort();
+    assert(JSON.stringify(publishedPageOptions) === JSON.stringify(expectedPublishedPageOptions), "A001 must offer the placeholder and every already-published Page, excluding unpublished Pages.");
     assert(await pageView.getByLabel("Published Page slug").count() === 0, "A001 must not expose a free-text slug input.");
     await publishedPageSelect.selectOption(targetSlug);
     const bindingSelect = pageView.getByLabel("Text Data Binding");
