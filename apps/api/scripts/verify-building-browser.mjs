@@ -509,7 +509,7 @@ async function main() {
     assert(hiddenNode && hiddenNode.id === hiddenNodeId, "Hidden must persist as a property while retaining the Component in the Draft.");
     await pageView.getByRole("button", { name: "Live Preview", exact: true }).click();
     assert(await pageView.locator(`[data-building-node-id="${hiddenNodeId}"]`).count() === 0, "Hidden Components must be omitted from Live Preview.");
-    await pageView.getByRole("button", { name: "Edit", exact: true }).click();
+    await pageView.getByRole("button", { name: "Edit", exact: true }).last().click();
     await pageView.getByRole("button", { name: "advanced", exact: true }).click();
     await pageView.getByRole("checkbox", { name: "Hidden", exact: true }).uncheck();
     await pageView.getByRole("button", { name: "Save now" }).click();
