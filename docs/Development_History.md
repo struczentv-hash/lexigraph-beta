@@ -1717,3 +1717,14 @@ Git attribution: The Grand Prophet.
 - No production migration, production data operation, configuration change, deployment or merge.
 - Git attribution: The Grand Prophet.
 
+
+## 2027-01-01 — Owner correction: Edit Mode must not require adapter configuration
+
+- Re-read the owner's explicit clarification after PR #199 was merged: every Page has its own Edit button, hidden by default; one global switch at /custom configuration/Edit mode reveals all Page Edit buttons; clicking a Page's button immediately opens editing for that exact Page.
+- Recorded that manual Graph/Vocabulary Adapter configuration, ApplicationRegion authoring, binding setup and Navigation Trigger setup are not part of the Admin Edit Mode journey.
+- Audited the merged PR #199 implementation and identified concrete UX mismatches: the toggle is in the application top bar instead of the requested Custom Configuration route; Vocabulary/Graph edit entry points depend on manual applicationPageKey binding and matching ApplicationRegion content; unbound destinations show Configure Application Page Adapter.
+- Clarified that internal adapter/runtime mechanisms may remain only as automatic, invisible implementation details; they must not impose a manual configuration gate.
+- Preserved Admin-only authorization, exact Page targeting, the existing Shared Visual Editor, Draft/Preview/Publish lifecycle, Published Version isolation and other data-integrity safeguards.
+- Documentation-only hotfix. No source code, schema, migration, production data, configuration or deployment changes.
+- PR #199 remains Merged; this record does not claim CI Passed, Deployed or Production Tested.
+- Git attribution: The Grand Prophet.
