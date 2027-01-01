@@ -5,7 +5,7 @@
 
 ## Current product stage
 
-**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5 (Existing Page Compatibility) is complete and merged in PR #196. PR #197 is merged as a Navigation-Trigger-only baseline and does not satisfy the clarified global Hidden UI journey. On 31 December the owner approved the Application Page Adapter direction for PR #199: supported application Pages must have stable registrations, exact editable asset/Draft bindings and a normal renderer that consumes the same structured editable representation. The global Admin-only Show hidden UI toggle reveals Page-specific entry points across supported Pages. Adapter implementation and acceptance are in progress; no Page is supported merely because its route or button exists.
+**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–5 are complete and merged. PR #199 (CLA Phase 6 baseline) was merged on 1 January 2027, but its manual Application Page binding/configuration requirement does not satisfy the owner's clarified Edit Mode product contract. The current owner-approved contract is recorded in the 1 January 2027 correction below and is authoritative over earlier adapter-oriented UX descriptions. Phase 6 corrective implementation and acceptance remain outstanding; Phase 7 has not started.
 
 ## Verified baseline
 
@@ -86,3 +86,25 @@ The implementation now extends beyond the initial Published Building Page adapte
 
 Phase 6 remains in progress until the current exact-head Push/PR CI, Chromium acceptance, migration checks and full lifecycle/security acceptance pass. No production migration, configuration change, deployment or merge has been performed.
 
+
+## Owner correction — simple global Edit Mode contract (1 January 2027)
+
+This is the current authoritative product requirement and supersedes any earlier wording that makes Application Page Adapter configuration, ApplicationRegion authoring, or Navigation Trigger setup an Admin prerequisite for Edit Mode.
+
+- Every Page has its own **Edit** button. It is hidden by default.
+- The global control belongs in **/custom configuration/Edit mode**.
+- The control is one Admin-only ON/OFF switch. OFF hides every Page Edit button; ON reveals the Edit buttons across all Pages.
+- The Admin navigates to the Page to edit and clicks that Page's Edit button. The system immediately opens the editor for that exact Page.
+- Admins must not be asked to configure a Graph Adapter, Vocabulary Adapter, ApplicationRegion, binding panel, or Navigation Trigger to make this ordinary Edit Mode journey work.
+- Navigation Triggers remain independent navigation features and are not a prerequisite for Page editing.
+- Internal adapters or protected runtime boundaries may remain as implementation details only if they are automatic and invisible to the Admin; they must not create a manual setup gate or replace the per-Page Edit button experience.
+- Preserve Admin-only authorization, exact Page identity, existing Shared Visual Editor, Draft-only saves, Preview, Publish/Rollback lifecycle, revision checks, and Published Version isolation.
+- If a technical Page compatibility issue exists, handle it as an implementation/system diagnostic. Do not send the Admin to configure adapter infrastructure as the normal route to edit a Page.
+
+### Verified current mismatch
+
+The merged PR #199 implementation currently places **Edit Mode → Show hidden UI** in the authenticated application top bar rather than at the requested Custom Configuration route. Its Vocabulary and Graph entry points depend on BuildingPage applicationPageKey bindings and matching ApplicationRegion nodes in both Draft and Published content. When a destination is unbound, the frontend exposes a **Configure Application Page Adapter** action. This directly conflicts with the no-manual-configuration contract above.
+
+PR #199 is **Merged**. This does not establish CI Passed, Deployed, or Production Tested. The corrective work is recorded here as a product direction; source implementation remains pending separate owner authorization.
+
+**Git attribution:** The Grand Prophet.
