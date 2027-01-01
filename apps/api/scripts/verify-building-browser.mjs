@@ -233,7 +233,6 @@ async function main() {
     await pageView.getByText("Vocabulary workspace is loading.", { exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
     await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/edit\\?pageId=" + applicationVocabularyPageId));
-    console.log("Application Vocabulary editor canvas", await pageView.locator(".building-editor-fullscreen").innerText());
     await pageView.getByText("Protected application region · VOCABULARY", { exact: true }).waitFor();
     await pageView.locator('[data-building-layer-node-id="vocabulary-shell-title"]').click();
     await pageView.locator('[data-building-property="text"]').fill("Vocabulary Draft Only");
@@ -252,6 +251,7 @@ async function main() {
     await pageView.getByRole("button", { name: "Admin" }).click();
     await pageView.getByRole("button", { name: "Custom Configuration" }).click();
     await pageView.getByRole("button", { name: /Building Mode/ }).click();
+    await pageView.getByRole("button", { name: "Open Drafts & Pages" }).click();
     await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
     await adapterPanel.getByLabel("Published Page").nth(1).selectOption(applicationGraphPageId);
     await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(1).click();
