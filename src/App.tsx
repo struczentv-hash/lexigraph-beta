@@ -132,7 +132,10 @@ export default function App() {
   useEffect(() => {
     const onPopState = () => {
       if (page === "building-mode" && !window.location.pathname.startsWith("/admin/custom-configuration/building-mode")) {
-        setPage("custom-configuration");
+        const path = window.location.pathname;
+        if (path === "/vocabulary") setPage("vocabulary");
+        else if (path === "/graph") setPage("graph");
+        else setPage("custom-configuration");
         setCustomPage(null);
         setNotice("");
       }
