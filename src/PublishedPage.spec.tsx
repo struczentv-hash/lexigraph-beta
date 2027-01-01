@@ -179,7 +179,7 @@ describe("Embedded Application Page rendering", () => {
       <PublishedPage
         page={{ title: "Graph shell", slug: "graph-shell" }}
         embedded
-        content={{ schemaVersion: 1, root: { id: "root", type: "Section", props: {}, children: [
+        content={{ schemaVersion: 1, root: { id: "root", type: "Section", props: { offsetX: 24, rotation: 12 }, children: [
           { id: "region", type: "ApplicationRegion", props: { regionKey: "GRAPH" }, children: [] },
         ] } }}
         renderApplicationRegion={() => <section>Graph runtime</section>}
