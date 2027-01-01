@@ -128,6 +128,13 @@ async function main() {
         });
       }
       if (path === `/api/building/pages/${contextualPageId}` && method === "GET") return json(route, 200, contextualPage);
+      if (path === `/api/building/pages/${applicationVocabularyPageId}/draft` && method === "PUT") {
+        const body = request.postDataJSON();
+        if (body.expectedRevision !== applicationVocabularyDraft.revision) return json(route, 409, { message: "Vocabulary Draft revision conflict." });
+        applicationVocabularyDraft.content = structuredClone(body.content);
+        applicationVocabularyDraft.revision += 1;
+        return json(route, 200, applicationVocabularyDraft);
+      }
       if (path === `/api/building/pages/${applicationVocabularyPageId}` && method === "GET") return json(route, 200, applicationVocabularyPage);
       if (path === `/api/building/pages/${applicationVocabularyPageId}/draft` && method === "PUT") {
         const body = request.postDataJSON();
@@ -185,6 +192,9 @@ async function main() {
     assert(!(await hiddenUiToggle.isChecked()), "Global Edit Mode must default to OFF after sign-in.");
     await hiddenUiToggle.check();
     await pageView.getByRole("button", { name: "Từ vựng", exact: true }).click();
+    await pageView.getByRole("heading", { name: "Vocabulary workspace", exact: true }).waitFor();
+    await pageView.getByRole("heading", { name: "resilient", exact: true }).waitFor();
+    await pageView.getByText("kiên cường", { exact: true }).waitFor();
     assert(await pageView.locator(".page-edit-entry-point button").count() === 1, "Global Edit Mode state must survive navigation and reveal the current Page button.");
     const vocabularyEdit = pageView.locator(".page-edit-entry-point button");
     await vocabularyEdit.waitFor();
@@ -199,6 +209,12 @@ async function main() {
     await pageView.getByRole("button", { name: "advanced", exact: true }).click();
     assert(await pageView.getByRole("button", { name: "Duplicate selection" }).isDisabled(), "Functional Vocabulary blocks must not be duplicable.");
     assert(await pageView.getByRole("button", { name: "Delete selection" }).isDisabled(), "Functional Vocabulary blocks must not be deletable.");
+    await pageView.locator('[data-building-layer-node-id="vocabulary-selected"]').click();
+    await pageView.getByRole("button", { name: "Move up", exact: true }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const vocabularyColumn = findNode(applicationVocabularyDraft.content.root, node => node.type === "Column");
+    assert(vocabularyColumn?.children?.[0]?.type === "VocabularySelectedWord", "A functional block must be movable and the new order must persist in the Draft.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode$/);
 
