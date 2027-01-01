@@ -128,3 +128,19 @@ The first source increment in PR #199:
 
 **Pending:** Admin access to supported Pages without Navigation Triggers; explicit adapter coverage for the approved application destinations; cross-Page desktop/mobile Chromium acceptance; backend mapping/authorization tests for any new adapter endpoint; and exact-final-head Push and PR CI. Phase 6 remains in progress.
 
+## 5.4 Application destination binding and protected runtime regions
+
+The Application Page Adapter uses `BuildingPage.applicationPageKey` as a nullable unique binding field. Only the code-owned keys `VOCABULARY` and `GRAPH` are accepted. Admins bind an existing Page from Drafts & Pages; binding is rejected unless the Page has an existing Draft, an active Published Version, and exactly one matching protected `ApplicationRegion` in both content trees. A Page cannot be bound to two application keys. Rebinding a key moves the binding without deleting the former Page or its Draft/Versions.
+
+`ApplicationRegion` is a structured Building Component with a `regionKey` restricted to `VOCABULARY` or `GRAPH`. It is a protected runtime boundary, not a React/DOM conversion. It cannot be hidden or contain child Components. The ordinary app renderer mounts the existing domain workspace inside the region; Shared Visual Editor shows a protected placeholder for the same node and edits the surrounding Building Component tree. This preserves domain logic and avoids flattening or screenshot conversion.
+
+Routes:
+- `GET /building/application-pages` — ADMIN-only binding inventory.
+- `PUT /building/application-pages/:key` — ADMIN-only bind/unbind; accepts an existing Page UUID or `null` and validates exact Draft/Published region integrity.
+- `GET /building/application-pages/:key/edit-mode` — ADMIN-only exact resolver; requires the existing Draft and returns its exact Page/Draft identity.
+- `GET /building/application-pages/:key` — authenticated USER/ADMIN read of the active Published Version only; Draft content is never returned by this route.
+
+Bound Page Draft saves, Publish and rollback validate that the protected region remains exactly one and matches the bound key. A bound Page cannot create a missing Draft implicitly. The frontend rechecks that the resolver's Page UUID matches the UUID whose Published content was displayed, preventing a stale binding from opening a different Page.
+
+When unbound, Vocabulary/Graph keep their existing React workspace. With global Hidden UI ON, Admin sees a configuration path to Drafts & Pages; once bound, the Page-specific Edit Page entry point is shown on the destination without any Navigation Trigger. Ordinary USER accounts never receive the Edit Mode menu or edit callbacks.
+
