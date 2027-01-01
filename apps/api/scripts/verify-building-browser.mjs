@@ -198,6 +198,11 @@ async function main() {
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
     await pageView.getByRole("heading", { name: "Application Page Adapters", exact: true }).waitFor();
     await pageView.getByText("Not bound — the original React workspace remains active.", { exact: true }).first().waitFor();
+    await pageView.goto(`${base}/vocabulary`);
+    await pageView.locator(".edit-mode-menu summary").click();
+    await hiddenUiLabel.click();
+    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     await hiddenUiLabel.click();
     assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI must switch OFF when its visible label is clicked.");
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
@@ -222,7 +227,9 @@ async function main() {
     await adapterPanel.getByLabel("Published Page").nth(0).selectOption(applicationVocabularyPageId);
     await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(0).click();
     await adapterPanel.getByText(/Currently bound to Application Vocabulary Page/).waitFor();
-    await pageView.getByRole("button", { name: "Từ vựng", exact: true }).click();
+    await pageView.goto(`${base}/vocabulary`);
+    await pageView.locator(".edit-mode-menu summary").click();
+    await hiddenUiLabel.click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     await pageView.getByText("Vocabulary workspace is loading.", { exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
