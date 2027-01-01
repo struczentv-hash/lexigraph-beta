@@ -245,6 +245,7 @@ export default function App() {
     // Keep the current application workspace mounted while the authenticated resolver
     // retries after an access-token refresh. Navigation replaces it only after resolution.
     setCustomPageError("");
+    setPageEditDiagnostic("");
     try {
       const adapter = createApplicationPageAdapter(key, expectedPageId);
       const resolved = await apiRequest<{ pageId: string; draftId: string; revision: number }>(adapter.editModeEndpoint);
