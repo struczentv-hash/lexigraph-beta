@@ -1728,3 +1728,12 @@ Git attribution: The Grand Prophet.
 - Documentation-only hotfix. No source code, schema, migration, production data, configuration or deployment changes.
 - PR #199 remains Merged; this record does not claim CI Passed, Deployed or Production Tested.
 - Git attribution: The Grand Prophet.
+
+## 2027-01-01 — PR #201 Universal Page Edit Mode correction started
+
+- Confirmed PR #200 merged at `1da4405507842b14a7c19f7827aeaf4fabdc9a69`; fetched latest `main` after the merge.
+- Audited PR #199, the current frontend navigation and PublishedPage renderer, Custom Configuration, application-page adapters, Building API controllers/services, Page/Draft schema and CLA Phase 6 documentation.
+- Confirmed the remaining mismatch: the global switch is in the app top bar; Vocabulary/Graph edit access depends on manual `applicationPageKey` binding and matching `ApplicationRegion`; other hard-coded application destinations have no shared Page/Draft resolver.
+- Started PR #201 as one integrated corrective implementation. The owner-approved contract requires a global switch at Custom Configuration → Edit Mode, Admin-only Page Edit buttons across all Page contexts, exact-target resolution, no manual Adapter/Navigation Trigger setup, and clear diagnostics when no safe existing editable asset/Draft exists.
+- No source code, schema, migration, production data, configuration or deployment changes have yet been made in this initial audit/documentation increment. Implementation and exact-head verification remain pending.
+- Git attribution: The Grand Prophet.
