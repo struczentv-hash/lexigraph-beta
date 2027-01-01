@@ -104,6 +104,8 @@ async function main() {
         page: { title: "Contextual Edit Page", slug: "contextual-edit-page", activeVersionNumber: 1 },
       }]);
       if (path === "/api/building/public/contextual-edit-page") return json(route, 200, { content: blank, page: { title: "Contextual Edit Page", slug: "contextual-edit-page" } });
+      if (path === `/api/building/pages/${applicationVocabularyPageId}/edit-mode` && method === "GET") return json(route, 200, { pageId: applicationVocabularyPageId, draftId: applicationVocabularyDraft.id, revision: applicationVocabularyDraft.revision });
+      if (path === `/api/building/pages/${applicationGraphPageId}/edit-mode` && method === "GET") return json(route, 200, { pageId: applicationGraphPageId, draftId: applicationGraphDraft.id, revision: applicationGraphDraft.revision });
       if (path === `/api/building/pages/${contextualPageId}/edit-mode` && method === "GET") {
         if (rejectContextualEditMode) return json(route, 400, { message: "Page Link target must reference an already-published Page Link destination." });
         return json(route, 200, {
