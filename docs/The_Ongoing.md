@@ -62,3 +62,14 @@ The current product model is a global Edit Mode toggle, not a Navigation Trigger
 - The global Admin-only toggle controls Page-specific hidden entry points across supported Pages. Navigation Triggers are independent.
 - Exact Page/Draft identity, no implicit Draft creation, backend ADMIN authorization, Draft/Published isolation and existing editor lifecycle remain mandatory.
 - PR #199 implementation and acceptance are in progress. No merge, production data operation, configuration change or deployment is authorized.
+
+## PR #199 implementation progress — 1 January 2027
+
+PR #199 now contains an initial source implementation increment:
+- Added an Admin-only global **Edit Mode → Show hidden UI** toggle in the authenticated application shell. Its state is global across in-app navigation and resets on sign-in/sign-out.
+- Existing Published Building Pages now receive an edit-entry point only while the toggle is ON. The existing Admin-only resolver remains responsible for validating the exact Page and its existing Draft before opening the Shared Visual Editor.
+- Added a Published Building Page adapter keyed by immutable BuildingPage UUID, with exact resolver/editor routing and fail-closed Page identity checks.
+- Added unit coverage for adapter identity and hidden-entry visibility.
+
+**This is not Phase 6 completion.** The current adapter applies only to already-published Building Pages rendered by `PublishedPage`; it does not yet adapt the hard-coded Vocabulary or Graph React workspaces. The existing route into custom Published Pages still uses the current Navigation Trigger flow, so the no-Trigger access requirement is not yet satisfied. Renderer/editor consistency is established only for the existing Building Component tree, not for Vocabulary/Graph. API/schema mapping, a direct non-Trigger Admin route, cross-Page browser acceptance, and exact-head CI are still pending. No production operation or deployment was performed.
+
