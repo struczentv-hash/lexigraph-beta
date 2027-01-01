@@ -16,6 +16,7 @@ import AdminDiagnosticEntry from "./AdminDiagnosticEntry";
 import AdminCustomConfiguration from "./AdminCustomConfiguration";
 import BuildingModeWorkspace from "./BuildingModeWorkspaceV2";
 import PublishedPage, { type PublishedContent, type PublishedPageContext } from "./PublishedPage";
+import { createPublishedBuildingPageAdapter } from "./application-page-adapters";
 
 type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string; avatarMediaAsset?: { id: string; version: number } | null };
@@ -67,6 +68,7 @@ async function errorMessage(response: Response): Promise<string> {
 
 export default function App() {
   const [account, setAccount] = useState<Account | null>(null);
+  const [showHiddenUi, setShowHiddenUi] = useState(false);
   const [publishedContent, setPublishedContent] = useState<{ content: PublishedContent; page: PublishedPageContext } | null>(null);
   const [publishedRouteState, setPublishedRouteState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [navigationTriggers, setNavigationTriggers] = useState<NavigationTrigger[]>([]);
@@ -206,10 +208,9 @@ export default function App() {
     setCustomPageLoading(true);
     setCustomPageError("");
     try {
-      const resolved = await apiRequest<{ pageId: string; draftId: string; revision: number }>(
-        `/building/pages/${encodeURIComponent(pageId)}/edit-mode`,
-      );
-      const target = `/admin/custom-configuration/building-mode/edit?pageId=${encodeURIComponent(resolved.pageId)}`;
+      const adapter = createPublishedBuildingPageAdapter(pageId);
+      const resolved = await apiRequest<{ pageId: string; draftId: string; revision: number }>(adapter.editModeEndpoint);
+      const target = adapter.editorPath(resolved.pageId);
       window.history.pushState({ buildingMode: true, destination: "edit", pageId: resolved.pageId }, "", target);
       setCustomPage(null);
       setPage("building-mode");
@@ -437,7 +438,7 @@ export default function App() {
         appearanceLoadWarning = "We couldn't load your saved appearance preferences. Your saved settings have not been changed. Please refresh and try signing in again.";
       }
       setAppearance(savedAppearance);
-      setAccount(me); setPage(window.location.pathname.startsWith("/admin/custom-configuration/building-mode") ? "building-mode" : "vocabulary"); setPassword("");
+      setAccount(me); setShowHiddenUi(false); setPage(window.location.pathname.startsWith("/admin/custom-configuration/building-mode") ? "building-mode" : "vocabulary"); setPassword("");
       setNotice(appearanceLoadWarning);
     } catch (error) {
       setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE);
@@ -453,7 +454,7 @@ export default function App() {
         body: JSON.stringify({ refreshToken: current.refreshToken }),
       });
     } finally {
-      setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE); setAvatarImageUrl(""); setAvatarInitial(""); setWorkspaces([]); setActiveWorkspaceId(""); setPage("vocabulary"); setNotice(""); setBusy(false);
+      setTokens(null); setAccount(null); setShowHiddenUi(false); setAppearance(DEFAULT_APPEARANCE); setAvatarImageUrl(""); setAvatarInitial(""); setWorkspaces([]); setActiveWorkspaceId(""); setPage("vocabulary"); setNotice(""); setBusy(false);
     }
   }
 
@@ -565,7 +566,7 @@ export default function App() {
       </div>
     </aside>
     <section className="workspace-main">
-      <header className="workspace-topbar"><div className="topbar-location"><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span><span>{customPage?.title ?? (page === "overview" ? "Admin overview" : page === "users" ? "User management" : page === "custom-configuration-preview-pin" ? "Preview Button and PIN" : page === "custom-configuration" ? "Custom Configuration" : page === "building-mode" ? "Building Mode" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "media" ? "Profile & Media" : page === "graph" ? "Graph workspace" : page === "vocabulary" ? "Vocabulary" : page === "add" ? "Add vocabulary" : page === "history" ? "Change history" : page === "workspaces" ? "Workspaces" : page === "tsv-import" ? "TSV import" : page === "packs" ? "Vocabulary Packs" : "Workspace")}</span></div><div className="topbar-user">{workspaces.length > 0 && <><label className="topbar-workspace-switcher"><span>Workspace</span><select aria-label="Active Workspace" value={activeWorkspaceId} onChange={event => setActiveWorkspaceId(event.target.value)}>{workspaces.map(item => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? " · Default" : ""}</option>)}</select></label><button type="button" className="workspace-manage-link" onClick={() => { setCustomPage(null); setCustomPageError(""); setPage("workspaces"); setNotice(""); }}>Manage</button></>}<span className="status-dot" /> <span className="topbar-signed-in">Signed in as</span><strong>{account.username}</strong></div></header>
+      <header className="workspace-topbar"><div className="topbar-location"><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span><span>{customPage?.title ?? (page === "overview" ? "Admin overview" : page === "users" ? "User management" : page === "custom-configuration-preview-pin" ? "Preview Button and PIN" : page === "custom-configuration" ? "Custom Configuration" : page === "building-mode" ? "Building Mode" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "media" ? "Profile & Media" : page === "graph" ? "Graph workspace" : page === "vocabulary" ? "Vocabulary" : page === "add" ? "Add vocabulary" : page === "history" ? "Change history" : page === "workspaces" ? "Workspaces" : page === "tsv-import" ? "TSV import" : page === "packs" ? "Vocabulary Packs" : "Workspace")}</span></div><div className="topbar-user">{workspaces.length > 0 && <><label className="topbar-workspace-switcher"><span>Workspace</span><select aria-label="Active Workspace" value={activeWorkspaceId} onChange={event => setActiveWorkspaceId(event.target.value)}>{workspaces.map(item => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? " · Default" : ""}</option>)}</select></label><button type="button" className="workspace-manage-link" onClick={() => { setCustomPage(null); setCustomPageError(""); setPage("workspaces"); setNotice(""); }}>Manage</button></>}{account.role === "ADMIN" && <details className="edit-mode-menu"><summary>Edit Mode</summary><label><input type="checkbox" checked={showHiddenUi} onChange={event => setShowHiddenUi(event.target.checked)} /> <span>Show hidden UI</span></label><small>Reveals edit entry points only on supported Building Pages.</small></details>}<span className="status-dot" /> <span className="topbar-signed-in">Signed in as</span><strong>{account.username}</strong></div></header>
       <div className="page-content" data-media-panel="page-content">
         {notice && <p className="notice-banner" role="status">{notice}</p>}
         {customPageLoading && <section className="content-card"><p role="status">Opening Page…</p></section>}
@@ -573,9 +574,10 @@ export default function App() {
         {customPage && <PublishedPage
           content={customPage.content}
           page={{ title: customPage.title, slug: customPage.slug }}
-          onEditPage={account.role === "ADMIN" && customPage.editEligible ? () => { void openExistingPageForEdit(customPage.pageId); } : undefined}
-          editDiagnostic={account.role === "ADMIN" ? customPage.editDiagnostic : undefined}
-          onOpenDrafts={account.role === "ADMIN" && customPage.editDiagnostic ? openDraftsAndPages : undefined}
+          showEditEntryPoint={showHiddenUi}
+          onEditPage={showHiddenUi && account.role === "ADMIN" && customPage.editEligible ? () => { void openExistingPageForEdit(customPage.pageId); } : undefined}
+          editDiagnostic={showHiddenUi && account.role === "ADMIN" ? customPage.editDiagnostic : undefined}
+          onOpenDrafts={showHiddenUi && account.role === "ADMIN" && customPage.editDiagnostic ? openDraftsAndPages : undefined}
         />}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
         {!customPage && !customPageLoading && !customPageError && <>
