@@ -834,8 +834,10 @@ async function main() {
     await pageView.getByLabel("Password").fill("test-password");
     await pageView.getByRole("button", { name: /Sign in/ }).click();
     await pageView.locator(".profile-chip small").getByText("USER", { exact: true }).waitFor();
-    assert(await pageView.locator(".edit-mode-menu").count() === 0, "Ordinary USER accounts must not see the global Edit Mode menu.");
-    console.log("✓ Global Hidden UI defaults OFF, persists across application navigation, hides entry points when OFF, and is absent for USER accounts.");
+    assert(await pageView.getByRole("button", { name: "Admin", exact: true }).count() === 0, "Ordinary USER accounts must not see Admin navigation or the Edit Mode settings destination.");
+    assert(await pageView.getByRole("button", { name: "Edit", exact: true }).count() === 0, "Ordinary USER accounts must never see Page Edit buttons.");
+    assert(await pageView.locator(".page-edit-entry-point").count() === 0, "Ordinary USER accounts must not receive Page Edit entry point containers.");
+    console.log("✓ Global Edit Mode defaults OFF, persists across navigation, hides all Page buttons when OFF, and remains invisible to USER accounts.");
 
     console.log("✓ Chromium Building Mode: Phase 4 required Icon.name validation, Page Link/A001 target validation, offline→online recovery, Layers drag/drop persistence, full Draft-tree reload equality and Live/Full Preview isolation; Phase 3 responsive viewports, Undo/Redo, concurrent-save safety, failed-save recovery and revision conflicts; Phase 1/2 editor acceptance.");
   } finally {
