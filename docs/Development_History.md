@@ -1764,3 +1764,14 @@ Git attribution: The Grand Prophet.
 - Added Custom Configuration and navigation unit coverage; revised the Chromium Building Mode acceptance journey for the new Edit Mode location, global visibility, exact Page targeting, unsupported Page diagnostics, OFF behavior, desktop/mobile layout and USER denial.
 - Exact-head Push CI and Chromium acceptance are pending. This increment is not yet verified, merged, deployed or production tested.
 - Git attribution: The Grand Prophet.
+
+
+## 2027-01-01 — Post-merge audit: Vocabulary Edit Mode gap
+
+- Verified PR #201 merged at 2f1355f2ccceb8e4be502bd9b24b9589fd47cbeb; the owner confirmed the global visibility toggle itself works.
+- Source audit identified the reported failure: when no VOCABULARY application binding exists, the application Page read returns 404, frontend marks the destination unbound, and the Page Edit handler displays the missing structured asset/Draft diagnostic without creating content.
+- The merged backend resolver still requires a manually bound Page containing exactly one protected legacy ApplicationRegion; it does not perform the approved automatic provisioning.
+- The merged CI suite did not exercise first-use Vocabulary auto-provisioning or the five approved Vocabulary functional blocks. Generic Building Mode CI success must not be represented as passing these missing acceptance criteria.
+- Started follow-up branch fix/vocabulary-page-auto-provision-and-blocks from verified main. Corrective work is documentation-first and Vocabulary-only; Graph remains blocked pending owner review of Vocabulary.
+- No source implementation or tests are claimed by this audit entry. No production operation, merge or deployment was performed.
+- Git attribution: The Grand Prophet.
