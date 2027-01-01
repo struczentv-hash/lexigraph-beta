@@ -75,6 +75,7 @@ export default function App() {
   const [customPage, setCustomPage] = useState<{ pageId: string; title: string; slug: string; content: PublishedContent; editEligible: boolean; editDiagnostic: string } | null>(null);
   const [applicationPage, setApplicationPage] = useState<{ key: ApplicationPageKey; pageId: string; content: PublishedContent; page: PublishedPageContext } | null>(null);
   const [applicationPageState, setApplicationPageState] = useState<"idle" | "loading" | "ready" | "unbound">("idle");
+  const [applicationPageError, setApplicationPageError] = useState("");
   const [customPageLoading, setCustomPageLoading] = useState(false);
   const [customPageError, setCustomPageError] = useState("");
   const [tokens, setTokens] = useState<Tokens | null>(null);
@@ -104,7 +105,7 @@ export default function App() {
     setSetupCheckError("");
     try {
       const response = await fetch(apiUrl("/auth/setup-status"));
-      if (!response.ok) throw new Error(await errorMessage(response));
+      if (!response.ok) { const requestError = new Error(await errorMessage(response)); Object.assign(requestError, { status: response.status }); throw requestError; }
       const data = await response.json() as { adminExists: boolean };
       setSetupStatus(data.adminExists);
     } catch (error) {
@@ -176,18 +177,34 @@ export default function App() {
   }, [tokens]);
 
 
+  const applicationPageRequestRef = useRef(apiRequest);
+  applicationPageRequestRef.current = apiRequest;
+
   useEffect(() => {
     const key: ApplicationPageKey | null = page === "vocabulary" ? "VOCABULARY" : page === "graph" ? "GRAPH" : null;
-    if (!key || !account || !tokens || customPage) { setApplicationPage(null); setApplicationPageState("idle"); return; }
+    if (!key || !account || !tokens || customPage) {
+      if (!key || !account || !tokens) { setApplicationPage(null); setApplicationPageState("idle"); setApplicationPageError(""); }
+      return;
+    }
+    if (applicationPage?.key === key) {
+      setApplicationPageState("ready");
+      setApplicationPageError("");
+      return;
+    }
     let active = true;
-    setApplicationPage(null);
     setApplicationPageState("loading");
+    setApplicationPageError("");
     const adapter = createApplicationPageAdapter(key);
-    void apiRequest<{ key: ApplicationPageKey; pageId: string; content: PublishedContent; page: PublishedPageContext }>(adapter.contentEndpoint)
-      .then(result => { if (active) { setApplicationPage(result); setApplicationPageState("ready"); } })
-      .catch(() => { if (active) { setApplicationPage(null); setApplicationPageState("unbound"); } });
+    void applicationPageRequestRef.current<{ key: ApplicationPageKey; pageId: string; content: PublishedContent; page: PublishedPageContext }>(adapter.contentEndpoint)
+      .then(result => { if (active) { setApplicationPage(result); setApplicationPageState("ready"); setApplicationPageError(""); } })
+      .catch(error => {
+        if (!active) return;
+        const status = typeof error?.status === "number" ? error.status : null;
+        if (status === 404) { setApplicationPage(null); setApplicationPageState("unbound"); setApplicationPageError(""); }
+        else { setApplicationPageState("error"); setApplicationPageError(getApiErrorMessage(error, "Unable to load the bound Application Page.")); }
+      });
     return () => { active = false; };
-  }, [account?.id, tokens?.accessToken, page, customPage, apiRequest]);
+  }, [account?.id, page, customPage]);
   const openNavigationTrigger = useCallback(async (trigger: NavigationTrigger) => {
     setCustomPage(null);
     setCustomPageError("");
@@ -613,7 +630,8 @@ export default function App() {
           editDiagnostic={showHiddenUi && account.role === "ADMIN" ? customPage.editDiagnostic : undefined}
           onOpenDrafts={showHiddenUi && account.role === "ADMIN" && customPage.editDiagnostic ? openDraftsAndPages : undefined}
         />}
-        {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && applicationPageState === "loading" && <section className="content-card"><p role="status">Loading Vocabulary Page…</p></section>}
+        {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && applicationPageState === "loading" && !applicationPage && <section className="content-card"><p role="status">Loading Vocabulary Page…</p></section>}
+        {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && applicationPageState === "error" && <section className="content-card"><p className="form-error" role="alert">{applicationPageError}</p></section>}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && applicationPage?.key === "VOCABULARY" && <PublishedPage content={applicationPage.content} page={applicationPage.page} embedded showEditEntryPoint={showHiddenUi} onEditPage={showHiddenUi && account.role === "ADMIN" ? () => { void openApplicationPageForEdit("VOCABULARY", applicationPage.pageId); } : undefined} renderApplicationRegion={key => key === "VOCABULARY" ? activeWorkspaceId ? <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} /> : <p role="status">Vocabulary workspace is loading.</p> : null} />}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && applicationPageState === "unbound" && showHiddenUi && account.role === "ADMIN" && <section className="content-card"><strong>Vocabulary adapter is not configured.</strong><p className="building-muted">Bind an existing Published Page containing one matching ApplicationRegion to make this destination editable.</p><button type="button" onClick={openDraftsAndPages}>Configure Application Page Adapter</button></section>}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && applicationPageState === "unbound" && <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
@@ -629,7 +647,8 @@ export default function App() {
         {page === "add" && <AddVocabularyWorkspace apiRequest={apiRequest} isAdmin={account.role === "ADMIN"} workspaceId={activeWorkspaceId} onModeChange={setAddWorkspaceMode} />}
         {page === "tsv-import" && activeWorkspaceId && <TsvImportWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} workspaceName={workspaces.find(item => item.id === activeWorkspaceId)?.name ?? "Selected Workspace"} />}
         {page === "packs" && activeWorkspaceId && <VocabularyPackWorkspace apiRequest={apiRequest} activeWorkspaceId={activeWorkspaceId} />}
-        {page === "graph" && applicationPageState === "loading" && <section className="content-card"><p role="status">Loading Graph Page…</p></section>}
+        {page === "graph" && applicationPageState === "loading" && !applicationPage && <section className="content-card"><p role="status">Loading Graph Page…</p></section>}
+        {page === "graph" && applicationPageState === "error" && <section className="content-card"><p className="form-error" role="alert">{applicationPageError}</p></section>}
         {page === "graph" && applicationPage?.key === "GRAPH" && <PublishedPage content={applicationPage.content} page={applicationPage.page} embedded showEditEntryPoint={showHiddenUi} onEditPage={showHiddenUi && account.role === "ADMIN" ? () => { void openApplicationPageForEdit("GRAPH", applicationPage.pageId); } : undefined} renderApplicationRegion={key => key === "GRAPH" ? activeWorkspaceId ? <GraphWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} /> : <p role="status">Graph workspace is loading.</p> : null} />}
         {page === "graph" && activeWorkspaceId && applicationPageState === "unbound" && showHiddenUi && account.role === "ADMIN" && <section className="content-card"><strong>Graph adapter is not configured.</strong><p className="building-muted">Bind an existing Published Page containing one matching ApplicationRegion to make this destination editable.</p><button type="button" onClick={openDraftsAndPages}>Configure Application Page Adapter</button></section>}
         {page === "graph" && activeWorkspaceId && applicationPageState === "unbound" && <GraphWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
