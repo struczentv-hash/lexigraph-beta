@@ -116,7 +116,7 @@ export default function PublishedPage({ content, page, onEditPage, editDiagnosti
   const showAdminEditStatus = (showEditEntryPoint ?? true) && Boolean(onEditPage || editDiagnostic);
   return <main style={{ minHeight: embedded ? "auto" : "100dvh", background: embedded ? "transparent" : "#fff", color: embedded ? "var(--color-text-primary, #172238)" : "#172238", padding: embedded ? 0 : "clamp(16px,4vw,48px)" }}>
     <div style={{ maxWidth: embedded ? "none" : 1440, margin: "0 auto" }}>
-      {showAdminEditStatus && <div style={{
+      {showAdminEditStatus && <div className="page-edit-entry-point" style={{
         display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end",
         gap: 12, margin: "0 0 20px", width: "100%",
       }}>
