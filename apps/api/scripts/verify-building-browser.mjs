@@ -511,7 +511,7 @@ async function main() {
     assert(await pageView.locator(`[data-building-node-id="${hiddenNodeId}"]`).count() === 0, "Hidden Components must be omitted from Live Preview.");
     await pageView.getByRole("button", { name: "Edit", exact: true }).click();
     await pageView.getByRole("button", { name: "advanced", exact: true }).click();
-    await pageView.getByLabel("Hidden").uncheck();
+    await pageView.getByRole("checkbox", { name: "Hidden", exact: true }).uncheck();
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent.root.children.some(node => node.id === hiddenNodeId && node.props.hidden === false), "Restoring visibility must preserve the same Component identity.");
