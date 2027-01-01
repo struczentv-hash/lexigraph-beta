@@ -49,12 +49,12 @@ export default function AdminCustomConfiguration({
           </button>
         </div>
         <section className="content-card" aria-labelledby="global-edit-mode-heading">
-          <div className="admin-setting-row">
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, flexWrap: "wrap" }}>
             <div>
               <h2 id="global-edit-mode-heading">Global Edit Mode</h2>
               <p>When enabled, Page Edit buttons are visible only to authenticated ADMIN accounts on every Page. Turning it off hides all Page Edit buttons.</p>
             </div>
-            <label className="toggle-control">
+            <label className="field" style={{ minWidth: 150, maxWidth: 220 }}>
               <input
                 type="checkbox"
                 checked={showHiddenUi}
