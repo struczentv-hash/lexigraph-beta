@@ -127,14 +127,14 @@ describe("Existing Page Edit Mode entry visibility", () => {
     const html = renderToStaticMarkup(
       <PublishedPage page={{ title: "Public Page", slug: "public-page" }} content={content} />,
     );
-    expect(html).not.toContain("Edit Page");
+    expect(html).not.toContain("Edit");
   });
 
   it("renders the contextual control only when the authenticated Admin callback is supplied", () => {
     const html = renderToStaticMarkup(
       <PublishedPage page={{ title: "Admin Page", slug: "admin-page" }} content={content} onEditPage={() => undefined} />,
     );
-    expect(html).toContain("Edit Page");
+    expect(html).toContain("Edit");
   });
 
   it("keeps the edit entry point hidden when the global Admin toggle is OFF", () => {
@@ -146,7 +146,7 @@ describe("Existing Page Edit Mode entry visibility", () => {
         showEditEntryPoint={false}
       />,
     );
-    expect(html).not.toContain("Edit Page");
+    expect(html).not.toContain("Edit");
   });
   it("keeps the Admin edit control in normal document flow instead of overlaying the app header", () => {
     const html = renderToStaticMarkup(
@@ -155,7 +155,7 @@ describe("Existing Page Edit Mode entry visibility", () => {
     expect(html).toContain("display:flex");
     expect(html).toContain("justify-content:flex-end");
     expect(html).not.toContain("position:fixed");
-    expect(html.indexOf("Edit Page")).toBeLessThan(html.indexOf("Page content"));
+    expect(html.indexOf("Edit")).toBeLessThan(html.indexOf("Page content"));
   });
 
   it("shows the eligibility diagnostic and Drafts & Pages recovery action for Admin", () => {
