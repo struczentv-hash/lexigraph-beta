@@ -405,3 +405,31 @@ No React/DOM/screenshot serialization, no new parallel editor, no manual Adapter
 Keep the interdependent work in one PR #201. Do not split the resolver, entry point and renderer/lifecycle into separately mergeable slices that could leave an incomplete Edit Mode. PR #201 is not complete until all acceptance gates pass. Merge and deployment remain owner-controlled.
 
 **Git attribution:** The Grand Prophet.
+
+
+## 9. Owner-approved architecture decision — Hybrid (Option C), 1 January 2027
+
+The owner selected Option C — Hybrid as the canonical architecture for Existing Page editing and the Vocabulary/Graph functional blocks.
+
+### Architecture contract
+
+- Draft owns an independent clone of the Page component tree and all mutable component-instance configuration.
+- Functional asset type/implementation references resolve through a shared, code-owned Functional Asset Registry containing stable type identity, renderer contract, schema, capabilities, validation and compatibility metadata.
+- Shared Registry definitions are not shared mutable Page instances/configuration. Draft and Published must never share mutable tree nodes, nested arrays or layout/style/responsive/visibility objects.
+- The same registered implementation and renderer contract serve normal Published rendering and editor Canvas preview. Editor mode disables domain-mutating controls while preserving faithful UI and layout editing.
+- Existing application/domain state remains external to Page layout persistence. Transient form/search/selection/graph state must not be serialized into the Page document.
+- Existing Drafts reopen unchanged. A missing Draft is cloned from the active Published snapshot. Vocabulary/Graph Page, Draft and default Published provisioning remains the specifically owner-approved idempotent exception for those stable application identities.
+- Save, Preview, Publish, Rollback, authorization and revision guarantees remain unchanged. Published versions are immutable snapshots.
+- Registry version compatibility must be explicit; implementation updates cannot silently reinterpret historical instances.
+- Legacy ApplicationRegion conversion must preserve surrounding content/history and be transactional, idempotent and failure-atomic.
+
+### Updated delivery sequence
+
+1. **Documentation architecture baseline:** record the Hybrid decision and align Owner Decisions, The Ongoing, Development History, technical specifications and this roadmap.
+2. **Vocabulary architecture/implementation:** define the registry contract and structured instance representation; automatically provision Vocabulary assets; implement five functional blocks on the Hybrid renderer; preserve shared domain state and transient form input.
+3. **Vocabulary acceptance and owner review:** verify Draft/Published isolation, renderer parity, responsive/theme fidelity, block editing constraints, legacy conversion, security and lifecycle. Stop for owner review.
+4. **Graph implementation:** begin only after explicit owner acceptance of Vocabulary; implement the four approved Graph blocks using the same architecture.
+
+This architecture approval does not mark implementation complete and does not authorize production migration, merge or deployment. Exact-head Push CI and PR CI plus the specified isolated acceptance tests remain required. No source implementation or CI result is claimed by this documentation decision.
+
+**Git attribution:** The Grand Prophet.
