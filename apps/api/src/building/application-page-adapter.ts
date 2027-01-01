@@ -45,7 +45,7 @@ export function migrateLegacyVocabularyRegion(content: unknown): { content: Reco
   const root = source.root;
   let changed = false;
   const makeBlocks = () => VOCABULARY_FUNCTIONAL_BLOCKS.map((type, index) => ({
-    id: "vocabulary-block-" + (index + 1) + "-" + Math.random().toString(36).slice(2, 8),
+    id: String(node.id ?? "vocabulary-legacy-region") + "-vocabulary-" + (index + 1),
     type,
     props: { width: "100%", offsetX: 0, offsetY: 0, hidden: false },
     children: [],
