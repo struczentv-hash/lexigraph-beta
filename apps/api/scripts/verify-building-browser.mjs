@@ -31,6 +31,13 @@ const applicationGraphPage = { id: applicationGraphPageId, title: "Application G
 let applicationBindings = [{ key: "VOCABULARY", page: null }, { key: "GRAPH", page: null }];
 let rejectContextualEditMode = false;
 let mockRole = "ADMIN";
+let forceGraphEditModeRefresh = false;
+let graphEditModeRetryCount = 0;
+let releaseGraphEditModeRetry = () => undefined;
+let signalGraphEditModeRetryStarted = () => undefined;
+const graphEditModeRetryStarted = new Promise(resolve => { signalGraphEditModeRetryStarted = resolve; });
+const graphEditModeRetryGate = new Promise(resolve => { releaseGraphEditModeRetry = resolve; });
+
 let savedContent = null;
 let lastPutContent = null;
 let failNextSaves = 0;
@@ -76,6 +83,7 @@ async function main() {
       if (path === "/api/health/ready") return json(route, 200, { status: "READY", service: "lexigraph-api", dependencies: { database: "READY" } });
       if (path === "/api/auth/setup-status") return json(route, 200, { adminExists: true });
       if (path === "/api/auth/login") return json(route, 200, { accessToken: "building-test-access", refreshToken: "building-test-refresh", tokenType: "Bearer", expiresIn: 900 });
+      if (path === "/api/auth/refresh" && method === "POST") return json(route, 200, { accessToken: "building-test-access-rotated", refreshToken: "building-test-refresh-rotated", tokenType: "Bearer", expiresIn: 900 });
       if (path === "/api/auth/me") return json(route, 200, { id: "00000000-0000-4000-8000-000000000010", username: "owner", role: mockRole, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
       if (path === "/api/users/me/appearance") return json(route, 200, { mode: "light", accentColor: "#4f46e5" });
       if (path === "/api/workspaces") return json(route, 200, []);
@@ -98,7 +106,11 @@ async function main() {
       if (path === "/api/building/application-pages/VOCABULARY" && method === "GET" && applicationVocabularyPage.applicationPageKey === "VOCABULARY") return json(route, 200, { key: "VOCABULARY", pageId: applicationVocabularyPageId, page: { title: applicationVocabularyPage.title, slug: applicationVocabularyPage.slug }, content: applicationVocabularyContent, versionNumber: 1 });
       if (path === "/api/building/application-pages/GRAPH" && method === "GET" && applicationGraphPage.applicationPageKey === "GRAPH") return json(route, 200, { key: "GRAPH", pageId: applicationGraphPageId, page: { title: applicationGraphPage.title, slug: applicationGraphPage.slug }, content: applicationGraphContent, versionNumber: 1 });
       if (path === "/api/building/application-pages/VOCABULARY/edit-mode" && method === "GET" && applicationVocabularyPage.applicationPageKey === "VOCABULARY") return json(route, 200, { pageId: applicationVocabularyPageId, draftId: applicationVocabularyDraft.id, revision: applicationVocabularyDraft.revision });
-      if (path === "/api/building/application-pages/GRAPH/edit-mode" && method === "GET" && applicationGraphPage.applicationPageKey === "GRAPH") return json(route, 200, { pageId: applicationGraphPageId, draftId: applicationGraphDraft.id, revision: applicationGraphDraft.revision });
+      if (path === "/api/building/application-pages/GRAPH/edit-mode" && method === "GET" && applicationGraphPage.applicationPageKey === "GRAPH") {
+        if (forceGraphEditModeRefresh && graphEditModeRetryCount++ === 0) return json(route, 401, { message: "Access token expired." });
+        if (forceGraphEditModeRefresh) { signalGraphEditModeRetryStarted(); await graphEditModeRetryGate; }
+        return json(route, 200, { pageId: applicationGraphPageId, draftId: applicationGraphDraft.id, revision: applicationGraphDraft.revision });
+      }
       if (path === "/api/building/public/navigation-triggers") return json(route, 200, [{
         id: "00000000-0000-4000-8000-000000000212", label: "Contextual Edit Page", pageId: contextualPageId, position: 0,
         page: { title: "Contextual Edit Page", slug: "contextual-edit-page", activeVersionNumber: 1 },
@@ -259,7 +271,12 @@ async function main() {
     await pageView.evaluate(() => { window.history.pushState({}, "", "/graph"); window.dispatchEvent(new PopStateEvent("popstate")); });
     await pageView.getByText("Graph workspace is loading.", { exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    forceGraphEditModeRefresh = true;
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
+    await graphEditModeRetryStarted;
+    assert(await pageView.getByText("Graph workspace is loading.", { exact: true }).isVisible(), "The bound Graph Application Page must remain mounted while its API client refreshes the access token.");
+    assert(await pageView.getByRole("button", { name: "Edit Page", exact: true }).isVisible(), "Token refresh must not replace the bound Graph Page with a loading screen.");
+    releaseGraphEditModeRetry();
     await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/edit\\?pageId=" + applicationGraphPageId));
     await pageView.getByText("Protected application region · GRAPH", { exact: true }).waitFor();
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Application Graph Page"),
