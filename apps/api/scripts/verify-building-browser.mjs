@@ -214,8 +214,10 @@ async function main() {
     await adapterPanel.getByText(/Currently bound to Application Vocabulary Page/).waitFor();
     await pageView.getByRole("button", { name: "Từ vựng", exact: true }).click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    await pageView.getByText("Vocabulary workspace is loading.", { exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
     await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/edit\\?pageId=" + applicationVocabularyPageId));
+    await pageView.getByText("Protected application region · VOCABULARY", { exact: true }).waitFor();
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Application Vocabulary Page"),
       "Vocabulary must open its exact bound Page Draft without a Navigation Trigger.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
@@ -225,8 +227,10 @@ async function main() {
     await adapterPanel.getByText(/Currently bound to Application Graph Page/).waitFor();
     await pageView.getByRole("button", { name: "Map từ vựng", exact: true }).click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    await pageView.getByText("Graph workspace is loading.", { exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
     await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/edit\\?pageId=" + applicationGraphPageId));
+    await pageView.getByText("Protected application region · GRAPH", { exact: true }).waitFor();
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Application Graph Page"),
       "Graph must open its exact bound Page Draft without a Navigation Trigger.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
