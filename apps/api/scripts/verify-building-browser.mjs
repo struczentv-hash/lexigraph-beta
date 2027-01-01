@@ -20,6 +20,15 @@ let draft = { id: "00000000-0000-4000-8000-000000000211", pageId, revision: 1, c
 let page = { id: pageId, title: "Browser Test Page", slug: "browser-test-page", exposure: "UNLISTED", activeVersionNumber: null, draft };
 const contextualDraft = { id: "00000000-0000-4000-8000-000000000221", pageId: contextualPageId, revision: 1, content: blank };
 const contextualPage = { id: contextualPageId, title: "Contextual Edit Page", slug: "contextual-edit-page", exposure: "NAVIGATION", activeVersionNumber: 1, draft: contextualDraft };
+const applicationVocabularyPageId = "00000000-0000-4000-8000-000000000131";
+const applicationGraphPageId = "00000000-0000-4000-8000-000000000132";
+const applicationVocabularyContent = { schemaVersion: 1, root: { id: "root", type: "Section", props: { padding: "24px" }, children: [{ id: "vocabulary-runtime", type: "ApplicationRegion", props: { regionKey: "VOCABULARY" }, children: [] }] } };
+const applicationGraphContent = { schemaVersion: 1, root: { id: "root", type: "Section", props: { padding: "24px" }, children: [{ id: "graph-runtime", type: "ApplicationRegion", props: { regionKey: "GRAPH" }, children: [] }] } };
+const applicationVocabularyDraft = { id: "00000000-0000-4000-8000-000000000231", pageId: applicationVocabularyPageId, revision: 1, content: applicationVocabularyContent };
+const applicationGraphDraft = { id: "00000000-0000-4000-8000-000000000232", pageId: applicationGraphPageId, revision: 1, content: applicationGraphContent };
+const applicationVocabularyPage = { id: applicationVocabularyPageId, title: "Application Vocabulary Page", slug: "application-vocabulary-page", exposure: "UNLISTED", activeVersionNumber: 1, applicationPageKey: null, draft: applicationVocabularyDraft };
+const applicationGraphPage = { id: applicationGraphPageId, title: "Application Graph Page", slug: "application-graph-page", exposure: "UNLISTED", activeVersionNumber: 1, applicationPageKey: null, draft: applicationGraphDraft };
+let applicationBindings = [{ key: "VOCABULARY", page: null }, { key: "GRAPH", page: null }];
 let rejectContextualEditMode = false;
 let mockRole = "ADMIN";
 let savedContent = null;
@@ -29,7 +38,7 @@ let conflictNextSave = false;
 let saveDelayMs = 0;
 const publishedTarget = { id: "00000000-0000-4000-8000-000000000112", title: "Published Target", slug: targetSlug, exposure: "PAGE_LINK", activeVersionNumber: 1, draft: null };
 const unpublishedTarget = { id: "00000000-0000-4000-8000-000000000113", title: "Unpublished Target", slug: "unpublished-target", exposure: "PAGE_LINK", activeVersionNumber: null, draft: null };
-const pages = [publishedTarget, unpublishedTarget, page];
+const pages = [publishedTarget, unpublishedTarget, page, contextualPage, applicationVocabularyPage, applicationGraphPage];
 const shared = { text: { type: "String", group: "Content" }, label: { type: "String", group: "Content" }, background: { type: "Color", group: "Appearance" }, color: { type: "Color", group: "Appearance" }, padding: { type: "String", group: "Layout" }, width: { type: "String", group: "Layout" }, height: { type: "String", group: "Layout" }, offsetX: { type: "Number", group: "Layout" }, offsetY: { type: "Number", group: "Layout" }, rotation: { type: "Number", group: "Layout" }, hidden: { type: "Boolean", group: "Advanced" } };
 const types = ["Section","Container","Column","Row","Grid","Stack","Spacer","Text","Heading","Image","Icon","Divider","Badge","Link","Button","Input","Select","Empty State","Error State","ApplicationRegion"];
 const schemas = Object.fromEntries(types.map(type => [type, {
@@ -73,7 +82,23 @@ async function main() {
       if (path === "/api/media/me") return json(route, 200, { avatar: null, avatarInitial: "O", preferences: [] });
       if (path.startsWith("/api/media/assets/") && path.endsWith("/read-url")) return json(route, 200, { url: `https://mock-media.test/${path.split("/")[4]}` });
       if (path === "/api/admin-diagnostic/public-settings") return json(route, 200, { icon: null });
-      if (path === "/api/building/application-pages" && method === "GET") return json(route, 200, [{ key: "VOCABULARY", page: null }, { key: "GRAPH", page: null }]);
+      if (path === "/api/building/application-pages" && method === "GET") return json(route, 200, applicationBindings);
+      if (path === "/api/building/application-pages/VOCABULARY" && method === "PUT") {
+        const body = request.postDataJSON();
+        applicationVocabularyPage.applicationPageKey = body.pageId ? "VOCABULARY" : null;
+        applicationBindings = applicationBindings.map(item => item.key === "VOCABULARY" ? { key: "VOCABULARY", page: body.pageId ? applicationVocabularyPage : null } : item);
+        return json(route, 200, applicationBindings[0]);
+      }
+      if (path === "/api/building/application-pages/GRAPH" && method === "PUT") {
+        const body = request.postDataJSON();
+        applicationGraphPage.applicationPageKey = body.pageId ? "GRAPH" : null;
+        applicationBindings = applicationBindings.map(item => item.key === "GRAPH" ? { key: "GRAPH", page: body.pageId ? applicationGraphPage : null } : item);
+        return json(route, 200, applicationBindings[1]);
+      }
+      if (path === "/api/building/application-pages/VOCABULARY" && method === "GET" && applicationVocabularyPage.applicationPageKey === "VOCABULARY") return json(route, 200, { key: "VOCABULARY", pageId: applicationVocabularyPageId, page: { title: applicationVocabularyPage.title, slug: applicationVocabularyPage.slug }, content: applicationVocabularyContent, versionNumber: 1 });
+      if (path === "/api/building/application-pages/GRAPH" && method === "GET" && applicationGraphPage.applicationPageKey === "GRAPH") return json(route, 200, { key: "GRAPH", pageId: applicationGraphPageId, page: { title: applicationGraphPage.title, slug: applicationGraphPage.slug }, content: applicationGraphContent, versionNumber: 1 });
+      if (path === "/api/building/application-pages/VOCABULARY/edit-mode" && method === "GET" && applicationVocabularyPage.applicationPageKey === "VOCABULARY") return json(route, 200, { pageId: applicationVocabularyPageId, draftId: applicationVocabularyDraft.id, revision: applicationVocabularyDraft.revision });
+      if (path === "/api/building/application-pages/GRAPH/edit-mode" && method === "GET" && applicationGraphPage.applicationPageKey === "GRAPH") return json(route, 200, { pageId: applicationGraphPageId, draftId: applicationGraphDraft.id, revision: applicationGraphDraft.revision });
       if (path === "/api/building/public/navigation-triggers") return json(route, 200, [{
         id: "00000000-0000-4000-8000-000000000212", label: "Contextual Edit Page", pageId: contextualPageId, position: 0,
         page: { title: "Contextual Edit Page", slug: "contextual-edit-page", activeVersionNumber: 1 },
@@ -87,6 +112,10 @@ async function main() {
         });
       }
       if (path === `/api/building/pages/${contextualPageId}` && method === "GET") return json(route, 200, contextualPage);
+      if (path === `/api/building/pages/${applicationVocabularyPageId}` && method === "GET") return json(route, 200, applicationVocabularyPage);
+      if (path === `/api/building/pages/${applicationGraphPageId}` && method === "GET") return json(route, 200, applicationGraphPage);
+      if (path === `/api/building/pages/${applicationVocabularyPageId}/versions` && method === "GET") return json(route, 200, { versions: [], events: [] });
+      if (path === `/api/building/pages/${applicationGraphPageId}/versions` && method === "GET") return json(route, 200, { versions: [], events: [] });
       if (path === "/api/building/pages" && method === "GET") return json(route, 200, pages.map(item => ({ ...item, draft: item.draft ? { revision: item.draft.revision, updatedAt: new Date().toISOString() } : null })));
       if (path === "/api/building/pages" && method === "POST") return json(route, 201, page);
       if (path === `/api/building/pages/${pageId}` && method === "GET") return json(route, 200, page);
