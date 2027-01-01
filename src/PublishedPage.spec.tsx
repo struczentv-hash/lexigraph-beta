@@ -122,6 +122,17 @@ describe("Existing Page Edit Mode entry visibility", () => {
     expect(html).toContain("Edit Page");
   });
 
+  it("keeps the edit entry point hidden when the global Admin toggle is OFF", () => {
+    const html = renderToStaticMarkup(
+      <PublishedPage
+        page={{ title: "Admin Page", slug: "admin-page" }}
+        content={content}
+        onEditPage={() => undefined}
+        showEditEntryPoint={false}
+      />,
+    );
+    expect(html).not.toContain("Edit Page");
+  });
   it("keeps the Admin edit control in normal document flow instead of overlaying the app header", () => {
     const html = renderToStaticMarkup(
       <PublishedPage page={{ title: "Admin Page", slug: "admin-page" }} content={content} onEditPage={() => undefined} />,
