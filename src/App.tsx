@@ -73,7 +73,7 @@ export default function App() {
   const [publishedRouteState, setPublishedRouteState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [navigationTriggers, setNavigationTriggers] = useState<NavigationTrigger[]>([]);
   const [customPage, setCustomPage] = useState<{ pageId: string; title: string; slug: string; content: PublishedContent; editEligible: boolean; editDiagnostic: string } | null>(null);
-  const [applicationPage, setApplicationPage] = useState<{ key: ApplicationPageKey; pageId: string; content: PublishedContent; page: PublishedPageContext } | null>(null);
+  const [applicationPage, setApplicationPage] = useState<{ key: ApplicationPageKey; pageId: string; accountId: string; content: PublishedContent; page: PublishedPageContext } | null>(null);
   const [applicationPageState, setApplicationPageState] = useState<"idle" | "loading" | "ready" | "unbound">("idle");
   const [applicationPageError, setApplicationPageError] = useState("");
   const [customPageLoading, setCustomPageLoading] = useState(false);
@@ -186,7 +186,7 @@ export default function App() {
       if (!key || !account || !tokens) { setApplicationPage(null); setApplicationPageState("idle"); setApplicationPageError(""); }
       return;
     }
-    if (applicationPage?.key === key) {
+    if (applicationPage?.key === key && applicationPage.accountId === account.id) {
       setApplicationPageState("ready");
       setApplicationPageError("");
       return;
@@ -196,7 +196,7 @@ export default function App() {
     setApplicationPageError("");
     const adapter = createApplicationPageAdapter(key);
     void applicationPageRequestRef.current<{ key: ApplicationPageKey; pageId: string; content: PublishedContent; page: PublishedPageContext }>(adapter.contentEndpoint)
-      .then(result => { if (active) { setApplicationPage(result); setApplicationPageState("ready"); setApplicationPageError(""); } })
+      .then(result => { if (active) { setApplicationPage({ ...result, accountId: account.id }); setApplicationPageState("ready"); setApplicationPageError(""); } })
       .catch(error => {
         if (!active) return;
         const status = typeof error?.status === "number" ? error.status : null;
@@ -204,7 +204,7 @@ export default function App() {
         else { setApplicationPageState("error"); setApplicationPageError(getApiErrorMessage(error, "Unable to load the bound Application Page.")); }
       });
     return () => { active = false; };
-  }, [account?.id, page, customPage]);
+  }, [account?.id, page, customPage, applicationPage?.key, applicationPage?.accountId]);
   const openNavigationTrigger = useCallback(async (trigger: NavigationTrigger) => {
     setCustomPage(null);
     setCustomPageError("");
