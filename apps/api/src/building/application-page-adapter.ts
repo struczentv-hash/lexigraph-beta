@@ -21,15 +21,17 @@ export function parseApplicationPageKey(value: string): ApplicationPageKey {
 }
 
 function vocabularyBlocks(prefix: string, unique = false): Record<string, unknown>[] {
-  const ids = VOCABULARY_FUNCTIONAL_BLOCKS.map((_, index) => prefix + "-block-" + (index + 1) + (unique ? "-" + randomUUID().slice(0, 8) : ""));
+  const safePrefix = prefix.slice(0, 48);
+  const suffix = () => unique ? "-" + randomUUID().slice(0, 8) : "";
+  const ids = VOCABULARY_FUNCTIONAL_BLOCKS.map((_, index) => safePrefix + "-block-" + (index + 1) + suffix());
   return [
     { id: ids[0], type: "VocabularyPageTitle", props: { width: "100%", hidden: false }, children: [] },
     {
-      id: prefix + "-layout-row", type: "Row", props: { width: "100%", gap: "24px", align: "start" },
+      id: safePrefix + "-layout-row" + suffix(), type: "Row", props: { width: "100%", gap: "24px", align: "start" },
       children: [
         { id: ids[1], type: "VocabularyWordList", props: { width: "320px", hidden: false }, children: [] },
         {
-          id: prefix + "-detail-column", type: "Column", props: { width: "70%", gap: "16px" }, responsiveProps: { mobile: { width: "100%" } },
+          id: safePrefix + "-detail-column" + suffix(), type: "Column", props: { width: "70%", gap: "16px" }, responsiveProps: { mobile: { width: "100%" } },
           children: [
             { id: ids[2], type: "VocabularyAddEditForm", props: { width: "100%", hidden: false }, children: [] },
             { id: ids[3], type: "VocabularySelectedWord", props: { width: "100%", hidden: false }, children: [] },
