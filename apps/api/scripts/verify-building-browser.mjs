@@ -219,7 +219,7 @@ async function main() {
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Application Vocabulary Page"),
       "Vocabulary must open its exact bound Page Draft without a Navigation Trigger.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
-    await pageView.waitForURL(/\\/admin\\/custom-configuration\\/building-mode\\/drafts$/);
+    await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/drafts$"));
     await adapterPanel.getByLabel("Published Page").nth(1).selectOption(applicationGraphPageId);
     await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(1).click();
     await adapterPanel.getByText(/Currently bound to Application Graph Page/).waitFor();
@@ -230,7 +230,7 @@ async function main() {
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Application Graph Page"),
       "Graph must open its exact bound Page Draft without a Navigation Trigger.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
-    await pageView.waitForURL(/\\/admin\\/custom-configuration\\/building-mode\\/drafts$/);
+    await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/drafts$"));
     await pageView.getByRole("button", { name: "Map từ vựng", exact: true }).click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     await hiddenUiLabel.click();
