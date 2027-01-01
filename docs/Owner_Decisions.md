@@ -766,3 +766,50 @@ The owner approved proceeding with one integrated PR #201 to correct the merged 
 - Implement as one integrated PR #201; keep the workstreams together where they are interdependent. No merge, production migration, production configuration change or deployment is authorized by this approval.
 
 Authoritative technical contract: [Existing Page Edit Mode](technical/UI%20Building%20Module/15_Existing_Page_Edit_Mode.md). Implementation status must be verified independently; approval is not implementation or CI evidence.
+
+
+## 2027-01-01 — PR #201 pivot: functional Page blocks for Vocabulary and Graph
+
+The owner supersedes the earlier single-ApplicationRegion approach for the Vocabulary and Graph application Pages. Each application Page must be composed from multiple independently editable **functional layout blocks**, not one monolithic protected region. Work must be delivered incrementally: **Vocabulary first for owner review; Graph only after Vocabulary is accepted**.
+
+### Vocabulary functional blocks
+
+1. Page title.
+2. Word List.
+3. Add/Edit Word form.
+4. Selected Word information.
+5. Sense list.
+
+### Graph functional blocks
+
+1. Page title and action controls.
+2. Graph canvas, including its toolbar.
+3. Bond Management.
+4. Clusters.
+
+### Shared block editing behavior
+
+- Every functional block is represented as a named, selectable item on both the editor Canvas and Layers panel. Names must clearly identify the block.
+- The Canvas preview must render the real application interface for that block, not a generic placeholder. The editor must not expose controls that mutate the block's internal domain data; those controls are preview-only while editing layout.
+- Blocks support layout-only editing: position, ordering, dimensions, visual style, and visibility. Desktop and mobile layouts are independently configurable.
+- Blocks cannot be deleted or duplicated. Hiding a block must not remove it from Layers; it must remain available to restore.
+- Ordinary Building Components (for example Text and Image) can be added around and between functional blocks.
+- Existing application behavior and shared state remain intact. For example, selecting a Word List item updates the Selected Word information and Sense list blocks through the existing shared application state.
+- Refreshing/resolving tokens and saving or publishing layout must not discard in-progress user-entered data. Layout persistence must be isolated from transient domain/form state.
+- Full-screen Graph behavior and all Graph dialogs/modals must continue to work correctly when the Graph is distributed across functional blocks.
+
+### Immediate Edit and automatic asset provisioning
+
+- When the Admin clicks Edit for Vocabulary or Graph, open the corresponding editor immediately; do not require manual binding or setup.
+- The owner explicitly authorizes automatic creation/provisioning of the required Page, Draft and default Published version for these two application destinations. This authorization is limited to the approved application Page assets and does not authorize a production migration or deployment.
+- Default desktop and mobile layouts must faithfully match the current application UI, in both Light and Dark themes.
+- If a legacy Page is already bound using the former single-block ApplicationRegion model, preserve all surrounding content and convert/replace only the legacy application block with the new functional block set. Never overwrite or discard surrounding user-authored content. Preserve the legacy Page and version history with a safe, tested conversion path.
+
+### Delivery and safeguards
+
+- Implement Vocabulary first, demonstrate it for owner review, and stop before beginning Graph.
+- Keep all existing domain behavior, shared state, ADMIN-only authorization, exact Page identity, Shared Visual Editor lifecycle, Draft-only editing, Preview, Publish/Rollback, revision safety and Published Version isolation.
+- Do not merge PR #201, run a production migration, or deploy. Any local/test/CI migration must remain isolated from production and be documented.
+- Git attribution: The Grand Prophet.
+
+Authoritative technical details: [Existing Page Edit Mode](technical/UI%20Building%20Module/15_Existing_Page_Edit_Mode.md).
