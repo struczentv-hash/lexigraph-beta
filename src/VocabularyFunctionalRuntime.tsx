@@ -152,7 +152,7 @@ export function VocabularyFunctionalBlock({ block, readOnly = false }: { block: 
         <label className="field"><span>Lexical type</span><select value={r.lexicalType} onChange={event => r.setLexicalType(event.target.value as LexicalType)}><option value="WORD">Word</option><option value="PHRASE">Phrase</option><option value="IDIOM">Idiom</option></select></label>
         <label className="field"><span>CEFR band</span><select value={r.cefrBand} onChange={event => r.setCefrBand(event.target.value as CEFRBand | "")}><option value="">Not assigned</option>{bands.map(band => <option key={band}>{band}</option>)}</select></label>
         <label className="field vocab-wide"><span>AmE pronunciation (IPA)</span><input value={r.pronunciation} onChange={event => r.setPronunciation(event.target.value)} maxLength={256}/></label>
-        <div className="vocab-wide vocab-actions"><button className="primary-button" disabled={saving}>{r.saving ? "Saving…" : r.editing ? "Save changes" : "Create entry"}</button></div>
+        <div className="vocab-wide vocab-actions"><button className="primary-button" disabled={r.saving}>{r.saving ? "Saving…" : r.editing ? "Save changes" : "Create entry"}</button></div>
       </form></> : <><h2>{r.editing ? "Edit WordProfile" : "Add/Edit Word"}</h2><p className="helper-text">Use the Page title block to start a new entry or the selected-word block to edit it.</p></>}
   </section>;
   if (block === "VocabularySelectedWord") return <section className="content-card vocab-profile-shell" data-vocabulary-functional-block={block}>
