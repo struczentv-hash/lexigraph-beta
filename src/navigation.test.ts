@@ -23,7 +23,8 @@ describe("primary navigation", () => {
     expect(admin?.pages).toEqual(["overview", "users", "custom-configuration", "custom-configuration-preview-pin", "custom-configuration-edit-mode"]);
     expect(admin?.children.map(item => item.page)).toEqual(["users", "custom-configuration", "custom-configuration-edit-mode"]);
     expect(isPrimaryNavigationActive(admin!, "custom-configuration")).toBe(true);
-    expect(isPrimaryNavigationActive(admin!, "custom-configuration-preview-pin")).toBe(true);\n    expect(isPrimaryNavigationActive(admin!, "custom-configuration-edit-mode")).toBe(true);
+    expect(isPrimaryNavigationActive(admin!, "custom-configuration-preview-pin")).toBe(true);
+    expect(isPrimaryNavigationActive(admin!, "custom-configuration-edit-mode")).toBe(true);
     expect(isPrimaryNavigationActive(admin!, "overview")).toBe(true);
     expect(isPrimaryNavigationActive(add!, "tsv-import")).toBe(true);
     expect(isPrimaryNavigationActive(account!, "media")).toBe(true);
