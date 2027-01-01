@@ -176,154 +176,86 @@ async function main() {
     await pageView.getByLabel("Password").fill("test-password");
     await pageView.getByRole("button", { name: /Sign in/ }).click();
     await pageView.getByRole("button", { name: "Admin" }).waitFor();
-    const hiddenUiToggle = pageView.locator(".edit-mode-menu input[type=checkbox]");
-    const hiddenUiLabel = pageView.locator(".edit-mode-menu label");
-    await pageView.locator(".edit-mode-menu summary").click();
-    await hiddenUiLabel.waitFor();
-    assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI must default to OFF after sign-in.");
-    await hiddenUiLabel.click();
+    await pageView.getByRole("button", { name: "Admin", exact: true }).click();
+    await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
+    await pageView.getByRole("button", { name: "Edit Mode", exact: true }).click();
+    const hiddenUiToggle = pageView.getByRole("checkbox", { name: "Enable global Edit Mode" });
+    assert(!(await hiddenUiToggle.isChecked()), "Global Edit Mode must default to OFF after sign-in.");
+    await hiddenUiToggle.check();
     await pageView.getByRole("button", { name: "Từ vựng", exact: true }).click();
-    assert(await hiddenUiToggle.isChecked(), "Global Hidden UI state must survive navigation between application Pages.");
-    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).waitFor();
+    assert(await hiddenUiToggle.isChecked(), "Global Edit Mode state must survive navigation between application Pages.");
+    const vocabularyEdit = pageView.getByRole("button", { name: "Edit", exact: true });
+    await vocabularyEdit.waitFor();
+    await vocabularyEdit.click();
+    await pageView.getByText("Edit is unavailable for this Page.", { exact: true }).waitFor();
+    await pageView.getByText(/Vocabulary does not currently have a compatible structured Page asset/).waitFor();
+
+    await pageView.getByRole("button", { name: "Map từ vựng", exact: true }).click();
+    const graphEdit = pageView.getByRole("button", { name: "Edit", exact: true });
+    await graphEdit.waitFor();
+    await graphEdit.click();
+    await pageView.getByText(/Graph does not currently have a compatible structured Page asset/).waitFor();
+
+    await pageView.getByRole("button", { name: "Thêm từ", exact: true }).click();
+    const addEdit = pageView.getByRole("button", { name: "Edit", exact: true });
+    await addEdit.waitFor();
+    await addEdit.click();
+    await pageView.getByText(/add does not currently have a compatible structured Page asset/).waitFor();
+
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
-    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
-    const editButton = pageView.getByRole("button", { name: "Edit Page", exact: true });
+    const editButton = pageView.getByRole("button", { name: "Edit", exact: true });
+    await editButton.waitFor();
     const desktopControl = await editButton.evaluate(element => {
       const rect = element.getBoundingClientRect();
       return { position: getComputedStyle(element).position, right: rect.right, width: rect.width, viewport: window.innerWidth };
     });
     assert(desktopControl.position !== "fixed" && desktopControl.width > 0 && desktopControl.right <= desktopControl.viewport,
-      "Desktop Edit Page control must remain in document flow and within the viewport.");
+      "Desktop Page Edit control must remain in document flow and within the viewport.");
     await pageView.setViewportSize({ width: 390, height: 844 });
     const mobileControl = await editButton.evaluate(element => {
       const rect = element.getBoundingClientRect();
       return { position: getComputedStyle(element).position, right: rect.right, width: rect.width, viewport: window.innerWidth };
     });
     assert(mobileControl.position !== "fixed" && mobileControl.width > 0 && mobileControl.right <= mobileControl.viewport,
-      "Mobile Edit Page control must remain in document flow and within the viewport.");
+      "Mobile Page Edit control must remain in document flow and within the viewport.");
     await pageView.setViewportSize({ width: 1280, height: 900 });
     await editButton.click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/edit\?pageId=/);
     await pageView.locator(".building-editor").waitFor();
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Contextual Edit Page"),
-      "Contextual Edit Page must open the exact Page Draft in the shared editor.");
-    assert(pageView.url().includes(contextualPageId), "Contextual Edit Page route must retain the exact Page UUID.");
+      "A Page Edit button must open the exact Page Draft in the shared editor.");
+    assert(pageView.url().includes(contextualPageId), "The editor route must retain the exact Page UUID.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
-    await pageView.getByRole("heading", { name: "Application Page Adapters", exact: true }).waitFor();
-    await pageView.getByText("Not bound — the original React workspace remains active.", { exact: true }).first().waitFor();
-    await pageView.evaluate(() => { window.history.pushState({}, "", "/vocabulary"); window.dispatchEvent(new PopStateEvent("popstate")); });
-    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).waitFor();
-    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
-    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
-    await hiddenUiLabel.click();
-    assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI must switch OFF when its visible label is clicked.");
-    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
-    assert(await pageView.getByRole("button", { name: "Edit Page", exact: true }).count() === 0,
-      "Turning global Hidden UI OFF must hide the Page-specific edit entry point.");
-    await hiddenUiLabel.click();
-    assert(await hiddenUiToggle.isChecked(), "Global Hidden UI must switch ON when its visible label is clicked.");
-    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
-    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
 
     rejectContextualEditMode = true;
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
+    await pageView.getByRole("button", { name: "Edit", exact: true }).waitFor();
     await pageView.getByText("Edit Page is unavailable for this Page.", { exact: true }).waitFor();
     await pageView.getByText("Page Link target must reference an already-published Page Link destination.", { exact: true }).waitFor();
-    await pageView.getByRole("button", { name: "Open Drafts & Pages to fix", exact: true }).click();
-    await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
-    await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
-    const adapterPanel = pageView.locator(".application-page-bindings");
-    await adapterPanel.getByRole("heading", { name: "Application Page Adapters" }).waitFor();
-    const vocabularyBindingSelect = adapterPanel.getByLabel("Published Page").nth(0);
-    await vocabularyBindingSelect.locator(`option[value="${applicationVocabularyPageId}"]`).waitFor({ state: "attached" });
-    await vocabularyBindingSelect.locator(`option[value="${applicationGraphPageId}"]`).waitFor({ state: "attached" });
-    const bindingOptionValues = await vocabularyBindingSelect.locator("option").evaluateAll(options => options.map(option => option.value));
-    assert(bindingOptionValues.includes(applicationVocabularyPageId) && bindingOptionValues.includes(applicationGraphPageId), "Existing Vocabulary and Graph Pages with Drafts must be selectable.");
-    await adapterPanel.getByLabel("Published Page").nth(0).selectOption(applicationVocabularyPageId);
-    await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(0).click();
-    await adapterPanel.getByText(/Currently bound to Application Vocabulary Page/).waitFor();
-    await pageView.evaluate(() => { window.history.pushState({}, "", "/vocabulary"); window.dispatchEvent(new PopStateEvent("popstate")); });
-    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
-    await pageView.getByText("Vocabulary workspace is loading.", { exact: true }).waitFor();
-    await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
-    await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/edit\\?pageId=" + applicationVocabularyPageId));
-    await pageView.getByText("Protected application region · VOCABULARY", { exact: true }).waitFor();
-    await pageView.locator('[data-building-layer-node-id="vocabulary-shell-title"]').click();
-    await pageView.locator('[data-building-property="text"]').fill("Vocabulary Draft Only");
-    await pageView.getByRole("button", { name: "Save now" }).click();
-    await pageView.getByText(/^Saved/).first().waitFor();
-    assert(applicationVocabularyDraft.content.root.children[0].props.text === "Vocabulary Draft Only", "Application Page edits must save to the existing Draft.");
-    assert(applicationVocabularyContent.root.children[0].props.text === "Vocabulary Shell", "Saving an application Page Draft must not mutate its active Published Version.");
-    assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Application Vocabulary Page"),
-      "Vocabulary must open its exact bound Page Draft without a Navigation Trigger.");
-    await pageView.getByRole("button", { name: "Exit", exact: true }).click();
-    await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/drafts$"));
-    await pageView.evaluate(() => { window.history.pushState({}, "", "/vocabulary"); window.dispatchEvent(new PopStateEvent("popstate")); });
-    await pageView.getByText("Vocabulary Shell", { exact: true }).waitFor();
-    assert(!(await pageView.getByText("Vocabulary Draft Only", { exact: true }).count()), "The normal Vocabulary renderer must continue using the unchanged Published Version until Publish.");
-    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
-    await pageView.getByRole("button", { name: "Admin" }).click();
-    await pageView.getByRole("button", { name: "Custom Configuration" }).click();
-    await pageView.getByRole("button", { name: /Building Mode/ }).click();
-    await pageView.getByRole("button", { name: /Manage existing Drafts/ }).click();
-    await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
-    await adapterPanel.getByLabel("Published Page").nth(1).selectOption(applicationGraphPageId);
-    await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(1).click();
-    await adapterPanel.getByText(/Currently bound to Application Graph Page/).waitFor();
-    await pageView.evaluate(() => { window.history.pushState({}, "", "/graph"); window.dispatchEvent(new PopStateEvent("popstate")); });
-    await pageView.getByText("Graph workspace is loading.", { exact: true }).waitFor();
-    const graphThemeCheck = await pageView.evaluate(() => {
-      document.documentElement.dataset.theme = "dark";
-      const root = Array.from(document.querySelectorAll(".workspace-main main")).at(-1);
-      if (!root) return null;
-      const section = root.querySelector("section");
-      const probe = document.createElement("span"); probe.style.color = "var(--color-text-primary, #172238)"; root.append(probe); const expectedColor = getComputedStyle(probe).color; probe.remove();
-      return {
-        color: getComputedStyle(root).color,
-        expectedColor,
-        sectionBackground: section ? getComputedStyle(section).backgroundColor : null,
-        transformedAncestor: (() => {
-          let current = root.parentElement;
-          while (current && !current.classList.contains("workspace-main")) {
-            if (getComputedStyle(current).transform !== "none") return true;
-            current = current.parentElement;
-          }
-          return false;
-        })(),
-      };
-    });
-    assert(graphThemeCheck && graphThemeCheck.expectedColor && graphThemeCheck.color === graphThemeCheck.expectedColor,
-      "The bound Graph Page must use the active dark-theme text color.");
-    assert(graphThemeCheck.sectionBackground === "rgba(0, 0, 0, 0)", "The bound Graph Page default Section must not force a white surface in dark mode.");
-    assert(!graphThemeCheck.transformedAncestor, "The bound Graph ApplicationRegion must not be trapped in a transformed ancestor.");
-    await pageView.evaluate(() => { document.documentElement.dataset.theme = "light"; });
-    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
-    forceGraphEditModeRefresh = true;
-    await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
-    await graphEditModeRetryStarted;
-    assert(await pageView.getByText("Graph workspace is loading.", { exact: true }).isVisible(), "The bound Graph Application Page must remain mounted while its API client refreshes the access token.");
-    assert(await pageView.getByRole("button", { name: "Edit Page", exact: true }).isVisible(), "Token refresh must not replace the bound Graph Page with a loading screen.");
-    releaseGraphEditModeRetry();
-    await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/edit\\?pageId=" + applicationGraphPageId));
-    await pageView.getByText("Protected application region · GRAPH", { exact: true }).waitFor();
-    assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Application Graph Page"),
-      "Graph must open its exact bound Page Draft without a Navigation Trigger.");
-    await pageView.getByRole("button", { name: "Exit", exact: true }).click();
-    await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/drafts$"));
-    await pageView.evaluate(() => { window.history.pushState({}, "", "/graph"); window.dispatchEvent(new PopStateEvent("popstate")); });
-    await pageView.getByText("Graph workspace is loading.", { exact: true }).waitFor();
-    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
-    await hiddenUiLabel.click();
-    assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI OFF must hide the Graph adapter entry point.");
-    assert(await pageView.getByRole("button", { name: "Edit Page", exact: true }).count() === 0, "Graph edit entry point must be hidden while the global toggle is OFF.");
-    await hiddenUiLabel.click();
-    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    assert(await pageView.getByRole("button", { name: "Open Drafts & Pages to fix", exact: true }).count() === 0,
+      "Edit Mode diagnostics must not direct Admins to configure Adapter infrastructure.");
+
+    await pageView.getByRole("button", { name: "Admin", exact: true }).click();
+    await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
+    await pageView.getByRole("button", { name: "Edit Mode", exact: true }).click();
+    await hiddenUiToggle.uncheck();
+    await pageView.getByRole("button", { name: "Map từ vựng", exact: true }).click();
+    assert(await pageView.getByRole("button", { name: "Edit", exact: true }).count() === 0,
+      "Turning global Edit Mode OFF must hide every Page Edit button.");
+    await pageView.getByRole("button", { name: "Admin", exact: true }).click();
+    await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
+    await pageView.getByRole("button", { name: "Edit Mode", exact: true }).click();
+    await hiddenUiToggle.check();
+    await pageView.getByRole("button", { name: "Map từ vựng", exact: true }).click();
+    await pageView.getByRole("button", { name: "Edit", exact: true }).waitFor();
     await pageView.setViewportSize({ width: 390, height: 844 });
-    const mobileEditEntry = await pageView.getByRole("button", { name: "Edit Page", exact: true }).boundingBox();
-    assert(mobileEditEntry && mobileEditEntry.x >= 0 && mobileEditEntry.x + mobileEditEntry.width <= 390, "The global Hidden UI entry point must remain visible and in-flow on mobile.");
+    const mobileEditEntry = await pageView.getByRole("button", { name: "Edit", exact: true }).boundingBox();
+    assert(mobileEditEntry && mobileEditEntry.x >= 0 && mobileEditEntry.x + mobileEditEntry.width <= 390,
+      "The Page Edit entry point must remain visible and in-flow on mobile.");
     await pageView.setViewportSize({ width: 1440, height: 900 });
-    console.log("✓ Admin contextual Edit Page opens exact Draft; desktop/mobile in-flow control and eligibility diagnostics route to Drafts & Pages");
+    console.log("✓ Global Edit Mode settings, Admin-only Page buttons, exact Page resolution, unsupported-Page diagnostics and desktop/mobile visibility");
+
 
     await pageView.getByRole("button", { name: "Admin" }).click();
     await pageView.getByRole("button", { name: "Custom Configuration" }).click();
