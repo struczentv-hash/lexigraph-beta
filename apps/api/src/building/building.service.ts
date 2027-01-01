@@ -6,7 +6,7 @@ import { getBuildingPropertyDefaults, getBuildingPropertySchema, validateBuildin
 import { snapshotBuildingStateDefinition, validateAdminPropertyDefaults, validateBuildingStateDefinition, validateStateDefinitionForComponent, type BuildingStateDefinition } from "./building-configuration.js";
 import { validateBuildingAction, validateBuildingDataBinding } from "./building-action-registry.js";
 import { validateComponentStateConfig } from "./building-state-runtime.js";
-import { APPLICATION_PAGE_KEYS, parseApplicationPageKey, validateApplicationPageRegion, type ApplicationPageKey } from "./application-page-adapter.js";
+import { APPLICATION_PAGE_KEYS, parseApplicationPageKey, validateApplicationPageRegion } from "./application-page-adapter.js";
 
 const COMPONENTS = new Set([
   "Section", "Container", "Column", "Row", "Grid", "Stack", "Spacer",
