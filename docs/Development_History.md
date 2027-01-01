@@ -1788,3 +1788,15 @@ Git attribution: The Grand Prophet.
 - Vocabulary remains first; Graph is gated on Vocabulary owner review.
 - Documentation-only architecture update. No source implementation, schema migration, tests, CI, merge, deployment or production test is claimed by this entry.
 - Git attribution: The Grand Prophet.
+
+
+## 2027-01-01 — PR #203 review corrections requested
+
+- Owner review of PR #203 head 57f7671886746650c9c020f840ddd008ba3e90c2 identified conflicting legacy Draft-creation wording, over-complex multi-renderer compatibility requirements, an overlong The Ongoing document, and the required next-step sequence.
+- Clarified the single Draft rule: reopen an existing Draft; otherwise clone the exact active Published snapshot. Owner-approved Vocabulary/Graph identities may be provisioned idempotently with Page, Draft and default Published Version when absent. Earlier “existing Draft required / no implicit Draft creation” clauses are explicitly superseded.
+- Simplified Functional Asset Registry to one current implementation/renderer contract. No parallel historical renderer retention. An explicit tested migration is required only when persisted structure changes incompatibly.
+- Replaced The Ongoing with a concise current-state tracker under 100 lines and moved completed/history context to this file. Removed the stale “Documentation update: in progress” status.
+- Recorded the owner-approved Canva-inspired freeform Canvas: drag/drop to arbitrary insertion positions, live edge/center alignment guides and snapping, with independent Desktop/Mobile configurations.
+- Owner requires the next PR after this documentation correction to implement Vocabulary source code; no further standalone documentation PR.
+- This is a documentation correction only. It does not implement Vocabulary, run source acceptance tests, merge PR #203, migrate production data or deploy.
+- Git attribution: The Grand Prophet.
