@@ -259,7 +259,8 @@ export default function App() {
 
 
   const openApplicationPageForEdit = useCallback(async (key: ApplicationPageKey, expectedPageId: string) => {
-    setCustomPageLoading(true);
+    // Keep the current application workspace mounted while the authenticated resolver
+    // retries after an access-token refresh. Navigation replaces it only after resolution.
     setCustomPageError("");
     try {
       const adapter = createApplicationPageAdapter(key, expectedPageId);
