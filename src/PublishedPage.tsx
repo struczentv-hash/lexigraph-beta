@@ -98,7 +98,7 @@ function RenderNode({ node, page, renderApplicationRegion }: { node: Node; page:
   }
   return <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{ transform: `translate(${Number(p.offsetX) || 0}px, ${Number(p.offsetY) || 0}px) rotate(${Number(p.rotation) || 0}deg)`, transformOrigin: "center" }}>{view}</div>;
 }
-export default function PublishedPage({ content, page, onEditPage, editDiagnostic, onOpenDrafts, showEditEntryPoint }: {
+export default function PublishedPage({ content, page, onEditPage, editDiagnostic, onOpenDrafts, showEditEntryPoint, renderApplicationRegion }: {
   content: PublishedContent;
   page: PublishedPageContext;
   onEditPage?: () => void;
