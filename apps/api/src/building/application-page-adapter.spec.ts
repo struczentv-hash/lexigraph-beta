@@ -31,7 +31,7 @@ describe("Application Page adapter contract", () => {
 describe("Vocabulary Functional Asset structure", () => {
   it("provisions exactly five named blocks in a responsive two-column layout", () => {
     const content = createVocabularyPageContent();
-    const root = content.root as { children: Array<{ type: string; children?: Array<{ type: string }> }> };
+    const root = content.root as { children: Array<{ type: string; props?: Record<string, unknown>; children?: Array<{ type: string; props?: Record<string, unknown> }> }> };
     const types: string[] = [];
     const visit = (node: { type: string; children?: Array<{ type: string; children?: any[] }> }) => { types.push(node.type); (node.children ?? []).forEach(child => visit(child)); };
     visit(root as any);
