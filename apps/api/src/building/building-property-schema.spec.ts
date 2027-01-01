@@ -88,9 +88,10 @@ describe("Structured Property Conditions", () => {
 
 
 describe("Complete Property Schema metadata", () => {
-  it("publishes versioned schemas for all 19 V1 component types", () => {
+  it("publishes versioned schemas for all 20 V1 component types", () => {
     const schemas = listBuildingPropertySchemas();
-    expect(Object.keys(schemas)).toHaveLength(19);
+    expect(Object.keys(schemas)).toHaveLength(20);
+    expect(schemas.ApplicationRegion.regionKey.values).toEqual(["VOCABULARY", "GRAPH"]);
     for (const schema of Object.values(schemas)) for (const definition of Object.values(schema)) expect(definition.schemaVersion).toBe(1);
   });
   it("resolves hybrid defaults in system, Admin, then reusable order", () => {

@@ -30,7 +30,8 @@ function conditionMatches(properties: Record<string, unknown>, condition: StateC
     case "truthy": return Boolean(actual);
   }
 }
-function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) {
+function containsApplicationRegion(node: Node): boolean { return node.type === "ApplicationRegion" || (node.children ?? []).some(containsApplicationRegion); }
+function RenderNode({ node, page, renderApplicationRegion, embedded }: { node: Node; page: PublishedPageContext; renderApplicationRegion?: (key: string) => ReactNode; embedded?: boolean }) {
   const [hovered, setHovered] = useState(false);
   const base = node.props ?? {};
   let activeState: "Normal" | "Hover" | "Loading" | "Disabled" | "Error" | "Custom" = "Normal";
@@ -46,7 +47,7 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
   const p = { ...base, ...stateValues };
   if (p.hidden === true) return null;
   const effectiveNode = { ...node, props: p };
-  const children = (node.children ?? []).map(child => <RenderNode key={child.id} node={child} page={page} />);
+  const children = (node.children ?? []).map(child => <RenderNode key={child.id} node={child} page={page} renderApplicationRegion={renderApplicationRegion} embedded={embedded} />);
   const text = String(boundValue(effectiveNode, "text", page) ?? boundValue(effectiveNode, "label", page) ?? "");
   const style: CSSProperties = {
     background: typeof p.background === "string" ? p.background : undefined,
@@ -66,7 +67,7 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
   let view: ReactNode;
   switch (node.type) {
     case "Section": case "Container": case "Stack":
-      view = <section style={{ ...style, display: "flex", flexDirection: "column", gap: typeof p.gap === "string" ? p.gap : 12 }}>{children}</section>; break;
+      view = <section style={{ ...style, background: embedded && typeof p.background !== "string" ? "transparent" : style.background, display: "flex", flexDirection: "column", gap: typeof p.gap === "string" ? p.gap : 12 }}>{children}</section>; break;
     case "Column":
       view = <div style={{ ...style, display: "flex", flexDirection: "column", gap: typeof p.gap === "string" ? p.gap : 12 }}>{children}</div>; break;
     case "Row":
@@ -93,20 +94,26 @@ function RenderNode({ node, page }: { node: Node; page: PublishedPageContext }) 
     case "Select": view = <select disabled style={style}><option>{String(p.placeholder ?? "Select")}</option></select>; break;
     case "Empty State": view = <p style={style}>{text || "Nothing here yet"}</p>; break;
     case "Error State": view = <p role="status" style={style}>{text || "Something went wrong"}</p>; break;
+    case "ApplicationRegion": view = renderApplicationRegion?.(String(p.regionKey ?? "")) ?? <div role="status" style={{ ...style, minHeight: 120, padding: 18 }}>Protected application region unavailable.</div>; break;
     default: view = null;
   }
-  return <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={{ transform: `translate(${Number(p.offsetX) || 0}px, ${Number(p.offsetY) || 0}px) rotate(${Number(p.rotation) || 0}deg)`, transformOrigin: "center" }}>{view}</div>;
+  const offsetX = Number(p.offsetX) || 0, offsetY = Number(p.offsetY) || 0, rotation = Number(p.rotation) || 0;
+  const hasTransform = !containsApplicationRegion(node) && (offsetX !== 0 || offsetY !== 0 || rotation !== 0);
+  return <div onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} style={hasTransform ? { transform: `translate(${offsetX}px, ${offsetY}px) rotate(${rotation}deg)`, transformOrigin: "center" } : undefined}>{view}</div>;
 }
-export default function PublishedPage({ content, page, onEditPage, editDiagnostic, onOpenDrafts }: {
+export default function PublishedPage({ content, page, onEditPage, editDiagnostic, onOpenDrafts, showEditEntryPoint, renderApplicationRegion, embedded }: {
   content: PublishedContent;
   page: PublishedPageContext;
   onEditPage?: () => void;
   editDiagnostic?: string;
   onOpenDrafts?: () => void;
+  showEditEntryPoint?: boolean;
+  renderApplicationRegion?: (key: string) => ReactNode;
+  embedded?: boolean;
 }) {
-  const showAdminEditStatus = Boolean(onEditPage || editDiagnostic);
-  return <main style={{ minHeight: "100dvh", background: "#fff", color: "#172238", padding: "clamp(16px,4vw,48px)" }}>
-    <div style={{ maxWidth: 1440, margin: "0 auto" }}>
+  const showAdminEditStatus = (showEditEntryPoint ?? true) && Boolean(onEditPage || editDiagnostic);
+  return <main style={{ minHeight: embedded ? "auto" : "100dvh", background: embedded ? "transparent" : "#fff", color: embedded ? "var(--color-text-primary, #172238)" : "#172238", padding: embedded ? 0 : "clamp(16px,4vw,48px)" }}>
+    <div style={{ maxWidth: embedded ? "none" : 1440, margin: "0 auto" }}>
       {showAdminEditStatus && <div style={{
         display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "flex-end",
         gap: 12, margin: "0 0 20px", width: "100%",
@@ -127,7 +134,7 @@ export default function PublishedPage({ content, page, onEditPage, editDiagnosti
           padding: "10px 14px", fontWeight: 650, boxShadow: "0 4px 16px rgba(15,23,42,.12)", cursor: "pointer",
         }}>Edit Page</button>}
       </div>}
-      <RenderNode node={content.root} page={page} />
+      <RenderNode node={content.root} page={page} renderApplicationRegion={renderApplicationRegion} embedded={embedded} />
     </div>
   </main>;
 }

@@ -1683,3 +1683,37 @@ Git attribution: The Grand Prophet.
 - Updated Roadmap 10 and The Ongoing to record the passed Phase 4 acceptance gate. PR #194 remains open while final documentation-head CI is checked; merge is not yet claimed.
 - No production deployment or production test is claimed.
 - Git attribution: The Grand Prophet.
+
+
+## 2026-12-31 — PR #199 Application Page Adapter direction approved
+
+- Owner approved Application Page Adapter after the current repository audit found Vocabulary and Graph to be hard-coded React workspaces without existing BuildingPage Draft bindings.
+- Updated the Existing Page Edit Mode technical specification, Owner Decisions, The Ongoing and Roadmap 10 before implementation.
+- The approved contract requires stable application Page keys, exact editable asset/Draft bindings, normal renderer/editor consistency, protected domain runtime boundaries, global Admin-only hidden UI, and existing Draft/Publish lifecycle preservation.
+- PR #199 implementation is in progress. Documentation commit: `03a9f72e7b3e590a5b0edba8aeb230e1406c1088` (subsequent documentation commits are on the same feature branch).
+- No source-code implementation, tests, CI, merge, production operation or deployment is claimed by this documentation step.
+- Git attribution: The Grand Prophet.
+
+## 2027-01-01 — PR #199 initial Global Hidden UI and Published Page adapter increment
+
+- Re-verified `main` at `2dd30e6d24e993b289adb2721ad383aa2a8a8ea8`, the PR #199 branch and its approved adapter contract before source changes.
+- Added the Admin-only global Edit Mode menu and Show hidden UI toggle to the authenticated application shell. Toggle state is global across in-app navigation and resets on sign-in/sign-out.
+- Gated the existing Published Building Page edit control, diagnostic and recovery action behind the global toggle.
+- Added a code-owned Published Building Page adapter keyed by immutable Page UUID. It routes through the existing protected exact-Page resolver and rejects resolver identity mismatch before constructing the editor route.
+- Added unit tests for adapter key/route identity, invalid UUID rejection, mismatched Page identity and hidden entry-point behavior.
+- Coverage is deliberately limited to existing Published Building Pages, whose renderer and Shared Visual Editor already consume the same structured Component schema. Vocabulary and Graph remain unsupported hard-coded React workspaces; no conversion or false edit affordance was added. Existing custom Page navigation still depends on the current Navigation Trigger flow, so the no-Trigger requirement remains open.
+- Phase 6 is not complete. Cross-Page desktop/mobile Chromium acceptance and exact-final-head Push/PR CI remain pending. No production data operation, schema migration, configuration change, deployment or merge.
+- Git attribution: The Grand Prophet.
+
+## 2027-01-01 — PR #199 Application Page Adapter and protected runtime integration
+
+- Added nullable unique `BuildingPage.applicationPageKey` and migration `20270101000000_application_page_adapter_bindings` for code-owned `VOCABULARY`/`GRAPH` bindings.
+- Added the `ApplicationRegion` Component and validation requiring exactly one matching, visible, childless protected runtime region in the bound Page's Draft and active Published Version.
+- Added Admin-only binding inventory/update and exact edit-mode resolver routes, plus an authenticated Published application Page read route.
+- Added Admin binding management to Drafts & Pages. Binding never creates a Page or Draft and does not delete prior Page content when moving a binding.
+- Integrated Vocabulary and Graph application destinations with bound Published Page trees. Their existing React workspaces mount inside the protected region; the editor renders a placeholder for that region and edits the same surrounding structured tree.
+- Added Draft-save, Publish and rollback region-integrity checks and expected-Page-ID validation before editor navigation.
+- Extended Chromium acceptance to exercise Admin toggle visibility, binding setup, Vocabulary/Graph access without Navigation Triggers, exact Page/Draft routing and protected region rendering. Exact-head CI and browser results remain pending.
+- No production migration, production data operation, configuration change, deployment or merge.
+- Git attribution: The Grand Prophet.
+

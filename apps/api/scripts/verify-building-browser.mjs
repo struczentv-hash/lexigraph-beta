@@ -20,7 +20,24 @@ let draft = { id: "00000000-0000-4000-8000-000000000211", pageId, revision: 1, c
 let page = { id: pageId, title: "Browser Test Page", slug: "browser-test-page", exposure: "UNLISTED", activeVersionNumber: null, draft };
 const contextualDraft = { id: "00000000-0000-4000-8000-000000000221", pageId: contextualPageId, revision: 1, content: blank };
 const contextualPage = { id: contextualPageId, title: "Contextual Edit Page", slug: "contextual-edit-page", exposure: "NAVIGATION", activeVersionNumber: 1, draft: contextualDraft };
+const applicationVocabularyPageId = "00000000-0000-4000-8000-000000000131";
+const applicationGraphPageId = "00000000-0000-4000-8000-000000000132";
+const applicationVocabularyContent = { schemaVersion: 1, root: { id: "root", type: "Section", props: { padding: "24px" }, children: [{ id: "vocabulary-shell-title", type: "Text", props: { text: "Vocabulary Shell" }, children: [] }, { id: "vocabulary-runtime", type: "ApplicationRegion", props: { regionKey: "VOCABULARY" }, children: [] }] } };
+const applicationGraphContent = { schemaVersion: 1, root: { id: "root", type: "Section", props: { padding: "24px" }, children: [{ id: "graph-runtime", type: "ApplicationRegion", props: { regionKey: "GRAPH" }, children: [] }] } };
+const applicationVocabularyDraft = { id: "00000000-0000-4000-8000-000000000231", pageId: applicationVocabularyPageId, revision: 1, content: structuredClone(applicationVocabularyContent) };
+const applicationGraphDraft = { id: "00000000-0000-4000-8000-000000000232", pageId: applicationGraphPageId, revision: 1, content: applicationGraphContent };
+const applicationVocabularyPage = { id: applicationVocabularyPageId, title: "Application Vocabulary Page", slug: "application-vocabulary-page", exposure: "UNLISTED", activeVersionNumber: 1, applicationPageKey: null, draft: applicationVocabularyDraft };
+const applicationGraphPage = { id: applicationGraphPageId, title: "Application Graph Page", slug: "application-graph-page", exposure: "UNLISTED", activeVersionNumber: 1, applicationPageKey: null, draft: applicationGraphDraft };
+let applicationBindings = [{ key: "VOCABULARY", page: null }, { key: "GRAPH", page: null }];
 let rejectContextualEditMode = false;
+let mockRole = "ADMIN";
+let forceGraphEditModeRefresh = false;
+let graphEditModeRetryCount = 0;
+let releaseGraphEditModeRetry = () => undefined;
+let signalGraphEditModeRetryStarted = () => undefined;
+const graphEditModeRetryStarted = new Promise(resolve => { signalGraphEditModeRetryStarted = resolve; });
+const graphEditModeRetryGate = new Promise(resolve => { releaseGraphEditModeRetry = resolve; });
+
 let savedContent = null;
 let lastPutContent = null;
 let failNextSaves = 0;
@@ -28,9 +45,9 @@ let conflictNextSave = false;
 let saveDelayMs = 0;
 const publishedTarget = { id: "00000000-0000-4000-8000-000000000112", title: "Published Target", slug: targetSlug, exposure: "PAGE_LINK", activeVersionNumber: 1, draft: null };
 const unpublishedTarget = { id: "00000000-0000-4000-8000-000000000113", title: "Unpublished Target", slug: "unpublished-target", exposure: "PAGE_LINK", activeVersionNumber: null, draft: null };
-const pages = [publishedTarget, unpublishedTarget, page];
+const pages = [publishedTarget, unpublishedTarget, page, contextualPage, applicationVocabularyPage, applicationGraphPage];
 const shared = { text: { type: "String", group: "Content" }, label: { type: "String", group: "Content" }, background: { type: "Color", group: "Appearance" }, color: { type: "Color", group: "Appearance" }, padding: { type: "String", group: "Layout" }, width: { type: "String", group: "Layout" }, height: { type: "String", group: "Layout" }, offsetX: { type: "Number", group: "Layout" }, offsetY: { type: "Number", group: "Layout" }, rotation: { type: "Number", group: "Layout" }, hidden: { type: "Boolean", group: "Advanced" } };
-const types = ["Section","Container","Column","Row","Grid","Stack","Spacer","Text","Heading","Image","Icon","Divider","Badge","Link","Button","Input","Select","Empty State","Error State"];
+const types = ["Section","Container","Column","Row","Grid","Stack","Spacer","Text","Heading","Image","Icon","Divider","Badge","Link","Button","Input","Select","Empty State","Error State","ApplicationRegion"];
 const schemas = Object.fromEntries(types.map(type => [type, {
   ...shared,
   ...(type === "Spacer" ? { height: { type: "String", group: "Layout" } } : {}),
@@ -47,6 +64,7 @@ const schemas = Object.fromEntries(types.map(type => [type, {
   ...(["Button","Input","Select"].includes(type) ? { disabled: { type: "Boolean", group: "Behavior" } } : {}),
   ...(type === "Input" || type === "Select" ? { placeholder: { type: "String", group: "Content" }, required: { type: "Boolean", group: "Behavior" } } : {}),
   ...(type === "Select" ? { options: { type: "Array", group: "Content" } } : {}),
+  ...(type === "ApplicationRegion" ? { regionKey: { type: "Enum", group: "Advanced", values: ["VOCABULARY", "GRAPH"], required: true } } : {}),
   ...(["Empty State","Error State"].includes(type) ? { description: { type: "String", group: "Content" } } : {}),
 }]));
 
@@ -65,17 +83,41 @@ async function main() {
       if (path === "/api/health/ready") return json(route, 200, { status: "READY", service: "lexigraph-api", dependencies: { database: "READY" } });
       if (path === "/api/auth/setup-status") return json(route, 200, { adminExists: true });
       if (path === "/api/auth/login") return json(route, 200, { accessToken: "building-test-access", refreshToken: "building-test-refresh", tokenType: "Bearer", expiresIn: 900 });
-      if (path === "/api/auth/me") return json(route, 200, { id: "00000000-0000-4000-8000-000000000010", username: "owner", role: "ADMIN", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
+      if (path === "/api/auth/refresh" && method === "POST") return json(route, 200, { accessToken: "building-test-access-rotated", refreshToken: "building-test-refresh-rotated", tokenType: "Bearer", expiresIn: 900 });
+      if (path === "/api/auth/me") return json(route, 200, { id: "00000000-0000-4000-8000-000000000010", username: "owner", role: mockRole, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
       if (path === "/api/users/me/appearance") return json(route, 200, { mode: "light", accentColor: "#4f46e5" });
       if (path === "/api/workspaces") return json(route, 200, []);
       if (path === "/api/media/me") return json(route, 200, { avatar: null, avatarInitial: "O", preferences: [] });
       if (path.startsWith("/api/media/assets/") && path.endsWith("/read-url")) return json(route, 200, { url: `https://mock-media.test/${path.split("/")[4]}` });
       if (path === "/api/admin-diagnostic/public-settings") return json(route, 200, { icon: null });
+      if (path === "/api/building/application-pages" && method === "GET") return json(route, 200, applicationBindings);
+      if (path === "/api/building/application-pages/VOCABULARY" && method === "PUT") {
+        const body = request.postDataJSON();
+        applicationVocabularyPage.applicationPageKey = body.pageId ? "VOCABULARY" : null;
+        applicationBindings = applicationBindings.map(item => item.key === "VOCABULARY" ? { key: "VOCABULARY", page: body.pageId ? applicationVocabularyPage : null } : item);
+        return json(route, 200, applicationBindings[0]);
+      }
+      if (path === "/api/building/application-pages/GRAPH" && method === "PUT") {
+        const body = request.postDataJSON();
+        applicationGraphPage.applicationPageKey = body.pageId ? "GRAPH" : null;
+        applicationBindings = applicationBindings.map(item => item.key === "GRAPH" ? { key: "GRAPH", page: body.pageId ? applicationGraphPage : null } : item);
+        return json(route, 200, applicationBindings[1]);
+      }
+      if (path === "/api/building/application-pages/VOCABULARY" && method === "GET" && applicationVocabularyPage.applicationPageKey === "VOCABULARY") return json(route, 200, { key: "VOCABULARY", pageId: applicationVocabularyPageId, page: { title: applicationVocabularyPage.title, slug: applicationVocabularyPage.slug }, content: applicationVocabularyContent, versionNumber: 1 });
+      if (path === "/api/building/application-pages/GRAPH" && method === "GET" && applicationGraphPage.applicationPageKey === "GRAPH") return json(route, 200, { key: "GRAPH", pageId: applicationGraphPageId, page: { title: applicationGraphPage.title, slug: applicationGraphPage.slug }, content: applicationGraphContent, versionNumber: 1 });
+      if (path === "/api/building/application-pages/VOCABULARY/edit-mode" && method === "GET" && applicationVocabularyPage.applicationPageKey === "VOCABULARY") return json(route, 200, { pageId: applicationVocabularyPageId, draftId: applicationVocabularyDraft.id, revision: applicationVocabularyDraft.revision });
+      if (path === "/api/building/application-pages/GRAPH/edit-mode" && method === "GET" && applicationGraphPage.applicationPageKey === "GRAPH") {
+        if (forceGraphEditModeRefresh && graphEditModeRetryCount++ === 0) return json(route, 401, { message: "Access token expired." });
+        if (forceGraphEditModeRefresh) { signalGraphEditModeRetryStarted(); await graphEditModeRetryGate; }
+        return json(route, 200, { pageId: applicationGraphPageId, draftId: applicationGraphDraft.id, revision: applicationGraphDraft.revision });
+      }
       if (path === "/api/building/public/navigation-triggers") return json(route, 200, [{
         id: "00000000-0000-4000-8000-000000000212", label: "Contextual Edit Page", pageId: contextualPageId, position: 0,
         page: { title: "Contextual Edit Page", slug: "contextual-edit-page", activeVersionNumber: 1 },
       }]);
       if (path === "/api/building/public/contextual-edit-page") return json(route, 200, { content: blank, page: { title: "Contextual Edit Page", slug: "contextual-edit-page" } });
+      if (path === `/api/building/pages/${applicationVocabularyPageId}/edit-mode` && method === "GET") return json(route, 200, { pageId: applicationVocabularyPageId, draftId: applicationVocabularyDraft.id, revision: applicationVocabularyDraft.revision });
+      if (path === `/api/building/pages/${applicationGraphPageId}/edit-mode` && method === "GET") return json(route, 200, { pageId: applicationGraphPageId, draftId: applicationGraphDraft.id, revision: applicationGraphDraft.revision });
       if (path === `/api/building/pages/${contextualPageId}/edit-mode` && method === "GET") {
         if (rejectContextualEditMode) return json(route, 400, { message: "Page Link target must reference an already-published Page Link destination." });
         return json(route, 200, {
@@ -84,6 +126,17 @@ async function main() {
         });
       }
       if (path === `/api/building/pages/${contextualPageId}` && method === "GET") return json(route, 200, contextualPage);
+      if (path === `/api/building/pages/${applicationVocabularyPageId}` && method === "GET") return json(route, 200, applicationVocabularyPage);
+      if (path === `/api/building/pages/${applicationVocabularyPageId}/draft` && method === "PUT") {
+        const body = request.postDataJSON();
+        if (body.expectedRevision !== applicationVocabularyDraft.revision) return json(route, 409, { message: "Application Page Draft revision conflict." });
+        applicationVocabularyDraft.content = structuredClone(body.content);
+        applicationVocabularyDraft.revision += 1;
+        return json(route, 200, applicationVocabularyDraft);
+      }
+      if (path === `/api/building/pages/${applicationGraphPageId}` && method === "GET") return json(route, 200, applicationGraphPage);
+      if (path === `/api/building/pages/${applicationVocabularyPageId}/versions` && method === "GET") return json(route, 200, { versions: [], events: [] });
+      if (path === `/api/building/pages/${applicationGraphPageId}/versions` && method === "GET") return json(route, 200, { versions: [], events: [] });
       if (path === "/api/building/pages" && method === "GET") return json(route, 200, pages.map(item => ({ ...item, draft: item.draft ? { revision: item.draft.revision, updatedAt: new Date().toISOString() } : null })));
       if (path === "/api/building/pages" && method === "POST") return json(route, 201, page);
       if (path === `/api/building/pages/${pageId}` && method === "GET") return json(route, 200, page);
@@ -123,6 +176,14 @@ async function main() {
     await pageView.getByLabel("Password").fill("test-password");
     await pageView.getByRole("button", { name: /Sign in/ }).click();
     await pageView.getByRole("button", { name: "Admin" }).waitFor();
+    const hiddenUiToggle = pageView.locator(".edit-mode-menu input[type=checkbox]");
+    const hiddenUiLabel = pageView.locator(".edit-mode-menu label");
+    await pageView.locator(".edit-mode-menu summary").click();
+    await hiddenUiLabel.waitFor();
+    assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI must default to OFF after sign-in.");
+    await hiddenUiLabel.click();
+    await pageView.getByRole("button", { name: "Từ vựng", exact: true }).click();
+    assert(await hiddenUiToggle.isChecked(), "Global Hidden UI state must survive navigation between application Pages.");
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
@@ -149,6 +210,21 @@ async function main() {
     assert(pageView.url().includes(contextualPageId), "Contextual Edit Page route must retain the exact Page UUID.");
     await pageView.getByRole("button", { name: "Exit", exact: true }).click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
+    await pageView.getByRole("heading", { name: "Application Page Adapters", exact: true }).waitFor();
+    await pageView.getByText("Not bound — the original React workspace remains active.", { exact: true }).first().waitFor();
+    await pageView.evaluate(() => { window.history.pushState({}, "", "/vocabulary"); window.dispatchEvent(new PopStateEvent("popstate")); });
+    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).waitFor();
+    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    await hiddenUiLabel.click();
+    assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI must switch OFF when its visible label is clicked.");
+    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
+    assert(await pageView.getByRole("button", { name: "Edit Page", exact: true }).count() === 0,
+      "Turning global Hidden UI OFF must hide the Page-specific edit entry point.");
+    await hiddenUiLabel.click();
+    assert(await hiddenUiToggle.isChecked(), "Global Hidden UI must switch ON when its visible label is clicked.");
+    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
 
     rejectContextualEditMode = true;
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
@@ -157,6 +233,95 @@ async function main() {
     await pageView.getByRole("button", { name: "Open Drafts & Pages to fix", exact: true }).click();
     await pageView.waitForURL(/\/admin\/custom-configuration\/building-mode\/drafts$/);
     await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
+    const adapterPanel = pageView.locator(".application-page-bindings");
+    await adapterPanel.getByRole("heading", { name: "Application Page Adapters" }).waitFor();
+    const vocabularyBindingSelect = adapterPanel.getByLabel("Published Page").nth(0);
+    await vocabularyBindingSelect.locator(`option[value="${applicationVocabularyPageId}"]`).waitFor({ state: "attached" });
+    await vocabularyBindingSelect.locator(`option[value="${applicationGraphPageId}"]`).waitFor({ state: "attached" });
+    const bindingOptionValues = await vocabularyBindingSelect.locator("option").evaluateAll(options => options.map(option => option.value));
+    assert(bindingOptionValues.includes(applicationVocabularyPageId) && bindingOptionValues.includes(applicationGraphPageId), "Existing Vocabulary and Graph Pages with Drafts must be selectable.");
+    await adapterPanel.getByLabel("Published Page").nth(0).selectOption(applicationVocabularyPageId);
+    await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(0).click();
+    await adapterPanel.getByText(/Currently bound to Application Vocabulary Page/).waitFor();
+    await pageView.evaluate(() => { window.history.pushState({}, "", "/vocabulary"); window.dispatchEvent(new PopStateEvent("popstate")); });
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    await pageView.getByText("Vocabulary workspace is loading.", { exact: true }).waitFor();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
+    await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/edit\\?pageId=" + applicationVocabularyPageId));
+    await pageView.getByText("Protected application region · VOCABULARY", { exact: true }).waitFor();
+    await pageView.locator('[data-building-layer-node-id="vocabulary-shell-title"]').click();
+    await pageView.locator('[data-building-property="text"]').fill("Vocabulary Draft Only");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    assert(applicationVocabularyDraft.content.root.children[0].props.text === "Vocabulary Draft Only", "Application Page edits must save to the existing Draft.");
+    assert(applicationVocabularyContent.root.children[0].props.text === "Vocabulary Shell", "Saving an application Page Draft must not mutate its active Published Version.");
+    assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Application Vocabulary Page"),
+      "Vocabulary must open its exact bound Page Draft without a Navigation Trigger.");
+    await pageView.getByRole("button", { name: "Exit", exact: true }).click();
+    await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/drafts$"));
+    await pageView.evaluate(() => { window.history.pushState({}, "", "/vocabulary"); window.dispatchEvent(new PopStateEvent("popstate")); });
+    await pageView.getByText("Vocabulary Shell", { exact: true }).waitFor();
+    assert(!(await pageView.getByText("Vocabulary Draft Only", { exact: true }).count()), "The normal Vocabulary renderer must continue using the unchanged Published Version until Publish.");
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    await pageView.getByRole("button", { name: "Admin" }).click();
+    await pageView.getByRole("button", { name: "Custom Configuration" }).click();
+    await pageView.getByRole("button", { name: /Building Mode/ }).click();
+    await pageView.getByRole("button", { name: /Manage existing Drafts/ }).click();
+    await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
+    await adapterPanel.getByLabel("Published Page").nth(1).selectOption(applicationGraphPageId);
+    await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(1).click();
+    await adapterPanel.getByText(/Currently bound to Application Graph Page/).waitFor();
+    await pageView.evaluate(() => { window.history.pushState({}, "", "/graph"); window.dispatchEvent(new PopStateEvent("popstate")); });
+    await pageView.getByText("Graph workspace is loading.", { exact: true }).waitFor();
+    const graphThemeCheck = await pageView.evaluate(() => {
+      document.documentElement.dataset.theme = "dark";
+      const root = Array.from(document.querySelectorAll(".workspace-main main")).at(-1);
+      if (!root) return null;
+      const section = root.querySelector("section");
+      const probe = document.createElement("span"); probe.style.color = "var(--color-text-primary, #172238)"; root.append(probe); const expectedColor = getComputedStyle(probe).color; probe.remove();
+      return {
+        color: getComputedStyle(root).color,
+        expectedColor,
+        sectionBackground: section ? getComputedStyle(section).backgroundColor : null,
+        transformedAncestor: (() => {
+          let current = root.parentElement;
+          while (current && !current.classList.contains("workspace-main")) {
+            if (getComputedStyle(current).transform !== "none") return true;
+            current = current.parentElement;
+          }
+          return false;
+        })(),
+      };
+    });
+    assert(graphThemeCheck && graphThemeCheck.expectedColor && graphThemeCheck.color === graphThemeCheck.expectedColor,
+      "The bound Graph Page must use the active dark-theme text color.");
+    assert(graphThemeCheck.sectionBackground === "rgba(0, 0, 0, 0)", "The bound Graph Page default Section must not force a white surface in dark mode.");
+    assert(!graphThemeCheck.transformedAncestor, "The bound Graph ApplicationRegion must not be trapped in a transformed ancestor.");
+    await pageView.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    forceGraphEditModeRefresh = true;
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).click();
+    await graphEditModeRetryStarted;
+    assert(await pageView.getByText("Graph workspace is loading.", { exact: true }).isVisible(), "The bound Graph Application Page must remain mounted while its API client refreshes the access token.");
+    assert(await pageView.getByRole("button", { name: "Edit Page", exact: true }).isVisible(), "Token refresh must not replace the bound Graph Page with a loading screen.");
+    releaseGraphEditModeRetry();
+    await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/edit\\?pageId=" + applicationGraphPageId));
+    await pageView.getByText("Protected application region · GRAPH", { exact: true }).waitFor();
+    assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Application Graph Page"),
+      "Graph must open its exact bound Page Draft without a Navigation Trigger.");
+    await pageView.getByRole("button", { name: "Exit", exact: true }).click();
+    await pageView.waitForURL(new RegExp("/admin/custom-configuration/building-mode/drafts$"));
+    await pageView.evaluate(() => { window.history.pushState({}, "", "/graph"); window.dispatchEvent(new PopStateEvent("popstate")); });
+    await pageView.getByText("Graph workspace is loading.", { exact: true }).waitFor();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    await hiddenUiLabel.click();
+    assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI OFF must hide the Graph adapter entry point.");
+    assert(await pageView.getByRole("button", { name: "Edit Page", exact: true }).count() === 0, "Graph edit entry point must be hidden while the global toggle is OFF.");
+    await hiddenUiLabel.click();
+    await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
+    await pageView.setViewportSize({ width: 390, height: 844 });
+    const mobileEditEntry = await pageView.getByRole("button", { name: "Edit Page", exact: true }).boundingBox();
+    assert(mobileEditEntry && mobileEditEntry.x >= 0 && mobileEditEntry.x + mobileEditEntry.width <= 390, "The global Hidden UI entry point must remain visible and in-flow on mobile.");
     await pageView.setViewportSize({ width: 1440, height: 900 });
     console.log("✓ Admin contextual Edit Page opens exact Draft; desktop/mobile in-flow control and eligibility diagnostics route to Drafts & Pages");
 
@@ -382,7 +547,7 @@ async function main() {
     await phase2Layers.nth(1).click();
     const hiddenNodeId = await phase2Layers.nth(1).getAttribute("data-building-layer-node-id");
     await pageView.getByRole("button", { name: "advanced", exact: true }).click();
-    await pageView.getByLabel("Hidden").check();
+    await pageView.getByRole("checkbox", { name: "Hidden", exact: true }).check();
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     const hiddenNode = savedContent.root.children.find(node => node.props.hidden === true);
@@ -391,7 +556,7 @@ async function main() {
     assert(await pageView.locator(`[data-building-node-id="${hiddenNodeId}"]`).count() === 0, "Hidden Components must be omitted from Live Preview.");
     await pageView.getByRole("button", { name: "Edit", exact: true }).click();
     await pageView.getByRole("button", { name: "advanced", exact: true }).click();
-    await pageView.getByLabel("Hidden").uncheck();
+    await pageView.getByRole("checkbox", { name: "Hidden", exact: true }).uncheck();
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent.root.children.some(node => node.id === hiddenNodeId && node.props.hidden === false), "Restoring visibility must preserve the same Component identity.");
@@ -420,7 +585,7 @@ async function main() {
     assert(await actionSelect.locator('option[value="A001"]').count() === 1, "Action selector did not load A001 from the backend registry.");
     await actionSelect.selectOption("A001");
     const publishedPageSelect = pageView.getByLabel("Published Page");
-    assert(await publishedPageSelect.locator("option").count() === 2, "A001 must offer only the placeholder and already-published Pages.");
+    assert(await publishedPageSelect.locator("option").count() === 2, "A001 must offer only the placeholder and already-published Page Link destinations.");
     assert(await pageView.getByLabel("Published Page slug").count() === 0, "A001 must not expose a free-text slug input.");
     await publishedPageSelect.selectOption(targetSlug);
     const bindingSelect = pageView.getByLabel("Text Data Binding");
@@ -731,6 +896,15 @@ async function main() {
     await pageView.getByRole("button", { name: "Admin", exact: true }).click();
     await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
     await pageView.getByRole("heading", { name: "Custom Configuration" }).waitFor();
+    await pageView.getByRole("button", { name: "Sign out", exact: true }).click();
+    mockRole = "USER";
+    await pageView.getByLabel("Username").fill("member");
+    await pageView.getByLabel("Password").fill("test-password");
+    await pageView.getByRole("button", { name: /Sign in/ }).click();
+    await pageView.locator(".profile-chip small").getByText("USER", { exact: true }).waitFor();
+    assert(await pageView.locator(".edit-mode-menu").count() === 0, "Ordinary USER accounts must not see the global Edit Mode menu.");
+    console.log("✓ Global Hidden UI defaults OFF, persists across application navigation, hides entry points when OFF, and is absent for USER accounts.");
+
     console.log("✓ Chromium Building Mode: Phase 4 required Icon.name validation, Page Link/A001 target validation, offline→online recovery, Layers drag/drop persistence, full Draft-tree reload equality and Live/Full Preview isolation; Phase 3 responsive viewports, Undo/Redo, concurrent-save safety, failed-save recovery and revision conflicts; Phase 1/2 editor acceptance.");
   } finally {
     await browser.close();

@@ -5,7 +5,7 @@
 
 ## Current product stage
 
-**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5 (Existing Page Compatibility) is complete and merged in PR #196. PR #197 is merged as a Navigation-Trigger-only contextual Edit Page baseline. The owner's 31 December global Hidden UI clarification supersedes that entry model: Phase 6 requires one Admin-only global Show hidden UI toggle and Page-specific hidden entry points across supported Pages. PR #197 does not satisfy this clarified journey; corrective implementation and acceptance remain required. Existing hard-coded React application UI is not automatically editable; the exact Page-to-editable-asset mapping must be established before implementation.
+**Lexigraph 2.1 — UI Building Module: Page-building foundation.** The seven-phase clarification track is recorded as Phase 1 (CLA) through Phase 7 (CLA) in [Building Module Enhancement Roadmap (CLA)](roadmap/10_building-module-enhancement-cla.md). Phase 1–4 are implemented, accepted and merged; Phase 5 (Existing Page Compatibility) is complete and merged in PR #196. PR #197 is merged as a Navigation-Trigger-only baseline and does not satisfy the clarified global Hidden UI journey. On 31 December the owner approved the Application Page Adapter direction for PR #199: supported application Pages must have stable registrations, exact editable asset/Draft bindings and a normal renderer that consumes the same structured editable representation. The global Admin-only Show hidden UI toggle reveals Page-specific entry points across supported Pages. Adapter implementation and acceptance are in progress; no Page is supported merely because its route or button exists.
 
 ## Verified baseline
 
@@ -52,3 +52,37 @@ The current product model is a global Edit Mode toggle, not a Navigation Trigger
 - PR #197 is merged but implements the superseded Navigation-Trigger-only entry path. Do not report the clarified Phase 6 experience as implemented until corrective implementation and acceptance pass.
 - Hard-coded React/System Pages are not automatically made editable by adding an entry point. The exact Page-to-editable-asset mapping must be resolved first.
 - See Owner Decisions and Roadmap 10 for the authoritative contract.
+
+
+## Owner-approved Application Page Adapter — PR #199 (31 December 2026)
+
+- The owner approved the adapter direction after confirming that existing Vocabulary and Graph destinations are hard-coded React workspaces rather than BuildingPage Draft-backed Pages.
+- Stable application Page keys, exact asset/Draft bindings and shared renderer/editor representation are required.
+- Existing domain behavior must remain intact; unsupported runtime regions cannot be flattened or falsely advertised as editable.
+- The global Admin-only toggle controls Page-specific hidden entry points across supported Pages. Navigation Triggers are independent.
+- Exact Page/Draft identity, no implicit Draft creation, backend ADMIN authorization, Draft/Published isolation and existing editor lifecycle remain mandatory.
+- PR #199 implementation and acceptance are in progress. No merge, production data operation, configuration change or deployment is authorized.
+
+## PR #199 implementation progress — 1 January 2027
+
+PR #199 now contains an initial source implementation increment:
+- Added an Admin-only global **Edit Mode → Show hidden UI** toggle in the authenticated application shell. Its state is global across in-app navigation and resets on sign-in/sign-out.
+- Existing Published Building Pages now receive an edit-entry point only while the toggle is ON. The existing Admin-only resolver remains responsible for validating the exact Page and its existing Draft before opening the Shared Visual Editor.
+- Added a Published Building Page adapter keyed by immutable BuildingPage UUID, with exact resolver/editor routing and fail-closed Page identity checks.
+- Added unit coverage for adapter identity and hidden-entry visibility.
+
+**This is not Phase 6 completion.** The current adapter applies only to already-published Building Pages rendered by `PublishedPage`; it does not yet adapt the hard-coded Vocabulary or Graph React workspaces. The existing route into custom Published Pages still uses the current Navigation Trigger flow, so the no-Trigger access requirement is not yet satisfied. Renderer/editor consistency is established only for the existing Building Component tree, not for Vocabulary/Graph. API/schema mapping, a direct non-Trigger Admin route, cross-Page browser acceptance, and exact-head CI are still pending. No production operation or deployment was performed.
+
+## PR #199 — Application Page Adapter implementation update (1 January 2027)
+
+The implementation now extends beyond the initial Published Building Page adapter:
+- `BuildingPage.applicationPageKey` provides a unique, code-owned binding slot for `VOCABULARY` and `GRAPH`; a Prisma migration adds the nullable unique field.
+- Added the `ApplicationRegion` Building Component. A bound Page must contain exactly one matching region in both its current Draft and active Published Version. The region cannot be hidden or contain child Components.
+- Added ADMIN-only binding list/update and exact edit-mode resolver endpoints, plus an authenticated read endpoint for the normal application renderer.
+- Added an Admin binding panel in Drafts & Pages. It only binds an existing Published Page with an existing matching Draft; no Page or Draft is created implicitly.
+- Vocabulary and Graph now load their bound Published Page tree when configured. The shared `PublishedPage` renderer mounts the existing React workspace inside the protected ApplicationRegion; the Building editor shows the same region as a protected placeholder while editable surrounding Components remain in the same tree.
+- The global Admin toggle reveals Edit Page entry points on bound Vocabulary/Graph destinations without Navigation Triggers. If unbound, the original React workspace remains active and the Admin can open adapter configuration while Hidden UI is ON.
+- Draft saves, Publish and rollback validate the bound region; Published content remains separate from Draft content. The exact bound Page UUID is checked again before opening the editor.
+
+Phase 6 remains in progress until the current exact-head Push/PR CI, Chromium acceptance, migration checks and full lifecycle/security acceptance pass. No production migration, configuration change, deployment or merge has been performed.
+

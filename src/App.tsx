@@ -16,6 +16,7 @@ import AdminDiagnosticEntry from "./AdminDiagnosticEntry";
 import AdminCustomConfiguration from "./AdminCustomConfiguration";
 import BuildingModeWorkspace from "./BuildingModeWorkspaceV2";
 import PublishedPage, { type PublishedContent, type PublishedPageContext } from "./PublishedPage";
+import { createApplicationPageAdapter, createPublishedBuildingPageAdapter, type ApplicationPageKey } from "./application-page-adapters";
 
 type Role = "ADMIN" | "USER";
 type Account = { id: string; username: string; role: Role; createdAt: string; updatedAt: string; avatarMediaAsset?: { id: string; version: number } | null };
@@ -67,10 +68,14 @@ async function errorMessage(response: Response): Promise<string> {
 
 export default function App() {
   const [account, setAccount] = useState<Account | null>(null);
+  const [showHiddenUi, setShowHiddenUi] = useState(false);
   const [publishedContent, setPublishedContent] = useState<{ content: PublishedContent; page: PublishedPageContext } | null>(null);
   const [publishedRouteState, setPublishedRouteState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [navigationTriggers, setNavigationTriggers] = useState<NavigationTrigger[]>([]);
   const [customPage, setCustomPage] = useState<{ pageId: string; title: string; slug: string; content: PublishedContent; editEligible: boolean; editDiagnostic: string } | null>(null);
+  const [applicationPage, setApplicationPage] = useState<{ key: ApplicationPageKey; pageId: string; accountId: string; content: PublishedContent; page: PublishedPageContext } | null>(null);
+  const [applicationPageState, setApplicationPageState] = useState<"idle" | "loading" | "ready" | "unbound" | "error">("idle");
+  const [applicationPageError, setApplicationPageError] = useState("");
   const [customPageLoading, setCustomPageLoading] = useState(false);
   const [customPageError, setCustomPageError] = useState("");
   const [tokens, setTokens] = useState<Tokens | null>(null);
@@ -100,7 +105,7 @@ export default function App() {
     setSetupCheckError("");
     try {
       const response = await fetch(apiUrl("/auth/setup-status"));
-      if (!response.ok) throw new Error(await errorMessage(response));
+      if (!response.ok) { const requestError = new Error(await errorMessage(response)); Object.assign(requestError, { status: response.status }); throw requestError; }
       const data = await response.json() as { adminExists: boolean };
       setSetupStatus(data.adminExists);
     } catch (error) {
@@ -128,7 +133,10 @@ export default function App() {
   useEffect(() => {
     const onPopState = () => {
       if (page === "building-mode" && !window.location.pathname.startsWith("/admin/custom-configuration/building-mode")) {
-        setPage("custom-configuration");
+        const path = window.location.pathname;
+        if (path === "/vocabulary") setPage("vocabulary");
+        else if (path === "/graph") setPage("graph");
+        else setPage("custom-configuration");
         setCustomPage(null);
         setNotice("");
       }
@@ -164,10 +172,39 @@ export default function App() {
       retryHeaders.set("Authorization", `Bearer ${next.accessToken}`);
       response = await fetch(apiUrl(path), { ...init, headers: retryHeaders });
     }
-    if (!response.ok) throw new Error(await errorMessage(response));
+    if (!response.ok) { const requestError = new Error(await errorMessage(response)); Object.assign(requestError, { status: response.status }); throw requestError; }
     return response.status === 204 ? undefined as T : response.json() as Promise<T>;
   }, [tokens]);
 
+
+  const applicationPageRequestRef = useRef(apiRequest);
+  applicationPageRequestRef.current = apiRequest;
+
+  useEffect(() => {
+    const key: ApplicationPageKey | null = page === "vocabulary" ? "VOCABULARY" : page === "graph" ? "GRAPH" : null;
+    if (!key || !account || !tokens || customPage) {
+      if (!key || !account || !tokens) { setApplicationPage(null); setApplicationPageState("idle"); setApplicationPageError(""); }
+      return;
+    }
+    if (applicationPage?.key === key && applicationPage.accountId === account.id) {
+      setApplicationPageState("ready");
+      setApplicationPageError("");
+      return;
+    }
+    let active = true;
+    setApplicationPageState("loading");
+    setApplicationPageError("");
+    const adapter = createApplicationPageAdapter(key);
+    void applicationPageRequestRef.current<{ key: ApplicationPageKey; pageId: string; content: PublishedContent; page: PublishedPageContext }>(adapter.contentEndpoint)
+      .then(result => { if (active) { setApplicationPage({ ...result, accountId: account.id }); setApplicationPageState("ready"); setApplicationPageError(""); } })
+      .catch(error => {
+        if (!active) return;
+        const status = error && typeof error === "object" && "status" in error ? Number(error.status) : null;
+        if (status === 404) { setApplicationPage(null); setApplicationPageState("unbound"); setApplicationPageError(""); }
+        else { setApplicationPageState("error"); setApplicationPageError(getApiErrorMessage(error, "Unable to load the bound Application Page.")); }
+      });
+    return () => { active = false; };
+  }, [account?.id, page, customPage, applicationPage?.key, applicationPage?.accountId]);
   const openNavigationTrigger = useCallback(async (trigger: NavigationTrigger) => {
     setCustomPage(null);
     setCustomPageError("");
@@ -206,10 +243,9 @@ export default function App() {
     setCustomPageLoading(true);
     setCustomPageError("");
     try {
-      const resolved = await apiRequest<{ pageId: string; draftId: string; revision: number }>(
-        `/building/pages/${encodeURIComponent(pageId)}/edit-mode`,
-      );
-      const target = `/admin/custom-configuration/building-mode/edit?pageId=${encodeURIComponent(resolved.pageId)}`;
+      const adapter = createPublishedBuildingPageAdapter(pageId);
+      const resolved = await apiRequest<{ pageId: string; draftId: string; revision: number }>(adapter.editModeEndpoint);
+      const target = adapter.editorPath(resolved.pageId);
       window.history.pushState({ buildingMode: true, destination: "edit", pageId: resolved.pageId }, "", target);
       setCustomPage(null);
       setPage("building-mode");
@@ -221,6 +257,23 @@ export default function App() {
     }
   }, [apiRequest]);
 
+
+  const openApplicationPageForEdit = useCallback(async (key: ApplicationPageKey, expectedPageId: string) => {
+    // Keep the current application workspace mounted while the authenticated resolver
+    // retries after an access-token refresh. Navigation replaces it only after resolution.
+    setCustomPageError("");
+    try {
+      const adapter = createApplicationPageAdapter(key, expectedPageId);
+      const resolved = await apiRequest<{ pageId: string; draftId: string; revision: number }>(adapter.editModeEndpoint);
+      const target = adapter.editorPath(resolved.pageId);
+      window.history.pushState({ buildingMode: true, destination: "edit", pageId: resolved.pageId, applicationPageKey: key }, "", target);
+      setCustomPage(null);
+      setPage("building-mode");
+      setNotice("");
+    } catch (error) {
+      setCustomPageError(getApiErrorMessage(error, "This application Page cannot be opened in Edit Mode."));
+    } finally { setCustomPageLoading(false); }
+  }, [apiRequest]);
   useEffect(() => {
     let active = true;
     if (!account || !tokens) {
@@ -437,7 +490,7 @@ export default function App() {
         appearanceLoadWarning = "We couldn't load your saved appearance preferences. Your saved settings have not been changed. Please refresh and try signing in again.";
       }
       setAppearance(savedAppearance);
-      setAccount(me); setPage(window.location.pathname.startsWith("/admin/custom-configuration/building-mode") ? "building-mode" : "vocabulary"); setPassword("");
+      setAccount(me); setShowHiddenUi(false); setPage(window.location.pathname.startsWith("/admin/custom-configuration/building-mode") ? "building-mode" : "vocabulary"); setPassword("");
       setNotice(appearanceLoadWarning);
     } catch (error) {
       setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE);
@@ -453,7 +506,7 @@ export default function App() {
         body: JSON.stringify({ refreshToken: current.refreshToken }),
       });
     } finally {
-      setTokens(null); setAccount(null); setAppearance(DEFAULT_APPEARANCE); setAvatarImageUrl(""); setAvatarInitial(""); setWorkspaces([]); setActiveWorkspaceId(""); setPage("vocabulary"); setNotice(""); setBusy(false);
+      setTokens(null); setAccount(null); setShowHiddenUi(false); setAppearance(DEFAULT_APPEARANCE); setAvatarImageUrl(""); setAvatarInitial(""); setWorkspaces([]); setActiveWorkspaceId(""); setPage("vocabulary"); setNotice(""); setBusy(false);
     }
   }
 
@@ -565,7 +618,7 @@ export default function App() {
       </div>
     </aside>
     <section className="workspace-main">
-      <header className="workspace-topbar"><div className="topbar-location"><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span><span>{customPage?.title ?? (page === "overview" ? "Admin overview" : page === "users" ? "User management" : page === "custom-configuration-preview-pin" ? "Preview Button and PIN" : page === "custom-configuration" ? "Custom Configuration" : page === "building-mode" ? "Building Mode" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "media" ? "Profile & Media" : page === "graph" ? "Graph workspace" : page === "vocabulary" ? "Vocabulary" : page === "add" ? "Add vocabulary" : page === "history" ? "Change history" : page === "workspaces" ? "Workspaces" : page === "tsv-import" ? "TSV import" : page === "packs" ? "Vocabulary Packs" : "Workspace")}</span></div><div className="topbar-user">{workspaces.length > 0 && <><label className="topbar-workspace-switcher"><span>Workspace</span><select aria-label="Active Workspace" value={activeWorkspaceId} onChange={event => setActiveWorkspaceId(event.target.value)}>{workspaces.map(item => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? " · Default" : ""}</option>)}</select></label><button type="button" className="workspace-manage-link" onClick={() => { setCustomPage(null); setCustomPageError(""); setPage("workspaces"); setNotice(""); }}>Manage</button></>}<span className="status-dot" /> <span className="topbar-signed-in">Signed in as</span><strong>{account.username}</strong></div></header>
+      <header className="workspace-topbar"><div className="topbar-location"><span className="topbar-kicker">LEXIGRAPH</span><span className="topbar-divider">/</span><span>{customPage?.title ?? (page === "overview" ? "Admin overview" : page === "users" ? "User management" : page === "custom-configuration-preview-pin" ? "Preview Button and PIN" : page === "custom-configuration" ? "Custom Configuration" : page === "building-mode" ? "Building Mode" : page === "account" ? "Account settings" : page === "appearance" ? "Appearance" : page === "media" ? "Profile & Media" : page === "graph" ? "Graph workspace" : page === "vocabulary" ? "Vocabulary" : page === "add" ? "Add vocabulary" : page === "history" ? "Change history" : page === "workspaces" ? "Workspaces" : page === "tsv-import" ? "TSV import" : page === "packs" ? "Vocabulary Packs" : "Workspace")}</span></div><div className="topbar-user">{workspaces.length > 0 && <><label className="topbar-workspace-switcher"><span>Workspace</span><select aria-label="Active Workspace" value={activeWorkspaceId} onChange={event => setActiveWorkspaceId(event.target.value)}>{workspaces.map(item => <option key={item.id} value={item.id}>{item.name}{item.isDefault ? " · Default" : ""}</option>)}</select></label><button type="button" className="workspace-manage-link" onClick={() => { setCustomPage(null); setCustomPageError(""); setPage("workspaces"); setNotice(""); }}>Manage</button></>}{account.role === "ADMIN" && <details className="edit-mode-menu"><summary>Edit Mode</summary><label><input type="checkbox" checked={showHiddenUi} onChange={event => setShowHiddenUi(event.target.checked)} /> <span>Show hidden UI</span></label><small>Reveals edit entry points only on supported Building Pages.</small></details>}<span className="status-dot" /> <span className="topbar-signed-in">Signed in as</span><strong>{account.username}</strong></div></header>
       <div className="page-content" data-media-panel="page-content">
         {notice && <p className="notice-banner" role="status">{notice}</p>}
         {customPageLoading && <section className="content-card"><p role="status">Opening Page…</p></section>}
@@ -573,11 +626,16 @@ export default function App() {
         {customPage && <PublishedPage
           content={customPage.content}
           page={{ title: customPage.title, slug: customPage.slug }}
-          onEditPage={account.role === "ADMIN" && customPage.editEligible ? () => { void openExistingPageForEdit(customPage.pageId); } : undefined}
-          editDiagnostic={account.role === "ADMIN" ? customPage.editDiagnostic : undefined}
-          onOpenDrafts={account.role === "ADMIN" && customPage.editDiagnostic ? openDraftsAndPages : undefined}
+          showEditEntryPoint={showHiddenUi}
+          onEditPage={showHiddenUi && account.role === "ADMIN" && customPage.editEligible ? () => { void openExistingPageForEdit(customPage.pageId); } : undefined}
+          editDiagnostic={showHiddenUi && account.role === "ADMIN" ? customPage.editDiagnostic : undefined}
+          onOpenDrafts={showHiddenUi && account.role === "ADMIN" && customPage.editDiagnostic ? openDraftsAndPages : undefined}
         />}
-        {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
+        {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && applicationPageState === "loading" && !applicationPage && <section className="content-card"><p role="status">Loading Vocabulary Page…</p></section>}
+        {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && applicationPageState === "error" && <section className="content-card"><p className="form-error" role="alert">{applicationPageError}</p></section>}
+        {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && applicationPage?.key === "VOCABULARY" && applicationPage.accountId === account.id && <PublishedPage content={applicationPage.content} page={applicationPage.page} embedded showEditEntryPoint={showHiddenUi} onEditPage={showHiddenUi && account.role === "ADMIN" ? () => { void openApplicationPageForEdit("VOCABULARY", applicationPage.pageId); } : undefined} renderApplicationRegion={key => key === "VOCABULARY" ? activeWorkspaceId ? <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} /> : <p role="status">Vocabulary workspace is loading.</p> : null} />}
+        {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && applicationPageState === "unbound" && showHiddenUi && account.role === "ADMIN" && <section className="content-card"><strong>Vocabulary adapter is not configured.</strong><p className="building-muted">Bind an existing Published Page containing one matching ApplicationRegion to make this destination editable.</p><button type="button" onClick={openDraftsAndPages}>Configure Application Page Adapter</button></section>}
+        {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && applicationPageState === "unbound" && <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
         {!customPage && !customPageLoading && !customPageError && <>
         {page === "overview" && account.role === "ADMIN" && <AdminOverview onUsers={() => setPage("users")} loadAccounts={loadAccounts} />}
         {page === "users" && account.role === "ADMIN" && <UserManagement apiRequest={apiRequest} loadAccounts={loadAccounts} setNotice={setNotice} />}
@@ -590,7 +648,11 @@ export default function App() {
         {page === "add" && <AddVocabularyWorkspace apiRequest={apiRequest} isAdmin={account.role === "ADMIN"} workspaceId={activeWorkspaceId} onModeChange={setAddWorkspaceMode} />}
         {page === "tsv-import" && activeWorkspaceId && <TsvImportWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} workspaceName={workspaces.find(item => item.id === activeWorkspaceId)?.name ?? "Selected Workspace"} />}
         {page === "packs" && activeWorkspaceId && <VocabularyPackWorkspace apiRequest={apiRequest} activeWorkspaceId={activeWorkspaceId} />}
-        {page === "graph" && activeWorkspaceId && <GraphWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
+        {page === "graph" && applicationPageState === "loading" && !applicationPage && <section className="content-card"><p role="status">Loading Graph Page…</p></section>}
+        {page === "graph" && applicationPageState === "error" && <section className="content-card"><p className="form-error" role="alert">{applicationPageError}</p></section>}
+        {page === "graph" && applicationPage?.key === "GRAPH" && applicationPage.accountId === account.id && <PublishedPage content={applicationPage.content} page={applicationPage.page} embedded showEditEntryPoint={showHiddenUi} onEditPage={showHiddenUi && account.role === "ADMIN" ? () => { void openApplicationPageForEdit("GRAPH", applicationPage.pageId); } : undefined} renderApplicationRegion={key => key === "GRAPH" ? activeWorkspaceId ? <GraphWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} /> : <p role="status">Graph workspace is loading.</p> : null} />}
+        {page === "graph" && activeWorkspaceId && applicationPageState === "unbound" && showHiddenUi && account.role === "ADMIN" && <section className="content-card"><strong>Graph adapter is not configured.</strong><p className="building-muted">Bind an existing Published Page containing one matching ApplicationRegion to make this destination editable.</p><button type="button" onClick={openDraftsAndPages}>Configure Application Page Adapter</button></section>}
+        {page === "graph" && activeWorkspaceId && applicationPageState === "unbound" && <GraphWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
         {page === "history" && <HistoryWorkspace apiRequest={apiRequest} isAdmin={account.role === "ADMIN"} />}
         </>}
       </div>

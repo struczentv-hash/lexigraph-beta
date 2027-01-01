@@ -145,6 +145,20 @@ export class BuildingController {
     return this.building.updateSettings(uuid(id), data.title, data.exposure as "NAVIGATION" | "PAGE_LINK" | "UNLISTED");
   }
 
+  @Get("application-pages")
+  listApplicationPageBindings() { return this.building.listApplicationPageBindings(); }
+
+  @Put("application-pages/:key")
+  bindApplicationPage(@Param("key") key: string, @Body() raw: unknown) {
+    const pageId = body(raw).pageId;
+    if (pageId !== null && typeof pageId !== "string") throw new BadRequestException("pageId must be a UUID or null.");
+    return this.building.bindApplicationPage(key, pageId === null ? null : uuid(pageId as string));
+  }
+
+  @Get("application-pages/:key/edit-mode")
+  resolveApplicationPageForEdit(@Param("key") key: string) {
+    return this.building.resolveApplicationPageForEdit(key);
+  }
   @Get("pages/:id/edit-mode")
   resolveExistingPageForEdit(@Param("id") id: string) {
     return this.building.resolveExistingPageForEdit(uuid(id));
@@ -195,4 +209,16 @@ export class BuildingPublicController {
   navigationTriggers() { return this.building.listNavigationTriggers(); }
   @Get(":slug")
   get(@Param("slug") slug: string) { return this.building.publicPage(slug); }
+}
+
+
+@Controller("building/application-pages")
+@UseGuards(AuthGuard)
+export class BuildingApplicationController {
+  constructor(private readonly building: BuildingService) {}
+
+  @Get(":key")
+  getApplicationPage(@Param("key") key: string) {
+    return this.building.getApplicationPage(key);
+  }
 }

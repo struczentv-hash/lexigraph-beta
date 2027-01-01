@@ -130,6 +130,7 @@ let documentMock: any;
 
 beforeEach(() => {
   hooks.reset();
+  vi.stubGlobal("HTMLElement", class HTMLElement {});
   timers = new Map();
   nextTimer = 0;
   windowMock = {
@@ -482,6 +483,45 @@ describe("GraphWorkspace lifecycle regressions", () => {
       element.type === "g" && typeof element.props.transform === "string" && element.props.transform.includes("scale("),
     );
     expect(cameraGroup.props.transform).toContain("translate(-100 -100) scale(2)");
+  });
+
+
+  it("keeps Graph fullscreen and settings controls operational in the bound workspace", async () => {
+    const { apiRequest } = createApi();
+    let tree = await renderLoaded(apiRequest);
+    const focusToggle = findElement(tree, element => element.type === "button" && String(element.props.className).includes("graph-focus-toggle"));
+    expect(focusToggle).toBeTruthy();
+    focusToggle.props.onClick();
+    tree = flushRender({ apiRequest, workspaceId: "workspace-a" });
+    const focusedGraph = findElement(tree, element => element.type === "div" && String(element.props.className).includes("graph-focus-mode"));
+    expect(focusedGraph).toBeTruthy();
+    const exitFocus = findElement(tree, element => element.type === "button" && String(element.props.className).includes("graph-focus-toggle"));
+    expect(exitFocus.props["aria-pressed"]).toBe(true);
+    exitFocus.props.onClick();
+    tree = flushRender({ apiRequest, workspaceId: "workspace-a" });
+    const settingsToggle = findElement(tree, element => element.type === "button" && String(element.props.className).includes("graph-settings-toggle"));
+    settingsToggle.props.onClick();
+    tree = flushRender({ apiRequest, workspaceId: "workspace-a" });
+    expect(findElement(tree, element => element.type === "section" && element.props.role === "dialog" && element.props.className === "graph-settings-overlay")).toBeTruthy();
+    expect(findElement(tree, element => element.type === "button" && textContent(element).includes("Quit settings"))).toBeTruthy();
+  });
+
+
+  it("preserves Graph focus and settings state when the authenticated API callback rotates", async () => {
+    const first = createApi();
+    let tree = await renderLoaded(first.apiRequest);
+    const focusToggle = findElement(tree, element => element.type === "button" && String(element.props.className).includes("graph-focus-toggle"));
+    focusToggle.props.onClick();
+    tree = flushRender({ apiRequest: first.apiRequest, workspaceId: "workspace-a" });
+    expect(findElement(tree, element => element.type === "div" && String(element.props.className).includes("graph-focus-mode"))).toBeTruthy();
+
+    const second = createApi();
+    tree = flushRender({ apiRequest: second.apiRequest, workspaceId: "workspace-a" });
+    expect(findElement(tree, element => element.type === "div" && String(element.props.className).includes("graph-focus-mode"))).toBeTruthy();
+    const settingsToggle = findElement(tree, element => element.type === "button" && String(element.props.className).includes("graph-settings-toggle"));
+    settingsToggle.props.onClick();
+    tree = flushRender({ apiRequest: second.apiRequest, workspaceId: "workspace-a" });
+    expect(findElement(tree, element => element.type === "section" && element.props.role === "dialog" && element.props.className === "graph-settings-overlay")).toBeTruthy();
   });
 
 });
