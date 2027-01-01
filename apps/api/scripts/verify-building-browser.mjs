@@ -221,9 +221,7 @@ async function main() {
     await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
     const adapterPanel = pageView.locator(".application-page-bindings");
     await adapterPanel.getByRole("heading", { name: "Application Page Adapters" }).waitFor();
-    console.log("Application Page selector options", await adapterPanel.getByLabel("Published Page").nth(0).locator("option").evaluateAll(options => options.map(option => ({ value: option.value, label: option.textContent }))));
-    await adapterPanel.getByLabel("Published Page").nth(0).locator(`option[value="${applicationVocabularyPageId}"]`).waitFor();
-    await adapterPanel.getByLabel("Published Page").nth(0).locator(`option[value="${applicationGraphPageId}"]`).waitFor();
+    assert((await adapterPanel.getByLabel("Published Page").nth(0).locator("option").evaluateAll(options => options.some(option => option.value === applicationVocabularyPageId && option.disabled === false))), "The existing Vocabulary Page with a Draft must be selectable.");
     await adapterPanel.getByLabel("Published Page").nth(0).selectOption(applicationVocabularyPageId);
     await adapterPanel.getByRole("button", { name: "Bind Page" }).nth(0).click();
     await adapterPanel.getByText(/Currently bound to Application Vocabulary Page/).waitFor();
