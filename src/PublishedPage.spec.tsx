@@ -172,3 +172,35 @@ describe("Existing Page Edit Mode entry visibility", () => {
     expect(html).toContain("Open Drafts &amp; Pages to fix");
   });
 });
+
+describe("Embedded Application Page rendering", () => {
+  it("does not create a transform containing an ApplicationRegion when all offsets and rotation are zero", () => {
+    const html = renderToStaticMarkup(
+      <PublishedPage
+        page={{ title: "Graph shell", slug: "graph-shell" }}
+        embedded
+        content={{ schemaVersion: 1, root: { id: "root", type: "Section", props: {}, children: [
+          { id: "region", type: "ApplicationRegion", props: { regionKey: "GRAPH" }, children: [] },
+        ] } }}
+        renderApplicationRegion={() => <section>Graph runtime</section>}
+      />,
+    );
+    expect(html).toContain("Graph runtime");
+    expect(html).not.toContain("transform:");
+  });
+
+  it("uses application theme text and transparent default Section surfaces when embedded", () => {
+    const html = renderToStaticMarkup(
+      <PublishedPage
+        page={{ title: "Graph shell", slug: "graph-shell" }}
+        embedded
+        content={{ schemaVersion: 1, root: { id: "root", type: "Section", props: {}, children: [
+          { id: "text", type: "Text", props: { text: "Theme-aware text" }, children: [] },
+        ] } }}
+      />,
+    );
+    expect(html).toContain("var(--color-text-primary, #172238)");
+    expect(html).toContain("background:transparent");
+    expect(html).not.toContain("color:#172238");
+  });
+});
