@@ -275,7 +275,7 @@ async function main() {
       const root = Array.from(document.querySelectorAll(".workspace-main main")).at(-1);
       if (!root) return null;
       const section = root.querySelector("section");
-      const expectedColor = getComputedStyle(document.documentElement).getPropertyValue("--color-text-primary").trim();
+      const probe = document.createElement("span"); probe.style.color = "var(--color-text-primary, #172238)"; root.append(probe); const expectedColor = getComputedStyle(probe).color; probe.remove();
       return {
         color: getComputedStyle(root).color,
         expectedColor,
