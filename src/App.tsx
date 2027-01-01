@@ -627,8 +627,7 @@ export default function App() {
           page={{ title: customPage.title, slug: customPage.slug }}
           showEditEntryPoint={showHiddenUi}
           onEditPage={showHiddenUi && account.role === "ADMIN" ? () => { setPageEditDiagnostic(""); void openExistingPageForEdit(customPage.pageId); } : undefined}
-          editDiagnostic={showHiddenUi && account.role === "ADMIN" ? customPage.editDiagnostic : undefined}
-          onOpenDrafts={showHiddenUi && account.role === "ADMIN" && customPage.editDiagnostic ? openDraftsAndPages : undefined}
+
         />}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && applicationPageState === "loading" && !applicationPage && <section className="content-card"><p role="status">Loading Vocabulary Page…</p></section>}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && applicationPageState === "error" && <section className="content-card"><p className="form-error" role="alert">{applicationPageError}</p></section>}
