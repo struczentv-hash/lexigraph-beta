@@ -420,13 +420,12 @@ The owner selected Option C — Hybrid as the canonical architecture for Existin
 - Existing application/domain state remains external to Page layout persistence. Transient form/search/selection/graph state must not be serialized into the Page document.
 - Existing Drafts reopen unchanged. A missing Draft is cloned from the active Published snapshot. Vocabulary/Graph Page, Draft and default Published provisioning remains the specifically owner-approved idempotent exception for those stable application identities.
 - Save, Preview, Publish, Rollback, authorization and revision guarantees remain unchanged. Published versions are immutable snapshots.
-- Registry version compatibility must be explicit; implementation updates cannot silently reinterpret historical instances.
+- Use one current Functional Asset implementation/renderer contract. Do not retain parallel historical renderers. If persisted structure changes incompatibly, provide an explicit tested migration; no migration is needed for implementation-only changes.
 - Legacy ApplicationRegion conversion must preserve surrounding content/history and be transactional, idempotent and failure-atomic.
 
 ### Updated delivery sequence
 
-1. **Documentation architecture baseline:** record the Hybrid decision and align Owner Decisions, The Ongoing, Development History, technical specifications and this roadmap.
-2. **Vocabulary architecture/implementation:** define the registry contract and structured instance representation; automatically provision Vocabulary assets; implement five functional blocks on the Hybrid renderer; preserve shared domain state and transient form input.
+1. **Vocabulary architecture/implementation (next PR after PR #203):** implement the already-approved Hybrid Registry contract and structured instance representation in source; automatically provision Vocabulary assets; implement five functional blocks on the shared renderer; preserve shared domain state and transient form input. No additional standalone documentation PR is planned.
 3. **Vocabulary acceptance and owner review:** verify Draft/Published isolation, renderer parity, responsive/theme fidelity, block editing constraints, legacy conversion, security and lifecycle. Stop for owner review.
 4. **Graph implementation:** begin only after explicit owner acceptance of Vocabulary; implement the four approved Graph blocks using the same architecture.
 
