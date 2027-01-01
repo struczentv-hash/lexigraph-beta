@@ -241,6 +241,7 @@ async function main() {
     await pageView.getByText("Vocabulary Shell", { exact: true }).waitFor();
     assert(!(await pageView.getByText("Vocabulary Draft Only", { exact: true }).count()), "The normal Vocabulary renderer must continue using the unchanged Published Version until Publish.");
     await pageView.getByRole("button", { name: "Admin" }).click();
+    await pageView.getByRole("button", { name: "Custom Configuration" }).click();
     await pageView.getByRole("button", { name: /Building Mode/ }).click();
     await pageView.getByRole("heading", { name: "Drafts & Pages" }).waitFor();
     await adapterPanel.getByLabel("Published Page").nth(1).selectOption(applicationGraphPageId);
