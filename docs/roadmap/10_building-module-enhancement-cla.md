@@ -294,3 +294,15 @@ The current PR #199 source increment adds an Admin-only global Edit Mode menu an
 
 This increment is partial and does not pass the Phase 6 exit gate. It currently covers existing Published Building Pages only. Vocabulary and Graph remain hard-coded React workspaces without a proven editable BuildingPage/Draft representation. Existing custom Page navigation still uses Navigation Triggers, so direct Admin access independent of Triggers remains outstanding. Cross-Page desktop/mobile Chromium acceptance, broader adapter/renderer integration, and exact-final-head Push/PR CI remain required. No production deployment or production test is claimed.
 
+### 8.2 Application destination binding and protected runtime region
+
+PR #199 now introduces the first end-to-end implementation for the two approved application destinations:
+- A nullable unique `BuildingPage.applicationPageKey` field binds an existing Page to the code-owned `VOCABULARY` or `GRAPH` key.
+- The new `ApplicationRegion` Component is the explicit protected runtime boundary. The Draft and active Published Version must each contain exactly one region with the matching key; hidden or nested regions are rejected.
+- The normal application renderer and Shared Visual Editor consume the same Building Component tree. The normal renderer mounts the existing Vocabulary/Graph React workspace inside the protected region; the editor renders a protected placeholder and edits only the surrounding structured tree.
+- Admin binding and exact Edit Mode resolver routes are protected by ADMIN authorization. Authenticated USER accounts may read the Published application Page but cannot bind or edit it.
+- Binding requires an existing Page, existing Draft and active Published Version. Save Draft, Publish and rollback validate region integrity. No implicit Draft creation or Published mutation is allowed.
+- Application destinations are reached through their normal app navigation and do not depend on Navigation Triggers. If unbound, the original React workspace remains available and Admin can configure a binding through Drafts & Pages.
+
+The implementation is still awaiting exact-head CI and Chromium acceptance. No production deployment or production test is claimed.
+
