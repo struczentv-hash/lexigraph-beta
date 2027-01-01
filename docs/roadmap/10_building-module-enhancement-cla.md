@@ -353,6 +353,27 @@ PR #199 is merged, but its implementation does not yet satisfy this clarified co
 
 ## 8D. PR #201 — Universal Page Edit Mode correction (1 January 2027)
 
+**Status:** Owner-approved integrated corrective implementation. The initial single-ApplicationRegion design is superseded by the functional-block pivot recorded below.
+
+PR #201 remains one integrated PR. Its current delivery sequence is Vocabulary first, owner review, then Graph. The work must preserve the global Admin-only Edit Mode contract and all Shared Visual Editor security/lifecycle safeguards.
+
+### Functional-block pivot (1 January 2027)
+
+- Vocabulary blocks: Page title; Word List; Add/Edit Word form; Selected Word information; Sense list.
+- Graph blocks: Page title/actions; Graph canvas including toolbar; Bond Management; Clusters. Graph is gated until Vocabulary has been presented and accepted by the owner.
+- Each block appears by a clear name on Canvas and Layers, previews the real application UI, and is selectable for layout-only position/order/size/style/visibility changes. Desktop and Mobile layouts are independent.
+- Functional blocks cannot be deleted or duplicated. Hidden blocks remain in Layers and can be restored. Ordinary Text/Image components may be added around them.
+- Existing domain behavior and shared state remain intact. Layout persistence/token refresh must not lose transient form input. Graph full-screen and dialogs must continue to work after Graph is split.
+- Edit opens immediately. The owner authorizes automatic Page, Draft and default Published version provisioning for Vocabulary and Graph. Default layout matches current UI on Desktop/Mobile and Light/Dark themes.
+- Legacy single-ApplicationRegion pages must retain surrounding content and history; replace only the legacy block through transactional, idempotent conversion with failure atomicity.
+- No merge, production migration, deployment or production testing. Development/CI migrations only in isolated environments.
+
+### Vocabulary-first exit gate
+
+On a clean test database, verify all five blocks on Canvas/Layers, faithful preview, layout manipulation, independent responsive layout, no delete/duplicate, hidden restoration, ordinary component insertion, shared selected-word state, add/edit workflows, transient input preservation across token refresh/layout save, legacy content preservation, and Draft/Publish behavior. Present the result to the owner and stop before Graph work.
+
+**Git attribution:** The Grand Prophet.
+
 **Status:** Owner-approved; initial frontend implementation and regression coverage are in the PR branch. Exact-head CI and Chromium acceptance remain pending.
 
 PR #200 is merged. The owner approved one integrated PR #201 to correct the remaining mismatch in PR #199.
