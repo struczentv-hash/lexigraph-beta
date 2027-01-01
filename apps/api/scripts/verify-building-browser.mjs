@@ -201,6 +201,7 @@ async function main() {
     await pageView.goto(`${base}/vocabulary`);
     await pageView.locator(".edit-mode-menu summary").click();
     await hiddenUiLabel.click();
+    await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
     await hiddenUiLabel.click();
