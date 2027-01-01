@@ -813,3 +813,19 @@ The owner supersedes the earlier single-ApplicationRegion approach for the Vocab
 - Git attribution: The Grand Prophet.
 
 Authoritative technical details: [Existing Page Edit Mode](technical/UI%20Building%20Module/15_Existing_Page_Edit_Mode.md).
+
+
+## 2027-01-01 — Verification clarification: Vocabulary Edit Mode
+
+The owner confirmed after PR #201 merge that the global UI visibility toggle works correctly. The subsequent Vocabulary Edit attempt showed that Page asset/Draft provisioning and functional-block implementation are still absent from the merged source. This is an implementation gap, not a change to the approved product decision.
+
+The already-approved corrective requirements remain authoritative:
+- Vocabulary Edit must provision and resolve its exact structured Page, Draft and default Published Version automatically and idempotently when absent.
+- Vocabulary must expose the five approved functional blocks: Page title, Word List, Add/Edit Word form, Selected Word information and Sense list.
+- The normal Page renderer and Shared Visual Editor must use the same structured functional-block representation while preserving the existing Vocabulary domain state and interactions.
+- Existing user-authored Page/Draft/Published content must never be overwritten. Any legacy single-ApplicationRegion conversion must be transactional, idempotent and preserve surrounding components and history.
+- Graph work remains gated until the owner has reviewed and accepted Vocabulary.
+- The merge of PR #201 and its generic CI results do not waive these requirements and do not prove Vocabulary editing is available.
+
+No new product or architecture decision is introduced by this clarification.
+**Git attribution:** The Grand Prophet.
