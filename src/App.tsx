@@ -238,11 +238,11 @@ export default function App() {
   }, [apiRequest]);
 
 
-  const openApplicationPageForEdit = useCallback(async (key: ApplicationPageKey) => {
+  const openApplicationPageForEdit = useCallback(async (key: ApplicationPageKey, expectedPageId: string) => {
     setCustomPageLoading(true);
     setCustomPageError("");
     try {
-      const adapter = createApplicationPageAdapter(key);
+      const adapter = createApplicationPageAdapter(key, expectedPageId);
       const resolved = await apiRequest<{ pageId: string; draftId: string; revision: number }>(adapter.editModeEndpoint);
       const target = adapter.editorPath(resolved.pageId);
       window.history.pushState({ buildingMode: true, destination: "edit", pageId: resolved.pageId, applicationPageKey: key }, "", target);
@@ -611,7 +611,7 @@ export default function App() {
           onOpenDrafts={showHiddenUi && account.role === "ADMIN" && customPage.editDiagnostic ? openDraftsAndPages : undefined}
         />}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && applicationPageState === "loading" && <section className="content-card"><p role="status">Loading Vocabulary Page…</p></section>}
-        {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && applicationPage?.key === "VOCABULARY" && <PublishedPage content={applicationPage.content} page={applicationPage.page} showEditEntryPoint={showHiddenUi} onEditPage={showHiddenUi && account.role === "ADMIN" ? () => { void openApplicationPageForEdit("VOCABULARY"); } : undefined} renderApplicationRegion={key => key === "VOCABULARY" ? <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} /> : null} />}
+        {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && applicationPage?.key === "VOCABULARY" && <PublishedPage content={applicationPage.content} page={applicationPage.page} showEditEntryPoint={showHiddenUi} onEditPage={showHiddenUi && account.role === "ADMIN" ? () => { void openApplicationPageForEdit("VOCABULARY", applicationPage.pageId); } : undefined} renderApplicationRegion={key => key === "VOCABULARY" ? <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} /> : null} />}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && applicationPageState === "unbound" && showHiddenUi && account.role === "ADMIN" && <section className="content-card"><strong>Vocabulary adapter is not configured.</strong><p className="building-muted">Bind an existing Published Page containing one matching ApplicationRegion to make this destination editable.</p><button type="button" onClick={openDraftsAndPages}>Configure Application Page Adapter</button></section>}
         {!customPage && !customPageLoading && !customPageError && page === "vocabulary" && activeWorkspaceId && applicationPageState === "unbound" && <VocabularyWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
         {!customPage && !customPageLoading && !customPageError && <>
@@ -627,7 +627,7 @@ export default function App() {
         {page === "tsv-import" && activeWorkspaceId && <TsvImportWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} workspaceName={workspaces.find(item => item.id === activeWorkspaceId)?.name ?? "Selected Workspace"} />}
         {page === "packs" && activeWorkspaceId && <VocabularyPackWorkspace apiRequest={apiRequest} activeWorkspaceId={activeWorkspaceId} />}
         {page === "graph" && activeWorkspaceId && applicationPageState === "loading" && <section className="content-card"><p role="status">Loading Graph Page…</p></section>}
-        {page === "graph" && activeWorkspaceId && applicationPage?.key === "GRAPH" && <PublishedPage content={applicationPage.content} page={applicationPage.page} showEditEntryPoint={showHiddenUi} onEditPage={showHiddenUi && account.role === "ADMIN" ? () => { void openApplicationPageForEdit("GRAPH"); } : undefined} renderApplicationRegion={key => key === "GRAPH" ? <GraphWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} /> : null} />}
+        {page === "graph" && activeWorkspaceId && applicationPage?.key === "GRAPH" && <PublishedPage content={applicationPage.content} page={applicationPage.page} showEditEntryPoint={showHiddenUi} onEditPage={showHiddenUi && account.role === "ADMIN" ? () => { void openApplicationPageForEdit("GRAPH", applicationPage.pageId); } : undefined} renderApplicationRegion={key => key === "GRAPH" ? <GraphWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} /> : null} />}
         {page === "graph" && activeWorkspaceId && applicationPageState === "unbound" && showHiddenUi && account.role === "ADMIN" && <section className="content-card"><strong>Graph adapter is not configured.</strong><p className="building-muted">Bind an existing Published Page containing one matching ApplicationRegion to make this destination editable.</p><button type="button" onClick={openDraftsAndPages}>Configure Application Page Adapter</button></section>}
         {page === "graph" && activeWorkspaceId && applicationPageState === "unbound" && <GraphWorkspace apiRequest={apiRequest} workspaceId={activeWorkspaceId} />}
         {page === "history" && <HistoryWorkspace apiRequest={apiRequest} isAdmin={account.role === "ADMIN"} />}
