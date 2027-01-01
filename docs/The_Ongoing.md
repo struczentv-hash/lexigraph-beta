@@ -133,7 +133,7 @@ PR #200 is now **Merged** at `1da4405507842b14a7c19f7827aeaf4fabdc9a69`. The PR 
 - For a Page with no safe existing structured editable asset/Draft, keep the Page button available and show a clear technical diagnostic after click. Never silently create a Draft, fall back to another Page, or direct the Admin to configure adapter infrastructure.
 - Keep Navigation Triggers independent. Preserve the Shared Visual Editor, ADMIN backend guards, revision checks, Draft-only save, Preview, Publish/Rollback and Published Version isolation.
 - Do not flatten React/DOM/screenshots into Building Components. Protected runtime regions remain protected and are not falsely advertised as editable.
-- Remove or retire Admin-facing manual Application Page binding UX from the normal Edit Mode journey. Preserve data and schema compatibility unless an independently justified migration is approved.
+- Remove or retire Admin-facing manual Application Page binding UX from the normal Edit Mode journey. Preserve data and schema compatibility unless an independently justified migration is approved. ApplicationRegion is hidden from the Component palette, Layers tree and property editor; its runtime slot remains protected.
 
 ### Delivery
 
