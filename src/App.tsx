@@ -619,7 +619,7 @@ export default function App() {
       <div className="page-content" data-media-panel="page-content">
         {notice && <p className="notice-banner" role="status">{notice}</p>}
         {pageEditDiagnostic && <section className="content-card" role="status" aria-label="Edit Mode diagnostic"><strong>Edit is unavailable for this Page.</strong><p>{pageEditDiagnostic}</p></section>}
-        {!customPage && showHiddenUi && account.role === "ADMIN" && !(page === "vocabulary" && applicationPage?.key === "VOCABULARY") && !(page === "graph" && applicationPage?.key === "GRAPH") && <div className="page-edit-entry-point"><button type="button" className="quiet-button" onClick={openCurrentPageForEdit}>Edit</button></div>}
+        {!customPage && !customPageLoading && !customPageError && showHiddenUi && account.role === "ADMIN" && !(page === "vocabulary" && applicationPage?.key === "VOCABULARY") && !(page === "graph" && applicationPage?.key === "GRAPH") && <div className="page-edit-entry-point"><button type="button" className="quiet-button" onClick={openCurrentPageForEdit}>Edit</button></div>}
         {customPageLoading && <section className="content-card"><p role="status">Opening Page…</p></section>}
         {customPageError && <section className="content-card"><p className="form-error" role="alert">{customPageError}</p></section>}
         {customPage && <PublishedPage
