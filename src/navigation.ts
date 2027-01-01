@@ -2,7 +2,7 @@ export type NavigationRole = "ADMIN" | "USER";
 export type NavigationPage =
   | "vocabulary" | "graph" | "add" | "tsv-import" | "packs"
   | "account" | "media" | "history" | "appearance"
-  | "overview" | "users" | "custom-configuration" | "custom-configuration-preview-pin" | "building-mode" | "workspaces";
+  | "overview" | "users" | "custom-configuration" | "custom-configuration-preview-pin" | "custom-configuration-edit-mode" | "building-mode" | "workspaces";
 export type NavigationChild = { page: NavigationPage; label: string };
 export type PrimaryNavigationItem = {
   id: "vocabulary" | "graph" | "add" | "account" | "appearance" | "admin";
@@ -25,7 +25,7 @@ export const PRIMARY_NAVIGATION: readonly PrimaryNavigationItem[] = [
     { page: "history", label: "Lịch sử thay đổi" },
   ] },
   { id: "appearance", label: "Giao diện", icon: "◐", landingPage: "appearance", pages: ["appearance"], children: [] },
-  { id: "admin", label: "Admin", icon: "⌑", landingPage: "overview", pages: ["overview", "users", "custom-configuration", "custom-configuration-preview-pin"], children: [
+  { id: "admin", label: "Admin", icon: "⌑", landingPage: "overview", pages: ["overview", "users", "custom-configuration", "custom-configuration-preview-pin", "custom-configuration-edit-mode"], children: [
     { page: "users", label: "Quản lý người dùng" },
     { page: "custom-configuration", label: "Custom Configuration" },
   ], adminOnly: true },

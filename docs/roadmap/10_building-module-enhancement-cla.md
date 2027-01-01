@@ -350,3 +350,58 @@ PR #199 is merged, but its implementation does not yet satisfy this clarified co
 - Phase 6 remains incomplete against the clarified owner contract. Phase 7 remains not started.
 
 **Git attribution:** The Grand Prophet.
+
+## 8D. PR #201 — Universal Page Edit Mode correction (1 January 2027)
+
+**Status:** Owner-approved integrated corrective implementation. The initial single-ApplicationRegion design is superseded by the functional-block pivot recorded below.
+
+PR #201 remains one integrated PR. Its current delivery sequence is Vocabulary first, owner review, then Graph. The work must preserve the global Admin-only Edit Mode contract and all Shared Visual Editor security/lifecycle safeguards.
+
+### Functional-block pivot (1 January 2027)
+
+- Vocabulary blocks: Page title; Word List; Add/Edit Word form; Selected Word information; Sense list.
+- Graph blocks: Page title/actions; Graph canvas including toolbar; Bond Management; Clusters. Graph is gated until Vocabulary has been presented and accepted by the owner.
+- Each block appears by a clear name on Canvas and Layers, previews the real application UI, and is selectable for layout-only position/order/size/style/visibility changes. Desktop and Mobile layouts are independent.
+- Functional blocks cannot be deleted or duplicated. Hidden blocks remain in Layers and can be restored. Ordinary Text/Image components may be added around them.
+- Existing domain behavior and shared state remain intact. Layout persistence/token refresh must not lose transient form input. Graph full-screen and dialogs must continue to work after Graph is split.
+- Edit opens immediately. The owner authorizes automatic Page, Draft and default Published version provisioning for Vocabulary and Graph. Default layout matches current UI on Desktop/Mobile and Light/Dark themes.
+- Legacy single-ApplicationRegion pages must retain surrounding content and history; replace only the legacy block through transactional, idempotent conversion with failure atomicity.
+- No merge, production migration, deployment or production testing. Development/CI migrations only in isolated environments.
+
+### Vocabulary-first exit gate
+
+On a clean test database, verify all five blocks on Canvas/Layers, faithful preview, layout manipulation, independent responsive layout, no delete/duplicate, hidden restoration, ordinary component insertion, shared selected-word state, add/edit workflows, transient input preservation across token refresh/layout save, legacy content preservation, and Draft/Publish behavior. Present the result to the owner and stop before Graph work.
+
+**Git attribution:** The Grand Prophet.
+
+**Status:** Owner-approved; initial frontend implementation and regression coverage are in the PR branch. Exact-head CI and Chromium acceptance remain pending.
+
+PR #200 is merged. The owner approved one integrated PR #201 to correct the remaining mismatch in PR #199.
+
+### Audited baseline
+
+- `src/App.tsx` owns the global toggle but renders it in the top bar.
+- `AdminCustomConfiguration` does not yet contain the required Edit Mode settings destination.
+- `PublishedPage` only renders its Edit Page control when an eligible callback or diagnostic is passed.
+- Vocabulary/Graph still require manual `applicationPageKey` bindings and matching `ApplicationRegion` content.
+- Existing API edit resolvers are ADMIN-guarded and preserve exact Page/Draft identity; this security and lifecycle baseline must be retained.
+- Other application routes are hard-coded React workspaces without a common structured BuildingPage/Draft identity.
+
+### Integrated workstreams
+
+1. **Settings location and global state:** move the sole ON/OFF control to Custom Configuration → Edit Mode; preserve one app-wide state across navigation.
+2. **Universal Page entry points:** show one Edit button in every Page context only to authenticated ADMIN accounts while ON; hide all when OFF. USER must never see the control or buttons.
+3. **Exact-target resolver:** custom Published Pages use immutable Page UUIDs. Internal application adapters must resolve automatically and invisibly; no manual binding/region/trigger setup may gate the button.
+4. **Compatibility diagnostics:** if a Page has no safe structured editable asset or existing Draft, clicking Edit explains the technical limitation. Never create a Draft implicitly, mutate Published content, or open a different Page.
+5. **Renderer/editor and lifecycle:** retain structured editable representation, protected runtime boundaries, Shared Visual Editor, ADMIN backend authorization, revision checks, Draft-only save, Preview, Publish/Rollback and Published Version isolation.
+6. **Acceptance:** API/security tests, cross-Page navigation tests, missing-Draft/no-mutation tests, exact-target tests, Chromium desktop/mobile, exact-head Push CI and PR CI.
+
+### Explicit exclusions
+
+No React/DOM/screenshot serialization, no new parallel editor, no manual Adapter/ApplicationRegion configuration journey, no Navigation Trigger prerequisite, and no production data/configuration/deployment operation. Any schema change must be justified by the audit and separately covered by migration/compatibility tests.
+
+### Delivery and exit
+
+Keep the interdependent work in one PR #201. Do not split the resolver, entry point and renderer/lifecycle into separately mergeable slices that could leave an incomplete Edit Mode. PR #201 is not complete until all acceptance gates pass. Merge and deployment remain owner-controlled.
+
+**Git attribution:** The Grand Prophet.

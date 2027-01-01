@@ -1728,3 +1728,39 @@ Git attribution: The Grand Prophet.
 - Documentation-only hotfix. No source code, schema, migration, production data, configuration or deployment changes.
 - PR #199 remains Merged; this record does not claim CI Passed, Deployed or Production Tested.
 - Git attribution: The Grand Prophet.
+
+## 2027-01-01 — PR #201 Universal Page Edit Mode correction started
+
+- Confirmed PR #200 merged at `1da4405507842b14a7c19f7827aeaf4fabdc9a69`; fetched latest `main` after the merge.
+- Audited PR #199, the current frontend navigation and PublishedPage renderer, Custom Configuration, application-page adapters, Building API controllers/services, Page/Draft schema and CLA Phase 6 documentation.
+- Confirmed the remaining mismatch: the global switch is in the app top bar; Vocabulary/Graph edit access depends on manual `applicationPageKey` binding and matching `ApplicationRegion`; other hard-coded application destinations have no shared Page/Draft resolver.
+- Started PR #201 as one integrated corrective implementation. The owner-approved contract requires a global switch at Custom Configuration → Edit Mode, Admin-only Page Edit buttons across all Page contexts, exact-target resolution, no manual Adapter/Navigation Trigger setup, and clear diagnostics when no safe existing editable asset/Draft exists.
+- No source code, schema, migration, production data, configuration or deployment changes have yet been made in this initial audit/documentation increment. Implementation and exact-head verification remain pending.
+- Git attribution: The Grand Prophet.
+
+
+## 2027-01-01 — PR #201 initial universal Edit Mode implementation increment (historical baseline)
+
+- Added the Custom Configuration → Edit Mode destination and moved the global ON/OFF switch out of the application top bar.
+- Added Page Edit entry points for in-app Page contexts, restricted to authenticated ADMIN accounts while the global switch is ON.
+- Preserved exact UUID resolution for existing custom Published Pages and already-bound application Pages.
+- This increment initially treated Vocabulary/Graph as one protected ApplicationRegion. The owner later superseded that model with independently editable functional blocks; the original work remains historical baseline and requires correction.
+- Exact-head CI and Chromium acceptance were still pending at this point. No merge, deployment or production testing was claimed.
+- Git attribution: The Grand Prophet.
+
+## 2027-01-01 — PR #201 pivot to functional Page blocks
+
+- Owner approved replacing the single ApplicationRegion editing model with named functional blocks for Vocabulary and Graph.
+- Documented the five Vocabulary blocks and four Graph blocks; Vocabulary must be implemented and presented first, with Graph gated on owner review.
+- Specified real-UI Canvas previews, named Layers items, layout-only editing, independent Desktop/Mobile layout, no delete/duplicate, hidden-block restoration and support for ordinary Text/Image components around functional blocks.
+- Recorded shared domain state and preservation of current interactions; layout save/token refresh must not discard unsaved form data.
+- Owner authorized automatic Page/Draft/default Published version provisioning for the two application destinations and safe preservation-first conversion of legacy single-region Pages.
+- No production migration, merge or deployment authorized. Git attribution: The Grand Prophet.
+
+- Added the Custom Configuration → Edit Mode destination and moved the global ON/OFF switch out of the application top bar.
+- Added Page Edit entry points for all in-app Page contexts, restricted to authenticated ADMIN accounts while the global switch is ON.
+- Preserved exact UUID resolution for existing custom Published Pages and already-bound application Pages. Pages without a safe structured asset/Draft show a diagnostic instead of silently creating a Draft or opening another Page.
+- Removed the Admin-facing Application Page binding panel and unbound Vocabulary/Graph manual setup prompts from the normal journey; existing schema and backend compatibility endpoints remain intact. Hid ApplicationRegion from manual component/layer/property editing while preserving its protected runtime slot.
+- Added Custom Configuration and navigation unit coverage; revised the Chromium Building Mode acceptance journey for the new Edit Mode location, global visibility, exact Page targeting, unsupported Page diagnostics, OFF behavior, desktop/mobile layout and USER denial.
+- Exact-head Push CI and Chromium acceptance are pending. This increment is not yet verified, merged, deployed or production tested.
+- Git attribution: The Grand Prophet.
