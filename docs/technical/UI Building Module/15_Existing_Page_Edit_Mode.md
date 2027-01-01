@@ -114,3 +114,17 @@ PR #197 is merged and provides an ADMIN-guarded exact Page/Draft resolver plus a
 PR #199 implements the approved Application Page Adapter direction and the global Hidden UI journey. Do not describe Phase 6 as complete until the global toggle, supported Page adapters, cross-Page visibility, exact-target routing, renderer/editor consistency, security and full acceptance above are implemented and verified.
 
 **Git attribution:** The Grand Prophet.
+
+## 5.3 PR #199 implementation increment — 1 January 2027
+
+The first source increment in PR #199:
+- Adds one Admin-only global Edit Mode menu with a **Show hidden UI** checkbox in the authenticated app shell.
+- Keeps the toggle state at the App level so it remains consistent while switching application destinations; resets it when a new session is established or the user signs out.
+- Gates the existing Published Building Page edit control and its Admin diagnostic/recovery UI behind the global toggle.
+- Adds `createPublishedBuildingPageAdapter`, whose key derives from the immutable BuildingPage UUID. The adapter calls the existing protected `/building/pages/:id/edit-mode` resolver and constructs an editor URL only when the resolver returns the same Page UUID.
+- Reuses the current PublishedPage renderer and Shared Visual Editor for the same schemaVersion 1 Building Component tree; it does not create a Draft or modify Published content.
+
+**Current coverage boundary:** this adapter applies to existing Published Building Pages only. Vocabulary and Graph are still hard-coded React workspaces and are not registered as editable adapters. Their normal domain workflows have not been integrated into a shared structured editable representation. The existing in-app route to a custom Published Page is still reached through the current Navigation Trigger flow; therefore the no-Trigger prerequisite is not yet met. Do not mark these application destinations as supported or show them as editable until their exact structured assets, renderer integration and protected runtime boundaries are implemented and tested.
+
+**Pending:** Admin access to supported Pages without Navigation Triggers; explicit adapter coverage for the approved application destinations; cross-Page desktop/mobile Chromium acceptance; backend mapping/authorization tests for any new adapter endpoint; and exact-final-head Push and PR CI. Phase 6 remains in progress.
+
