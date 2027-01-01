@@ -21,6 +21,7 @@ let page = { id: pageId, title: "Browser Test Page", slug: "browser-test-page", 
 const contextualDraft = { id: "00000000-0000-4000-8000-000000000221", pageId: contextualPageId, revision: 1, content: blank };
 const contextualPage = { id: contextualPageId, title: "Contextual Edit Page", slug: "contextual-edit-page", exposure: "NAVIGATION", activeVersionNumber: 1, draft: contextualDraft };
 let rejectContextualEditMode = false;
+let mockRole = "ADMIN";
 let savedContent = null;
 let lastPutContent = null;
 let failNextSaves = 0;
@@ -65,7 +66,7 @@ async function main() {
       if (path === "/api/health/ready") return json(route, 200, { status: "READY", service: "lexigraph-api", dependencies: { database: "READY" } });
       if (path === "/api/auth/setup-status") return json(route, 200, { adminExists: true });
       if (path === "/api/auth/login") return json(route, 200, { accessToken: "building-test-access", refreshToken: "building-test-refresh", tokenType: "Bearer", expiresIn: 900 });
-      if (path === "/api/auth/me") return json(route, 200, { id: "00000000-0000-4000-8000-000000000010", username: "owner", role: "ADMIN", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
+      if (path === "/api/auth/me") return json(route, 200, { id: "00000000-0000-4000-8000-000000000010", username: "owner", role: mockRole, createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
       if (path === "/api/users/me/appearance") return json(route, 200, { mode: "light", accentColor: "#4f46e5" });
       if (path === "/api/workspaces") return json(route, 200, []);
       if (path === "/api/media/me") return json(route, 200, { avatar: null, avatarInitial: "O", preferences: [] });
@@ -127,6 +128,8 @@ async function main() {
     await hiddenUiToggle.waitFor();
     assert(!(await hiddenUiToggle.isChecked()), "Global Hidden UI must default to OFF after sign-in.");
     await hiddenUiToggle.check();
+    await pageView.getByRole("button", { name: "Từ vựng", exact: true }).click();
+    assert(await hiddenUiToggle.isChecked(), "Global Hidden UI state must survive navigation between application Pages.");
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).waitFor();
     await pageView.getByRole("button", { name: "Contextual Edit Page", exact: true }).click();
     await pageView.getByRole("button", { name: "Edit Page", exact: true }).waitFor();
@@ -742,6 +745,15 @@ async function main() {
     await pageView.getByRole("button", { name: "Admin", exact: true }).click();
     await pageView.getByRole("button", { name: "Custom Configuration", exact: true }).click();
     await pageView.getByRole("heading", { name: "Custom Configuration" }).waitFor();
+    await pageView.getByRole("button", { name: "Sign out", exact: true }).click();
+    mockRole = "USER";
+    await pageView.getByLabel("Username").fill("member");
+    await pageView.getByLabel("Password").fill("test-password");
+    await pageView.getByRole("button", { name: /Sign in/ }).click();
+    await pageView.locator(".profile-chip small").getByText("USER", { exact: true }).waitFor();
+    assert(await pageView.locator(".edit-mode-menu").count() === 0, "Ordinary USER accounts must not see the global Edit Mode menu.");
+    console.log("✓ Global Hidden UI defaults OFF, persists across application navigation, hides entry points when OFF, and is absent for USER accounts.");
+
     console.log("✓ Chromium Building Mode: Phase 4 required Icon.name validation, Page Link/A001 target validation, offline→online recovery, Layers drag/drop persistence, full Draft-tree reload equality and Live/Full Preview isolation; Phase 3 responsive viewports, Undo/Redo, concurrent-save safety, failed-save recovery and revision conflicts; Phase 1/2 editor acceptance.");
   } finally {
     await browser.close();
