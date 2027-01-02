@@ -92,7 +92,6 @@ async function main() {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   try {
     const pageView = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    pageView.on("console", message => { if (message.text().startsWith("MULTIDRAG_")) console.log(message.text()); });
     await pageView.route("https://lexigraph-beta.onrender.com/api/**", async route => {
       const request = route.request(), url = new URL(request.url()), path = url.pathname, method = request.method();
       if (method === "OPTIONS") return route.fulfill({ status: 204, headers, body: "" });
@@ -520,24 +519,16 @@ async function main() {
     assert(await pageView.getByRole("button", { name: /Ungroup Container/ }).isDisabled(), "Ungrouping must remain disabled until Building Module 2.2.2.");
     assert(savedContent.root.children.every(node => node.children.length === 0), "Phase 2 must not introduce child hierarchy through component grouping.");
 
-    // Canvas drag/drop must reorder the persisted Draft tree, not only the visible nodes.
-    const layerDragSourceId = savedContent.root.children[0].id;
-    const layerDragTargetId = savedContent.root.children[1].id;
-    const layerDragSource = pageView.locator(`[data-building-node-id="${layerDragSourceId}"]`);
-    await clickExposedNode(layerDragSource);
+    // Dragging on the Canvas only positions freely; sibling order is not changed by dropping.
+    // A plain click on one member of a multi-selection must collapse to that Component.
+    const collapseSourceId = savedContent.root.children[0].id;
+    const secondNodeId = savedContent.root.children[1].id;
+    const collapseSource = pageView.locator(`[data-building-node-id="${collapseSourceId}"]`);
+    await clickExposedNode(collapseSource);
     await pageView.locator(".building-properties-title small").waitFor();
     assert(await pageView.locator(".building-properties-title small").innerText() === "Text", "Clicking a selected Canvas Component must collapse multi-selection to that single Component.");
-    await layerDragSource.dragTo(
-      pageView.locator(`[data-building-node-id="${layerDragTargetId}"]`),
-      { sourcePosition: { x: 20, y: 20 }, targetPosition: { x: 20, y: 8 } },
-    );
-    await pageView.getByRole("button", { name: "Save now" }).click();
-    await pageView.getByText(/^Saved/).first().waitFor();
-    assert(savedContent.root.children[0].id === layerDragTargetId && savedContent.root.children[1].id === layerDragSourceId,
-      "Canvas drag/drop must persist the new sibling order.");
-
-    await pageView.locator(`[data-building-node-id="${layerDragSourceId}"]`).click();
-    await clickExposedNode(pageView.locator(`[data-building-node-id="${layerDragTargetId}"]`), ["Shift"]);
+    await pageView.locator(`[data-building-node-id="${collapseSourceId}"]`).click();
+    await clickExposedNode(pageView.locator(`[data-building-node-id="${secondNodeId}"]`), ["Shift"]);
     await pageView.getByText("2 Components", { exact: true }).waitFor();
 
     await pageView.getByRole("button", { name: "Copy selection" }).click();
