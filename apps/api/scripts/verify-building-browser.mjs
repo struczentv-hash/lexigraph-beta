@@ -388,13 +388,20 @@ async function main() {
     const frameCenter = { x: frameBox.x + frameBox.width / 2, y: frameBox.y + frameBox.height / 2 };
     const nodeCenter = { x: beforeDrag.x + beforeDrag.width / 2, y: beforeDrag.y + beforeDrag.height / 2 };
     assert(Math.abs(frameCenter.x - nodeCenter.x) <= 2 && Math.abs(frameCenter.y - nodeCenter.y) <= 2, "Newly added Components must be centered in the Page Canvas.");
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
+    const centeredText = savedContent.root.children.find(node => node.type === "Text");
+    assert(centeredText, "Centered Text Component must persist in the Draft.");
+    const centeredOffsetX = Number(centeredText.props.offsetX) || 0;
+    const centeredOffsetY = Number(centeredText.props.offsetY) || 0;
     await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2, beforeDrag.y + beforeDrag.height / 2);
     await pageView.mouse.down();
     await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2 + 36, beforeDrag.y + beforeDrag.height / 2 + 24, { steps: 4 });
     await pageView.mouse.up();
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
-    assert(savedContent?.root?.children?.some(node => Number(node.props.offsetX) === 36 && Number(node.props.offsetY) === 24), "Direct Canvas drag must persist the Component's new X/Y position.");
+    const draggedText = savedContent?.root?.children?.find(node => node.type === "Text");
+    assert(draggedText && Math.abs((Number(draggedText.props.offsetX) || 0) - centeredOffsetX - 36) <= 1 && Math.abs((Number(draggedText.props.offsetY) || 0) - centeredOffsetY - 24) <= 1, "Direct Canvas drag must persist the Component's new X/Y position relative to its centered placement.");
 
     const textNodeId = await canvasText.getAttribute("data-building-node-id");
     assert(textNodeId, "The inserted Text Component must expose its stable node ID.");
