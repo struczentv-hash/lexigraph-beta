@@ -1,3 +1,13 @@
+## 2027-01-02 — Building Mode UI Rework detailed development roadmap v0.2 approved
+
+- Owner approved the detailed Roadmap v0.2 after reviewing the proposed phase-by-phase plan.
+- Added goals, implementation scope, acceptance criteria and dependencies for Phases 1–9: Architecture & Technical Foundation; Editor Shell; Component System; Canvas Interaction; Component Settings; Editor Controls; Persistence & Version Management; Responsive Behavior & Polish; Integration & QA.
+- Recorded the proposed PR-A through PR-I sequence, retaining the one-PR-at-a-time rule and review gate between increments.
+- Preserved the 2.2.1 baseline, 2.2.2 deferrals, three-region Editor, no-Nesting boundary and approved Hybrid architecture.
+- Roadmap approval is planning approval only. It does not authorize implementation, merge, deployment or production operations.
+- Documentation-only change. No source, schema, migration, tests, production data, configuration or deployment changes are included.
+- Git attribution: The Grand Prophet.
+
 ## 2027-01-02 — Building Mode UI Rework Roadmap v0.1 documentation baseline
 
 - Re-verified repository `main` at `404abc4b0ea36a2438c3c6ebf4fb8ddceac3c8f0`; PR #204 and PR #205 are merged. PR #205 is not active.
