@@ -1,45 +1,51 @@
 # The Ongoing
 
-**Updated:** 1 January 2027  
+**Updated:** 2 January 2027  
 **Documented by:** The Grand Prophet
 
 ## Current focus
 
-Lexigraph 2.1 — UI Building Module, Roadmap 10 (Building Module Enhancement — CLA).
+Building Mode UI Rework — approved Roadmap v0.1, with the known design baseline assigned to Building Mode 2.2.1. The next owner PDF will support 2.2.2.
 
-## Verified baseline
+## Verified repository baseline
 
-- CLA Phases 1–5 are implemented and merged; see [Development History](Development_History.md) for PR and CI evidence.
-- PR #199 and PR #201 are merged, but the Vocabulary functional-block Edit workflow remains incomplete. The owner-confirmed failure and implementation gap are recorded in Development History.
-- PR #202 is a documentation-only merge; it did not implement Vocabulary provisioning or functional blocks.
-- PR #203 merged at `435fd7e`; it records the Hybrid architecture and owner corrections. PR #204 is merged at `4257c5899b23f5f52dba534812021fe853c2ce87`; its CI passed, but its initial Published Vocabulary layout has a width-propagation defect. PR #205 is the active Vocabulary rendering hotfix.
+- Current `main`: `404abc4b0ea36a2438c3c6ebf4fb8ddceac3c8f0`.
+- PR #204 is merged; its Hybrid Vocabulary functional assets are implemented.
+- PR #205 is merged at the current `main` head. Its Published Vocabulary width/layout hotfix is merged; do not describe PR #205 as active.
+- Roadmap 08 (UI Building Module) remains a distinct historical roadmap whose remaining scope was indefinitely deferred.
+- Roadmap 10 (Building Module Enhancement — CLA) remains a separate track. Do not conflate its CLA phases with Building Mode UI Rework Roadmap v0.1.
 
-## Approved architecture
+## Building Mode UI Rework — owner-approved baseline
 
-- Option C — Hybrid: Draft owns an independent clone of the Page component tree and mutable component-instance configuration.
-- Published and Draft never share mutable component trees or layout/style/responsive/visibility configuration.
-- One current code-owned Functional Asset implementation/renderer contract is shared by reference. Do not maintain parallel historical renderers.
-- If persisted structure changes incompatibly, provide an explicit tested migration. Do not add migrations for conceptual-only changes.
-- Domain state and transient form/search/selection/graph state remain outside persisted Page layout.
-- Existing Drafts reopen unchanged. If absent, create a Draft by cloning the active Published snapshot. Vocabulary/Graph may be idempotently provisioned with Page, Draft and default Published Version when absent.
-- Vocabulary is first. Graph remains gated until Vocabulary is presented and accepted by the owner.
+- Roadmap v0.1 is approved. Phase 0 is officially temporarily closed.
+- All known design decisions before the next PDF belong to Building Mode 2.2.1. The next PDF supports 2.2.2.
+- Editor has exactly three regions: Topbar [3], Canvas and Toolbar [1].
+- Toolbar [1] switches between State Comps and State Setting Comps. The Nest tab remains fixed at its far right; Nesting itself is not implemented in 2.2.1.
+- Top-level groups: BLOCK, Interactive (BUTTON and INPUT), TEXT and IMG.
+- BLOCK currently supports Rectangle/Square and Circle/Ellipse. Dimensions use px. BLOCK and INPUT use Fill Color, Stroke Color and adjustable Stroke Width. Rectangle/Square additionally support Rounded; Circle/Ellipse do not.
+- INPUT uses Placeholder, Length, Width, Fill Color, Stroke Color and Stroke Width.
+- BUTTON inherits BLOCK properties. Its future ability to contain BLOCK/TEXT is deferred to 2.2.2.
+- Canvas uses freeform placement by default; added components start centered and are selected. Snap defaults OFF. Multi-select uses Shift + Click.
+- Right-click does not select the target. Context menu: Copy, Paste, Duplicate, Delete. Empty Clipboard Paste does nothing; Paste without a selection places at Canvas center; Paste with a selection is offset near it. Duplicate is offset near the original. Delete has no confirmation.
+- Topbar [3] supports Hidden/Expanded states; Draft Name is editable; Save is manual; Fit Zoom resets the camera to full Page; Undo/Redo history is session-only and progressively pruned. Suggest More is excluded.
+- A Layer button and basic Layer behavior exist: earlier-added components are in front of later-added components. Layer Settings and detailed Layer-button behavior are deferred to 2.2.2.
+- No Nesting mechanism exists in 2.2.1. Nesting and all hierarchy interactions are deferred to 2.2.2.
+- Detailed Draft/revision/Preview/Publish/Reload persistence decisions will be calculated after UI Rework completion, while the approved Hybrid architecture remains in force.
 
-## Vocabulary implementation contract
+Normative baseline and roadmap: [Building Mode UI Rework Roadmap v0.1](roadmap/11_building-mode-2.2.1.md).
 
-- Five blocks: Page title; Word List; Add/Edit Word form; Selected Word information; Sense list.
-- Canvas and Layers expose each block by name. Preview uses the real UI; Editor interactions change layout, not domain data.
-- Blocks can be selected, moved, reordered, resized, styled and hidden/restored. They cannot be deleted or duplicated.
-- Canvas uses freeform spatial placement inspired by Canva: drag components to new positions, insert between/around other components, show live alignment guides and support snapping.
-- Desktop and Mobile layouts are independently configurable. Default layout matches the current UI in both themes and viewports.
-- Ordinary components such as Text and Image may be added around functional blocks.
-- Shared application state remains connected across blocks. Layout saves/token refresh must not discard transient form input.
-- Existing owner-authored content and history must be preserved during transactional, idempotent legacy conversion.
+## Delivery safeguards
 
-## Delivery and safety
+- Verify latest `main`, relevant docs and PRs before every development task.
+- Documentation first; one PR at a time.
+- Keep Proposed, Approved, Implemented, CI Passed, Merged, Deployed and Production Tested distinct.
+- No merge, production migration/data operation, production configuration change or deployment without explicit owner approval.
 
-- PR #204 delivered the Vocabulary source implementation. PR #205 corrects functional-block width propagation in Published rendering and the default two-column proportions. Graph remains gated until Vocabulary owner review.
-- Verify current main, relevant docs and recent PRs before implementation. Vocabulary acceptance and owner review are required before Graph work.
-- Exact-head Push CI and PR CI plus isolated API/database/browser acceptance are required.
-- No production migration, production data mutation, credential/configuration change, deployment or production testing without explicit owner approval.
+**Git attribution:** The Grand Prophet.
 
-See [Roadmap 10](roadmap/10_building-module-enhancement-cla.md), [Owner Decisions](Owner_Decisions.md), and [Existing Page Edit Mode](technical/UI%20Building%20Module/15_Existing_Page_Edit_Mode.md) for normative detail.
+
+## Detailed development roadmap v0.2 — owner-approved
+
+The owner approved the detailed Building Mode UI Rework Development Roadmap v0.2 on 2 January 2027. It expands the approved phases 1–9 into goals, implementation work, acceptance criteria, dependencies and a proposed one-PR-at-a-time sequence (PR-A through PR-I). The roadmap preserves the 2.2.1 baseline, the 2.2.2 deferrals and the Hybrid architecture. Approval is planning approval only; it does not authorize implementation, merge, deployment or production operations.
+
+Normative detailed plan: [Building Mode UI Rework — Detailed Development Roadmap v0.2](roadmap/12_building-mode-ui-rework-v0.2.md).

@@ -83,3 +83,10 @@ The current owner-approved direction is a global Admin-only Edit Mode toggle tha
 Existing Page editing uses Option C — Hybrid. Draft and Published versions own independent Page component trees and mutable component-instance configuration. Functional asset type definitions and renderer implementations are resolved from a shared code-owned Functional Asset Registry; registry definitions are not mutable Page content. The normal renderer and editor Canvas preview share the same registered implementation, with different interaction policies. Application/domain state remains external to persisted layout data.
 
 This direction supersedes the former assumption that hard-coded application UI is categorically outside future Existing Page editing, while retaining the rule that arbitrary React/DOM/screenshot output must never be flattened into Building Components. Vocabulary is the first implementation and owner-review gate; Graph remains blocked until Vocabulary is accepted. Full lifecycle, compatibility, provisioning and conversion requirements are specified in technical specification 15.
+
+## Building Mode UI Rework — 2.2.1 / 2.2.2 versioned direction (2 January 2027)
+
+The owner-approved Building Mode UI Rework Roadmap v0.1 is documented separately in [Roadmap 11](../../roadmap/11_building-mode-2.2.1.md). All known decisions before the next owner PDF belong to 2.2.1; the next PDF supports 2.2.2. Phase 0 is temporarily closed.
+
+This is a new versioned UI direction and must not be conflated with the historical Roadmap 08 or Roadmap 10 (CLA). For 2.2.1, the Editor has exactly three regions (Topbar [3], Canvas, Toolbar [1]); no Nesting mechanism exists; Nesting and detailed hierarchy behavior are deferred to 2.2.2. The Roadmap 11 document is authoritative for the current component groups, specified BLOCK/INPUT properties, Canvas interactions, Topbar and Layer behavior, and deferred decisions.
+

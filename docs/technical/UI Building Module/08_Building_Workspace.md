@@ -1,3 +1,5 @@
+> **Version scope notice (2 January 2027):** The three-region Editor layout and interaction contract for Building Mode UI Rework 2.2.1 is defined in [Building Mode UI Rework Roadmap v0.1](../../roadmap/11_building-mode-2.2.1.md). This document's older left-sidebar / central-Canvas / right-Properties-Panel layout and related panel interactions are historical baseline only where they conflict with 2.2.1. The current 2.2.1 layout is exactly Topbar [3], Canvas and Toolbar [1]. Nesting is not implemented in 2.2.1; hierarchy mechanics are deferred to 2.2.2.
+
 # 08 — Building Workspace
 
 **Status:** Workspace composition approved; OPEN-040–044 contracts specified on 30 December 2026  

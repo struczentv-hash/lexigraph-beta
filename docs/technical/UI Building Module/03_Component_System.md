@@ -1,3 +1,5 @@
+> **Version scope notice (2 January 2027):** This document contains the earlier Building Mode component-system baseline. For Building Mode UI Rework 2.2.1, the current authoritative product contract is [Building Mode UI Rework Roadmap v0.1](../../roadmap/11_building-mode-2.2.1.md). In particular, the older unlimited-Nesting statement below is **not** a 2.2.1 requirement: no Nesting mechanism is currently implemented or in scope for 2.2.1; Nesting is deferred to 2.2.2. Retain the following material as the earlier component-system baseline where it does not conflict with the newer versioned contract.
+
 # 03 — Component System
 
 **Status:** Component model and OPEN-037/039 contracts documented; implementation acceptance remains in progress  

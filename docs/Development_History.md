@@ -1,3 +1,24 @@
+## 2027-01-02 — Building Mode UI Rework detailed development roadmap v0.2 approved
+
+- Owner approved the detailed Roadmap v0.2 after reviewing the proposed phase-by-phase plan.
+- Added goals, implementation scope, acceptance criteria and dependencies for Phases 1–9: Architecture & Technical Foundation; Editor Shell; Component System; Canvas Interaction; Component Settings; Editor Controls; Persistence & Version Management; Responsive Behavior & Polish; Integration & QA.
+- Recorded the proposed PR-A through PR-I sequence, retaining the one-PR-at-a-time rule and review gate between increments.
+- Preserved the 2.2.1 baseline, 2.2.2 deferrals, three-region Editor, no-Nesting boundary and approved Hybrid architecture.
+- Roadmap approval is planning approval only. It does not authorize implementation, merge, deployment or production operations.
+- Documentation-only change. No source, schema, migration, tests, production data, configuration or deployment changes are included.
+- Git attribution: The Grand Prophet.
+
+## 2027-01-02 — Building Mode UI Rework Roadmap v0.1 documentation baseline
+
+- Re-verified repository `main` at `404abc4b0ea36a2438c3c6ebf4fb8ddceac3c8f0`; PR #204 and PR #205 are merged. PR #205 is not active.
+- Recorded the owner-approved Building Mode UI Rework Roadmap v0.1 and the version boundary: known decisions belong to 2.2.1; the next owner PDF supports 2.2.2; Phase 0 is temporarily closed.
+- Documented the exact three-region Editor layout, Toolbar [1] states, component groups, current BLOCK/INPUT properties, Canvas interactions, Topbar controls, manual Save, session-only Undo/Redo history and basic Layer ordering.
+- Explicitly recorded that no Nesting mechanism exists in 2.2.1. Nesting, hierarchy interactions, Layer Settings, detailed Layer-button behavior and future BUTTON parent behavior are deferred to 2.2.2.
+- Kept Roadmap 08 and Roadmap 10 (CLA) distinct from this new UI Rework roadmap. Added supersession notices to the legacy Component System and Building Workspace specifications where their older nesting/sidebar/Properties Panel assumptions conflict with the 2.2.1 baseline.
+- Documentation-only change. No frontend/backend source, schema, migration, tests, production data, configuration or deployment changes.
+- No CI, merge, deployment or production testing is claimed.
+- Git attribution: The Grand Prophet.
+
 ## 2027-01-01 — Vocabulary Published layout width hotfix started (PR #205)
 
 - Owner reported that the unedited default Vocabulary Page renders with severely compressed Word List, WordProfile and Sense content.

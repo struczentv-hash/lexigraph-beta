@@ -873,3 +873,38 @@ This clarification is authoritative and replaces the earlier contradictory restr
 **Canvas layout rule:** Use a freeform, spatial Canvas inspired by Canva. Admins can drag components to arbitrary new positions and insert them between/around existing components. Show live alignment guides for edges, centers and alignment with other components while dragging; support snapping/alignment without forcing a rigid sequential list layout. Keep Desktop and Mobile layout configurations independent.
 
 This clarification supersedes only the earlier Draft-creation prohibitions and multi-renderer compatibility requirements identified above. All other security, exact identity, content preservation, Draft/Published isolation, revision, Preview, Publish and Rollback safeguards remain in force.
+
+
+## 2027-01-02 — Building Mode UI Rework Roadmap v0.1 approved; 2.2.1 baseline and 2.2.2 deferrals
+
+The owner approved Building Mode UI Rework Roadmap v0.1 and clarified the version boundary:
+
+- Phase 0 is officially temporarily closed. All design decisions known before the next owner PDF belong to Building Mode 2.2.1. The next PDF will support 2.2.2.
+- The Editor has exactly three regions: Topbar [3], Canvas and Toolbar [1]. Toolbar [1] has State Comps and State Setting Comps; the Nest tab remains fixed at the far right. There is currently no Nesting mechanism.
+- Top-level component groups are BLOCK, Interactive (BUTTON and INPUT), TEXT and IMG. Settings groups are named BLOCK, BUTTON, INPUT, TEXT and IMG.
+- BLOCK temporarily supports Rectangle/Square and Circle/Ellipse. All dimensions are px. Rectangle/Square have W, L and Rounded; Circle/Ellipse have Rx and Ry. BLOCK has Fill Color, Stroke Color and adjustable Stroke Width. Rounded applies only to Rectangle/Square.
+- BUTTON inherits BLOCK properties. Its future parent capability for BLOCK/TEXT is deferred to 2.2.2.
+- INPUT uses Placeholder, Length and Width in px, Fill Color, Stroke Color and adjustable Stroke Width. INPUT uses the same Fill/Stroke model as BLOCK, not a separate Border toggle.
+- Canvas component insertion is centered and auto-selects the new component. Freeform is default; Snap defaults OFF; multi-select uses Shift + Click.
+- Right-click does not select the target. Context menu options are Copy, Paste, Duplicate and Delete. Paste with an empty Clipboard has no effect; with no selected component it places at Canvas center; with a selected component it places near it with a slight offset. Duplicate is offset near the original. Delete has no confirmation. Multi-component Copy/Paste is not supported in the current scope.
+- Topbar [3] has Hidden and Expanded states. Draft Name is editable; Save is manual; Fit Zoom resets camera to full Page; Undo/Redo history is limited to the current session and progressively discards older entries. Suggest More is excluded.
+- A Layer button and basic Layer behavior exist: components added earlier appear in front of those added later. Layer Settings and detailed Layer-button behavior are deferred to 2.2.2.
+- Nesting is not part of 2.2.1. Future BLOCK containment and all Nest hierarchy interactions are deferred to 2.2.2.
+- Detailed Draft/revision/Preview/Publish persistence decisions will be calculated after UI Rework completion. The approved Hybrid architecture remains in force.
+- The owner-approved roadmap phases and detailed 2.2.1 baseline are maintained in [Building Mode UI Rework Roadmap v0.1](roadmap/11_building-mode-2.2.1.md).
+
+This is a documentation/product-direction decision. It does not claim implementation, CI, merge, deployment or production testing.
+**Git attribution:** The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode UI Rework Detailed Development Roadmap v0.2 approved
+
+The owner approves the detailed development roadmap v0.2 as the planning baseline for the Building Mode UI Rework. The approved plan expands Phases 1–9 into phase goals, implementation scope, acceptance criteria and dependencies, and records a proposed PR-A through PR-I sequence.
+
+The approval retains all existing product and architecture decisions, including the exact three-region Editor, Toolbar [1] states, component groups and 2.2.1 property scope, Canvas interactions, Topbar controls, no-Nesting boundary, 2.2.2 deferrals and the Hybrid architecture. Roadmap 08 and Roadmap 10 (CLA) remain separate tracks.
+
+**Approval boundary:** This is approval of the roadmap as a planning document only. It does not authorize implementation, source/schema changes, production operations, merge or deployment. Each phase remains subject to repository inspection, documentation-first technical design, owner review of the applicable implementation scope and the one-PR-at-a-time rule. No PR may be merged or production deployment performed without separate explicit owner approval.
+
+Normative detail: [Building Mode UI Rework — Detailed Development Roadmap v0.2](roadmap/12_building-mode-ui-rework-v0.2.md).
+
+**Git attribution:** The Grand Prophet.
