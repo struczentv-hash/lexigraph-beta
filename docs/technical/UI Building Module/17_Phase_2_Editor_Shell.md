@@ -1,7 +1,7 @@
 # Phase 2 — Editor Shell
 
 **Roadmap:** Building Mode UI Rework v0.2  
-**Implementation branch:** `feat/building-mode-phase-2-editor-shell`  
+**Implementation branch:** `feat/building-mode-phase-2-editor-shell-v2`  
 **Status:** Implemented in the PR branch; CI and owner review pending.
 
 ## Scope implemented
