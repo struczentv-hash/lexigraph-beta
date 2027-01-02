@@ -378,7 +378,7 @@ async function main() {
     assert(await zoomValue.innerText() === "100%", "The 100% control must reset Canvas zoom.");
 
     assert(await pageView.getByRole("button", { name: "ApplicationRegion", exact: true }).count() === 0, "Protected ApplicationRegion must not be exposed as a manually configurable Component.");
-    await pageView.getByRole("button", { name: "TEXT", exact: true }).click();
+    await pageView.getByRole("button", { name: /^TEXT/ }).click();
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
     const layerButtons = pageView.locator(".building-canvas-area [data-building-node-id]");
     const canvasText = layerButtons.last();
@@ -555,7 +555,7 @@ async function main() {
     
     await pageView.locator('[data-building-node-id="root"]').click();
     await pageView.locator(".building-canvas-scroll").click({ position: { x: 4, y: 4 } });
-    await pageView.getByRole("button", { name: "INTERACTIVE", exact: true }).click();
+    await pageView.getByRole("button", { name: /^INTERACTIVE/ }).click();
     await pageView.getByRole("button", { name: "Button", exact: true }).click();
     await pageView.getByRole("button", { name: "interactions", exact: true }).click();
     const actionSelect = pageView.getByLabel("Registered Action");
