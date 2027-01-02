@@ -382,6 +382,15 @@ async function main() {
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
     const layerButtons = pageView.locator(".building-canvas-area [data-building-node-id]");
     const canvasText = layerButtons.last();
+    const addedNodeId = await canvasText.getAttribute("data-building-node-id");
+    assert(addedNodeId, "Inserted Canvas Component must expose a stable node ID.");
+    await pageView.waitForFunction(id => {
+      const frame = document.querySelector(".building-page-frame");
+      const node = document.querySelector(`[data-building-node-id="${id}"]`);
+      if (!frame || !node) return false;
+      const a = frame.getBoundingClientRect(), b = node.getBoundingClientRect();
+      return Math.abs(a.left + a.width / 2 - b.left - b.width / 2) <= 2 && Math.abs(a.top + a.height / 2 - b.top - b.height / 2) <= 2;
+    }, addedNodeId);
     const frameBox = await pageView.locator(".building-page-frame").boundingBox();
     const beforeDrag = await canvasText.boundingBox();
     assert(frameBox && beforeDrag, "Inserted Canvas Component must be measurable for center-placement and pointer-drag acceptance.");
