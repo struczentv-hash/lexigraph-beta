@@ -362,6 +362,9 @@ async function main() {
     await pageView.setViewportSize({ width: 900, height: 900 });
     assert(await editorBody.getAttribute("data-toolbar-state") === "comps", "The compact Editor must open in State Comps.");
     assert(await toolbarOne.isVisible() && await editorCanvas.isVisible(), "Compact Editor must retain both approved Toolbar [1] and Canvas regions.");
+    assert(await toolbarOne.evaluate(element => getComputedStyle(element).gridRowStart) === "2", "Toolbar [1] must occupy the bottom Editor row.");
+    assert(await editorCanvas.evaluate(element => getComputedStyle(element).gridRowStart) === "1", "Canvas must occupy the main upper Editor row.");
+    assert(await toolbarOne.evaluate(element => getComputedStyle(element).gridColumnStart) === "1", "Toolbar [1] must span the Editor width.");
     assert(await nestTab.isVisible() && await nestTab.isDisabled(), "Nest must remain fixed and disabled during Phase 2.");
     await pageView.setViewportSize({ width: 390, height: 844 });
     assert(await toolbarOne.isVisible() && await editorCanvas.isVisible(), "Mobile Editor must keep Toolbar [1] and Canvas reachable.");
