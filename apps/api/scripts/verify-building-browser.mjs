@@ -525,7 +525,8 @@ async function main() {
     const layerDragTargetId = savedContent.root.children[1].id;
     const layerDragSource = pageView.locator(`[data-building-node-id="${layerDragSourceId}"]`);
     await clickExposedNode(layerDragSource);
-    await pageView.getByText("1 Component", { exact: true }).waitFor();
+    await pageView.locator(".building-properties-title small").waitFor();
+    assert(await pageView.locator(".building-properties-title small").innerText() === "Text", "Clicking a selected Canvas Component must collapse multi-selection to that single Component.");
     await layerDragSource.dragTo(
       pageView.locator(`[data-building-node-id="${layerDragTargetId}"]`),
       { sourcePosition: { x: 4, y: 4 }, targetPosition: { x: 4, y: 4 } },
