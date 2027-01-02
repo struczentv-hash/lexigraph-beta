@@ -60,4 +60,4 @@ Building Mode UI Rework 2.2.1 — Phase 2 Editor Shell. Phase 1 architecture and
 - Phase 1 PR #207 merged; merge commit `794b8c9170f0a3e9578956bc86e74fd28981ce9b` and its push CI run #4243 completed successfully.
 - Phase 2 Editor Shell implementation is on branch `feat/building-mode-phase-2-editor-shell-v2`.
 - Implemented the three-region shell, State Comps / State Setting Comps navigation, four top-level component groups, add/select transitions, empty-canvas return and fixed disabled Nest tab.
-- Phase 2 CI and owner review are pending; not merged or deployed.
+- Phase 2 PR #208 remains open and unmerged. Its latest CI attempt failed in Chromium Canvas multi-selection drag acceptance; the drag/placement implementation and regression coverage are being corrected. No production deployment or production test is claimed.
