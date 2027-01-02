@@ -1925,3 +1925,15 @@ Git attribution: The Grand Prophet.
 - Exact-head GitHub Actions run #4501 for commit `029adbd1698fd3ed64d12c4bcc1912535e6c1359` passed both CI jobs: Chromium Building Mode acceptance and frontend/backend/database checks.
 - PR #209 remains open and unmerged. No production deployment or production test is claimed.
 - Git attribution: The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode Phase 3 Component System design
+
+- Verified `main` at `58a53acb786840f9614e55fa83735a849ed80623`; PR #208 and PR #209 are merged. PR #209 exact-head CI run #4504 passed Chromium Building Mode acceptance and frontend/backend/database checks.
+- Found stale Phase 2 status in The_Ongoing, Roadmap v0.2 and Phase 1 technical baseline; The_Ongoing was synchronized in this branch. Roadmap/Phase 1 historical baseline corrections remain to be applied in the Phase 3 documentation review.
+- Audited the current Editor component type union/catalog, API allowlist and property schema, Canvas renderer, Published renderer and existing Page JSON envelope.
+- Added `docs/technical/UI Building Module/17_Phase_3_Component_System_Design.md` as the documentation-first Phase 3 technical design.
+- The design preserves the existing schemaVersion 1 envelope, legacy types, Vocabulary functional assets and Draft/Published lifecycle. No database migration is proposed at this stage.
+- Source implementation is not started. The exact Square/Circle geometry representation and numeric bounds are proposed but require owner review; no unapproved storage contract has been implemented.
+- No tests or CI for Phase 3 source have run. No merge, production migration or deployment.
+- Git attribution: The Grand Prophet.
