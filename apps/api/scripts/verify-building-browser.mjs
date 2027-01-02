@@ -433,7 +433,8 @@ async function main() {
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     const draggedText = savedContent?.root?.children?.find(node => node.type === "Text");
-    assert(draggedText && Math.abs((Number(draggedText.props.offsetX) || 0) - centeredOffsetX - 36) <= 1 && Math.abs((Number(draggedText.props.offsetY) || 0) - centeredOffsetY - 24) <= 1, "Direct Canvas drag must persist the Component's new X/Y position relative to its centered placement.");
+    const draggedOffset = draggedText ? { x: Number(draggedText.props.offsetX) || 0, y: Number(draggedText.props.offsetY) || 0 } : null;
+    assert(draggedText && Math.abs(draggedOffset.x - centeredOffsetX - 36) <= 1 && Math.abs(draggedOffset.y - centeredOffsetY - 24) <= 1, `Direct Canvas drag must persist the Component's new X/Y position relative to its centered placement. Expected ${JSON.stringify({ x: centeredOffsetX + 36, y: centeredOffsetY + 24 })}, received ${JSON.stringify(draggedOffset)}.`);
 
     const textNodeId = await canvasText.getAttribute("data-building-node-id");
     assert(textNodeId, "The inserted Text Component must expose its stable node ID.");
