@@ -195,9 +195,9 @@ async function main() {
     await vocabularyEdit.click();
     await pageView.locator(".building-editor-fullscreen").waitFor();
     const vocabularyCanvas = pageView.locator(".building-canvas-area");
-    const vocabularyLayers = await vocabularyCanvas.innerText();
-    for (const block of ["VocabularyPageTitle", "VocabularyWordList", "VocabularyAddEditForm", "VocabularySelectedWord", "VocabularySenseList"]) {
-      assert(vocabularyLayers.includes(block), "Vocabulary Editor Layers must expose the functional block " + block + ".");
+    const vocabularyNodeIds = ["vocabulary-title", "vocabulary-list", "vocabulary-form", "vocabulary-selected", "vocabulary-senses"];
+    for (const nodeId of vocabularyNodeIds) {
+      assert(await vocabularyCanvas.locator(`[data-building-node-id="${nodeId}"]`).count() === 1, "Vocabulary Editor Canvas must render the functional block node " + nodeId + ".");
     }
     const protectedWordList = pageView.locator('[data-building-node-id="vocabulary-list"]');
     await protectedWordList.click();
