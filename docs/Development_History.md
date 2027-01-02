@@ -4,7 +4,7 @@
 - Replaced the old Sidebar / Canvas / Properties editor-body layout with Toolbar [1] and Canvas under the existing Topbar [3].
 - Added State Comps and State Setting Comps, BLOCK / INTERACTIVE / TEXT / IMG group navigation, component-add/select transitions, empty-canvas return and fixed disabled Nest tab.
 - Preserved persisted Page content and existing component type data; new Phase 2 additions are inserted at the Page root to avoid introducing nesting.
-- Branch: `feat/building-mode-phase-2-editor-shell`. CI, review and merge are pending.
+- Branch: `feat/building-mode-phase-2-editor-shell-v2`. CI, review and merge are pending.
 
 ## 2027-01-02 — Building Mode UI Rework Phase 1 architecture audit and technical design started (PR-A)
 
