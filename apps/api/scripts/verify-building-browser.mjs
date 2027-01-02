@@ -480,23 +480,9 @@ async function main() {
     }
 
     await pageView.getByRole("button", { name: "advanced", exact: true }).click();
-    await pageView.getByRole("button", { name: "Group in Container" }).click();
-    await pageView.getByRole("button", { name: "Save now" }).click();
-    await pageView.getByText(/^Saved/).first().waitFor();
-    const grouped = savedContent.root.children.find(node => node.type === "Container");
-    assert(grouped?.children.length === 2 && grouped.children.every(node => multiIds.includes(node.id)), "Grouping must wrap the selected siblings in one Container without replacing child IDs.");
-    await pageView.getByRole("button", { name: "Undo" }).click();
-    await pageView.getByRole("button", { name: "Save now" }).click();
-    await pageView.getByText(/^Saved/).first().waitFor();
-    assert(savedContent.root.children.length === 2, "Undo must restore the pre-group hierarchy in one transaction.");
-    await pageView.getByRole("button", { name: "Redo" }).click();
-    await pageView.getByRole("button", { name: "Save now" }).click();
-    await pageView.getByText(/^Saved/).first().waitFor();
-    assert(savedContent.root.children.some(node => node.type === "Container"), "Redo must restore the grouped Container.");
-    await pageView.getByRole("button", { name: "Ungroup Container" }).click();
-    await pageView.getByRole("button", { name: "Save now" }).click();
-    await pageView.getByText(/^Saved/).first().waitFor();
-    assert(savedContent.root.children.length === 2 && multiIds.every(id => savedContent.root.children.some(node => node.id === id)), "Ungroup must lift the original children into the same parent.");
+    assert(await pageView.getByRole("button", { name: /Group in Container/ }).isDisabled(), "Nesting controls must remain disabled until Building Module 2.2.2.");
+    assert(await pageView.getByRole("button", { name: /Ungroup Container/ }).isDisabled(), "Ungrouping must remain disabled until Building Module 2.2.2.");
+    assert(savedContent.root.children.every(node => node.children.length === 0), "Phase 2 must not introduce child hierarchy through component grouping.");
 
     // Canvas drag/drop must reorder the persisted Draft tree, not only the visible nodes.
     const layerDragSourceId = savedContent.root.children[0].id;
