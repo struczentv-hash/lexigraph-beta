@@ -1895,3 +1895,13 @@ Git attribution: The Grand Prophet.
 - Exact-head GitHub Actions run #4442 for commit `1ccb32aa5ad74358e060a11eec7c9a19e5466528` completed successfully: Chromium browser acceptance passed and frontend/backend/database checks passed.
 - PR #209 remains open and unmerged. No production deployment or production test is claimed.
 - Git attribution: The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode Canvas drag persistence correction
+
+- The direct Canvas drag acceptance test repeatedly found the Draft still stored `offsetX=0` and `offsetY=0` after pointer movement. A prior change that relied on the React pointer path did not resolve the failure and was not treated as a fix.
+- Consolidated Canvas drag movement, snap-guide calculation, pointer-up commit and cancellation into one native Pointer Events path registered at the document capture phase. Removed the competing React pointer-move/pointer-up commit path and retained pointer capture on the dragged Component.
+- Updated the browser acceptance test to wait for the Draft's `Unsaved` state after pointer-up before invoking manual Save, and to include a pointer-event trace in failure diagnostics.
+- Exact-head GitHub Actions run #4461 for commit `47bb6b88723d75ee6cc77fb3ce9cb3dbd0f17efd` passed both jobs: frontend/backend/database checks and Chromium availability + Building Mode acceptance.
+- PR #209 remains open and unmerged. No production deployment or production test is claimed.
+- Git attribution: The Grand Prophet.
