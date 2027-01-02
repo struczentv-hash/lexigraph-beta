@@ -507,6 +507,7 @@ async function main() {
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     const movedSelection = new Map(savedContent.root.children.map(node => [node.id, node]));
+    console.log("Multi-selection drag diagnostic:", multiIds.map(id => ({ id, before: beforeOffsets.get(id), after: movedSelection.get(id)?.props })));
     for (const id of multiIds) {
       const before = beforeOffsets.get(id), after = movedSelection.get(id);
       assert(before && Number(after?.props.offsetX) === before.x + 18 && Number(after?.props.offsetY) === before.y + 12, "Canvas dragging one selected Component must move every selected sibling by the same delta.");
