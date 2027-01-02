@@ -430,6 +430,7 @@ async function main() {
     await pageView.mouse.down();
     await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2 + 36, beforeDrag.y + beforeDrag.height / 2 + 24, { steps: 4 });
     await pageView.mouse.up();
+    await pageView.getByText(/^Unsaved/).first().waitFor();
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     const draggedText = savedContent?.root?.children?.find(node => node.type === "Text");
