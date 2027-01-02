@@ -1877,3 +1877,12 @@ Git attribution: The Grand Prophet.
 - No Nesting functionality or component behavior changes are included.
 - Documentation-first hotfix branch created. Source implementation and acceptance tests are pending; no CI pass, merge, deployment or production test is claimed.
 - Git attribution: The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode Toolbar [1] bottom-position hotfix: CI syntax correction
+
+- The initial PR #209 commit failed frontend compilation because the new CSS rules were appended to `src/BuildingModeWorkspaceV2.tsx` after the TypeScript module.
+- Removed the raw CSS from the TSX module and moved the same layout rules into `src/styles.css`, which is imported by `src/main.tsx`.
+- Scope remains the owner-approved layout correction: Canvas above, Toolbar [1] below, horizontal State Comps and fixed Nest tab. No component behavior or Nesting semantics changed.
+- Corrected source is pushed to PR #209. Awaiting CI; no local browser test or CI pass is claimed.
+- Git attribution: The Grand Prophet.
