@@ -194,16 +194,17 @@ async function main() {
     await vocabularyEdit.waitFor();
     await vocabularyEdit.click();
     await pageView.locator(".building-editor-fullscreen").waitFor();
-    const vocabularyLayers = await pageView.locator(".building-layer-tree").first().innerText();
+    const vocabularyCanvas = pageView.locator(".building-canvas-area");
+    const vocabularyLayers = await vocabularyCanvas.innerText();
     for (const block of ["VocabularyPageTitle", "VocabularyWordList", "VocabularyAddEditForm", "VocabularySelectedWord", "VocabularySenseList"]) {
       assert(vocabularyLayers.includes(block), "Vocabulary Editor Layers must expose the functional block " + block + ".");
     }
-    const protectedWordList = pageView.locator('[data-building-layer-node-id="vocabulary-list"]');
+    const protectedWordList = pageView.locator('[data-building-node-id="vocabulary-list"]');
     await protectedWordList.click();
     await pageView.getByRole("button", { name: "advanced", exact: true }).click();
     assert(await pageView.getByRole("button", { name: "Duplicate selection", exact: true }).isDisabled(), "Functional Vocabulary blocks must not be duplicable.");
     assert(await pageView.getByRole("button", { name: "Delete selection", exact: true }).isDisabled(), "Functional Vocabulary blocks must not be deletable.");
-    await pageView.locator('[data-building-layer-node-id="vocabulary-selected"]').click();
+    await pageView.locator('[data-building-node-id="vocabulary-selected"]').click();
     await pageView.getByRole("button", { name: "Move up", exact: true }).click();
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
@@ -379,7 +380,7 @@ async function main() {
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
-    const layerButtons = pageView.locator(".building-layer-tree > button");
+    const layerButtons = pageView.locator(".building-canvas-area [data-building-node-id]");
     const canvasText = pageView.locator('[data-building-node-id]').filter({ hasText: "Text" }).last();
     const beforeDrag = await canvasText.boundingBox();
     assert(beforeDrag, "Inserted Canvas Component must be measurable for pointer-drag acceptance.");
@@ -425,7 +426,7 @@ async function main() {
 
 
     await layerButtons.nth(1).click();
-    await layerButtons.nth(2).click({ modifiers: ["Control"] });
+    await layerButtons.nth(2).click({ modifiers: ["Shift"] });
     await pageView.getByText("2 Components", { exact: true }).waitFor();
     const selectedCanvasNodes = await pageView.locator(".building-page-frame div").evaluateAll(elements => elements.filter(element => getComputedStyle(element).outlineWidth === "2px").length);
     assert(selectedCanvasNodes >= 2, "Canvas did not visually indicate every selected Component.");
@@ -486,20 +487,20 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent.root.children.length === 2 && multiIds.every(id => savedContent.root.children.some(node => node.id === id)), "Ungroup must lift the original children into the same parent.");
 
-    // Layers drag/drop must reorder the persisted Draft tree, not only the visible rows.
+    // Canvas drag/drop must reorder the persisted Draft tree, not only the visible nodes.
     const layerDragSourceId = savedContent.root.children[0].id;
     const layerDragTargetId = savedContent.root.children[1].id;
-    await pageView.locator(`[data-building-layer-node-id="${layerDragSourceId}"]`).click();
-    await pageView.locator(`[data-building-layer-node-id="${layerDragSourceId}"]`).dragTo(
-      pageView.locator(`[data-building-layer-node-id="${layerDragTargetId}"]`),
+    await pageView.locator(`[data-building-node-id="${layerDragSourceId}"]`).click();
+    await pageView.locator(`[data-building-node-id="${layerDragSourceId}"]`).dragTo(
+      pageView.locator(`[data-building-node-id="${layerDragTargetId}"]`),
     );
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent.root.children[0].id === layerDragTargetId && savedContent.root.children[1].id === layerDragSourceId,
-      "Layers drag/drop must persist the new sibling order.");
+      "Canvas drag/drop must persist the new sibling order.");
 
-    await pageView.locator(`[data-building-layer-node-id="${layerDragSourceId}"]`).click();
-    await pageView.locator(`[data-building-layer-node-id="${layerDragTargetId}"]`).click({ modifiers: ["Control"] });
+    await pageView.locator(`[data-building-node-id="${layerDragSourceId}"]`).click();
+    await pageView.locator(`[data-building-node-id="${layerDragTargetId}"]`).click({ modifiers: ["Shift"] });
     await pageView.getByText("2 Components", { exact: true }).waitFor();
 
     await pageView.getByRole("button", { name: "Copy selection" }).click();
@@ -519,10 +520,10 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent.root.children.length === 4, "Multi-selection delete must remove all selected roots in one transaction.");
 
-    await pageView.getByRole("button", { name: "Layers", exact: true }).click();
-    const phase2Layers = pageView.locator(".building-layer-tree > button");
+    
+    const phase2Layers = pageView.locator(".building-canvas-area [data-building-node-id]");
     await phase2Layers.nth(1).click();
-    const hiddenNodeId = await phase2Layers.nth(1).getAttribute("data-building-layer-node-id");
+    const hiddenNodeId = await phase2Layers.nth(1).getAttribute("data-building-node-id");
     await pageView.getByRole("button", { name: "advanced", exact: true }).click();
     await pageView.getByRole("checkbox", { name: "Hidden", exact: true }).check();
     await pageView.getByRole("button", { name: "Save now" }).click();
@@ -553,8 +554,8 @@ async function main() {
 
     // Select the Page root before inserting Button so keyboard arrows test freeform
     // pixel nudging rather than the intentional sibling-reorder behavior inside a Row.
-    await pageView.getByRole("button", { name: "Layers", exact: true }).click();
-    await pageView.locator('[data-building-layer-node-id="root"]').click();
+    
+    await pageView.locator('[data-building-node-id="root"]').click();
     await pageView.getByRole("button", { name: "Components", exact: true }).click();
     await pageView.getByRole("button", { name: "Button", exact: true }).click();
     await pageView.getByRole("button", { name: "interactions", exact: true }).click();
@@ -623,11 +624,11 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(findNode(savedContent?.root, node => node.type === "Button")?.props.offsetY === 10, "Ctrl/Cmd+Shift+Z must redo the most recently undone mutation.");
 
-    await pageView.getByRole("button", { name: "Layers", exact: true }).click();
-    const layerRows = pageView.locator(".building-layer-tree > button");
+    
+    const layerRows = pageView.locator(".building-canvas-area [data-building-node-id]");
     const buttonNodeId = findNode(savedContent?.root, node => node.type === "Button")?.id;
     assert(buttonNodeId, "Saved Button must remain available in the Layers tree.");
-    const buttonLayer = pageView.locator(`[data-building-layer-node-id="${buttonNodeId}"]`);
+    const buttonLayer = pageView.locator(`[data-building-node-id="${buttonNodeId}"]`);
     await buttonLayer.click();
     await pageView.keyboard.press("ArrowRight");
     await pageView.getByRole("button", { name: "Save now" }).click();
@@ -706,7 +707,7 @@ async function main() {
 
     // Offline edits remain in local recovery and synchronize automatically after reconnect.
     const offlineButtonId = findNode(savedContent.root, node => node.type === "Button").id;
-    await pageView.locator(`[data-building-layer-node-id="${offlineButtonId}"]`).click();
+    await pageView.locator(`[data-building-node-id="${offlineButtonId}"]`).click();
     await pageView.getByRole("button", { name: "content", exact: true }).click();
     const offlineTextField = pageView.getByLabel("Text / Label");
     await pageView.context().setOffline(true);
@@ -789,7 +790,7 @@ async function main() {
     await pageView.getByRole("button", { name: /Browser Test Page/ }).click();
     await pageView.locator(".building-editor-fullscreen").waitFor();
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Browser Test Page"), "Reopening the Draft after a full page reload must restore the same Page.");
-    const reopenedLayers = await pageView.locator(".building-layer-tree").first().innerText();
+    const reopenedLayers = await pageView.locator(".building-canvas-area").innerText();
     assert(reopenedLayers.includes("Text") && reopenedLayers.includes("Button") && reopenedLayers.includes("Link"), "Saved Draft Components must be restored from the server after reload and reopening.");
 
     const baselineAfterReload = reloadBaselineContent;
@@ -806,7 +807,7 @@ async function main() {
 
     // Change exactly one property after reload. The complete PUT body must equal the
     // pre-edit Draft snapshot except for that one property.
-    await pageView.locator(`[data-building-layer-node-id="${reopenedButton.id}"]`).click();
+    await pageView.locator(`[data-building-node-id="${reopenedButton.id}"]`).click();
     await pageView.getByRole("button", { name: "content", exact: true }).click();
     const reloadTextField = pageView.getByLabel("Text / Label");
     await reloadTextField.fill("Verified after real reload");
