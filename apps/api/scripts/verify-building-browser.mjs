@@ -365,8 +365,9 @@ async function main() {
     assert(await nestTab.isVisible() && await nestTab.isDisabled(), "Nest must remain fixed and disabled during Phase 2.");
     await pageView.setViewportSize({ width: 390, height: 844 });
     assert(await toolbarOne.isVisible() && await editorCanvas.isVisible(), "Mobile Editor must keep Toolbar [1] and Canvas reachable.");
-    assert(await toolbarOne.evaluate(element => getComputedStyle(element).gridRowStart) === "1", "Mobile Toolbar [1] must occupy the first Editor row.");
-    assert(await editorCanvas.evaluate(element => getComputedStyle(element).gridRowStart) === "2", "Mobile Canvas must occupy the second Editor row.");
+    assert(await toolbarOne.evaluate(element => getComputedStyle(element).gridRowStart) === "2", "Mobile Toolbar [1] must occupy the bottom Editor row.");
+    assert(await editorCanvas.evaluate(element => getComputedStyle(element).gridRowStart) === "1", "Mobile Canvas must occupy the main upper Editor row.");
+    assert(await toolbarOne.evaluate(element => getComputedStyle(element).gridColumnStart) === "1", "Mobile Toolbar [1] must span the Editor width.");
     assert(await nestTab.isVisible() && await nestTab.isDisabled(), "Mobile Nest tab must remain visible and disabled.");
     assert(await pageView.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "Mobile Building Mode must not introduce page-level horizontal overflow.");
     await pageView.setViewportSize({ width: 1440, height: 900 });
