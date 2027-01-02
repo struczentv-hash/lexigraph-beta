@@ -407,7 +407,7 @@ async function main() {
       return Math.abs(a.left + a.width / 2 - b.left - b.width / 2) <= 2 && Math.abs(a.top + a.height / 2 - b.top - b.height / 2) <= 2;
     }, addedNodeId);
     const frameBox = await pageView.locator(".building-page-frame").boundingBox();
-    const beforeDrag = await canvasText.boundingBox();
+    const beforeDrag = await pageView.locator(`[data-building-node-id="${addedNodeId}"]`).boundingBox();
     assert(frameBox && beforeDrag, "Inserted Canvas Component must be measurable for center-placement and pointer-drag acceptance.");
     const frameCenter = { x: frameBox.x + frameBox.width / 2, y: frameBox.y + frameBox.height / 2 };
     const nodeCenter = { x: beforeDrag.x + beforeDrag.width / 2, y: beforeDrag.y + beforeDrag.height / 2 };
