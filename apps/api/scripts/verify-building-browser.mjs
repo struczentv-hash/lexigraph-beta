@@ -467,6 +467,9 @@ async function main() {
     const currentFrameBox = await pageView.locator(".building-page-frame").boundingBox();
     assert(secondTextBox && currentFrameBox && Math.abs(secondTextBox.x + secondTextBox.width / 2 - currentFrameBox.x - currentFrameBox.width / 2) <= 2 && Math.abs(secondTextBox.y + secondTextBox.height / 2 - currentFrameBox.y - currentFrameBox.height / 2) <= 2, "Every newly added Component must be placed at the Page Canvas center.");
 
+    const firstLayerOrder = await layerButtons.nth(1).evaluate(element => Number(getComputedStyle(element).zIndex));
+    const secondLayerOrder = await layerButtons.nth(2).evaluate(element => Number(getComputedStyle(element).zIndex));
+    assert(firstLayerOrder > secondLayerOrder, "Earlier-added Canvas Components must render in front of later-added Components.");
     await layerButtons.nth(1).click();
     await clickExposedNode(layerButtons.nth(2), ["Shift"]);
     assert(await pageView.locator(".building-properties-title small").innerText() === "2 Components", "Shift+Click must select both Canvas Components.");
