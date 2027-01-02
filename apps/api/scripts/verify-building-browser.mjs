@@ -399,8 +399,8 @@ async function main() {
     await pageView.getByRole("button", { name: /^TEXT/ }).click();
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
     const layerButtons = pageView.locator(".building-canvas-area [data-building-node-id]");
-    const canvasText = layerButtons.last();
-    const addedNodeId = await canvasText.getAttribute("data-building-node-id");
+    const addedNodeId = await layerButtons.evaluateAll(nodes => nodes.map(node => node.getAttribute("data-building-node-id")).filter(id => id && id !== "root").at(-1) ?? null);
+    const canvasText = pageView.locator(`[data-building-node-id="${addedNodeId}"]`);
     assert(addedNodeId, "Inserted Canvas Component must expose a stable node ID.");
     await pageView.waitForFunction(id => {
       const frame = document.querySelector(".building-page-frame");
@@ -426,7 +426,6 @@ async function main() {
     assert(centeredText, "Centered Text Component must persist in the Draft.");
     const centeredOffsetX = Number(centeredText.props.offsetX) || 0;
     const centeredOffsetY = Number(centeredText.props.offsetY) || 0;
-    await pageView.evaluate(id => { window.__buildingDragTrace = []; for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) document.addEventListener(type, event => window.__buildingDragTrace.push({ type, pointerId: event.pointerId, x: event.clientX, y: event.clientY, target: event.target instanceof Element ? { tag: event.target.tagName, className: String(event.target.className ?? ""), nodeId: event.target.closest("[data-building-node-id]")?.getAttribute("data-building-node-id") ?? null } : null }), true); }, addedNodeId);
     await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2, beforeDrag.y + beforeDrag.height / 2);
     await pageView.mouse.down();
     await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2 + 36, beforeDrag.y + beforeDrag.height / 2 + 24, { steps: 4 });
@@ -436,8 +435,7 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     const draggedText = savedContent?.root?.children?.find(node => node.type === "Text");
     const draggedOffset = draggedText ? { x: Number(draggedText.props.offsetX) || 0, y: Number(draggedText.props.offsetY) || 0 } : null;
-    const dragTrace = await pageView.evaluate(() => window.__buildingDragTrace ?? []);
-    assert(draggedText && Math.abs(draggedOffset.x - centeredOffsetX - 36) <= 1 && Math.abs(draggedOffset.y - centeredOffsetY - 24) <= 1, `Direct Canvas drag must persist the Component's new X/Y position relative to its centered placement. Expected ${JSON.stringify({ x: centeredOffsetX + 36, y: centeredOffsetY + 24 })}, received ${JSON.stringify(draggedOffset)}. Pointer trace: ${JSON.stringify(dragTrace)}.`);
+    assert(draggedText && Math.abs(draggedOffset.x - centeredOffsetX - 36) <= 1 && Math.abs(draggedOffset.y - centeredOffsetY - 24) <= 1, `Direct Canvas drag must persist the Component's new X/Y position relative to its centered placement. Expected ${JSON.stringify({ x: centeredOffsetX + 36, y: centeredOffsetY + 24 })}, received ${JSON.stringify(draggedOffset)}.`);
 
     const textNodeId = await canvasText.getAttribute("data-building-node-id");
     assert(textNodeId, "The inserted Text Component must expose its stable node ID.");
