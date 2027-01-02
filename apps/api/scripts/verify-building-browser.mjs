@@ -377,15 +377,17 @@ async function main() {
     await zoomValue.click();
     assert(await zoomValue.innerText() === "100%", "The 100% control must reset Canvas zoom.");
 
-    await pageView.getByRole("button", { name: "Components", exact: true }).click();
     assert(await pageView.getByRole("button", { name: "ApplicationRegion", exact: true }).count() === 0, "Protected ApplicationRegion must not be exposed as a manually configurable Component.");
-    await pageView.getByRole("button", { name: "Text", exact: true }).click();
-    await pageView.getByRole("button", { name: "Components", exact: true }).click();
+    await pageView.getByRole("button", { name: "TEXT", exact: true }).click();
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
     const layerButtons = pageView.locator(".building-canvas-area [data-building-node-id]");
-    const canvasText = pageView.locator('[data-building-node-id]').filter({ hasText: "Text" }).last();
+    const canvasText = layerButtons.last();
+    const frameBox = await pageView.locator(".building-page-frame").boundingBox();
     const beforeDrag = await canvasText.boundingBox();
-    assert(beforeDrag, "Inserted Canvas Component must be measurable for pointer-drag acceptance.");
+    assert(frameBox && beforeDrag, "Inserted Canvas Component must be measurable for center-placement and pointer-drag acceptance.");
+    const frameCenter = { x: frameBox.x + frameBox.width / 2, y: frameBox.y + frameBox.height / 2 };
+    const nodeCenter = { x: beforeDrag.x + beforeDrag.width / 2, y: beforeDrag.y + beforeDrag.height / 2 };
+    assert(Math.abs(frameCenter.x - nodeCenter.x) <= 2 && Math.abs(frameCenter.y - nodeCenter.y) <= 2, "Newly added Components must be centered in the Page Canvas.");
     await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2, beforeDrag.y + beforeDrag.height / 2);
     await pageView.mouse.down();
     await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2 + 36, beforeDrag.y + beforeDrag.height / 2 + 24, { steps: 4 });
