@@ -523,7 +523,10 @@ async function main() {
     // Canvas drag/drop must reorder the persisted Draft tree, not only the visible nodes.
     const layerDragSourceId = savedContent.root.children[0].id;
     const layerDragTargetId = savedContent.root.children[1].id;
-    await pageView.locator(`[data-building-node-id="${layerDragSourceId}"]`).dragTo(
+    const layerDragSource = pageView.locator(`[data-building-node-id="${layerDragSourceId}"]`);
+    await clickExposedNode(layerDragSource);
+    await pageView.getByText("1 Component", { exact: true }).waitFor();
+    await layerDragSource.dragTo(
       pageView.locator(`[data-building-node-id="${layerDragTargetId}"]`),
       { sourcePosition: { x: 4, y: 4 }, targetPosition: { x: 4, y: 4 } },
     );
