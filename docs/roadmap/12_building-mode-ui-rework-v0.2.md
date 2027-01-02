@@ -34,7 +34,7 @@ Roadmap approval authorizes this roadmap as the planning baseline only. It does 
 
 ### Phase 1 — Architecture & Technical Foundation
 
-**Status:** Audit and proposed technical design documented; owner review pending. No implementation has started.
+**Status:** Completed; PR #207 merged. Merge commit `794b8c9170f0a3e9578956bc86e74fd28981ce9b`; merge-commit CI run #4243 passed.
 
 **Deliverable:** [Phase 1 Architecture & Technical Foundation](../technical/UI%20Building%20Module/16_Phase_1_Architecture_and_Technical_Foundation.md).
 
@@ -57,6 +57,8 @@ Roadmap approval authorizes this roadmap as the planning baseline only. It does 
 - Phase 1 review is completed before Editor implementation begins.
 
 ### Phase 2 — Editor Shell
+
+**Status:** Implemented on branch `feat/building-mode-phase-2-editor-shell-v2`; PR #208 is open and unmerged. Latest CI failed in Chromium Canvas multi-selection drag acceptance; remediation is in progress. Not merged or production-deployed.
 
 **Goal:** implement the approved three-region shell and Toolbar [1] navigation states.
 

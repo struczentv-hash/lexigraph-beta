@@ -5,7 +5,7 @@
 
 ## Current focus
 
-Building Mode UI Rework 2.2.1 — Phase 1 Architecture & Technical Foundation. The repository-backed audit and proposed architecture are documented in [Phase 1 Architecture & Technical Foundation](technical/UI%20Building%20Module/16_Phase_1_Architecture_and_Technical_Foundation.md). Owner review is pending; Phase 2 implementation has not started.
+Building Mode UI Rework 2.2.1 — Phase 2 Editor Shell. Phase 1 architecture and technical foundation is merged (PR #207); Phase 2 is under CI remediation on PR #208.
 
 ## Verified repository baseline
 
@@ -43,7 +43,7 @@ Building Mode UI Rework 2.2.1 — Phase 1 Architecture & Technical Foundation. T
 - The current Editor Preview and Published renderer have separate outer rendering implementations; parity needs an explicit shared contract.
 - The freeform coordinate representation needs technical confirmation before implementation.
 
-**Phase 1 status:** Repository audit and proposed technical design documented in PR-A. Owner review pending. No source implementation, schema change, migration or deployment is claimed.
+**Phase 1 status:** Completed and merged in PR #207. Merge commit `794b8c9170f0a3e9578956bc86e74fd28981ce9b`; merge-commit CI run #4243 passed. Phase 1 was documentation/architecture work; no source implementation, schema change or migration was part of that phase.
 
 ## Delivery safeguards
 
@@ -53,3 +53,11 @@ Building Mode UI Rework 2.2.1 — Phase 1 Architecture & Technical Foundation. T
 - No merge, production migration/data operation, production configuration change or deployment without explicit owner approval.
 
 **Git attribution:** The Grand Prophet.
+
+
+## Building Mode UI Rework — Phase 2
+
+- Phase 1 PR #207 merged; merge commit `794b8c9170f0a3e9578956bc86e74fd28981ce9b` and its push CI run #4243 completed successfully.
+- Phase 2 Editor Shell implementation is on branch `feat/building-mode-phase-2-editor-shell-v2`.
+- Implemented the three-region shell, State Comps / State Setting Comps navigation, four top-level component groups, add/select transitions, empty-canvas return and fixed disabled Nest tab.
+- Phase 2 PR #208 remains open and unmerged. Its latest CI attempt failed in Chromium Canvas multi-selection drag acceptance; the drag/placement implementation and regression coverage are being corrected. No production deployment or production test is claimed.
