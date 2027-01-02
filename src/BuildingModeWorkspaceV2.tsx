@@ -280,7 +280,7 @@ export default function BuildingModeWorkspace({apiRequest,renderApplicationRegio
 
  const add=(kind:Kind)=>{
   const baseProps=["Text","Heading","Button","Badge","Link"].includes(kind)?{text:kind}:{};
-  const cascadeOffset=Math.min(content.root.children.filter(child=>!child.type.startsWith("Vocabulary")).length*48,240);
+  const cascadeOffset=Math.min(content.root.children.filter(child=>!child.type.startsWith("Vocabulary")).length*96,384);
   const n:Node={id:id(),type:kind,props:{...baseProps,...(propertyDefaults[kind]??{})},children:[]};
   change({...content,root:append(content.root,"root",n)},[n.id]);
   setSelected(n.id);setSelectedIds([n.id]);setToolbarState("settings");setLibraryGroup(null);
