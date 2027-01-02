@@ -1905,3 +1905,13 @@ Git attribution: The Grand Prophet.
 - Exact-head GitHub Actions run #4461 for commit `47bb6b88723d75ee6cc77fb3ce9cb3dbd0f17efd` passed both jobs: frontend/backend/database checks and Chromium availability + Building Mode acceptance.
 - PR #209 remains open and unmerged. No production deployment or production test is claimed.
 - Git attribution: The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode Canvas drag acceptance target correction
+
+- Pointer-event diagnostics showed the browser test was dispatching the drag to the Page `root` Section, not the newly inserted Text Component. The root is intentionally excluded from Canvas movement, so its offsets correctly remained zero.
+- Updated the test to select the inserted non-root Component ID explicitly for the centering and drag assertions, while retaining the dynamic last-node locator for subsequent second-component/layer-order checks.
+- Kept the 36px × 24px drag persistence assertion and the Draft save confirmation; no acceptance threshold was weakened.
+- Exact-head GitHub Actions run #4472 for commit `e835d63ba6248bff9186caf034db339fc75dc349` passed both CI jobs. Chromium Building Mode acceptance, frontend/backend/database checks all completed successfully.
+- PR #209 remains open and unmerged. No production deployment or production test is claimed.
+- Git attribution: The Grand Prophet.
