@@ -231,7 +231,7 @@ export default function BuildingModeWorkspace({apiRequest,renderApplicationRegio
     }catch(e){
      const message=e instanceof Error?e.message:"Draft save failed.";
      const invalidComponent=message.match(/Component ([A-Za-z0-9_-]+)/)?.[1];
-     if(invalidComponent){setSelected(invalidComponent);setSelectedIds([invalidComponent]);setSidebar("layers");setTab("content");}
+     if(invalidComponent){setSelected(invalidComponent);setSelectedIds([invalidComponent]);setToolbarState("settings");setTab("content");}
      if(/conflict|revision changed|reload before saving|409/i.test(message)){
       saveBlocked.current=true;setLocalRecovery({revision:submittedRevision,content:ref.current});setStatus("Conflict");setError(message);return;
      }
