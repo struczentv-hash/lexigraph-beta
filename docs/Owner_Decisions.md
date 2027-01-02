@@ -895,3 +895,16 @@ The owner approved Building Mode UI Rework Roadmap v0.1 and clarified the versio
 
 This is a documentation/product-direction decision. It does not claim implementation, CI, merge, deployment or production testing.
 **Git attribution:** The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode UI Rework Detailed Development Roadmap v0.2 approved
+
+The owner approves the detailed development roadmap v0.2 as the planning baseline for the Building Mode UI Rework. The approved plan expands Phases 1–9 into phase goals, implementation scope, acceptance criteria and dependencies, and records a proposed PR-A through PR-I sequence.
+
+The approval retains all existing product and architecture decisions, including the exact three-region Editor, Toolbar [1] states, component groups and 2.2.1 property scope, Canvas interactions, Topbar controls, no-Nesting boundary, 2.2.2 deferrals and the Hybrid architecture. Roadmap 08 and Roadmap 10 (CLA) remain separate tracks.
+
+**Approval boundary:** This is approval of the roadmap as a planning document only. It does not authorize implementation, source/schema changes, production operations, merge or deployment. Each phase remains subject to repository inspection, documentation-first technical design, owner review of the applicable implementation scope and the one-PR-at-a-time rule. No PR may be merged or production deployment performed without separate explicit owner approval.
+
+Normative detail: [Building Mode UI Rework — Detailed Development Roadmap v0.2](roadmap/12_building-mode-ui-rework-v0.2.md).
+
+**Git attribution:** The Grand Prophet.
