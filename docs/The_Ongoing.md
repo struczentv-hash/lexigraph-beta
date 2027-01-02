@@ -42,3 +42,10 @@ Normative baseline and roadmap: [Building Mode UI Rework Roadmap v0.1](roadmap/1
 - No merge, production migration/data operation, production configuration change or deployment without explicit owner approval.
 
 **Git attribution:** The Grand Prophet.
+
+
+## Detailed development roadmap v0.2 — owner-approved
+
+The owner approved the detailed Building Mode UI Rework Development Roadmap v0.2 on 2 January 2027. It expands the approved phases 1–9 into goals, implementation work, acceptance criteria, dependencies and a proposed one-PR-at-a-time sequence (PR-A through PR-I). The roadmap preserves the 2.2.1 baseline, the 2.2.2 deferrals and the Hybrid architecture. Approval is planning approval only; it does not authorize implementation, merge, deployment or production operations.
+
+Normative detailed plan: [Building Mode UI Rework — Detailed Development Roadmap v0.2](roadmap/12_building-mode-ui-rework-v0.2.md).
