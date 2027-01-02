@@ -58,6 +58,8 @@ Roadmap approval authorizes this roadmap as the planning baseline only. It does 
 
 ### Phase 2 — Editor Shell
 
+**Status:** Implemented on branch `feat/building-mode-phase-2-editor-shell`; CI and owner review pending. Not merged or deployed.
+
 **Goal:** implement the approved three-region shell and Toolbar [1] navigation states.
 
 **Work:**
