@@ -280,7 +280,23 @@ export default function BuildingModeWorkspace({apiRequest,renderApplicationRegio
  const moveTrigger=async(index:number,delta:number)=>{const next=[...triggers],target=index+delta;if(target<0||target>=next.length)return;const [item]=next.splice(index,1);next.splice(target,0,item);setTriggerBusy(true);setTriggerError("");try{const saved=await apiRequest<NavigationTrigger[]>("/building/navigation-triggers/order",{method:"PUT",body:JSON.stringify({ids:next.map(t=>t.id)})});setTriggers(saved);}catch(e){setTriggerError(e instanceof Error?e.message:"Could not reorder Navigation Triggers.");}finally{setTriggerBusy(false);}};
  const removeTrigger=async(id:string)=>{if(!window.confirm("Remove this Navigation Trigger? The Page will remain published."))return;setTriggerBusy(true);setTriggerError("");try{await apiRequest("/building/navigation-triggers/"+id,{method:"DELETE"});await loadTriggers();}catch(e){setTriggerError(e instanceof Error?e.message:"Could not remove Navigation Trigger.");}finally{setTriggerBusy(false);}};
 
- const add=(kind:Kind)=>{const baseProps=["Text","Heading","Button","Badge","Link"].includes(kind)?{text:kind}:{};const n:Node={id:id(),type:kind,props:{...baseProps,...(propertyDefaults[kind]??{})},children:[]};change({...content,root:append(content.root,"root",n)},[n.id]);setSelected(n.id);setSelectedIds([n.id]);setToolbarState("settings");setLibraryGroup(null);};
+ const add=(kind:Kind)=>{
+  const baseProps=["Text","Heading","Button","Badge","Link"].includes(kind)?{text:kind}:{};
+  const n:Node={id:id(),type:kind,props:{...baseProps,...(propertyDefaults[kind]??{})},children:[]};
+  change({...content,root:append(content.root,"root",n)},[n.id]);
+  setSelected(n.id);setSelectedIds([n.id]);setToolbarState("settings");setLibraryGroup(null);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   const frame=document.querySelector<HTMLElement>(".building-page-frame");
+   const element=document.querySelector<HTMLElement>('[data-building-node-id="'+n.id+'"]');
+   if(!frame||!element||canvasZoom<=0)return;
+   const frameRect=frame.getBoundingClientRect(),nodeRect=element.getBoundingClientRect();
+   const dx=(frameRect.left+frameRect.width/2-nodeRect.left-nodeRect.width/2)/canvasZoom;
+   const dy=(frameRect.top+frameRect.height/2-nodeRect.top-nodeRect.height/2)/canvasZoom;
+   if(!Number.isFinite(dx)||!Number.isFinite(dy)||(Math.abs(dx)<.5&&Math.abs(dy)<.5))return;
+   const nextContent:Content={...ref.current,root:patch(ref.current.root,n.id,node=>({...node,props:{...node.props,offsetX:(Number(node.props.offsetX)||0)+dx,offsetY:(Number(node.props.offsetY)||0)+dy}}))};
+   ref.current=nextContent;dirty.current=true;setContent(nextContent);setStatus(navigator.onLine?"Unsaved":"Offline");
+  }));
+ };
  const update=(key:string,value:unknown)=>{
   const roots=selectionRoots(content.root,selectedIds);
   if(!roots.length||roots.some(nodeId=>{const node=locate(content.root,nodeId);const definition=node?propertySchemas[node.type]?.[key]:undefined;return !definition||definition.readOnly||definition.systemManaged;}))return;
