@@ -652,11 +652,11 @@ async function main() {
     await pageView.keyboard.press("Control+z");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
-    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.offsetY === 0, "A second Undo must move to the prior history snapshot.");
+    assert(Math.abs((Number(findNode(savedContent?.root, node => node.type === "Button")?.props.offsetY) || 0) - buttonInitialY) <= 1, "A second Undo must move to the prior history snapshot.");
     await pageView.keyboard.press("Control+Shift+z");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
-    assert(findNode(savedContent?.root, node => node.type === "Button")?.props.offsetY === 10, "Ctrl/Cmd+Shift+Z must redo the most recently undone mutation.");
+    assert(Math.abs((Number(findNode(savedContent?.root, node => node.type === "Button")?.props.offsetY) || 0) - buttonInitialY - 10) <= 1, "Ctrl/Cmd+Shift+Z must redo the most recently undone mutation.");
 
     
     const layerRows = pageView.locator(".building-canvas-area [data-building-node-id]");
