@@ -356,7 +356,7 @@ async function main() {
     assert(await nestTab.isVisible() && await nestTab.isDisabled(), "Mobile Nest tab must remain visible and disabled.");
     assert(await pageView.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "Mobile Building Mode must not introduce page-level horizontal overflow.");
     await pageView.setViewportSize({ width: 1440, height: 900 });
-    assert(await pageView.locator(".building-editor-sidebar").isVisible() && await pageView.locator(".building-editor-properties").isVisible(), "Wide editor must show both side panels alongside the Canvas.");
+    assert(await toolbarOne.isVisible() && await editorCanvas.isVisible() && await editorBody.getAttribute("data-toolbar-state") === "comps", "Wide Editor must preserve the approved Toolbar [1] and Canvas regions in State Comps.");
     assert(JSON.stringify(draft.content) === initialDraftContent, "Editor viewport changes must not mutate Draft content or revision.");
     await pageView.getByRole("button", { name: "tablet", exact: true }).click();
     assert((await pageView.locator(".building-canvas-meta").innerText()).includes("768px"), "Tablet Page preview must use the existing 768px frame.");
