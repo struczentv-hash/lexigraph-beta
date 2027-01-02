@@ -30,6 +30,7 @@
 
 ## Verification
 
-- Source and CSS changes are committed on the Phase 2 branch.
-- Automated CI has not yet been verified for this branch.
+- Source, CSS and documentation changes are committed on the Phase 2 branch.
+- The first CI attempt exposed unused legacy reusable-library references and stale panel-state setters left behind by the shell refactor. Those references were removed or routed through Toolbar [1] in follow-up commits.
+- A fresh CI result for the corrected head is pending; Phase 2 is not marked CI Passed.
 - No merge, deployment, production test or production data operation has been performed.
