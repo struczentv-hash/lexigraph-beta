@@ -683,7 +683,7 @@ async function main() {
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent?.root?.children?.some(node => node.type === "Button"), "Undo did not restore the Component deleted from Layers.");
-    assert(await buttonLayer.getAttribute("aria-pressed") === "true", "Undo must restore the pre-delete Component selection.");
+    assert(await buttonLayer.locator(":scope > .building-resize-handles").count() === 1, "Undo must restore the pre-delete Component selection.");
     await pageView.keyboard.press("Control+y");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
@@ -691,7 +691,7 @@ async function main() {
     await pageView.keyboard.press("Control+z");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
-    assert(await buttonLayer.getAttribute("aria-pressed") === "true", "Undo must restore the deleted Component and its selection.");
+    assert(await buttonLayer.locator(":scope > .building-resize-handles").count() === 1, "Undo must restore the deleted Component and its selection.");
 
     // A save that completes after a newer local edit must not mark that newer edit as saved.
     await pageView.getByRole("button", { name: "content", exact: true }).click();
