@@ -1915,3 +1915,13 @@ Git attribution: The Grand Prophet.
 - Exact-head GitHub Actions run #4472 for commit `e835d63ba6248bff9186caf034db339fc75dc349` passed both CI jobs. Chromium Building Mode acceptance, frontend/backend/database checks all completed successfully.
 - PR #209 remains open and unmerged. No production deployment or production test is claimed.
 - Git attribution: The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode Canvas drag persistence: final CI verification
+
+- The direct Canvas drag test uses the inserted non-root Text Component ID rather than the Page root, which is intentionally immovable. The dynamic last-node locator remains in place for later component-addition and layer-order assertions.
+- Canvas pointer-up now derives the final movement delta directly from the pointer-up coordinates relative to pointer-down, rather than relying only on the last pointer-move event. Existing snap correction is retained.
+- The browser test continues to require the persisted Draft offsets to change by exactly 36px horizontally and 24px vertically; no threshold was relaxed.
+- Exact-head GitHub Actions run #4501 for commit `029adbd1698fd3ed64d12c4bcc1912535e6c1359` passed both CI jobs: Chromium Building Mode acceptance and frontend/backend/database checks.
+- PR #209 remains open and unmerged. No production deployment or production test is claimed.
+- Git attribution: The Grand Prophet.
