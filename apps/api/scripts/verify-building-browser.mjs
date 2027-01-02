@@ -16,7 +16,7 @@ const clickExposedNode = async (locator, modifiers = []) => {
     for (let y = 3; y < rect.height; y += 6) {
       for (let x = 3; x < rect.width; x += 6) {
         const hit = document.elementFromPoint(rect.left + x, rect.top + y);
-        if (hit?.closest("[data-building-node-id]") === element) return { x, y };
+        if (hit?.closest("[data-building-node-id]") === element && !hit.closest("[data-resize-handle]") && !hit.closest("[contenteditable=true]")) return { x, y };
       }
     }
     return null;
@@ -529,7 +529,7 @@ async function main() {
     assert(await pageView.locator(".building-properties-title small").innerText() === "Text", "Clicking a selected Canvas Component must collapse multi-selection to that single Component.");
     await layerDragSource.dragTo(
       pageView.locator(`[data-building-node-id="${layerDragTargetId}"]`),
-      { sourcePosition: { x: 4, y: 4 }, targetPosition: { x: 4, y: 4 } },
+      { sourcePosition: { x: 20, y: 20 }, targetPosition: { x: 20, y: 8 } },
     );
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
