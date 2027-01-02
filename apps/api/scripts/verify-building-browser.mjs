@@ -451,11 +451,8 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
 
     await layerButtons.nth(1).click();
-    const firstSelectionLabel = await pageView.locator(".building-properties-title small").innerText();
     await layerButtons.nth(2).click({ modifiers: ["Shift"] });
-    const multiSelectionLabel = await pageView.locator(".building-properties-title small").innerText();
-    console.log("Canvas multi-select diagnostics:", { firstSelectionLabel, multiSelectionLabel, nodeCount: await layerButtons.count(), firstBox: await layerButtons.nth(1).boundingBox(), secondBox: await layerButtons.nth(2).boundingBox() });
-    await pageView.getByText("2 Components", { exact: true }).waitFor();
+    assert(await pageView.locator(".building-properties-title small").innerText() === "2 Components", "Shift+Click must select both Canvas Components.");
     const selectedCanvasNodes = await pageView.locator(".building-page-frame div").evaluateAll(elements => elements.filter(element => getComputedStyle(element).outlineWidth === "2px").length);
     assert(selectedCanvasNodes >= 2, "Canvas did not visually indicate every selected Component.");
     await pageView.getByRole("button", { name: "layout", exact: true }).click();
@@ -479,7 +476,7 @@ async function main() {
     const secondCanvasNode = pageView.locator(`[data-building-node-id="${multiIds[1]}"]`);
     await layerButtons.nth(1).click();
     await secondCanvasNode.click({ modifiers: ["Shift"] });
-    await pageView.getByText("2 Components", { exact: true }).waitFor();
+    assert(await pageView.locator(".building-properties-title small").innerText() === "2 Components", "Shift+Click must preserve the multi-selection before Canvas drag.");
     const beforeOffsets = new Map(savedContent.root.children.map(node => [node.id, { x: Number(node.props.offsetX ?? 0), y: Number(node.props.offsetY ?? 0) }]));
     const firstBeforeMove = await firstCanvasNode.boundingBox();
     assert(firstBeforeMove, "The first selected Canvas Component must be measurable.");
