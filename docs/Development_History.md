@@ -1867,3 +1867,13 @@ Git attribution: The Grand Prophet.
 - Added adapter structure/migration tests. CI and full isolated database/browser acceptance are pending; no CI pass is claimed yet.
 - No production migration, production data operation, merge or deployment.
 - Git attribution: The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode Toolbar [1] bottom-position hotfix
+
+- Owner clarified that Toolbar [1] must be a horizontal toolbar at the bottom of the Page/Canvas, based on the supplied four-page design PDF (especially pages 1, 3 and 4).
+- The current Phase 2 shell incorrectly places Toolbar [1] in a left sidebar on wide screens and above the Canvas on mobile. This is a layout mismatch, not an approved design change.
+- Hotfix scope: place Canvas in the main upper region and Toolbar [1] across the bottom for all viewport sizes; render State Comps groups horizontally; retain State Setting Comps replacement behavior and the fixed Nest tab at the far right; preserve Topbar [3] above the Canvas and its hidden/expanded behavior.
+- No Nesting functionality or component behavior changes are included.
+- Documentation-first hotfix branch created. Source implementation and acceptance tests are pending; no CI pass, merge, deployment or production test is claimed.
+- Git attribution: The Grand Prophet.
