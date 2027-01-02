@@ -4,7 +4,7 @@
 - Replaced the old Sidebar / Canvas / Properties editor-body layout with Toolbar [1] and Canvas under the existing Topbar [3].
 - Added State Comps and State Setting Comps, BLOCK / INTERACTIVE / TEXT / IMG group navigation, component-add/select transitions, empty-canvas return and fixed disabled Nest tab.
 - Preserved persisted Page content and existing component type data; new Phase 2 additions are inserted at the Page root to avoid introducing nesting.
-- Branch: `feat/building-mode-phase-2-editor-shell-v2`. CI, review and merge are pending.
+- Branch: `feat/building-mode-phase-2-editor-shell-v2`; PR #208 is open and unmerged. CI remediation is in progress after Chromium exposed a multi-selection drag regression. No production deployment or test is claimed.
 
 ## 2027-01-02 — Building Mode UI Rework Phase 1 architecture audit and technical design started (PR-A)
 
@@ -15,7 +15,7 @@
 - Confirmed the existing Page/Draft/Published lifecycle provides JSONB Draft snapshots, optimistic revision checks, immutable Published Versions, activation events and ADMIN-protected authoring endpoints.
 - Recorded preservation requirements for Vocabulary Functional Assets and external domain state. The current functional runtime's visible Sense editing/deletion parity gap is noted for separate review; no domain behavior was changed.
 - Added the proposed 2.2.1 architecture, renderer/registry direction, current-to-target mapping, migration assessment, security constraints, test strategy and open technical questions in `docs/technical/UI Building Module/16_Phase_1_Architecture_and_Technical_Foundation.md`.
-- Architecture recommendations remain proposed pending owner review. Phase 2 implementation has not started.
+- PR #207 completed and merged the Phase 1 architecture/technical foundation; its merge-commit CI run #4243 passed. The owner then authorized Phase 2 implementation.
 - Documentation-only PR-A. No source code, schema, migration, test, production data, configuration or deployment changes.
 - PR #206 exact-head PR CI run #4234 passed; merge-commit Push run #4235 was in progress at the last check.
 - Git attribution: The Grand Prophet.
