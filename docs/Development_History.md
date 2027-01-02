@@ -1886,3 +1886,12 @@ Git attribution: The Grand Prophet.
 - Scope remains the owner-approved layout correction: Canvas above, Toolbar [1] below, horizontal State Comps and fixed Nest tab. No component behavior or Nesting semantics changed.
 - Corrected source is pushed to PR #209. Awaiting CI; no local browser test or CI pass is claimed.
 - Git attribution: The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode Toolbar [1] bottom-position hotfix: CI passed
+
+- GitHub Actions run #4440 confirmed that the CSS-in-TSX compilation failure was corrected; frontend/backend/database checks passed, but Chromium acceptance exposed a failure in the Canvas-centering assertion.
+- Updated the browser acceptance check to measure the Page frame and newly inserted Component in one browser evaluation and include the measured geometry in any failure message. The centered-placement requirement and tolerance were not weakened.
+- Exact-head GitHub Actions run #4442 for commit `1ccb32aa5ad74358e060a11eec7c9a19e5466528` completed successfully: Chromium browser acceptance passed and frontend/backend/database checks passed.
+- PR #209 remains open and unmerged. No production deployment or production test is claimed.
+- Git attribution: The Grand Prophet.
