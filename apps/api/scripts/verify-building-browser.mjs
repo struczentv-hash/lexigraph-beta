@@ -426,7 +426,7 @@ async function main() {
     assert(centeredText, "Centered Text Component must persist in the Draft.");
     const centeredOffsetX = Number(centeredText.props.offsetX) || 0;
     const centeredOffsetY = Number(centeredText.props.offsetY) || 0;
-    await pageView.evaluate(id => { window.__buildingDragTrace = []; for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) document.addEventListener(type, event => window.__buildingDragTrace.push({ type, pointerId: event.pointerId, x: event.clientX, y: event.clientY, target: event.target instanceof Element ? { tag: event.target.tagName, className: String((event.target as HTMLElement).className ?? ""), nodeId: event.target.closest("[data-building-node-id]")?.getAttribute("data-building-node-id") ?? null } : null }), true); }, addedNodeId);
+    await pageView.evaluate(id => { window.__buildingDragTrace = []; for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) document.addEventListener(type, event => window.__buildingDragTrace.push({ type, pointerId: event.pointerId, x: event.clientX, y: event.clientY, target: event.target instanceof Element ? { tag: event.target.tagName, className: String(event.target.className ?? ""), nodeId: event.target.closest("[data-building-node-id]")?.getAttribute("data-building-node-id") ?? null } : null }), true); }, addedNodeId);
     await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2, beforeDrag.y + beforeDrag.height / 2);
     await pageView.mouse.down();
     await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2 + 36, beforeDrag.y + beforeDrag.height / 2 + 24, { steps: 4 });
