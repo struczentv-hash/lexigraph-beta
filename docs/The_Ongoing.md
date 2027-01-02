@@ -5,7 +5,7 @@
 
 ## Current focus
 
-Building Mode UI Rework 2.2.1 — Phase 1 Architecture & Technical Foundation. The repository-backed audit and proposed architecture are documented in [Phase 1 Architecture & Technical Foundation](technical/UI%20Building%20Module/16_Phase_1_Architecture_and_Technical_Foundation.md). Owner review is pending; Phase 2 implementation has not started.
+Building Mode UI Rework 2.2.1 — Phase 2 Editor Shell. Phase 1 architecture and technical foundation is merged (PR #207); Phase 2 is under CI remediation on PR #208.
 
 ## Verified repository baseline
 
