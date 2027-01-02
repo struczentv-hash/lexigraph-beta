@@ -550,24 +550,26 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     assert(savedContent.root.children.some(node => node.id === hiddenNodeId && node.props.hidden === false), "Restoring visibility must preserve the same Component identity.");
 
-    await pageView.getByRole("button", { name: "Components", exact: true }).click();
-    await pageView.getByRole("button", { name: "Row", exact: true }).click();
+    await pageView.locator(".building-canvas-scroll").click({ position: { x: 4, y: 4 } });
+    const styleTextId = findNode(savedContent.root, node => node.type === "Text")?.id;
+    assert(styleTextId, "An existing Text Component must be available for schema-driven settings acceptance.");
+    await pageView.locator(`[data-building-node-id="${styleTextId}"]`).click();
     await pageView.getByRole("button", { name: "layout", exact: true }).click();
-    await pageView.getByLabel("Gap").fill("18px");
-    await pageView.getByLabel("Align").selectOption("start");
+    await pageView.getByLabel("Width").fill("80%");
     await pageView.getByRole("button", { name: "style", exact: true }).click();
     await pageView.getByLabel("Background").fill("#F1F5F9");
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
-    const configuredRow = savedContent.root.children.find(node => node.type === "Row");
-    assert(configuredRow?.props.gap === "18px" && configuredRow.props.align === "start", "Schema-driven Layout properties must persist and drive Row spacing/alignment.");
-    assert(configuredRow?.props.background === "#F1F5F9", "Schema-driven Appearance properties must persist for the Canvas renderer.");
+    const configuredText = findNode(savedContent.root, node => node.id === styleTextId);
+    assert(configuredText?.props.width === "80%", "Schema-driven Layout width must persist for the selected Text Component.");
+    assert(configuredText?.props.background === "#F1F5F9", "Schema-driven Appearance properties must persist for the Canvas renderer.");
 
     // Select the Page root before inserting Button so keyboard arrows test freeform
     // pixel nudging rather than the intentional sibling-reorder behavior inside a Row.
     
     await pageView.locator('[data-building-node-id="root"]').click();
-    await pageView.getByRole("button", { name: "Components", exact: true }).click();
+    await pageView.locator(".building-canvas-scroll").click({ position: { x: 4, y: 4 } });
+    await pageView.getByRole("button", { name: "INTERACTIVE", exact: true }).click();
     await pageView.getByRole("button", { name: "Button", exact: true }).click();
     await pageView.getByRole("button", { name: "interactions", exact: true }).click();
     const actionSelect = pageView.getByLabel("Registered Action");
