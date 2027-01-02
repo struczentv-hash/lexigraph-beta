@@ -1,3 +1,17 @@
+## 2027-01-02 — Building Mode UI Rework Phase 1 architecture audit and technical design started (PR-A)
+
+- Re-verified latest `main` at `9e0ae3c6b397ded63b17ee40bfb72b074eefe9b4`; PRs #204, #205 and #206 are merged. No other open PR was returned by the repository search at audit start.
+- Inspected the current Editor, App integration, Published renderer, Vocabulary Functional Runtime, Building controller/service, property schema, Application Page adapter and Prisma Page/Draft/Published models.
+- Mapped the approved 2.2.1 requirements to current code and classified reuse, adaptation, replacement and compatibility requirements.
+- Identified the legacy Sidebar/Canvas/Properties layout, generic component catalog, duplicated component type/renderer definitions, automatic save effect, hierarchy operations and Canvas coordinate compatibility as technical gaps.
+- Confirmed the existing Page/Draft/Published lifecycle provides JSONB Draft snapshots, optimistic revision checks, immutable Published Versions, activation events and ADMIN-protected authoring endpoints.
+- Recorded preservation requirements for Vocabulary Functional Assets and external domain state. The current functional runtime's visible Sense editing/deletion parity gap is noted for separate review; no domain behavior was changed.
+- Added the proposed 2.2.1 architecture, renderer/registry direction, current-to-target mapping, migration assessment, security constraints, test strategy and open technical questions in `docs/technical/UI Building Module/16_Phase_1_Architecture_and_Technical_Foundation.md`.
+- Architecture recommendations remain proposed pending owner review. Phase 2 implementation has not started.
+- Documentation-only PR-A. No source code, schema, migration, test, production data, configuration or deployment changes.
+- PR #206 exact-head PR CI run #4234 passed; merge-commit Push run #4235 was in progress at the last check.
+- Git attribution: The Grand Prophet.
+
 ## 2027-01-02 — Building Mode UI Rework detailed development roadmap v0.2 approved
 
 - Owner approved the detailed Roadmap v0.2 after reviewing the proposed phase-by-phase plan.

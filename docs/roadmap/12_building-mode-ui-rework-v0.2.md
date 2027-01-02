@@ -34,6 +34,10 @@ Roadmap approval authorizes this roadmap as the planning baseline only. It does 
 
 ### Phase 1 — Architecture & Technical Foundation
 
+**Status:** Audit and proposed technical design documented; owner review pending. No implementation has started.
+
+**Deliverable:** [Phase 1 Architecture & Technical Foundation](../technical/UI%20Building%20Module/16_Phase_1_Architecture_and_Technical_Foundation.md).
+
 **Goal:** establish a repository-backed implementation design before changing the Editor.
 
 **Work:**

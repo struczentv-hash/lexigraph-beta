@@ -5,34 +5,45 @@
 
 ## Current focus
 
-Building Mode UI Rework — approved Roadmap v0.1, with the known design baseline assigned to Building Mode 2.2.1. The next owner PDF will support 2.2.2.
+Building Mode UI Rework 2.2.1 — Phase 1 Architecture & Technical Foundation. The repository-backed audit and proposed architecture are documented in [Phase 1 Architecture & Technical Foundation](technical/UI%20Building%20Module/16_Phase_1_Architecture_and_Technical_Foundation.md). Owner review is pending; Phase 2 implementation has not started.
 
 ## Verified repository baseline
 
-- Current `main`: `404abc4b0ea36a2438c3c6ebf4fb8ddceac3c8f0`.
-- PR #204 is merged; its Hybrid Vocabulary functional assets are implemented.
-- PR #205 is merged at the current `main` head. Its Published Vocabulary width/layout hotfix is merged; do not describe PR #205 as active.
-- Roadmap 08 (UI Building Module) remains a distinct historical roadmap whose remaining scope was indefinitely deferred.
-- Roadmap 10 (Building Module Enhancement — CLA) remains a separate track. Do not conflate its CLA phases with Building Mode UI Rework Roadmap v0.1.
+- Current `main`: `9e0ae3c6b397ded63b17ee40bfb72b074eefe9b4`.
+- PR #204 — Vocabulary Hybrid functional Page assets: merged.
+- PR #205 — Published Vocabulary width/layout hotfix: merged.
+- PR #206 — Building Mode 2.2.1 baseline and detailed Roadmap v0.2: merged.
+- PR #206 exact-head PR CI run #4234 passed. Merge-commit Push run #4235 was in progress at the last check; no conclusion is claimed for that run.
+- No other open PR was returned by the repository search at the Phase 1 audit start.
 
-## Building Mode UI Rework — owner-approved baseline
+## Building Mode UI Rework — owner-approved product baseline
 
-- Roadmap v0.1 is approved. Phase 0 is officially temporarily closed.
-- All known design decisions before the next PDF belong to Building Mode 2.2.1. The next PDF supports 2.2.2.
+- Roadmap v0.1 and detailed Roadmap v0.2 are approved.
+- Phase 0 remains temporarily closed. The next owner PDF supports 2.2.2.
 - Editor has exactly three regions: Topbar [3], Canvas and Toolbar [1].
-- Toolbar [1] switches between State Comps and State Setting Comps. The Nest tab remains fixed at its far right; Nesting itself is not implemented in 2.2.1.
+- Toolbar [1] switches between State Comps and State Setting Comps. The Nest tab remains fixed at its far right; Nesting is not implemented in 2.2.1.
 - Top-level groups: BLOCK, Interactive (BUTTON and INPUT), TEXT and IMG.
-- BLOCK currently supports Rectangle/Square and Circle/Ellipse. Dimensions use px. BLOCK and INPUT use Fill Color, Stroke Color and adjustable Stroke Width. Rectangle/Square additionally support Rounded; Circle/Ellipse do not.
+- BLOCK supports Rectangle/Square and Circle/Ellipse. Dimensions use px. BLOCK and INPUT use Fill Color, Stroke Color and adjustable Stroke Width. Rectangle/Square additionally support Rounded; Circle/Ellipse do not.
 - INPUT uses Placeholder, Length, Width, Fill Color, Stroke Color and Stroke Width.
-- BUTTON inherits BLOCK properties. Its future ability to contain BLOCK/TEXT is deferred to 2.2.2.
+- BUTTON inherits BLOCK properties. Future parent behavior is deferred to 2.2.2.
 - Canvas uses freeform placement by default; added components start centered and are selected. Snap defaults OFF. Multi-select uses Shift + Click.
-- Right-click does not select the target. Context menu: Copy, Paste, Duplicate, Delete. Empty Clipboard Paste does nothing; Paste without a selection places at Canvas center; Paste with a selection is offset near it. Duplicate is offset near the original. Delete has no confirmation.
-- Topbar [3] supports Hidden/Expanded states; Draft Name is editable; Save is manual; Fit Zoom resets the camera to full Page; Undo/Redo history is session-only and progressively pruned. Suggest More is excluded.
-- A Layer button and basic Layer behavior exist: earlier-added components are in front of later-added components. Layer Settings and detailed Layer-button behavior are deferred to 2.2.2.
-- No Nesting mechanism exists in 2.2.1. Nesting and all hierarchy interactions are deferred to 2.2.2.
-- Detailed Draft/revision/Preview/Publish/Reload persistence decisions will be calculated after UI Rework completion, while the approved Hybrid architecture remains in force.
+- Right-click does not select the target. Context menu: Copy, Paste, Duplicate, Delete. Empty Clipboard Paste is a no-op; Paste without selection places at Canvas center; Paste with selection is offset near it. Duplicate is offset near the original. Delete has no confirmation.
+- Topbar [3] supports Hidden/Expanded states; Draft Name is editable; Save is manual; Fit Zoom resets the camera to full Page; Undo/Redo is session-only and progressively pruned. Suggest More is excluded.
+- Basic Layer ordering: earlier-added components appear in front of later-added components. Layer Settings and detailed Layer-button behavior are deferred to 2.2.2.
+- Detailed post-rework Save revision, Preview/Publish and Draft-retention decisions remain unresolved.
 
-Normative baseline and roadmap: [Building Mode UI Rework Roadmap v0.1](roadmap/11_building-mode-2.2.1.md).
+## Phase 1 audit findings
+
+- Existing Editor composition is a legacy sidebar + Canvas + Properties layout, not the approved three-region layout.
+- Existing component catalog and API type/property schemas use legacy generic types and do not directly represent the approved BLOCK/Interactive/TEXT/IMG model.
+- Existing JSON Page tree, stable component IDs, Draft revisioning, immutable Published snapshots and ADMIN-protected API provide reusable foundations.
+- Current Editor content changes trigger a debounced automatic save in addition to the visible manual Save control; the 2.2.1 contract requires manual Save.
+- Existing Canvas code includes hierarchy operations. These must not be exposed as 2.2.1 Nesting features.
+- Vocabulary Functional Assets must remain protected and share their runtime/domain state outside persisted Page layout.
+- The current Editor Preview and Published renderer have separate outer rendering implementations; parity needs an explicit shared contract.
+- The freeform coordinate representation needs technical confirmation before implementation.
+
+**Phase 1 status:** Repository audit and proposed technical design documented in PR-A. Owner review pending. No source implementation, schema change, migration or deployment is claimed.
 
 ## Delivery safeguards
 
@@ -42,10 +53,3 @@ Normative baseline and roadmap: [Building Mode UI Rework Roadmap v0.1](roadmap/1
 - No merge, production migration/data operation, production configuration change or deployment without explicit owner approval.
 
 **Git attribution:** The Grand Prophet.
-
-
-## Detailed development roadmap v0.2 — owner-approved
-
-The owner approved the detailed Building Mode UI Rework Development Roadmap v0.2 on 2 January 2027. It expands the approved phases 1–9 into goals, implementation work, acceptance criteria, dependencies and a proposed one-PR-at-a-time sequence (PR-A through PR-I). The roadmap preserves the 2.2.1 baseline, the 2.2.2 deferrals and the Hybrid architecture. Approval is planning approval only; it does not authorize implementation, merge, deployment or production operations.
-
-Normative detailed plan: [Building Mode UI Rework — Detailed Development Roadmap v0.2](roadmap/12_building-mode-ui-rework-v0.2.md).
