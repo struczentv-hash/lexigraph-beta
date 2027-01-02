@@ -449,6 +449,9 @@ async function main() {
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
+    const secondTextBox = await canvasText.boundingBox();
+    const currentFrameBox = await pageView.locator(".building-page-frame").boundingBox();
+    assert(secondTextBox && currentFrameBox && Math.abs(secondTextBox.x + secondTextBox.width / 2 - currentFrameBox.x - currentFrameBox.width / 2) <= 2 && Math.abs(secondTextBox.y + secondTextBox.height / 2 - currentFrameBox.y - currentFrameBox.height / 2) <= 2, "Every newly added Component must be placed at the Page Canvas center.");
 
     await layerButtons.nth(1).click();
     await layerButtons.nth(2).click({ modifiers: ["Shift"] });
@@ -487,7 +490,6 @@ async function main() {
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     const movedSelection = new Map(savedContent.root.children.map(node => [node.id, node]));
-    console.log("Multi-selection drag offsets:", multiIds.map(id => ({ id, before: beforeOffsets.get(id), after: movedSelection.get(id)?.props })));
     for (const id of multiIds) {
       const before = beforeOffsets.get(id), after = movedSelection.get(id);
       assert(before && Number(after?.props.offsetX) === before.x + 18 && Number(after?.props.offsetY) === before.y + 12, "Canvas dragging one selected Component must move every selected sibling by the same delta.");
