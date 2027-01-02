@@ -1838,3 +1838,115 @@ body:has(.graph-focus-mode) { overflow: hidden !important; }
  .building-editor-shell>.building-canvas-area{grid-column:1;grid-row:2;min-height:0}
  .building-nest-tab{width:38px}
 }
+
+
+/* Owner hotfix — Toolbar [1] is the horizontal bottom region on every viewport. */
+.building-editor-shell{
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) 176px;
+}
+.building-editor-shell>.building-canvas-area{
+  grid-column:1;
+  grid-row:1;
+  min-width:0;
+  min-height:0;
+}
+.building-editor-shell>.building-toolbar-one{
+  grid-column:1;
+  grid-row:2;
+  flex-direction:row;
+  min-width:0;
+  min-height:0;
+  max-height:176px;
+  border-right:0;
+  border-top:1px solid var(--color-border);
+}
+.building-toolbar-content{
+  display:flex;
+  flex-direction:row;
+  align-items:stretch;
+  gap:14px;
+  min-width:0;
+  min-height:0;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:10px 14px;
+}
+.building-state-comps,
+.building-component-children,
+.building-editor-properties{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:14px;
+  min-width:0;
+  min-height:0;
+}
+.building-state-comps{width:100%;flex:1}
+.building-toolbar-heading{
+  flex:0 0 150px;
+  min-width:120px;
+  margin:0;
+}
+.building-component-groups{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:stretch;
+  flex:1;
+  min-width:0;
+  gap:10px;
+}
+.building-component-groups>button{
+  min-width:0;
+  min-height:112px;
+  align-content:center;
+  justify-items:center;
+  text-align:center;
+}
+.building-component-groups>button span{gap:8px}
+.building-component-children{
+  flex:1;
+  overflow-x:auto;
+}
+.building-component-children>.building-toolbar-back{flex:0 0 auto;width:auto;margin:0}
+.building-component-children>button:not(.building-toolbar-back){flex:0 0 140px;min-height:76px}
+.building-editor-properties{
+  flex:1;
+  overflow-x:auto;
+  overflow-y:hidden;
+  align-items:center;
+}
+.building-properties-title{flex:0 0 auto}
+.building-properties-tabs{flex:0 0 auto}
+.building-editor-properties>label{flex:0 0 170px}
+.building-nest-tab{
+  align-self:stretch;
+  width:48px;
+  border-left:1px solid var(--color-border);
+  border-top:0;
+}
+@media(max-width:760px){
+  .building-editor-shell{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) 150px;
+  }
+  .building-editor-shell>.building-canvas-area{
+    grid-column:1;
+    grid-row:1;
+    min-height:0;
+  }
+  .building-editor-shell>.building-toolbar-one{
+    grid-column:1;
+    grid-row:2;
+    min-height:0;
+    max-height:150px;
+    border-right:0;
+    border-top:1px solid var(--color-border);
+  }
+  .building-toolbar-content{padding:8px;gap:8px}
+  .building-toolbar-heading{flex-basis:104px;min-width:104px}
+  .building-component-groups{grid-template-columns:repeat(4,minmax(64px,1fr));gap:6px}
+  .building-component-groups>button{min-height:104px;padding:8px 4px}
+  .building-nest-tab{width:38px}
+}
+

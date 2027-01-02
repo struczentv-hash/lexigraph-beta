@@ -362,11 +362,15 @@ async function main() {
     await pageView.setViewportSize({ width: 900, height: 900 });
     assert(await editorBody.getAttribute("data-toolbar-state") === "comps", "The compact Editor must open in State Comps.");
     assert(await toolbarOne.isVisible() && await editorCanvas.isVisible(), "Compact Editor must retain both approved Toolbar [1] and Canvas regions.");
+    assert(await toolbarOne.evaluate(element => getComputedStyle(element).gridRowStart) === "2", "Toolbar [1] must occupy the bottom Editor row.");
+    assert(await editorCanvas.evaluate(element => getComputedStyle(element).gridRowStart) === "1", "Canvas must occupy the main upper Editor row.");
+    assert(await toolbarOne.evaluate(element => getComputedStyle(element).gridColumnStart) === "1", "Toolbar [1] must span the Editor width.");
     assert(await nestTab.isVisible() && await nestTab.isDisabled(), "Nest must remain fixed and disabled during Phase 2.");
     await pageView.setViewportSize({ width: 390, height: 844 });
     assert(await toolbarOne.isVisible() && await editorCanvas.isVisible(), "Mobile Editor must keep Toolbar [1] and Canvas reachable.");
-    assert(await toolbarOne.evaluate(element => getComputedStyle(element).gridRowStart) === "1", "Mobile Toolbar [1] must occupy the first Editor row.");
-    assert(await editorCanvas.evaluate(element => getComputedStyle(element).gridRowStart) === "2", "Mobile Canvas must occupy the second Editor row.");
+    assert(await toolbarOne.evaluate(element => getComputedStyle(element).gridRowStart) === "2", "Mobile Toolbar [1] must occupy the bottom Editor row.");
+    assert(await editorCanvas.evaluate(element => getComputedStyle(element).gridRowStart) === "1", "Mobile Canvas must occupy the main upper Editor row.");
+    assert(await toolbarOne.evaluate(element => getComputedStyle(element).gridColumnStart) === "1", "Mobile Toolbar [1] must span the Editor width.");
     assert(await nestTab.isVisible() && await nestTab.isDisabled(), "Mobile Nest tab must remain visible and disabled.");
     assert(await pageView.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "Mobile Building Mode must not introduce page-level horizontal overflow.");
     await pageView.setViewportSize({ width: 1440, height: 900 });
@@ -395,8 +399,8 @@ async function main() {
     await pageView.getByRole("button", { name: /^TEXT/ }).click();
     await pageView.getByRole("button", { name: "Text", exact: true }).click();
     const layerButtons = pageView.locator(".building-canvas-area [data-building-node-id]");
+    const addedNodeId = await layerButtons.evaluateAll(nodes => nodes.map(node => node.getAttribute("data-building-node-id")).filter(id => id && id !== "root").at(-1) ?? null);
     const canvasText = layerButtons.last();
-    const addedNodeId = await canvasText.getAttribute("data-building-node-id");
     assert(addedNodeId, "Inserted Canvas Component must expose a stable node ID.");
     await pageView.waitForFunction(id => {
       const frame = document.querySelector(".building-page-frame");
@@ -408,23 +412,33 @@ async function main() {
     const frameBox = await pageView.locator(".building-page-frame").boundingBox();
     const beforeDrag = await pageView.locator(`[data-building-node-id="${addedNodeId}"]`).boundingBox();
     assert(frameBox && beforeDrag, "Inserted Canvas Component must be measurable for center-placement and pointer-drag acceptance.");
-    const frameCenter = { x: frameBox.x + frameBox.width / 2, y: frameBox.y + frameBox.height / 2 };
-    const nodeCenter = { x: beforeDrag.x + beforeDrag.width / 2, y: beforeDrag.y + beforeDrag.height / 2 };
-    assert(Math.abs(frameCenter.x - nodeCenter.x) <= 2 && Math.abs(frameCenter.y - nodeCenter.y) <= 2, "Newly added Components must be centered in the Page Canvas.");
+    const centerGeometry = await pageView.evaluate(id => {
+      const frame = document.querySelector(".building-page-frame");
+      const node = document.querySelector(`[data-building-node-id="${id}"]`);
+      if (!frame || !node) return null;
+      const a = frame.getBoundingClientRect(), b = node.getBoundingClientRect();
+      return { frame: { x: a.x, y: a.y, width: a.width, height: a.height }, node: { x: b.x, y: b.y, width: b.width, height: b.height }, delta: { x: a.x + a.width / 2 - b.x - b.width / 2, y: a.y + a.height / 2 - b.y - b.height / 2 } };
+    }, addedNodeId);
+    assert(centerGeometry && Math.abs(centerGeometry.delta.x) <= 2 && Math.abs(centerGeometry.delta.y) <= 2, `Newly added Components must be centered in the Page Canvas. Geometry: ${JSON.stringify(centerGeometry)}`);
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     const centeredText = savedContent.root.children.find(node => node.type === "Text");
     assert(centeredText, "Centered Text Component must persist in the Draft.");
     const centeredOffsetX = Number(centeredText.props.offsetX) || 0;
     const centeredOffsetY = Number(centeredText.props.offsetY) || 0;
+    await pageView.evaluate(() => { window.__buildingDragTrace = []; for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) document.addEventListener(type, event => window.__buildingDragTrace.push({ type, button: event.button, target: event.target instanceof Element ? { tag: event.target.tagName, className: String(event.target.className ?? ""), resize: !!event.target.closest("[data-resize-handle]"), nodeId: event.target.closest("[data-building-node-id]")?.getAttribute("data-building-node-id") ?? null } : null, x: event.clientX, y: event.clientY }), true); });
     await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2, beforeDrag.y + beforeDrag.height / 2);
     await pageView.mouse.down();
     await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2 + 36, beforeDrag.y + beforeDrag.height / 2 + 24, { steps: 4 });
     await pageView.mouse.up();
+    await pageView.getByText(/^Unsaved/).first().waitFor();
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     const draggedText = savedContent?.root?.children?.find(node => node.type === "Text");
-    assert(draggedText && Math.abs((Number(draggedText.props.offsetX) || 0) - centeredOffsetX - 36) <= 1 && Math.abs((Number(draggedText.props.offsetY) || 0) - centeredOffsetY - 24) <= 1, "Direct Canvas drag must persist the Component's new X/Y position relative to its centered placement.");
+    const draggedOffset = draggedText ? { x: Number(draggedText.props.offsetX) || 0, y: Number(draggedText.props.offsetY) || 0 } : null;
+    const dragTrace = await pageView.evaluate(() => window.__buildingDragTrace ?? []);
+    const dragHandlerState = await pageView.locator(`[data-building-node-id="${addedNodeId}"]`).evaluate(node => ({ pointerDownSeen: node.dataset.buildingPointerDownSeen ?? null, guard: node.dataset.buildingPointerDownGuard ?? null }));
+    assert(draggedText && Math.abs(draggedOffset.x - centeredOffsetX - 36) <= 1 && Math.abs(draggedOffset.y - centeredOffsetY - 24) <= 1, `Direct Canvas drag must persist the Component's new X/Y position relative to its centered placement. Expected ${JSON.stringify({ x: centeredOffsetX + 36, y: centeredOffsetY + 24 })}, received ${JSON.stringify(draggedOffset)}. Pointer trace: ${JSON.stringify(dragTrace)}; handler state: ${JSON.stringify(dragHandlerState)}.`);
 
     const textNodeId = await canvasText.getAttribute("data-building-node-id");
     assert(textNodeId, "The inserted Text Component must expose its stable node ID.");

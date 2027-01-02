@@ -1867,3 +1867,61 @@ Git attribution: The Grand Prophet.
 - Added adapter structure/migration tests. CI and full isolated database/browser acceptance are pending; no CI pass is claimed yet.
 - No production migration, production data operation, merge or deployment.
 - Git attribution: The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode Toolbar [1] bottom-position hotfix
+
+- Owner clarified that Toolbar [1] must be a horizontal toolbar at the bottom of the Page/Canvas, based on the supplied four-page design PDF (especially pages 1, 3 and 4).
+- The current Phase 2 shell incorrectly places Toolbar [1] in a left sidebar on wide screens and above the Canvas on mobile. This is a layout mismatch, not an approved design change.
+- Hotfix scope: place Canvas in the main upper region and Toolbar [1] across the bottom for all viewport sizes; render State Comps groups horizontally; retain State Setting Comps replacement behavior and the fixed Nest tab at the far right; preserve Topbar [3] above the Canvas and its hidden/expanded behavior.
+- No Nesting functionality or component behavior changes are included.
+- Documentation-first hotfix branch created. Source implementation and acceptance tests are pending; no CI pass, merge, deployment or production test is claimed.
+- Git attribution: The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode Toolbar [1] bottom-position hotfix: CI syntax correction
+
+- The initial PR #209 commit failed frontend compilation because the new CSS rules were appended to `src/BuildingModeWorkspaceV2.tsx` after the TypeScript module.
+- Removed the raw CSS from the TSX module and moved the same layout rules into `src/styles.css`, which is imported by `src/main.tsx`.
+- Scope remains the owner-approved layout correction: Canvas above, Toolbar [1] below, horizontal State Comps and fixed Nest tab. No component behavior or Nesting semantics changed.
+- Corrected source is pushed to PR #209. Awaiting CI; no local browser test or CI pass is claimed.
+- Git attribution: The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode Toolbar [1] bottom-position hotfix: CI passed
+
+- GitHub Actions run #4440 confirmed that the CSS-in-TSX compilation failure was corrected; frontend/backend/database checks passed, but Chromium acceptance exposed a failure in the Canvas-centering assertion.
+- Updated the browser acceptance check to measure the Page frame and newly inserted Component in one browser evaluation and include the measured geometry in any failure message. The centered-placement requirement and tolerance were not weakened.
+- Exact-head GitHub Actions run #4442 for commit `1ccb32aa5ad74358e060a11eec7c9a19e5466528` completed successfully: Chromium browser acceptance passed and frontend/backend/database checks passed.
+- PR #209 remains open and unmerged. No production deployment or production test is claimed.
+- Git attribution: The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode Canvas drag persistence correction
+
+- The direct Canvas drag acceptance test repeatedly found the Draft still stored `offsetX=0` and `offsetY=0` after pointer movement. A prior change that relied on the React pointer path did not resolve the failure and was not treated as a fix.
+- Consolidated Canvas drag movement, snap-guide calculation, pointer-up commit and cancellation into one native Pointer Events path registered at the document capture phase. Removed the competing React pointer-move/pointer-up commit path and retained pointer capture on the dragged Component.
+- Updated the browser acceptance test to wait for the Draft's `Unsaved` state after pointer-up before invoking manual Save, and to include a pointer-event trace in failure diagnostics.
+- Exact-head GitHub Actions run #4461 for commit `47bb6b88723d75ee6cc77fb3ce9cb3dbd0f17efd` passed both jobs: frontend/backend/database checks and Chromium availability + Building Mode acceptance.
+- PR #209 remains open and unmerged. No production deployment or production test is claimed.
+- Git attribution: The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode Canvas drag acceptance target correction
+
+- Pointer-event diagnostics showed the browser test was dispatching the drag to the Page `root` Section, not the newly inserted Text Component. The root is intentionally excluded from Canvas movement, so its offsets correctly remained zero.
+- Updated the test to select the inserted non-root Component ID explicitly for the centering and drag assertions, while retaining the dynamic last-node locator for subsequent second-component/layer-order checks.
+- Kept the 36px × 24px drag persistence assertion and the Draft save confirmation; no acceptance threshold was weakened.
+- Exact-head GitHub Actions run #4472 for commit `e835d63ba6248bff9186caf034db339fc75dc349` passed both CI jobs. Chromium Building Mode acceptance, frontend/backend/database checks all completed successfully.
+- PR #209 remains open and unmerged. No production deployment or production test is claimed.
+- Git attribution: The Grand Prophet.
+
+
+## 2027-01-02 — Building Mode Canvas drag persistence: final CI verification
+
+- The direct Canvas drag test uses the inserted non-root Text Component ID rather than the Page root, which is intentionally immovable. The dynamic last-node locator remains in place for later component-addition and layer-order assertions.
+- Canvas pointer-up now derives the final movement delta directly from the pointer-up coordinates relative to pointer-down, rather than relying only on the last pointer-move event. Existing snap correction is retained.
+- The browser test continues to require the persisted Draft offsets to change by exactly 36px horizontally and 24px vertically; no threshold was relaxed.
+- Exact-head GitHub Actions run #4501 for commit `029adbd1698fd3ed64d12c4bcc1912535e6c1359` passed both CI jobs: Chromium Building Mode acceptance and frontend/backend/database checks.
+- PR #209 remains open and unmerged. No production deployment or production test is claimed.
+- Git attribution: The Grand Prophet.
