@@ -43,7 +43,7 @@ Building Mode UI Rework 2.2.1 — Phase 2 Editor Shell. Phase 1 architecture and
 - The current Editor Preview and Published renderer have separate outer rendering implementations; parity needs an explicit shared contract.
 - The freeform coordinate representation needs technical confirmation before implementation.
 
-**Phase 1 status:** Repository audit and proposed technical design documented in PR-A. Owner review pending. No source implementation, schema change, migration or deployment is claimed.
+**Phase 1 status:** Completed and merged in PR #207. Merge commit `794b8c9170f0a3e9578956bc86e74fd28981ce9b`; merge-commit CI run #4243 passed. Phase 1 was documentation/architecture work; no source implementation, schema change or migration was part of that phase.
 
 ## Delivery safeguards
 
