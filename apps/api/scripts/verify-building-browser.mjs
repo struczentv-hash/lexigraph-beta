@@ -437,7 +437,7 @@ async function main() {
     const draggedText = savedContent?.root?.children?.find(node => node.type === "Text");
     const draggedOffset = draggedText ? { x: Number(draggedText.props.offsetX) || 0, y: Number(draggedText.props.offsetY) || 0 } : null;
     const dragTrace = await pageView.evaluate(() => window.__buildingDragTrace ?? []);
-    const dragHandlerState = await pageView.locator(`[data-building-node-id="${addedNodeId}"]`).evaluate(node => ({ start: node.dataset.buildingDragStart ?? null, move: node.dataset.buildingDragMove ?? null, end: node.dataset.buildingDragEnd ?? null }));
+    const dragHandlerState = await pageView.locator(`[data-building-node-id="${addedNodeId}"]`).evaluate(node => ({ readonly: node.dataset.buildingReadonly ?? null, start: node.dataset.buildingDragStart ?? null, move: node.dataset.buildingDragMove ?? null, end: node.dataset.buildingDragEnd ?? null }));
     assert(draggedText && Math.abs(draggedOffset.x - centeredOffsetX - 36) <= 1 && Math.abs(draggedOffset.y - centeredOffsetY - 24) <= 1, `Direct Canvas drag must persist the Component's new X/Y position relative to its centered placement. Expected ${JSON.stringify({ x: centeredOffsetX + 36, y: centeredOffsetY + 24 })}, node ${addedNodeId}, received ${JSON.stringify(draggedOffset)}. Pointer trace: ${JSON.stringify(dragTrace)}; handler state: ${JSON.stringify(dragHandlerState)}.`);
 
     const textNodeId = await canvasText.getAttribute("data-building-node-id");
