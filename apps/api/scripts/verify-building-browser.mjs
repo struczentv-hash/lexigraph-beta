@@ -435,6 +435,11 @@ async function main() {
     const resizedText = savedContent?.root?.children?.find(node => node.id === textNodeId);
     assert(typeof resizedText?.props.width === "string" && typeof resizedText?.props.height === "string", "Canvas resize must persist typed width and height properties.");
 
+    await pageView.locator(".building-canvas-scroll").click({ position: { x: 4, y: 4 } });
+    await pageView.getByRole("button", { name: /^TEXT/ }).click();
+    await pageView.getByRole("button", { name: "Text", exact: true }).click();
+    await pageView.getByRole("button", { name: "Save now" }).click();
+    await pageView.getByText(/^Saved/).first().waitFor();
 
     await layerButtons.nth(1).click();
     await layerButtons.nth(2).click({ modifiers: ["Shift"] });
