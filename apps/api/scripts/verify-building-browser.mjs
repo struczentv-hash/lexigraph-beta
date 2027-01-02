@@ -824,8 +824,11 @@ async function main() {
     await pageView.getByRole("button", { name: /Browser Test Page/ }).click();
     await pageView.locator(".building-editor-fullscreen").waitFor();
     assert((await pageView.locator(".building-editor-toolbar strong").textContent())?.includes("Browser Test Page"), "Reopening the Draft after a full page reload must restore the same Page.");
-    const reopenedLayers = await pageView.locator(".building-canvas-area").innerText();
-    assert(reopenedLayers.includes("Text") && reopenedLayers.includes("Button") && reopenedLayers.includes("Link"), "Saved Draft Components must be restored from the server after reload and reopening.");
+    for (const type of ["Text", "Button", "Link"]) {
+      const restored = findNode(reloadBaselineContent.root, node => node.type === type);
+      assert(restored && await pageView.locator(`.building-canvas-area [data-building-node-id="${restored.id}"]`).count() === 1,
+        `Saved Draft ${type} Component must be restored from the server after reload and reopening.`);
+    }
 
     const baselineAfterReload = reloadBaselineContent;
     const reopenedButton = findNode(baselineAfterReload.root, node => node.type === "Button");
