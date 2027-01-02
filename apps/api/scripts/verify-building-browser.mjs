@@ -201,6 +201,11 @@ async function main() {
     }
     const protectedWordList = pageView.locator('[data-building-node-id="vocabulary-list"]');
     await protectedWordList.click();
+    assert(await pageView.locator(".building-editor-shell").getAttribute("data-toolbar-state") === "settings", "Clicking a Canvas component must open State Setting Comps.");
+    await pageView.locator(".building-canvas-scroll").click({ position: { x: 4, y: 4 } });
+    assert(await pageView.locator(".building-editor-shell").getAttribute("data-toolbar-state") === "comps", "Clicking empty Canvas must return to State Comps.");
+    await protectedWordList.click();
+    assert(await pageView.locator(".building-editor-shell").getAttribute("data-toolbar-state") === "settings", "Clicking the already-selected Canvas component must reopen its settings.");
     await pageView.getByRole("button", { name: "advanced", exact: true }).click();
     assert(await pageView.getByRole("button", { name: "Duplicate selection", exact: true }).isDisabled(), "Functional Vocabulary blocks must not be duplicable.");
     assert(await pageView.getByRole("button", { name: "Delete selection", exact: true }).isDisabled(), "Functional Vocabulary blocks must not be deletable.");
