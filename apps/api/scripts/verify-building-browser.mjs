@@ -10,6 +10,20 @@ preview.stdout.on("data", chunk => { log += chunk.toString(); });
 preview.stderr.on("data", chunk => { log += chunk.toString(); });
 const assert = (value, message) => { if (!value) throw new Error(message); };
 const findNode = (node, predicate) => predicate(node) ? node : (node.children ?? []).map(child => findNode(child, predicate)).find(Boolean) ?? null;
+const clickExposedNode = async (locator, modifiers = []) => {
+  const point = await locator.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    for (let y = 3; y < rect.height; y += 6) {
+      for (let x = 3; x < rect.width; x += 6) {
+        const hit = document.elementFromPoint(rect.left + x, rect.top + y);
+        if (hit?.closest("[data-building-node-id]") === element) return { x, y };
+      }
+    }
+    return null;
+  });
+  assert(point, "The Canvas Component must expose a clickable point that is not covered by another Component.");
+  await locator.click({ position: point, modifiers });
+};
 const headers = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS", "access-control-allow-headers": "Content-Type,Authorization", "cache-control": "no-store" };
 const json = (route, status, value) => route.fulfill({ status, contentType: "application/json", headers, body: JSON.stringify(value) });
 const pageId = "00000000-0000-4000-8000-000000000111";
@@ -454,7 +468,7 @@ async function main() {
     assert(secondTextBox && currentFrameBox && Math.abs(secondTextBox.x + secondTextBox.width / 2 - currentFrameBox.x - currentFrameBox.width / 2) <= 2 && Math.abs(secondTextBox.y + secondTextBox.height / 2 - currentFrameBox.y - currentFrameBox.height / 2) <= 2, "Every newly added Component must be placed at the Page Canvas center.");
 
     await layerButtons.nth(1).click();
-    await layerButtons.nth(2).click({ modifiers: ["Shift"] });
+    await clickExposedNode(layerButtons.nth(2), ["Shift"]);
     assert(await pageView.locator(".building-properties-title small").innerText() === "2 Components", "Shift+Click must select both Canvas Components.");
     const selectedCanvasNodes = await pageView.locator(".building-page-frame div").evaluateAll(elements => elements.filter(element => getComputedStyle(element).outlineWidth === "2px").length);
     assert(selectedCanvasNodes >= 2, "Canvas did not visually indicate every selected Component.");
@@ -478,7 +492,7 @@ async function main() {
     const firstCanvasNode = pageView.locator(`[data-building-node-id="${multiIds[0]}"]`);
     const secondCanvasNode = pageView.locator(`[data-building-node-id="${multiIds[1]}"]`);
     await layerButtons.nth(1).click();
-    await secondCanvasNode.click({ modifiers: ["Shift"] });
+    await clickExposedNode(secondCanvasNode, ["Shift"]);
     assert(await pageView.locator(".building-properties-title small").innerText() === "2 Components", "Shift+Click must preserve the multi-selection before Canvas drag.");
     const beforeOffsets = new Map(savedContent.root.children.map(node => [node.id, { x: Number(node.props.offsetX ?? 0), y: Number(node.props.offsetY ?? 0) }]));
     const firstBeforeMove = await firstCanvasNode.boundingBox();
@@ -514,7 +528,7 @@ async function main() {
       "Canvas drag/drop must persist the new sibling order.");
 
     await pageView.locator(`[data-building-node-id="${layerDragSourceId}"]`).click();
-    await pageView.locator(`[data-building-node-id="${layerDragTargetId}"]`).click({ modifiers: ["Shift"] });
+    await clickExposedNode(pageView.locator(`[data-building-node-id="${layerDragTargetId}"]`), ["Shift"]);
     await pageView.getByText("2 Components", { exact: true }).waitFor();
 
     await pageView.getByRole("button", { name: "Copy selection" }).click();
