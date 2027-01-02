@@ -451,7 +451,10 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
 
     await layerButtons.nth(1).click();
+    const firstSelectionLabel = await pageView.locator(".building-properties-title small").innerText();
     await layerButtons.nth(2).click({ modifiers: ["Shift"] });
+    const multiSelectionLabel = await pageView.locator(".building-properties-title small").innerText();
+    console.log("Canvas multi-select diagnostics:", { firstSelectionLabel, multiSelectionLabel, nodeCount: await layerButtons.count(), firstBox: await layerButtons.nth(1).boundingBox(), secondBox: await layerButtons.nth(2).boundingBox() });
     await pageView.getByText("2 Components", { exact: true }).waitFor();
     const selectedCanvasNodes = await pageView.locator(".building-page-frame div").evaluateAll(elements => elements.filter(element => getComputedStyle(element).outlineWidth === "2px").length);
     assert(selectedCanvasNodes >= 2, "Canvas did not visually indicate every selected Component.");
