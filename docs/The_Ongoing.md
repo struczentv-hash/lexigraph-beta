@@ -68,4 +68,5 @@ Building Mode UI Rework 2.2.1 — Phase 2 Editor Shell. Phase 1 architecture and
 - State Comps must present the four component groups horizontally; the Nest tab remains fixed at the far right of Toolbar [1]. State Setting Comps replaces the main toolbar content while retaining the fixed Nest tab.
 - Canvas occupies the main upper region. Toolbar [1] occupies the bottom region on desktop, tablet and phone. Topbar [3] remains the upper control bar and its hidden/expanded behavior is unchanged.
 - Scope is layout and regression coverage only; do not introduce Nesting behavior or alter component semantics.
-- Status: hotfix branch created; implementation and CI are pending. No merge, deployment or production test is claimed.
+- Implementation: Toolbar [1] bottom layout rules are stored in `src/styles.css`; the invalid CSS block has been removed from the TSX module. Browser assertions cover desktop/tablet and mobile row placement.
+- CI: the first attempt failed because CSS had been appended after the TSX module. This was corrected by moving the rules into the imported stylesheet. Awaiting CI for the corrected head; no pass, merge, deployment or production test is claimed.
