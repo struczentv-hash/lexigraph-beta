@@ -426,6 +426,7 @@ async function main() {
     assert(centeredText, "Centered Text Component must persist in the Draft.");
     const centeredOffsetX = Number(centeredText.props.offsetX) || 0;
     const centeredOffsetY = Number(centeredText.props.offsetY) || 0;
+    await pageView.evaluate(() => { window.__buildingDragTrace = []; for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) document.addEventListener(type, event => window.__buildingDragTrace.push({ type, button: event.button, targetNodeId: event.target instanceof Element ? event.target.closest("[data-building-node-id]")?.getAttribute("data-building-node-id") ?? null : null, x: event.clientX, y: event.clientY }), true); });
     await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2, beforeDrag.y + beforeDrag.height / 2);
     await pageView.mouse.down();
     await pageView.mouse.move(beforeDrag.x + beforeDrag.width / 2 + 36, beforeDrag.y + beforeDrag.height / 2 + 24, { steps: 4 });
@@ -435,7 +436,8 @@ async function main() {
     await pageView.getByText(/^Saved/).first().waitFor();
     const draggedText = savedContent?.root?.children?.find(node => node.type === "Text");
     const draggedOffset = draggedText ? { x: Number(draggedText.props.offsetX) || 0, y: Number(draggedText.props.offsetY) || 0 } : null;
-    assert(draggedText && Math.abs(draggedOffset.x - centeredOffsetX - 36) <= 1 && Math.abs(draggedOffset.y - centeredOffsetY - 24) <= 1, `Direct Canvas drag must persist the Component's new X/Y position relative to its centered placement. Expected ${JSON.stringify({ x: centeredOffsetX + 36, y: centeredOffsetY + 24 })}, received ${JSON.stringify(draggedOffset)}.`);
+    const dragTrace = await pageView.evaluate(() => window.__buildingDragTrace ?? []);
+    assert(draggedText && Math.abs(draggedOffset.x - centeredOffsetX - 36) <= 1 && Math.abs(draggedOffset.y - centeredOffsetY - 24) <= 1, `Direct Canvas drag must persist the Component's new X/Y position relative to its centered placement. Expected ${JSON.stringify({ x: centeredOffsetX + 36, y: centeredOffsetY + 24 })}, node ${addedNodeId}, received ${JSON.stringify(draggedOffset)}. Pointer trace: ${JSON.stringify(dragTrace)}.`);
 
     const textNodeId = await canvasText.getAttribute("data-building-node-id");
     assert(textNodeId, "The inserted Text Component must expose its stable node ID.");
