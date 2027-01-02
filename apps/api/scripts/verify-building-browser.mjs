@@ -412,9 +412,14 @@ async function main() {
     const frameBox = await pageView.locator(".building-page-frame").boundingBox();
     const beforeDrag = await pageView.locator(`[data-building-node-id="${addedNodeId}"]`).boundingBox();
     assert(frameBox && beforeDrag, "Inserted Canvas Component must be measurable for center-placement and pointer-drag acceptance.");
-    const frameCenter = { x: frameBox.x + frameBox.width / 2, y: frameBox.y + frameBox.height / 2 };
-    const nodeCenter = { x: beforeDrag.x + beforeDrag.width / 2, y: beforeDrag.y + beforeDrag.height / 2 };
-    assert(Math.abs(frameCenter.x - nodeCenter.x) <= 2 && Math.abs(frameCenter.y - nodeCenter.y) <= 2, "Newly added Components must be centered in the Page Canvas.");
+    const centerGeometry = await pageView.evaluate(id => {
+      const frame = document.querySelector(".building-page-frame");
+      const node = document.querySelector(`[data-building-node-id="${id}"]`);
+      if (!frame || !node) return null;
+      const a = frame.getBoundingClientRect(), b = node.getBoundingClientRect();
+      return { frame: { x: a.x, y: a.y, width: a.width, height: a.height }, node: { x: b.x, y: b.y, width: b.width, height: b.height }, delta: { x: a.x + a.width / 2 - b.x - b.width / 2, y: a.y + a.height / 2 - b.y - b.height / 2 } };
+    }, addedNodeId);
+    assert(centerGeometry && Math.abs(centerGeometry.delta.x) <= 2 && Math.abs(centerGeometry.delta.y) <= 2, `Newly added Components must be centered in the Page Canvas. Geometry: ${JSON.stringify(centerGeometry)}`);
     await pageView.getByRole("button", { name: "Save now" }).click();
     await pageView.getByText(/^Saved/).first().waitFor();
     const centeredText = savedContent.root.children.find(node => node.type === "Text");
