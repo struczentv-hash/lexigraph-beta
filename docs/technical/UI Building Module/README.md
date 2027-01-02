@@ -1,3 +1,5 @@
+> **Version scope notice (2 January 2027):** This README is the historical UI Building Module baseline for the earlier roadmap. For Building Mode UI Rework 2.2.1, the authoritative product contract is [Roadmap 11](../../roadmap/11_building-mode-2.2.1.md), the detailed phase plan is [Roadmap 12](../../roadmap/12_building-mode-ui-rework-v0.2.md), and the Phase 1 technical audit is [16 — Phase 1 Architecture & Technical Foundation](16_Phase_1_Architecture_and_Technical_Foundation.md). Where this README describes the older 19-component catalog, unlimited nesting, sidebar/Canvas/Properties layout or autosave behavior, retain those statements as historical baseline only; they are not 2.2.1 requirements.
+
 # UI Building Module
 
 **Status:** Phase B and initial C–G slices merged; Hybrid Existing Page editing implementation is in progress in PR #204 (Vocabulary first); full phase acceptance remains incomplete  
