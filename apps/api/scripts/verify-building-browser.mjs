@@ -92,6 +92,7 @@ async function main() {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   try {
     const pageView = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    pageView.on("console", message => { if (message.text().startsWith("MULTIDRAG_")) console.log(message.text()); });
     await pageView.route("https://lexigraph-beta.onrender.com/api/**", async route => {
       const request = route.request(), url = new URL(request.url()), path = url.pathname, method = request.method();
       if (method === "OPTIONS") return route.fulfill({ status: 204, headers, body: "" });
